@@ -22,12 +22,13 @@
   /* ---------- robot arm: real two-link inverse kinematics ---------- */
   const stage = $('.stage');
   if (stage) {
-    const svg = $('svg.robot', stage), S = { x: 650, y: 400 }, L1 = 300, L2 = 260, GRIP = 64, FLOOR = 580, H = 62, TRAVEL = 246, X = [130, 385];
+    const svg = $('svg.robot', stage), S = { x: 650, y: 400 }, L1 = 300, L2 = 260, GRIP = 64, FLOOR = 580, H = 46, TRAVEL = 214, X = [140, 385];
     const link = (L, a, b) => { const t = Math.acos((a - b) / L), c = Math.cos(t), s = Math.sin(t);
       return `M${a * c} ${-a * s}L${L + b * c} ${-b * s}A${b} ${b} 0 0 1 ${L + b * c} ${b * s}L${a * c} ${a * s}A${a} ${a} 0 1 1 ${a * c} ${-a * s}Z`; };
     $('.l1 path', svg).setAttribute('d', link(L1, 42, 30)); $('.l2 path', svg).setAttribute('d', link(L2, 30, 19));
     const g1 = $('.l1', svg), g2 = $('.l2', svg), gw = $('.grip', svg), jaws = $$('.jaw', svg), cable = $('.cable', svg);
-    const blocks = $$('.blk', svg).map((el, i) => ({ el, x: X[0], y: FLOOR - H * (3 - i) }));   // PLC on top, cloud at the bottom
+    const blocks = $$('.blk', svg).map((el, i) => ({ el, x: X[0], y: 0 })), N = blocks.length;
+    blocks.forEach((k, i) => { k.y = FLOOR - H * (N - i); });                              // PLC on top, cloud at the bottom
     const pos = { x: 480, y: 170 };
     if (calm) blocks.forEach((k, i) => { k.x = X[1]; k.y = FLOOR - H * (i + 1); });          // still picture: the finished stack
     let held = null, grip = 1, side = calm ? 1 : 0, queue = [], step = null, t0 = 0, from = null, aim = null, raf = 0, last = 0, seen = true, user = calm;
@@ -46,13 +47,13 @@
       blocks.forEach(k => k.el.setAttribute('transform', `translate(${k.x} ${k.y})`));
     };
     const plan = () => {                        // unstack one side, stack the other: the order reverses
-      const order = side === 0 ? [0, 1, 2] : [2, 1, 0], A = X[side], B = X[1 - side];
+      const order = blocks.map((k, i) => side === 0 ? i : N - 1 - i), A = X[side], B = X[1 - side];
       order.forEach((n, i) => {
-        const up = FLOOR - H * (3 - i) - GRIP, down = FLOOR - H * (i + 1) - GRIP;
-        queue.push({ x: A, y: TRAVEL, ms: 850 }, { x: A, y: up, ms: 330 + (up - TRAVEL) * 1.6 }, { grab: n, ms: 170 }, { x: A, y: TRAVEL, ms: 330 + (up - TRAVEL) * 1.6 },
-          { x: B, y: TRAVEL, ms: 850 }, { x: B, y: down, ms: 330 + (down - TRAVEL) * 1.6 }, { drop: B, ms: 170 }, { x: B, y: TRAVEL, ms: 330 + (down - TRAVEL) * 1.4 });
+        const up = FLOOR - H * (N - i) - GRIP, down = FLOOR - H * (i + 1) - GRIP;
+        queue.push({ x: A, y: TRAVEL, ms: 680 }, { x: A, y: up, ms: 330 + (up - TRAVEL) * 1.6 }, { grab: n, ms: 170 }, { x: A, y: TRAVEL, ms: 330 + (up - TRAVEL) * 1.6 },
+          { x: B, y: TRAVEL, ms: 680 }, { x: B, y: down, ms: 330 + (down - TRAVEL) * 1.6 }, { drop: B, ms: 170 }, { x: B, y: TRAVEL, ms: 330 + (down - TRAVEL) * 1.4 });
       });
-      queue.push({ x: 455, y: 180, ms: 700 }, { ms: 2600 }); side = 1 - side;
+      queue.push({ x: 455, y: 165, ms: 700 }, { ms: 2600 }); side = 1 - side;
     };
     const ease = t => t * t * t * (t * (6 * t - 15) + 10);
     const begin = now => { if (!queue.length) plan(); step = queue.shift(); from = { x: pos.x, y: pos.y, grip }; t0 = now; if (step.grab != null) held = blocks[step.grab]; };
@@ -88,7 +89,7 @@
       });
       svg.addEventListener('pointerleave', () => {
         if (!aim) return; aim = null;
-        if (step) { if (step.x != null) queue.unshift({ x: step.x, y: TRAVEL, ms: 700 }, step); else queue.unshift({ x: 455, y: 180, ms: 500 }, step); step = null; }
+        if (step) { if (step.x != null) queue.unshift({ x: step.x, y: TRAVEL, ms: 700 }, step); else queue.unshift({ x: 455, y: 165, ms: 500 }, step); step = null; }
       });
     }
   }

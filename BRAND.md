@@ -1,6 +1,6 @@
 # Salman Yahya: brand sheet
 
-**Idea.** One engineer for machines and cloud. The robot arm stacks PLC, SCADA and cloud in that order.
+**Idea.** One engineer for machines and cloud. The robot arm stacks PLC, robotics, SCADA, Linux, cybersecurity and cloud in that order.
 
 **Mark.** SY in even strokes. The orange dot is the joint where the arms of the Y meet. Files: `site/images/mark.svg`, `icon-180.png`, `share.png`.
 
