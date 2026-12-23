@@ -1,0 +1,41 @@
+Options -Indexes
+RewriteEngine On
+
+RewriteCond %{HTTPS} off
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Old addresses
+RewriteRule ^kompetenser(\.html)?$ /erfarenhet#kompetenser [R=301,NE,L]
+RewriteRule ^utbildning(\.html)?$ /erfarenhet#utbildning [R=301,NE,L]
+RewriteRule ^blogg(\.html)?$ / [R=301,L]
+RewriteRule ^alla-projekt(/.*)?$ /projekt [R=301,L]
+RewriteRule ^en/skills(\.html)?$ /en/experience#skills [R=301,NE,L]
+RewriteRule ^en/education(\.html)?$ /en/experience#education [R=301,NE,L]
+RewriteRule ^en/blog(\.html)?$ /en/ [R=301,L]
+
+# Only when the visitor typed it: / itself is served from index.html
+RewriteCond %{THE_REQUEST} \s/index(\.html)?[\s?]
+RewriteRule ^index(\.html)?$ / [R=301,L]
+RewriteCond %{THE_REQUEST} \s/en/index(\.html)?[\s?]
+RewriteRule ^en/index(\.html)?$ /en/ [R=301,L]
+
+# Clean addresses: /projekt serves projekt.html
+RewriteCond %{THE_REQUEST} \s/(projekt|erfarenhet|kontakt|en/projects|en/experience|en/contact)\.html[\s?]
+RewriteRule ^(.+)\.html$ /$1 [R=301,L]
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+RewriteRule ^([^.]+)$ $1.html [L]
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType image/png "access plus 1 month"
+</IfModule>
+
+# Pages: always ask for the newest version
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
