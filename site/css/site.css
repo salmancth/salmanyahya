@@ -253,7 +253,7 @@ input:focus,textarea:focus{outline:3px solid var(--orange);outline-offset:0;bord
 .rungs a::before,.rungs a::after{content:"";position:absolute;top:50%;width:clamp(1rem,3.5vw,3.5rem);height:5px;margin-top:-2.5px;background:var(--ink)}.rungs a::before{right:100%}.rungs a::after{left:100%}
 .rungs a:hover{background:var(--ink);color:#fff}.rungs .full::before,.rungs .full::after,.rungs a:hover::before,.rungs a:hover::after{background:var(--orange)}
 .rungs h3{font-size:clamp(1.25rem,1.7vw,1.6rem)}.cnt{font-weight:560;font-variant-numeric:tabular-nums;white-space:nowrap}
-.coil{display:flex;gap:4px}.coil i{width:1.1rem;height:1.6rem;border:2.5px solid currentColor;border-radius:4px}.coil i.on{background:var(--orange)}
+.coil{display:grid;grid-template-columns:repeat(4,auto);gap:4px}.coil i{width:1.1rem;height:1.6rem;border:2.5px solid currentColor;border-radius:4px}.coil i.on{background:var(--orange)}
 .crs .go{margin-bottom:1rem}.crs .muted{margin-top:1.2rem}.crs h1{max-width:20ch}
 .course{display:grid;grid-template-columns:15rem minmax(0,46rem);gap:clamp(2rem,6vw,7rem);padding-bottom:var(--sec)}
 .toc ol{position:sticky;top:calc(var(--head) + 1rem)}.toc a{display:flex;gap:.8rem;align-items:center;min-height:44px;line-height:1.3;padding:.4rem 0;text-decoration:none;font-weight:540}.toc a:hover{text-decoration:underline}
@@ -286,3 +286,4 @@ input:focus,textarea:focus{outline:3px solid var(--orange);outline-offset:0;bord
   .duo .io{display:grid;grid-template-columns:1fr 1fr}.duo .tank{grid-row:span 3;height:auto;min-height:9rem}.cir{grid-template-columns:minmax(0,1fr)}.mot{display:flex;align-items:center;gap:1rem}.mot svg{width:4rem}.tty form label{display:none}
 }
 @media(min-width:900px) and (max-width:1100px){.top .wrap{gap:1rem}.nav{gap:1rem}}
+.rng{margin:0;font-weight:400}.rng input{padding:0;border:0;background:none;accent-color:var(--orange);min-height:44px}.rng b{font:500 .9rem ui-monospace,"Cascadia Mono",Consolas,monospace}.coil:has(:nth-child(5)) i{height:1rem}
