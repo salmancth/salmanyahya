@@ -6,6 +6,7 @@
   const view = $('.stage'), S = view.scene || { blocks: [[0, 0, 0], [0, 0, 0], [0, 0, 0]], points: [], trace: [] }, text = $('textarea'), code = $('.code code'), nums = $('.nums'), log = $('.say'), pads = $('.pts');
   const EX = JSON.parse($('.examples').textContent), rad = Math.PI / 180;
   if (!view.scene) lab.classList.add('flat');
+  const GOAL = { 4: [[1200, 0]], 6: [[1200, -160], [1200, 160], [1620, -160]] }; let task = 0;   // where the blocks should stand in the course programs
 
   /* ---------- the arm ---------- */
   const L1 = 1300, L2 = 1225, SH = 575, HAND = 330, ACC = 3200, HALF = [200, 150, 200], HEAD = [150, 100], SPOT = [1200, 0], HOME = [1400, 0, 900], START = [[2000, -400, 0], [2000, 0, 0], [2000, 400, 0]];
@@ -30,6 +31,7 @@
       if (b.p[2] > z + .01) { b.v += 9800 * dt; b.p[2] = Math.max(z, b.p[2] - b.v * dt); if (b.p[2] === z) b.v = 0; moved = true; }
       else { b.p[2] = z; b.v = 0; const on = under.filter(o => o.p[2] + HALF[2] === z); if (z && !on.some(o => Math.abs(b.p[0] - o.p[0]) < HALF[0] && Math.abs(b.p[1] - o.p[1]) < HALF[1])) { const o = on[0], i = Math.abs(b.p[0] - o.p[0]) / HALF[0] > Math.abs(b.p[1] - o.p[1]) / HALF[1] ? 0 : 1; b.p[i] += Math.sign(b.p[i] - o.p[i]) * 700 * dt; moved = true; } } }
     suck();
+    if (!done && GOAL[task] && !held && GOAL[task].every(([x, y]) => B.some(b => !b.v && b.p[2] < 1 && Math.abs(b.p[0] - x) < 15 && Math.abs(b.p[1] - y) < 15))) { done = true; say(m('Klart! Uppgiften är löst.', 'Done! The task is solved.'), 'ok'); }
     if (!done && !held && B.every(b => !b.v && Math.abs(b.p[0] - SPOT[0]) < 120 && Math.abs(b.p[1] - SPOT[1]) < 100) && [0, 200, 400].every(z => B.some(b => Math.abs(b.p[2] - z) < 1))) { done = true; say(m('Klart! Tornet står på den orange markeringen.', 'Done! The tower stands on the orange mark.'), 'ok'); }
   };
 
@@ -127,7 +129,7 @@
   text.addEventListener('scroll', () => { text.scrollTop = text.scrollLeft = 0; });
 
   /* ---------- buttons, dragging and looking around ---------- */
-  const load = i => { run = null; mode = 'idle'; goal = jog = hand = null; undo.length = 0; $('.back').disabled = true; text.value = EX[i]; reset(); pp = null; log.textContent = ''; paint(); $('.ed').scrollTo(0, 0); };
+  const todo = $('.todo'), usual = todo.textContent, load = i => { task = i; todo.textContent = $('.pick').options[i].dataset.task || usual; run = null; mode = 'idle'; goal = jog = hand = null; undo.length = 0; $('.back').disabled = true; text.value = EX[i]; reset(); pp = null; log.textContent = ''; paint(); $('.ed').scrollTo(0, 0); };
   $('.pick').addEventListener('change', e => load(+e.target.value));
   $('.run').addEventListener('click', () => { if (mode === 'run') { mode = 'pause'; paint(); } else launch('run'); }); $('.step').addEventListener('click', () => { if (mode !== 'step') launch('step'); });
   $('.zero').addEventListener('click', () => { goal = jog = hand = null; halt(); reset(); pp = null; log.textContent = ''; undo.length = 0; $('.back').disabled = true; paint(); });

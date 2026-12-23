@@ -242,17 +242,56 @@ ENDMODULE'''
   ENDPROC
 ENDMODULE'''
     empty = 'MODULE MainModule\n\n  PROC main()\n    ' + c('Skriv här, eller kör roboten för hand', 'Write here, or move the robot by hand') + '  ENDPROC\nENDMODULE'
-    return [pick, tower, path, empty]
+    fetch = rt('pHome', 1400, 0, 900) + rt('pPick', 2000, -400, 200)
+    crash = 'MODULE MainModule\n' + fetch + rt('pPlace', 1200, 0, 200) + '''
+  PROC main()
+    MoveJ Offs(pPick,0,0,300), v1500, z50, tVacuum;
+    MoveL pPick, v500, fine, tVacuum;
+    Set doVacuum;
+    WaitDI diVacuumOK, 1;
+
+    ''' + c('Här saknas något: vägen går genom block B', 'Something is missing here: the way goes through block B') + '''    MoveL pPlace, v500, fine, tVacuum;
+    Reset doVacuum;
+    WaitTime 0.3;
+    MoveL Offs(pPlace,0,0,300), v1000, z50, tVacuum;
+    MoveJ pHome, v1500, fine, tVacuum;
+  ENDPROC
+ENDMODULE'''
+    procs = tower[tower.index('  PROC Grip'):]
+    gap = 'MODULE MainModule\n' + rt('pHome', 1400, 0, 900) + rt('pPick', 2000, -800, 200) + rt('pPlace', 1200, 0, 200) + '''
+  PROC main()
+    VAR num n:=0;
+    ''' + c('Fyra platser, men den första är tom', 'Four places, but the first one is empty') + '''    FOR i FROM 0 TO 3 DO
+      Grip Offs(pPick,0,i*400,0);
+      Release Offs(pPlace,0,0,n*200);
+      n := n + 1;
+    ENDFOR
+    MoveJ pHome, v2000, fine, tVacuum;
+  ENDPROC
+
+''' + procs
+    pallet = 'MODULE MainModule\n' + fetch + rt('pPallet', 1200, -160, 200) + '''
+  PROC main()
+    FOR i FROM 0 TO 2 DO
+      Grip Offs(pPick,0,i*400,0);
+      ''' + c('En lång rad. Ändra till två block per rad', 'One long row. Change to two blocks per row') + '''      Release Offs(pPallet,0,i*320,0);
+    ENDFOR
+    MoveJ pHome, v2000, fine, tVacuum;
+  ENDPROC
+
+''' + procs
+    return [pick, tower, path, empty, crash, gap, pallet]
 def lab():
     b = lambda j, sv, en, d: f'<button type="button" class="k{j[0]}{"p" if j[1] == "+" else "m"}" data-j="{j}" aria-label="{e((sv, en))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="{d}"/></svg><span>{j[0].upper()}{"+" if j[1] == "+" else "−"}</span></button>'
     UP, DN, LE, RI = 'M10 16V4M5 9l5-5 5 5', 'M10 4v12M5 11l5 5 5-5', 'M16 10H4M9 5l-5 5 5 5', 'M4 10h12M11 5l5 5-5 5'
-    opts = ''.join(f'<option value="{i}">{e(o)}</option>' for i, o in enumerate((('Hämta och lämna ett block', 'Pick and place a block'), ('Bygg ett torn med FOR', 'Build a tower with FOR'), ('Linjer och bågar', 'Lines and arcs'), ('Tomt program', 'Empty program'))))
+    tasks = {l['do'][1]: l['do'][2] for l in C['robotik']['lessons'] if l['do'] and l['do'][0] == 'robot' and l['do'][1] > 3}   # the course programs show their own task
+    opts = ''.join(f'<option value="{i}"' + (f' data-task="{attr(tasks[i])}"' if i in tasks else '') + f'>{e(o)}</option>' for i, o in enumerate((('Hämta och lämna ett block', 'Pick and place a block'), ('Bygg ett torn med FOR', 'Build a tower with FOR'), ('Linjer och bågar', 'Lines and arcs'), ('Tomt program', 'Empty program'), ('Kurs: krocka inte', 'Course: do not collide'), ('Kurs: tom plats', 'Course: empty place'), ('Kurs: packa på pall', 'Course: stack on a pallet'))))
     ref = (('MoveJ', ('Tar robotens snabbaste väg till en punkt.', 'Takes the quickest way for the robot to a point.')), ('MoveL', ('Går i rak linje till en punkt.', 'Moves in a straight line to a point.')), ('MoveC', ('Går i en båge genom en punkt till nästa.', 'Moves in an arc through one point to the next.')), ('Offs(p,x,y,z)', ('En punkt förskjuten i millimeter.', 'A point shifted by millimetres.')),
            ('Set, Reset', ('Slår på och av vakuumet, doVacuum.', 'Turn the vacuum, doVacuum, on and off.')), ('WaitTime, WaitDI', ('Väntar en tid eller på en signal.', 'Wait for a time or for a signal.')), ('v500, z50, fine', ('Fart i mm/s och hur nära punkten roboten ska gå.', 'Speed in mm/s and how close to the point to go.')), ('FOR, WHILE, IF, PROC', ('Slingor, villkor och egna rutiner.', 'Loops, conditions and your own routines.')))
     return f'''<section class="lab-top wrap"><h1>{e(('Kör roboten själv', 'Drive the robot yourself'))}</h1><p class="lead">{e(('Skriv ett program i RAPID, ABB-robotarnas språk, och kör det. Eller dra i gripdonet, så skrivs koden åt dig.', 'Write a program in RAPID, the language of ABB robots, and run it. Or drag the gripper and the code is written for you.'))}</p></section>
 <section class="lab wrap" aria-label="{e(('Robotlabb', 'Robot lab'))}"><div class="stage" data-play data-blocks='["A","B","C"]'><p class="none">{e(('Din webbläsare kan inte visa 3D-bilden. Programmet går ändå att köra, och positionen visas i siffror.', 'Your browser cannot show the 3D picture. The program still runs, and the position is shown in numbers.'))}</p><div class="pts" aria-hidden="true"></div><i class="lift" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 2v16M6 6l4-4 4 4M6 14l4 4 4-4"/></svg></i><p class="pos"></p></div>
 <div class="hand"><div class="pad" role="group" aria-label="{e(('Kör för hand, i millimeter', 'Move by hand, in millimetres'))}">{b('y-', 'Bakåt i bilden, Y minus', 'Away from you, Y minus', UP)}{b('x+', 'Åt vänster, X plus', 'Left, X plus', LE)}{b('x-', 'Åt höger, X minus', 'Right, X minus', RI)}{b('y+', 'Mot dig, Y plus', 'Towards you, Y plus', DN)}{b('z+', 'Upp, Z plus', 'Up, Z plus', UP)}{b('z-', 'Ner, Z minus', 'Down, Z minus', DN)}</div>
-<div class="tools"><button type="button" class="vac" aria-pressed="false">{e(('Vakuum', 'Vacuum'))}</button><button type="button" class="back" disabled>{e(('Ångra steg', 'Undo step'))}</button><p>{e(('Uppgift: stapla A, B och C på den orange markeringen.', 'Task: stack A, B and C on the orange mark.'))}</p></div></div>
+<div class="tools"><button type="button" class="vac" aria-pressed="false">{e(('Vakuum', 'Vacuum'))}</button><button type="button" class="back" disabled>{e(('Ångra steg', 'Undo step'))}</button><p class="todo">{e(('Uppgift: stapla A, B och C på den orange markeringen.', 'Task: stack A, B and C on the orange mark.'))}</p></div></div>
 <div class="prog"><div class="bar"><label class="sr" for="pick">{e(('Exempelprogram', 'Example program'))}</label><select id="pick" class="pick" autocomplete="off">{opts}</select><label class="spd"><span>{e(('Fart', 'Speed'))}</span><input class="speed" type="range" min="25" max="200" step="25" value="100" autocomplete="off"><output>100 %</output></label></div>
 <div class="ed"><div class="nums" aria-hidden="true"></div><div class="code"><pre aria-hidden="true"><code></code></pre><textarea aria-label="{e(('RAPID-kod', 'RAPID code'))}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div></div>
 <div class="say" role="log" aria-label="{e(('Meddelanden från roboten', 'Messages from the robot'))}" tabindex="0"></div>
@@ -283,6 +322,21 @@ TASKS = {  # what the visitor sees: declaration, starting code, task, panel. The
  'blink': ('VAR\n    bAlarm  AT %I* : BOOL;\n    bLamp   AT %Q* : BOOL;\n    fbBlink : TON;\nEND_VAR', (), 'fbBlink(IN := bAlarm, PT := T#500MS);\n\nbLamp := fbBlink.Q;\n',
            ('Lampan tänds och förblir tänd. Låt den byta läge varje halv sekund så länge larmet är aktivt, och slockna när larmet är borta.', 'The lamp lights and stays on. Make it change every half second while the alarm is active, and go out when the alarm is gone.'),
            [('switch', 'bAlarm', ('Larm', 'Alarm')), ('val', 'fbBlink.ET', ('Tid', 'Time')), ('out', 'bLamp', ('Lampa', 'Lamp'))]),
+ 'fan': ('VAR\n    xMachine : BOOL;   // {}\n    xFan     : BOOL;   // {}\n    fbAfter  : TOF;\nEND_VAR', (('maskinen går', 'the machine is running'), ('kylfläkt', 'cooling fan')), 'xFan := xMachine;\n',
+         ('Fläkten stannar samtidigt som maskinen. Anropa fbAfter och låt fläkten gå tre sekunder till.', 'The fan stops together with the machine. Call fbAfter and let the fan run for three more seconds.'),
+         [('switch', 'xMachine', ('Maskin', 'Machine')), ('val', 'fbAfter.ET', ('Tid', 'Time')), ('out', 'xFan', ('Fläkt', 'Fan'))]),
+ 'pumps': ('VAR\n    xDemand        : BOOL;     // {}\n    xPump1, xPump2 : BOOL;\n    xSecond        : BOOL;     // {}\n    fbStart        : R_TRIG;\nEND_VAR', (('vatten behövs', 'water is needed'), ('det är pump 2:s tur', "it is pump 2's turn")), 'fbStart(CLK := xDemand);\n\nxPump1 := xDemand;\nxPump2 := FALSE;\n',
+           ('Pump 1 gör allt arbete. Låt pumparna turas om, så att den andra startar nästa gång det finns behov. De får aldrig gå samtidigt.', 'Pump 1 does all the work. Let the pumps take turns, so that the other one starts the next time there is demand. They must never run at once.'),
+           [('switch', 'xDemand', ('Behov', 'Demand')), ('out', 'xPump1', ('Pump 1', 'Pump 1')), ('out', 'xPump2', ('Pump 2', 'Pump 2'))]),
+ 'ack': ('VAR\n    xTrip, xAck  : BOOL;\n    xLamp, xHorn : BOOL;\n    xUnseen      : BOOL;  // {}\n    fbNew        : R_TRIG;\nEND_VAR', (('ej kvitterat', 'not acknowledged'),), 'fbNew(CLK := xTrip);\n\nxLamp := xTrip;\nxHorn := xTrip;\n',
+         ('Larmet försvinner med felet, och går inte att kvittera. Låt lampan lysa så länge felet finns eller larmet är okvitterat, och låt Kvittera tysta hornet.', 'The alarm disappears with the fault, and cannot be acknowledged. Keep the lamp on while the fault exists or the alarm is unacknowledged, and let Acknowledge silence the horn.'),
+         [('switch', 'xTrip', ('Fel på pumpen', 'Pump fault')), ('push', 'xAck', ('Kvittera', 'Acknowledge')), ('out', 'xLamp', ('Lampa', 'Lamp')), ('out', 'xHorn', ('Horn', 'Horn'))]),
+ 'log': ('VAR\n    fValue  : REAL;   // {}\n    fStored : REAL;   // {}\n    nStored : INT;    // {}\nEND_VAR', (('temperatur nu', 'temperature now'), ('senast sparat', 'last stored'), ('antal sparade', 'number stored')), 'fStored := fValue;\nnStored := nStored + 1;\n',
+         ('Programmet sparar i varje varv. Ändra det så att det bara sparar när värdet har ändrats mer än 2 grader, uppåt eller nedåt.', 'The program stores in every cycle. Change it so that it only stores when the value has changed by more than 2 degrees, up or down.'),
+         [('range', 'fValue', ('Temperatur', 'Temperature'), 0, 100), ('unit', 'fStored', ('Sparat', 'Stored'), '°C'), ('val', 'nStored', ('Antal', 'Count'))]),
+ 'cell': ('VAR\n    xRun      : BOOL;\n    xPart     : BOOL;   // {}\n    xClear    : BOOL;   // {}\n    xConveyor : BOOL;\n    xPick     : BOOL;   // {}\nEND_VAR', (('detalj framme', 'part in place'), ('roboten är ur vägen', 'robot out of the way'), ('till roboten: hämta', 'to the robot: pick')), 'xConveyor := xRun AND NOT xPart;\nxPick     := xPart;\n',
+          ('Bandet startar så fort detaljen är lyft, medan armen fortfarande är kvar. Rätta villkoret.', 'The conveyor starts as soon as the part is lifted, while the arm is still there. Correct the condition.'),
+          [('switch', 'xRun', ('Kör', 'Run')), ('out', 'xConveyor', ('Band', 'Conveyor')), ('out', 'xPart', ('Detalj', 'Part')), ('out', 'xPick', ('Hämta', 'Pick')), ('out', 'xClear', ('Ur vägen', 'Clear'))]),
  'drill': ('VAR\n    bStart, bClamped, bDepth : BOOL;   // {}\n    bClamp, bDrill           : BOOL;   // {}\n    nState                   : INT;\nEND_VAR', (('ingångar', 'inputs'), ('utgångar', 'outputs')), ('CASE nState OF\n    0:   // vänta på start\n        IF bStart THEN nState := 10; END_IF\n    10:  // spänn fast\n        bClamp := TRUE;\n        nState := 20;\n    20:  // borra\n        bDrill := TRUE;\n    30:  // släpp\n        bClamp := FALSE;\n        IF NOT bClamped THEN nState := 0; END_IF\nEND_CASE\n', 'CASE nState OF\n    0:   // wait for start\n        IF bStart THEN nState := 10; END_IF\n    10:  // clamp\n        bClamp := TRUE;\n        nState := 20;\n    20:  // drill\n        bDrill := TRUE;\n    30:  // release\n        bClamp := FALSE;\n        IF NOT bClamped THEN nState := 0; END_IF\nEND_CASE\n'),
            ('Programmet har två fel. Borren startar innan detaljen sitter fast, och den slutar aldrig. Rätta tillstånd 10 och 20.', 'The program has two faults. The drill starts before the part is held, and it never stops. Correct states 10 and 20.'),
            [('push', 'bStart', ('Start', 'Start')), ('val', 'nState', ('Tillstånd', 'State')), ('out', 'bClamp', ('Spänn', 'Clamp')), ('out', 'bClamped', ('Fastspänd', 'Clamped')), ('out', 'bDrill', ('Borr', 'Drill')), ('out', 'bDepth', ('Rätt djup', 'At depth'))]),
@@ -312,7 +366,7 @@ def practice(d, cid):
         elif kind == 'switch': b += f'<button type="button" data-in="{n}" aria-pressed="false">{e(lab)}</button>'
         elif kind == 'val': b += f'<p class="val" data-val="{n}">{e(lab)} <b>0</b></p>'
         elif kind == 'unit': b += f'<p class="val" data-val="{n}" data-unit="{unit[0]}">{e(lab)} <b>0</b></p>'
-        elif kind == 'range': b += f'<label class="rng">{e(lab)}<input type="range" data-rng="{n}" min="-2000" max="27648" step="1" autocomplete="off"><b>0</b></label>'
+        elif kind == 'range': b += f'<label class="rng">{e(lab)}<input type="range" data-rng="{n}" min="{unit[0] if unit else -2000}" max="{unit[1] if unit else 27648}" step="1" autocomplete="off"><b>0</b></label>'
         elif kind == 'out': b += f'<p class="lamp" data-out="{n}"><i></i>{e(lab)} <b>FALSE</b></p>'
         else: b += '<div class="tank" aria-hidden="true"><i></i><u style="bottom:90%"></u><u style="bottom:80%"></u><u style="bottom:30%"></u></div>'
     return f'<div class="prac plc" data-task="{d[1]}"><h3>{e(("Övning: ändra koden", "Practice: change the code"))}</h3><p>{e(task)}</p><div class="duo"><div class="src"><pre>{tint(decl.format(*(t(n) for n in notes)))}</pre><textarea rows="{start.count(chr(10)) + 4}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="{attr(("Programmet", "The program"))}">{e(start)}</textarea></div><div class="io">{b}</div></div><div class="acts"><button type="button" class="btn try">{e(("Prova programmet", "Test the program"))}</button><button type="button" class="zero">{e(("Börja om", "Start over"))}</button></div><p class="res" role="status"></p></div>'
@@ -354,7 +408,7 @@ def page(sv, en, body, title, desc):
 <meta name="theme-color" content="#e4e9eb"><link rel="icon" href="/images/mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/images/icon-180.png">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&amp;display=swap">
-<link rel="stylesheet" href="/css/site.css?v=7"><script src="/js/site.js?v=5" defer></script>{'<script src="/js/robot.js?v=1" defer></script>' if 'class="stage"' in body else ''}{'<script src="/js/rapid.js?v=1" defer></script><script src="/js/play.js?v=2" defer></script>' if 'data-play' in body else ''}{'<script src="/js/learn.js?v=2" defer></script>' if 'data-course' in body or 'class="ask"' in body else ''}{ld}</head>
+<link rel="stylesheet" href="/css/site.css?v=7"><script src="/js/site.js?v=5" defer></script>{'<script src="/js/robot.js?v=1" defer></script>' if 'class="stage"' in body else ''}{'<script src="/js/rapid.js?v=1" defer></script><script src="/js/play.js?v=3" defer></script>' if 'data-play' in body else ''}{'<script src="/js/learn.js?v=3" defer></script>' if 'data-course' in body or 'class="ask"' in body else ''}{ld}</head>
 <body><a class="skip" href="#main">{e(('Hoppa till innehållet', 'Skip to content'))}</a>
 <header class="top"><div class="wrap"><a class="brand" href="{url('', '')}">{MARK}Salman Yahya</a><button class="burger" type="button" aria-expanded="false" aria-controls="nav" data-open="{e(('Meny', 'Menu'))}" data-close="{e(('Stäng', 'Close'))}">{e(('Meny', 'Menu'))}</button><nav class="nav" id="nav" aria-label="{e(('Huvudmeny', 'Main menu'))}">{nav}<a class="lang" href="{other}" lang="{t(('en', 'sv'))}" hreflang="{t(('en', 'sv'))}">{t(('English', 'Svenska'))}</a></nav></div></header>
 <main id="main">{body}</main>
