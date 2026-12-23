@@ -21,7 +21,7 @@ RewriteCond %{THE_REQUEST} \s/en/index(\.html)?[\s?]
 RewriteRule ^en/index(\.html)?$ /en/ [R=301,L]
 
 # Clean addresses: /projekt serves projekt.html
-RewriteCond %{THE_REQUEST} \s/(robot|projekt|erfarenhet|kontakt|en/robot|en/projects|en/experience|en/contact)\.html[\s?]
+RewriteCond %{THE_REQUEST} \s/(robot|larportal|kurs-[a-z-]+|projekt|erfarenhet|kontakt|en/robot|en/learn|en/course-[a-z-]+|en/projects|en/experience|en/contact)\.html[\s?]
 RewriteRule ^(.+)\.html$ /$1 [R=301,L]
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{DOCUMENT_ROOT}/$1.html -f

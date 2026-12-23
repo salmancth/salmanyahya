@@ -1,6 +1,8 @@
 """Builds site/ in Swedish and English.  Run:  python build.py
-All text lives in this file as (Swedish, English) pairs."""
-import html, json, pathlib
+All text lives in this file and in courses.py as (Swedish, English) pairs."""
+import html, json, pathlib, re, sys
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); sys.dont_write_bytecode = True
+from courses import COURSES, GROUPS
 OUT = pathlib.Path(__file__).parent / 'site'
 TEL, TELH = '+46761883683', '+46 76 188 36 83'
 LI, GH = 'https://www.linkedin.com/in/salman-yahya/', 'https://github.com/salmancth'
@@ -107,7 +109,7 @@ SK = [
  (('RF och sensorer', 'RF and sensors'), ('CST Studio Suite, antenndesign, mikrovågsteknik, EM-simulering', 'CST Studio Suite, antenna design, microwave engineering, EM simulation')),
  (('Språk', 'Languages'), ('Svenska och engelska flytande. Bengali är modersmål.', 'Fluent Swedish and English. Bengali is my native language.')),
 ]
-NAV = [('robot', 'robot', ('Robotlabb', 'Robot lab')), ('projekt', 'projects', ('Projekt', 'Projects')), ('erfarenhet', 'experience', ('Erfarenhet', 'Experience')), ('kontakt', 'contact', ('Kontakt', 'Contact'))]
+NAV = [('robot', 'robot', ('Robotlabb', 'Robot lab')), ('larportal', 'learn', ('Lärportal', 'Learn')), ('projekt', 'projects', ('Projekt', 'Projects')), ('erfarenhet', 'experience', ('Erfarenhet', 'Experience')), ('kontakt', 'contact', ('Kontakt', 'Contact'))]
 def url(sv, en, lang=None): return ('/' + sv) if (L if lang is None else lang) == 0 else '/en/' + en
 
 def art(k): return f'<div class="art" aria-hidden="true">{ART[k][0]()}</div>'
@@ -156,7 +158,7 @@ def home():
 <div class="acts"><a class="btn" href="{url('kontakt','contact')}">{e(('Kontakta mig', 'Contact me'))}</a><a class="go" href="{url('projekt','projects')}">{e(('Se projekten', 'See the projects'))}</a><a class="go" href="{url('robot','robot')}">{e(('Kör roboten själv', 'Drive the robot yourself'))}</a></div></div>{ROBOT()}</div></section>
 <section class="sec"><div class="wrap"><h2 class="cap-h">{e(('Från sensorn på golvet till tjänsten i molnet', 'From the sensor on the floor to the service in the cloud'))}</h2><div class="caps">{''.join(f'<div class="cap"><h3 class="verb">{e(v)}</h3><p class="lead">{t(d)}</p></div>' for v, d in caps)}</div></div></section>
 <section class="dark sec"><div class="wrap"><div class="cap bare"><h3 class="verb">{e(('Felsöka', 'Debug'))}</h3><p class="lead">{t(('<b>Linux och felsökning.</b> Jag läser loggarna, ringar in felet och kontrollerar att allt fungerar igen. Så här kan det se ut.', '<b>Linux and troubleshooting.</b> I read the logs, narrow down the fault and check that everything works again. Here is an example.'))}</p></div>{fix()}</div></section>
-<div style="height:var(--sec)"></div>
+<section class="sec"><div class="wrap learn"><div class="work-h"><h2>{e(('Lär dig själv', 'Learn it yourself'))}</h2><a class="go" href="{url('larportal','learn')}">{e(('Till lärportalen', 'To the learning portal'))}</a></div><p class="lead" style="margin:-1rem 0 2.4rem">{e(('Nio gratis kurser med övningar i webbläsaren. Skriv PLC-kod, felsök en server och kör en robot.', 'Nine free courses with practice in the browser. Write PLC code, troubleshoot a server and drive a robot.'))}</p>{rungs(('siemens', 'robotik', 'linux'))}</div></section>
 <section><div class="wrap work-h"><h2>{e(('Utvalda projekt', 'Selected projects'))}</h2><a class="go" href="{url('projekt','projects')}">{e(('Alla projekt', 'All projects'))}</a></div>{panels}</section>
 <section class="dark sec" style="position:relative"><div class="wrap"><h2>{e(('Tio år på en tidslinje', 'Ten years on one timeline'))}</h2><p class="lead muted" style="margin-top:1.4rem">{e(('Ritad som ett tidsdiagram för en PLC. Hög signal betyder att något pågår, och ofta är flera höga samtidigt.', 'Drawn like a PLC timing diagram. A high signal means something is running, and often several are high at once.'))}</p>{td(f'<p class="td-foot"><a class="go" href="{url("erfarenhet","experience")}">{e(("Roller, utbildning och kompetenser", "Roles, education and skills"))}</a></p>')}</div></section>
 <section class="sec"><div class="wrap about"><img class="rv" src="/images/salman-yahya.webp" width="900" height="931" loading="lazy" alt="Salman Yahya"><div><h2>{e(('En ingenjör för båda världarna', 'One engineer for both worlds'))}</h2>
@@ -258,7 +260,69 @@ def lab():
 <script type="application/json" class="examples">{json.dumps(examples(), ensure_ascii=False).replace('<', chr(92) + 'u003c')}</script><noscript><p>{e(('Robotlabbet behöver JavaScript.', 'The robot lab needs JavaScript.'))}</p></noscript></section>
 <section class="sec wrap"><h2 class="sub">{e(('Det här förstår roboten', 'What the robot understands'))}</h2><dl class="ref">{''.join(f'<div><dt>{e(a)}</dt><dd>{e(d)}</dd></div>' for a, d in ref)}</dl><p class="muted tm">{e(('Labbet är en förenklad simulator som jag har byggt själv. Den är inte kopplad till ABB, och kod till en riktig robot ska testas i RobotStudio först.', 'The lab is a simplified simulator that I built myself. It is not connected to ABB, and code for a real robot should be tested in RobotStudio first.'))}</p></section>{cta()}'''
 
+# Learning portal. The course text is in courses.py, the practice in js/learn.js.
+C = {c['key']: c for c in COURSES}
+ORDER = [k for _, ks in GROUPS for k in ks]
+def attr(v): return html.escape(t(v), quote=True)
+TASKS = {  # what the visitor sees: declaration, starting code, task, panel. The rules and tests are in js/learn.js
+ 'latch': ('VAR\n    xStart  : BOOL;   // {}\n    xStopOk : BOOL;   // {}\n    xMotor  : BOOL;   // {}\nEND_VAR', (('startknapp', 'start button'), ('stoppknapp, TRUE när ingen trycker', 'stop button, TRUE when not pressed'), ('motor', 'motor')), 'xMotor := xStart;\n',
+           ('Nu går motorn bara så länge du håller in start. Ändra raden så att den fortsätter när du släpper, och stannar när någon trycker på stopp.', 'Now the motor only runs while you hold start. Change the line so that it keeps going when you let go, and stops when somebody presses stop.'),
+           [('push', 'xStart', ('Start', 'Start')), ('nc', 'xStopOk', ('Stopp', 'Stop')), ('out', 'xMotor', ('Motor', 'Motor'))]),
+ 'delay': ('VAR\n    bStart    AT %I* : BOOL;\n    bHorn     AT %Q* : BOOL;   // {}\n    bConveyor AT %Q* : BOOL;   // {}\n    fbDelay   : TON;\nEND_VAR', (('signalhorn', 'horn'), ('transportband', 'conveyor')), 'fbDelay(IN := bStart, PT := T#0S);\n\nbHorn     := FALSE;\nbConveyor := fbDelay.Q;\n',
+           ('Bandet startar direkt. Låt det vänta i två sekunder, och låt signalhornet ljuda under tiden.', 'The conveyor starts at once. Make it wait for two seconds, and sound the horn in the meantime.'),
+           [('switch', 'bStart', ('Start', 'Start')), ('val', 'fbDelay.ET', ('Tid', 'Time')), ('out', 'bHorn', ('Signalhorn', 'Horn')), ('out', 'bConveyor', ('Band', 'Conveyor'))]),
+ 'count': ('VAR\n    BoxSensor : Bool;   // {}\n    Reset     : Bool;\n    Full      : Bool;   // {}\n    fbCount   : CTU;\nEND_VAR', (('givare vid bandet', 'sensor at the conveyor'), ('lampa: pallen är full', 'lamp: the pallet is full')), '#fbCount(CU := #BoxSensor,\n         R  := #Reset,\n         PV := 5);\n\n#Full := FALSE;\n',
+           ('Räknaren räknar redan. Tänd lampan när fem lådor har passerat, och släck den med Reset.', 'The counter already counts. Light the lamp when five boxes have passed, and switch it off with Reset.'),
+           [('push', 'BoxSensor', ('Låda', 'Box')), ('push', 'Reset', ('Reset', 'Reset')), ('val', 'fbCount.CV', ('Antal', 'Count')), ('out', 'Full', ('Full', 'Full'))]),
+ 'tank': ('VAR\n    fLevel : REAL;   // {}\n    xPump  : BOOL;   // {}\n    xAlarm : BOOL;   // {}\nEND_VAR', (('nivå, 0 till 100 procent', 'level, 0 to 100 percent'), ('pumpen fyller tanken', 'the pump fills the tank'), ('hög nivå', 'high level')), 'IF fLevel < 50.0 THEN\n    xPump := TRUE;\nELSE\n    xPump := FALSE;\nEND_IF;\n\nxAlarm := FALSE;\n',
+          ('Pumpen slår av och på runt 50 procent. Låt den starta under 30 och stanna över 80, och larma över 90. Tanken töms hela tiden. Häll i mer för att prova larmet.', 'The pump switches on and off around 50 percent. Make it start below 30 and stop above 80, and raise an alarm above 90. The tank drains all the time. Pour in more to test the alarm.'),
+          [('tank', '', ''), ('push', 'pour', ('Häll i', 'Pour in')), ('val', 'fLevel', ('Nivå', 'Level')), ('out', 'xPump', ('Pump', 'Pump')), ('out', 'xAlarm', ('Larm', 'Alarm'))]),
+}
+def tint(c): return re.sub(r'(^\s*(?://|#(?![\w"])(?!!)).*$|(?<=\s)//.*$|(?<=\s)# .*$)', r'<i>\1</i>', html.escape(c, quote=False), flags=re.M)
+def practice(d, cid):
+    k = d[0]
+    if k == 'robot': return f'<div class="prac go-lab"><h3>{e(("Prova i Robotlabbet", "Try it in the Robot lab"))}</h3><p>{e(d[2])}</p><a class="btn" href="{url("robot", "robot")}#{d[1]}">{e(("Öppna Robotlabbet", "Open the Robot lab"))}</a></div>'
+    if k == 'sort':
+        rows = ''.join(f'<fieldset data-a="{a}"><legend>{e(n)}</legend>' + ''.join(f'<label><input type="radio" name="{cid}-{i}" value="{j}"><span>{e(o)}</span></label>' for j, o in enumerate(d[1])) + '</fieldset>' for i, (n, a) in enumerate(d[2]))
+        return f'<div class="prac sort"><h3>{e(("Övning", "Practice"))}</h3>{rows}<button type="button" class="btn try">{e(("Rätta", "Check"))}</button><p class="res" role="status"></p></div>'
+    if k == 'term':
+        gs = ''.join(f'<li>{e(g[2])}<span class="sr"></span></li>' for g in d[1])
+        return f'<div class="prac tty" data-goals="{html.escape(json.dumps([g[:2] for g in d[1]]))}"><h3>{e(("Övning i terminalen", "Practice in the terminal"))}</h3><ul class="goals">{gs}</ul><div class="scr" role="log" tabindex="0" aria-label="{attr(("Terminalens svar", "Terminal output"))}"></div><form><label for="{cid}" class="ps"></label><input id="{cid}" type="text" aria-label="{attr(("Kommando", "Command"))}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button type="submit">{e(("Kör", "Run"))}</button></form><button type="button" class="zero">{e(("Börja om", "Start over"))}</button></div>'
+    if k == 'circuit':
+        w = lambda c, p: f'<path class="w {c}" d="{p}"/>'
+        svg = w('a', 'M40 60H120') + '<path class="w brk" d="M60 48 76 72M76 48 60 72"/>' + w('a s0f', 'M120 60H150') + '<path class="c0" d="M120 60H164M164 48V60"/>' + w('b', 'M164 60H240') + w('b', 'M240 60H290') + '<path class="c1" d="M290 60 332 38"/>' + w('k1', 'M334 60H400') + w('b', 'M250 60V160H290') + '<path class="ck" d="M290 160 332 138"/>' + w('k1', 'M334 160H380V60') + w('k1', 'M400 60H470') + '<rect class="coil" x="470" y="34" width="70" height="52"/>' + w('k1', 'M540 60H640')
+        txt = ''.join(f'<text x="{x}" y="{y}">{n}</text>' for x, y, n in ((18, 32, '+24 V'), (128, 32, '-S0'), (298, 24, '-S1'), (298, 124, '-K1'), (505, 66, '-K1'), (622, 32, '0 V')))
+        return f'<div class="prac relay"><h3>{e(("Övning: styr kretsen", "Practice: operate the circuit"))}</h3><p>{e(("Håll in Start, släpp och tryck sedan på Stopp. Bryt till sist ledaren medan motorn går.", "Hold Start, let go and then press Stop. Finally break the wire while the motor is running."))}</p><div class="cir"><svg viewBox="0 0 680 190" role="img" aria-label="{attr(("Schema: stoppknapp S0 i serie med startknapp S1 och spolen K1. Hjälpkontakten K1 är parallell med S1.", "Schematic: stop button S0 in series with start button S1 and coil K1. The auxiliary contact K1 is in parallel with S1."))}">{svg}{txt}</svg><div class="mot"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><path d="M50 50V14M50 50 81 68M50 50 19 68"/></svg><b>-M1</b></div></div><div class="io"><button type="button" data-b="start">Start</button><button type="button" data-b="stop">{e(("Stopp", "Stop"))}</button><button type="button" data-b="cut" aria-pressed="false">{e(("Bryt ledaren", "Break the wire"))}</button></div><p class="res" role="status"></p></div>'
+    decl, notes, start, task, panel = TASKS[d[1]]; b = ''
+    for kind, n, lab in panel:
+        if kind == 'push': b += f'<button type="button" data-in="{n}">{e(lab)}</button>'
+        elif kind == 'nc': b += f'<button type="button" data-in="{n}" data-nc>{e(lab)}</button>'
+        elif kind == 'switch': b += f'<button type="button" data-in="{n}" aria-pressed="false">{e(lab)}</button>'
+        elif kind == 'val': b += f'<p class="val" data-val="{n}">{e(lab)} <b>0</b></p>'
+        elif kind == 'out': b += f'<p class="lamp" data-out="{n}"><i></i>{e(lab)} <b>FALSE</b></p>'
+        else: b += '<div class="tank" aria-hidden="true"><i></i><u style="bottom:90%"></u><u style="bottom:80%"></u><u style="bottom:30%"></u></div>'
+    return f'<div class="prac plc" data-task="{d[1]}"><h3>{e(("Övning: ändra koden", "Practice: change the code"))}</h3><p>{e(task)}</p><div class="duo"><div class="src"><pre>{tint(decl.format(*(t(n) for n in notes)))}</pre><textarea rows="{start.count(chr(10)) + 4}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="{attr(("Programmet", "The program"))}">{e(start)}</textarea></div><div class="io">{b}</div></div><div class="acts"><button type="button" class="btn try">{e(("Prova programmet", "Test the program"))}</button><button type="button" class="zero">{e(("Börja om", "Start over"))}</button></div><p class="res" role="status"></p></div>'
+def rungs(keys): return '<ol class="rungs">' + ''.join(f'<li><a href="{url(*C[k]["slug"])}" data-course="{k}" data-n="{len(C[k]["lessons"])}"><h3>{e(C[k]["title"])}</h3><p>{e(C[k]["short"])}</p><span class="coil" aria-hidden="true">{"<i></i>" * len(C[k]["lessons"])}</span><span class="cnt">{len(C[k]["lessons"])} {e(("lektioner", "lessons"))}</span></a></li>' for k in keys) + '</ol>'
+def portal():
+    gs = ''.join(f'<section class="grp"><h2>{e(n)}</h2>{rungs(ks)}</section>' for n, ks in GROUPS)
+    return f'''<header class="wrap phead"><h1>{e(('Lär dig det som får fabriken att gå', 'Learn what keeps the factory running'))}</h1><p class="lead">{e(('Nio korta kurser, från elschemat till molnet. Du läser lite, provar själv och svarar på en fråga. Allt är gratis och fungerar i webbläsaren.', 'Nine short courses, from the schematic to the cloud. You read a little, try it yourself and answer a question. Everything is free and works in the browser.'))}</p></header>
+<div class="wrap learn">{gs}<p class="muted keep">{e(('Ny inom området? Börja uppifrån. Dina framsteg sparas bara i din egen webbläsare.', 'New to the field? Start from the top. Your progress is kept only in your own browser.'))}</p></div>{ask_me()}'''
+def ask_me(): return f'''<section class="cta sec on-orange"><div class="wrap"><h2>{e(('Fastnat, eller saknar du en kurs?', 'Stuck, or missing a course?'))}</h2><div class="acts"><a class="btn" href="{url('kontakt','contact')}">{e(('Fråga mig', 'Ask me'))}</a>{mail()}</div></div></section>'''
+def course(k):
+    def body():
+        c = C[k]; ls = ''; n = len(c['lessons']); nxt = ORDER[(ORDER.index(k) + 1) % len(ORDER)]
+        for i, l in enumerate(c['lessons']):
+            q = l['ask']; m = len(q['options']); turn = (i * 2 + ORDER.index(k)) % m; order = [(j + turn) % m for j in range(m)]
+            ls += f'<section class="les" id="{i + 1}"><h2>{e(l["h"])}</h2>' + ''.join(f'<p>{t(p)}</p>' for p in l['text']) + (f'<pre class="snip" tabindex="0">{tint(t(l["code"]))}</pre>' if l['code'] else '') + (practice(l['do'], f'{k}{i}') if l['do'] else '')
+            ls += f'<div class="ask" role="group" aria-label="{attr(("Fråga", "Question"))}" data-c="{k}" data-i="{i}" data-right="{q["right"]}" data-why="{attr(q["why"])}"><p class="qn">{e(q["q"])}</p>' + ''.join(f'<button type="button" data-k="{j}">{e(q["options"][j])}</button>' for j in order) + '<p class="res" role="status"></p></div></section>'
+        toc = ''.join(f'<li><a href="#{i + 1}" data-c="{k}">{e(l["h"])}<span class="sr"></span></a></li>' for i, l in enumerate(c['lessons']))
+        return f'''<header class="wrap phead crs"><p><a class="go" href="{url('larportal', 'learn')}">{e(('Alla kurser', 'All courses'))}</a></p><h1>{e(c['title'])}</h1><p class="lead">{e(c['intro'])}</p><p class="muted"><b>{e(('Du behöver:', 'You need:'))}</b> {e(c['need'])}</p></header>
+<div class="wrap course learn"><nav class="toc" aria-label="{attr(('Lektioner', 'Lessons'))}"><ol>{toc}</ol></nav><div class="lessons">{ls}<p class="next">{e(('Nästa kurs', 'Next course'))}<a href="{url(*C[nxt]['slug'])}">{e(C[nxt]['title'])}</a></p><p class="muted tm">{e(('Kursen är fristående. Produktnamnen tillhör respektive företag. På riktiga anläggningar gäller alltid tillverkarens anvisningar och platsens säkerhetsregler.', 'This course is independent. Product names belong to their companies. On real plants the manufacturer’s instructions and the site safety rules always apply.'))}</p></div></div>{ask_me()}'''
+    return body
+
 PAGES = [
+ ('larportal', 'learn', None, portal, ('Lärportal: PLC, SCADA, robotik, Linux och moln | Salman Yahya', 'Learn PLC, SCADA, robotics, Linux and cloud | Salman Yahya'), ('Gratis kurser med övningar i webbläsaren: elkonstruktion, WAGO, Beckhoff, Siemens, SCADA, robotik, Linux, cybersäkerhet och moln.', 'Free courses with practice in the browser: electrical design, WAGO, Beckhoff, Siemens, SCADA, robotics, Linux, cybersecurity and cloud.')),
+ *((*c['slug'], None, course(c['key']), tuple(f'{x} | {y}' for x, y in zip(c['title'], ('Gratis kurs, Salman Yahya', 'Free course, Salman Yahya'))), c['short']) for c in COURSES),
  ('robot', 'robot', '', lab, ('Robotlabb: programmera en robotarm i RAPID | Salman Yahya', 'Robot lab: program a robot arm in RAPID | Salman Yahya'), ('Skriv RAPID-kod och kör en robotarm i 3D direkt i webbläsaren, eller styr den för hand och se koden skrivas.', 'Write RAPID code and run a robot arm in 3D in your browser, or move it by hand and watch the code being written.')),
  ('', '', 'index', home, ('Salman Yahya | Automation och molnsystem i Göteborg', 'Salman Yahya | Automation and cloud systems in Gothenburg'), ('Automations- och molnsystemarkitekt i Göteborg. PLC, SCADA och robotik som arbetar ihop med Linux, cybersäkerhet och moln.', 'Automation and cloud systems architect in Gothenburg. PLC, SCADA and robotics working together with Linux, cybersecurity and cloud.')),
  ('projekt', 'projects', None, projects, ('Projekt | Salman Yahya', 'Projects | Salman Yahya'), ('Projekt inom PLC, SCADA, radar, robotik och fullstackutveckling.', 'Projects in PLC, SCADA, radar, robotics and full-stack development.')),
@@ -276,7 +340,7 @@ def page(sv, en, body, title, desc):
 <meta name="theme-color" content="#e4e9eb"><link rel="icon" href="/images/mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/images/icon-180.png">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&amp;display=swap">
-<link rel="stylesheet" href="/css/site.css?v=5"><script src="/js/site.js?v=5" defer></script>{'<script src="/js/robot.js?v=1" defer></script>' if 'class="stage"' in body else ''}{'<script src="/js/rapid.js?v=1" defer></script><script src="/js/play.js?v=1" defer></script>' if 'data-play' in body else ''}{ld}</head>
+<link rel="stylesheet" href="/css/site.css?v=6"><script src="/js/site.js?v=5" defer></script>{'<script src="/js/robot.js?v=1" defer></script>' if 'class="stage"' in body else ''}{'<script src="/js/rapid.js?v=1" defer></script><script src="/js/play.js?v=2" defer></script>' if 'data-play' in body else ''}{'<script src="/js/learn.js?v=1" defer></script>' if 'data-course' in body or 'class="ask"' in body else ''}{ld}</head>
 <body><a class="skip" href="#main">{e(('Hoppa till innehållet', 'Skip to content'))}</a>
 <header class="top"><div class="wrap"><a class="brand" href="{url('', '')}">{MARK}Salman Yahya</a><button class="burger" type="button" aria-expanded="false" aria-controls="nav" data-open="{e(('Meny', 'Menu'))}" data-close="{e(('Stäng', 'Close'))}">{e(('Meny', 'Menu'))}</button><nav class="nav" id="nav" aria-label="{e(('Huvudmeny', 'Main menu'))}">{nav}<a class="lang" href="{other}" lang="{t(('en', 'sv'))}" hreflang="{t(('en', 'sv'))}">{t(('English', 'Svenska'))}</a></nav></div></header>
 <main id="main">{body}</main>

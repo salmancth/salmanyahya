@@ -152,6 +152,6 @@
   const frame = dt => { const n = Math.ceil(dt * rate / .006) || 1, h = dt * rate / n; for (let i = 0; i < n; i++) { if (run && mode !== 'pause') { try { advance(h); } catch (e) { wrong(e); } } physics(run ? h : dt / n); } byHand(dt); if (held) physics(0);
     const r = `X ${Math.round(tcp[0])}  Y ${Math.round(tcp[1])}  Z ${Math.round(tcp[2])}`; if (r !== was) read.textContent = was = r; if ($('.vac').getAttribute('aria-pressed') !== String(!!vac)) $('.vac').setAttribute('aria-pressed', !!vac);
     B.forEach((b, i) => { S.blocks[i] = b.p; }); S.tcp = tcp; S.on = !!vac; const x = moved; moved = false; return x; };
-  S.spot = [...SPOT, 0]; S.frame = frame; load(0); document.fonts?.ready.then(() => size()); addEventListener('resize', size); lab.classList.add('ready');
+  S.spot = [...SPOT, 0]; S.frame = frame; const pick = EX[+location.hash.slice(1)] ? +location.hash.slice(1) : 0; $('.pick').value = pick; load(pick); document.fonts?.ready.then(() => size()); addEventListener('resize', size); lab.classList.add('ready');
   lab.test = { frame, get: () => ({ tcp: tcp.map(v => +v.toFixed(1)), vac, held: held && held.n, mode, done, pp, b: B.map(b => b.p.map(Math.round)), log: [...log.children].map(p => p.textContent), mark, kindOf }), load, launch, jog: j => { jog = j; ramp = 400; if (!j) settle(); }, back };   // used by the automated test
 })();

@@ -18,6 +18,8 @@
 
 **Robot lab.** `/robot` runs RAPID code on the same arm. `site/js/rapid.js` reads the language, `site/js/play.js` moves the robot and writes code from hand control. The example programs are in `build.py`.
 
+**Learning portal.** `/larportal` lists the courses as rungs in a ladder diagram. The coil fills as lessons are finished. Course text is in `courses.py`, the practice (PLC, relay circuit, terminal) in `site/js/learn.js`.
+
 **Voice.** Plain and concrete. Name the machine, the tool or the result. No buzzwords, no emojis.
 
 **Editing.** Text is in `build.py` as (Swedish, English) pairs. Run `python build.py`. Colours are at the top of `site/css/site.css`.
