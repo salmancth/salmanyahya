@@ -102,7 +102,7 @@ SK = [
  (('Robotik', 'Robotics'), ('Industrirobotar, robotprogrammering, robotsimulering, mekatronik', 'Industrial robots, robot programming, robot simulation, mechatronics')),
  (('Mjukvara', 'Software'), ('C#, .NET, Blazor, Python, JavaScript, PHP, SQL, PowerShell, API-utveckling', 'C#, .NET, Blazor, Python, JavaScript, PHP, SQL, PowerShell, API development')),
  (('Moln och drift', 'Cloud and operations'), ('Azure, AWS, Docker, Terraform, Git, CI/CD, Windows Server, virtualisering, backup', 'Azure, AWS, Docker, Terraform, Git, CI/CD, Windows Server, virtualisation, backup')),
- (('Cybersäkerhet', 'Cybersecurity'), ('Säkerhet i nätverk och moln, konton och behörigheter i Microsoft Entra', 'Network and cloud security, accounts and access in Microsoft Entra')),
+ (('Cybersäkerhet', 'Cybersecurity'), ('Brandväggar, NIS2, ISO 27001, säkerhet i nätverk och moln, konton och behörigheter i Microsoft Entra', 'Firewalls, NIS2, ISO 27001, network and cloud security, accounts and access in Microsoft Entra')),
  (('El och elektronik', 'Electrical and electronics'), ('Elkonstruktion, ElCad, MATLAB, Simulink, kretsteori, kraftelektronik', 'Electrical design, ElCad, MATLAB, Simulink, circuit theory, power electronics')),
  (('RF och sensorer', 'RF and sensors'), ('CST Studio Suite, antenndesign, mikrovågsteknik, EM-simulering', 'CST Studio Suite, antenna design, microwave engineering, EM simulation')),
  (('Språk', 'Languages'), ('Svenska och engelska flytande. Bengali är modersmål.', 'Fluent Swedish and English. Bengali is my native language.')),
