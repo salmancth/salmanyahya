@@ -107,7 +107,7 @@ SK = [
  (('RF och sensorer', 'RF and sensors'), ('CST Studio Suite, antenndesign, mikrovågsteknik, EM-simulering', 'CST Studio Suite, antenna design, microwave engineering, EM simulation')),
  (('Språk', 'Languages'), ('Svenska och engelska flytande. Bengali är modersmål.', 'Fluent Swedish and English. Bengali is my native language.')),
 ]
-NAV = [('projekt', 'projects', ('Projekt', 'Projects')), ('erfarenhet', 'experience', ('Erfarenhet', 'Experience')), ('kontakt', 'contact', ('Kontakt', 'Contact'))]
+NAV = [('robot', 'robot', ('Robotlabb', 'Robot lab')), ('projekt', 'projects', ('Projekt', 'Projects')), ('erfarenhet', 'experience', ('Erfarenhet', 'Experience')), ('kontakt', 'contact', ('Kontakt', 'Contact'))]
 def url(sv, en, lang=None): return ('/' + sv) if (L if lang is None else lang) == 0 else '/en/' + en
 
 def art(k): return f'<div class="art" aria-hidden="true">{ART[k][0]()}</div>'
@@ -121,13 +121,10 @@ def td(foot=''):
     m = t(('jan,feb,mar,apr,maj,jun,jul,aug,sep,okt,nov,dec', 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec'))
     return f'<div class="td" data-months="{m}"><div class="td-axis" aria-hidden="true"><span></span><div class="years">{yrs}</div></div><div class="td-body"><ol>{rows}</ol><div class="scan" aria-hidden="true"><i></i><b></b></div></div></div>{foot}'
 
-ROBOT = lambda: f'''<div class="stage"><button class="pause" type="button" data-pause="{e(('Pausa robotarmen', 'Pause the robot arm'))}" data-play="{e(('Starta robotarmen', 'Start the robot arm'))}" aria-label="{e(('Pausa robotarmen', 'Pause the robot arm'))}"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path class="pa" d="M3 2h4v14H3zM11 2h4v14h-4z"/><path class="pl" d="M4 1.5v15L16 9z"/></svg></button>
-<svg class="robot" viewBox="0 60 800 520" role="img" aria-label="{e(('En robotarm staplar sex block: PLC, robotik, SCADA, Linux, cybersäkerhet och moln', 'A robot arm stacks six blocks: PLC, robotics, SCADA, Linux, cybersecurity and cloud'))}"><rect y="60" width="800" height="520" fill="transparent"/>
-<path d="M590 580 612 452a42 42 0 0 1 76 0L710 580Z" fill="#0b2530"/>
-<path class="cable" fill="none" stroke="#0b2530" stroke-width="6" stroke-linecap="round"/>
-<g class="l2"><path fill="#ff5b14"/><circle r="0"/></g><g class="l1"><path fill="#ff5b14"/><circle r="22" fill="#0b2530"/><circle r="8" fill="#e4e9eb"/><circle cx="300" r="17" fill="#0b2530"/><circle cx="300" r="6" fill="#e4e9eb"/></g>
-{''.join(f'<g class="blk"><rect x="-100" y="1.5" width="200" height="43" rx="6" fill="{f}" stroke="#0b2530" stroke-width="3"/><text y="24" fill="{c}">{e(n)}</text></g>' for n, f, c in (('PLC', '#0b2530', '#fff'), (('Robotik', 'Robotics'), '#ff5b14', '#0b2530'), ('SCADA', '#aebdc3', '#0b2530'), ('Linux', '#f6f8f9', '#0b2530'), (('Cybersäkerhet', 'Cybersecurity'), '#0b2530', '#fff'), (('Moln', 'Cloud'), '#f6f8f9', '#0b2530')))}
-<g class="grip"><rect x="-8" y="0" width="16" height="36" fill="#0b2530"/><rect x="-34" y="32" width="68" height="13" rx="3" fill="#0b2530"/><path class="jaw" d="M-30 44h12v20h-12z" fill="#0b2530"/><path class="jaw" d="M18 44h12v20H18z" fill="#0b2530"/><circle r="13" fill="#0b2530"/><circle r="4.500" fill="#e4e9eb"/></g></svg></div>'''
+# Names on the robot's blocks, bottom to top. Colours are in js/robot.js; new names need new pictures in images/robot-*.webp.
+BLOCKS = ['PLC', ('Robotik', 'Robotics'), 'SCADA', 'Linux', ('Cybersäkerhet', 'Cybersecurity'), ('Moln', 'Cloud')]
+ROBOT = lambda: f'''<div class="stage" data-blocks="{html.escape(json.dumps([t(b) for b in BLOCKS], ensure_ascii=False))}"><button class="pause" type="button" hidden data-pause="{e(('Pausa robotarmen', 'Pause the robot arm'))}" data-play="{e(('Starta robotarmen', 'Start the robot arm'))}" aria-label="{e(('Pausa robotarmen', 'Pause the robot arm'))}"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path class="pa" d="M3 2h4v14H3zM11 2h4v14h-4z"/><path class="pl" d="M4 1.5v15L16 9z"/></svg></button>
+<img src="/images/robot-{t(('sv','en'))}.webp" width="1600" height="1320" alt="{e(('En robotarm staplar sex block: PLC, robotik, SCADA, Linux, cybersäkerhet och moln', 'A robot arm stacks six blocks: PLC, robotics, SCADA, Linux, cybersecurity and cloud'))}"></div>'''
 
 # The address never appears in the page source: js/site.js decodes it when a person clicks.
 # To change it:  ''.join(f'{ord(c) ^ 42:02x}' for c in reversed('name@example.com')), here and in site/api/contact.php
@@ -156,7 +153,7 @@ def home():
     panels = ''.join(f'<article class="panel p-{ART[p["art"]][1]}">{art(p["art"])}<div class="txt"><h3>{e(p["h"])}</h3><p class="lead">{e(p["s"])}</p><p>{e(p["org"])}, {p["y"]}</p></div></article>' for p in (P[1], P[7], P[8], P[0]))
     return f'''<section class="hero"><div class="wrap"><div class="hero-t"><h1>{e(('Jag får maskiner och moln att arbeta ihop.', 'I make machines and cloud work together.'))}</h1>
 <p class="lead">{e(('Salman Yahya, automations- och molnsystemarkitekt i Göteborg. Jag bygger hela vägen från PLC, SCADA och robotik till Linux, cybersäkerhet och moln.', 'Salman Yahya, automation and cloud systems architect in Gothenburg. I build the whole way from PLC, SCADA and robotics to Linux, cybersecurity and cloud.'))}</p>
-<div class="acts"><a class="btn" href="{url('kontakt','contact')}">{e(('Kontakta mig', 'Contact me'))}</a><a class="go" href="{url('projekt','projects')}">{e(('Se projekten', 'See the projects'))}</a></div></div>{ROBOT()}</div></section>
+<div class="acts"><a class="btn" href="{url('kontakt','contact')}">{e(('Kontakta mig', 'Contact me'))}</a><a class="go" href="{url('projekt','projects')}">{e(('Se projekten', 'See the projects'))}</a><a class="go" href="{url('robot','robot')}">{e(('Kör roboten själv', 'Drive the robot yourself'))}</a></div></div>{ROBOT()}</div></section>
 <section class="sec"><div class="wrap"><h2 class="cap-h">{e(('Från sensorn på golvet till tjänsten i molnet', 'From the sensor on the floor to the service in the cloud'))}</h2><div class="caps">{''.join(f'<div class="cap"><h3 class="verb">{e(v)}</h3><p class="lead">{t(d)}</p></div>' for v, d in caps)}</div></div></section>
 <section class="dark sec"><div class="wrap"><div class="cap bare"><h3 class="verb">{e(('Felsöka', 'Debug'))}</h3><p class="lead">{t(('<b>Linux och felsökning.</b> Jag läser loggarna, ringar in felet och kontrollerar att allt fungerar igen. Så här kan det se ut.', '<b>Linux and troubleshooting.</b> I read the logs, narrow down the fault and check that everything works again. Here is an example.'))}</p></div>{fix()}</div></section>
 <div style="height:var(--sec)"></div>
@@ -194,7 +191,75 @@ def contact():
 <div class="contact"><dl><dt>{e(('E-post', 'Email'))}</dt><dd>{mail()}</dd><dt>{e(('Telefon', 'Phone'))}</dt><dd><a href="tel:{TEL}">{TELH}</a></dd><dt>LinkedIn</dt><dd><a href="{LI}">salman-yahya</a></dd><dt>{e(('Plats', 'Location'))}</dt><dd>{e(('Västra Frölunda, Göteborg', 'Västra Frölunda, Gothenburg'))}</dd></dl>
 <form id="contact" novalidate {data}>{f('name', ('Namn', 'Name'), ('Skriv ditt namn.', 'Enter your name.'), ac='name')}{f('email', ('E-post', 'Email'), ('Skriv en giltig e-postadress, till exempel namn@foretag.se.', 'Enter a valid email address, for example name@company.com.'), 'email', 'email')}{f('subject', ('Ämne', 'Subject'), ('Skriv ett ämne.', 'Enter a subject.'))}{f('message', ('Meddelande', 'Message'), ('Skriv ett meddelande.', 'Write a message.'), 'area')}<div><button class="btn" type="submit">{e(('Skicka meddelande', 'Send message'))}</button></div><p class="note" role="status"></p></form></div></div>'''
 
+# Robot lab: example programs. js/rapid.js reads the language, js/play.js moves the robot.
+def rt(n, x, y, z): return f'  CONST robtarget {n}:=[[{x},{y},{z}],[0,0,1,0],[0,0,0,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]];\n'
+def examples():
+    c = lambda sv, en: '! ' + t((sv, en)) + '\n'
+    pick = 'MODULE MainModule\n  ' + c('Positioner i mm: [x, y, z]', 'Positions in mm: [x, y, z]') + rt('pHome', 1400, 0, 900) + rt('pPick', 2000, -400, 200) + rt('pPlace', 1200, 0, 200) + '\n  PROC main()\n    MoveJ pHome, v1000, z50, tVacuum;\n\n    ' + c('Hämta block A', 'Pick up block A') + '''    MoveJ Offs(pPick,0,0,300), v1500, z50, tVacuum;
+    MoveL pPick, v500, fine, tVacuum;
+    Set doVacuum;
+    WaitTime 0.3;
+    MoveL Offs(pPick,0,0,300), v1000, z50, tVacuum;
+
+    ''' + c('Lämna det på den orange markeringen', 'Put it on the orange mark') + '''    MoveJ Offs(pPlace,0,0,300), v1500, z50, tVacuum;
+    MoveL pPlace, v500, fine, tVacuum;
+    Reset doVacuum;
+    WaitTime 0.3;
+    MoveL Offs(pPlace,0,0,300), v1000, z50, tVacuum;
+    MoveJ pHome, v1500, fine, tVacuum;
+  ENDPROC
+ENDMODULE'''
+    tower = 'MODULE MainModule\n' + rt('pHome', 1400, 0, 900) + rt('pPick', 2000, -400, 200) + rt('pPlace', 1200, 0, 200) + '''
+  PROC main()
+    FOR i FROM 0 TO 2 DO
+      TPWrite "Block " \\Num:=i+1;
+      ''' + c('Blocken står 400 mm isär och är 200 mm höga', 'The blocks stand 400 mm apart and are 200 mm high') + '''      Grip Offs(pPick,0,i*400,0);
+      Release Offs(pPlace,0,0,i*200);
+    ENDFOR
+    MoveJ pHome, v2000, fine, tVacuum;
+  ENDPROC
+
+  PROC Grip(robtarget p)
+    MoveJ Offs(p,0,0,500), v2000, z50, tVacuum;
+    MoveL p, v800, fine, tVacuum;
+    Set doVacuum;
+    WaitDI diVacuumOK, 1;
+    MoveL Offs(p,0,0,650), v1500, z50, tVacuum;
+  ENDPROC
+
+  PROC Release(robtarget p)
+    MoveJ Offs(p,0,0,300), v2000, z50, tVacuum;
+    MoveL p, v800, fine, tVacuum;
+    Reset doVacuum;
+    WaitTime 0.2;
+    MoveL Offs(p,0,0,300), v1500, z50, tVacuum;
+  ENDPROC
+ENDMODULE'''
+    path = 'MODULE MainModule\n' + rt('p10', 1200, -500, 700) + rt('p20', 1800, -500, 700) + rt('p30', 2000, 0, 700) + rt('p40', 1800, 500, 700) + rt('p50', 1200, 500, 700) + '\n  PROC main()\n    ' + c('MoveJ: robotens egen, snabbaste väg', "MoveJ: the robot's own, quickest way") + '    MoveJ p10, v1000, fine, tVacuum;\n    ' + c('MoveL: rak linje', 'MoveL: straight line') + '    MoveL p20, v600, fine, tVacuum;\n    ' + c('MoveC: båge genom p30 till p40', 'MoveC: arc through p30 to p40') + '    MoveC p30, p40, v600, fine, tVacuum;\n    ' + c('z100 rundar hörnet, fine stannar i punkten', 'z100 rounds the corner, fine stops at the point') + '''    MoveL p50, v600, z100, tVacuum;
+    MoveL p10, v600, fine, tVacuum;
+  ENDPROC
+ENDMODULE'''
+    empty = 'MODULE MainModule\n\n  PROC main()\n    ' + c('Skriv här, eller kör roboten för hand', 'Write here, or move the robot by hand') + '  ENDPROC\nENDMODULE'
+    return [pick, tower, path, empty]
+def lab():
+    b = lambda j, sv, en, d: f'<button type="button" class="k{j[0]}{"p" if j[1] == "+" else "m"}" data-j="{j}" aria-label="{e((sv, en))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="{d}"/></svg><span>{j[0].upper()}{"+" if j[1] == "+" else "−"}</span></button>'
+    UP, DN, LE, RI = 'M10 16V4M5 9l5-5 5 5', 'M10 4v12M5 11l5 5 5-5', 'M16 10H4M9 5l-5 5 5 5', 'M4 10h12M11 5l5 5-5 5'
+    opts = ''.join(f'<option value="{i}">{e(o)}</option>' for i, o in enumerate((('Hämta och lämna ett block', 'Pick and place a block'), ('Bygg ett torn med FOR', 'Build a tower with FOR'), ('Linjer och bågar', 'Lines and arcs'), ('Tomt program', 'Empty program'))))
+    ref = (('MoveJ', ('Tar robotens snabbaste väg till en punkt.', 'Takes the quickest way for the robot to a point.')), ('MoveL', ('Går i rak linje till en punkt.', 'Moves in a straight line to a point.')), ('MoveC', ('Går i en båge genom en punkt till nästa.', 'Moves in an arc through one point to the next.')), ('Offs(p,x,y,z)', ('En punkt förskjuten i millimeter.', 'A point shifted by millimetres.')),
+           ('Set, Reset', ('Slår på och av vakuumet, doVacuum.', 'Turn the vacuum, doVacuum, on and off.')), ('WaitTime, WaitDI', ('Väntar en tid eller på en signal.', 'Wait for a time or for a signal.')), ('v500, z50, fine', ('Fart i mm/s och hur nära punkten roboten ska gå.', 'Speed in mm/s and how close to the point to go.')), ('FOR, WHILE, IF, PROC', ('Slingor, villkor och egna rutiner.', 'Loops, conditions and your own routines.')))
+    return f'''<section class="lab-top wrap"><h1>{e(('Kör roboten själv', 'Drive the robot yourself'))}</h1><p class="lead">{e(('Skriv ett program i RAPID, ABB-robotarnas språk, och kör det. Eller dra i gripdonet, så skrivs koden åt dig.', 'Write a program in RAPID, the language of ABB robots, and run it. Or drag the gripper and the code is written for you.'))}</p></section>
+<section class="lab wrap" aria-label="{e(('Robotlabb', 'Robot lab'))}"><div class="stage" data-play data-blocks='["A","B","C"]'><p class="none">{e(('Din webbläsare kan inte visa 3D-bilden. Programmet går ändå att köra, och positionen visas i siffror.', 'Your browser cannot show the 3D picture. The program still runs, and the position is shown in numbers.'))}</p><div class="pts" aria-hidden="true"></div><i class="lift" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 2v16M6 6l4-4 4 4M6 14l4 4 4-4"/></svg></i><p class="pos"></p></div>
+<div class="hand"><div class="pad" role="group" aria-label="{e(('Kör för hand, i millimeter', 'Move by hand, in millimetres'))}">{b('y-', 'Bakåt i bilden, Y minus', 'Away from you, Y minus', UP)}{b('x+', 'Åt vänster, X plus', 'Left, X plus', LE)}{b('x-', 'Åt höger, X minus', 'Right, X minus', RI)}{b('y+', 'Mot dig, Y plus', 'Towards you, Y plus', DN)}{b('z+', 'Upp, Z plus', 'Up, Z plus', UP)}{b('z-', 'Ner, Z minus', 'Down, Z minus', DN)}</div>
+<div class="tools"><button type="button" class="vac" aria-pressed="false">{e(('Vakuum', 'Vacuum'))}</button><button type="button" class="back" disabled>{e(('Ångra steg', 'Undo step'))}</button><p>{e(('Uppgift: stapla A, B och C på den orange markeringen.', 'Task: stack A, B and C on the orange mark.'))}</p></div></div>
+<div class="prog"><div class="bar"><label class="sr" for="pick">{e(('Exempelprogram', 'Example program'))}</label><select id="pick" class="pick" autocomplete="off">{opts}</select><label class="spd"><span>{e(('Fart', 'Speed'))}</span><input class="speed" type="range" min="25" max="200" step="25" value="100" autocomplete="off"><output>100 %</output></label></div>
+<div class="ed"><div class="nums" aria-hidden="true"></div><div class="code"><pre aria-hidden="true"><code></code></pre><textarea aria-label="{e(('RAPID-kod', 'RAPID code'))}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div></div>
+<div class="say" role="log" aria-label="{e(('Meddelanden från roboten', 'Messages from the robot'))}" tabindex="0"></div>
+<div class="bar"><button type="button" class="run" data-go="{e(('Kör', 'Run'))}" data-stop="{e(('Pausa', 'Pause'))}" data-on="{e(('Fortsätt', 'Continue'))}">{e(('Kör', 'Run'))}</button><button type="button" class="step">{e(('Stega', 'Step'))}</button><button type="button" class="zero">{e(('Återställ', 'Reset'))}</button></div></div>
+<script type="application/json" class="examples">{json.dumps(examples(), ensure_ascii=False).replace('<', chr(92) + 'u003c')}</script><noscript><p>{e(('Robotlabbet behöver JavaScript.', 'The robot lab needs JavaScript.'))}</p></noscript></section>
+<section class="sec wrap"><h2 class="sub">{e(('Det här förstår roboten', 'What the robot understands'))}</h2><dl class="ref">{''.join(f'<div><dt>{e(a)}</dt><dd>{e(d)}</dd></div>' for a, d in ref)}</dl><p class="muted tm">{e(('Labbet är en förenklad simulator som jag har byggt själv. Den är inte kopplad till ABB, och kod till en riktig robot ska testas i RobotStudio först.', 'The lab is a simplified simulator that I built myself. It is not connected to ABB, and code for a real robot should be tested in RobotStudio first.'))}</p></section>{cta()}'''
+
 PAGES = [
+ ('robot', 'robot', '', lab, ('Robotlabb: programmera en robotarm i RAPID | Salman Yahya', 'Robot lab: program a robot arm in RAPID | Salman Yahya'), ('Skriv RAPID-kod och kör en robotarm i 3D direkt i webbläsaren, eller styr den för hand och se koden skrivas.', 'Write RAPID code and run a robot arm in 3D in your browser, or move it by hand and watch the code being written.')),
  ('', '', 'index', home, ('Salman Yahya | Automation och molnsystem i Göteborg', 'Salman Yahya | Automation and cloud systems in Gothenburg'), ('Automations- och molnsystemarkitekt i Göteborg. PLC, SCADA och robotik som arbetar ihop med Linux, cybersäkerhet och moln.', 'Automation and cloud systems architect in Gothenburg. PLC, SCADA and robotics working together with Linux, cybersecurity and cloud.')),
  ('projekt', 'projects', None, projects, ('Projekt | Salman Yahya', 'Projects | Salman Yahya'), ('Projekt inom PLC, SCADA, radar, robotik och fullstackutveckling.', 'Projects in PLC, SCADA, radar, robotics and full-stack development.')),
  ('erfarenhet', 'experience', None, experience, ('Erfarenhet, utbildning och kompetenser | Salman Yahya', 'Experience, education and skills | Salman Yahya'), ('Roller, utbildning och kompetenser inom automation, mjukvara och RF.', 'Roles, education and skills in automation, software and RF.')),
@@ -211,7 +276,7 @@ def page(sv, en, body, title, desc):
 <meta name="theme-color" content="#e4e9eb"><link rel="icon" href="/images/mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/images/icon-180.png">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&amp;display=swap">
-<link rel="stylesheet" href="/css/site.css?v=4"><script src="/js/site.js?v=4" defer></script>{ld}</head>
+<link rel="stylesheet" href="/css/site.css?v=5"><script src="/js/site.js?v=5" defer></script>{'<script src="/js/robot.js?v=1" defer></script>' if 'class="stage"' in body else ''}{'<script src="/js/rapid.js?v=1" defer></script><script src="/js/play.js?v=1" defer></script>' if 'data-play' in body else ''}{ld}</head>
 <body><a class="skip" href="#main">{e(('Hoppa till innehållet', 'Skip to content'))}</a>
 <header class="top"><div class="wrap"><a class="brand" href="{url('', '')}">{MARK}Salman Yahya</a><button class="burger" type="button" aria-expanded="false" aria-controls="nav" data-open="{e(('Meny', 'Menu'))}" data-close="{e(('Stäng', 'Close'))}">{e(('Meny', 'Menu'))}</button><nav class="nav" id="nav" aria-label="{e(('Huvudmeny', 'Main menu'))}">{nav}<a class="lang" href="{other}" lang="{t(('en', 'sv'))}" hreflang="{t(('en', 'sv'))}">{t(('English', 'Svenska'))}</a></nav></div></header>
 <main id="main">{body}</main>

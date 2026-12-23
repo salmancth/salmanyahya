@@ -14,7 +14,9 @@
 
 **Type.** Archivo only, except terminal text, which uses the computer's own monospace font. Wide and semibold for headings, normal width for text.
 
-**Motion.** Something moves because it works: the arm lifts, current flows, a signal goes high. Everything stops for visitors who prefer reduced motion.
+**Motion.** Something moves because it works: the arm lifts, current flows, a signal goes high. Everything stops for visitors who prefer reduced motion. The robot is a real 3D scene in `site/js/robot.js`, without libraries. When a stack is finished, a signal runs up through the blocks.
+
+**Robot lab.** `/robot` runs RAPID code on the same arm. `site/js/rapid.js` reads the language, `site/js/play.js` moves the robot and writes code from hand control. The example programs are in `build.py`.
 
 **Voice.** Plain and concrete. Name the machine, the tool or the result. No buzzwords, no emojis.
 
