@@ -425,10 +425,10 @@ def page(sv, en, body, title, desc):
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&amp;display=swap">
 <link rel="stylesheet" href="/css/site.css?v=10"><script src="/js/site.js?v=6" defer></script>{'<script src="/js/robot.js?v=1" defer></script>' if 'class="stage"' in body else ''}{'<script src="/js/rapid.js?v=1" defer></script><script src="/js/play.js?v=3" defer></script>' if 'data-play' in body else ''}{'<script src="/js/learn.js?v=4" defer></script>' if 'data-course' in body or 'class="ask"' in body else ''}{ld}</head>
-<body><a class="skip" href="#main">{e(('Hoppa till innehållet', 'Skip to content'))}</a>
+<body><!--email_off--><a class="skip" href="#main">{e(('Hoppa till innehållet', 'Skip to content'))}</a>
 <header class="top"><div class="wrap"><a class="brand" href="{url('', '')}">{MARK}Salman Yahya</a><button class="burger" type="button" aria-expanded="false" aria-controls="nav" data-open="{e(('Meny', 'Menu'))}" data-close="{e(('Stäng', 'Close'))}">{e(('Meny', 'Menu'))}</button><nav class="nav" id="nav" aria-label="{e(('Huvudmeny', 'Main menu'))}">{nav}<a class="lang" href="{other}" lang="{t(('en', 'sv'))}" hreflang="{t(('en', 'sv'))}">{t(('English', 'Svenska'))}</a></nav></div></header>
 <main id="main">{body}</main>
-<footer class="foot on-orange"><div class="wrap"><p>© 2026 Salman Yahya, {t(('Göteborg', 'Gothenburg'))}</p><a href="{LI}">LinkedIn</a><a href="{GH}">GitHub</a><a href="{other}" lang="{t(('en', 'sv'))}">{t(('English', 'Svenska'))}</a></div></footer></body></html>
+<footer class="foot on-orange"><div class="wrap"><p>© 2026 Salman Yahya, {t(('Göteborg', 'Gothenburg'))}</p><a href="{LI}">LinkedIn</a><a href="{GH}">GitHub</a><a href="{other}" lang="{t(('en', 'sv'))}">{t(('English', 'Svenska'))}</a></div></footer><!--/email_off--></body></html>
 '''
 for L in (0, 1):
     for sv, en, idx, fn, title, desc in PAGES:
