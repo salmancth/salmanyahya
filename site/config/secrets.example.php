@@ -5,5 +5,5 @@
 
 return [
     'SMTP_PASSWORD' => '',
-    'RECAPTCHA_SECRET_KEY' => '',
+    'TURNSTILE_SECRET' => '',
 ];

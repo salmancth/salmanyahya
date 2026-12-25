@@ -142,7 +142,7 @@ svg .contact{animation:contact 4s steps(1) infinite}@keyframes contact{0%,100%{o
 .skills h3{padding-bottom:.7rem;margin-bottom:.8rem;border-bottom:4px solid var(--orange)}
 .contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(2.5rem,7vw,8rem);padding-bottom:var(--sec)}
 .contact dt{color:var(--muted)}.contact dd{font-size:clamp(1.15rem,1.7vw,1.5rem);font-weight:560;margin-bottom:1.5rem;overflow-wrap:anywhere}
-form{display:grid;gap:1.4rem}
+form{display:grid;gap:1.4rem}.ts{min-height:65px}.ts:empty{min-height:0}
 label{display:block;font-weight:580;margin-bottom:.45rem}
 input,textarea{width:100%;font:inherit;color:inherit;background:var(--panel);border:2px solid #6d838c;border-radius:6px;padding:.85rem 1rem;min-height:3.3rem}
 textarea{min-height:11rem;resize:vertical}

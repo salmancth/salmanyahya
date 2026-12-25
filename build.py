@@ -132,6 +132,8 @@ ROBOT = lambda: f'''<div class="stage" data-blocks="{html.escape(json.dumps([t(b
 # To change it:  ''.join(f'{ord(c) ^ 42:02x}' for c in reversed('name@example.com')), here and in site/api/contact.php
 MAILX = '47454904414545465e5f456a494559044b53424b5304444b47464b59'
 def mail(): return f'''<span class="mail" aria-live="polite"><button type="button" class="go" data-m="{MAILX}">{e(('Visa e-postadress', 'Show email address'))}</button></span>'''
+# Cloudflare Turnstile, public site key. The secret key is only on the server (see site/config/secrets.php).
+TURNSTILE = '0x4AAAAAAHBbJk_wTOZc4rC3'
 def cta(): return f'''<section class="cta sec on-orange"><div class="wrap"><h2>{e(('Har ni en maskin som borde prata med molnet?', 'Got a machine that should be talking to the cloud?'))}</h2><div class="acts"><a class="btn" href="{url('kontakt','contact')}">{e(('Kontakta mig', 'Contact me'))}</a>{mail()}</div></div></section>'''
 
 # Troubleshooting demo. Each line: kind (c = command, o = output), text, step it belongs to.
@@ -183,7 +185,7 @@ def experience():
 <section class="dark sec" id="linux"><div class="wrap"><h2>{e(('Linux och felsökning', 'Linux and troubleshooting'))}</h2><p class="lead muted" style="margin-top:1.4rem">{e(('Ubuntu, Bash-skript, Nginx, loggar och tjänster, nätverk, Docker och WSL. Jag börjar med symptomet, letar upp orsaken och kontrollerar resultatet.', 'Ubuntu, Bash scripts, Nginx, logs and services, networks, Docker and WSL. I start with the symptom, find the cause and check the result.'))}</p>{fix()}</div></section>{cta()}'''
 
 def contact():
-    d = dict(sending=('Skickar…', 'Sending…'), ok=('Tack! Ditt meddelande är skickat.', 'Thank you! Your message has been sent.'), fail=('Meddelandet kunde inte skickas. Mejla mig i stället på %.', 'The message could not be sent. Please email me at % instead.'))
+    d = dict(sending=('Skickar…', 'Sending…'), human=('Vänta tills robotkontrollen ovanför knappen är klar och skicka sedan igen.', 'Wait until the robot check above the button is done, then send again.'), ok=('Tack! Ditt meddelande är skickat.', 'Thank you! Your message has been sent.'), fail=('Meddelandet kunde inte skickas. Mejla mig i stället på %.', 'The message could not be sent. Please email me at % instead.'))
     data = ' '.join(f'data-{k}="{e(v)}"' for k, v in d.items())
     def f(i, lab, err, typ='text', ac=''): 
         a = f'id="{i}" name="{i}" required aria-describedby="{i}-e"'
@@ -191,7 +193,7 @@ def contact():
         return f'<div><label for="{i}">{e(lab)}</label>{x}<p class="err" id="{i}-e">{e(err)}</p></div>'
     return f'''<div class="wrap"><header class="phead"><h1>{e(('Berätta vad ni vill få att fungera', 'Tell me what you want to get working'))}</h1><p class="lead">{e(('Jag är öppen för konsultuppdrag, projektsamarbeten, teknisk rådgivning och roller inom automation och molnarkitektur. Jag svarar oftast inom 24 timmar på vardagar.', 'I am open to consulting, project collaborations, technical advice and roles in automation and cloud architecture. I usually reply within 24 hours on weekdays.'))}</p></header>
 <div class="contact"><dl><dt>{e(('E-post', 'Email'))}</dt><dd>{mail()}</dd><dt>{e(('Telefon', 'Phone'))}</dt><dd><a href="tel:{TEL}">{TELH}</a></dd><dt>LinkedIn</dt><dd><a href="{LI}">salman-yahya</a></dd><dt>{e(('Plats', 'Location'))}</dt><dd>{e(('Västra Frölunda, Göteborg', 'Västra Frölunda, Gothenburg'))}</dd></dl>
-<form id="contact" novalidate {data}>{f('name', ('Namn', 'Name'), ('Skriv ditt namn.', 'Enter your name.'), ac='name')}{f('email', ('E-post', 'Email'), ('Skriv en giltig e-postadress, till exempel namn@foretag.se.', 'Enter a valid email address, for example name@company.com.'), 'email', 'email')}{f('subject', ('Ämne', 'Subject'), ('Skriv ett ämne.', 'Enter a subject.'))}{f('message', ('Meddelande', 'Message'), ('Skriv ett meddelande.', 'Write a message.'), 'area')}<div><button class="btn" type="submit">{e(('Skicka meddelande', 'Send message'))}</button></div><p class="note" role="status"></p></form></div></div>'''
+<form id="contact" novalidate {data}>{f('name', ('Namn', 'Name'), ('Skriv ditt namn.', 'Enter your name.'), ac='name')}{f('email', ('E-post', 'Email'), ('Skriv en giltig e-postadress, till exempel namn@foretag.se.', 'Enter a valid email address, for example name@company.com.'), 'email', 'email')}{f('subject', ('Ämne', 'Subject'), ('Skriv ett ämne.', 'Enter a subject.'))}{f('message', ('Meddelande', 'Message'), ('Skriv ett meddelande.', 'Write a message.'), 'area')}<div class="ts" data-key="{TURNSTILE}"></div><div><button class="btn" type="submit">{e(('Skicka meddelande', 'Send message'))}</button></div><p class="note" role="status"></p></form></div></div>'''
 
 # Robot lab: example programs. js/rapid.js reads the language, js/play.js moves the robot.
 def rt(n, x, y, z): return f'  CONST robtarget {n}:=[[{x},{y},{z}],[0,0,1,0],[0,0,0,0],[9E+09,9E+09,9E+09,9E+09,9E+09,9E+09]];\n'
@@ -422,7 +424,7 @@ def page(sv, en, body, title, desc):
 <meta name="theme-color" content="#e4e9eb"><link rel="icon" href="/images/mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/images/icon-180.png">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&amp;display=swap">
-<link rel="stylesheet" href="/css/site.css?v=9"><script src="/js/site.js?v=5" defer></script>{'<script src="/js/robot.js?v=1" defer></script>' if 'class="stage"' in body else ''}{'<script src="/js/rapid.js?v=1" defer></script><script src="/js/play.js?v=3" defer></script>' if 'data-play' in body else ''}{'<script src="/js/learn.js?v=4" defer></script>' if 'data-course' in body or 'class="ask"' in body else ''}{ld}</head>
+<link rel="stylesheet" href="/css/site.css?v=10"><script src="/js/site.js?v=6" defer></script>{'<script src="/js/robot.js?v=1" defer></script>' if 'class="stage"' in body else ''}{'<script src="/js/rapid.js?v=1" defer></script><script src="/js/play.js?v=3" defer></script>' if 'data-play' in body else ''}{'<script src="/js/learn.js?v=4" defer></script>' if 'data-course' in body or 'class="ask"' in body else ''}{ld}</head>
 <body><a class="skip" href="#main">{e(('Hoppa till innehållet', 'Skip to content'))}</a>
 <header class="top"><div class="wrap"><a class="brand" href="{url('', '')}">{MARK}Salman Yahya</a><button class="burger" type="button" aria-expanded="false" aria-controls="nav" data-open="{e(('Meny', 'Menu'))}" data-close="{e(('Stäng', 'Close'))}">{e(('Meny', 'Menu'))}</button><nav class="nav" id="nav" aria-label="{e(('Huvudmeny', 'Main menu'))}">{nav}<a class="lang" href="{other}" lang="{t(('en', 'sv'))}" hreflang="{t(('en', 'sv'))}">{t(('English', 'Svenska'))}</a></nav></div></header>
 <main id="main">{body}</main>

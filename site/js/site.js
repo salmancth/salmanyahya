@@ -94,9 +94,18 @@
     const ok = f => { const v = f.checkValidity() && f.value.trim() !== ''; f.setAttribute('aria-invalid', !v); return v; };
     const fields = $$('input,textarea', form);
     fields.forEach(f => f.addEventListener('blur', () => { if (f.value || f.hasAttribute('aria-invalid')) ok(f); }));
+    /* Cloudflare Turnstile: the server only accepts a message with a fresh token */
+    const ts = $('.ts', form); let widget = null;
+    window.onTurnstile = () => { widget = window.turnstile.render(ts, { sitekey: ts.dataset.key, action: 'contact', theme: 'light', size: 'flexible', language: document.documentElement.lang }); };
+    const api = document.createElement('script');
+    api.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstile'; api.async = true;
+    document.head.append(api);
     form.addEventListener('submit', async e => {
       e.preventDefault(); note.textContent = '';
       const bad = fields.filter(f => !ok(f)); if (bad.length) return bad[0].focus();
+      if (widget === null || !window.turnstile.getResponse(widget)) {
+        note.className = 'note bad'; note.textContent = widget === null ? T.fail.replace('%', address()) : T.human; return;
+      }
       const text = btn.textContent; btn.disabled = true; btn.textContent = T.sending;
       let good = false;
       try {
@@ -105,6 +114,7 @@
       } catch { }
       note.className = 'note' + (good ? '' : ' bad'); note.textContent = good ? T.ok : T.fail.replace('%', address());
       if (good) { form.reset(); fields.forEach(f => f.removeAttribute('aria-invalid')); }
+      window.turnstile.reset(widget);                        // a token works only once
       btn.disabled = false; btn.textContent = text;
     });
   }

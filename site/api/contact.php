@@ -56,13 +56,20 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     exit();
 }
 
+// Only people: the browser sends a Cloudflare Turnstile token, checked here before any mail is sent
+require_once __DIR__ . '/../config/secrets.php';
+if (!passesTurnstile($data['cf-turnstile-response'] ?? null)) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => $language === 'sv' ? 'Robotkontrollen misslyckades. Försök igen.' : 'The robot check failed. Please try again.']);
+    exit();
+}
+
 // Sanitize inputs
 $name = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
 $subject = htmlspecialchars($subject, ENT_QUOTES, 'UTF-8');
 $message = htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
 
 // SMTP Configuration (password comes from config/secrets.php)
-require_once __DIR__ . '/../config/secrets.php';
 // Salman's address, encoded so that it is not readable in the public code (see build.py)
 $inbox = implode('', array_map(fn($h) => chr(hexdec($h) ^ 42), array_reverse(str_split('47454904414545465e5f456a494559044b53424b5304444b47464b59', 2))));
 $smtp_config = [
@@ -118,6 +125,41 @@ try {
             ? 'Ett fel uppstod vid skickandet. Försök igen senare.' 
             : 'An error occurred while sending. Please try again later.'
     ]);
+}
+
+/**
+ * Ask Cloudflare whether the token is real, unused and made on this site's contact form.
+ * If Cloudflare cannot be reached the answer is no: the page then shows the email address instead.
+ */
+function passesTurnstile($token) {
+    if (!is_string($token) || $token === '' || strlen($token) > 2048) {
+        return false;
+    }
+    $curl = curl_init('https://challenges.cloudflare.com/turnstile/v0/siteverify');
+    curl_setopt_array($curl, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => http_build_query([
+            'secret' => getSecret('TURNSTILE_SECRET'),
+            'response' => $token,
+            'remoteip' => $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '', // also right behind Cloudflare's proxy
+        ]),
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => 10,
+    ]);
+    $body = curl_exec($curl);
+    $status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+    $result = is_string($body) ? json_decode($body, true) : null;
+    if ($status !== 200 || !is_array($result)) {
+        error_log("Turnstile: no usable answer (HTTP {$status}) " . curl_error($curl));
+        return false;
+    }
+    if (array_intersect(['missing-input-secret', 'invalid-input-secret'], $result['error-codes'] ?? [])) {
+        error_log('Turnstile: the secret key is missing or wrong');
+    }
+    return ($result['success'] ?? false) === true
+        && ($result['action'] ?? '') === 'contact'
+        && in_array($result['hostname'] ?? '', ['salmanyahya.com', 'www.salmanyahya.com'], true);
 }
 
 /**
