@@ -1,0 +1,205 @@
++++ Files and formats ¦ Filer och format
+## file-endings | What the ending tells you ¦ Vad ändelsen berättar
+| Ending | Is | ¦ | Ändelse | Är |
+| `.docx` `.xlsx` `.pptx` | document, spreadsheet, presentation | ¦ | `.docx` `.xlsx` `.pptx` | dokument, kalkylblad, presentation |
+| `.pdf` | finished document that looks the same everywhere | ¦ | `.pdf` | färdigt dokument som ser likadant ut överallt |
+| `.jpg` `.png` | picture | ¦ | `.jpg` `.png` | bild |
+| `.zip` | packed files | ¦ | `.zip` | packade filer |
+| `.exe` `.msi` `.bat` `.js` | **programs** that can do anything | ¦ | `.exe` `.msi` `.bat` `.js` | **program** som kan göra vad som helst |
+~~~sort A document or picture | A program ¦ Ett dokument eller en bild | Ett program
+holiday.jpg = 1
+invoice.pdf.exe = 2
+report.docx = 1
+setup.msi = 2
+picture.png.js = 2
+~~~
+? You rename photo.png to photo.jpg. What happens to the picture? ¦ Du döper om foto.png till foto.jpg. Vad händer med bilden?
+- It becomes a real JPG ¦ Den blir en riktig JPG
++ Nothing, only the label is wrong ¦ Inget, bara etiketten är fel
+= To change format you must open it and save as the other format. ¦ För att byta format måste du öppna den och spara som det andra formatet.
+## compress-files | Pack files into a zip ¦ Packa filer i en zip
+A zip collects many files into one and makes text much smaller. Photographs and films hardly become smaller, since they are already compressed. ¦ En zip samlar många filer till en och gör text mycket mindre. Foton och filmer blir knappt mindre, eftersom de redan är komprimerade.
+~~~calc
+A folder is 80 MB and becomes 20 MB as a zip. How many percent smaller? ¦ En mapp är 80 MB och blir 20 MB som zip. Hur många procent mindre? = 75 ± 0 %
+The mail allows 25 MB. How many files of 4 MB fit? ¦ Mejlen tillåter 25 MB. Hur många filer på 4 MB får plats? = 6 ± 0 {{files¦st}}
+~~~
+? You open a document inside a zip, change it and save. Later the change is gone. Why? ¦ Du öppnar ett dokument inuti en zip, ändrar och sparar. Senare är ändringen borta. Varför?
+- Zip files are read-only for ever ¦ Zip-filer är skrivskyddade för alltid
++ You worked in a temporary copy ¦ Du arbetade i en tillfällig kopia
+= Always choose Extract all first. ¦ Välj alltid Extrahera alla först.
+## picture-formats | The right format for pictures ¦ Rätt format för bilder
+**JPG** throws away details that the eye hardly sees, and suits photographs. **PNG** keeps every point, and suits screenshots, logotypes and transparent backgrounds. **SVG** is drawn with lines and is sharp in any size. ¦ **JPG** kastar detaljer som ögat knappt ser och passar foton. **PNG** behåller varje punkt och passar skärmbilder, logotyper och genomskinlig bakgrund. **SVG** ritas med linjer och är skarp i alla storlekar.
+~~~sort JPG | PNG | SVG
+A photograph from the summer party ¦ Ett foto från sommarfesten = 1
+A screenshot of an error message ¦ En skärmbild av ett felmeddelande = 2
+The company's logotype on a website and on a lorry ¦ Företagets logotyp på en webbplats och på en lastbil = 3
+~~~
+? You save the same JPG again and again. What happens? ¦ Du sparar samma JPG om och om igen. Vad händer?
+- Nothing ¦ Ingenting
++ It becomes a little worse each time ¦ Den blir lite sämre varje gång
+= Keep the original, and make copies from it. ¦ Behåll originalet, och gör kopior från det.
+## name-files | Names that can be found again ¦ Namn som går att hitta igen
+A good name says what, when and which version: `2026-12-29_quote_school-lund_v2.docx`. With the year first, files sort themselves in time order. ¦ Ett bra namn säger vad, när och vilken version: `2026-12-29_offert_skolan-lund_v2.docx`. Med året först sorterar filerna sig själva i tidsordning.
+~~~order Put them as the computer sorts by name. ¦ Lägg dem som datorn sorterar efter namn.
+2025-11-30_report.docx
+2026-01-15_report.docx
+2026-02-03_report.docx
+2026-10-01_report.docx
+~~~
+~~~sort Good name | Bad name ¦ Bra namn | Dåligt namn
+2026-12-01_minutes_board.docx = 1
+new new FINAL (3).docx = 2
+Document1.docx = 2
+2026-12-01_drawing_pump-4.pdf = 1
+~~~
+? What is the drawback of 29-12-2026 first in the name? ¦ Vad är nackdelen med 29-12-2026 först i namnet?
+- It is longer ¦ Det är längre
++ All first days of the month end up beside each other, regardless of year ¦ Alla första dagar i månaden hamnar bredvid varandra, oavsett år
+= The computer compares from the left. ¦ Datorn jämför från vänster.
+## search-files | Find a file you have lost ¦ Hitta en fil du har tappat bort
+Press the Windows key and write. In File Explorer you can be more exact: `*.pdf`, `kind:picture`, `date:this week` or `size:>100MB`. ¦ Tryck på Windowstangenten och skriv. I Utforskaren kan du vara mer exakt: `*.pdf`, `kind:picture`, `date:this week` eller `size:>100MB`.
+~~~fill Write what you search for. ¦ Skriv vad du söker efter.
+All PDF files ¦ Alla PDF-filer = *.pdf|.pdf
+All files that begin with `invoice` ¦ Alla filer som börjar med `invoice` = invoice*|invoice*.*
+~~~
+~~~order Someone has "lost" a document. In which order do you look? ¦ Någon har "tappat bort" ett dokument. I vilken ordning letar du?
+Recent files in the program itself ¦ Senaste filerna i själva programmet
+Search for a word in the name ¦ Sök efter ett ord i namnet
+The recycle bin ¦ Papperskorgen
+Earlier versions or the cloud's recycle bin ¦ Tidigare versioner eller molnets papperskorg
+The backup ¦ Backupen
+~~~
+? What does the star mean in *.docx? ¦ Vad betyder stjärnan i *.docx?
+- An important file ¦ En viktig fil
++ Any characters at all ¦ Vilka tecken som helst
+= So: every name that ends in .docx. ¦ Alltså: alla namn som slutar på .docx.
+## cloud-sync | Files in the cloud ¦ Filer i molnet
+OneDrive, Google Drive and iCloud keep the same files on all your devices. A cloud symbol means that the file only exists on the internet, and a green tick that it is also on the computer. ¦ OneDrive, Google Drive och iCloud håller samma filer på alla dina enheter. En molnsymbol betyder att filen bara finns på internet, och en grön bock att den också finns på datorn.
+**Syncing is not a backup.** If you delete a file, or a virus destroys it, the same thing happens everywhere. ¦ **Synkning är inte backup.** Om du tar bort en fil, eller ett virus förstör den, händer samma sak överallt.
+~~~sort Syncing helps | A backup is needed ¦ Synkning hjälper | Backup behövs
+The computer falls into a lake ¦ Datorn faller i en sjö = 1
+You notice after four months that a folder has been emptied ¦ Du märker efter fyra månader att en mapp har tömts = 2
+You want to go on writing on the phone ¦ Du vill fortsätta skriva på telefonen = 1
+Someone gets into your account and deletes everything ¦ Någon tar sig in på ditt konto och raderar allt = 2
+~~~
+? You are going on a flight without internet. What do you do with the files? ¦ Du ska flyga utan internet. Vad gör du med filerna?
+- Nothing ¦ Ingenting
++ Choose "Always keep on this device" ¦ Väljer "Behåll alltid på den här enheten"
+= Files with the cloud symbol cannot be opened without a connection. ¦ Filer med molnsymbolen går inte att öppna utan uppkoppling.
+## delete-for-real | Delete for real ¦ Radera på riktigt
+When you empty the recycle bin only the label disappears. The contents remain until something else is written there, and can often be brought back. ¦ När du tömmer papperskorgen försvinner bara etiketten. Innehållet finns kvar tills något annat skrivs där, och kan ofta tas fram igen.
+Before you sell or throw away a computer: sign out of accounts, and choose Reset this PC with **Clean data**. If the disk was encrypted from the beginning, the rest is unreadable. ¦ Innan du säljer eller slänger en dator: logga ut från konton, och välj Återställ datorn med **Rensa data**. Om disken var krypterad från början är resten oläsligt.
+~~~order Before the computer is sold ¦ Innan datorn säljs
+Copy what you want to keep ¦ Kopiera det du vill behålla
+Check that the copy can be opened ¦ Kontrollera att kopian går att öppna
+Sign out of all accounts ¦ Logga ut från alla konton
+Reset and clean the disk ¦ Återställ och rensa disken
+Start it and see that it asks for a new owner ¦ Starta och se att den frågar efter en ny ägare
+~~~
+? A disk is broken and has held personal details. What do you do? ¦ En disk är trasig och har haft personuppgifter. Vad gör du?
+- Throw it in the ordinary rubbish ¦ Slänger den i vanliga soporna
++ Have it destroyed, and get a receipt ¦ Låter förstöra den, och får ett kvitto
+= That it does not start for you does not mean that nobody can read it. ¦ Att den inte startar för dig betyder inte att ingen kan läsa den.
++++ Web and e-mail ¦ Webb och e-post
+## read-an-address | Read a web address ¦ Läs en webbadress
+In `https://login.bank.example.com/se/start` the owner is what stands **last before the first single slash**: `example.com`. Everything in front of it the owner decides over. ¦ I `https://login.bank.example.com/se/start` är ägaren det som står **sist före det första ensamma snedstrecket**: `example.com`. Allt framför det bestämmer ägaren över.
+So `bank.se.login-safe.com` belongs to `login-safe.com`, and not to the bank. ¦ Så `bank.se.login-safe.com` tillhör `login-safe.com`, och inte banken.
+~~~fill Who owns the page? Write the last two parts. ¦ Vem äger sidan? Skriv de två sista delarna.
+https://mail.example.org/inbox = example.org
+https://example.org.help-desk.net/login = help-desk.net
+https://www.example.com.evil.info/example.org = evil.info
+~~~
+? What does the padlock in the address bar mean? ¦ Vad betyder hänglåset i adressfältet?
+- That the company is honest ¦ Att företaget är ärligt
++ That nobody on the way can read the traffic ¦ Att ingen på vägen kan läsa trafiken
+= Fraudsters have padlocks too. Read the address. ¦ Bedragare har också hänglås. Läs adressen.
+## search-the-web | Search like a professional ¦ Sök som ett proffs
+| Write | Gives | ¦ | Skriv | Ger |
+| `"exact words"` | exactly that text | ¦ | `"exakta ord"` | precis den texten |
+| `printer -epson` | without the word epson | ¦ | `skrivare -epson` | utan ordet epson |
+| `site:microsoft.com vpn` | only from that website | ¦ | `site:microsoft.com vpn` | bara från den webbplatsen |
+| `filetype:pdf manual` | only PDF | ¦ | `filetype:pdf manual` | bara PDF |
+For faults: search for the error code and the name of the program, not your own computer's name. Look at the date of the answer. ¦ Vid fel: sök på felkoden och programmets namn, inte på din egen dators namn. Titta på svarets datum.
+~~~fill Write the search. ¦ Skriv sökningen.
+The word `backup`, only from example.org ¦ Ordet `backup`, bara från example.org = site:example.org backup|backup site:example.org
+The exact text access denied ¦ Den exakta texten access denied = "access denied"
+~~~
+? Which source do you trust most about a setting in Windows? ¦ Vilken källa litar du mest på om en inställning i Windows?
+- A video with many views ¦ En video med många visningar
++ The maker's own documentation ¦ Tillverkarens egen dokumentation
+- The first hit ¦ Den första träffen
+= Then compare with others. Old answers can be right for an old version. ¦ Jämför sedan med andra. Gamla svar kan vara rätt för en gammal version.
+## write-emails | E-mails that get answers ¦ Mejl som får svar
+Put what you want in the subject, the most important thing first, and end with what should happen and when. ¦ Skriv vad du vill i ämnesraden, det viktigaste först, och sluta med vad som ska hända och när.
+| Field | Meaning | ¦ | Fält | Betydelse |
+| To | should do something | ¦ | Till | ska göra något |
+| Cc | should know | ¦ | Kopia | ska känna till |
+| Bcc | hidden from the others | ¦ | Hemlig kopia | dold för de andra |
+~~~order Put the e-mail together. ¦ Sätt ihop mejlet.
+Subject: Can you approve the quote by Thursday? ¦ Ämne: Kan du godkänna offerten senast torsdag?
+Hi Kim! ¦ Hej Kim!
+We need your yes to order the cables. ¦ Vi behöver ditt ja för att beställa kablarna.
+The price is 4,200 kronor, and delivery takes a week. ¦ Priset är 4 200 kronor, och leveransen tar en vecka.
+If you answer by Thursday they arrive before the installation. ¦ Om du svarar senast torsdag kommer de före installationen.
+Best regards, Alex ¦ Hälsningar, Alex
+~~~
+? You write to 60 customers who do not know each other. Which field? ¦ Du skriver till 60 kunder som inte känner varandra. Vilket fält?
+- To ¦ Till
+- Cc ¦ Kopia
++ Bcc ¦ Hemlig kopia
+= Otherwise everybody's addresses are given to everybody. It is also a leak of personal details. ¦ Annars lämnas allas adresser ut till alla. Det är också en läcka av personuppgifter.
+## attachments | Attachments and links ¦ Bilagor och länkar
+An attachment becomes a copy for each person, and nobody knows which one is the latest. A link to a shared document means there is only one. ¦ En bilaga blir en kopia per person, och ingen vet vilken som är den senaste. En länk till ett delat dokument betyder att det bara finns en.
+~~~sort Link | Attachment ¦ Länk | Bilaga
+Five people will write in the same plan ¦ Fem personer ska skriva i samma plan = 1
+A signed contract that must not change ¦ Ett påskrivet avtal som inte får ändras = 2
+A film of 800 MB ¦ En film på 800 MB = 1
+A PDF for a customer who has no account with you ¦ En PDF till en kund som inte har konto hos er = 2
+~~~
+? You share a link with "Anyone with the link". What have you done? ¦ Du delar en länk med "Alla som har länken". Vad har du gjort?
+- Shared with one person ¦ Delat med en person
++ Shared with everyone the link is ever forwarded to ¦ Delat med alla som länken någonsin skickas vidare till
+= Choose named people for anything that is not already public. ¦ Välj namngivna personer för allt som inte redan är offentligt.
+## browser-settings | Look after the browser ¦ Sköt om webbläsaren
+The **cache** stores pictures so that pages load faster. **Cookies** remember who you are. **Extensions** can read everything you do on web pages, so have few. ¦ **Cachen** sparar bilder så att sidor laddar snabbare. **Kakor** minns vem du är. **Tillägg** kan läsa allt du gör på webbsidor, så ha få.
+A page that looks strange or old: try Ctrl + F5, then a private window. If it works there, an extension or a cookie is to blame. ¦ En sida som ser konstig eller gammal ut: prova Ctrl + F5, sedan ett privat fönster. Om det fungerar där är det ett tillägg eller en kaka.
+~~~order A page works for everyone except you. ¦ En sida fungerar för alla utom dig.
+Reload with Ctrl + F5 ¦ Ladda om med Ctrl + F5
+Try a private window ¦ Prova ett privat fönster
+Turn off the extensions one at a time ¦ Stäng av tilläggen ett i taget
+Clear cookies for just that page ¦ Rensa kakor för just den sidan
+Try another browser ¦ Prova en annan webbläsare
+~~~
+? What does a private window hide? ¦ Vad döljer ett privat fönster?
+- Everything, from everyone ¦ Allt, för alla
++ The history on your own computer ¦ Historiken på din egen dator
+= The employer, the internet provider and the website still see you. ¦ Arbetsgivaren, internetleverantören och webbplatsen ser dig fortfarande.
+## video-meetings | Meetings that work ¦ Möten som fungerar
+Sound matters more than picture. A cheap headset beats an expensive camera. ¦ Ljud är viktigare än bild. Ett billigt headset slår en dyr kamera.
+| Problem | Try | ¦ | Problem | Prova |
+| Nobody hears you | the right microphone in settings, the mute button on the headset | ¦ | Ingen hör dig | rätt mikrofon i inställningarna, knappen på headsetet |
+| Echo | someone has loudspeakers on, or two devices in the same room | ¦ | Eko | någon har högtalare på, eller två enheter i samma rum |
+| The sound breaks up | cable instead of Wi-Fi, turn off the picture | ¦ | Ljudet hackar | kabel i stället för wifi, stäng av bilden |
+~~~sort Before the meeting | During | After ¦ Före mötet | Under | Efter
+Send out what is to be decided ¦ Skicka ut vad som ska beslutas = 1
+Test the microphone ¦ Testa mikrofonen = 1
+Mute when you are not speaking ¦ Stäng av mikrofonen när du inte talar = 2
+Send who does what, and by when ¦ Skicka vem som gör vad, och till när = 3
+~~~
+? You share your screen. What do you do first? ¦ Du delar din skärm. Vad gör du först?
+- Nothing ¦ Ingenting
++ Share only the window and turn off notifications ¦ Delar bara fönstret och stänger av aviseringar
+= Otherwise everyone sees the messages that pop up. ¦ Annars ser alla meddelandena som dyker upp.
+## judge-sources | Can you trust it? ¦ Går det att lita på?
+Four questions: **who** says it, **why**, **when**, and does **someone else** say the same? Pictures and voices can be made with AI so well that you cannot see it. ¦ Fyra frågor: **vem** säger det, **varför**, **när**, och säger **någon annan** samma sak? Bilder och röster kan göras med AI så bra att det inte syns.
+~~~sort Rather trustworthy | Check more ¦ Ganska pålitligt | Kontrollera mer
+A public authority's own website ¦ En myndighets egen webbplats = 1
+A picture without a source in a chat group ¦ En bild utan källa i en chattgrupp = 2
+An answer from an AI without links ¦ Ett svar från en AI utan länkar = 2
+The manual from the maker ¦ Manualen från tillverkaren = 1
+A shop's own test of its own product ¦ En butiks eget test av sin egen produkt = 2
+~~~
+? An AI gives you a command to run as administrator. What do you do? ¦ En AI ger dig ett kommando att köra som administratör. Vad gör du?
+- Run it ¦ Kör det
++ Find out what each part does before you run it ¦ Tar reda på vad varje del gör innan du kör det
+= It can be wrong and still sound certain. You are responsible for what you run. ¦ Den kan ha fel och ändå låta säker. Du ansvarar för det du kör.

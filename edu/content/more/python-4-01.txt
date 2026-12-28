@@ -1,0 +1,723 @@
++++ Iterators and generators ¦ Iteratorer och generatorer
+## iterator-protocol | What for really does ¦ Vad for egentligen gör
+`for` first calls `iter()` on the object and then `next()` again and again, until `StopIteration` comes. ¦ `for` anropar först `iter()` på objektet och sedan `next()` om och om igen, tills `StopIteration` kommer.
+```
+it = iter("ab")
+print(next(it), next(it))    # a b
+print(next(it, "finished"))  # finished
+```
+An **iterable** (a list) can be walked through many times. An **iterator** (a file, a generator, `zip`) remembers its place and can only be used once. ¦ En **itererbar** (en lista) kan gås igenom många gånger. En **iterator** (en fil, en generator, `zip`) minns var den är och kan bara användas en gång.
+~~~py Make `Countdown(3)` work in `for` and give 3, 2, 1. It must be possible to walk through it twice, so let `__iter__` be a generator. ¦ Gör så att `Countdown(3)` fungerar i `for` och ger 3, 2, 1. Den måste gå att gå igenom två gånger, så låt `__iter__` vara en generator.
+class Countdown:
+    def __init__(self, start):
+        self.start = start
+
+c = Countdown(3)
+--- check
+_c = Countdown(3)
+try: _a = list(_c)
+except TypeError: raise AssertionError('{{Countdown cannot be walked through yet. Write __iter__.¦Countdown går inte att gå igenom än. Skriv __iter__.}}')
+assert _a == [3, 2, 1], f'{{Got¦Fick}} {_a}'
+assert list(_c) == [3, 2, 1], '{{The second time it was empty.¦Andra gången var den tom.}}'
+assert list(Countdown(0)) == [], 'Countdown(0) -> []'
+--- solution
+class Countdown:
+    def __init__(self, start):
+        self.start = start
+
+    def __iter__(self):
+        n = self.start
+        while n > 0:
+            yield n
+            n -= 1
+
+c = Countdown(3)
+print(list(c))
+~~~
+? z = zip(a, b); list(z); list(z). What does the second list give? ¦ z = zip(a, b); list(z); list(z). Vad ger den andra listan?
+- The same again ¦ Samma igen
++ An empty list ¦ En tom lista
+- An error ¦ Ett fel
+= zip is an iterator, and it has already reached the end. ¦ zip är en iterator, och den har redan nått slutet.
+## generator-pipelines | Pipelines of generators ¦ Rörledningar av generatorer
+Connect small generators, where each does one thing. A row runs through the whole pipe before the next is read, so the file can be larger than the memory. ¦ Koppla ihop små generatorer där var och en gör en sak. En rad rinner genom hela röret innan nästa läses, så filen kan vara större än minnet.
+```
+def numbers(lines):
+    for line in lines:
+        yield int(line)
+def positive(values):
+    return (v for v in values if v > 0)
+print(sum(positive(numbers(["4", "-1", "6"]))))   # 10
+```
+~~~py Write three generators: `clean(lines)` strips and skips empty lines and those beginning with `#`, `parse(lines)` gives (name, float) from `name;value`, and `over(rows, limit)` lets through those with a value above the limit. ¦ Skriv tre generatorer: `clean(lines)` tar bort blanksteg och hoppar över tomma rader och de som börjar med `#`, `parse(lines)` ger (namn, float) ur `name;value`, och `over(rows, limit)` släpper igenom dem med ett värde över gränsen.
+DATA = ["# pump data\n", "p1;4.5\n", "\n", "p2;9.1\n", "  p3;7\n"]
+
+def clean(lines):
+    yield from lines
+
+def parse(lines):
+    yield from lines
+
+def over(rows, limit):
+    yield from rows
+
+for row in over(parse(clean(DATA)), 5):
+    print(row)
+--- check
+EQ('list(clean(DATA))', ["p1;4.5", "p2;9.1", "p3;7"])
+EQ('list(parse(["a;1.5"]))', [("a", 1.5)])
+EQ('list(over(parse(clean(DATA)), 5))', [("p2", 9.1), ("p3", 7.0)])
+def _f():
+    yield "a;9"; raise RuntimeError
+try: assert next(over(parse(clean(_f())), 5)) == ("a", 9.0)
+except RuntimeError: raise AssertionError('{{Everything is read at once. Use yield and not lists.¦Allt läses på en gång. Använd yield och inte listor.}}')
+--- solution
+DATA = ["# pump data\n", "p1;4.5\n", "\n", "p2;9.1\n", "  p3;7\n"]
+
+def clean(lines):
+    for line in lines:
+        line = line.strip()
+        if line and not line.startswith("#"):
+            yield line
+
+def parse(lines):
+    for line in lines:
+        name, value = line.split(";")
+        yield name, float(value)
+
+def over(rows, limit):
+    for name, value in rows:
+        if value > limit:
+            yield name, value
+
+for row in over(parse(clean(DATA)), 5):
+    print(row)
+~~~
+? You put sorted() in the middle of the pipe. What happens? ¦ Du sätter sorted() mitt i röret. Vad händer?
+- Nothing special ¦ Inget särskilt
++ Everything must be read into memory before the next step can begin ¦ Allt måste läsas in i minnet innan nästa steg kan börja
+= The smallest value may be the last one, so sorted has to wait for all of them. ¦ Det minsta värdet kan vara det sista, så sorted måste vänta på alla.
+## infinite-sequences | Sequences without an end ¦ Följder utan slut
+A generator may go on for ever, as long as the one who asks stops. ¦ En generator får hålla på för evigt, så länge den som frågar slutar.
+```
+from itertools import count, islice, takewhile
+squares = (n * n for n in count(1))
+print(list(islice(squares, 4)))                         # [1, 4, 9, 16]
+print(list(takewhile(lambda n: n < 40, (n * n for n in count(1)))))   # [1, 4, 9, 16, 25, 36]
+```
+~~~py Write `primes()` that gives all prime numbers without an end. ¦ Skriv `primes()` som ger alla primtal utan slut.
+from itertools import count, islice
+
+def primes():
+    yield 2
+
+print(list(islice(primes(), 10)))
+--- check
+EQ('list(islice(primes(), 10))', [2, 3, 5, 7, 11, 13, 17, 19, 23, 29])
+EQ('next(islice(primes(), 499, None))', 3571)
+--- solution
+from itertools import count, islice
+
+def primes():
+    found = []
+    for n in count(2):
+        prime = True
+        for p in found:
+            if p * p > n:
+                break
+            if n % p == 0:
+                prime = False
+                break
+        if prime:
+            found.append(n)
+            yield n
+
+print(list(islice(primes(), 10)))
+~~~
+? What happens with list(count())? ¦ Vad händer med list(count())?
+- You get an empty list ¦ Du får en tom lista
++ It goes on until the memory is full ¦ Den håller på tills minnet är slut
+= Always limit an endless sequence with islice, takewhile or break. ¦ Begränsa alltid en oändlig följd med islice, takewhile eller break.
+## send-to-generators | Generators that receive values ¦ Generatorer som tar emot värden
+`yield` can also receive. `value = yield answer` gives out `answer`, waits, and gets what the caller sends with `send()`. ¦ `yield` kan också ta emot. `value = yield answer` lämnar ut `answer`, väntar, och får det som anroparen skickar med `send()`.
+```
+def echo():
+    received = None
+    while True:
+        received = yield f"got {received}"
+e = echo()
+print(next(e))        # got None
+print(e.send("hi"))   # got hi
+```
+Before the first `send`, the generator must be started with `next()`. The technique is unusual in ordinary code, but `async` was once built on it. ¦ Före första `send` måste generatorn startas med `next()`. Tekniken är ovanlig i vanlig kod, men `async` byggdes en gång på den.
+~~~py Write `average()` that receives numbers and after each gives out the average so far. The first `next()` gives `None`. ¦ Skriv `average()` som tar emot tal och efter varje ger medelvärdet hittills. Det första `next()` ger `None`.
+def average():
+    yield None
+
+a = average()
+next(a)
+print("started")
+--- check
+_a = average()
+assert next(_a) is None, 'next() -> None'
+try: _r = [_a.send(10), _a.send(20), _a.send(60)]
+except StopIteration: raise AssertionError('{{The generator ended. Use while True.¦Generatorn tog slut. Använd while True.}}')
+assert _r == [10, 15, 30], f'{{10, 20, 60 should give 10, 15, 30, but gave¦10, 20, 60 ska ge 10, 15, 30, men gav}} {_r}'
+--- solution
+def average():
+    total = count = 0
+    result = None
+    while True:
+        total += yield result
+        count += 1
+        result = total / count
+
+a = average()
+next(a)
+print(a.send(10), a.send(20))
+~~~
+? You call send(5) on a brand new generator. What happens? ¦ Du anropar send(5) på en helt ny generator. Vad händer?
+- 5 is stored ¦ 5 sparas
++ TypeError, since it has not reached any yield yet ¦ TypeError, eftersom den inte har nått något yield än
+= Start with next(). Then it stands at the first yield and can receive. ¦ Börja med next(). Då står den vid första yield och kan ta emot.
+## batches | Work in batches ¦ Arbeta i satser
+A thousand calls with one row each are slow, and one with a thousand rows is often fast. But one with a million may fail. Batches of a suitable size are the answer. ¦ Tusen anrop med en rad var är långsamt, och ett med tusen rader är ofta snabbt. Men ett med en miljon kan misslyckas. Lagom stora satser är svaret.
+```
+from itertools import batched
+print(list(batched("abcde", 2)))    # [('a', 'b'), ('c', 'd'), ('e',)]
+```
+~~~py Write `by_weight(items, limit)`: collect (name, weight) in order into lists where the total weight is at most `limit`. A single item that is heavier gets a list of its own. ¦ Skriv `by_weight(items, limit)`: samla (namn, vikt) i ordning i listor där den sammanlagda vikten är högst `limit`. En enstaka sak som är tyngre får en egen lista.
+def by_weight(items, limit):
+    yield list(items)
+
+print(list(by_weight([("a", 4), ("b", 5), ("c", 3), ("d", 20), ("e", 1)], 10)))
+--- check
+EQ('[[n for n, w in b] for b in by_weight([("a", 4), ("b", 5), ("c", 3), ("d", 20), ("e", 1)], 10)]', [["a", "b"], ["c"], ["d"], ["e"]])
+EQ('list(by_weight([], 10))', [])
+EQ('[len(b) for b in by_weight([("x", 5)] * 4, 10)]', [2, 2])
+--- solution
+def by_weight(items, limit):
+    batch, total = [], 0
+    for name, weight in items:
+        if batch and total + weight > limit:
+            yield batch
+            batch, total = [], 0
+        batch.append((name, weight))
+        total += weight
+    if batch:
+        yield batch
+
+print(list(by_weight([("a", 4), ("b", 5), ("c", 3), ("d", 20), ("e", 1)], 10)))
+~~~
+? Row 700 in a batch of 1,000 is wrong, and the whole batch is refused. What do you do? ¦ Rad 700 i en sats på 1 000 är fel, och hela satsen avvisas. Vad gör du?
+- Skip the batch ¦ Hoppar över satsen
++ Split it in half and try again until only the wrong row is left ¦ Delar den på hälften och försöker igen tills bara den felaktiga raden är kvar
+= After about ten splits you have found it, and 999 rows have been stored. ¦ Efter ungefär tio delningar har du hittat den, och 999 rader är sparade.
+## generator-cleanup | Generators that clean up ¦ Generatorer som städar
+If the caller stops with `break`, the generator remains in the middle. When it is thrown away, `GeneratorExit` is raised at `yield`, and `finally` runs. So a generator can safely own a file. ¦ Om anroparen slutar med `break` blir generatorn stående mitt i. När den kastas ges `GeneratorExit` vid `yield`, och `finally` körs. Så kan en generator tryggt äga en fil.
+```
+from contextlib import closing
+def rows():
+    print("open")
+    try:
+        yield 1
+        yield 2
+    finally:
+        print("closed")
+with closing(rows()) as r:
+    for x in r: break
+```
+`closing` makes sure that it happens now and not at some later time. ¦ `closing` ser till att det händer nu och inte någon gång senare.
+~~~py `borrow(pool)` should take a connection out of the list `pool`, give it out, and always put it back, even if the caller stops or an error comes. ¦ `borrow(pool)` ska ta en anslutning ur listan `pool`, lämna ut den och alltid lägga tillbaka den, även om anroparen slutar eller ett fel kommer.
+def borrow(pool):
+    connection = pool.pop()
+    yield connection
+    pool.append(connection)
+
+pool = ["c1"]
+g = borrow(pool)
+print(next(g), pool)
+g.close()
+print(pool)
+--- check
+_p = ["c1"]; _g = borrow(_p); assert next(_g) == "c1" and _p == [], '{{The connection should be out of the pool while it is used.¦Anslutningen ska vara borta ur poolen medan den används.}}'
+_g.close(); assert _p == ["c1"], '{{After close() the connection was not returned.¦Efter close() lämnades anslutningen inte tillbaka.}}'
+_g = borrow(_p); next(_g)
+try: _g.throw(RuntimeError("x"))
+except RuntimeError: pass
+except StopIteration: raise AssertionError('{{The error should be passed on.¦Felet ska skickas vidare.}}')
+assert _p == ["c1"], '{{After an error the connection was not returned.¦Efter ett fel lämnades anslutningen inte tillbaka.}}'
+--- solution
+def borrow(pool):
+    connection = pool.pop()
+    try:
+        yield connection
+    finally:
+        pool.append(connection)
+
+pool = ["c1"]
+g = borrow(pool)
+print(next(g), pool)
+g.close()
+print(pool)
+~~~
+? When do you notice that connections are not returned? ¦ När märker du att anslutningar inte lämnas tillbaka?
+- At once ¦ Direkt
++ After hours, when the pool is empty and everything stops ¦ Efter timmar, när poolen är tom och allt stannar
+= That is why such faults are hard to find in tests. Always write try/finally. ¦ Därför är sådana fel svåra att hitta i tester. Skriv alltid try/finally.
+## merge-sorted-streams | Merge sorted streams ¦ Slå ihop sorterade strömmar
+Ten log files, each sorted by time, are to become one. Reading everything and sorting costs memory. `heapq.merge` keeps only one row from each file. ¦ Tio loggfiler, var och en sorterad efter tid, ska bli en. Att läsa allt och sortera kostar minne. `heapq.merge` håller bara en rad från varje fil.
+```
+import heapq
+a = [(1, "a start"), (5, "a stop")]
+b = [(2, "b start"), (3, "b error")]
+print([text for t, text in heapq.merge(a, b)])   # ['a start', 'b start', 'b error', 'a stop']
+```
+~~~py Write your own `merge(a, b)` for two sorted iterables, as a generator. It must also work with iterators that cannot be read twice. ¦ Skriv en egen `merge(a, b)` för två sorterade itererbara, som en generator. Den måste också fungera med iteratorer som inte går att läsa två gånger.
+def merge(a, b):
+    yield from sorted([*a, *b])
+
+print(list(merge([1, 4, 9], [2, 3, 10, 11])))
+--- check
+EQ('list(merge([1, 4, 9], [2, 3, 10, 11]))', [1, 2, 3, 4, 9, 10, 11])
+EQ('list(merge(iter([1]), iter([])))', [1])
+EQ('list(merge([], [0, 0]))', [0, 0])
+from itertools import count as _ct, islice as _is
+assert "sorted" not in src, '{{Do without sorted: then it works for endless sequences too.¦Klara dig utan sorted: då fungerar det för oändliga följder också.}}'
+EQ('list(_is(merge(_ct(0, 2), _ct(1, 2)), 5))', [0, 1, 2, 3, 4])
+--- solution
+def merge(a, b):
+    a, b = iter(a), iter(b)
+    end = object()
+    x, y = next(a, end), next(b, end)
+    while x is not end and y is not end:
+        if x <= y:
+            yield x
+            x = next(a, end)
+        else:
+            yield y
+            y = next(b, end)
+    if x is not end:
+        yield x
+        yield from a
+    if y is not end:
+        yield y
+        yield from b
+
+print(list(merge([1, 4, 9], [2, 3, 10, 11])))
+~~~
+? Why end = object() and not None? ¦ Varför end = object() och inte None?
+- It is faster ¦ Det är snabbare
++ None could be a real value in the sequence ¦ None kan vara ett riktigt värde i följden
+= An object of your own can never be confused with data. ¦ Ett eget objekt kan aldrig förväxlas med data.
++++ Decorators and context managers ¦ Dekoratorer och kontexthanterare
+## closures | Functions that remember ¦ Funktioner som minns
+A function created inside another remembers the variables around it, even when the outer one has finished. That is called a **closure**. ¦ En funktion som skapas inuti en annan minns variablerna omkring sig, även när den yttre är klar. Det kallas **closure**.
+```
+def multiplier(factor):
+    def multiply(x):
+        return x * factor
+    return multiply
+double = multiplier(2)
+print(double(21))    # 42
+```
+It remembers the **variable**, not the value it had. In a loop, therefore, all functions see the last value. ¦ Den minns **variabeln**, inte värdet den hade. I en loop ser därför alla funktioner det sista värdet.
+~~~py All three buttons say 2. Correct `buttons()` so that they say 0, 1 and 2. ¦ Alla tre knapparna säger 2. Rätta `buttons()` så att de säger 0, 1 och 2.
+def buttons():
+    result = []
+    for n in range(3):
+        result.append(lambda: n)
+    return result
+
+print([press() for press in buttons()])
+--- check
+EQ('[b() for b in buttons()]', [0, 1, 2])
+--- solution
+def buttons():
+    result = []
+    for n in range(3):
+        result.append(lambda n=n: n)
+    return result
+
+print([press() for press in buttons()])
+~~~
+? What does nonlocal do? ¦ Vad gör nonlocal?
+- Makes a global variable ¦ Gör en global variabel
++ Lets the inner function change the outer one's variable ¦ Låter den inre funktionen ändra den yttres variabel
+= Without it, an assignment creates a new local variable. ¦ Utan det skapar en tilldelning en ny lokal variabel.
+## write-decorators | Write your own decorators ¦ Skriv egna dekoratorer
+A decorator takes a function and gives back a new one. `@log` above a function is the same as `f = log(f)`. ¦ En dekorator tar en funktion och ger tillbaka en ny. `@log` ovanför en funktion är samma sak som `f = log(f)`.
+```
+import functools
+def log(function):
+    @functools.wraps(function)
+    def wrapper(*args, **kwargs):
+        print("calling", function.__name__, args)
+        return function(*args, **kwargs)
+    return wrapper
+@log
+def add(a, b): return a + b
+print(add(2, 3), add.__name__)
+```
+`wraps` lets the new function keep the name and docstring of the old. ¦ `wraps` låter den nya funktionen behålla den gamlas namn och docstring.
+~~~py Write `@counted`, which counts the calls in the attribute `calls` on the function. The answer, arguments and name must be the same as before. ¦ Skriv `@counted`, som räknar anropen i attributet `calls` på funktionen. Svar, argument och namn ska vara som förut.
+import functools
+
+def counted(function):
+    return function
+
+@counted
+def greet(name, punctuation="!"):
+    return f"Hi {name}{punctuation}"
+
+greet("Ada")
+greet("Bo", punctuation="?")
+print(getattr(greet, "calls", "no count"))
+--- check
+@counted
+def _t(a, b=1): "doc"; return a * b
+assert getattr(_t, "calls", None) == 0, '{{A new function should have calls == 0.¦En ny funktion ska ha calls == 0.}}'
+assert _t(4, b=5) == 20 and _t(3) == 3, '{{The arguments or the answer are lost on the way.¦Argumenten eller svaret försvinner på vägen.}}'
+assert _t.calls == 2, f'{{Two calls, but calls is¦Två anrop, men calls är}} {_t.calls}'
+assert _t.__name__ == "_t", '{{The name has been lost. Use functools.wraps.¦Namnet har försvunnit. Använd functools.wraps.}}'
+--- solution
+import functools
+
+def counted(function):
+    @functools.wraps(function)
+    def wrapper(*args, **kwargs):
+        wrapper.calls += 1
+        return function(*args, **kwargs)
+    wrapper.calls = 0
+    return wrapper
+
+@counted
+def greet(name, punctuation="!"):
+    return f"Hi {name}{punctuation}"
+
+greet("Ada")
+greet("Bo", punctuation="?")
+print(greet.calls)
+~~~
+? Your decorated function suddenly returns None. What did you forget? ¦ Din dekorerade funktion returnerar plötsligt None. Vad glömde du?
+- wraps
++ return in front of function(*args, **kwargs) ¦ return framför function(*args, **kwargs)
+- The @ sign ¦ Tecknet @
+= The wrapper must pass the answer on. ¦ Omslaget måste skicka svaret vidare.
+## decorators-with-arguments | Decorators with settings ¦ Dekoratorer med inställningar
+`@retry(times=3)` is one layer more: `retry(times=3)` runs first and gives back the actual decorator. ¦ `@retry(times=3)` är ett lager till: `retry(times=3)` körs först och ger tillbaka den riktiga dekoratorn.
+```
+# def retry(times):          the settings ¦ inställningarna
+#     def decorator(f):      the function ¦ funktionen
+#         def wrapper(*a):   each call ¦ varje anrop
+```
+~~~py Write `retry(times, on)` that calls the function up to `times` times, but only tries again for the exception class `on`. The last error is passed on. ¦ Skriv `retry(times, on)` som anropar funktionen upp till `times` gånger, men bara försöker igen för undantagsklassen `on`. Det sista felet skickas vidare.
+import functools
+
+def retry(times, on=Exception):
+    def decorator(function):
+        return function
+    return decorator
+
+attempts = []
+
+@retry(3, on=ConnectionError)
+def fetch():
+    attempts.append(1)
+    if len(attempts) < 3:
+        raise ConnectionError("no answer")
+    return "data"
+
+try:
+    print(fetch())
+except ConnectionError as e:
+    print("gave up:", e)
+--- check
+def _mk(n, err):
+    c = []
+    @retry(3, on=ConnectionError)
+    def f():
+        c.append(1)
+        if len(c) <= n: raise err("x")
+        return "ok"
+    return f, c
+_f, _c = _mk(2, ConnectionError); assert _f() == "ok" and len(_c) == 3, '{{Two failures should be survived with three attempts.¦Två misslyckanden ska klaras med tre försök.}}'
+_f, _c = _mk(9, ConnectionError)
+try: _f(); raise AssertionError('{{The last error should be passed on.¦Det sista felet ska skickas vidare.}}')
+except ConnectionError: assert len(_c) == 3, f'{{There should be 3 attempts, but there were¦Det ska vara 3 försök, men det var}} {len(_c)}'
+_f, _c = _mk(9, ValueError)
+try: _f()
+except ValueError: assert len(_c) == 1, '{{ValueError should not be tried again.¦ValueError ska inte försökas igen.}}'
+--- solution
+import functools
+
+def retry(times, on=Exception):
+    def decorator(function):
+        @functools.wraps(function)
+        def wrapper(*args, **kwargs):
+            for attempt in range(1, times + 1):
+                try:
+                    return function(*args, **kwargs)
+                except on:
+                    if attempt == times:
+                        raise
+        return wrapper
+    return decorator
+
+attempts = []
+
+@retry(3, on=ConnectionError)
+def fetch():
+    attempts.append(1)
+    if len(attempts) < 3:
+        raise ConnectionError("no answer")
+    return "data"
+
+try:
+    print(fetch())
+except ConnectionError as e:
+    print("gave up:", e)
+~~~
+? @a stands above @b, above the function. Which one is outermost? ¦ @a står ovanför @b, ovanför funktionen. Vilken är ytterst?
++ a
+- b
+= It is the same as a(b(f)). The nearest is wrapped first. ¦ Det är samma sak som a(b(f)). Den närmaste lindas först.
+## cache-decorator | Remember results with a time limit ¦ Minns resultat med tidsgräns
+`functools.lru_cache` remembers for ever. For values that become outdated, such as rates of exchange, you need a limit in time. ¦ `functools.lru_cache` minns för evigt. För värden som blir gamla, som växelkurser, behöver du en gräns i tid.
+~~~py Write `cache_for(seconds, clock)`: the function is only called again when more than `seconds` have passed since the answer for the same arguments was fetched. ¦ Skriv `cache_for(seconds, clock)`: funktionen anropas igen först när mer än `seconds` har gått sedan svaret för samma argument hämtades.
+import functools, time
+
+def cache_for(seconds, clock=time.monotonic):
+    def decorator(function):
+        return function
+    return decorator
+
+@cache_for(60)
+def rate(currency):
+    print("fetching", currency)
+    return 11.2
+
+rate("EUR"); rate("EUR")
+--- check
+_n = [0]; _c = []
+@cache_for(10, clock=lambda: _n[0])
+def _r(x): _c.append(x); return x * 2
+assert [_r(1), _r(1), _r(2)] == [2, 2, 4] and _c == [1, 2], f'{{Calls that got through¦Anrop som gick igenom}}: {_c}, {{expected¦väntat}} [1, 2]'
+_n[0] = 9; _r(1); assert _c == [1, 2], '{{After 9 of 10 seconds the answer should still be remembered.¦Efter 9 av 10 sekunder ska svaret fortfarande vara ihågkommet.}}'
+_n[0] = 11; _r(1); assert _c == [1, 2, 1], '{{After 11 seconds the answer should be fetched again.¦Efter 11 sekunder ska svaret hämtas igen.}}'
+_n[0] = 20; _r(1); assert _c == [1, 2, 1], '{{The time should count from the latest fetch.¦Tiden ska räknas från den senaste hämtningen.}}'
+--- solution
+import functools, time
+
+def cache_for(seconds, clock=time.monotonic):
+    def decorator(function):
+        stored = {}
+        @functools.wraps(function)
+        def wrapper(*args):
+            now = clock()
+            if args not in stored or now - stored[args][0] > seconds:
+                stored[args] = (now, function(*args))
+            return stored[args][1]
+        return wrapper
+    return decorator
+
+@cache_for(60)
+def rate(currency):
+    print("fetching", currency)
+    return 11.2
+
+rate("EUR"); rate("EUR")
+~~~
+? Which function must not be cached? ¦ Vilken funktion får inte cachas?
+- The population of a country ¦ Ett lands folkmängd
++ Whether a user still has the right to enter ¦ Om en användare fortfarande har rätt att komma in
+- The square root ¦ Kvadratroten
+= A withdrawn permission would go on working until the time has run out. ¦ En indragen behörighet skulle fortsätta fungera tills tiden har gått ut.
+## context-managers | Write your own with ¦ Skriv ditt eget with
+`with` calls `__enter__` at the beginning and `__exit__` at the end, whatever happens. The easiest way to write one is `@contextmanager`. ¦ `with` anropar `__enter__` i början och `__exit__` i slutet, vad som än händer. Enklast skriver du en med `@contextmanager`.
+```
+from contextlib import contextmanager
+@contextmanager
+def tag(name):
+    print(f"<{name}>")
+    try:
+        yield
+    finally:
+        print(f"</{name}>")
+with tag("b"): print("bold")
+```
+~~~py Write `changed(d, **new)` that temporarily changes values in a dictionary and then restores everything exactly, even keys that did not exist, and also after an error. ¦ Skriv `changed(d, **new)` som tillfälligt ändrar värden i en ordbok och sedan återställer allt exakt, även nycklar som inte fanns, och också efter ett fel.
+from contextlib import contextmanager
+
+@contextmanager
+def changed(d, **new):
+    d.update(new)
+    yield d
+
+settings = {"debug": False}
+with changed(settings, debug=True):
+    print(settings)
+print(settings)
+--- check
+_d = {"debug": False, "n": 1}
+with changed(_d, debug=True, extra=5): assert _d == {"debug": True, "n": 1, "extra": 5}, '{{Inside with the values should be changed.¦Inuti with ska värdena vara ändrade.}}'
+assert _d == {"debug": False, "n": 1}, f'{{Afterwards it became¦Efteråt blev det}} {_d}'
+try:
+    with changed(_d, debug=True): raise RuntimeError("x")
+except RuntimeError: pass
+else: raise AssertionError('{{The error should be passed on.¦Felet ska skickas vidare.}}')
+assert _d == {"debug": False, "n": 1}, '{{After an error nothing was restored. Use try/finally.¦Efter ett fel återställdes inget. Använd try/finally.}}'
+--- solution
+from contextlib import contextmanager
+
+@contextmanager
+def changed(d, **new):
+    before = dict(d)
+    d.update(new)
+    try:
+        yield d
+    finally:
+        d.clear()
+        d.update(before)
+
+settings = {"debug": False}
+with changed(settings, debug=True):
+    print(settings)
+print(settings)
+~~~
+? __exit__ returns True. What does that mean? ¦ __exit__ returnerar True. Vad betyder det?
+- Everything went well ¦ Allt gick bra
++ The error is swallowed and the program goes on ¦ Felet sväljs och programmet fortsätter
+= Do it only on purpose, as contextlib.suppress does. ¦ Gör det bara med avsikt, som contextlib.suppress gör.
+## register-plugins | Decorators that collect functions ¦ Dekoratorer som samlar funktioner
+Pytest, Flask and many others find your functions through a decorator that puts them in a register. New parts can be added without touching the core. ¦ Pytest, Flask och många andra hittar dina funktioner genom en dekorator som lägger dem i ett register. Nya delar kan läggas till utan att röra kärnan.
+~~~py Finish the register: `@reader(".csv", ".tsv")` registers the function for one or more endings, twice for the same ending gives `ValueError`, and `read(name)` chooses by the ending (small or capital letters) or gives `ValueError`. ¦ Gör klart registret: `@reader(".csv", ".tsv")` registrerar funktionen för en eller flera ändelser, två gånger för samma ändelse ger `ValueError`, och `read(name)` väljer efter ändelsen (små eller stora bokstäver) eller ger `ValueError`.
+from pathlib import Path
+
+READERS = {}
+
+def reader(*endings):
+    def register(function):
+        return function
+    return register
+
+@reader(".csv", ".tsv")
+def read_table(name):
+    return f"table from {name}"
+
+def read(name):
+    return READERS[Path(name).suffix](name)
+
+print(READERS)
+--- check
+EQ('sorted(READERS)', [".csv", ".tsv"])
+EQ('read("A.CSV")', "table from A.CSV")
+RAISES('read("a.xyz")', ValueError)
+RAISES('reader(".csv")(print)', ValueError)
+EQ('callable(read_table)', True)
+--- solution
+from pathlib import Path
+
+READERS = {}
+
+def reader(*endings):
+    def register(function):
+        for ending in endings:
+            if ending in READERS:
+                raise ValueError(f"{ending} already has a reader")
+            READERS[ending] = function
+        return function
+    return register
+
+@reader(".csv", ".tsv")
+def read_table(name):
+    return f"table from {name}"
+
+def read(name):
+    ending = Path(name).suffix.lower()
+    if ending not in READERS:
+        raise ValueError(f"no reader for {ending}")
+    return READERS[ending](name)
+
+print(READERS)
+~~~
+? A plugin is in its own file but is not found. Why? ¦ Ett tillägg ligger i en egen fil men hittas inte. Varför?
+- Decorators only work in one file ¦ Dekoratorer fungerar bara i en fil
++ The file has never been imported, so the decorator has not run ¦ Filen har aldrig importerats, så dekoratorn har inte körts
+= A decorator runs when the function is defined, that is, at import. ¦ En dekorator körs när funktionen definieras, alltså vid importen.
+## measure-with-with | Mini project: a small measuring tool ¦ Miniprojekt: ett litet mätverktyg
+Now everything is put together: a class that can be used both as `with` and as a decorator, and that collects the times by name. ¦ Nu sätts allt ihop: en klass som kan användas både som `with` och som dekorator, och som samlar tiderna efter namn.
+~~~py Finish `Timer`: `with timer("load"):` adds a time to `timer.times["load"]`, also when an error comes. `@timer.wrap` does the same with the function's name. `slowest()` gives the name with the largest total. ¦ Gör klart `Timer`: `with timer("load"):` lägger en tid till `timer.times["load"]`, även när ett fel kommer. `@timer.wrap` gör samma sak med funktionens namn. `slowest()` ger namnet med den största summan.
+import functools, time
+from collections import defaultdict
+from contextlib import contextmanager
+
+class Timer:
+    def __init__(self, clock=time.perf_counter):
+        self.clock = clock
+        self.times = defaultdict(list)
+
+    @contextmanager
+    def __call__(self, name):
+        yield
+
+    def wrap(self, function):
+        return function
+
+    def slowest(self):
+        return None
+
+timer = Timer()
+with timer("load"):
+    sum(range(1000))
+print(dict(timer.times))
+--- check
+_n = [0]; _t = Timer(clock=lambda: _n[0])
+with _t("a"): _n[0] += 3
+with _t("a"): _n[0] += 1
+try:
+    with _t("b"): _n[0] += 5; raise ValueError
+except ValueError: pass
+assert dict(_t.times) == {"a": [3, 1], "b": [5]}, f'{{The times became¦Tiderna blev}} {dict(_t.times)}, {{expected¦väntat}} a: [3, 1], b: [5]'
+@_t.wrap
+def _work(x): _n[0] += x; return x * 2
+assert _work(7) == 14, '{{wrap should give back the function\'s answer.¦wrap ska ge tillbaka funktionens svar.}}'
+assert _t.times.get("_work") == [7], '{{wrap should use the function\'s name.¦wrap ska använda funktionens namn.}}'
+assert _t.slowest() == "_work", f'slowest() -> {_t.slowest()}'
+--- solution
+import functools, time
+from collections import defaultdict
+from contextlib import contextmanager
+
+class Timer:
+    def __init__(self, clock=time.perf_counter):
+        self.clock = clock
+        self.times = defaultdict(list)
+
+    @contextmanager
+    def __call__(self, name):
+        start = self.clock()
+        try:
+            yield
+        finally:
+            self.times[name].append(self.clock() - start)
+
+    def wrap(self, function):
+        @functools.wraps(function)
+        def wrapper(*args, **kwargs):
+            with self(function.__name__):
+                return function(*args, **kwargs)
+        return wrapper
+
+    def slowest(self):
+        return max(self.times, key=lambda name: sum(self.times[name]), default=None)
+
+timer = Timer()
+with timer("load"):
+    sum(range(1000))
+print(dict(timer.times))
+~~~
+? Why sum all the times instead of taking the longest single one? ¦ Varför summera alla tider i stället för att ta den längsta enskilda?
+- It is easier ¦ Det är lättare
++ A quick function that is called a million times can cost the most ¦ En snabb funktion som anropas en miljon gånger kan kosta mest
+= Look for where the total time goes, not for what feels slow. ¦ Leta efter vart den totala tiden går, inte efter vad som känns långsamt.

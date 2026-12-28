@@ -1,0 +1,480 @@
++++ Data analysis in depth ¦ Mer om dataanalys
+## ask-the-data | Start with a question ¦ Börja med en fråga
+Bad analysis begins with "let us see what we find". Good analysis begins with a question that has an answer, and that somebody will act upon. ¦ Dålig analys börjar med "vi ser vad vi hittar". Bra analys börjar med en fråga som har ett svar, och som någon tänker handla efter.
+~~~order Put the work in order. ¦ Sätt arbetet i ordning.
+Write down the question and what the answer will be used for ¦ Skriv ner frågan och vad svaret ska användas till
+Find out where the data comes from and what is missing ¦ Ta reda på var datan kommer ifrån och vad som saknas
+Look at the raw rows ¦ Titta på de råa raderna
+Clean, and write down what you removed ¦ Städa, och skriv ner vad du tog bort
+Calculate ¦ Räkna
+Ask someone who knows the subject whether it is reasonable ¦ Fråga någon som kan ämnet om det är rimligt
+Show the answer, with its uncertainty ¦ Visa svaret, med dess osäkerhet
+~~~
+? Ice cream sales and drowning accidents rise at the same time. What does it show? ¦ Glassförsäljning och drunkningsolyckor ökar samtidigt. Vad visar det?
+- Ice cream is dangerous ¦ Glass är farligt
++ Something else, the summer heat, affects both ¦ Något annat, sommarvärmen, påverkar båda
+- Nothing can be known from data ¦ Inget går att veta från data
+= That two things follow each other does not mean that one causes the other. ¦ Att två saker följs åt betyder inte att den ena orsakar den andra.
+## pandas-basics | Tables with pandas ¦ Tabeller med pandas
+`pandas` is the workhorse for tables. A **DataFrame** is a table where each column has a name and a type. ¦ `pandas` är arbetshästen för tabeller. En **DataFrame** är en tabell där varje kolumn har ett namn och en typ.
+```
+import pandas as pd
+df = pd.read_csv("sales.csv", parse_dates=["day"])
+df.info()                                   # types and missing values ¦ typer och saknade värden
+df[df["amount"] > 100]                      # filter ¦ filtrera
+df.groupby("city")["amount"].sum()          # per city ¦ per stad
+df.sort_values("amount", ascending=False).head(10)
+df["vat"] = df["amount"] * 0.25             # new column ¦ ny kolumn
+```
+Think in whole columns and not in loops. `df["amount"] * 0.25` counts a million rows in a moment. ¦ Tänk i hela kolumner och inte i loopar. `df["amount"] * 0.25` räknar en miljon rader på ett ögonblick.
+~~~py To understand what groupby does, build it with ordinary Python. Write `group_sum(rows, key, value)` for a list of dictionaries. Sort the answer by key. ¦ För att förstå vad groupby gör, bygg den med vanlig Python. Skriv `group_sum(rows, key, value)` för en lista med ordböcker. Sortera svaret efter nyckel.
+ROWS = [{"city": "Oslo", "amount": 60}, {"city": "Lund", "amount": 80}, {"city": "Oslo", "amount": 5}]
+
+def group_sum(rows, key, value):
+    return {}
+
+print(group_sum(ROWS, "city", "amount"))
+--- check
+EQ('list(group_sum(ROWS, "city", "amount").items())', [("Lund", 80), ("Oslo", 65)])
+EQ('group_sum([], "a", "b")', {})
+--- solution
+ROWS = [{"city": "Oslo", "amount": 60}, {"city": "Lund", "amount": 80}, {"city": "Oslo", "amount": 5}]
+
+def group_sum(rows, key, value):
+    sums = {}
+    for row in rows:
+        sums[row[key]] = sums.get(row[key], 0) + row[value]
+    return dict(sorted(sums.items()))
+
+print(group_sum(ROWS, "city", "amount"))
+~~~
+? What is the first thing you do with a new DataFrame? ¦ Vad gör du först med en ny DataFrame?
+- Draw a chart ¦ Ritar ett diagram
++ Look at info() and a few rows ¦ Tittar på info() och några rader
+- Calculate averages ¦ Räknar medelvärden
+= Often a column of numbers turns out to be text, or half of the dates are missing. ¦ Ofta visar sig en talkolumn vara text, eller så saknas hälften av datumen.
+## missing-values | When values are missing ¦ När värden saknas
+A missing value is not 0. First ask **why** it is missing. A sensor that breaks when it gets too hot makes the average too low if you just throw away the gaps. ¦ Ett saknat värde är inte 0. Fråga först **varför** det saknas. En givare som går sönder när det blir för varmt gör medelvärdet för lågt om du bara kastar luckorna.
+| Choice | Suits | ¦ | Val | Passar |
+| Remove the row | few gaps, by chance | ¦ | Ta bort raden | få luckor, av slump |
+| The latest known value | slow changes, short gaps | ¦ | Senast kända värde | långsamma ändringar, korta luckor |
+| Between the neighbours | even curves | ¦ | Mitt emellan grannarna | jämna kurvor |
+| Leave it, and say so | long gaps | ¦ | Låt vara, och säg det | långa luckor |
+~~~py Write `fill(values, longest)`. Gaps (`None`) are filled with the latest known value, but only if the gap is at most `longest` long. Gaps at the beginning remain. ¦ Skriv `fill(values, longest)`. Luckor (`None`) fylls med det senast kända värdet, men bara om luckan är högst `longest` lång. Luckor i början blir kvar.
+def fill(values, longest):
+    return [v or 0 for v in values]
+
+print(fill([None, 5, None, 7, None, None, None, 8], 2))
+--- check
+EQ('fill([None, 5, None, 7, None, None, None, 8], 2)', [None, 5, 5, 7, None, None, None, 8])
+EQ('fill([1, None, None], 2)', [1, 1, 1])
+EQ('fill([0, None], 1)', [0, 0])
+EQ('fill([], 3)', [])
+--- solution
+def fill(values, longest):
+    result = list(values)
+    i = 0
+    while i < len(result):
+        if result[i] is not None:
+            i += 1
+            continue
+        end = i
+        while end < len(result) and result[end] is None:
+            end += 1
+        if i > 0 and end - i <= longest:
+            result[i:end] = [result[i - 1]] * (end - i)
+        i = end
+    return result
+
+print(fill([None, 5, None, 7, None, None, None, 8], 2))
+~~~
+? 30 percent of the values were filled in by you. What must the report say? ¦ 30 procent av värdena har du fyllt i. Vad måste rapporten säga?
+- Nothing, it looks better that way ¦ Inget, det ser bättre ut så
++ That, and how it was done ¦ Det, och hur det gjordes
+= Otherwise the reader believes that all of it has been measured. ¦ Annars tror läsaren att allt är uppmätt.
+## combine-tables | Combine tables without losing rows ¦ Koppla ihop tabeller utan att tappa rader
+```
+# no-run
+merged = orders.merge(customers, on="customer_id", how="left", validate="many_to_one", indicator=True)
+print(merged["_merge"].value_counts())
+```
+Two things go wrong again and again. Rows **disappear** since the key is spelt in different ways. Rows are **multiplied** since the key occurs twice in the other table, and then all sums are too large. Always count the rows before and after. ¦ Två saker går fel gång på gång. Rader **försvinner** för att nyckeln är stavad på olika sätt. Rader **fördubblas** för att nyckeln finns två gånger i den andra tabellen, och då blir alla summor för stora. Räkna alltid raderna före och efter.
+~~~py Write `join(orders, customers)`, which adds `name` to each order. It must give `ValueError` if a customer number occurs twice among the customers, and `name` should be `None` for unknown customers. ¦ Skriv `join(orders, customers)`, som lägger till `name` på varje beställning. Den måste ge `ValueError` om ett kundnummer finns två gånger bland kunderna, och `name` ska vara `None` för okända kunder.
+def join(orders, customers):
+    result = []
+    for o in orders:
+        for c in customers:
+            if o["customer"] == c["id"]:
+                result.append({**o, "name": c["name"]})
+    return result
+
+print(join([{"customer": 1, "sum": 50}], [{"id": 1, "name": "Ada"}]))
+--- check
+EQ('join([{"customer": 1, "sum": 50}, {"customer": 9, "sum": 5}], [{"id": 1, "name": "Ada"}])', [{"customer": 1, "sum": 50, "name": "Ada"}, {"customer": 9, "sum": 5, "name": None}])
+RAISES('join([{"customer": 1, "sum": 50}], [{"id": 1, "name": "Ada"}, {"id": 1, "name": "ada"}])', ValueError)
+--- solution
+def join(orders, customers):
+    names = {}
+    for c in customers:
+        if c["id"] in names:
+            raise ValueError(f"customer {c['id']} occurs twice")
+        names[c["id"]] = c["name"]
+    return [{**o, "name": names.get(o["customer"])} for o in orders]
+
+print(join([{"customer": 1, "sum": 50}], [{"id": 1, "name": "Ada"}]))
+~~~
+? After a merge 1,000 orders have become 1,040. What has happened? ¦ Efter en merge har 1 000 beställningar blivit 1 040. Vad har hänt?
+- 40 new orders came in ¦ 40 nya beställningar kom in
++ Some customers occur more than once in the customer table ¦ Några kunder finns mer än en gång i kundtabellen
+= Each order has been matched with every copy of the customer. ¦ Varje beställning har matchats med varje kopia av kunden.
+## time-series | Values over time ¦ Värden över tid
+Measurements come at uneven times. To compare days, put them into even boxes: one value per hour or per day. In pandas that is `df.resample("1h").mean()`. ¦ Mätvärden kommer vid ojämna tider. För att jämföra dagar lägger du dem i jämna lådor: ett värde per timme eller per dag. I pandas heter det `df.resample("1h").mean()`.
+~~~py Write `per_hour(readings)`, where each reading is (text like `2026-12-28T09:14`, value). Return a dictionary from `2026-12-28T09` to the average, rounded to one decimal, in time order. ¦ Skriv `per_hour(readings)`, där varje mätning är (text som `2026-12-28T09:14`, värde). Returnera en ordbok från `2026-12-28T09` till medelvärdet, avrundat till en decimal, i tidsordning.
+def per_hour(readings):
+    return {}
+
+print(per_hour([("2026-12-28T09:14", 20), ("2026-12-28T10:01", 25), ("2026-12-28T09:50", 21)]))
+--- check
+EQ('list(per_hour([("2026-12-28T09:14", 20), ("2026-12-28T10:01", 25), ("2026-12-28T09:50", 21)]).items())', [("2026-12-28T09", 20.5), ("2026-12-28T10", 25.0)])
+EQ('list(per_hour([("2026-12-28T10:00", 1), ("2026-12-28T09:00", 2)]))', ["2026-12-28T09", "2026-12-28T10"])
+--- solution
+from collections import defaultdict
+
+def per_hour(readings):
+    boxes = defaultdict(list)
+    for at, value in readings:
+        boxes[at[:13]].append(value)
+    return {hour: round(sum(v) / len(v), 1) for hour, v in sorted(boxes.items())}
+
+print(per_hour([("2026-12-28T09:14", 20), ("2026-12-28T10:01", 25), ("2026-12-28T09:50", 21)]))
+~~~
+? Electricity use is added up per day. Why is one day in March strange? ¦ Elförbrukningen summeras per dag. Varför är en dag i mars konstig?
+- The meter rests ¦ Mätaren vilar
++ It has only 23 hours when the clock goes forward ¦ Den har bara 23 timmar när klockan ställs fram
+= And in October one day has 25. Averages per hour are fairer than sums. ¦ Och i oktober har en dag 25. Medelvärden per timme är rättvisare än summor.
+## honest-charts | Charts that do not lie ¦ Diagram som inte ljuger
+```
+# no-run
+import matplotlib.pyplot as plt
+fig, ax = plt.subplots()
+ax.bar(["Mon", "Tue", "Wed"], [98, 100, 99])
+ax.set_ylim(0)
+ax.set_ylabel("Orders")
+ax.set_title("The number of orders was even")
+fig.savefig("orders.png", dpi=200)
+```
+| You want to show | Use | ¦ | Du vill visa | Använd |
+| Change over time | line | ¦ | Ändring över tid | linje |
+| Compare a few things | bars, beginning at 0 | ¦ | Jämföra några saker | staplar som börjar på 0 |
+| How two things vary together | dots | ¦ | Hur två saker varierar ihop | punkter |
+| How values are spread | histogram | ¦ | Hur värden är spridda | histogram |
+~~~sort Honest | Misleading ¦ Ärligt | Missvisande
+Bars that begin at 95 instead of 0 ¦ Staplar som börjar på 95 i stället för 0 = 2
+A title that says what the chart shows ¦ En rubrik som säger vad diagrammet visar = 1
+Only the three best months ¦ Bara de tre bästa månaderna = 2
+The unit on the axis ¦ Enheten på axeln = 1
+A pie with 14 slices in 3D ¦ Ett cirkeldiagram med 14 bitar i 3D = 2
+~~~
+? Why must bars begin at 0? ¦ Varför måste staplar börja på 0?
+- It is prettier ¦ Det är snyggare
++ The eye compares the length of the bars ¦ Ögat jämför staplarnas längd
+= If the axis begins at 95, then 100 looks many times bigger than 96. ¦ Om axeln börjar på 95 ser 100 ut att vara många gånger större än 96.
+## chance-or-real | Is the difference real? ¦ Är skillnaden på riktigt?
+Version A gave 12 orders out of 100 visits, and B gave 17. Is B better, or was it chance? Shuffle all the answers many times and see how often chance alone makes such a big difference. ¦ Version A gav 12 beställningar på 100 besök, och B gav 17. Är B bättre, eller var det slump? Blanda alla svar många gånger och se hur ofta slumpen ensam gör en så stor skillnad.
+~~~py Write `chance(a, b, rounds)`: `a` and `b` are lists with 0 and 1. Shuffle them together, divide into the same sizes, and return the share of rounds where the difference in average is at least as large as the real one (in any direction). ¦ Skriv `chance(a, b, rounds)`: `a` och `b` är listor med 0 och 1. Blanda ihop dem, dela i samma storlekar, och returnera andelen varv där skillnaden i medelvärde är minst lika stor som den riktiga (åt vilket håll som helst).
+import random
+
+def chance(a, b, rounds=2000):
+    return 0
+
+A = [1] * 12 + [0] * 88
+B = [1] * 17 + [0] * 83
+print(chance(A, B))
+--- check
+random.seed(1); _p = chance(A, B, 1500)
+assert 0.3 < _p < 0.55, f'{{The answer should be about 0.4, but was¦Svaret ska vara ungefär 0,4, men var}} {_p}'
+random.seed(1); _q = chance([1] * 10 + [0] * 90, [1] * 40 + [0] * 60, 500)
+assert _q < 0.02, f'{{10 against 40 is hardly chance. The answer should be near 0, but was¦10 mot 40 är knappast slump. Svaret ska vara nära 0, men var}} {_q}'
+--- solution
+import random
+
+def chance(a, b, rounds=2000):
+    mean = lambda x: sum(x) / len(x)
+    real = abs(mean(a) - mean(b))
+    pool = a + b
+    hits = 0
+    for n in range(rounds):
+        random.shuffle(pool)
+        if abs(mean(pool[:len(a)]) - mean(pool[len(a):])) >= real - 1e-12:
+            hits += 1
+    return hits / rounds
+
+A = [1] * 12 + [0] * 88
+B = [1] * 17 + [0] * 83
+print(chance(A, B))
+~~~
+? The answer became about 0.4. What do you tell the boss? ¦ Svaret blev ungefär 0,4. Vad säger du till chefen?
+- B is 40 percent better ¦ B är 40 procent bättre
++ Chance alone makes such a difference four times out of ten, so we need more visits ¦ Slumpen ensam gör en sådan skillnad fyra gånger av tio, så vi behöver fler besök
+- A is better ¦ A är bättre
+= The method is called a permutation test. Few visits seldom give a sure answer. ¦ Metoden kallas permutationstest. Få besök ger sällan ett säkert svar.
++++ Automate work ¦ Automatisera arbete
+## what-to-automate | What is worth automating? ¦ Vad är värt att automatisera?
+Count: how long does it take, how often, and how many mistakes are made? A task of five minutes every working day is about 20 hours a year. ¦ Räkna: hur lång tid tar det, hur ofta, och hur många misstag görs? En uppgift på fem minuter varje arbetsdag är ungefär 20 timmar om året.
+~~~calc
+5 minutes a day, 230 days. Hours per year? ¦ 5 minuter om dagen, 230 dagar. Timmar per år? = 19.2 ± 0.3 h
+2 hours a month. Hours per year? ¦ 2 timmar i månaden. Timmar per år? = 24 ± 0 h
+The script takes 10 hours to write and saves 20 hours a year. After how many months has it paid for itself? ¦ Skriptet tar 10 timmar att skriva och sparar 20 timmar om året. Efter hur många månader har det betalat sig? = 6 ± 0.1 {{months¦mån}}
+~~~
+~~~sort Automate | Leave to people ¦ Automatisera | Låt människor göra
+Move yesterday's log files to the archive ¦ Flytta gårdagens loggfiler till arkivet = 1
+Tell a colleague that they have lost their job ¦ Berätta för en kollega att hen förlorar jobbet = 2
+Compare two lists of 4,000 article numbers ¦ Jämför två listor med 4 000 artikelnummer = 1
+Something done once every third year ¦ Något som görs en gång vart tredje år = 2
+Create the same account in six systems ¦ Skapa samma konto i sex system = 1
+~~~
+? What do you do before you automate a process? ¦ Vad gör du innan du automatiserar en process?
+- Choose a program language ¦ Väljer programspråk
++ Do it by hand and ask whether every step is needed ¦ Gör den för hand och frågar om varje steg behövs
+= Automating an unnecessary step makes it eternal. ¦ Att automatisera ett onödigt steg gör det evigt.
+## excel-files | Read and write Excel ¦ Läs och skriv Excel
+`openpyxl` opens Excel files without Excel being installed. ¦ `openpyxl` öppnar Excelfiler utan att Excel är installerat.
+```
+# no-run
+from openpyxl import load_workbook
+book = load_workbook("stock.xlsx", data_only=True)
+sheet = book["Stock"]
+for item, count in sheet.iter_rows(min_row=2, max_col=2, values_only=True):
+    if count is not None and count < 10:
+        print(item, count)
+```
+`data_only=True` gives the results of formulas, as they were when Excel last saved the file. Never save over the original: write to a new file. ¦ `data_only=True` ger formlernas resultat, som de var när Excel senast sparade filen. Spara aldrig över originalet: skriv till en ny fil.
+~~~py Excel counts days from 30 December 1899, so the number 46384 is a date. Write `excel_date(n)` that gives a `date`. ¦ Excel räknar dagar från den 30 december 1899, så talet 46384 är ett datum. Skriv `excel_date(n)` som ger ett `date`.
+from datetime import date, timedelta
+
+def excel_date(n):
+    return date(1900, 1, 1) + timedelta(days=n)
+
+print(excel_date(46384))
+--- check
+EQ('excel_date(46384)', date(2026, 12, 28))
+EQ('excel_date(61)', date(1900, 3, 1))
+--- solution
+from datetime import date, timedelta
+
+def excel_date(n):
+    return date(1899, 12, 30) + timedelta(days=n)
+
+print(excel_date(46384))
+~~~
+? Article number 00123 comes out as 123. What has happened? ¦ Artikelnummer 00123 kommer ut som 123. Vad har hänt?
+- Python removed the zeros ¦ Python tog bort nollorna
++ Excel has stored it as a number ¦ Excel har sparat det som ett tal
+= Set the column to text in Excel, or fill in with str(n).zfill(5). ¦ Sätt kolumnen till text i Excel, eller fyll på med str(n).zfill(5).
+## send-email | Send e-mail from a program ¦ Skicka e-post från ett program
+Build the message with `EmailMessage`, which handles å, ä, ö and attachments. Sending is done with `smtplib`. ¦ Bygg mejlet med `EmailMessage`, som klarar å, ä, ö och bilagor. Skickandet görs med `smtplib`.
+```
+# no-run
+import os, smtplib
+with smtplib.SMTP("smtp.example.com", 587, timeout=30) as s:
+    s.starttls()
+    s.login("robot@example.com", os.environ["SMTP_PASSWORD"])
+    s.send_message(m)
+```
+Let the program first write to a file or send only to you. A loop that sends to 5,000 customers cannot be undone. ¦ Låt programmet först skriva till en fil eller bara skicka till dig. En loop som skickar till 5 000 kunder går inte att ångra.
+~~~py Write `build(to, name, days)` that returns an `EmailMessage` with subject `Reminder`, the right receiver, and a text that contains the name and the number of days. ¦ Skriv `build(to, name, days)` som returnerar ett `EmailMessage` med ämnet `Reminder`, rätt mottagare och en text som innehåller namnet och antalet dagar.
+from email.message import EmailMessage
+
+def build(to, name, days):
+    m = EmailMessage()
+    m["From"] = "robot@example.com"
+    return m
+
+print(build("asa@example.com", "Åsa", 3))
+--- check
+_m = build("asa@example.com", "Åsa", 3)
+assert _m["Subject"] == "Reminder" and _m["To"] == "asa@example.com", f'Subject: {_m["Subject"]}, To: {_m["To"]}'
+_t = _m.get_content() if _m.get_content_type() == "text/plain" and _m.get_payload() else ""
+assert "Åsa" in _t and "3" in _t, '{{The name and the number of days should be in the text. Use set_content.¦Namnet och antalet dagar ska finnas i texten. Använd set_content.}}'
+--- solution
+from email.message import EmailMessage
+
+def build(to, name, days):
+    m = EmailMessage()
+    m["From"] = "robot@example.com"
+    m["To"] = to
+    m["Subject"] = "Reminder"
+    m.set_content(f"Hi {name}!\n\nYour book is due in {days} days.\n")
+    return m
+
+print(build("asa@example.com", "Åsa", 3))
+~~~
+? How do you test the program safely? ¦ Hur testar du programmet säkert?
+- Send to everyone at night ¦ Skickar till alla på natten
++ Print the messages, then send only to yourself, then to a few ¦ Skriver ut mejlen, skickar sedan bara till dig själv och sedan till några få
+= Widen the circle step by step. ¦ Vidga kretsen steg för steg.
+## read-web-pages | Fetch facts from web pages ¦ Hämta fakta från webbsidor
+First ask: is there an API, or a file to download? Otherwise read `robots.txt` and the terms, ask slowly, and say who you are. Never collect personal details because it happens to be possible. ¦ Fråga först: finns det ett API, eller en fil att ladda ner? Läs annars `robots.txt` och villkoren, fråga långsamt och säg vem du är. Samla aldrig personuppgifter bara för att det råkar gå.
+```
+# no-run
+import requests
+from bs4 import BeautifulSoup
+page = BeautifulSoup(requests.get("https://example.com/prices", timeout=20).text, "html.parser")
+for row in page.select("table.prices tr")[1:]:
+    print([cell.get_text(strip=True) for cell in row.select("td")])
+```
+~~~py Without extra libraries there is `HTMLParser`. Finish `Links`, which collects the address in every `<a href=...>`. ¦ Utan extra bibliotek finns `HTMLParser`. Gör klart `Links`, som samlar adressen i varje `<a href=...>`.
+from html.parser import HTMLParser
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.found = []
+
+    def handle_starttag(self, tag, attrs):
+        pass
+
+p = Links()
+p.feed('<p><a href="/one">1</a> <b>x</b> <a class="big" href="/two">2</a> <a name="x">3</a></p>')
+print(p.found)
+--- check
+_p = Links(); _p.feed('<p><a href="/one">1</a> <link href="no.css"> <a class="big" href="/two">2</a> <a name="x">3</a></p>')
+assert _p.found == ["/one", "/two"], f'{{The page has the links /one and /two, but you found¦Sidan har länkarna /one och /two, men du hittade}} {_p.found}'
+--- solution
+from html.parser import HTMLParser
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.found = []
+
+    def handle_starttag(self, tag, attrs):
+        address = dict(attrs).get("href")
+        if tag == "a" and address:
+            self.found.append(address)
+
+p = Links()
+p.feed('<p><a href="/one">1</a> <b>x</b> <a class="big" href="/two">2</a> <a name="x">3</a></p>')
+print(p.found)
+~~~
+? The program worked yesterday but finds nothing today. What is the most likely reason? ¦ Programmet fungerade i går men hittar inget i dag. Vad är det troligaste skälet?
+- Python has changed ¦ Python har ändrats
++ The page has been rebuilt ¦ Sidan har byggts om
+= Let the program warn when it finds zero rows, instead of saving an empty list. ¦ Låt programmet varna när det hittar noll rader, i stället för att spara en tom lista.
+## reports-from-templates | Reports from templates ¦ Rapporter från mallar
+Keep the text in a template and the numbers in the program. Then the one who writes the text need not touch the code. ¦ Ha texten i en mall och siffrorna i programmet. Då behöver den som skriver texten inte röra koden.
+```
+from string import Template
+t = Template("Hi $name, you have $count new tickets.")
+print(t.substitute(name="Kim", count=3))    # Hi Kim, you have 3 new tickets.
+```
+For web pages and longer reports, `jinja2` is the usual choice. If text from users is placed in HTML, it must be escaped, otherwise they can run code in the reader's browser. ¦ För webbsidor och längre rapporter är `jinja2` det vanliga valet. Om text från användare läggs i HTML måste den göras ofarlig, annars kan de köra kod i läsarens webbläsare.
+~~~py Write `table(rows)` that gives an HTML table with one `<tr>` per row and `<td>` around each value. Use `html.escape` for all values. ¦ Skriv `table(rows)` som ger en HTML-tabell med en `<tr>` per rad och `<td>` runt varje värde. Använd `html.escape` för alla värden.
+import html
+
+def table(rows):
+    return "<table></table>"
+
+print(table([("Bolt", 4), ("<script>", 1)]))
+--- check
+EQ('table([("Bolt", 4)])', '<table><tr><td>Bolt</td><td>4</td></tr></table>')
+EQ('table([("<b>", 1)])', '<table><tr><td>&lt;b&gt;</td><td>1</td></tr></table>')
+EQ('table([])', '<table></table>')
+--- solution
+import html
+
+def table(rows):
+    lines = ""
+    for row in rows:
+        cells = "".join(f"<td>{html.escape(str(value))}</td>" for value in row)
+        lines += f"<tr>{cells}</tr>"
+    return f"<table>{lines}</table>"
+
+print(table([("Bolt", 4), ("<script>", 1)]))
+~~~
+? A name in the report is <script>. What should the reader see? ¦ Ett namn i rapporten är <script>. Vad ska läsaren se?
+- Nothing ¦ Ingenting
++ The text <script> ¦ Texten <script>
+- A new window ¦ Ett nytt fönster
+= html.escape turns the characters into harmless text. ¦ html.escape gör tecknen till ofarlig text.
+## safe-scripts | Scripts that can be run twice ¦ Skript som kan köras två gånger
+A script stops halfway. Can you just start it again? If the answer is yes, it is **idempotent**: running it twice gives the same result as once. ¦ Ett skript stannar halvvägs. Kan du bara starta det igen? Om svaret är ja är det **idempotent**: att köra det två gånger ger samma resultat som en gång.
+Write "make sure that ..." instead of "do ...". Not "create the folder" but "make sure that the folder exists". ¦ Skriv "se till att ..." i stället för "gör ...". Inte "skapa mappen" utan "se till att mappen finns".
+~~~py Write `ensure_line(path, line)` that makes sure the line is in the file. It returns True if something was changed. The file may be missing, or lack a newline at the end. ¦ Skriv `ensure_line(path, line)` som ser till att raden finns i filen. Den returnerar True om något ändrades. Filen kan saknas, eller sakna radbrytning i slutet.
+from pathlib import Path
+
+def ensure_line(path, line):
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+    return True
+
+print(ensure_line("app.conf", "port=80"), ensure_line("app.conf", "port=80"))
+--- check
+Path("t.conf").unlink(missing_ok=True)
+EQ('ensure_line("t.conf", "a=1")', True)
+EQ('ensure_line("t.conf", "a=1")', False)
+Path("t.conf").write_text("a=10")
+EQ('ensure_line("t.conf", "a=1")', True)
+EQ('Path("t.conf").read_text()', 'a=10\na=1\n')
+--- solution
+from pathlib import Path
+
+def ensure_line(path, line):
+    p = Path(path)
+    text = p.read_text(encoding="utf-8") if p.exists() else ""
+    lines = text.splitlines()
+    if line in lines:
+        return False
+    p.write_text("\n".join(lines + [line]) + "\n", encoding="utf-8")
+    return True
+
+print(ensure_line("app.conf", "port=80"), ensure_line("app.conf", "port=80"))
+~~~
+? Which one is idempotent? ¦ Vilken är idempotent?
+- Add 100 to the balance ¦ Lägg till 100 på saldot
++ Set the balance to 100 ¦ Sätt saldot till 100
+- Send a reminder ¦ Skicka en påminnelse
+= No matter how many times it runs, the balance is 100. ¦ Hur många gånger den än körs är saldot 100.
+## backup-script | Mini project: a backup that cleans up ¦ Miniprojekt: en backup som städar
+Backups fill the disk if nobody removes the old ones. A common rule: keep all from the last 7 days, and after that one per month. ¦ Backuper fyller disken om ingen tar bort de gamla. En vanlig regel: behåll alla från de senaste 7 dagarna, och därefter en per månad.
+~~~py Write `to_delete(names, today)`. The files are called `db-2026-12-28.zip`. Keep those that are less than 7 days old, and the **first** in each month. Other names must never be touched. Return a sorted list. ¦ Skriv `to_delete(names, today)`. Filerna heter `db-2026-12-28.zip`. Behåll de som är yngre än 7 dagar, och den **första** i varje månad. Andra namn får aldrig röras. Returnera en sorterad lista.
+import re
+from datetime import date
+
+def to_delete(names, today):
+    return sorted(names)[:-7]
+
+FILES = ["db-2026-11-03.zip", "db-2026-11-20.zip", "db-2026-12-01.zip", "db-2026-12-10.zip", "db-2026-12-25.zip", "notes.txt"]
+print(to_delete(FILES, date(2026, 12, 28)))
+--- check
+EQ('to_delete(FILES, date(2026, 12, 28))', ["db-2026-11-20.zip", "db-2026-12-10.zip"])
+EQ('to_delete(["db-2026-12-21.zip", "db-2026-12-22.zip", "db-2026-12-02.zip"], date(2026, 12, 28))', ["db-2026-12-21.zip"])
+EQ('to_delete(["db-2026-13-45.zip", "holiday.zip"], date(2026, 12, 28))', [])
+--- solution
+import re
+from datetime import date
+
+def to_delete(names, today):
+    dated = []
+    for name in names:
+        m = re.fullmatch(r"db-(\d{4}-\d\d-\d\d)\.zip", name)
+        if m:
+            try:
+                dated.append((date.fromisoformat(m[1]), name))
+            except ValueError:
+                pass
+    remove, months = [], set()
+    for day, name in sorted(dated):
+        first = (day.year, day.month) not in months
+        months.add((day.year, day.month))
+        if not first and (today - day).days >= 7:
+            remove.append(name)
+    return remove
+
+FILES = ["db-2026-11-03.zip", "db-2026-11-20.zip", "db-2026-12-01.zip", "db-2026-12-10.zip", "db-2026-12-25.zip", "notes.txt"]
+print(to_delete(FILES, date(2026, 12, 28)))
+~~~
+? The backup has not worked for three weeks, but the cleaning has. How do you avoid losing everything? ¦ Backupen har inte fungerat på tre veckor, men städningen har det. Hur undviker du att förlora allt?
+- Clean more seldom ¦ Städa mer sällan
++ Never delete if there is no fresh backup, and raise the alarm ¦ Ta aldrig bort om det inte finns en färsk backup, och slå larm
+= Check that the new one is good before you throw away the old. ¦ Kontrollera att den nya är bra innan du kastar den gamla.

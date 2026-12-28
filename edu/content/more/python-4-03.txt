@@ -1,0 +1,626 @@
++++ Algorithms ¦ Algoritmer
+## big-o | How does the time grow? ¦ Hur växer tiden?
+Big O says what happens when the data becomes ten times larger. ¦ Stora O säger vad som händer när datan blir tio gånger större.
+| Notation | 10 times more data | Example | ¦ | Beteckning | 10 gånger mer data | Exempel |
+| O(1) | the same time | look up in a dictionary | ¦ | O(1) | samma tid | slå upp i en ordbok |
+| O(log n) | a little more | binary search | ¦ | O(log n) | lite mer | binärsökning |
+| O(n) | 10 times | walk through a list | ¦ | O(n) | 10 gånger | gå igenom en lista |
+| O(n log n) | a little over 10 times | sort | ¦ | O(n log n) | lite över 10 gånger | sortera |
+| O(n²) | 100 times | compare everyone with everyone | ¦ | O(n²) | 100 gånger | jämföra alla med alla |
+~~~py `common` compares everyone with everyone. Make it O(n), and keep the order from `a` without duplicates. ¦ `common` jämför alla med alla. Gör den O(n), och behåll ordningen från `a` utan dubbletter.
+def common(a, b):
+    result = []
+    for x in a:
+        if x in b and x not in result:
+            result.append(x)
+    return result
+
+print(common([3, 1, 3, 2], [2, 3]))
+--- check
+EQ('common([3, 1, 3, 2], [2, 3])', [3, 2])
+EQ('common([], [1])', [])
+class _C(list):
+    n = 0
+    def __contains__(self, x): _C.n += 1; return list.__contains__(self, x)
+_b = _C(range(50)); _r = common(list(range(100)), _b)
+assert _C.n < 3, '{{b is still searched from the beginning for every x. Turn it into a set first.¦b söks fortfarande från början för varje x. Gör om den till en mängd först.}}'
+import time as _t
+_s = _t.perf_counter(); common(list(range(30000)), list(range(30000))); _s = _t.perf_counter() - _s
+assert _s < 2, f'{{30,000 numbers took¦30 000 tal tog}} {_s:.1f} s. {{Something still walks through a list.¦Något går fortfarande igenom en lista.}}'
+--- solution
+def common(a, b):
+    wanted, seen, result = set(b), set(), []
+    for x in a:
+        if x in wanted and x not in seen:
+            seen.add(x)
+            result.append(x)
+    return result
+
+print(common([3, 1, 3, 2], [2, 3]))
+~~~
+? An O(n²) program takes 1 second for 1,000 rows. How long for 100,000? ¦ Ett O(n²)-program tar 1 sekund för 1 000 rader. Hur länge för 100 000?
+- 100 seconds ¦ 100 sekunder
++ About 3 hours ¦ Ungefär 3 timmar
+= 100 times more data becomes 10,000 times more work, and 10,000 seconds is close to 3 hours. ¦ 100 gånger mer data blir 10 000 gånger mer arbete, och 10 000 sekunder är nästan 3 timmar.
+## binary-search | Binary search ¦ Binärsökning
+In a sorted list you can throw away half with each question. A million elements need only about 20. ¦ I en sorterad lista kan du kasta hälften med varje fråga. En miljon element behöver bara ungefär 20.
+```
+from bisect import bisect_left
+limits = [10, 20, 30]
+print(bisect_left(limits, 20), bisect_left(limits, 25))   # 1 2
+```
+The method is also good for finding **where something changed**: which version introduced the fault? That is what `git bisect` does. ¦ Metoden är också bra för att hitta **var något ändrades**: vilken version införde felet? Det är vad `git bisect` gör.
+~~~py Write `first_bad(n, is_bad)`: versions 1 to n, where everything from a certain version is bad. Return the first bad one, or `None`. Ask as few times as possible. ¦ Skriv `first_bad(n, is_bad)`: versionerna 1 till n, där allt från en viss version är dåligt. Returnera den första dåliga, eller `None`. Fråga så få gånger som möjligt.
+def first_bad(n, is_bad):
+    for v in range(1, n + 1):
+        if is_bad(v):
+            return v
+    return None
+
+print(first_bad(100, lambda v: v >= 42))
+--- check
+for _n, _b in ((100, 42), (100, 1), (100, 100), (1, 1), (7, 5), (8, 8)):
+    EQ(f'first_bad({_n}, lambda v: v >= {_b})', _b)
+EQ('first_bad(10, lambda v: False)', None)
+_q = []
+first_bad(1_000_000, lambda v: _q.append(v) or v >= 777_777)
+assert len(_q) <= 25, f'{{A million versions took¦En miljon versioner tog}} {len(_q)} {{questions. About 20 are enough.¦frågor. Ungefär 20 räcker.}}'
+--- solution
+def first_bad(n, is_bad):
+    low, high = 1, n + 1
+    while low < high:
+        middle = (low + high) // 2
+        if is_bad(middle):
+            high = middle
+        else:
+            low = middle + 1
+    return low if low <= n else None
+
+print(first_bad(100, lambda v: v >= 42))
+~~~
+? What is required for binary search? ¦ Vad krävs för binärsökning?
+- That there are many elements ¦ Att det finns många element
++ That the list is sorted ¦ Att listan är sorterad
+- That it contains numbers ¦ Att den innehåller tal
+= Otherwise you do not know which half to throw away. ¦ Annars vet du inte vilken halva du ska kasta.
+## how-sorting-works | How sorting works ¦ Hur sortering fungerar
+**Merge sort**: divide into two halves, sort each, and merge two sorted lists into one. It takes O(n log n). ¦ **Merge sort**: dela i två halvor, sortera var och en, och slå ihop två sorterade listor till en. Det tar O(n log n).
+In real life you use `sorted()`, which is based on the same idea and takes advantage of parts already in order. But the idea "divide, solve, combine" comes back everywhere. ¦ I verkligheten använder du `sorted()`, som bygger på samma idé och utnyttjar delar som redan är i ordning. Men idén "dela, lös, slå ihop" kommer tillbaka överallt.
+~~~py Write `merge_sort(items)` without `sorted` and `sort`. The original must not change, and equal elements must keep their order. ¦ Skriv `merge_sort(items)` utan `sorted` och `sort`. Originalet får inte ändras, och lika element ska behålla sin ordning.
+def merge_sort(items):
+    return items
+
+print(merge_sort([5, 2, 9, 1, 5]))
+--- check
+assert "sorted(" not in src and ".sort(" not in src, '{{Do without sorted and sort this time.¦Klara dig utan sorted och sort den här gången.}}'
+EQ('merge_sort([5, 2, 9, 1, 5])', [1, 2, 5, 5, 9])
+EQ('merge_sort([])', [])
+_x = [3, 1, 2]; merge_sort(_x); assert _x == [3, 1, 2], '{{The original was changed.¦Originalet ändrades.}}'
+_g = [str(v) + repr(type(v)) for v in merge_sort([1, 0, 1.0, True])]
+assert _g == [str(v) + repr(type(v)) for v in [0, 1, 1.0, True]], '{{Equal elements changed places. Take from the left half when they are equal.¦Lika element bytte plats. Ta från vänstra halvan när de är lika.}}'
+--- solution
+def merge_sort(items):
+    if len(items) < 2:
+        return list(items)
+    middle = len(items) // 2
+    left, right = merge_sort(items[:middle]), merge_sort(items[middle:])
+    result, i, j = [], 0, 0
+    while i < len(left) and j < len(right):
+        if right[j] < left[i]:
+            result.append(right[j])
+            j += 1
+        else:
+            result.append(left[i])
+            i += 1
+    return result + left[i:] + right[j:]
+
+print(merge_sort([5, 2, 9, 1, 5]))
+~~~
+? You need the 10 largest out of 10 million. What is best? ¦ Du behöver de 10 största av 10 miljoner. Vad är bäst?
+- Sort everything ¦ Sortera allt
++ heapq.nlargest(10, numbers)
+= It keeps only ten at a time in memory. ¦ Den håller bara tio åt gången i minnet.
+## breadth-first | The shortest way: breadth first ¦ Kortaste vägen: bredden först
+Look at everything one step away, then everything two steps away, and so on. The first time you reach the goal, the way is the shortest. A **queue** gives that order. ¦ Titta på allt ett steg bort, sedan allt två steg bort, och så vidare. Första gången du når målet är vägen den kortaste. En **kö** ger den ordningen.
+~~~py Write `route(net, start, goal)` that gives the shortest way as a list, or `None`. `net` is a dictionary from a device to its neighbours. ¦ Skriv `route(net, start, goal)` som ger den kortaste vägen som en lista, eller `None`. `net` är en ordbok från en enhet till dess grannar.
+from collections import deque
+
+NET = {"pc": ["sw1"], "sw1": ["pc", "sw2", "ap"], "sw2": ["sw1", "router"], "ap": ["sw1", "phone"], "router": ["sw2", "web"], "phone": ["ap"], "web": ["router"], "alone": []}
+
+def route(net, start, goal):
+    return None
+
+print(route(NET, "pc", "web"))
+--- check
+EQ('route(NET, "pc", "web")', ["pc", "sw1", "sw2", "router", "web"])
+EQ('route(NET, "pc", "pc")', ["pc"])
+EQ('route(NET, "pc", "alone")', None)
+EQ('route({"a": ["b", "d"], "b": ["c"], "c": ["d"], "d": []}, "a", "d")', ["a", "d"])
+--- solution
+from collections import deque
+
+NET = {"pc": ["sw1"], "sw1": ["pc", "sw2", "ap"], "sw2": ["sw1", "router"], "ap": ["sw1", "phone"], "router": ["sw2", "web"], "phone": ["ap"], "web": ["router"], "alone": []}
+
+def route(net, start, goal):
+    queue, seen = deque([[start]]), {start}
+    while queue:
+        way = queue.popleft()
+        if way[-1] == goal:
+            return way
+        for neighbour in net[way[-1]]:
+            if neighbour not in seen:
+                seen.add(neighbour)
+                queue.append(way + [neighbour])
+    return None
+
+print(route(NET, "pc", "web"))
+~~~
+? You forget the set `seen`. What happens in a network with loops? ¦ Du glömmer mängden `seen`. Vad händer i ett nät med slingor?
+- Nothing ¦ Ingenting
++ The program goes round and round ¦ Programmet går runt, runt
+= Each device is visited again and again through its neighbours. ¦ Varje enhet besöks om och om igen via sina grannar.
+## dijkstra | The cheapest way ¦ Billigaste vägen
+When the steps cost different amounts (kilometres, delay), the way with the fewest steps is not always the best. **Dijkstra's algorithm** always continues from the cheapest place so far. A heap finds it quickly. ¦ När stegen kostar olika mycket (kilometer, fördröjning) är vägen med minst antal steg inte alltid bäst. **Dijkstras algoritm** fortsätter alltid från den hittills billigaste platsen. En heap hittar den snabbt.
+~~~py Write `cheapest(roads, start, goal)` that gives (cost, way), or `None` if there is no way. ¦ Skriv `cheapest(roads, start, goal)` som ger (kostnad, väg), eller `None` om det inte finns någon väg.
+import heapq
+
+ROADS = {"A": {"B": 7, "C": 2}, "B": {"D": 1}, "C": {"B": 3, "D": 9}, "D": {}, "E": {}}
+
+def cheapest(roads, start, goal):
+    return None
+
+print(cheapest(ROADS, "A", "D"))
+--- check
+EQ('cheapest(ROADS, "A", "D")', (6, ["A", "C", "B", "D"]))
+EQ('cheapest(ROADS, "A", "A")', (0, ["A"]))
+EQ('cheapest(ROADS, "D", "A")', None)
+EQ('cheapest(ROADS, "A", "E")', None)
+--- solution
+import heapq
+
+ROADS = {"A": {"B": 7, "C": 2}, "B": {"D": 1}, "C": {"B": 3, "D": 9}, "D": {}, "E": {}}
+
+def cheapest(roads, start, goal):
+    heap, done = [(0, [start])], set()
+    while heap:
+        cost, way = heapq.heappop(heap)
+        place = way[-1]
+        if place == goal:
+            return cost, way
+        if place in done:
+            continue
+        done.add(place)
+        for neighbour, price in roads[place].items():
+            if neighbour not in done:
+                heapq.heappush(heap, (cost + price, way + [neighbour]))
+    return None
+
+print(cheapest(ROADS, "A", "D"))
+~~~
+? When does Dijkstra give the wrong answer? ¦ När ger Dijkstra fel svar?
+- With large networks ¦ Med stora nät
++ With negative costs ¦ Med negativa kostnader
+= It relies on a way never becoming cheaper by going further. ¦ Den litar på att en väg aldrig blir billigare av att gå längre.
+## dynamic-programming | Solve small ones first ¦ Lös små först
+When the same small problem comes back again and again, store the answer. Begin with the smallest and build upwards. It is called **dynamic programming**. ¦ När samma lilla problem kommer tillbaka om och om igen sparar du svaret. Börja med det minsta och bygg uppåt. Det kallas **dynamisk programmering**.
+~~~py The fewest coins for an amount. With the coins 1, 3 and 4, 6 is best as 3 + 3, not 4 + 1 + 1. Write `fewest(coins, amount)` that gives the number, or `None` if it is not possible. ¦ Minst antal mynt för ett belopp. Med mynten 1, 3 och 4 blir 6 bäst som 3 + 3, inte 4 + 1 + 1. Skriv `fewest(coins, amount)` som ger antalet, eller `None` om det inte går.
+def fewest(coins, amount):
+    count = 0
+    for coin in sorted(coins, reverse=True):
+        count += amount // coin
+        amount %= coin
+    return count
+
+print(fewest([1, 3, 4], 6))
+--- check
+EQ('fewest([1, 3, 4], 6)', 2)
+EQ('fewest([5, 10], 3)', None)
+EQ('fewest([1, 5, 10, 20], 0)', 0)
+EQ('fewest([7, 10], 24)', 3)
+EQ('fewest([1, 7, 10, 23], 999)', 44)
+--- solution
+def fewest(coins, amount):
+    best = [0] + [None] * amount
+    for total in range(1, amount + 1):
+        options = [best[total - c] for c in coins if c <= total and best[total - c] is not None]
+        if options:
+            best[total] = min(options) + 1
+    return best[amount]
+
+print(fewest([1, 3, 4], 6))
+~~~
+? Why did the first version fail? ¦ Varför misslyckades den första versionen?
+- It was too slow ¦ Den var för långsam
++ It always took the largest coin, which is not always best ¦ Den tog alltid det största myntet, vilket inte alltid är bäst
+= Such a method is called greedy. For ordinary currencies it works, but not for all coins. ¦ En sådan metod kallas girig. För vanliga valutor fungerar den, men inte för alla mynt.
+## backtracking | Try, and go back ¦ Prova, och gå tillbaka
+For puzzles and timetables: make a choice, go on, and when you get stuck, take back the latest choice and try the next. It is called **backtracking**. ¦ För pussel och scheman: gör ett val, fortsätt, och när du kör fast tar du tillbaka det senaste valet och provar nästa. Det kallas **backtracking**.
+~~~py Write `colour(neighbours, colours)`: give every room a colour so that no neighbours have the same. Return a dictionary, or `None` if it is impossible. ¦ Skriv `colour(neighbours, colours)`: ge varje rum en färg så att inga grannar har samma. Returnera en ordbok, eller `None` om det är omöjligt.
+ROOMS = {"hall": ["kitchen", "bath", "bedroom"], "kitchen": ["hall", "bath"], "bath": ["hall", "kitchen", "bedroom"], "bedroom": ["hall", "bath"]}
+
+def colour(neighbours, colours):
+    return None
+
+print(colour(ROOMS, ["red", "blue", "white"]))
+--- check
+def _ok(nb, cs):
+    r = colour(nb, cs)
+    assert isinstance(r, dict) and set(r) == set(nb), f'{{Every room should have a colour, but the answer was¦Varje rum ska ha en färg, men svaret blev}} {r}'
+    for a in nb:
+        for b in nb[a]: assert r[a] != r[b], f'{a} {{and¦och}} {b} {{both became¦blev båda}} {r[a]}'
+_ok(ROOMS, ["red", "blue", "white"])
+EQ('colour(ROOMS, ["red", "blue"])', None)
+_ring = {n: [(n - 1) % 7, (n + 1) % 7] for n in range(7)}
+_ok(_ring, "abc"); assert colour(_ring, "ab") is None, '{{A ring of 7 cannot be coloured with 2 colours.¦En ring av 7 går inte att färga med 2 färger.}}'
+--- solution
+ROOMS = {"hall": ["kitchen", "bath", "bedroom"], "kitchen": ["hall", "bath"], "bath": ["hall", "kitchen", "bedroom"], "bedroom": ["hall", "bath"]}
+
+def colour(neighbours, colours):
+    rooms, chosen = list(neighbours), {}
+
+    def place(n):
+        if n == len(rooms):
+            return True
+        for c in colours:
+            if all(chosen.get(other) != c for other in neighbours[rooms[n]]):
+                chosen[rooms[n]] = c
+                if place(n + 1):
+                    return True
+                del chosen[rooms[n]]
+        return False
+
+    return chosen if place(0) else None
+
+print(colour(ROOMS, ["red", "blue", "white"]))
+~~~
+? How do you make backtracking faster? ¦ Hur gör du backtracking snabbare?
+- Try the choices in random order ¦ Prova valen i slumpvis ordning
++ Discover impossible choices as early as possible ¦ Upptäck omöjliga val så tidigt som möjligt
+= Each branch you cut off early saves everything below it. ¦ Varje gren du kapar tidigt sparar allt under den.
++++ Data structures ¦ Datastrukturer
+## how-lists-work | Inside a list ¦ Inuti en lista
+A Python list is a row of places beside each other. Therefore `x[500]` is instant and `append` nearly always. But `insert(0, x)` must move everything one step. ¦ En Pythonlista är en rad platser bredvid varandra. Därför går `x[500]` direkt och `append` nästan alltid. Men `insert(0, x)` måste flytta allt ett steg.
+| Operation | list | deque |
+| `append`, `pop` | O(1) | O(1) |
+| `insert(0, x)`, `pop(0)` | O(n) | O(1) |
+| `x[i]` in the middle | O(1) | O(n) | ¦ | `x[i]` i mitten | O(1) | O(n) |
+~~~py The list grows by reserving more than needed. Write `copies(n, grow)` that counts how many elements are copied when `n` are added one by one to a list that begins with room for 1 and calls `grow(size)` for its new size when it is full. ¦ Listan växer genom att reservera mer än som behövs. Skriv `copies(n, grow)` som räknar hur många element som kopieras när `n` läggs till ett i taget i en lista som börjar med plats för 1 och anropar `grow(size)` för sin nya storlek när den är full.
+def copies(n, grow):
+    return 0
+
+print("one at a time:", copies(1000, lambda size: size + 1))
+print("double:", copies(1000, lambda size: size * 2))
+--- check
+EQ('copies(1000, lambda size: size + 1)', 499500)
+EQ('copies(1000, lambda size: size * 2)', 1023)
+EQ('copies(1, lambda size: size * 2)', 0)
+--- solution
+def copies(n, grow):
+    room = 1
+    used = copied = 0
+    for i in range(n):
+        if used == room:
+            copied += used
+            room = grow(room)
+        used += 1
+    return copied
+
+print("one at a time:", copies(1000, lambda size: size + 1))
+print("double:", copies(1000, lambda size: size * 2))
+~~~
+? You take the first element from a list of 100,000 again and again. What do you choose instead? ¦ Du tar det första elementet ur en lista med 100 000 om och om igen. Vad väljer du i stället?
+- A tuple ¦ En tuple
++ collections.deque
+- A longer list ¦ En längre lista
+= popleft() moves nothing. ¦ popleft() flyttar ingenting.
+## how-dictionaries-work | Inside a dictionary ¦ Inuti en ordbok
+A dictionary works out a number from the key (`hash`), and the number points to a box. So it finds its way without searching. Two keys can end up in the same box, and then both are compared with `==`. ¦ En ordbok räknar ut ett tal ur nyckeln (`hash`), och talet pekar ut en låda. Så hittar den rätt utan att leta. Två nycklar kan hamna i samma låda, och då jämförs båda med `==`.
+~~~py Build a small dictionary. Finish `Table` with `put(key, value)` and `get(key)`: each box is a list of `[key, value]`. The same key again replaces the value, and a missing one gives `KeyError`. Double the number of boxes when there are more elements than boxes. ¦ Bygg en liten ordbok. Gör klart `Table` med `put(key, value)` och `get(key)`: varje låda är en lista med `[key, value]`. Samma nyckel igen ersätter värdet, och en som saknas ger `KeyError`. Fördubbla antalet lådor när det finns fler element än lådor.
+class Table:
+    def __init__(self):
+        self.boxes = [[] for n in range(4)]
+        self.count = 0
+
+    def put(self, key, value):
+        pass
+
+    def get(self, key):
+        raise KeyError(key)
+
+t = Table()
+t.put("a", 1)
+--- check
+_t = Table()
+for _i in range(200): _t.put(_i, _i * _i)
+_t.put(7, "new")
+try: assert _t.get(7) == "new" and _t.get(199) == 39601, '{{A value was wrong.¦Ett värde blev fel.}}'
+except KeyError as e: raise AssertionError(f'{{The key disappeared¦Nyckeln försvann}}: {e}')
+RAISES('_t.get("missing")', KeyError)
+assert _t.count == 200, f'count: {_t.count}, {{expected¦väntat}} 200'
+assert len(_t.boxes) >= 200, f'{{There are only¦Det finns bara}} {len(_t.boxes)} {{boxes for 200 keys.¦lådor för 200 nycklar.}}'
+assert max(map(len, _t.boxes)) <= 4, '{{Many keys lie in the same box. Did you spread them again after doubling?¦Många nycklar ligger i samma låda. Spred du ut dem på nytt efter fördubblingen?}}'
+--- solution
+class Table:
+    def __init__(self):
+        self.boxes = [[] for n in range(4)]
+        self.count = 0
+
+    def box(self, key):
+        return self.boxes[hash(key) % len(self.boxes)]
+
+    def put(self, key, value):
+        for pair in self.box(key):
+            if pair[0] == key:
+                pair[1] = value
+                return
+        self.count += 1
+        if self.count > len(self.boxes):
+            pairs = [pair for box in self.boxes for pair in box]
+            self.boxes = [[] for n in range(2 * len(self.boxes))]
+            for pair in pairs:
+                self.box(pair[0]).append(pair)
+        self.box(key).append([key, value])
+
+    def get(self, key):
+        for k, value in self.box(key):
+            if k == key:
+                return value
+        raise KeyError(key)
+
+t = Table()
+t.put("a", 1)
+print(t.get("a"))
+~~~
+? Why can a list not be a key? ¦ Varför kan en lista inte vara nyckel?
+- It is too large ¦ Den är för stor
++ If it changed, it would lie in the wrong box ¦ Om den ändrades skulle den ligga i fel låda
+= A key must have the same hash for as long as it lies there. ¦ En nyckel måste ha samma hash så länge den ligger där.
+## heaps | A heap for what is most urgent ¦ En heap för det mest brådskande
+A heap always has the smallest element first, and both adding and taking out cost only O(log n). It suits queues where some are more important than others. ¦ En heap har alltid det minsta elementet först, och både att lägga till och ta ut kostar bara O(log n). Den passar för köer där vissa är viktigare än andra.
+```
+import heapq
+h = []
+for n in (5, 1, 4): heapq.heappush(h, n)
+print(heapq.heappop(h), heapq.heappop(h))   # 1 4
+```
+~~~py Finish `Priority`: `add(job, level)` and `next()`, which gives the job with the **highest** level. With equal levels, the one that came first wins. Jobs can be of any type, even dictionaries. ¦ Gör klart `Priority`: `add(job, level)` och `next()`, som ger jobbet med den **högsta** nivån. Vid lika nivå vinner det som kom först. Jobb kan vara av vilken typ som helst, även ordböcker.
+import heapq
+
+class Priority:
+    def __init__(self):
+        self.heap = []
+
+    def add(self, job, level):
+        heapq.heappush(self.heap, (level, job))
+
+    def next(self):
+        return heapq.heappop(self.heap)[1]
+
+p = Priority()
+p.add("mail", 1); p.add("fire", 9)
+print(p.next())
+--- check
+_p = Priority()
+try:
+    for _j, _l in (("mail", 1), ("b", 5), ("a", 5), ("fire", 9), ({"x": 1}, 5), ({"y": 1}, 5)): _p.add(_j, _l)
+    _g = [_p.next() for _ in range(6)]
+except TypeError: raise AssertionError('{{With equal levels the jobs themselves are compared. Put a counter between them.¦Vid lika nivå jämförs själva jobben. Lägg en räknare emellan.}}')
+assert _g == ["fire", "b", "a", {"x": 1}, {"y": 1}, "mail"], f'{{The order became¦Ordningen blev}} {_g}'
+--- solution
+import heapq
+from itertools import count
+
+class Priority:
+    def __init__(self):
+        self.heap = []
+        self.number = count()
+
+    def add(self, job, level):
+        heapq.heappush(self.heap, (-level, next(self.number), job))
+
+    def next(self):
+        return heapq.heappop(self.heap)[2]
+
+p = Priority()
+p.add("mail", 1); p.add("fire", 9)
+print(p.next())
+~~~
+? Is a heap a sorted list? ¦ Är en heap en sorterad lista?
+- Yes ¦ Ja
++ No, only the first place is certain ¦ Nej, bara första platsen är säker
+= That is why it is cheaper to maintain than full order. ¦ Därför är den billigare att hålla i ordning än en helt sorterad lista.
+## trees | Trees ¦ Träd
+Menus, folders, organisations and HTML are trees: one root, and each node has any number of children. ¦ Menyer, mappar, organisationer och HTML är träd: en rot, och varje nod har valfritt antal barn.
+~~~py A company stores (name, manager), where the top has `None`. Write `below(staff, name)` that gives everyone under a person at all levels, sorted, and `chain(staff, name)` that gives the managers from the nearest to the top. ¦ Ett företag sparar (namn, chef), där den högsta har `None`. Skriv `below(staff, name)` som ger alla under en person på alla nivåer, sorterade, och `chain(staff, name)` som ger cheferna från den närmaste till den högsta.
+STAFF = [("Ada", None), ("Bo", "Ada"), ("Cia", "Ada"), ("Dan", "Bo"), ("Eva", "Dan"), ("Fia", "Cia")]
+
+def below(staff, name):
+    return sorted(n for n, manager in staff if manager == name)
+
+def chain(staff, name):
+    return []
+
+print(below(STAFF, "Bo"), chain(STAFF, "Eva"))
+--- check
+EQ('below(STAFF, "Bo")', ["Dan", "Eva"])
+EQ('below(STAFF, "Ada")', ["Bo", "Cia", "Dan", "Eva", "Fia"])
+EQ('below(STAFF, "Eva")', [])
+EQ('chain(STAFF, "Eva")', ["Dan", "Bo", "Ada"])
+EQ('chain(STAFF, "Ada")', [])
+--- solution
+STAFF = [("Ada", None), ("Bo", "Ada"), ("Cia", "Ada"), ("Dan", "Bo"), ("Eva", "Dan"), ("Fia", "Cia")]
+
+def below(staff, name):
+    result, look = [], [name]
+    while look:
+        boss = look.pop()
+        for n, manager in staff:
+            if manager == boss:
+                result.append(n)
+                look.append(n)
+    return sorted(result)
+
+def chain(staff, name):
+    manager_of = dict(staff)
+    result = []
+    while manager_of[name] is not None:
+        name = manager_of[name]
+        result.append(name)
+    return result
+
+print(below(STAFF, "Bo"), chain(STAFF, "Eva"))
+~~~
+? By mistake Ada gets Eva as manager. What happens with chain? ¦ Av misstag får Ada Eva som chef. Vad händer med chain?
+- It gives an empty list ¦ Den ger en tom lista
++ It never ends ¦ Den tar aldrig slut
+= It has become a circle and not a tree. Check it when the data is stored. ¦ Det har blivit en cirkel och inte ett träd. Kontrollera det när datan sparas.
+## topological-order | What must be done first? ¦ Vad måste göras först?
+Packages depend on each other, and tasks as well. A **topological order** puts everything after what it needs. ¦ Paket beror på varandra, och det gör uppgifter också. En **topologisk ordning** lägger allt efter det som det behöver.
+```
+from graphlib import TopologicalSorter
+needs = {"app": {"db", "log"}, "db": {"log"}, "log": set()}
+print(list(TopologicalSorter(needs).static_order()))   # ['log', 'db', 'app']
+```
+~~~py Write `rounds(needs)` that gives lists of what can be done **at the same time**: first everything that needs nothing, then what only needs that, and so on. Each list is sorted. A circle gives `ValueError`. ¦ Skriv `rounds(needs)` som ger listor med det som kan göras **samtidigt**: först allt som inte behöver något, sedan det som bara behöver det, och så vidare. Varje lista är sorterad. En cirkel ger `ValueError`.
+def rounds(needs):
+    return [sorted(needs)]
+
+print(rounds({"app": {"db", "log"}, "db": {"log"}, "log": set(), "docs": set()}))
+--- check
+EQ('rounds({"app": {"db", "log"}, "db": {"log"}, "log": set(), "docs": set()})', [["docs", "log"], ["db"], ["app"]])
+EQ('rounds({})', [])
+RAISES('rounds({"a": {"b"}, "b": {"a"}})', ValueError)
+--- solution
+def rounds(needs):
+    left, result = dict(needs), []
+    while left:
+        ready = sorted(n for n, wants in left.items() if not any(w in left for w in wants))
+        if not ready:
+            raise ValueError(f"circle among {sorted(left)}")
+        result.append(ready)
+        for n in ready:
+            del left[n]
+    return result
+
+print(rounds({"app": {"db", "log"}, "db": {"log"}, "log": set(), "docs": set()}))
+~~~
+? You get "circular import" in Python. What do you usually do? ¦ Du får "circular import" i Python. Vad gör du oftast?
+- Import twice ¦ Importerar två gånger
++ Move what both need to a third file ¦ Flyttar det som båda behöver till en tredje fil
+= Then the dependencies point in one direction only. ¦ Då pekar beroendena bara åt ett håll.
+## tries-and-prefixes | Search while you type ¦ Sök medan du skriver
+A **trie** stores words letter by letter in nested dictionaries. All words that begin with "ro" lie under the same branch. ¦ En **trie** sparar ord bokstav för bokstav i nästlade ordböcker. Alla ord som börjar på "ro" ligger under samma gren.
+~~~py Finish `Trie`: `add(word)` and `starting(prefix)`, which gives all words that begin with it in alphabetical order. ¦ Gör klart `Trie`: `add(word)` och `starting(prefix)`, som ger alla ord som börjar så i bokstavsordning.
+class Trie:
+    END = ""
+
+    def __init__(self):
+        self.root = {}
+
+    def add(self, word):
+        pass
+
+    def starting(self, prefix):
+        return []
+
+t = Trie()
+for w in ["robot", "root", "road", "sensor"]:
+    t.add(w)
+print(t.starting("ro"))
+--- check
+_t = Trie()
+for _w in ["robot", "root", "road", "sensor", "rob", "a"]: _t.add(_w)
+assert _t.starting("ro") == ["road", "rob", "robot", "root"], f'ro -> {_t.starting("ro")}'
+assert _t.starting("robot") == ["robot"], f'robot -> {_t.starting("robot")}'
+assert _t.starting("x") == [], f'x -> {_t.starting("x")}'
+assert len(_t.starting("")) == 6, '{{An empty beginning should give everything.¦En tom början ska ge allt.}}'
+--- solution
+class Trie:
+    END = ""
+
+    def __init__(self):
+        self.root = {}
+
+    def add(self, word):
+        node = self.root
+        for letter in word:
+            node = node.setdefault(letter, {})
+        node[self.END] = True
+
+    def starting(self, prefix):
+        node = self.root
+        for letter in prefix:
+            if letter not in node:
+                return []
+            node = node[letter]
+        found = []
+
+        def collect(node, word):
+            for letter in sorted(node):
+                if letter == self.END:
+                    found.append(word)
+                else:
+                    collect(node[letter], word + letter)
+
+        collect(node, prefix)
+        return found
+
+t = Trie()
+for w in ["robot", "root", "road", "sensor"]:
+    t.add(w)
+print(t.starting("ro"))
+~~~
+? There are 200 words. Do you need a trie? ¦ Det finns 200 ord. Behöver du en trie?
+- Yes, always ¦ Ja, alltid
++ No, [w for w in words if w.startswith(p)] is quick enough ¦ Nej, [w for w in words if w.startswith(p)] är snabbt nog
+= Choose the simplest that is sufficient, and measure before you build. ¦ Välj det enklaste som räcker, och mät innan du bygger.
+## lru-cache-from-scratch | Mini project: a cache with limited space ¦ Miniprojekt: en cache med begränsad plats
+When the cache is full, the thing that was used longest ago is thrown out (**LRU**, least recently used). ¦ När cachen är full kastas det som användes för längst sedan (**LRU**, least recently used).
+~~~py Finish `LRU(size)` with `get(key)` (gives `None` if missing) and `put(key, value)`. Both count as use. A dictionary remembers the order in which keys were put in, so move a key by taking it out and putting it in again. ¦ Gör klart `LRU(size)` med `get(key)` (ger `None` om den saknas) och `put(key, value)`. Båda räknas som användning. En ordbok minns ordningen som nycklar lades in i, så flytta en nyckel genom att ta ut den och lägga in den igen.
+class LRU:
+    def __init__(self, size):
+        self.size = size
+        self.data = {}
+
+    def get(self, key):
+        return self.data.get(key)
+
+    def put(self, key, value):
+        self.data[key] = value
+
+c = LRU(2)
+c.put("a", 1); c.put("b", 2); c.get("a"); c.put("c", 3)
+print(c.data)
+--- check
+_c = LRU(2); _c.put("a", 1); _c.put("b", 2); _c.get("a"); _c.put("c", 3)
+assert _c.get("b") is None and _c.get("a") == 1 and _c.get("c") == 3, f'{{b was used longest ago and should be gone, but left is¦b användes för längst sedan och ska vara borta, men kvar är}} {_c.data}'
+_c = LRU(2); _c.put("a", 1); _c.put("b", 2); _c.put("a", 9); _c.put("c", 3)
+assert _c.get("a") == 9 and _c.get("b") is None, '{{A put of an existing key also counts as use.¦put av en nyckel som finns räknas också som användning.}}'
+_c = LRU(2); _c.get("zz"); _c.put("a", 1); _c.put("b", 2)
+assert _c.get("a") == 1, '{{A get of a missing key must not take up space.¦get av en nyckel som saknas får inte ta plats.}}'
+--- solution
+class LRU:
+    def __init__(self, size):
+        self.size = size
+        self.data = {}
+
+    def get(self, key):
+        if key not in self.data:
+            return None
+        self.data[key] = value = self.data.pop(key)
+        return value
+
+    def put(self, key, value):
+        self.data.pop(key, None)
+        self.data[key] = value
+        if len(self.data) > self.size:
+            del self.data[next(iter(self.data))]
+
+c = LRU(2)
+c.put("a", 1); c.put("b", 2); c.get("a"); c.put("c", 3)
+print(c.data)
+~~~
+? When does LRU work badly? ¦ När fungerar LRU dåligt?
+- When the same few things are asked for all the time ¦ När samma få saker efterfrågas hela tiden
++ When you walk through everything from beginning to end, and it is larger than the cache ¦ När du går igenom allt från början till slut, och det är större än cachen
+= Then each thing is thrown out just before it is needed again. ¦ Då kastas varje sak precis innan den behövs igen.

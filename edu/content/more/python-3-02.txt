@@ -1,0 +1,643 @@
++++ SQL in depth ¦ Mer om SQL
+## sql-select | Ask for exactly what you need ¦ Fråga efter precis det du behöver
+Name the columns you need, filter with `WHERE`, sort with `ORDER BY` and limit with `LIMIT`. `SELECT *` fetches everything, also what somebody adds next year. ¦ Namnge kolumnerna du behöver, filtrera med `WHERE`, sortera med `ORDER BY` och begränsa med `LIMIT`. `SELECT *` hämtar allt, även det som någon lägger till nästa år.
+```
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE ticket (id INTEGER, title TEXT, hours REAL, status TEXT)")
+db.executemany("INSERT INTO ticket VALUES (?, ?, ?, ?)", [(1, "Printer", 2, "open"), (2, "Wifi", 9, "open"), (3, "Login", 1, "closed")])
+print(db.execute("SELECT title FROM ticket WHERE status = ? ORDER BY hours DESC", ("open",)).fetchall())   # [('Wifi',), ('Printer',)]
+```
+~~~py Write a question that gives `title` and `hours` for the two open tickets that have waited the longest, but only those over 1 hour. ¦ Skriv en fråga som ger `title` och `hours` för de två öppna ärenden som har väntat längst, men bara de över 1 timme.
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE ticket (id INTEGER, title TEXT, hours REAL, status TEXT)")
+db.executemany("INSERT INTO ticket VALUES (?, ?, ?, ?)", [
+    (1, "Printer", 2, "open"), (2, "Wifi", 9, "open"), (3, "Login", 30, "closed"),
+    (4, "Screen", 5, "open"), (5, "Mouse", 0.5, "open")])
+
+question = "SELECT * FROM ticket"
+print(db.execute(question).fetchall())
+--- check
+EQ('db.execute(question).fetchall()', [("Wifi", 9.0), ("Screen", 5.0)])
+db.execute("DELETE FROM ticket WHERE id IN (2, 4)")
+EQ('db.execute(question).fetchall()', [("Printer", 2.0)])
+--- solution
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE ticket (id INTEGER, title TEXT, hours REAL, status TEXT)")
+db.executemany("INSERT INTO ticket VALUES (?, ?, ?, ?)", [
+    (1, "Printer", 2, "open"), (2, "Wifi", 9, "open"), (3, "Login", 30, "closed"),
+    (4, "Screen", 5, "open"), (5, "Mouse", 0.5, "open")])
+
+question = """
+SELECT title, hours FROM ticket
+WHERE status = 'open' AND hours > 1
+ORDER BY hours DESC LIMIT 2
+"""
+print(db.execute(question).fetchall())
+~~~
+? In which order do the rows come without ORDER BY? ¦ I vilken ordning kommer raderna utan ORDER BY?
+- By id ¦ Efter id
+- By age ¦ Efter ålder
++ In no order you may rely on ¦ I ingen ordning du får lita på
+= It often looks sorted in tests and then changes with more data. ¦ Det ser ofta sorterat ut i tester och ändras sedan när datan växer.
+## sql-group | Summaries with GROUP BY ¦ Sammanställningar med GROUP BY
+`GROUP BY` makes one row per group. `WHERE` filters rows **before** grouping, and `HAVING` filters groups **after**. ¦ `GROUP BY` gör en rad per grupp. `WHERE` filtrerar rader **före** grupperingen, och `HAVING` filtrerar grupper **efter**.
+| Function | Gives | ¦ | Funktion | Ger |
+| `COUNT(*)` | number of rows | ¦ | `COUNT(*)` | antal rader |
+| `COUNT(x)` | number of rows where x is not NULL | ¦ | `COUNT(x)` | antal rader där x inte är NULL |
+| `SUM` `AVG` `MIN` `MAX` | sum, average, smallest, largest | ¦ | `SUM` `AVG` `MIN` `MAX` | summa, medelvärde, minst, störst |
+~~~py Show `city` and the total per city for paid orders, only cities with more than 100 in total, the largest first. ¦ Visa `city` och summan per stad för betalda beställningar, bara städer med mer än 100 totalt, störst först.
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE sale (city TEXT, amount INTEGER, paid INTEGER);
+INSERT INTO sale VALUES ('Lund', 80, 1), ('Lund', 90, 1), ('Oslo', 60, 1), ('Oslo', 500, 0), ('Umea', 300, 1);
+""")
+
+question = "SELECT city, SUM(amount) FROM sale GROUP BY city"
+print(db.execute(question).fetchall())
+--- check
+EQ('db.execute(question).fetchall()', [("Umea", 300), ("Lund", 170)])
+--- solution
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE sale (city TEXT, amount INTEGER, paid INTEGER);
+INSERT INTO sale VALUES ('Lund', 80, 1), ('Lund', 90, 1), ('Oslo', 60, 1), ('Oslo', 500, 0), ('Umea', 300, 1);
+""")
+
+question = """
+SELECT city, SUM(amount) AS total FROM sale
+WHERE paid = 1
+GROUP BY city HAVING total > 100
+ORDER BY total DESC
+"""
+print(db.execute(question).fetchall())
+~~~
+? You want customers with more than five orders. Where does the condition go? ¦ Du vill ha kunder med mer än fem beställningar. Var hamnar villkoret?
+- WHERE COUNT(*) > 5
++ HAVING COUNT(*) > 5
+- ORDER BY COUNT(*) > 5
+= The count does not exist until the rows have been grouped. ¦ Antalet finns inte förrän raderna har grupperats.
+## sql-join | Bring tables together ¦ Koppla ihop tabeller
+`JOIN` gives only rows that have a match in both tables. `LEFT JOIN` keeps everything from the left one and fills in `NULL` where a match is missing. ¦ `JOIN` ger bara rader som har en träff i båda tabellerna. `LEFT JOIN` behåller allt från den vänstra och fyller i `NULL` där träffen saknas.
+~~~py List every customer with the number of orders, including those with 0. Sort by name. ¦ Lista varje kund med antalet beställningar, även de med 0. Sortera efter namn.
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE customer (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, amount INTEGER);
+INSERT INTO customer VALUES (1, 'Ada'), (2, 'Bo'), (3, 'Cia');
+INSERT INTO orders (customer_id, amount) VALUES (1, 50), (1, 20), (3, 10);
+""")
+
+question = """
+SELECT c.name, COUNT(*) FROM customer c
+JOIN orders o ON o.customer_id = c.id
+GROUP BY c.id ORDER BY c.name
+"""
+print(db.execute(question).fetchall())
+--- check
+_g = db.execute(question).fetchall()
+assert ("Bo", 1) not in _g, '{{Bo has no orders. COUNT(*) counts the empty row too. Count o.id instead.¦Bo har inga beställningar. COUNT(*) räknar även den tomma raden. Räkna o.id i stället.}}'
+EQ('db.execute(question).fetchall()', [("Ada", 2), ("Bo", 0), ("Cia", 1)])
+--- solution
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE customer (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, amount INTEGER);
+INSERT INTO customer VALUES (1, 'Ada'), (2, 'Bo'), (3, 'Cia');
+INSERT INTO orders (customer_id, amount) VALUES (1, 50), (1, 20), (3, 10);
+""")
+
+question = """
+SELECT c.name, COUNT(o.id) FROM customer c
+LEFT JOIN orders o ON o.customer_id = c.id
+GROUP BY c.id ORDER BY c.name
+"""
+print(db.execute(question).fetchall())
+~~~
+? How do you find customers without orders? ¦ Hur hittar du kunder utan beställningar?
+- JOIN ... WHERE o.id = 0
++ LEFT JOIN ... WHERE o.id IS NULL
+- LEFT JOIN ... WHERE o.id = NULL
+= NULL means unknown and is never equal to anything, so you must write IS NULL. ¦ NULL betyder okänt och är aldrig lika med något, så du måste skriva IS NULL.
+## sql-design | Design tables that last ¦ Rita tabeller som håller
+Write each fact in **one** place. If the customer's address stands on every order, some of them will be wrong when it changes. ¦ Skriv varje fakta på **ett** ställe. Om kundens adress står på varje beställning blir några av dem fel när den ändras.
+Let the database guard the rules: `NOT NULL`, `UNIQUE`, `CHECK` and `REFERENCES`. A rule in the database applies to every program that writes there. ¦ Låt databasen vakta reglerna: `NOT NULL`, `UNIQUE`, `CHECK` och `REFERENCES`. En regel i databasen gäller för alla program som skriver där.
+~~~py Write `SCHEMA` with a table `member`: `id` as primary key, `email` that must exist and be unique, and `age` that must be 0 to 150. ¦ Skriv `SCHEMA` med en tabell `member`: `id` som primärnyckel, `email` som måste finnas och vara unik, och `age` som måste vara 0 till 150.
+import sqlite3
+
+SCHEMA = "CREATE TABLE member (id, email, age)"
+
+db = sqlite3.connect(":memory:")
+db.execute(SCHEMA)
+print("created")
+--- check
+def _ok(*v):
+    try: db.execute("INSERT INTO member (email, age) VALUES (?, ?)", v); return True
+    except sqlite3.IntegrityError: return False
+db.execute("DELETE FROM member")
+assert _ok("a@example.com", 30), '{{An ordinary member should be accepted.¦En vanlig medlem ska godkännas.}}'
+assert not _ok("a@example.com", 31), '{{The same e-mail was accepted twice. Use UNIQUE.¦Samma e-post godkändes två gånger. Använd UNIQUE.}}'
+assert not _ok(None, 31), '{{A member without e-mail was accepted. Use NOT NULL.¦En medlem utan e-post godkändes. Använd NOT NULL.}}'
+assert not _ok("b@example.com", -1) and not _ok("c@example.com", 151), '{{An impossible age was accepted. Use CHECK.¦En omöjlig ålder godkändes. Använd CHECK.}}'
+assert db.execute("SELECT id FROM member").fetchone()[0] == 1, '{{id is not filled in by itself. Write INTEGER PRIMARY KEY.¦id fylls inte i av sig själv. Skriv INTEGER PRIMARY KEY.}}'
+--- solution
+import sqlite3
+
+SCHEMA = """
+CREATE TABLE member (
+    id INTEGER PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    age INTEGER CHECK (age BETWEEN 0 AND 150)
+)
+"""
+
+db = sqlite3.connect(":memory:")
+db.execute(SCHEMA)
+print("created")
+~~~
+? A student can take many courses and a course has many students. How do you store it? ¦ En elev kan läsa många kurser och en kurs har många elever. Hur sparar du det?
+- A column with the courses separated by commas ¦ En kolumn med kurserna åtskilda av kommatecken
++ A third table with student_id and course_id ¦ En tredje tabell med student_id och course_id
+- Ten course columns ¦ Tio kurskolumner
+= Each row says: this student takes this course. Lists in a column cannot be searched or connected. ¦ Varje rad säger: den här eleven läser den här kursen. Listor i en kolumn går inte att söka i eller koppla.
+## transactions | All or nothing ¦ Allt eller inget
+To move money means two changes. If the program stops between them, the money has disappeared. A **transaction** makes them one. ¦ Att flytta pengar är två ändringar. Om programmet stannar mellan dem har pengarna försvunnit. En **transaktion** gör dem till en.
+```
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE t (x INTEGER)")
+try:
+    with db:
+        db.execute("INSERT INTO t VALUES (1)")
+        raise RuntimeError("power cut")
+except RuntimeError: pass
+print(db.execute("SELECT count(*) FROM t").fetchone())    # (0,)
+```
+`with db:` saves everything if all goes well, and takes everything back if an error comes. ¦ `with db:` sparar allt om det går bra, och tar tillbaka allt om det kommer ett fel.
+~~~py Money disappears when the receiver does not exist. Make `transfer` all or nothing, and raise `ValueError` if either account is missing. ¦ Pengar försvinner när mottagaren inte finns. Gör `transfer` till allt eller inget, och ge `ValueError` om något av kontona saknas.
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("""CREATE TABLE account (name TEXT PRIMARY KEY, balance INTEGER);
+INSERT INTO account VALUES ('Ada', 100), ('Bo', 50);""")
+
+def transfer(sender, receiver, amount):
+    db.execute("UPDATE account SET balance = balance - ? WHERE name = ?", (amount, sender))
+    r = db.execute("UPDATE account SET balance = balance + ? WHERE name = ?", (amount, receiver))
+    if r.rowcount == 0:
+        raise ValueError(f"no account: {receiver}")
+    db.commit()
+
+transfer("Ada", "Bo", 30)
+print(db.execute("SELECT * FROM account").fetchall())
+--- check
+_b = lambda: dict(db.execute("SELECT * FROM account"))
+db.execute("UPDATE account SET balance = 100"); db.commit()
+RAISES('transfer("Ada", "Nobody", 40)', ValueError)
+EQ('_b()', {"Ada": 100, "Bo": 100})
+RAISES('transfer("Nobody", "Bo", 40)', ValueError)
+EQ('_b()', {"Ada": 100, "Bo": 100})
+transfer("Ada", "Bo", 25)
+EQ('_b()', {"Ada": 75, "Bo": 125})
+--- solution
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("""CREATE TABLE account (name TEXT PRIMARY KEY, balance INTEGER);
+INSERT INTO account VALUES ('Ada', 100), ('Bo', 50);""")
+
+def transfer(sender, receiver, amount):
+    with db:
+        for name, change in ((sender, -amount), (receiver, amount)):
+            r = db.execute("UPDATE account SET balance = balance + ? WHERE name = ?", (change, name))
+            if r.rowcount == 0:
+                raise ValueError(f"no account: {name}")
+
+transfer("Ada", "Bo", 30)
+print(db.execute("SELECT * FROM account").fetchall())
+~~~
+? What must not be done inside a transaction? ¦ Vad ska inte göras inuti en transaktion?
+- Several changes ¦ Flera ändringar
++ Waiting for a slow web service ¦ Vänta på en långsam webbtjänst
+- Reading ¦ Läsa
+= Others may have to wait for the lock as long as the transaction is open. ¦ Andra kan få vänta på låset så länge transaktionen är öppen.
+## sql-indexes | Make questions fast ¦ Gör frågor snabba
+Without an **index** the database reads the whole table to find a row. An index is like the register at the back of a book. ¦ Utan ett **index** läser databasen hela tabellen för att hitta en rad. Ett index är som registret längst bak i en bok.
+```
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE log (at TEXT, machine TEXT, value REAL)")
+q = "EXPLAIN QUERY PLAN SELECT * FROM log WHERE machine = 'M7'"
+print(db.execute(q).fetchone()[3])    # SCAN log
+db.execute("CREATE INDEX log_machine ON log (machine)")
+print(db.execute(q).fetchone()[3])    # SEARCH log USING INDEX log_machine (machine=?)
+```
+SCAN means that everything is read, and SEARCH that the register is used. Every index makes writing a little slower, so create them for the questions you really ask. ¦ SCAN betyder att allt läses, och SEARCH att registret används. Varje index gör skrivning lite långsammare, så skapa dem för de frågor du verkligen ställer.
+~~~py The question asks for a machine and a period. Create **one** index that helps with both. Put the column with `=` first. ¦ Frågan gäller en maskin och en period. Skapa **ett** index som hjälper med båda. Sätt kolumnen med `=` först.
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE log (at TEXT, machine TEXT, value REAL)")
+
+QUESTION = "SELECT value FROM log WHERE machine = 'M7' AND at >= '2026-12-01'"
+
+print(db.execute("EXPLAIN QUERY PLAN " + QUESTION).fetchone()[3])
+--- check
+_p = db.execute("EXPLAIN QUERY PLAN " + QUESTION).fetchone()[3]
+assert "machine=?" in _p and "at>?" in _p, f'{{The plan is¦Planen är}}: {_p}. {{Both columns should be used.¦Båda kolumnerna ska användas.}}'
+--- solution
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE log (at TEXT, machine TEXT, value REAL)")
+db.execute("CREATE INDEX log_machine_at ON log (machine, at)")
+
+QUESTION = "SELECT value FROM log WHERE machine = 'M7' AND at >= '2026-12-01'"
+
+print(db.execute("EXPLAIN QUERY PLAN " + QUESTION).fetchone()[3])
+~~~
+? Does an index on (machine, at) help with WHERE at >= '2026-12-01' alone? ¦ Hjälper ett index på (machine, at) med bara WHERE at >= '2026-12-01'?
+- Yes, just as much ¦ Ja, lika mycket
++ Hardly, since it is sorted by machine first ¦ Knappast, eftersom det är sorterat efter maskin först
+= Think of a phone book: it does not help if you know only the first name. ¦ Tänk på en telefonkatalog: den hjälper inte om du bara kan förnamnet.
+## sql-in-programs | A tidy layer around the database ¦ Ett prydligt lager runt databasen
+Do not spread SQL over the whole program. Collect it in one class with methods named after what they do. Then the rest of the program does not need to know that there is a database. ¦ Sprid inte SQL över hela programmet. Samla den i en klass med metoder som heter det de gör. Då behöver resten av programmet inte veta att det finns en databas.
+~~~py Finish `Tasks`: `add` returns the new id, `open()` gives a list with the titles that are not done in the order they were created, and `finish(id)` returns True if the task existed. ¦ Gör klart `Tasks`: `add` returnerar det nya id:t, `open()` ger en lista med titlarna som inte är klara i den ordning de skapades, och `finish(id)` returnerar True om uppgiften fanns.
+import sqlite3
+
+class Tasks:
+    def __init__(self, path=":memory:"):
+        self.db = sqlite3.connect(path)
+        self.db.execute("CREATE TABLE IF NOT EXISTS task (id INTEGER PRIMARY KEY, title TEXT NOT NULL, done INTEGER DEFAULT 0)")
+
+    def add(self, title):
+        pass
+
+    def open(self):
+        return []
+
+    def finish(self, id):
+        pass
+
+t = Tasks()
+t.add("Buy cable")
+print(t.open())
+--- check
+_t = Tasks(); _a = _t.add("Buy cable"); _b = _t.add("Robert'); DROP TABLE task;--")
+assert (_a, _b) == (1, 2), f'{{add should return 1 and then 2, but returned¦add ska returnera 1 och sedan 2, men gav}} {_a}, {_b}. lastrowid'
+assert _t.open() == ["Buy cable", "Robert'); DROP TABLE task;--"], f'open() -> {_t.open()}'
+assert _t.finish(1) is True and _t.finish(99) is False, '{{finish should return True or False.¦finish ska returnera True eller False.}}'
+assert len(_t.open()) == 1, '{{A finished task should disappear from open().¦En klar uppgift ska försvinna från open().}}'
+--- solution
+import sqlite3
+
+class Tasks:
+    def __init__(self, path=":memory:"):
+        self.db = sqlite3.connect(path)
+        self.db.execute("CREATE TABLE IF NOT EXISTS task (id INTEGER PRIMARY KEY, title TEXT NOT NULL, done INTEGER DEFAULT 0)")
+
+    def add(self, title):
+        with self.db:
+            return self.db.execute("INSERT INTO task (title) VALUES (?)", (title,)).lastrowid
+
+    def open(self):
+        return [title for (title,) in self.db.execute("SELECT title FROM task WHERE done = 0 ORDER BY id")]
+
+    def finish(self, id):
+        with self.db:
+            return self.db.execute("UPDATE task SET done = 1 WHERE id = ?", (id,)).rowcount == 1
+
+t = Tasks()
+t.add("Buy cable")
+print(t.open())
+~~~
+? The company changes from SQLite to PostgreSQL. What do you gain from the layer? ¦ Företaget byter från SQLite till PostgreSQL. Vad vinner du på lagret?
+- Nothing ¦ Ingenting
++ Only one class needs to change ¦ Bara en klass behöver ändras
+- The data moves by itself ¦ Datan flyttar sig själv
+= Everything else calls add, open and finish as before. ¦ Allt annat anropar add, open och finish som förut.
++++ Web services in depth ¦ Mer om webbtjänster
+## http-in-detail | What a request looks like ¦ Hur en förfrågan ser ut
+HTTP is text: a line with method and path, headers, an empty line, and perhaps a body. ¦ HTTP är text: en rad med metod och sökväg, headers, en tom rad och kanske ett innehåll.
+```
+POST /orders HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+Authorization: Bearer <token>
+
+{"item": "bolt", "count": 4}
+```
+Codes beginning with 2 mean success, 3 go somewhere else, 4 **you** did something wrong, and 5 the **server** did. ¦ Koder som börjar på 2 betyder att det gick bra, 3 gå någon annanstans, 4 att **du** gjorde fel och 5 att **servern** gjorde det.
+~~~py Write `parse(request)` that returns method, path and a dictionary with the headers. Names of headers are not case-sensitive, so store them in small letters. ¦ Skriv `parse(request)` som returnerar metod, sökväg och en ordbok med headers. Namnen på headers skiljer inte på versaler, så spara dem med små bokstäver.
+TEXT = "GET /users?page=2 HTTP/1.1\r\nHost: api.example.com\r\nAccept: application/json\r\n\r\n"
+
+def parse(request):
+    return "", "", {}
+
+print(parse(TEXT))
+--- check
+EQ('parse(TEXT)', ("GET", "/users?page=2", {"host": "api.example.com", "accept": "application/json"}))
+EQ('parse("POST /a HTTP/1.1\\r\\nX-Time: 10:30\\r\\n\\r\\nbody: no")', ("POST", "/a", {"x-time": "10:30"}))
+--- solution
+TEXT = "GET /users?page=2 HTTP/1.1\r\nHost: api.example.com\r\nAccept: application/json\r\n\r\n"
+
+def parse(request):
+    head = request.split("\r\n\r\n")[0]
+    first, *lines = head.split("\r\n")
+    method, path, version = first.split(" ")
+    headers = {}
+    for line in lines:
+        name, value = line.split(":", 1)
+        headers[name.lower()] = value.strip()
+    return method, path, headers
+
+print(parse(TEXT))
+~~~
+? You get 401. What is missing? ¦ Du får 401. Vad saknas?
++ You are not signed in, or the token has expired ¦ Du är inte inloggad, eller så har din token gått ut
+- The page does not exist ¦ Sidan finns inte
+- The server is down ¦ Servern är nere
+= 401 means "who are you?", and 403 "I know who you are, but you may not". ¦ 401 betyder "vem är du?", och 403 "jag vet vem du är, men du får inte".
+## urls-and-parameters | Build addresses safely ¦ Bygg adresser säkert
+Spaces, `&` and `å` cannot stand as they are in an address. Never join it by hand. `urlencode` does it right. ¦ Mellanslag, `&` och `å` kan inte stå som de är i en adress. Sätt aldrig ihop den för hand. `urlencode` gör det rätt.
+```
+from urllib.parse import urlencode, urlsplit, parse_qs
+q = urlencode({"q": "nuts & bolts", "page": 2})
+print(q)                               # q=nuts+%26+bolts&page=2
+u = urlsplit("https://example.com:8443/search?q=a&q=b#top")
+print(u.hostname, u.port, u.path)      # example.com 8443 /search
+print(parse_qs(u.query))               # {'q': ['a', 'b']}
+```
+Never put passwords or tokens in the address. It ends up in logs and in the browser's history. ¦ Lägg aldrig lösenord eller tokens i adressen. Den hamnar i loggar och i webbläsarens historik.
+~~~py Write `without_tracking(url)` that removes all parameters beginning with `utm_` but keeps the rest. ¦ Skriv `without_tracking(url)` som tar bort alla parametrar som börjar med `utm_` men behåller resten.
+from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
+
+def without_tracking(url):
+    return url.split("?")[0]
+
+print(without_tracking("https://example.com/a?id=7&utm_source=mail"))
+--- check
+EQ('without_tracking("https://example.com/a?id=7&utm_source=mail")', 'https://example.com/a?id=7')
+EQ('without_tracking("https://example.com/a?utm_source=x&utm_medium=y#part")', 'https://example.com/a#part')
+EQ('without_tracking("https://example.com/a?q=a+b")', 'https://example.com/a?q=a+b')
+--- solution
+from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
+
+def without_tracking(url):
+    parts = urlsplit(url)
+    keep = [(k, v) for k, v in parse_qsl(parts.query) if not k.startswith("utm_")]
+    return urlunsplit(parts._replace(query=urlencode(keep)))
+
+print(without_tracking("https://example.com/a?id=7&utm_source=mail"))
+~~~
+? What does %20 mean in an address? ¦ Vad betyder %20 i en adress?
+- 20 percent ¦ 20 procent
++ A space ¦ Ett mellanslag
+- Page 20 ¦ Sida 20
+= % followed by two hexadecimal digits is a byte. 20 in hexadecimal is 32, a space. ¦ % följt av två hexadecimala siffror är en byte. Hexadecimalt 20 är 32, ett mellanslag.
+## api-pagination | Fetch every page ¦ Hämta alla sidor
+APIs seldom give everything at once. You get one page and a hint of where the next one is. ¦ API:er ger sällan allt på en gång. Du får en sida och ett tips om var nästa finns.
+~~~py `fetch(cursor)` gives `{"items": [...], "next": "..."}`, where `next` is `None` on the last page. Write `everything()` as a generator that gives one thing at a time. ¦ `fetch(cursor)` ger `{"items": [...], "next": "..."}`, där `next` är `None` på sista sidan. Skriv `everything()` som en generator som ger en sak i taget.
+PAGES = {None: {"items": [1, 2], "next": "p2"}, "p2": {"items": [3], "next": "p3"}, "p3": {"items": [], "next": None}}
+calls = []
+
+def fetch(cursor=None):
+    calls.append(cursor)
+    return PAGES[cursor]
+
+def everything():
+    yield from fetch()["items"]
+
+print(list(everything()))
+--- check
+calls.clear()
+EQ('list(everything())', [1, 2, 3])
+assert calls == [None, "p2", "p3"], f'{{The pages were fetched in the order¦Sidorna hämtades i ordningen}} {calls}'
+calls.clear(); next(iter(everything()))
+assert calls == [None], '{{The next page should not be fetched until it is needed.¦Nästa sida ska inte hämtas förrän den behövs.}}'
+--- solution
+PAGES = {None: {"items": [1, 2], "next": "p2"}, "p2": {"items": [3], "next": "p3"}, "p3": {"items": [], "next": None}}
+calls = []
+
+def fetch(cursor=None):
+    calls.append(cursor)
+    return PAGES[cursor]
+
+def everything():
+    cursor = None
+    while True:
+        page = fetch(cursor)
+        yield from page["items"]
+        cursor = page["next"]
+        if cursor is None:
+            return
+
+print(list(everything()))
+~~~
+? The API says 429 and Retry-After: 30. What do you do? ¦ API:et säger 429 och Retry-After: 30. Vad gör du?
+- Try again at once ¦ Försöker igen direkt
++ Wait 30 seconds and then go on ¦ Väntar 30 sekunder och fortsätter sedan
+- Use another account ¦ Använder ett annat konto
+= You have asked too often. Whoever does not wait may be shut out. ¦ Du har frågat för ofta. Den som inte väntar kan bli avstängd.
+## build-an-api | Build your own API ¦ Bygg ett eget API
+With FastAPI (or Flask) an ordinary function becomes an address on the web. Types become checks and documentation. ¦ Med FastAPI (eller Flask) blir en vanlig funktion en adress på webben. Typer blir kontroller och dokumentation.
+```
+# no-run
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+app = FastAPI()
+
+class Reading(BaseModel):
+    sensor: str
+    value: float
+
+@app.post("/readings", status_code=201)
+def create(r: Reading):
+    if r.value < -273.15:
+        raise HTTPException(422, "colder than possible")
+    return {"stored": r.sensor}
+```
+```
+pip install "fastapi[standard]"
+fastapi dev main.py
+```
+~~~py Under the bonnet there is a table of routes. Finish `handle(method, path)`: call the right function, give 404 for unknown paths, and 405 when the path exists but not with that method. ¦ Under huven finns en tabell med vägar. Gör klart `handle(method, path)`: anropa rätt funktion, ge 404 för okända sökvägar och 405 när sökvägen finns men inte med den metoden.
+ROUTES = {}
+
+def route(method, path):
+    def register(function):
+        ROUTES[method, path] = function
+        return function
+    return register
+
+@route("GET", "/health")
+def health():
+    return {"ok": True}
+
+@route("POST", "/orders")
+def new_order():
+    return {"id": 1}
+
+def handle(method, path):
+    return 200, ROUTES[method, path]()
+
+print(handle("GET", "/health"))
+--- check
+EQ('handle("GET", "/health")', (200, {"ok": True}))
+EQ('handle("POST", "/orders")', (200, {"id": 1}))
+EQ('handle("GET", "/nothing")[0]', 404)
+EQ('handle("DELETE", "/orders")[0]', 405)
+--- solution
+ROUTES = {}
+
+def route(method, path):
+    def register(function):
+        ROUTES[method, path] = function
+        return function
+    return register
+
+@route("GET", "/health")
+def health():
+    return {"ok": True}
+
+@route("POST", "/orders")
+def new_order():
+    return {"id": 1}
+
+def handle(method, path):
+    if (method, path) in ROUTES:
+        return 200, ROUTES[method, path]()
+    if any(p == path for m, p in ROUTES):
+        return 405, {"error": "method not allowed"}
+    return 404, {"error": "not found"}
+
+print(handle("GET", "/health"))
+~~~
+? Which method suits fetching a list? ¦ Vilken metod passar för att hämta en lista?
++ GET
+- POST
+- DELETE
+= GET must never change anything, since browsers and search engines may call it at any time. ¦ GET får aldrig ändra något, eftersom webbläsare och sökmotorer kan anropa den när som helst.
+## validate-at-the-door | Check everything that comes in ¦ Kontrollera allt som kommer in
+Everything from outside can be wrong or hostile. Check it once, at the door, and turn it into your own type. After that the rest of the program can trust it. ¦ Allt utifrån kan vara fel eller fientligt. Kontrollera det en gång, vid dörren, och gör om det till en egen typ. Sedan kan resten av programmet lita på det.
+~~~py Write `errors(data)` that returns a list with **all** problems: `name` must be a text of 1 to 50 characters, and `count` an int from 1 to 1000. Unknown keys are also a problem. Write texts that begin with the name of the key. ¦ Skriv `errors(data)` som returnerar en lista med **alla** problem: `name` måste vara en text på 1 till 50 tecken, och `count` en int från 1 till 1000. Okända nycklar är också ett problem. Skriv texter som börjar med nyckelns namn.
+def errors(data):
+    problems = []
+    if not data["name"]:
+        problems.append("name: is empty")
+    return problems
+
+print(errors({"name": "bolt", "count": 4}))
+--- check
+_k = lambda d: sorted(e.split(":")[0].split()[0] for e in errors(d))
+assert errors({"name": "bolt", "count": 4}) == [], '{{Correct data should give an empty list.¦Riktig data ska ge en tom lista.}}'
+for _d, _w in (({}, ["count", "name"]), ({"name": "", "count": 0}, ["count", "name"]), ({"name": "x" * 51, "count": 1}, ["name"]), ({"name": "a", "count": "5"}, ["count"]), ({"name": 5, "count": 5}, ["name"]), ({"name": "a", "count": True}, ["count"]), ({"name": "a", "count": 1, "admin": True}, ["admin"])):
+    try: _g = _k(_d)
+    except Exception as e: raise AssertionError(f'{_d} -> {type(e).__name__}: {e}')
+    assert _g == _w, f'{_d}: {{problems were expected for¦problem väntades för}} {_w}, {{but came for¦men kom för}} {_g}'
+--- solution
+def errors(data):
+    problems = []
+    name, count = data.get("name"), data.get("count")
+    if not isinstance(name, str) or not 1 <= len(name) <= 50:
+        problems.append("name: must be a text of 1 to 50 characters")
+    if type(count) is not int or not 1 <= count <= 1000:
+        problems.append("count: must be a whole number from 1 to 1000")
+    for key in data.keys() - {"name", "count"}:
+        problems.append(f"{key}: unknown key")
+    return problems
+
+print(errors({"name": "bolt", "count": 4}))
+~~~
+? Why report all problems at once? ¦ Varför rapportera alla problem på en gång?
+- It is easier to program ¦ Det är lättare att programmera
++ The person can correct everything in one go ¦ Personen kan rätta allt på en gång
+= Nobody likes to be stopped five times by the same form. ¦ Ingen gillar att bli stoppad fem gånger av samma formulär.
+## webhooks-and-signatures | Webhooks: when others call you ¦ Webhooks: när andra ringer dig
+Instead of asking every minute, you can let the other system send a message when something happens. It is called a **webhook**. But who says that the message is genuine? The sender signs it with a shared secret, and you check the signature. ¦ I stället för att fråga varje minut kan du låta det andra systemet skicka ett meddelande när något händer. Det kallas **webhook**. Men vem säger att meddelandet är äkta? Avsändaren signerar det med en delad hemlighet, och du kontrollerar signaturen.
+```
+import hmac, hashlib
+sign = hmac.new(b"secret", b'{"paid": true}', hashlib.sha256).hexdigest()
+print(len(sign))    # 64
+```
+~~~py Write `genuine(body, signature, secret)`. Compare with `hmac.compare_digest`, which takes the same time whether the first or the last character differs. ¦ Skriv `genuine(body, signature, secret)`. Jämför med `hmac.compare_digest`, som tar lika lång tid oavsett om första eller sista tecknet skiljer.
+import hmac, hashlib
+
+def genuine(body: bytes, signature: str, secret: bytes) -> bool:
+    return True
+
+print(genuine(b"hello", "abc", b"key"))
+--- check
+_s = hmac.new(b"key", b"hello", hashlib.sha256).hexdigest()
+assert genuine(b"hello", _s, b"key") is True, '{{The genuine message was refused.¦Det äkta meddelandet avvisades.}}'
+assert genuine(b"hellO", _s, b"key") is False, '{{A changed message was accepted.¦Ett ändrat meddelande godkändes.}}'
+assert genuine(b"hello", _s, b"other") is False, '{{The wrong secret was accepted.¦Fel hemlighet godkändes.}}'
+USES('compare_digest')
+--- solution
+import hmac, hashlib
+
+def genuine(body: bytes, signature: str, secret: bytes) -> bool:
+    expected = hmac.new(secret, body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, signature)
+
+print(genuine(b"hello", "abc", b"key"))
+~~~
+? The same webhook arrives twice. What must your program manage? ¦ Samma webhook kommer två gånger. Vad måste ditt program klara?
+- That never happens ¦ Det händer aldrig
++ To recognise its id and do the work only once ¦ Att känna igen dess id och bara göra jobbet en gång
+= Senders try again when they do not get an answer in time. ¦ Avsändare försöker igen när de inte får svar i tid.
+## api-client-class | Mini project: a client for an API ¦ Miniprojekt: en klient för ett API
+A good client hides addresses, tokens and retries, and gives ordinary Python objects. The rest of the program writes `client.weather("Lund")`. ¦ En bra klient döljer adresser, tokens och nya försök, och ger vanliga Pythonobjekt. Resten av programmet skriver `client.weather("Lund")`.
+~~~py Finish `Client`. `get` should add the token as the header `Authorization: Bearer ...`, turn 404 into `None`, and raise `RuntimeError` with the code for all other errors. `send` is sent in, so that it can be tested without a network. ¦ Gör klart `Client`. `get` ska lägga till token som headern `Authorization: Bearer ...`, göra 404 till `None` och ge `RuntimeError` med koden för alla andra fel. `send` skickas in, så att den går att testa utan nätverk.
+class Client:
+    def __init__(self, base, token, send):
+        self.base, self.token, self.send = base.rstrip("/"), token, send
+
+    def get(self, path):
+        status, data = self.send("GET", self.base + path, {})
+        return data
+
+    def weather(self, city):
+        return self.get(f"/weather/{city}")
+
+def pretend(method, url, headers):
+    if headers.get("Authorization") != "Bearer t0":
+        return 401, None
+    return (200, {"temp": 3}) if url.endswith("/Lund") else (404, None)
+
+print(Client("https://api.example.com/", "t0", pretend).weather("Lund"))
+--- check
+_c = Client("https://api.example.com/", "t0", pretend)
+assert _c.weather("Lund") == {"temp": 3}, '{{Lund should give the weather. Is the header right?¦Lund ska ge vädret. Är headern rätt?}}'
+assert _c.weather("Atlantis") is None, '{{404 should become None.¦404 ska bli None.}}'
+try: Client("https://api.example.com", "wrong", pretend).weather("Lund"); raise AssertionError('{{401 should give a RuntimeError.¦401 ska ge ett RuntimeError.}}')
+except RuntimeError as e: assert "401" in str(e), '{{Write the code in the message.¦Skriv koden i meddelandet.}}'
+--- solution
+class Client:
+    def __init__(self, base, token, send):
+        self.base, self.token, self.send = base.rstrip("/"), token, send
+
+    def get(self, path):
+        status, data = self.send("GET", self.base + path, {"Authorization": f"Bearer {self.token}"})
+        if status == 404:
+            return None
+        if status >= 400:
+            raise RuntimeError(f"GET {path} gave {status}")
+        return data
+
+    def weather(self, city):
+        return self.get(f"/weather/{city}")
+
+def pretend(method, url, headers):
+    if headers.get("Authorization") != "Bearer t0":
+        return 401, None
+    return (200, {"temp": 3}) if url.endswith("/Lund") else (404, None)
+
+print(Client("https://api.example.com/", "t0", pretend).weather("Lund"))
+~~~
+? Why should the token not be in the error message? ¦ Varför ska token inte stå i felmeddelandet?
+- It is too long ¦ Den är för lång
++ Error messages end up in logs that many can read ¦ Felmeddelanden hamnar i loggar som många kan läsa
+= A token is as valuable as a password. ¦ En token är lika värdefull som ett lösenord.

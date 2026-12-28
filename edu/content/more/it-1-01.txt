@@ -1,0 +1,200 @@
++++ The parts of the computer ¦ Datorns delar
+## the-processor | The processor ¦ Processorn
+The processor carries out instructions, billions per second. The clock speed, such as 4 GHz, says how fast the beat is, and the number of cores how many things it can do at once. ¦ Processorn utför instruktioner, miljarder i sekunden. Klockfrekvensen, till exempel 4 GHz, säger hur snabb takten är, och antalet kärnor hur många saker den kan göra samtidigt.
+Many cores help when many things run at the same time. A single old program may use only one of them. ¦ Många kärnor hjälper när många saker körs samtidigt. Ett enda gammalt program använder kanske bara en av dem.
+~~~sort Processor is the limit | Something else is the limit ¦ Processorn är gränsen | Något annat är gränsen
+A long video is being converted ¦ En lång video konverteras = 1
+A web page loads slowly over a bad mobile connection ¦ En webbsida laddar långsamt på dålig mobiltäckning = 2
+A large calculation in a spreadsheet ¦ En stor beräkning i ett kalkylblad = 1
+Copying files to an old USB stick ¦ Kopiera filer till ett gammalt USB-minne = 2
+~~~
+? A computer has 8 cores. One old program uses 100 percent of one core. What does the whole processor show? ¦ En dator har 8 kärnor. Ett gammalt program använder 100 procent av en kärna. Vad visar hela processorn?
+- 100 percent ¦ 100 procent
++ About 12 percent ¦ Ungefär 12 procent
+- 50 percent ¦ 50 procent
+= One of eight is 12.5 percent. The program is working as hard as it can, although the computer looks calm. ¦ En av åtta är 12,5 procent. Programmet arbetar så hårt det kan, fast datorn ser lugn ut.
+## the-memory | The working memory ¦ Arbetsminnet
+The memory (RAM) is the desk: what you are working with lies there. It is fast, but it is emptied when the power goes. ¦ Minnet (RAM) är skrivbordet: där ligger det du arbetar med. Det är snabbt, men töms när strömmen går.
+When it is full, the computer moves things to the disk and back. Then everything becomes slow. ¦ När det är fullt flyttar datorn saker till disken och tillbaka. Då blir allt segt.
+~~~calc
+Windows uses 4 GB, the browser 5 GB and Teams 1.5 GB. How much is left of 16 GB? ¦ Windows använder 4 GB, webbläsaren 5 GB och Teams 1,5 GB. Hur mycket är kvar av 16 GB? = 5.5 ± 0 GB
+A tab takes about 150 MB. How many GB do 40 tabs take? (1 GB = 1000 MB) ¦ En flik tar ungefär 150 MB. Hur många GB tar 40 flikar? (1 GB = 1000 MB) = 6 ± 0.2 GB
+~~~
+? The power goes while you are writing. What disappears? ¦ Strömmen går medan du skriver. Vad försvinner?
+- Everything on the computer ¦ Allt på datorn
++ What has not been saved ¦ Det som inte är sparat
+- Nothing ¦ Ingenting
+= What is only in memory is gone. What is on the disk remains. ¦ Det som bara finns i minnet är borta. Det som ligger på disken är kvar.
+## the-storage | Hard disk and SSD ¦ Hårddisk och SSD
+Storage is the filing cabinet: slower than the memory but keeps everything without power. An **SSD** has no moving parts and finds small files a hundred times faster than a **hard disk** with spinning plates. ¦ Lagringen är arkivskåpet: långsammare än minnet men behåller allt utan ström. En **SSD** har inga rörliga delar och hittar små filer hundra gånger snabbare än en **hårddisk** med snurrande skivor.
+Going from hard disk to SSD is often the best improvement for an old computer. ¦ Att byta från hårddisk till SSD är ofta den bästa förbättringen för en gammal dator.
+~~~sort SSD | Hard disk ¦ SSD | Hårddisk
+Windows and programs ¦ Windows och program = 1
+Cheap space for a very large film archive ¦ Billig plats för ett mycket stort filmarkiv = 2
+A laptop that is sometimes dropped ¦ En bärbar dator som ibland tappas = 1
+Clicking sounds as a warning before it breaks ¦ Klickande ljud som varning innan den går sönder = 2
+~~~
+? Files that matter are only on one SSD. What is the risk? ¦ Viktiga filer finns bara på en SSD. Vad är risken?
+- None, it has no moving parts ¦ Ingen, den har inga rörliga delar
++ It can stop from one second to the next, without warning ¦ Den kan sluta fungera från en sekund till nästa, utan förvarning
+= All storage breaks some day. Therefore there must be a copy somewhere else. ¦ All lagring går sönder någon gång. Därför måste det finnas en kopia någon annanstans.
+## motherboard-and-power | Motherboard and power supply ¦ Moderkort och nätaggregat
+The **motherboard** connects all the parts. The **power supply** makes the 230 volts of the wall socket into low, even voltages. ¦ **Moderkortet** kopplar ihop alla delar. **Nätaggregatet** gör om vägguttagets 230 volt till låga, jämna spänningar.
+Never open a power supply. It can hold a dangerous charge long after the cord has been pulled out. ¦ Öppna aldrig ett nätaggregat. Det kan hålla en farlig laddning långt efter att sladden har dragits ur.
+~~~order You are going to put more memory in a desktop computer. ¦ Du ska sätta i mer minne i en stationär dator.
+Shut down the computer ¦ Stäng av datorn
+Pull out the power cord ¦ Dra ur strömsladden
+Touch bare metal on the case, to get rid of static electricity ¦ Ta på ren metall på chassit för att bli av med statisk elektricitet
+Press the memory in until the catches click ¦ Tryck i minnet tills spärrarna klickar
+Close the case and connect the power ¦ Stäng chassit och koppla in strömmen
+Check that the computer sees all the memory ¦ Kontrollera att datorn ser allt minne
+~~~
+? Why do you touch the metal? ¦ Varför tar du på metallen?
+- To cool your hands ¦ För att kyla händerna
++ A small spark you do not even feel can destroy a chip ¦ En liten gnista som du inte ens känner kan förstöra ett chip
+= An antistatic wristband is even better. ¦ Ett antistatiskt armband är ännu bättre.
+## ports-on-the-computer | Ports and cables ¦ Portar och kablar
+| Port | Used for | ¦ | Port | Används till |
+| USB-A | mouse, keyboard, USB stick | ¦ | USB-A | mus, tangentbord, USB-minne |
+| USB-C | nearly everything, on many computers also screen and charging | ¦ | USB-C | nästan allt, på många datorer även skärm och laddning |
+| HDMI, DisplayPort | screen | ¦ | HDMI, DisplayPort | skärm |
+| RJ45 | network cable | ¦ | RJ45 | nätverkskabel |
+| 3.5 mm | headphones | ¦ | 3,5 mm | hörlurar |
+That the plug fits does not mean that the port can do everything. Two USB-C ports beside each other can have different abilities. Look at the symbol, or in the manual. ¦ Att kontakten passar betyder inte att porten kan allt. Två USB-C-portar bredvid varandra kan ha olika förmågor. Titta på symbolen, eller i manualen.
+~~~fill Which port? ¦ Vilken port?
+A network cable ¦ En nätverkskabel = RJ45|RJ-45
+One small plug that can be turned either way, for both screen and charging ¦ En liten kontakt som kan vändas hur som helst, för både skärm och laddning = USB-C|USBC|usb c
+~~~
+? The screen is black, but the computer is running. What do you check first? ¦ Skärmen är svart, men datorn är på. Vad kontrollerar du först?
+- Reinstall Windows ¦ Installera om Windows
++ That the cable is firmly in, and that the screen shows the right input ¦ Att kabeln sitter i ordentligt och att skärmen visar rätt ingång
+- Buy a new screen ¦ Köpa en ny skärm
+= Simple and free things first. ¦ Enkla och gratis saker först.
+## how-printers-work | Printers ¦ Skrivare
+An **inkjet printer** sprays small drops and is good for photographs. A **laser printer** melts powder onto the paper, and is quick and cheap per page. ¦ En **bläckstråleskrivare** sprutar små droppar och är bra för foton. En **laserskrivare** smälter fast pulver på papperet och är snabb och billig per sida.
+~~~calc
+An ink cartridge costs 300 kronor and lasts for 200 pages. Cost per page? ¦ En bläckpatron kostar 300 kronor och räcker till 200 sidor. Kostnad per sida? = 1.5 ± 0 kr
+A toner costs 900 kronor and lasts for 3,000 pages. Cost per page? ¦ En toner kostar 900 kronor och räcker till 3 000 sidor. Kostnad per sida? = 0.3 ± 0 kr
+How much do you save on 2,000 pages with the laser printer? ¦ Hur mycket sparar du på 2 000 sidor med laserskrivaren? = 2400 ± 0 kr
+~~~
+? Ink dries when the printer stands still for months. Who should choose laser? ¦ Bläck torkar när skrivaren står still i månader. Vem ska välja laser?
++ Someone who prints a few letters now and then ¦ Den som skriver ut några brev då och då
+- Someone who prints photographs every day ¦ Den som skriver ut foton varje dag
+= Toner is a powder and does not dry. ¦ Toner är ett pulver och torkar inte.
+## choose-a-computer | Choose the right computer ¦ Välj rätt dator
+Begin with what it will be used for, and not with the numbers in the advertisement. ¦ Börja med vad den ska användas till, inte med siffrorna i annonsen.
+| Use | Memory | Storage | Important | ¦ | Användning | Minne | Lagring | Viktigt |
+| Web and documents | 8 to 16 GB | 256 GB SSD | screen, keyboard, battery | ¦ | Webb och dokument | 8 till 16 GB | 256 GB SSD | skärm, tangentbord, batteri |
+| Office work with many programs | 16 GB | 512 GB SSD | two screens, docking | ¦ | Kontorsarbete med många program | 16 GB | 512 GB SSD | två skärmar, dockning |
+| Film, 3D, drawings | 32 GB or more | 1 TB SSD | graphics card, cooling | ¦ | Film, 3D, ritningar | 32 GB eller mer | 1 TB SSD | grafikkort, kylning |
+~~~do Practise ¦ Öva
+- Interview somebody about what they use their computer for ¦ Intervjua någon om vad personen använder sin dator till
+- Suggest two computers at different prices ¦ Föreslå två datorer med olika pris
+- Write one sentence about why each part is good enough ¦ Skriv en mening om varför varje del räcker
+~~~
+? The computer will last for five years. What is hardest to change afterwards on a laptop? ¦ Datorn ska hålla i fem år. Vad är svårast att byta i efterhand på en bärbar dator?
+- The mouse ¦ Musen
++ The memory, which is often soldered in ¦ Minnet, som ofta är fastlött
+- The background picture ¦ Bakgrundsbilden
+= Buy enough memory from the beginning. External storage can always be added. ¦ Köp tillräckligt med minne från början. Extern lagring går alltid att lägga till.
++++ Windows every day ¦ Windows i vardagen
+## windows-shortcuts | Keys that save time ¦ Tangenter som sparar tid
+| Keys | Do | ¦ | Tangenter | Gör |
+| Ctrl + C, Ctrl + V | copy, paste | ¦ | Ctrl + C, Ctrl + V | kopiera, klistra in |
+| Ctrl + Z | undo | ¦ | Ctrl + Z | ångra |
+| Ctrl + F | search on the page | ¦ | Ctrl + F | sök på sidan |
+| Alt + Tab | change window | ¦ | Alt + Tab | byt fönster |
+| Win + L | lock the computer | ¦ | Win + L | lås datorn |
+| Win + Shift + S | cut out a picture of the screen | ¦ | Win + Shift + S | klipp ut en bild av skärmen |
+| Win + V | everything you have copied lately | ¦ | Win + V | allt du har kopierat på sistone |
+~~~fill Write the keys, such as Ctrl + C. ¦ Skriv tangenterna, till exempel Ctrl + C.
+You are leaving your desk ¦ Du lämnar skrivbordet = Win + L|Win+L|Windows + L|Windows+L
+You deleted a paragraph by mistake ¦ Du tog bort ett stycke av misstag = Ctrl + Z|Ctrl+Z
+Find a word in a long document ¦ Hitta ett ord i ett långt dokument = Ctrl + F|Ctrl+F
+~~~
+? Why lock the computer when you only fetch coffee? ¦ Varför låsa datorn när du bara hämtar kaffe?
+- To save power ¦ För att spara ström
++ Anyone who sits down becomes you ¦ Den som sätter sig blir du
+= Everything done from your account is done in your name. ¦ Allt som görs från ditt konto görs i ditt namn.
+## file-explorer | Find your way in File Explorer ¦ Hitta rätt i Utforskaren
+Win + E opens File Explorer. Show file name extensions under View, so that you can tell `invoice.pdf` from `invoice.pdf.exe`. ¦ Win + E öppnar Utforskaren. Visa filnamnstillägg under Visa, så att du kan skilja `faktura.pdf` från `faktura.pdf.exe`.
+A path in Windows begins with a letter for the disk: `C:\Users\Kim\Documents`. ¦ En sökväg i Windows börjar med en bokstav för disken: `C:\Users\Kim\Documents`.
+~~~order Read the path C:\Users\Kim\Documents\plan.docx from the outside in. ¦ Läs sökvägen C:\Users\Kim\Documents\plan.docx utifrån och in.
+C:
+Users
+Kim
+Documents
+plan.docx
+~~~
+? Dragging a file to another folder on the same disk does what? ¦ Vad gör det att dra en fil till en annan mapp på samma disk?
+- Copies it ¦ Kopierar den
++ Moves it ¦ Flyttar den
+- Deletes it ¦ Tar bort den
+= To another disk it is copied. Hold down Ctrl to always copy. ¦ Till en annan disk kopieras den. Håll ner Ctrl för att alltid kopiera.
+## windows-updates | Updates ¦ Uppdateringar
+Updates close holes that others already know about. Most attacks use holes for which there has been a correction for a long time. ¦ Uppdateringar täpper till hål som andra redan känner till. De flesta attacker använder hål som det länge har funnits en rättning för.
+Set active hours, so that the computer does not restart in the middle of a meeting. ¦ Ställ in aktiva timmar, så att datorn inte startar om mitt i ett möte.
+~~~sort Update now | Test first ¦ Uppdatera nu | Testa först
+The browser on your own computer ¦ Webbläsaren på din egen dator = 1
+The payroll system the day before salaries are paid ¦ Lönesystemet dagen före löneutbetalningen = 2
+The phone, which has a security update ¦ Telefonen, som har en säkerhetsuppdatering = 1
+The computer that controls a machine in production ¦ Datorn som styr en maskin i produktionen = 2
+~~~
+? A window on a web page says "Your computer is out of date, click here". What do you do? ¦ Ett fönster på en webbsida säger "Din dator är gammal, klicka här". Vad gör du?
+- Click ¦ Klickar
++ Close the page and look for updates in Settings ¦ Stänger sidan och söker efter uppdateringar i Inställningar
+= Windows never tells you about updates through a web page. ¦ Windows berättar aldrig om uppdateringar genom en webbsida.
+## install-programs | Install and remove programs ¦ Installera och ta bort program
+Fetch programs from the maker's own page, the Microsoft Store or the company's own portal. The first hit in a search can be an advertisement for a false copy. ¦ Hämta program från tillverkarens egen sida, Microsoft Store eller företagets egen portal. Den första träffen i en sökning kan vara en annons för en falsk kopia.
+~~~order A colleague needs a program. In which order? ¦ En kollega behöver ett program. I vilken ordning?
+Ask what it will be used for ¦ Fråga vad det ska användas till
+Check whether the company already has a program that does it ¦ Kontrollera om företaget redan har ett program som gör det
+Check the licence and who makes the program ¦ Kontrollera licensen och vem som gör programmet
+Fetch it from the maker's page ¦ Hämta det från tillverkarens sida
+Install without the extra offers ¦ Installera utan extra erbjudanden
+Test that it works ¦ Testa att det fungerar
+~~~
+? "Free for private use" is stated on the page. May you use it at work? ¦ "Gratis för privat bruk" står det på sidan. Får du använda det på jobbet?
+- Yes, it is free ¦ Ja, det är gratis
++ No, the company needs a licence ¦ Nej, företaget behöver en licens
+= Read the terms, or ask the one who is responsible for licences. ¦ Läs villkoren, eller fråga den som ansvarar för licenser.
+## free-up-space | When the disk is full ¦ När disken är full
+Windows needs room to work. Below about 10 percent free, updates begin to fail and the computer becomes slow. ¦ Windows behöver plats för att arbeta. Under ungefär 10 procent ledigt börjar uppdateringar misslyckas och datorn blir seg.
+Settings > System > Storage shows what takes up space. ¦ Inställningar > System > Lagring visar vad som tar plats.
+~~~sort Can usually go | Leave alone or ask ¦ Kan oftast tas bort | Låt vara eller fråga
+Temporary files ¦ Tillfälliga filer = 1
+The folder C:\Windows\System32 ¦ Mappen C:\Windows\System32 = 2
+Old installation files in Downloads ¦ Gamla installationsfiler i Hämtade filer = 1
+A folder called "Accounts 2024" ¦ En mapp som heter "Bokföring 2024" = 2
+The recycle bin, after a look ¦ Papperskorgen, efter en titt = 1
+~~~
+? A file in the recycle bin takes up how much space? ¦ Hur mycket plats tar en fil i papperskorgen?
+- None ¦ Ingen
++ As much as before ¦ Lika mycket som förut
+= It has only been moved. The space is freed when the bin is emptied. ¦ Den har bara flyttats. Platsen blir ledig när papperskorgen töms.
+## task-manager-basics | A look in Task Manager ¦ En titt i Aktivitetshanteraren
+Ctrl + Shift + Esc opens Task Manager. Click on a column heading to sort. ¦ Ctrl + Shift + Esc öppnar Aktivitetshanteraren. Klicka på en kolumnrubrik för att sortera.
+The tab Startup apps shows what starts with the computer. Fewer means a quicker start. ¦ Fliken Startprogram visar vad som startar med datorn. Färre ger en snabbare start.
+~~~sort Processor | Memory | Disk ¦ Processor | Minne | Disk
+The fan roars and one program is at 95 percent ¦ Fläkten brusar och ett program ligger på 95 procent = 1
+15.7 of 16 GB is in use ¦ 15,7 av 16 GB används = 2
+Everything waits, and one column is at 100 percent although nothing is being calculated ¦ Allt väntar, och en kolumn ligger på 100 procent fast inget räknas = 3
+~~~
+? A program does not answer. What do you try first? ¦ Ett program svarar inte. Vad provar du först?
++ Wait a minute, it may be saving ¦ Vänta en minut, det kanske sparar
+- Pull out the cord ¦ Dra ur sladden
+- End all processes ¦ Avsluta alla processer
+= "End task" throws away what has not been saved. ¦ "Avsluta aktivitet" kastar det som inte är sparat.
+## accessibility | Make the computer easier to use ¦ Gör datorn lättare att använda
+Windows can read aloud, enlarge, write what you say and show subtitles for all sound. It is found under Settings > Accessibility. Many use it without having any disability. ¦ Windows kan läsa upp, förstora, skriva det du säger och visa undertexter för allt ljud. Det finns under Inställningar > Hjälpmedel. Många använder det utan att ha någon funktionsnedsättning.
+~~~sort See | Hear | Hands ¦ Se | Höra | Händer
+Magnifier ¦ Skärmförstoraren = 1
+Live captions ¦ Liveundertexter = 2
+Voice typing (Win + H) ¦ Röstinmatning (Win + H) = 3
+Narrator ¦ Skärmläsaren = 1
+Sticky keys ¦ Tröga tangenter = 3
+~~~
+? You are building a web page. What helps someone who cannot see? ¦ Du bygger en webbsida. Vad hjälper den som inte ser?
+- Larger pictures ¦ Större bilder
++ A text that describes every picture ¦ En text som beskriver varje bild
+= The screen reader reads that text aloud. ¦ Skärmläsaren läser upp den texten.

@@ -1,0 +1,509 @@
++++ Robust programs ¦ Robusta program
+## own-exceptions | Errors with names of their own ¦ Fel med egna namn
+Your own exceptions let the caller catch exactly the kind of error it can handle. Give them a common parent. ¦ Egna undantag låter den som anropar fånga precis den sorts fel den kan hantera. Ge dem en gemensam förälder.
+```
+class ShopError(Exception): "Everything that can go wrong in the shop"
+class OutOfStock(ShopError):
+    def __init__(self, item, left):
+        super().__init__(f"only {left} of {item} left")
+        self.item, self.left = item, left
+try: raise OutOfStock("bolt", 2)
+except ShopError as e: print(e, e.left)
+```
+~~~py Create `ConfigError` with two children, `MissingKey` and `BadValue`. `read_port(config)` should raise the first when `port` is missing and the second when it is not a number from 1 to 65535. ¦ Skapa `ConfigError` med två barn, `MissingKey` och `BadValue`. `read_port(config)` ska ge det första när `port` saknas och det andra när det inte är ett tal från 1 till 65535.
+def read_port(config):
+    return int(config["port"])
+
+print(read_port({"port": "8080"}))
+--- check
+EQ('read_port({"port": "8080"})', 8080)
+RAISES('read_port({})', MissingKey)
+RAISES('read_port({"port": "abc"})', BadValue)
+RAISES('read_port({"port": "70000"})', BadValue)
+EQ('issubclass(MissingKey, ConfigError) and issubclass(BadValue, ConfigError)', True)
+EQ('issubclass(MissingKey, BadValue)', False)
+--- solution
+class ConfigError(Exception):
+    pass
+
+class MissingKey(ConfigError):
+    pass
+
+class BadValue(ConfigError):
+    pass
+
+def read_port(config):
+    if "port" not in config:
+        raise MissingKey("port")
+    try:
+        port = int(config["port"])
+    except ValueError as e:
+        raise BadValue(f"port is not a number: {config['port']!r}") from e
+    if not 1 <= port <= 65535:
+        raise BadValue(f"port must be 1 to 65535, got {port}")
+    return port
+
+print(read_port({"port": "8080"}))
+~~~
+? What does "raise ... from e" do? ¦ Vad gör "raise ... from e"?
+- Hides the original error ¦ Döljer det ursprungliga felet
++ Keeps the original error as the cause in the message ¦ Behåller det ursprungliga felet som orsak i meddelandet
+- Raises both one after the other ¦ Ger båda efter varandra
+= The one who looks for the fault sees both what went wrong and why. ¦ Den som letar fel ser både vad som gick fel och varför.
+## logging-for-real | Logs that help at three in the morning ¦ Loggar som hjälper klockan tre på natten
+Write **what happened, to what, and with which numbers**. "Error!" helps nobody. ¦ Skriv **vad som hände, med vad, och med vilka siffror**. "Fel!" hjälper ingen.
+```
+# no-run
+import logging
+from logging.handlers import RotatingFileHandler
+logging.basicConfig(level="INFO", format="%(asctime)s %(levelname)s %(name)s %(message)s",
+                    handlers=[RotatingFileHandler("app.log", maxBytes=5_000_000, backupCount=5)])
+log = logging.getLogger(__name__)
+log.info("order stored id=%s rows=%s ms=%s", 17, 4, 38)
+try:
+    1 / 0
+except ZeroDivisionError:
+    log.exception("report failed")     # adds the whole traceback ¦ lägger till hela felspåret
+```
+A rotating log never fills the disk. Write `key=value`, so that the log can be searched and counted. ¦ En roterande logg fyller aldrig disken. Skriv `nyckel=värde`, så att loggen går att söka i och räkna på.
+~~~py Write `kv(message, **values)` that builds such a line: the message first, and then the values sorted by name. Texts with spaces get quotation marks, and `password` and `token` are written as `***`. ¦ Skriv `kv(message, **values)` som bygger en sådan rad: meddelandet först, och sedan värdena sorterade efter namn. Texter med mellanslag får citattecken, och `password` och `token` skrivs som `***`.
+def kv(message, **values):
+    return message + str(values)
+
+print(kv("login", user="Kim Ek", ms=38, password="abc"))
+--- check
+EQ('kv("login", user="Kim Ek", ms=38, password="abc")', 'login ms=38 password=*** user="Kim Ek"')
+EQ('kv("start")', 'start')
+EQ('kv("call", token="t", code=200)', 'call code=200 token=***')
+--- solution
+SECRET = {"password", "token"}
+
+def kv(message, **values):
+    parts = [message]
+    for name in sorted(values):
+        value = "***" if name in SECRET else str(values[name])
+        if " " in value:
+            value = f'"{value}"'
+        parts.append(f"{name}={value}")
+    return " ".join(parts)
+
+print(kv("login", user="Kim Ek", ms=38, password="abc"))
+~~~
+? Which line helps most when something has gone wrong? ¦ Vilken rad hjälper mest när något har gått fel?
+- ERROR something went wrong
++ ERROR upload failed file=a.csv size=0 host=ftp2
+- ERROR 7
+= It says what, with which file, and gives a clue: the size is 0. ¦ Den säger vad, med vilken fil, och ger en ledtråd: storleken är 0.
+## timeouts-everywhere | Never wait for ever ¦ Vänta aldrig för evigt
+A program that waits without a limit looks alive but does nothing. Every call over a network needs a time limit, and so does every lock and every started program. ¦ Ett program som väntar utan gräns ser levande ut men gör ingenting. Varje anrop över ett nätverk behöver en tidsgräns, och det gör varje lås och varje startat program också.
+| Call | Write | ¦ | Anrop | Skriv |
+| `requests.get(url)` | `timeout=10` |
+| `subprocess.run(cmd)` | `timeout=60` |
+| `queue.get()` | `timeout=5` |
+| `lock.acquire()` | `timeout=5` |
+~~~py Several steps share one budget. Write the class `Budget(seconds, clock)` with `left()`, which gives the time that remains (never less than 0), and `check()`, which raises `TimeoutError` when it is used up. ¦ Flera steg delar på en budget. Skriv klassen `Budget(seconds, clock)` med `left()`, som ger tiden som återstår (aldrig mindre än 0), och `check()`, som ger `TimeoutError` när den är slut.
+import time
+
+class Budget:
+    def __init__(self, seconds, clock=time.monotonic):
+        self.seconds = seconds
+
+    def left(self):
+        return self.seconds
+
+    def check(self):
+        pass
+
+b = Budget(5)
+print(round(b.left()))
+--- check
+_n = [100.0]; _b = Budget(5, clock=lambda: _n[0])
+assert _b.left() == 5, 'left() -> 5'
+_n[0] = 103.0; assert _b.left() == 2, f'{{After 3 seconds, 2 should be left, not¦Efter 3 sekunder ska 2 vara kvar, inte}} {_b.left()}'
+_b.check()
+_n[0] = 110.0; assert _b.left() == 0, '{{left() should never be negative.¦left() ska aldrig vara negativ.}}'
+try: _b.check(); raise AssertionError('{{check() should raise TimeoutError when the time is up.¦check() ska ge TimeoutError när tiden är slut.}}')
+except TimeoutError: pass
+--- solution
+import time
+
+class Budget:
+    def __init__(self, seconds, clock=time.monotonic):
+        self.clock = clock
+        self.end = clock() + seconds
+
+    def left(self):
+        return max(0, self.end - self.clock())
+
+    def check(self):
+        if self.left() == 0:
+            raise TimeoutError("the time budget is used up")
+
+b = Budget(5)
+print(round(b.left()))
+~~~
+? Why time.monotonic and not the ordinary clock? ¦ Varför time.monotonic och inte den vanliga klockan?
+- It is more exact ¦ Den är mer exakt
++ It never jumps backwards when the computer's clock is adjusted ¦ Den hoppar aldrig bakåt när datorns klocka justeras
+= A waiting time could otherwise suddenly become an hour longer. ¦ En väntetid kan annars plötsligt bli en timme längre.
+## config-done-right | Settings in the right order ¦ Inställningar i rätt ordning
+Most programs read settings in this order, where a later one wins: default values, a file, environment variables, and options on the command line. ¦ De flesta program läser inställningar i den här ordningen, där en senare vinner: standardvärden, en fil, miljövariabler och alternativ på kommandoraden.
+```
+import tomllib
+text = """
+port = 8080
+[database]
+host = "db1"
+"""
+print(tomllib.loads(text))    # {'port': 8080, 'database': {'host': 'db1'}}
+```
+~~~py Write `load(file_text, env, args)`. The defaults are `port` 80 and `name` "demo". `env` has `APP_PORT` and `APP_NAME` as text, and `args` is a dictionary where missing values are `None`. The port should always be an int. ¦ Skriv `load(file_text, env, args)`. Standard är `port` 80 och `name` "demo". `env` har `APP_PORT` och `APP_NAME` som text, och `args` är en ordbok där saknade värden är `None`. Porten ska alltid vara en int.
+import tomllib
+
+DEFAULTS = {"port": 80, "name": "demo"}
+
+def load(file_text, env, args):
+    return DEFAULTS
+
+print(load("port = 8080", {}, {}))
+--- check
+EQ('load("port = 8080", {}, {})', {"port": 8080, "name": "demo"})
+EQ('load("port = 8080", {"APP_PORT": "9000"}, {"port": None})', {"port": 9000, "name": "demo"})
+EQ('load("name = \'a\'", {"APP_NAME": "b"}, {"name": "c", "port": 1})', {"port": 1, "name": "c"})
+EQ('load("", {"HOME": "/x"}, {})', {"port": 80, "name": "demo"})
+EQ('DEFAULTS', {"port": 80, "name": "demo"})
+--- solution
+import tomllib
+
+DEFAULTS = {"port": 80, "name": "demo"}
+
+def load(file_text, env, args):
+    result = DEFAULTS | tomllib.loads(file_text)
+    for key in DEFAULTS:
+        if f"APP_{key.upper()}" in env:
+            result[key] = env[f"APP_{key.upper()}"]
+        if args.get(key) is not None:
+            result[key] = args[key]
+    result["port"] = int(result["port"])
+    return result
+
+print(load("port = 8080", {}, {}))
+~~~
+? Where should the database password be? ¦ Var ska databasens lösenord ligga?
+- In the file in Git ¦ I filen i Git
+- As an option on the command line ¦ Som ett alternativ på kommandoraden
++ In an environment variable or a secrets manager ¦ I en miljövariabel eller en hemlighetshanterare
+= Options on the command line can be seen by others in the list of processes. ¦ Alternativ på kommandoraden syns för andra i listan över processer.
+## clean-shutdown | Stop nicely ¦ Avsluta snyggt
+When a server stops your program it sends the signal SIGTERM, waits a moment, and then pulls the plug. Use the moment to finish what you have in your hands. ¦ När en server stoppar ditt program skickar den signalen SIGTERM, väntar en stund och drar sedan ur sladden. Använd stunden till att göra klart det du har i händerna.
+```
+# no-run
+import signal
+stop = False
+def ask_to_stop(number, frame):
+    global stop
+    stop = True
+signal.signal(signal.SIGTERM, ask_to_stop)
+signal.signal(signal.SIGINT, ask_to_stop)     # Ctrl+C
+```
+~~~py Finish `work(jobs, should_stop, save)`: look at `should_stop()` before **each** job, never stop in the middle of one, and always save what remains with `save(list)`, even if a job gives an error. ¦ Gör klart `work(jobs, should_stop, save)`: titta på `should_stop()` före **varje** jobb, stanna aldrig mitt i ett, och spara alltid det som återstår med `save(lista)`, även om ett jobb ger ett fel.
+def work(jobs, should_stop, save):
+    jobs = list(jobs)
+    while jobs:
+        jobs.pop(0)()
+
+work([lambda: print("one"), lambda: print("two")], lambda: False, print)
+--- check
+_d = []; _s = []
+def _j(n): return lambda: _d.append(n)
+_a, _b, _c = _j(1), _j(2), _j(3)
+work([_a, _b, _c], lambda: len(_d) >= 2, _s.append)
+assert _d == [1, 2], f'{{Two jobs should have been done, but these were¦Två jobb ska ha gjorts, men de här gjordes}}: {_d}'
+assert _s == [[_c]], '{{The job that remained should be saved once, as a list.¦Jobbet som återstod ska sparas en gång, som en lista.}}'
+def _x(): raise RuntimeError("x")
+_s.clear()
+try: work([_x, _c], lambda: False, _s.append)
+except RuntimeError: pass
+else: raise AssertionError('{{The error should be passed on.¦Felet ska skickas vidare.}}')
+assert _s == [[_x, _c]], '{{When a job fails, it and the rest should be saved.¦När ett jobb misslyckas ska det och resten sparas.}}'
+--- solution
+def work(jobs, should_stop, save):
+    jobs = list(jobs)
+    try:
+        while jobs and not should_stop():
+            jobs[0]()
+            jobs.pop(0)
+    finally:
+        save(jobs)
+
+work([lambda: print("one"), lambda: print("two")], lambda: False, print)
+~~~
+? Why not catch the signal and simply ignore it? ¦ Varför inte fånga signalen och bara strunta i den?
+- It is forbidden ¦ Det är förbjudet
++ After a while the system uses SIGKILL, which cannot be caught ¦ Efter en stund använder systemet SIGKILL, som inte går att fånga
+= Then the program dies in the middle of what it is doing. ¦ Då dör programmet mitt i det som det gör.
+## health-checks | Let the program tell how it feels ¦ Låt programmet berätta hur det mår
+A program that runs for months needs a simple question that others can ask: are you well? Answer with details and not only yes or no. ¦ Ett program som går i månader behöver en enkel fråga som andra kan ställa: mår du bra? Svara med detaljer och inte bara ja eller nej.
+~~~py Write `health(checks)`, where `checks` is a dictionary from name to a function that gives True or False, or raises an error. Return `{"ok": ..., "details": {...}}`. An error counts as `"failed: <type>"`, True as `"ok"` and False as `"bad"`. ¦ Skriv `health(checks)`, där `checks` är en ordbok från namn till en funktion som ger True eller False, eller ett fel. Returnera `{"ok": ..., "details": {...}}`. Ett fel räknas som `"failed: <typ>"`, True som `"ok"` och False som `"bad"`.
+def health(checks):
+    return {"ok": True, "details": {}}
+
+print(health({"disk": lambda: True, "database": lambda: 1 / 0}))
+--- check
+EQ('health({"disk": lambda: True, "database": lambda: 1 / 0})', {"ok": False, "details": {"disk": "ok", "database": "failed: ZeroDivisionError"}})
+EQ('health({"disk": lambda: False})', {"ok": False, "details": {"disk": "bad"}})
+EQ('health({"disk": lambda: True})', {"ok": True, "details": {"disk": "ok"}})
+--- solution
+def health(checks):
+    details = {}
+    for name, check in checks.items():
+        try:
+            details[name] = "ok" if check() else "bad"
+        except Exception as e:
+            details[name] = f"failed: {type(e).__name__}"
+    return {"ok": all(v == "ok" for v in details.values()), "details": details}
+
+print(health({"disk": lambda: True, "database": lambda: 1 / 0}))
+~~~
+? A bare "except Exception" is usually bad. Why is it right here? ¦ Ett brett "except Exception" är oftast dåligt. Varför är det rätt här?
+- It is never right ¦ Det är aldrig rätt
++ Any error at all is an answer to the question, and it is shown ¦ Vilket fel som helst är ett svar på frågan, och det visas
+= The point is that nothing is hidden. ¦ Poängen är att inget döljs.
+## feature-flags | Turn new things on carefully ¦ Slå på nytt försiktigt
+Put new code behind a switch. First turn it on for yourself, then for 5 percent, and then for everyone. If it goes wrong, turn it off without a new release. ¦ Lägg ny kod bakom en strömbrytare. Slå först på den för dig själv, sedan för 5 procent och sedan för alla. Om det går fel slår du av den utan en ny version.
+~~~py Write `enabled(flag, user, percent)`. The same user must always get the same answer, and roughly `percent` percent of the users should get True. Use a hash of flag and user, not chance. ¦ Skriv `enabled(flag, user, percent)`. Samma användare ska alltid få samma svar, och ungefär `percent` procent av användarna ska få True. Använd en hash av flaggan och användaren, inte slump.
+import hashlib, random
+
+def enabled(flag, user, percent):
+    return random.random() * 100 < percent
+
+print([enabled("new-menu", f"user{n}", 50) for n in range(5)])
+--- check
+_u = [f"u{n}" for n in range(3000)]
+_a = [enabled("x", u, 20) for u in _u]
+assert _a == [enabled("x", u, 20) for u in _u], '{{The same user got different answers.¦Samma användare fick olika svar.}}'
+assert 450 < sum(_a) < 750, f'{{About 600 of 3,000 should get True, but¦Ungefär 600 av 3 000 ska få True, men det blev}} {sum(_a)}'
+assert not any(enabled("x", u, 0) for u in _u) and all(enabled("x", u, 100) for u in _u), '{{0 percent is nobody and 100 is everyone.¦0 procent är ingen och 100 är alla.}}'
+assert all(enabled("x", u, 50) for u, a in zip(_u, _a) if a), '{{Whoever has it at 20 percent should keep it at 50.¦Den som har den vid 20 procent ska behålla den vid 50.}}'
+assert _a != [enabled("y", u, 20) for u in _u], '{{Two flags should not hit exactly the same users.¦Två flaggor ska inte träffa exakt samma användare.}}'
+--- solution
+import hashlib
+
+def enabled(flag, user, percent):
+    mark = hashlib.sha256(f"{flag}:{user}".encode()).hexdigest()
+    return int(mark[:8], 16) % 100 < percent
+
+print([enabled("new-menu", f"user{n}", 50) for n in range(5)])
+~~~
+? Why not Python's own hash()? ¦ Varför inte Pythons egen hash()?
+- It is too slow ¦ Den är för långsam
++ For text it gives different numbers each time Python starts ¦ För text ger den olika tal varje gång Python startar
+= Then the users would jump back and forth at each restart. ¦ Då skulle användarna hoppa fram och tillbaka vid varje omstart.
++++ Git and packages ¦ Git och paket
+## virtual-environments | One environment per project ¦ En miljö per projekt
+Project A needs version 1 of a library and project B version 2. Give each project its own **virtual environment**. ¦ Projekt A behöver version 1 av ett bibliotek och projekt B version 2. Ge varje projekt en egen **virtuell miljö**.
+```
+python -m venv .venv
+source .venv/bin/activate          # Linux and macOS ¦ Linux och macOS
+.venv\Scripts\Activate.ps1         # Windows PowerShell
+python -m pip install requests
+python -m pip freeze > requirements.txt
+```
+`python -m pip` makes sure that you install into the Python you are using. Put `.venv` in `.gitignore`. ¦ `python -m pip` ser till att du installerar i den Python du använder. Lägg `.venv` i `.gitignore`.
+~~~order You have been given a project with a requirements.txt. In which order? ¦ Du har fått ett projekt med en requirements.txt. I vilken ordning?
+git clone
+cd {{to the folder¦till mappen}}
+python -m venv .venv
+{{Activate the environment¦Aktivera miljön}}
+python -m pip install -r requirements.txt
+pytest
+~~~
+? pip says that the package is installed, but Python says ModuleNotFoundError. What do you suspect? ¦ pip säger att paketet är installerat, men Python säger ModuleNotFoundError. Vad misstänker du?
+- The package is broken ¦ Paketet är trasigt
++ pip and python belong to different environments ¦ pip och python hör till olika miljöer
+= Run python -m pip install, and check with python -c "import sys; print(sys.executable)". ¦ Kör python -m pip install, och kontrollera med python -c "import sys; print(sys.executable)".
+## choose-a-library | Choose libraries with care ¦ Välj bibliotek med omsorg
+Everything you install runs with your permissions. A misspelt name can be a trap that somebody has laid out. ¦ Allt du installerar körs med dina behörigheter. Ett felstavat namn kan vara en fälla som någon har lagt ut.
+~~~sort Good sign | Warning sign ¦ Gott tecken | Varningstecken
+The latest release was two months ago ¦ Senaste versionen kom för två månader sedan = 1
+The name is almost like a well-known package ¦ Namnet är nästan som ett känt paket = 2
+Many open questions without answers for three years ¦ Många öppna frågor utan svar i tre år = 2
+Tests and a clear licence ¦ Tester och en tydlig licens = 1
+It saves you four lines of code ¦ Det sparar dig fyra rader kod = 2
+~~~
+~~~py Write `suspicious(name, known)` that returns the well-known package the name resembles if it differs by only one character (one swapped, extra or missing), and otherwise `None`. ¦ Skriv `suspicious(name, known)` som returnerar det kända paket som namnet liknar om det bara skiljer ett tecken (ett utbytt, extra eller saknat), och annars `None`.
+def suspicious(name, known):
+    return None
+
+print(suspicious("reqests", ["requests", "numpy"]))
+--- check
+EQ('suspicious("reqests", ["requests", "numpy"])', 'requests')
+EQ('suspicious("numpyy", ["requests", "numpy"])', 'numpy')
+EQ('suspicious("nunpy", ["requests", "numpy"])', 'numpy')
+EQ('suspicious("numpy", ["requests", "numpy"])', None)
+EQ('suspicious("flask", ["requests", "numpy"])', None)
+--- solution
+def one_apart(a, b):
+    if abs(len(a) - len(b)) > 1 or a == b:
+        return False
+    if len(a) == len(b):
+        return sum(x != y for x, y in zip(a, b)) == 1
+    short, long = sorted((a, b), key=len)
+    return any(long[:i] + long[i + 1:] == short for i in range(len(long)))
+
+def suspicious(name, known):
+    if name in known:
+        return None
+    return next((k for k in known if one_apart(name, k)), None)
+
+print(suspicious("reqests", ["requests", "numpy"]))
+~~~
+? What do you gain by locking exact versions? ¦ Vad vinner du på att låsa exakta versioner?
+- Faster programs ¦ Snabbare program
++ The same code runs in the same way on every computer and next year ¦ Samma kod fungerar likadant på alla datorer och nästa år
+= Update deliberately, run the tests, and lock again. ¦ Uppdatera medvetet, kör testerna och lås igen.
+## make-a-package | Turn your code into a package ¦ Gör din kod till ett paket
+With a `pyproject.toml` your program can be installed with pip and get a command of its own. ¦ Med en `pyproject.toml` kan ditt program installeras med pip och få ett eget kommando.
+```
+[project]
+name = "labtools"
+version = "1.2.0"
+requires-python = ">=3.12"
+dependencies = ["requests>=2.32"]
+
+[project.scripts]
+labtools = "labtools.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+```
+While you develop: `pip install -e .`, and changes work at once. ¦ Medan du utvecklar: `pip install -e .`, så gäller ändringar direkt.
+~~~py In semantic versioning, `major.minor.patch` rises with a breaking change, a new function or a correction. Write `bump(version, kind)` for `major`, `minor` and `patch`. ¦ I semantisk versionering ökar `major.minor.patch` vid en brytande ändring, en ny funktion eller en rättning. Skriv `bump(version, kind)` för `major`, `minor` och `patch`.
+def bump(version, kind):
+    return version
+
+print(bump("1.4.9", "minor"))
+--- check
+EQ('bump("1.4.9", "patch")', '1.4.10')
+EQ('bump("1.4.9", "minor")', '1.5.0')
+EQ('bump("1.4.9", "major")', '2.0.0')
+RAISES('bump("1.4.9", "huge")', ValueError)
+--- solution
+def bump(version, kind):
+    major, minor, patch = map(int, version.split("."))
+    if kind == "major":
+        return f"{major + 1}.0.0"
+    if kind == "minor":
+        return f"{major}.{minor + 1}.0"
+    if kind == "patch":
+        return f"{major}.{minor}.{patch + 1}"
+    raise ValueError(f"unknown kind: {kind}")
+
+print(bump("1.4.9", "minor"))
+~~~
+? You rename a function that others use. Which number rises? ¦ Du byter namn på en funktion som andra använder. Vilket tal ökar?
++ major
+- minor
+- patch
+= Their programs stop working, and the number warns them. ¦ Deras program slutar fungera, och siffran varnar dem.
+## git-daily | Git every day ¦ Git varje dag
+```
+git switch -c fix-login        # a branch of your own ¦ en egen gren
+git status
+git diff                       # read before you save ¦ läs innan du sparar
+git add login.py test_login.py
+git commit -m "Let names with å log in"
+git push -u origin fix-login
+```
+Small commits that each do one thing are easy to understand and easy to take back. Write the message so that it completes the sentence "If this is used, it will ...". ¦ Små commits som var och en gör en sak är lätta att förstå och lätta att ta tillbaka. Skriv meddelandet så att det avslutar meningen "Om det här används kommer det att ...".
+~~~order From idea to finished change. ¦ Från idé till färdig ändring.
+git pull
+git switch -c {{name¦namn}}
+{{Change the code and run the tests¦Ändra koden och kör testerna}}
+git diff
+git add {{the files you mean¦filerna du menar}}
+git commit
+git push
+{{Open a pull request¦Öppna en pull request}}
+~~~
+? Which commit message is best? ¦ Vilket commitmeddelande är bäst?
+- fix
+- changed some things
++ Round VAT per invoice, not per row
+= Next year somebody reads the history to understand why. ¦ Nästa år läser någon historiken för att förstå varför.
+## git-undo | Undo in Git without panic ¦ Ångra i Git utan panik
+| What happened | Do | ¦ | Vad hände | Gör |
+| Changed a file, want the old one back | `git restore file.py` | ¦ | Ändrat en fil, vill ha den gamla | `git restore file.py` |
+| Added too much | `git restore --staged file.py` | ¦ | Lagt till för mycket | `git restore --staged file.py` |
+| Wrong message, not pushed | `git commit --amend` | ¦ | Fel meddelande, inte pushat | `git commit --amend` |
+| A pushed commit was wrong | `git revert <id>` | ¦ | En pushad commit var fel | `git revert <id>` |
+| "I have lost everything" | `git reflog` | ¦ | "Jag har tappat allt" | `git reflog` |
+`revert` makes a new commit that does the opposite. That is safe on a shared branch. Rewriting history that others have fetched is not. ¦ `revert` gör en ny commit som gör motsatsen. Det är säkert på en delad gren. Att skriva om historik som andra har hämtat är det inte.
+~~~fill Type the command. ¦ Skriv kommandot.
+Take back your changes in `app.py` that are not staged ¦ Ta tillbaka dina ändringar i `app.py` som inte är tillagda = git restore app.py|git checkout -- app.py|git checkout app.py
+Undo the pushed commit `a1b2c3` safely ¦ Ångra den pushade commiten `a1b2c3` på ett säkert sätt = git revert a1b2c3
+See where your branch has pointed recently ¦ Se var din gren har pekat på sistone = git reflog
+~~~
+? What does git restore file.py do with changes you never committed? ¦ Vad gör git restore file.py med ändringar du aldrig har sparat i en commit?
+- Saves them in the reflog ¦ Sparar dem i reflog
++ Throws them away for good ¦ Kastar dem för gott
+= Git only protects what has been committed. Commit often. ¦ Git skyddar bara det som finns i en commit. Gör commits ofta.
+## merge-conflicts | When two have changed the same line ¦ När två har ändrat samma rad
+Git merges by itself as long as you have changed different places. Otherwise it asks you. ¦ Git slår ihop själv så länge ni har ändrat olika ställen. Annars frågar det dig.
+```
+<<<<<<< HEAD
+timeout = 10
+=======
+timeout = 30
+>>>>>>> slow-network
+```
+Between the marks stands first your version and then the other. Decide what is **right** (it may be neither), remove the marks, run the tests, `git add` and `git commit`. ¦ Mellan märkena står först din version och sedan den andra. Bestäm vad som är **rätt** (det kan vara ingen av dem), ta bort märkena, kör testerna, `git add` och `git commit`.
+~~~py Before a commit it is wise to look for forgotten marks. Write `leftover(text)` that returns the numbers of the lines that begin with `<<<<<<<` or `>>>>>>>`, or are exactly `=======`. ¦ Före en commit är det klokt att leta efter glömda märken. Skriv `leftover(text)` som returnerar numren på raderna som börjar med `<<<<<<<` eller `>>>>>>>`, eller är exakt `=======`.
+def leftover(text):
+    return []
+
+print(leftover("a\n<<<<<<< HEAD\nb\n=======\nc\n>>>>>>> x\n"))
+--- check
+EQ('leftover("a\\n<<<<<<< HEAD\\nb\\n=======\\nc\\n>>>>>>> x\\n")', [2, 4, 6])
+EQ('leftover("Title\\n========\\n x <<<<<<< y")', [])
+--- solution
+def leftover(text):
+    return [n for n, line in enumerate(text.splitlines(), start=1)
+            if line.startswith(("<<<<<<<", ">>>>>>>")) or line == "======="]
+
+print(leftover("a\n<<<<<<< HEAD\nb\n=======\nc\n>>>>>>> x\n"))
+~~~
+? How do you get fewer conflicts? ¦ Hur får du färre konflikter?
+- Work without branches ¦ Arbeta utan grenar
++ Small branches that live for a day or two ¦ Små grenar som lever en dag eller två
+- Let one person do everything ¦ Låt en person göra allt
+= The longer a branch lives, the further it drifts from the others. ¦ Ju längre en gren lever, desto längre bort driver den från de andra.
+## continuous-integration | Let a robot check every change ¦ Låt en robot kontrollera varje ändring
+With **CI** a server runs your tests at every push. Nobody has to remember it, and "it works on my computer" no longer counts. ¦ Med **CI** kör en server dina tester vid varje push. Ingen behöver komma ihåg det, och "det fungerar på min dator" räknas inte längre.
+```
+# .github/workflows/test.yml
+name: test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: python -m pip install -r requirements.txt
+      - run: ruff check .
+      - run: pytest -q
+```
+~~~order What should CI do first? Quick things before slow ones. ¦ Vad ska CI göra först? Snabba saker före långsamma.
+Fetch the code ¦ Hämta koden
+Check style and simple mistakes (5 s) ¦ Kontrollera stil och enkla misstag (5 s)
+Run the unit tests (40 s) ¦ Kör enhetstesterna (40 s)
+Run tests against a real database (4 min) ¦ Kör tester mot en riktig databas (4 min)
+Build the package ¦ Bygg paketet
+~~~
+? A test fails now and then for no reason. What do you do? ¦ Ett test misslyckas då och då utan anledning. Vad gör du?
+- Run CI again until it is green ¦ Kör CI igen tills det är grönt
++ Find out why, or take the test away until you know ¦ Tar reda på varför, eller tar bort testet tills du vet
+= People stop believing in a red light that is often wrong. ¦ Folk slutar tro på ett rött ljus som ofta har fel.

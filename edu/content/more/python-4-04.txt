@@ -1,0 +1,673 @@
++++ Python from the inside ¦ Python från insidan
+## everything-is-an-object | Everything is an object ¦ Allt är objekt
+Numbers, functions, classes and modules are all objects with a type and attributes. Therefore a function can lie in a list, and a class can be created while the program runs. ¦ Tal, funktioner, klasser och moduler är alla objekt med en typ och attribut. Därför kan en funktion ligga i en lista, och en klass kan skapas medan programmet kör.
+```
+def f(x): "Double"; return x * 2
+print(type(f).__name__, f.__name__, f.__doc__)   # function f Double
+print(type(int), type(type))                     # <class 'type'> <class 'type'>
+Dog = type("Dog", (), {"sound": "woof"})
+print(Dog().sound)                               # woof
+```
+A name is only a label on an object. `is` asks if it is the **same** object, `==` if they are alike. ¦ Ett namn är bara en etikett på ett objekt. `is` frågar om det är **samma** objekt, `==` om de är lika.
+~~~py Write `make_class(name, **defaults)` that creates a class with `type`. Its objects take the same names as keyword arguments, get the default for the rest, and give `TypeError` for unknown names. ¦ Skriv `make_class(name, **defaults)` som skapar en klass med `type`. Dess objekt tar samma namn som namngivna argument, får standardvärdet för resten och ger `TypeError` för okända namn.
+def make_class(name, **defaults):
+    return type(name, (), {})
+
+Car = make_class("Car", wheels=4, colour="red")
+print(Car.__name__)
+--- check
+_C = make_class("Car", wheels=4, colour="red")
+assert _C.__name__ == "Car", _C.__name__
+try: _a, _b = _C(), _C(colour="blue")
+except TypeError: raise AssertionError('{{Car(colour="blue") did not work. The class needs an __init__.¦Car(colour="blue") gick inte. Klassen behöver en __init__.}}')
+assert (_a.wheels, _a.colour, _b.wheels, _b.colour) == (4, "red", 4, "blue"), f'{_a.__dict__}, {_b.__dict__}'
+RAISES('_C(wings=2)', TypeError)
+--- solution
+def make_class(name, **defaults):
+    def init(self, **values):
+        for key in values:
+            if key not in defaults:
+                raise TypeError(f"{name} has no {key}")
+        self.__dict__.update(defaults | values)
+    return type(name, (), {"__init__": init})
+
+Car = make_class("Car", wheels=4, colour="red")
+print(Car(colour="blue").__dict__)
+~~~
+? When should you use `is`? ¦ När ska du använda `is`?
+- To compare numbers ¦ För att jämföra tal
++ To compare with None ¦ För att jämföra med None
+- To compare texts ¦ För att jämföra texter
+= There is only one None. Equal numbers and texts may be different objects. ¦ Det finns bara ett None. Lika tal och texter kan vara olika objekt.
+## attribute-lookup | How an attribute is found ¦ Hur ett attribut hittas
+`obj.x` is sought in this order: special attributes of the class (such as `property`), the object itself, the class, its parents, and last `__getattr__`, if there is one. ¦ `obj.x` söks i den här ordningen: speciella attribut i klassen (som `property`), objektet självt, klassen, dess föräldrar och sist `__getattr__`, om den finns.
+```
+class A:
+    shared = 1
+a, b = A(), A()
+a.shared = 5              # creates one on a, hides that of the class ¦ skapar ett på a, döljer klassens
+print(a.shared, b.shared, A.shared)   # 5 1 1
+print(A.__mro__)
+```
+~~~py Write `Settings(data)` so that `s.port` gives `data["port"]`, nested dictionaries also become `Settings`, and a missing name gives `AttributeError` with the name in the text. ¦ Skriv `Settings(data)` så att `s.port` ger `data["port"]`, nästlade ordböcker också blir `Settings`, och ett namn som saknas ger `AttributeError` med namnet i texten.
+class Settings:
+    def __init__(self, data):
+        self.data = data
+
+s = Settings({"port": 80, "db": {"host": "db1"}})
+print(s.data["port"])
+--- check
+_s = Settings({"port": 80, "db": {"host": "db1"}})
+EQ('_s.port', 80)
+EQ('_s.db.host', "db1")
+RAISES('_s.missing', AttributeError)
+try: _s.missing
+except AttributeError as e: assert "missing" in str(e), '{{Write the name in the message.¦Skriv namnet i meddelandet.}}'
+EQ('hasattr(_s, "nope")', False)
+--- solution
+class Settings:
+    def __init__(self, data):
+        self.data = data
+
+    def __getattr__(self, name):
+        try:
+            value = self.data[name]
+        except KeyError:
+            raise AttributeError(f"no setting called {name}") from None
+        return Settings(value) if isinstance(value, dict) else value
+
+s = Settings({"port": 80, "db": {"host": "db1"}})
+print(s.port, s.db.host)
+~~~
+? A class has items = [] at the top, and all objects share the list. Why? ¦ En klass har items = [] högst upp, och alla objekt delar listan. Varför?
+- Lists are always shared ¦ Listor delas alltid
++ It belongs to the class. Create it in __init__ with self.items = [] ¦ Den hör till klassen. Skapa den i __init__ med self.items = []
+= self.items.append() finds the list of the class and changes it for everyone. ¦ self.items.append() hittar klassens lista och ändrar den för alla.
+## descriptors | Descriptors: rules that can be reused ¦ Deskriptorer: regler som kan återanvändas
+`property` is good for one attribute. If ten attributes need the same rule, write it once as a **descriptor**: a class with `__get__`, `__set__` and `__set_name__`. ¦ `property` är bra för ett attribut. Om tio attribut behöver samma regel skriver du den en gång som en **deskriptor**: en klass med `__get__`, `__set__` och `__set_name__`.
+~~~py Finish `Between(low, high)` so that an assignment outside the limits gives `ValueError` with the name of the attribute. Each object must have its own value. ¦ Gör klart `Between(low, high)` så att en tilldelning utanför gränserna ger `ValueError` med attributets namn. Varje objekt måste ha sitt eget värde.
+class Between:
+    def __init__(self, low, high):
+        self.low, self.high = low, high
+
+    def __set_name__(self, owner, name):
+        self.name = name
+
+    def __get__(self, obj, owner=None):
+        return self.value
+
+    def __set__(self, obj, value):
+        self.value = value
+
+class Pump:
+    speed = Between(0, 3000)
+    pressure = Between(0, 16)
+
+p = Pump()
+p.speed = 1500
+print(p.speed)
+--- check
+_a, _b = Pump(), Pump(); _a.speed = 100; _b.speed = 200; _a.pressure = 16
+assert (_a.speed, _b.speed) == (100, 200), '{{All pumps share the same value. Store it in obj.__dict__.¦Alla pumpar delar samma värde. Spara det i obj.__dict__.}}'
+try: _a.pressure = 17; raise AssertionError('{{17 bar was accepted, although the limit is 16.¦17 bar godkändes, fast gränsen är 16.}}')
+except ValueError as e: assert "pressure" in str(e), '{{Write the name of the attribute in the message.¦Skriv attributets namn i meddelandet.}}'
+assert _a.pressure == 16, '{{After a refused value the old one should remain.¦Efter ett nekat värde ska det gamla vara kvar.}}'
+--- solution
+class Between:
+    def __init__(self, low, high):
+        self.low, self.high = low, high
+
+    def __set_name__(self, owner, name):
+        self.name = name
+
+    def __get__(self, obj, owner=None):
+        if obj is None:
+            return self
+        return obj.__dict__[self.name]
+
+    def __set__(self, obj, value):
+        if not self.low <= value <= self.high:
+            raise ValueError(f"{self.name} must be {self.low} to {self.high}, got {value}")
+        obj.__dict__[self.name] = value
+
+class Pump:
+    speed = Between(0, 3000)
+    pressure = Between(0, 16)
+
+p = Pump()
+p.speed = 1500
+print(p.speed)
+~~~
+? Which everyday things in Python are built on descriptors? ¦ Vilka vardagliga saker i Python bygger på deskriptorer?
++ property, methods and classmethod ¦ property, metoder och classmethod
+- if and for ¦ if och for
+- Lists ¦ Listor
+= That is how self is filled in when you call obj.method(). ¦ Det är så self fylls i när du anropar obj.method().
+## init-subclass | Classes that watch over their children ¦ Klasser som vakar över sina barn
+`__init_subclass__` runs each time somebody inherits from the class. With it you can check or register the children. It nearly always replaces the more difficult **metaclasses**. ¦ `__init_subclass__` körs varje gång någon ärver från klassen. Med den kan du kontrollera eller registrera barnen. Den ersätter nästan alltid de svårare **metaklasserna**.
+~~~py Finish `Exporter`: every child must have the attribute `ending` (otherwise `TypeError` when the class is created) and is registered in `Exporter.kinds`. `Exporter.for_file(name)` gives an object of the right class. ¦ Gör klart `Exporter`: varje barn måste ha attributet `ending` (annars `TypeError` när klassen skapas) och registreras i `Exporter.kinds`. `Exporter.for_file(name)` ger ett objekt av rätt klass.
+class Exporter:
+    kinds = {}
+
+    def __init_subclass__(cls):
+        super().__init_subclass__()
+
+    @classmethod
+    def for_file(cls, name):
+        return None
+
+class Csv(Exporter):
+    ending = "csv"
+
+class Json(Exporter):
+    ending = "json"
+
+print(Exporter.kinds)
+--- check
+EQ('Exporter.kinds', {"csv": Csv, "json": Json})
+EQ('type(Exporter.for_file("a.b.json")).__name__', "Json")
+RAISES('type("Bad", (Exporter,), {})', TypeError)
+RAISES('Exporter.for_file("a.xyz")', ValueError)
+--- solution
+class Exporter:
+    kinds = {}
+
+    def __init_subclass__(cls):
+        super().__init_subclass__()
+        if not hasattr(cls, "ending"):
+            raise TypeError(f"{cls.__name__} must have an ending")
+        Exporter.kinds[cls.ending] = cls
+
+    @classmethod
+    def for_file(cls, name):
+        ending = name.rsplit(".", 1)[-1]
+        if ending not in cls.kinds:
+            raise ValueError(f"cannot export to {ending}")
+        return cls.kinds[ending]()
+
+class Csv(Exporter):
+    ending = "csv"
+
+class Json(Exporter):
+    ending = "json"
+
+print(Exporter.kinds)
+~~~
+? Why is it good that the fault is found when the class is created? ¦ Varför är det bra att felet hittas när klassen skapas?
+- The program becomes smaller ¦ Programmet blir mindre
++ You see it at start and not one night when the class is used for the first time ¦ Du ser det vid start och inte en natt när klassen används första gången
+= The earlier a fault shows, the cheaper it is. ¦ Ju tidigare ett fel syns, desto billigare är det.
+## abstract-and-protocol | Promise what a class can do ¦ Lova vad en klass kan
+An **abstract class** (ABC) requires children to have certain methods. A **Protocol** says the same without inheritance: whatever has the right methods will do. ¦ En **abstrakt klass** (ABC) kräver att barnen har vissa metoder. Ett **Protocol** säger samma sak utan arv: allt som har rätt metoder duger.
+```
+from typing import Protocol
+class Sender(Protocol):
+    def send(self, text: str) -> bool: ...
+class Sms:
+    def send(self, text): print("sms:", text); return True
+def alarm(sender: Sender): return sender.send("Pump stopped")
+print(alarm(Sms()))
+```
+~~~py Make `Storage` abstract with `save(key, text)` and `load(key)`, and write `Memory(Storage)`. Also give `Storage` the ordinary method `copy(a, b)` that uses the other two. ¦ Gör `Storage` abstrakt med `save(key, text)` och `load(key)`, och skriv `Memory(Storage)`. Ge också `Storage` den vanliga metoden `copy(a, b)` som använder de andra två.
+from abc import ABC, abstractmethod
+
+class Storage:
+    pass
+
+class Memory(Storage):
+    pass
+
+m = Memory()
+--- check
+RAISES('Storage()', TypeError)
+RAISES('type("Half", (Storage,), {"save": lambda s, k, t: None})()', TypeError)
+_m = Memory(); _m.save("a", "hi"); _m.copy("a", "b")
+EQ('_m.load("b")', "hi")
+EQ('Memory().__class__.copy is Storage.copy', True)
+_x, _y = Memory(), Memory(); _x.save("k", "1")
+RAISES('_y.load("k")', KeyError)
+--- solution
+from abc import ABC, abstractmethod
+
+class Storage(ABC):
+    @abstractmethod
+    def save(self, key, text): ...
+
+    @abstractmethod
+    def load(self, key): ...
+
+    def copy(self, a, b):
+        self.save(b, self.load(a))
+
+class Memory(Storage):
+    def __init__(self):
+        self.data = {}
+
+    def save(self, key, text):
+        self.data[key] = text
+
+    def load(self, key):
+        return self.data[key]
+
+m = Memory()
+m.save("a", "hi"); m.copy("a", "b")
+print(m.data)
+~~~
+? You want to accept classes from a library you cannot change. What suits best? ¦ Du vill ta emot klasser från ett bibliotek du inte kan ändra. Vad passar bäst?
+- An abstract class ¦ En abstrakt klass
++ A Protocol ¦ Ett Protocol
+= They need not inherit anything, only have the right methods. ¦ De behöver inte ärva något, bara ha rätt metoder.
+## memory-and-references | Memory and references ¦ Minne och referenser
+Python counts how many names point to an object. When nobody does, it disappears. Circles are taken care of by a collector now and then. ¦ Python räknar hur många namn som pekar på ett objekt. När ingen gör det försvinner det. Cirklar tas om hand av en uppsamlare då och då.
+A program that grows for days usually has a list or dictionary that nobody empties. `tracemalloc` shows which line created the most. ¦ Ett program som växer i dagar har oftast en lista eller ordbok som ingen tömmer. `tracemalloc` visar vilken rad som skapade mest.
+```
+import weakref
+class Picture: pass
+cache = weakref.WeakValueDictionary()
+p = Picture()
+cache["a"] = p
+print("a" in cache)     # True
+del p
+print("a" in cache)     # False
+```
+~~~py `Window` never disappears, since `Bus` holds on to it. Let `Bus` keep weak references with `weakref.WeakSet`. ¦ `Window` försvinner aldrig, eftersom `Bus` håller fast i den. Låt `Bus` ha svaga referenser med `weakref.WeakSet`.
+import gc, weakref
+
+class Bus:
+    def __init__(self):
+        self.listeners = set()
+
+    def join(self, listener):
+        self.listeners.add(listener)
+
+    def tell(self, text):
+        return sum(1 for l in list(self.listeners) if l.hear(text))
+
+class Window:
+    def hear(self, text):
+        return True
+
+bus = Bus()
+w = Window()
+bus.join(w)
+del w
+gc.collect()
+print("windows left:", bus.tell("hi"))
+--- check
+_b = Bus(); _w = Window(); _b.join(_w)
+assert _b.tell("x") == 1, '{{A window that is in use must still hear.¦Ett fönster som används måste fortfarande höra.}}'
+del _w; gc.collect()
+assert _b.tell("x") == 0, '{{The window that was closed is still there.¦Fönstret som stängdes finns kvar.}}'
+--- solution
+import gc, weakref
+
+class Bus:
+    def __init__(self):
+        self.listeners = weakref.WeakSet()
+
+    def join(self, listener):
+        self.listeners.add(listener)
+
+    def tell(self, text):
+        return sum(1 for l in list(self.listeners) if l.hear(text))
+
+class Window:
+    def hear(self, text):
+        return True
+
+bus = Bus()
+w = Window()
+bus.join(w)
+del w
+gc.collect()
+print("windows left:", bus.tell("hi"))
+~~~
+? Does del x remove the object? ¦ Tar del x bort objektet?
+- Yes, always ¦ Ja, alltid
++ No, it removes the name. The object goes when no names remain ¦ Nej, det tar bort namnet. Objektet försvinner när inga namn finns kvar
+= Another name, a list or a closure may still hold on to it. ¦ Ett annat namn, en lista eller en closure kan fortfarande hålla fast i det.
+## code-that-reads-code | Code that reads code ¦ Kod som läser kod
+`inspect` tells what a function wants, and `ast` turns source code into a tree. That is how test tools, editors and web frameworks work. ¦ `inspect` berättar vad en funktion vill ha, och `ast` gör källkod till ett träd. Så fungerar testverktyg, editorer och webbramverk.
+```
+import ast
+print(ast.literal_eval("[1, {'a': 2}]"))     # [1, {'a': 2}]
+```
+`literal_eval` only reads values. `eval` runs **anything at all** and must never get text from users. ¦ `literal_eval` läser bara värden. `eval` kör **vad som helst** och får aldrig ta emot text från användare.
+~~~py Write `call(function, values)` where `values` is a dictionary with texts, as from a command line. Convert according to the type hints, use defaults for what is missing, and give `ValueError` if a required one is missing. ¦ Skriv `call(function, values)` där `values` är en ordbok med texter, som från en kommandorad. Omvandla enligt typangivelserna, använd standardvärden för det som saknas, och ge `ValueError` om ett obligatoriskt saknas.
+import inspect
+
+def call(function, values):
+    return function(**values)
+
+def order(item: str, count: int, price: float = 1.5):
+    return f"{count} {item}: {count * price}"
+
+print(inspect.signature(order))
+--- check
+EQ('call(order, {"item": "bolt", "count": "4"})', "4 bolt: 6.0")
+EQ('call(order, {"item": "nut", "count": "2", "price": "3"})', "2 nut: 6.0")
+RAISES('call(order, {"item": "bolt"})', ValueError)
+EQ('call(lambda a: a, {"a": "1"})', "1")
+--- solution
+import inspect
+
+def call(function, values):
+    arguments = {}
+    for name, p in inspect.signature(function).parameters.items():
+        if name in values:
+            kind = p.annotation if p.annotation is not p.empty else str
+            arguments[name] = kind(values[name])
+        elif p.default is p.empty:
+            raise ValueError(f"{name} is missing")
+    return function(**arguments)
+
+def order(item: str, count: int, price: float = 1.5):
+    return f"{count} {item}: {count * price}"
+
+print(call(order, {"item": "bolt", "count": "4"}))
+~~~
+? A settings file contains Python values as text. How do you read it safely? ¦ En inställningsfil innehåller Pythonvärden som text. Hur läser du den säkert?
+- eval
+- exec
++ ast.literal_eval
+= Even better is an ordinary format such as TOML or JSON. ¦ Ännu bättre är ett vanligt format som TOML eller JSON.
++++ Architecture and operations ¦ Arkitektur och drift
+## layers | Divide the program into layers ¦ Dela programmet i lager
+Keep the rules of the business in the middle, without knowledge of web pages and databases. Let the outer parts know the inner ones, never the other way round. ¦ Ha verksamhetens regler i mitten, utan kännedom om webbsidor och databaser. Låt de yttre delarna känna till de inre, aldrig tvärtom.
+~~~sort The core (rules) | The edge (the world outside) ¦ Kärnan (regler) | Kanten (världen utanför)
+An invoice falls due after 30 days ¦ En faktura förfaller efter 30 dagar = 1
+Read a CSV file ¦ Läsa en CSV-fil = 2
+SQL questions ¦ SQL-frågor = 2
+Nobody may book a room that is taken ¦ Ingen får boka ett rum som är upptaget = 1
+Answer with JSON ¦ Svara med JSON = 2
+A child pays half price ¦ Ett barn betalar halva priset = 1
+~~~
+~~~py `book` mixes rules and storage. Write the pure function `can_book(existing, start, end)`, which returns `None` if it works and otherwise a text with the reason. Bookings are (start, end) in hours, and 10-12 and 12-13 do not collide. ¦ `book` blandar regler och lagring. Skriv den rena funktionen `can_book(existing, start, end)`, som returnerar `None` om det går och annars en text med orsaken. Bokningar är (start, slut) i timmar, och 10-12 och 12-13 krockar inte.
+def can_book(existing, start, end):
+    return None
+
+def book(db, room, start, end):
+    problem = can_book(db.get(room, []), start, end)
+    if problem:
+        return problem
+    db.setdefault(room, []).append((start, end))
+    return "booked"
+
+db = {}
+print(book(db, "A", 10, 12), book(db, "A", 11, 13))
+--- check
+EQ('can_book([(10, 12)], 12, 13)', None)
+EQ('can_book([(10, 12)], 8, 10)', None)
+for _a in ("11, 13", "9, 11", "10, 12", "9, 14", "10.5, 11"):
+    assert isinstance(can_book([(10, 12)], *eval(f"({_a})")), str), f'{_a} {{collides with 10-12, but was accepted.¦krockar med 10-12, men godkändes.}}'
+assert isinstance(can_book([], 5, 5), str) and isinstance(can_book([], 9, 7), str), '{{The end must be after the start.¦Slutet måste vara efter starten.}}'
+--- solution
+def can_book(existing, start, end):
+    if end <= start:
+        return "the end must be after the start"
+    for a, b in existing:
+        if start < b and a < end:
+            return f"taken from {a} to {b}"
+    return None
+
+def book(db, room, start, end):
+    problem = can_book(db.get(room, []), start, end)
+    if problem:
+        return problem
+    db.setdefault(room, []).append((start, end))
+    return "booked"
+
+db = {}
+print(book(db, "A", 10, 12), book(db, "A", 11, 13))
+~~~
+? What do you gain when the rules know nothing about the database? ¦ Vad vinner du när reglerna inte vet något om databasen?
+- Less code ¦ Mindre kod
++ They can be tested in a millisecond and reused anywhere ¦ De kan testas på en millisekund och återanvändas var som helst
+= And if you change the database, the rules do not need to be touched. ¦ Och om du byter databas behöver reglerna inte röras.
+## dependency-injection | Send in what is needed ¦ Skicka in det som behövs
+If a class itself creates its database, clock and mail sender, it cannot be tested without them. Let it receive them instead. No library is needed, only parameters. ¦ Om en klass själv skapar sin databas, klocka och mejlsändare kan den inte testas utan dem. Låt den ta emot dem i stället. Det behövs inget bibliotek, bara parametrar.
+~~~py `Reminder` asks the real clock and prints directly. Let it receive `today` (a function) and `send` in the constructor, and let `run(loans)` send to everyone whose date has passed and return the number. ¦ `Reminder` frågar den riktiga klockan och skriver ut direkt. Låt den ta emot `today` (en funktion) och `send` i konstruktorn, och låt `run(loans)` skicka till alla vars datum har passerat och returnera antalet.
+from datetime import date
+
+class Reminder:
+    def run(self, loans):
+        for name, due in loans:
+            if due < date.today():
+                print("to", name)
+
+Reminder().run([("Ada", date(2020, 1, 1))])
+--- check
+_s = []
+try: _r = Reminder(today=lambda: date(2026, 5, 10), send=lambda name, text: _s.append((name, text)))
+except TypeError: raise AssertionError('{{Reminder should be created with today and send.¦Reminder ska skapas med today och send.}}')
+_n = _r.run([("Ada", date(2026, 5, 9)), ("Bo", date(2026, 5, 10)), ("Cia", date(2026, 4, 1))])
+assert [a for a, b in _s] == ["Ada", "Cia"], f'{{Sent to¦Skickade till}} {[a for a, b in _s]}. {{Bo has until today.¦Bo har till och med i dag på sig.}}'
+assert _n == 2, f'{{run should return 2, but returned¦run ska returnera 2, men gav}} {_n}'
+--- solution
+from datetime import date
+
+class Reminder:
+    def __init__(self, today=date.today, send=lambda name, text: print("to", name, text)):
+        self.today = today
+        self.send = send
+
+    def run(self, loans):
+        late = [(name, due) for name, due in loans if due < self.today()]
+        for name, due in late:
+            self.send(name, f"Your loan was due on {due}.")
+        return len(late)
+
+Reminder().run([("Ada", date(2020, 1, 1))])
+~~~
+? Where are the real parts put together? ¦ Var sätts de riktiga delarna ihop?
+- In each class ¦ I varje klass
++ In one place, usually main() ¦ På ett ställe, oftast main()
+= There you can see the whole program at a glance, and in tests you put it together differently. ¦ Där ser du hela programmet på en gång, och i tester sätter du ihop det annorlunda.
+## events | Let parts talk through events ¦ Låt delar prata genom händelser
+When an order is placed, stock should be reduced, a message sent and statistics updated. If the order function calls all three, it grows for ever. Instead it says "an order has been placed", and those who care listen. ¦ När en beställning läggs ska lagret minskas, ett mejl skickas och statistiken uppdateras. Om beställningsfunktionen anropar alla tre växer den för evigt. I stället säger den "en beställning har lagts", och de som bryr sig lyssnar.
+~~~py Finish `Events`: `on(name, function)` adds a listener and `send(name, **data)` calls everyone in order. An error in one must not stop the others. `send` returns a list of the errors. ¦ Gör klart `Events`: `on(name, function)` lägger till en lyssnare och `send(name, **data)` anropar alla i ordning. Ett fel i en får inte stoppa de andra. `send` returnerar en lista med felen.
+class Events:
+    def on(self, name, function):
+        pass
+
+    def send(self, name, **data):
+        return []
+
+events = Events()
+events.on("order", lambda item: print("stock -1", item))
+events.send("order", item="bolt")
+--- check
+_e, _l = Events(), []
+_e.on("order", lambda item: _l.append(("a", item)))
+_e.on("order", lambda item: 1 / 0)
+_e.on("order", lambda item: _l.append(("b", item)))
+try: _r = _e.send("order", item="bolt")
+except ZeroDivisionError: raise AssertionError('{{An error in one listener stopped the others.¦Ett fel i en lyssnare stoppade de andra.}}')
+assert _l == [("a", "bolt"), ("b", "bolt")], f'{_l}'
+assert len(_r) == 1 and isinstance(_r[0], ZeroDivisionError), f'{{The errors should be returned in a list, but the answer was¦Felen ska returneras i en lista, men svaret blev}} {_r}'
+assert _e.send("nothing") == [], '{{An event without listeners should give an empty list.¦En händelse utan lyssnare ska ge en tom lista.}}'
+--- solution
+class Events:
+    def __init__(self):
+        self.listeners = {}
+
+    def on(self, name, function):
+        self.listeners.setdefault(name, []).append(function)
+
+    def send(self, name, **data):
+        errors = []
+        for function in self.listeners.get(name, []):
+            try:
+                function(**data)
+            except Exception as e:
+                errors.append(e)
+        return errors
+
+events = Events()
+events.on("order", lambda item: print("stock -1", item))
+events.send("order", item="bolt")
+~~~
+? What is the drawback of events? ¦ Vad är nackdelen med händelser?
+- They are slow ¦ De är långsamma
++ It is harder to see what happens after what ¦ Det är svårare att se vad som händer efter vad
+= Use them between parts, and ordinary calls inside a part. ¦ Använd dem mellan delar, och vanliga anrop inuti en del.
+## secure-python | Common security holes ¦ Vanliga säkerhetshål
+| Dangerous | Do this instead | ¦ | Farligt | Gör så här i stället |
+| `eval(text)`, `exec(text)` | `json.loads`, `ast.literal_eval` |
+| `pickle.loads(data)` from others | JSON | ¦ | `pickle.loads(data)` från andra | JSON |
+| `subprocess.run(text, shell=True)` | a list of arguments | ¦ | `subprocess.run(text, shell=True)` | en lista med argument |
+| `yaml.load(f)` | `yaml.safe_load(f)` |
+| `random` for passwords | `secrets` | ¦ | `random` till lösenord | `secrets` |
+| SQL with f-strings | `?` and values separately | ¦ | SQL med f-strängar | `?` och värden för sig |
+~~~py A user asks for a file by name. `../../etc/passwd` must not come out. Write `safe_path(root, name)` that gives the full path or raises `PermissionError` if it ends up outside `root`. ¦ En användare ber om en fil med namn. `../../etc/passwd` får inte komma ut. Skriv `safe_path(root, name)` som ger hela sökvägen eller `PermissionError` om den hamnar utanför `root`.
+from pathlib import Path
+
+def safe_path(root, name):
+    return Path(root) / name
+
+print(safe_path("/srv/files", "report.pdf"))
+--- check
+EQ('str(safe_path("/srv/files", "report.pdf")).replace(chr(92), "/").split(":")[-1]', "/srv/files/report.pdf")
+EQ('safe_path("/srv/files", "a/../b.txt").name', "b.txt")
+for _n in ("../secret", "../../etc/passwd", "/etc/passwd", "a/../../files2/x", "../files2/x"):
+    RAISES(f'safe_path("/srv/files", {_n!r})', PermissionError)
+--- solution
+from pathlib import Path
+
+def safe_path(root, name):
+    root = Path(root).resolve()
+    path = (root / name).resolve()
+    if not path.is_relative_to(root):
+        raise PermissionError(f"{name} is outside the folder")
+    return path
+
+print(safe_path("/srv/files", "report.pdf"))
+~~~
+? Why is it not enough to remove "../" from the name? ¦ Varför räcker det inte att ta bort "../" ur namnet?
+- It is enough ¦ Det räcker
++ "....//" becomes "../" when the middle is removed ¦ "....//" blir "../" när mitten tas bort
+= Work out where the path really leads, and check that. ¦ Räkna ut vart sökvägen verkligen leder, och kontrollera det.
+## observability | See how the program is doing ¦ Se hur programmet mår
+**Logs** tell what happened, **metrics** how much and how fast, and **traces** where the time went in one single call. ¦ **Loggar** berättar vad som hände, **mätvärden** hur mycket och hur snabbt, och **spår** vart tiden tog vägen i ett enda anrop.
+The average hides the worst. Look at the 95th percentile: 95 percent of the calls are faster than that. ¦ Medelvärdet döljer de värsta. Titta på 95:e percentilen: 95 procent av anropen är snabbare än så.
+~~~py Write `percentile(values, p)`: sort, and take the value at place `ceil(p / 100 * n)`, counted from 1. Then `alarm(times)`: True if the 95th percentile is over 500 ms and there are at least 20 values. ¦ Skriv `percentile(values, p)`: sortera, och ta värdet på plats `ceil(p / 100 * n)`, räknat från 1. Sedan `alarm(times)`: True om 95:e percentilen är över 500 ms och det finns minst 20 värden.
+import math
+
+def percentile(values, p):
+    return sum(values) / len(values)
+
+def alarm(times):
+    return percentile(times, 95) > 500
+
+times = [80] * 18 + [900, 4000]
+print(sum(times) / len(times), percentile(times, 95), alarm(times))
+--- check
+EQ('percentile([80] * 18 + [900, 4000], 95)', 900)
+EQ('percentile([5, 1, 3], 50)', 3)
+EQ('percentile([5, 1, 3], 100)', 5)
+EQ('alarm([80] * 18 + [900, 4000])', True)
+EQ('alarm([80] * 19 + [4000])', False)
+EQ('alarm([900] * 5)', False)
+EQ('alarm([])', False)
+--- solution
+import math
+
+def percentile(values, p):
+    ordered = sorted(values)
+    return ordered[max(0, math.ceil(p / 100 * len(ordered)) - 1)]
+
+def alarm(times):
+    return len(times) >= 20 and percentile(times, 95) > 500
+
+times = [80] * 18 + [900, 4000]
+print(sum(times) / len(times), percentile(times, 95), alarm(times))
+~~~
+? You have the 95th percentile from three servers. Can you take the average of them? ¦ Du har 95:e percentilen från tre servrar. Kan du ta medelvärdet av dem?
+- Yes ¦ Ja
++ No, percentiles must be worked out from all the values together ¦ Nej, percentiler måste räknas från alla värden tillsammans
+= Otherwise a server with little traffic counts as much as one with a lot. ¦ Annars räknas en server med lite trafik lika mycket som en med mycket.
+## deploy-python | Take the program into operation ¦ Ta programmet i drift
+```
+FROM python:3.13-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+RUN useradd --system app
+USER app
+CMD ["python", "-m", "shop"]
+```
+The requirements are copied before the code, so that Docker need not install everything again at each change. The program does not run as root. ¦ Kraven kopieras före koden, så att Docker inte behöver installera allt igen vid varje ändring. Programmet körs inte som root.
+~~~order Put the release in the right order. ¦ Sätt driftsättningen i rätt ordning.
+All the tests pass in CI ¦ Alla tester går igenom i CI
+Build one image and give it a version ¦ Bygg en avbild och ge den en version
+Release it in the test environment ¦ Lägg ut den i testmiljön
+Take a backup of the database ¦ Ta en backup av databasen
+Release the same image in production, a small part first ¦ Lägg ut samma avbild i produktion, en liten del först
+Watch errors and response times ¦ Titta på fel och svarstider
+Release to everyone ¦ Lägg ut till alla
+~~~
+~~~fill Type the command. ¦ Skriv kommandot.
+Build an image called `shop` with the tag `1.4` from this folder ¦ Bygg en avbild som heter `shop` med taggen `1.4` från den här mappen = docker build -t shop:1.4 .|docker build . -t shop:1.4|docker build --tag shop:1.4 .
+Show the running containers ¦ Visa containrar som kör = docker ps|docker container ls
+Follow the log from the container `shop` ¦ Följ loggen från containern `shop` = docker logs -f shop|docker logs --follow shop
+~~~
+? Why the same image in test and production? ¦ Varför samma avbild i test och produktion?
+- To save space ¦ För att spara plats
++ What you have tested is exactly what runs ¦ Det du har testat är exakt det som körs
+= Only the settings differ, and they come from outside. ¦ Bara inställningarna skiljer, och de kommer utifrån.
+## old-code | Take over old code ¦ Ta över gammal kod
+Most programmers spend most of their time in code that others have written. Do not begin by rewriting it. Behind each odd line there may be a reason. ¦ De flesta programmerare är mest i kod som andra har skrivit. Börja inte med att skriva om den. Bakom varje konstig rad kan det finnas ett skäl.
+~~~order How do you begin with a program that nobody understands? ¦ Hur börjar du med ett program som ingen förstår?
+Get it to run on your own computer ¦ Få det att köra på din egen dator
+Store what it gives today for many different inputs ¦ Spara vad det ger i dag för många olika indata
+Turn that into tests ¦ Gör det till tester
+Change one small thing ¦ Ändra en liten sak
+Run the tests and compare ¦ Kör testerna och jämför
+Write down what you have understood ¦ Skriv ner vad du har förstått
+~~~
+~~~py Write `differences(old, new, inputs)` that runs both functions and returns a list of (input, old answer, new answer) where they differ. An error counts as an answer, written as the name of its type. ¦ Skriv `differences(old, new, inputs)` som kör båda funktionerna och returnerar en lista med (indata, gammalt svar, nytt svar) där de skiljer sig. Ett fel räknas som ett svar, skrivet som namnet på dess typ.
+def old(x):
+    if x == 13:
+        return 0
+    return 100 // x
+
+def new(x):
+    return 100 // x if x else 0
+
+def differences(old, new, inputs):
+    return []
+
+print(differences(old, new, range(15)))
+--- check
+EQ('differences(old, new, range(15))', [(0, "ZeroDivisionError", 0), (13, 0, 7)])
+EQ('differences(old, old, range(15))', [])
+--- solution
+def old(x):
+    if x == 13:
+        return 0
+    return 100 // x
+
+def new(x):
+    return 100 // x if x else 0
+
+def answer(function, x):
+    try:
+        return function(x)
+    except Exception as e:
+        return type(e).__name__
+
+def differences(old, new, inputs):
+    result = []
+    for x in inputs:
+        a, b = answer(old, x), answer(new, x)
+        if a != b:
+            result.append((x, a, b))
+    return result
+
+print(differences(old, new, range(15)))
+~~~
+? 13 gives 0 in the old program. What do you do? ¦ 13 ger 0 i det gamla programmet. Vad gör du?
+- Correct it, since it is obviously a mistake ¦ Rättar det, eftersom det uppenbart är ett misstag
++ Ask those who use it before you change it ¦ Frågar dem som använder det innan du ändrar
+= Perhaps somebody has relied on it for ten years. ¦ Kanske har någon litat på det i tio år.

@@ -1,0 +1,205 @@
++++ Office tools ¦ Kontorsprogram
+## document-styles | Long documents without trouble ¦ Långa dokument utan krångel
+Mark headings with **styles** (Heading 1, Heading 2) instead of making the text big and bold by hand. Then you get a table of contents, navigation and the same look everywhere for free. ¦ Märk rubriker med **format** (Rubrik 1, Rubrik 2) i stället för att göra texten stor och fet för hand. Då får du innehållsförteckning, navigering och samma utseende överallt på köpet.
+~~~order You are going to write a manual of 40 pages. ¦ Du ska skriva en manual på 40 sidor.
+Write the headings ¦ Skriv rubrikerna
+Give them the styles Heading 1 and 2 ¦ Ge dem formaten Rubrik 1 och 2
+Write the text under each heading ¦ Skriv texten under varje rubrik
+Insert a table of contents ¦ Infoga en innehållsförteckning
+Change the look of the style, and see all headings change ¦ Ändra formatets utseende, och se alla rubriker ändras
+Update the table of contents and save as PDF ¦ Uppdatera innehållsförteckningen och spara som PDF
+~~~
+? How do you begin a new chapter on a new page? ¦ Hur börjar du ett nytt kapitel på en ny sida?
+- Press Enter until you get there ¦ Trycka på Enter tills du är där
++ Insert a page break (Ctrl + Enter) ¦ Infoga en sidbrytning (Ctrl + Enter)
+= Empty lines move as soon as you change something above. ¦ Tomma rader flyttar sig så fort du ändrar något ovanför.
+## spreadsheet-basics | Spreadsheets: one fact per cell ¦ Kalkylblad: en uppgift per cell
+A good table has one heading row, one thing per row and one kind of information per column. No empty rows and no merged cells: then sorting and filtering work. ¦ En bra tabell har en rubrikrad, en sak per rad och en sorts uppgift per kolumn. Inga tomma rader och inga sammanslagna celler: då fungerar sortering och filtrering.
+| Name | Department | Computer | Bought | ¦ | Namn | Avdelning | Dator | Köpt |
+| Kim | Sales | PC-014 | 2024-03-01 | ¦ | Kim | Försäljning | PC-014 | 2024-03-01 |
+| Alex | Stock | PC-022 | 2021-10-15 | ¦ | Alex | Lager | PC-022 | 2021-10-15 |
+~~~sort Easy to work with | Causes trouble ¦ Lätt att arbeta med | Ger problem
+A column called Phone ¦ En kolumn som heter Telefon = 1
+"PC-014 and a screen (borrowed)" in one cell ¦ "PC-014 och en skärm (lånad)" i en cell = 2
+Dates written in the same way everywhere ¦ Datum skrivna på samma sätt överallt = 1
+Yellow colour means "to be replaced" ¦ Gul färg betyder "ska bytas" = 2
+~~~
+? Why is colour bad as information? ¦ Varför är färg dåligt som information?
+- It uses ink ¦ Den drar bläck
++ It cannot be calculated on or searched for easily, and not everyone sees it ¦ Den går inte att räkna på eller söka lätt, och alla ser den inte
+= Make a column called Status instead. ¦ Gör en kolumn som heter Status i stället.
+## spreadsheet-formulas | Formulas ¦ Formler
+A formula begins with `=` and points to cells. If you copy it downwards, the row numbers follow along. A `$` locks: `$B$1` always means B1. ¦ En formel börjar med `=` och pekar på celler. Om du kopierar den nedåt följer radnumren med. Ett `$` låser: `$B$1` betyder alltid B1.
+| Formula | Does | ¦ | Formel | Gör |
+| `=SUM(B2:B10)` | adds up | ¦ | `=SUMMA(B2:B10)` | lägger ihop |
+| `=AVERAGE(B2:B10)` | average | ¦ | `=MEDEL(B2:B10)` | medelvärde |
+| `=IF(B2>10,"many","few")` | chooses | ¦ | `=OM(B2>10;"många";"få")` | väljer |
+| `=COUNTIF(C2:C90,"broken")` | counts those that match | ¦ | `=ANTAL.OM(C2:C90;"trasig")` | räknar dem som stämmer |
+~~~fill Write the formula. ¦ Skriv formeln.
+The sum of B2 to B10 ¦ Summan av B2 till B10 = =SUM(B2:B10)|=SUMMA(B2:B10)
+Price in C2 times the VAT in F1, which must be locked when you copy ¦ Priset i C2 gånger momsen i F1, som ska vara låst när du kopierar = =C2*$F$1|=$F$1*C2|=C2*F$1|=F$1*C2
+~~~
+? The formula =B2*C2 in D2 is copied to D3. What does it say there? ¦ Formeln =B2*C2 i D2 kopieras till D3. Vad står det där?
+- =B2*C2
++ =B3*C3
+- =C2*D2
+= The references move as much as the formula does. ¦ Referenserna flyttar sig lika mycket som formeln.
+## charts-that-help | Choose the right chart ¦ Välj rätt diagram
+~~~sort Line | Bars | Table ¦ Linje | Staplar | Tabell
+The number of tickets per week during a year ¦ Antal ärenden per vecka under ett år = 1
+Which five programs cause the most tickets ¦ Vilka fem program som ger flest ärenden = 2
+Exact prices for three computers ¦ Exakta priser på tre datorer = 3
+Temperature in the server room during the night ¦ Temperaturen i serverrummet under natten = 1
+~~~
+Give the chart a heading that says the result: "Printers cause a third of the tickets", not "Tickets 2026". ¦ Ge diagrammet en rubrik som säger resultatet: "Skrivare ger en tredjedel av ärendena", inte "Ärenden 2026".
+? Tickets rose from 98 to 100. The chart makes it look like a doubling. What is wrong? ¦ Ärendena ökade från 98 till 100. Diagrammet får det att se ut som en fördubbling. Vad är fel?
+- The colours ¦ Färgerna
++ The axis does not begin at 0 ¦ Axeln börjar inte på 0
+= With bars you compare lengths, so they must begin at zero. ¦ Med staplar jämför man längder, så de måste börja på noll.
+## presentations | Slides that people remember ¦ Bilder som folk minns
+One thought per slide. If you write everything you are going to say, people read instead of listening. ¦ En tanke per bild. Om du skriver allt du ska säga läser folk i stället för att lyssna.
+~~~do Make three slides about a problem at a workplace ¦ Gör tre bilder om ett problem på en arbetsplats
+- The problem in one sentence, with one number ¦ Problemet i en mening, med en siffra
+- What it costs if nothing is done ¦ Vad det kostar om inget görs
+- What you suggest, and what you need from those listening ¦ Vad du föreslår, och vad du behöver av dem som lyssnar
+- Practise once aloud and time yourself ¦ Öva en gång högt och ta tid
+~~~
+~~~sort Helps the audience | Disturbs ¦ Hjälper publiken | Stör
+Large text with a good contrast ¦ Stor text med bra kontrast = 1
+Text flying in from every direction ¦ Text som flyger in från alla håll = 2
+Six words and one picture ¦ Sex ord och en bild = 1
+A table with 40 rows ¦ En tabell med 40 rader = 2
+~~~
+? The projector does not work. What saves you? ¦ Projektorn fungerar inte. Vad räddar dig?
+- Nothing ¦ Ingenting
++ That you can tell it without slides, and have a PDF on a stick ¦ Att du kan berätta utan bilder och har en PDF på ett minne
+= The slides support you. They are not the presentation. ¦ Bilderna stöttar dig. De är inte presentationen.
+## work-together | Write together ¦ Skriv tillsammans
+Several people can write in the same document at the same time if it is in the cloud. Use **comments** for questions and **track changes** when someone else must approve. ¦ Flera kan skriva i samma dokument samtidigt om det ligger i molnet. Använd **kommentarer** för frågor och **spåra ändringar** när någon annan ska godkänna.
+~~~sort Comment | Track changes | Version history ¦ Kommentar | Spåra ändringar | Versionshistorik
+"Should it really be 30 days here?" ¦ "Ska det verkligen vara 30 dagar här?" = 1
+A lawyer changes a contract that you must approve ¦ En jurist ändrar i ett avtal som du ska godkänna = 2
+Someone has deleted half the document by mistake ¦ Någon har raderat halva dokumentet av misstag = 3
+~~~
+? Two people have the file open from an e-mail and both save. What happens? ¦ Två personer har filen öppen från ett mejl och båda sparar. Vad händer?
+- The changes are merged ¦ Ändringarna slås ihop
++ You get two different files that somebody has to merge by hand ¦ Det blir två olika filer som någon får slå ihop för hand
+= Share a link instead of an attachment. ¦ Dela en länk i stället för en bilaga.
+## work-with-pdf | PDF: the finished document ¦ PDF: det färdiga dokumentet
+A PDF looks the same on every computer and is hard to change by mistake. Choose Save as > PDF, instead of printing and scanning. Then the text can be searched and read aloud. ¦ En PDF ser likadan ut på alla datorer och är svår att ändra av misstag. Välj Spara som > PDF, i stället för att skriva ut och skanna. Då går texten att söka i och läsa upp.
+~~~sort PDF | Original format ¦ PDF | Originalformat
+A quote to a customer ¦ En offert till en kund = 1
+A draft that a colleague will continue writing ¦ Ett utkast som en kollega ska skriva vidare på = 2
+A sign to be printed ¦ En skylt som ska tryckas = 1
+A budget that is changed every month ¦ En budget som ändras varje månad = 2
+~~~
+? You cover a name with a black box in a PDF. Is it gone? ¦ Du täcker ett namn med en svart ruta i en PDF. Är det borta?
+- Yes ¦ Ja
++ Not necessarily, the text may still lie underneath ¦ Inte säkert, texten kan ligga kvar under
+= Use the tool for redaction, and test by copying the text. ¦ Använd verktyget för maskning, och testa genom att kopiera texten.
++++ The network at home ¦ Nätverket hemma
+## what-the-router-does | What the router does ¦ Vad routern gör
+The box from the internet provider is often four things in one: **router** (connects your home to the internet), **switch** (cable sockets), **access point** (Wi-Fi) and **firewall**. ¦ Lådan från internetleverantören är ofta fyra saker i en: **router** (kopplar ihop hemmet med internet), **switch** (kabeluttag), **accesspunkt** (wifi) och **brandvägg**.
+~~~sort Router | Switch | Access point ¦ Router | Switch | Accesspunkt
+Passes traffic between the home and the internet ¦ Skickar trafik mellan hemmet och internet = 1
+Connects devices with cables in the same house ¦ Kopplar ihop enheter med kablar i samma hus = 2
+Lets the phone in without a cable ¦ Släpper in telefonen utan kabel = 3
+~~~
+~~~order Set up a new router safely. ¦ Ställ in en ny router säkert.
+Connect it and sign in to its page ¦ Koppla in den och logga in på dess sida
+Change the administrator's password ¦ Byt administratörens lösenord
+Update its software ¦ Uppdatera dess program
+Choose WPA3 or WPA2 and a long Wi-Fi password ¦ Välj WPA3 eller WPA2 och ett långt wifi-lösenord
+Create a guest network ¦ Skapa ett gästnät
+~~~
+? Why change the administrator's password? ¦ Varför byta administratörens lösenord?
+- It makes the network faster ¦ Det gör nätet snabbare
++ The one from the factory can be found on the internet ¦ Det från fabriken går att hitta på internet
+= Whoever controls the router controls where your traffic goes. ¦ Den som styr routern styr vart din trafik går.
+## wifi-at-home | Better Wi-Fi ¦ Bättre wifi
+2.4 GHz reaches far but is slow and crowded. 5 and 6 GHz are fast, but walls stop them. Place the router high, open and in the middle, and not in a cupboard behind the television. ¦ 2,4 GHz når långt men är långsamt och trångt. 5 och 6 GHz är snabba, men väggar stoppar dem. Ställ routern högt, fritt och i mitten, och inte i ett skåp bakom tv:n.
+~~~sort Improves | Makes worse ¦ Förbättrar | Försämrar
+The router on a bookshelf in the hall ¦ Routern på en bokhylla i hallen = 1
+A mirror and a microwave oven in between ¦ En spegel och en mikrovågsugn emellan = 2
+The television on cable instead of Wi-Fi ¦ Tv:n på kabel i stället för wifi = 1
+The router in a metal cabinet ¦ Routern i ett metallskåp = 2
+~~~
+? The kitchen has full signal but slow internet. What do you test? ¦ Köket har full signal men långsamt internet. Vad testar du?
+- A new phone ¦ En ny telefon
++ A computer on cable next to the router ¦ En dator på kabel bredvid routern
+= If that is slow too, the Wi-Fi is not to blame. ¦ Om den också är långsam är det inte wifi som är felet.
+## internet-speed | Megabits and megabytes ¦ Megabit och megabyte
+Internet is sold in mega**bits** per second (Mbit/s), but files are measured in mega**bytes** (MB). One byte is eight bits, so divide by 8. ¦ Internet säljs i mega**bit** per sekund (Mbit/s), men filer mäts i mega**byte** (MB). En byte är åtta bitar, så dela med 8.
+~~~calc
+A connection of 100 Mbit/s. How many MB per second at most? ¦ En förbindelse på 100 Mbit/s. Hur många MB per sekund som mest? = 12.5 ± 0.5 MB/s
+How many seconds does a file of 500 MB take? ¦ Hur många sekunder tar en fil på 500 MB? = 40 ± 1 s
+A film call needs 4 Mbit/s. How many can go at the same time on 100 Mbit/s? ¦ Ett videosamtal behöver 4 Mbit/s. Hur många kan pågå samtidigt på 100 Mbit/s? = 25 ± 0 {{calls¦st}}
+~~~
+? You have 500 Mbit/s but the web page is still slow. What can the reason be? ¦ Du har 500 Mbit/s men webbsidan är ändå långsam. Vad kan orsaken vara?
+- You need 1,000 ¦ Du behöver 1 000
++ The server at the other end, or a long delay ¦ Servern i andra änden, eller lång fördröjning
+= Speed is how wide the road is. Delay is how long it is. ¦ Hastighet är hur bred vägen är. Fördröjning är hur lång den är.
+## addresses-at-home | Addresses in your home ¦ Adresser hemma
+Every device gets a private address from the router, often `192.168.x.x`. To the outside, the whole home shows a single public address. ¦ Varje enhet får en privat adress av routern, ofta `192.168.x.x`. Utåt visar hela hemmet en enda publik adress.
+~~~sh See which address the computer has and who the router is. The commands work as in Windows. ¦ Se vilken adress datorn har och vem som är router. Kommandona fungerar som i Windows.
+@cmd ipconfig
+   IPv4 Address. . . . . . . . . . . : 192.168.1.34
+   Subnet Mask . . . . . . . . . . . : 255.255.255.0
+   Default Gateway . . . . . . . . . : 192.168.1.1
+@cmd ping 192\.168\.1\.1
+Reply from 192.168.1.1: bytes=32 time=2ms TTL=64
+@cmd ping example\.com
+Reply from 203.0.113.80: bytes=32 time=18ms TTL=54
+@goal Show the address: `ipconfig` ¦ Visa adressen: `ipconfig` :: out 192.168.1.34
+@goal Ask the router if it is there: `ping` and the address of Default Gateway ¦ Fråga routern om den är där: `ping` och adressen vid Default Gateway :: out from 192.168.1.1
+@goal Ask a server on the internet: `ping example.com` ¦ Fråga en server på internet: `ping example.com` :: out from 203.0.113.80
+@solution
+ipconfig
+ping 192.168.1.1
+ping example.com
+~~~
+? The computer has the address 169.254.10.7. What does it mean? ¦ Datorn har adressen 169.254.10.7. Vad betyder det?
+- Everything is fine ¦ Allt är bra
++ It got no answer from the router and made up its own ¦ Den fick inget svar från routern och hittade på en egen
+= Check the cable or the Wi-Fi, and restart the router. ¦ Kontrollera kabeln eller wifi, och starta om routern.
+## no-internet | When the internet is gone ¦ När internet är borta
+Work your way outwards: the computer, the home, the provider, the page. ¦ Arbeta dig utåt: datorn, hemmet, leverantören, sidan.
+~~~order In which order do you check? ¦ I vilken ordning kontrollerar du?
+Do other devices in the home have internet? ¦ Har andra enheter i hemmet internet?
+Is the device connected to the right Wi-Fi, and not in flight mode? ¦ Är enheten på rätt wifi, och inte i flygplansläge?
+Does the router shine as usual? Restart it ¦ Lyser routern som vanligt? Starta om den
+Does the provider report a fault? (Look with your phone) ¦ Rapporterar leverantören ett fel? (Titta med telefonen)
+Call the provider and tell what you have tried ¦ Ring leverantören och berätta vad du har provat
+~~~
+~~~sort The computer | The home or the provider | The website ¦ Datorn | Hemmet eller leverantören | Webbplatsen
+Only one of four devices has no internet ¦ Bara en av fyra enheter saknar internet = 1
+No device has internet ¦ Ingen enhet har internet = 2
+Every page works except one ¦ Alla sidor fungerar utom en = 3
+~~~
+? Why wait 30 seconds before you put the plug back in the router? ¦ Varför vänta 30 sekunder innan du sätter tillbaka routerns kontakt?
+- It has to cool down ¦ Den måste svalna
++ So that it really is empty of power and starts afresh ¦ Så att den verkligen är tom på ström och börjar om från början
+= Small components store power for a few seconds. ¦ Små komponenter lagrar ström i några sekunder.
+## share-mobile-internet | Internet through the phone ¦ Internet via telefonen
+The phone can share its connection as a small Wi-Fi network (a hotspot). Good when travelling or when the internet at home is down. ¦ Telefonen kan dela sin uppkoppling som ett litet wifi-nät (internetdelning). Bra på resa eller när internet hemma ligger nere.
+~~~calc
+A video meeting uses about 1.2 GB per hour. How much is a meeting of 90 minutes? ¦ Ett videomöte drar ungefär 1,2 GB i timmen. Hur mycket blir ett möte på 90 minuter? = 1.8 ± 0.05 GB
+You have 10 GB left. How many whole hours of meetings? ¦ Du har 10 GB kvar. Hur många hela timmar möte? = 8 ± 0 h
+~~~
+? You are at a café with open Wi-Fi and need to do bank business. What is best? ¦ Du är på ett kafé med öppet wifi och ska göra bankärenden. Vad är bäst?
+- The café's Wi-Fi ¦ Kaféets wifi
++ Your own phone's connection ¦ Din egen telefons uppkoppling
+= Then you know who runs the network. Set the computer to "metered connection", so that it does not download large updates. ¦ Då vet du vem som driver nätet. Ställ in datorn på "datapriser gäller", så att den inte hämtar stora uppdateringar.
+## smart-home | Smart things in the home ¦ Smarta prylar i hemmet
+Cameras, lamps and vacuum cleaners are small computers that are seldom updated. Put them on the guest network, so that they cannot reach your computer with the photographs. ¦ Kameror, lampor och dammsugare är små datorer som sällan uppdateras. Lägg dem på gästnätet, så att de inte når din dator med fotona.
+~~~sort Ordinary network | Guest network ¦ Vanliga nätet | Gästnätet
+Your work computer ¦ Din jobbdator = 1
+A camera bought cheaply on the internet ¦ En kamera köpt billigt på nätet = 2
+A visitor's phone ¦ En besökares telefon = 2
+The network disk with your photographs ¦ Nätverksdisken med dina foton = 1
+A smart lamp ¦ En smart lampa = 2
+~~~
+? What do you ask before you buy a smart camera? ¦ Vad frågar du innan du köper en smart kamera?
+- Which colours it comes in ¦ Vilka färger den finns i
++ How long it gets security updates, and where the picture is stored ¦ Hur länge den får säkerhetsuppdateringar, och var bilden sparas
+= Without updates it becomes a hole into the home. ¦ Utan uppdateringar blir den ett hål in i hemmet.

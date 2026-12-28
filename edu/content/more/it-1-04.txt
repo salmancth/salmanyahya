@@ -1,0 +1,215 @@
++++ Safe every day ¦ Säker i vardagen
+## password-manager | A password manager ¦ En lösenordshanterare
+You need to remember **one** long password. The program remembers the rest, creates new ones, and only fills them in on the right page. So it also protects against false pages. ¦ Du behöver komma ihåg **ett** långt lösenord. Programmet minns resten, skapar nya och fyller bara i dem på rätt sida. Därför skyddar det också mot falska sidor.
+~~~order Get started. ¦ Kom i gång.
+Choose a well-known password manager ¦ Välj en välkänd lösenordshanterare
+Create a long main password of several words ¦ Skapa ett långt huvudlösenord av flera ord
+Turn on two-step verification ¦ Slå på tvåstegsverifiering
+Write down the recovery code and keep it in a safe place ¦ Skriv ner återställningskoden och förvara den på ett säkert ställe
+Change the password for your e-mail first ¦ Byt lösenordet till din e-post först
+Then change the rest as you use them ¦ Byt sedan resten allteftersom du använder dem
+~~~
+? The password manager does not suggest your password on a page that looks like the bank's. What do you do? ¦ Lösenordshanteraren föreslår inte ditt lösenord på en sida som ser ut som bankens. Vad gör du?
+- Copy it in by hand ¦ Kopierar in det för hand
++ Stop and read the address carefully ¦ Stannar och läser adressen noga
+= It has noticed that the address is not the right one. ¦ Den har märkt att adressen inte är den rätta.
+## two-steps | Two-step verification ¦ Tvåstegsverifiering
+Something you know (the password) and something you have (the phone or a key). Then a stolen password is not enough. ¦ Något du vet (lösenordet) och något du har (telefonen eller en nyckel). Då räcker det inte att stjäla lösenordet.
+| Kind | Protection | ¦ | Sort | Skydd |
+| Code by SMS | better than nothing | ¦ | Kod via sms | bättre än inget |
+| App with a code or question | good | ¦ | App med kod eller fråga | bra |
+| Passkey or security key | best, cannot be tricked by false pages | ¦ | Passkey eller säkerhetsnyckel | bäst, kan inte luras av falska sidor |
+~~~order From the weakest to the strongest. ¦ Från svagast till starkast.
+Only a password ¦ Bara lösenord
+Password and SMS code ¦ Lösenord och sms-kod
+Password and code from an app ¦ Lösenord och kod från en app
+Passkey ¦ Passkey
+~~~
+? The phone asks "Are you trying to sign in?" You are not. What do you do? ¦ Telefonen frågar "Försöker du logga in?" Det gör du inte. Vad gör du?
+- Press Yes to make it stop ¦ Trycker Ja för att det ska sluta
++ Press No, and change the password at once ¦ Trycker Nej, och byter lösenord direkt
+= Someone already has your password. ¦ Någon har redan ditt lösenord.
+## spot-phishing | See through false e-mails ¦ Genomskåda falska mejl
+Signs: hurry, threats or prizes, a strange address, a link that goes somewhere else than it says, and a request for a password, code or payment. But good language is no longer a proof of anything. ¦ Tecken: brådska, hot eller vinster, en konstig adress, en länk som går någon annanstans än det står, och en begäran om lösenord, kod eller betalning. Men bra språk är inte längre ett bevis på något.
+~~~sort Probably real | Probably false ¦ Troligen äkta | Troligen falskt
+"Your parcel is waiting. Pay 12 kr at paket-se.info" ¦ "Ditt paket väntar. Betala 12 kr på paket-se.info" = 2
+An invoice you expect, from the address the supplier always uses ¦ En faktura du väntar på, från adressen leverantören alltid använder = 1
+"The boss" asks for gift cards and says you must not call ¦ "Chefen" ber om presentkort och säger att du inte får ringa = 2
+"Your account is closed in 24 hours, sign in here" ¦ "Ditt konto stängs om 24 timmar, logga in här" = 2
+~~~
+~~~order You clicked and typed your password. What now? ¦ Du klickade och skrev ditt lösenord. Vad nu?
+Tell IT at once ¦ Berätta för IT direkt
+Change the password from another device ¦ Byt lösenordet från en annan enhet
+Sign out of all sessions ¦ Logga ut alla sessioner
+Check that no forwarding of e-mail has been added ¦ Kontrollera att ingen vidarebefordran av mejl har lagts till
+~~~
+? Why should nobody be scolded for reporting a click? ¦ Varför ska ingen få skäll för att berätta om ett klick?
+- It is not dangerous ¦ Det är inte farligt
++ Otherwise the next one says nothing, and hours are lost ¦ Annars säger nästa person ingenting, och timmar går förlorade
+= Speed decides how large the damage becomes. ¦ Snabbhet avgör hur stor skadan blir.
+## phone-scams | When the fraudster calls ¦ När bedragaren ringer
+"We are calling from Microsoft, your computer has a virus." Nobody serious calls like that. The number on the display can be faked, and so can voices. ¦ "Vi ringer från Microsoft, din dator har virus." Ingen seriös ringer så. Numret i displayen kan förfalskas, och det kan röster också.
+The rule: **hang up and call back yourself**, on a number you find on your own. ¦ Regeln: **lägg på och ring upp själv**, på ett nummer som du letar upp på egen hand.
+~~~sort Hang up | Normal ¦ Lägg på | Normalt
+Asks you to sign with BankID while you are talking ¦ Ber dig signera med BankID medan ni pratar = 1
+Wants to take over your screen without your having asked for help ¦ Vill ta över din skärm utan att du har bett om hjälp = 1
+IT calls back about the ticket you wrote, and tells you its number ¦ IT ringer upp om ärendet du skrev, och säger dess nummer = 2
+Says that your money must be moved to "a safe account" ¦ Säger att dina pengar måste flyttas till "ett säkert konto" = 1
+~~~
+? A colleague's voice asks for a password on the phone. What do you do? ¦ En kollegas röst ber om ett lösenord i telefon. Vad gör du?
+- Give it, you recognise the voice ¦ Ger det, du känner igen rösten
++ Never give it, and call the colleague back ¦ Ger det aldrig, och ringer upp kollegan
+= Voices can be copied from a few seconds of sound. ¦ Röster kan kopieras från några sekunders ljud.
+## lost-phone | When the phone is gone ¦ När telefonen är borta
+Prepare today: a screen lock, "Find my device" turned on, a backup of the photographs, and recovery codes that are not in the phone. ¦ Förbered i dag: skärmlås, "Hitta min enhet" påslaget, backup av fotona och återställningskoder som inte ligger i telefonen.
+~~~order The phone was stolen on the bus. ¦ Telefonen stals på bussen.
+Lock it from another device with "Find my device" ¦ Lås den från en annan enhet med "Hitta min enhet"
+Call the bank and block payments ¦ Ring banken och spärra betalningar
+Call the operator and block the SIM card ¦ Ring operatören och spärra sim-kortet
+Tell IT if there is work e-mail in it ¦ Berätta för IT om det finns jobbmejl i den
+Change the password for your e-mail ¦ Byt lösenordet till din e-post
+Report it to the police ¦ Gör en polisanmälan
+~~~
+? What is the most common mistake? ¦ Vilket är det vanligaste misstaget?
+- Locking it too soon ¦ Att låsa den för tidigt
++ Waiting until the next day in the hope of finding it ¦ Att vänta till nästa dag i hopp om att hitta den
+= A lock can be undone. A theft cannot. ¦ En låsning går att ångra. En stöld gör det inte.
+## privacy-settings | What you give away ¦ Vad du ger bort
+Apps ask for more than they need. A torch does not need your contacts. Go through location, camera, microphone and contacts once in a while. ¦ Appar ber om mer än de behöver. En ficklampa behöver inte dina kontakter. Gå igenom plats, kamera, mikrofon och kontakter då och då.
+~~~sort Reasonable | Unreasonable ¦ Rimligt | Orimligt
+A map wants your location while you use it ¦ En karta vill ha din plats medan du använder den = 1
+A calculator wants to read your contacts ¦ En miniräknare vill läsa dina kontakter = 2
+A video program wants the camera and microphone ¦ Ett videoprogram vill ha kamera och mikrofon = 1
+A game wants your location all the time ¦ Ett spel vill ha din plats hela tiden = 2
+~~~
+~~~do Look through your own phone ¦ Gå igenom din egen telefon
+- Which apps may see where you are all the time? ¦ Vilka appar får se var du är hela tiden?
+- Which have you not used for half a year? Remove them ¦ Vilka har du inte använt på ett halvår? Ta bort dem
+- What can a stranger see about you on social media? ¦ Vad kan en främling se om dig på sociala medier?
+~~~
+? A service is completely free. What do you ask yourself? ¦ En tjänst är helt gratis. Vad frågar du dig?
+- Nothing ¦ Ingenting
++ How it earns its money ¦ Hur den tjänar sina pengar
+= Often on knowing things about you. Sometimes that is all right, but it should be your decision. ¦ Ofta på att veta saker om dig. Ibland är det okej, men det ska vara ditt beslut.
+## own-backup | Your own backup ¦ Din egen backup
+Ask yourself: if the computer were gone tomorrow, what would you miss? Photographs, usually. ¦ Fråga dig: om datorn vore borta i morgon, vad skulle du sakna? Foton, oftast.
+Have three copies: the original, one on an external disk that is **not always connected**, and one in the cloud. Then test that you can get a file back. ¦ Ha tre kopior: originalet, en på en extern disk som **inte alltid är inkopplad**, och en i molnet. Testa sedan att du kan få tillbaka en fil.
+~~~sort Survives a fire at home | Does not ¦ Klarar en brand hemma | Klarar den inte
+A copy in the cloud ¦ En kopia i molnet = 1
+An external disk in the same drawer as the computer ¦ En extern disk i samma låda som datorn = 2
+A disk at your sister's ¦ En disk hos din syster = 1
+Two copies on the same computer ¦ Två kopior på samma dator = 2
+~~~
+? Why should the external disk not always be connected? ¦ Varför ska den externa disken inte alltid vara inkopplad?
+- It wears out ¦ Den slits ut
++ Ransomware encrypts everything it can reach ¦ Utpressningsprogram krypterar allt det når
+= A disk lying in a drawer cannot be reached. ¦ En disk som ligger i en låda går inte att nå.
++++ Help others with computers ¦ Hjälp andra med datorer
+## ask-good-questions | Ask good questions ¦ Ställ bra frågor
+"It does not work" can mean anything. Ask open questions first and then exact ones. ¦ "Det fungerar inte" kan betyda vad som helst. Ställ öppna frågor först och sedan exakta.
+~~~order From open to exact ¦ Från öppet till exakt
+What were you trying to do? ¦ Vad försökte du göra?
+What happened instead? ¦ Vad hände i stället?
+What exactly did the message say? ¦ Vad stod det exakt i meddelandet?
+When did it last work? ¦ När fungerade det senast?
+What has changed since then? ¦ Vad har ändrats sedan dess?
+~~~
+~~~sort Good question | Bad question ¦ Bra fråga | Dålig fråga
+"Can you show me what you do?" ¦ "Kan du visa mig hur du gör?" = 1
+"What have you broken?" ¦ "Vad har du haft sönder?" = 2
+"Does it happen to your colleagues too?" ¦ "Händer det för dina kollegor också?" = 1
+"You have not updated, have you?" ¦ "Du har väl inte uppdaterat?" = 2
+~~~
+? The user says: "I have not done anything." How do you go on? ¦ Användaren säger: "Jag har inte gjort någonting." Hur går du vidare?
+- Say that somebody must have ¦ Säger att någon måste ha gjort det
++ Ask what was different today, for example an update or a new cable ¦ Frågar vad som var annorlunda i dag, till exempel en uppdatering eller en ny kabel
+= It is usually true. Look for the change without looking for a culprit. ¦ Det är oftast sant. Leta efter ändringen utan att leta efter en skyldig.
+## describe-an-error | Describe an error so that others understand ¦ Beskriv ett fel så att andra förstår
+A good description lets somebody who was not there recreate the fault: what you did, what should have happened, what happened, and on which computer. ¦ En bra beskrivning låter någon som inte var där återskapa felet: vad du gjorde, vad som skulle ha hänt, vad som hände, och på vilken dator.
+~~~sort Belongs in the description | Unnecessary ¦ Hör hemma i beskrivningen | Onödigt
+The error code 0x80070005 ¦ Felkoden 0x80070005 = 1
+"It is always the same with this rubbish" ¦ "Det är alltid samma sak med det här skräpet" = 2
+"It began on Monday after the restart" ¦ "Det började i måndags efter omstarten" = 1
+"Kim and Alex have the same problem" ¦ "Kim och Alex har samma problem" = 1
+~~~
+? What is best with a picture of the screen? ¦ Vad är bäst med en skärmbild?
+- It looks good ¦ Det ser bra ut
++ It shows exactly what it says, without spelling mistakes ¦ Den visar exakt vad det står, utan stavfel
+= Also write the error code as text, so that it can be searched for. ¦ Skriv också felkoden som text, så att den går att söka på.
+## why-restart-helps | Why a restart helps ¦ Varför omstart hjälper
+A program that has been running for weeks collects small faults: memory that was never returned, a lock that remained. At a restart everything begins from a known state. ¦ Ett program som har gått i veckor samlar på sig små fel: minne som aldrig lämnades tillbaka, ett lås som blev kvar. Vid en omstart börjar allt från ett känt läge.
+In Windows, **Restart** is more thorough than Shut down, which stores part of the system to start faster. ¦ I Windows är **Starta om** grundligare än Stäng av, som sparar en del av systemet för att starta snabbare.
+~~~sort Restart is a good first step | Look first ¦ Omstart är ett bra första steg | Titta först
+One person's program has frozen ¦ En persons program har hängt sig = 1
+A server that 200 people are using ¦ En server som 200 personer använder = 2
+A computer where you suspect a break-in ¦ En dator där du misstänker intrång = 2
+Sound that has disappeared from a laptop ¦ Ljudet har försvunnit från en bärbar dator = 1
+~~~
+? The same fault comes back every day and disappears at a restart. Is it solved? ¦ Samma fel kommer tillbaka varje dag och försvinner vid omstart. Är det löst?
+- Yes ¦ Ja
++ No, the cause is still there ¦ Nej, orsaken finns kvar
+= The restart gives you time. Use it to look for the cause. ¦ Omstarten ger dig tid. Använd den till att leta efter orsaken.
+## change-one-thing | Change one thing at a time ¦ Ändra en sak i taget
+If you change three things and it works, you do not know which one helped. And perhaps the other two broke something. ¦ Om du ändrar tre saker och det fungerar vet du inte vilken som hjälpte. Och kanske förstörde de två andra något.
+Swap with something that you know works: another cable, another socket, another user. That halves the possibilities each time. ¦ Byt mot något du vet fungerar: en annan kabel, ett annat uttag, en annan användare. Det halverar möjligheterna varje gång.
+~~~order The screen is black at one desk. Halve the problem. ¦ Skärmen är svart vid ett skrivbord. Halvera problemet.
+Connect another computer to the same screen ¦ Koppla en annan dator till samma skärm
+It is still black: the fault is in the screen or the cable ¦ Den är fortfarande svart: felet är i skärmen eller kabeln
+Change the cable for one that you know works ¦ Byt kabeln mot en som du vet fungerar
+Now it works: the cable was broken ¦ Nu fungerar det: kabeln var trasig
+Mark the broken cable and throw it away ¦ Märk den trasiga kabeln och släng den
+~~~
+? What happens if you put the broken cable back in the box? ¦ Vad händer om du lägger tillbaka den trasiga kabeln i lådan?
+- It repairs itself ¦ Den lagar sig själv
++ Somebody will search for the same fault again ¦ Någon får leta efter samma fel igen
+= The small things save the most time. ¦ Småsakerna sparar mest tid.
+## help-from-afar | Help from a distance ¦ Hjälp på avstånd
+With Quick Assist in Windows or a program from the company you can see the screen. **Always ask first**, say what you are doing, and let the person see everything. ¦ Med Snabbhjälp i Windows eller företagets program kan du se skärmen. **Fråga alltid först**, säg vad du gör, och låt personen se allt.
+~~~order A remote session ¦ En fjärrsession
+Say who you are and which ticket it concerns ¦ Säg vem du är och vilket ärende det gäller
+Ask the person to close private windows ¦ Be personen stänga privata fönster
+Ask for permission to take over ¦ Be om lov att ta över
+Tell what you are doing while you are doing it ¦ Berätta vad du gör medan du gör det
+Let the person test ¦ Låt personen testa
+Disconnect, so that it is seen ¦ Koppla ner, så att det syns
+~~~
+? The person must sign in while you are watching. What do you do? ¦ Personen måste logga in medan du tittar. Vad gör du?
+- Ask for the password so it goes faster ¦ Ber om lösenordet så att det går snabbare
++ Let the person type it, and look away ¦ Låter personen skriva själv, och tittar bort
+= You should never know another person's password. ¦ Du ska aldrig känna till en annan persons lösenord.
+## explain-simply | Explain without difficult words ¦ Förklara utan svåra ord
+Use what the person already knows. An IP address is like a street address, a firewall like a doorman. Then ask: "How would you explain it to a colleague?" ¦ Använd det som personen redan kan. En IP-adress är som en gatuadress, en brandvägg som en dörrvakt. Fråga sedan: "Hur skulle du förklara det för en kollega?"
+~~~sort Understandable | Difficult ¦ Begripligt | Svårt
+"The computer cannot find the way to the printer" ¦ "Datorn hittar inte vägen till skrivaren" = 1
+"The spooler service crashed because of a corrupt driver" ¦ "Spoolertjänsten kraschade på grund av en korrupt drivrutin" = 2
+"I will move the files, and you will not notice anything" ¦ "Jag flyttar filerna, och du märker inget" = 1
+"We are migrating your tenant" ¦ "Vi migrerar er tenant" = 2
+~~~
+~~~do Practise ¦ Öva
+- Explain Wi-Fi to a person over 80, without the words router and signal ¦ Förklara wifi för en person över 80, utan orden router och signal
+- Explain backup to a child of 10 ¦ Förklara backup för ett barn på 10 år
+~~~
+? The person says "I am so stupid with computers". What do you answer? ¦ Personen säger "jag är så dum med datorer". Vad svarar du?
+- "It is easy" ¦ "Det är lätt"
++ "This is unclear for many. Let us take it one step at a time" ¦ "Det här är otydligt för många. Vi tar det ett steg i taget"
+= If it is called easy, it is even worse not to manage it. ¦ Om det kallas lätt är det ännu värre att inte klara det.
+## know-your-limits | Know when to pass it on ¦ Vet när du ska lämna över
+To pass something on is not a failure. Decide a time in advance, for example 30 minutes without progress. ¦ Att lämna över är inget misslyckande. Bestäm en tid i förväg, till exempel 30 minuter utan framsteg.
+Send along everything you know, so that the next person does not have to begin again. ¦ Skicka med allt du vet, så att nästa person inte behöver börja om.
+~~~sort Pass on at once | Go on yourself ¦ Lämna över direkt | Fortsätt själv
+A person has clicked on a suspicious link ¦ En person har klickat på en misstänkt länk = 1
+It smells burnt from a computer ¦ Det luktar bränt från en dator = 1
+A shortcut has disappeared from the desktop ¦ En genväg har försvunnit från skrivbordet = 2
+A whole department cannot sign in ¦ En hel avdelning kan inte logga in = 1
+~~~
+~~~order A good handover ¦ En bra överlämning
+Who is affected, and how badly ¦ Vem som drabbas, och hur illa
+What happens, with the exact message ¦ Vad som händer, med det exakta meddelandet
+What you have tried, and what it gave ¦ Vad du har provat, och vad det gav
+What you think ¦ Vad du tror
+How the user can be reached ¦ Hur användaren kan nås
+~~~
+? What do you tell the user when you pass it on? ¦ Vad säger du till användaren när du lämnar över?
+- Nothing ¦ Ingenting
++ Who will take over, and when they will hear something ¦ Vem som tar över, och när hen får höra något
+= Silence is what makes people call again. ¦ Tystnad är det som får folk att ringa igen.

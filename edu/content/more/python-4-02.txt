@@ -1,0 +1,587 @@
++++ Functional programming ¦ Funktionell programmering
+## pure-functions | Functions without side effects ¦ Funktioner utan sidoeffekter
+A **pure** function gives the same answer for the same input and changes nothing outside itself. It is easy to test, can be cached, and can run in parallel. ¦ En **ren** funktion ger samma svar för samma indata och ändrar inget utanför sig själv. Den är lätt att testa, kan cachas och kan köras parallellt.
+Reading files, asking the clock and saving must happen somewhere. Collect it at the edge, and let the core be pure. ¦ Att läsa filer, fråga klockan och spara måste ske någonstans. Samla det i kanten och låt kärnan vara ren.
+~~~sort Pure | Not pure ¦ Ren | Inte ren
+sorted(numbers) = 1
+numbers.sort() = 2
+datetime.now() = 2
+"abc".upper() = 1
+print("hi") = 2
+random.random() = 2
+round(2.675, 2) = 1
+~~~
+~~~py `discount` changes the order it receives. Write it as a pure function that gives back a new dictionary. ¦ `discount` ändrar beställningen den får. Skriv den som en ren funktion som ger tillbaka en ny ordbok.
+def discount(order, percent):
+    order["total"] = order["total"] * (100 - percent) / 100
+    order["notes"].append(f"-{percent}%")
+    return order
+
+first = {"total": 200, "notes": []}
+print(discount(first, 10), first)
+--- check
+_o = {"total": 200, "notes": ["vip"], "id": 7}; _n = discount(_o, 10)
+assert _n == {"total": 180.0, "notes": ["vip", "-10%"], "id": 7}, f'{{The new order became¦Den nya beställningen blev}} {_n}'
+assert _o["total"] == 200, '{{The total in the original was changed.¦Summan i originalet ändrades.}}'
+assert _o["notes"] == ["vip"], '{{The list of notes in the original was changed.¦Listan med anteckningar i originalet ändrades.}}'
+--- solution
+def discount(order, percent):
+    return {**order,
+            "total": order["total"] * (100 - percent) / 100,
+            "notes": [*order["notes"], f"-{percent}%"]}
+
+first = {"total": 200, "notes": []}
+print(discount(first, 10), first)
+~~~
+? The function calls datetime.now() inside. How do you make it testable? ¦ Funktionen anropar datetime.now() inuti. Hur gör du den testbar?
+- Test only at noon ¦ Testa bara mitt på dagen
++ Send the time in as a parameter ¦ Skicka in tiden som parameter
+= Then the test decides what time it is. ¦ Då bestämmer testet vad klockan är.
+## map-filter-reduce | map, filter and reduce ¦ map, filter och reduce
+```
+from functools import reduce
+numbers = [3, 8, 5]
+print(list(map(str, numbers)))                    # ['3', '8', '5']
+print(list(filter(lambda n: n > 4, numbers)))     # [8, 5]
+print(reduce(lambda a, b: a * b, numbers))        # 120
+```
+In Python a comprehension is often clearer than `map` with a `lambda`. But the ideas are found in all languages and in tools for large data: transform, select, combine. ¦ I Python är en comprehension ofta tydligare än `map` med en `lambda`. Men idéerna finns i alla språk och i verktyg för stora data: omvandla, välj, slå ihop.
+~~~py Write `compose(*functions)` that gives a function which runs them from left to right: `compose(f, g)(x)` is `g(f(x))`. Without functions it gives back `x`. ¦ Skriv `compose(*functions)` som ger en funktion som kör dem från vänster till höger: `compose(f, g)(x)` är `g(f(x))`. Utan funktioner ger den tillbaka `x`.
+def compose(*functions):
+    return functions[0]
+
+slug = compose(str.strip, str.lower, lambda s: s.replace(" ", "-"))
+print(slug("  My First Page "))
+--- check
+EQ('compose(str.strip, str.lower, lambda s: s.replace(" ", "-"))("  My First Page ")', 'my-first-page')
+EQ('compose()(5)', 5)
+EQ('compose(lambda x: x + 1, lambda x: x * 2)(3)', 8)
+--- solution
+from functools import reduce
+
+def compose(*functions):
+    return lambda x: reduce(lambda value, f: f(value), functions, x)
+
+slug = compose(str.strip, str.lower, lambda s: s.replace(" ", "-"))
+print(slug("  My First Page "))
+~~~
+? reduce(f, []) without a start value. What happens? ¦ reduce(f, []) utan startvärde. Vad händer?
+- You get 0 ¦ Du får 0
+- You get None ¦ Du får None
++ TypeError
+= There is nothing to begin with. Give a start value as the third argument. ¦ Det finns inget att börja med. Ge ett startvärde som tredje argument.
+## partial-functions | Fill in some arguments ¦ Fyll i några argument
+`functools.partial` gives a new function where some arguments are already filled in. ¦ `functools.partial` ger en ny funktion där några argument redan är ifyllda.
+```
+from functools import partial
+binary = partial(int, base=2)
+print(binary("1010"))              # 10
+warn = partial(print, "WARNING:")
+warn("disk almost full")           # WARNING: disk almost full
+```
+Unlike a `lambda` in a loop, `partial` stores the **value** and not the variable. ¦ Till skillnad från en `lambda` i en loop sparar `partial` **värdet** och inte variabeln.
+~~~py Write `handlers(rooms, set_light)` that gives a dictionary from room name to a function without arguments. When it is called, it should run `set_light(room, on=True)`. Use `partial`. ¦ Skriv `handlers(rooms, set_light)` som ger en ordbok från rumsnamn till en funktion utan argument. När den anropas ska den köra `set_light(room, on=True)`. Använd `partial`.
+from functools import partial
+
+def set_light(room, on):
+    print(room, "on" if on else "off")
+
+def handlers(rooms, set_light):
+    return {}
+
+for press in handlers(["hall", "kitchen"], set_light).values():
+    press()
+--- check
+_c = []; _h = handlers(["a", "b"], lambda room, on: _c.append((room, on)))
+assert _c == [], '{{The lights went on when the dictionary was created.¦Lamporna tändes när ordboken skapades.}}'
+assert list(_h) == ["a", "b"], f'{list(_h)}'
+_h["a"](); _h["b"]()
+assert _c == [("a", True), ("b", True)], f'{_c}'
+USES('partial(')
+--- solution
+from functools import partial
+
+def set_light(room, on):
+    print(room, "on" if on else "off")
+
+def handlers(rooms, set_light):
+    return {room: partial(set_light, room, on=True) for room in rooms}
+
+for press in handlers(["hall", "kitchen"], set_light).values():
+    press()
+~~~
+? button.click(save()) runs save at once. Why? ¦ button.click(save()) kör save direkt. Varför?
+- click is wrong ¦ click är fel
++ The brackets call the function, and its answer is sent in ¦ Parenteserna anropar funktionen, och dess svar skickas in
+= Send the function itself, save, or partial(save, name). ¦ Skicka själva funktionen, save, eller partial(save, name).
+## recursion | Functions that call themselves ¦ Funktioner som anropar sig själva
+Folders in folders, comments on comments: such things are easiest with **recursion**. You need two parts: a case so simple that you know the answer, and a step that makes the problem smaller. ¦ Mappar i mappar, kommentarer på kommentarer: sådant är lättast med **rekursion**. Du behöver två delar: ett fall så enkelt att du vet svaret, och ett steg som gör problemet mindre.
+~~~py A folder is a dictionary where the value is a size (int) or a new folder. Write `size(folder)` and `paths(folder)`, a generator that gives every file as `docs/old/a.txt`. ¦ En mapp är en ordbok där värdet är en storlek (int) eller en ny mapp. Skriv `size(folder)` och `paths(folder)`, en generator som ger varje fil som `docs/old/a.txt`.
+TREE = {"readme": 10, "docs": {"a.txt": 5, "old": {"a.txt": 7}}, "empty": {}}
+
+def size(folder):
+    return 0
+
+def paths(folder, prefix=""):
+    yield from folder
+
+print(size(TREE), list(paths(TREE)))
+--- check
+EQ('size(TREE)', 22)
+EQ('size({})', 0)
+EQ('list(paths(TREE))', ["readme", "docs/a.txt", "docs/old/a.txt"])
+--- solution
+TREE = {"readme": 10, "docs": {"a.txt": 5, "old": {"a.txt": 7}}, "empty": {}}
+
+def size(folder):
+    return sum(size(v) if isinstance(v, dict) else v for v in folder.values())
+
+def paths(folder, prefix=""):
+    for name, value in folder.items():
+        if isinstance(value, dict):
+            yield from paths(value, prefix + name + "/")
+        else:
+            yield prefix + name
+
+print(size(TREE), list(paths(TREE)))
+~~~
+? RecursionError: maximum recursion depth exceeded. What is the most likely cause? ¦ RecursionError: maximum recursion depth exceeded. Vad är den troligaste orsaken?
+- Too little memory in the computer ¦ För lite minne i datorn
++ The simple case is never reached ¦ Det enkla fallet nås aldrig
+= Python stops at about 1,000 levels. For very deep data, use a loop with a stack of your own. ¦ Python stannar vid ungefär 1 000 nivåer. För väldigt djupa data: använd en loop med en egen stack.
+## immutable-data | Data that cannot change ¦ Data som inte kan ändras
+If a value never changes, nobody can change it behind your back. Threads can share it, and it can be a key in a dictionary. ¦ Om ett värde aldrig ändras kan ingen ändra det bakom din rygg. Trådar kan dela det, och det kan vara nyckel i en ordbok.
+```
+from dataclasses import dataclass, replace
+@dataclass(frozen=True)
+class Point:
+    x: int
+    y: int
+p = Point(1, 2)
+print(replace(p, y=9), p)     # Point(x=1, y=9) Point(x=1, y=2)
+print({p: "home"}[Point(1, 2)])   # home
+```
+~~~py Undo becomes easy when every state is a value of its own. Finish `Editor`: `write(text)` adds text, `undo()` goes back one step and `redo()` forward. A new text after undo throws away what could be redone. ¦ Ångra blir lätt när varje tillstånd är ett eget värde. Gör klart `Editor`: `write(text)` lägger till text, `undo()` går tillbaka ett steg och `redo()` framåt. En ny text efter undo kastar det som kunde göras om.
+class Editor:
+    def __init__(self):
+        self.text = ""
+
+    def write(self, more):
+        self.text += more
+
+    def undo(self):
+        pass
+
+    def redo(self):
+        pass
+
+e = Editor()
+e.write("Hello"); e.write(" world"); e.undo()
+print(e.text)
+--- check
+_e = Editor(); _e.write("a"); _e.write("b"); _e.write("c")
+_e.undo(); _e.undo(); assert _e.text == "a", f'{{After a, b, c and two undo the text should be "a", not¦Efter a, b, c och två undo ska texten vara "a", inte}} {_e.text!r}'
+_e.redo(); assert _e.text == "ab", f'redo -> {_e.text!r}'
+_e.write("X"); _e.redo(); assert _e.text == "abX", f'{{After new text there should be nothing to redo, but it became¦Efter ny text ska det inte finnas något att göra om, men det blev}} {_e.text!r}'
+for _ in range(9): _e.undo()
+assert _e.text == "", '{{Too many undo should stop at the empty text.¦För många undo ska stanna vid den tomma texten.}}'
+--- solution
+class Editor:
+    def __init__(self):
+        self.states = [""]
+        self.now = 0
+
+    @property
+    def text(self):
+        return self.states[self.now]
+
+    def write(self, more):
+        self.states = self.states[:self.now + 1] + [self.text + more]
+        self.now += 1
+
+    def undo(self):
+        self.now = max(0, self.now - 1)
+
+    def redo(self):
+        self.now = min(len(self.states) - 1, self.now + 1)
+
+e = Editor()
+e.write("Hello"); e.write(" world"); e.undo()
+print(e.text)
+~~~
+? Is t = ([1], 2) completely immutable? ¦ Är t = ([1], 2) helt oföränderlig?
+- Yes, it is a tuple ¦ Ja, det är en tuple
++ No, the list inside can change ¦ Nej, listan inuti kan ändras
+= t[0].append(5) works. Therefore t cannot be a key in a dictionary either. ¦ t[0].append(5) fungerar. Därför kan t inte heller vara nyckel i en ordbok.
+## pattern-matching | Take data apart with match ¦ Plocka isär data med match
+`match` can look at the shape: how many parts, which keys, which class. ¦ `match` kan titta på formen: hur många delar, vilka nycklar, vilken klass.
+```
+def describe(event):
+    match event:
+        case {"type": "key", "key": str(k)}: return f"key {k}"
+        case {"type": "click", "at": [x, y]} if x < 10: return "left edge"
+        case {"type": "click"}: return "click"
+        case _: return "unknown"
+print(describe({"type": "click", "at": [3, 9], "time": 17}))   # left edge
+```
+~~~py Formulas are stored as nested tuples: `("+", 2, ("*", "x", 4))`. Write `value(formula, names)` with `match` for `+`, `-` and `*`, numbers, and names that are looked up in `names`. Everything else gives `ValueError`. ¦ Formler sparas som nästlade tupler: `("+", 2, ("*", "x", 4))`. Skriv `value(formula, names)` med `match` för `+`, `-` och `*`, tal, och namn som slås upp i `names`. Allt annat ger `ValueError`.
+def value(formula, names):
+    match formula:
+        case int() | float():
+            return formula
+
+print(value(("+", 2, ("*", "x", 4)), {"x": 5}))
+--- check
+EQ('value(("+", 2, ("*", "x", 4)), {"x": 5})', 22)
+EQ('value(("-", 1.5, ("-", 1, 1)), {})', 1.5)
+RAISES('value(("^", 1, 2), {})', ValueError)
+RAISES('value(("+", 1), {})', ValueError)
+RAISES('value("y", {"x": 1})', ValueError)
+--- solution
+def value(formula, names):
+    match formula:
+        case int() | float():
+            return formula
+        case str(name) if name in names:
+            return names[name]
+        case ("+", a, b):
+            return value(a, names) + value(b, names)
+        case ("-", a, b):
+            return value(a, names) - value(b, names)
+        case ("*", a, b):
+            return value(a, names) * value(b, names)
+        case _:
+            raise ValueError(f"cannot understand {formula!r}")
+
+print(value(("+", 2, ("*", "x", 4)), {"x": 5}))
+~~~
+? case red: where red is a variable. What happens? ¦ case red: där red är en variabel. Vad händer?
+- Compares with the variable ¦ Jämför med variabeln
++ Matches everything and stores it in red ¦ Matchar allt och sparar det i red
+= A plain name catches. Use a dotted name, such as Colour.RED, to compare. ¦ Ett ensamt namn fångar. Använd ett namn med punkt, som Colour.RED, för att jämföra.
+## results-instead-of-errors | Errors as values ¦ Fel som värden
+When you treat a thousand rows and expect some to be wrong, it is useful to get errors as ordinary values. Then you can count and sort them afterwards. ¦ När du behandlar tusen rader och väntar dig att några är fel är det praktiskt att få felen som vanliga värden. Då kan du räkna och sortera dem efteråt.
+~~~py Write `attempt(function, items)` that returns two lists: good results as (item, answer), and faults as (item, error text such as `ValueError: ...`). Only `ValueError` and `KeyError` count as bad data. Other errors are faults in the program and must be let through. ¦ Skriv `attempt(function, items)` som returnerar två listor: bra resultat som (sak, svar), och fel som (sak, feltext som `ValueError: ...`). Bara `ValueError` och `KeyError` räknas som dålig data. Andra fel är fel i programmet och måste släppas igenom.
+def attempt(function, items):
+    return [(item, function(item)) for item in items], []
+
+print(attempt(int, ["1", "2"]))
+--- check
+_g, _b = attempt(int, ["1", "x", "3"])
+assert _g == [("1", 1), ("3", 3)], f'{_g}'
+assert len(_b) == 1 and _b[0][0] == "x" and _b[0][1].startswith("ValueError: "), f'{_b}'
+assert attempt({"a": 1}.__getitem__, ["b"])[1][0][1].startswith("KeyError"), 'KeyError'
+RAISES('attempt(lambda x: x.missing, ["1"])', AttributeError)
+--- solution
+def attempt(function, items):
+    good, bad = [], []
+    for item in items:
+        try:
+            good.append((item, function(item)))
+        except (ValueError, KeyError) as e:
+            bad.append((item, f"{type(e).__name__}: {e}"))
+    return good, bad
+
+print(attempt(int, ["1", "x"]))
+~~~
+? 940 out of 1,000 rows fail. What should the program do? ¦ 940 av 1 000 rader misslyckas. Vad ska programmet göra?
+- Store the 60 good ones and say it went well ¦ Spara de 60 bra och säga att det gick bra
++ Stop and raise the alarm, since the file is probably of another kind ¦ Stanna och larma, eftersom filen troligen är av ett annat slag
+= Set a limit for how many faults are reasonable. ¦ Sätt en gräns för hur många fel som är rimligt.
++++ Async and threads ¦ Async och trådar
+## which-kind-of-waiting | What is the program waiting for? ¦ Vad väntar programmet på?
+| It is | Use | ¦ | Det är | Använd |
+| Waiting for network or files, many at once | `asyncio` or threads | ¦ | Väntan på nät eller filer, många samtidigt | `asyncio` eller trådar |
+| Calculating | processes | ¦ | Beräkning | processer |
+| Neither slow nor heavy | nothing at all | ¦ | Varken långsamt eller tungt | ingenting alls |
+In ordinary Python only one thread at a time runs Python code (the **GIL**). Threads therefore help when you wait, not when you calculate. ¦ I vanlig Python kör bara en tråd i taget Pythonkod (**GIL**). Trådar hjälper därför när du väntar, inte när du räknar.
+~~~sort Threads or async | Processes ¦ Trådar eller async | Processer
+Fetch 200 web pages ¦ Hämta 200 webbsidor = 1
+Make thumbnails with pure Python code ¦ Göra miniatyrer med ren Pythonkod = 2
+Ask 50 sensors over the network ¦ Fråga 50 givare över nätet = 1
+Search for prime numbers ¦ Leta efter primtal = 2
+Copy files to a slow disk ¦ Kopiera filer till en långsam disk = 1
+~~~
+~~~calc
+200 calls take 0.5 s each. How long do they take one after another? ¦ 200 anrop tar 0,5 s var. Hur lång tid tar de efter varandra? = 100 ± 0 s
+And with 20 at a time? ¦ Och med 20 åt gången? = 5 ± 0 s
+~~~
+? The program is slow. What do you do first? ¦ Programmet är långsamt. Vad gör du först?
+- Add threads ¦ Lägger till trådar
++ Measure whether it calculates or waits ¦ Mäter om det räknar eller väntar
+= Parallel code is harder to understand. Make sure that it is needed. ¦ Parallell kod är svårare att förstå. Se till att den behövs.
+## async-basics | async and await ¦ async och await
+An `async` function can pause at `await` and let others work meanwhile. Everything runs in one thread, and changes only happen at `await`. ¦ En `async`-funktion kan pausa vid `await` och låta andra arbeta under tiden. Allt körs i en tråd, och byten sker bara vid `await`.
+```
+# no-run
+import asyncio
+async def boil(what, seconds):
+    await asyncio.sleep(seconds)
+    return f"{what} ready"
+async def main():
+    print(await asyncio.gather(boil("eggs", 2), boil("tea", 1)))   # 2 s and not 3 ¦ 2 s och inte 3
+asyncio.run(main())
+```
+~~~py Under the bonnet there is a loop that lets each function run to its next `await`. Build it: `run_all(jobs)` steps every coroutine with `job.send(None)` in turn until all have ended, and returns the answers in the same order. The answer is in `StopIteration.value`. ¦ Under huven finns en loop som låter varje funktion köra till sitt nästa `await`. Bygg den: `run_all(jobs)` stegar varje coroutine med `job.send(None)` i tur och ordning tills alla är slut, och returnerar svaren i samma ordning. Svaret finns i `StopIteration.value`.
+class Pause:
+    def __await__(self):
+        yield
+
+log = []
+
+async def boil(what, steps):
+    for n in range(steps):
+        log.append(what)
+        await Pause()
+    return f"{what} ready"
+
+def run_all(jobs):
+    answers = []
+    for job in jobs:
+        try:
+            while True:
+                job.send(None)
+        except StopIteration as e:
+            answers.append(e.value)
+    return answers
+
+print(run_all([boil("eggs", 3), boil("tea", 1)]))
+print(log)
+--- check
+log.clear()
+_r = run_all([boil("eggs", 3), boil("tea", 1), boil("rice", 2)])
+assert _r == ["eggs ready", "tea ready", "rice ready"], f'{{The answers became¦Svaren blev}} {_r}'
+assert log == ["eggs", "tea", "rice", "eggs", "rice", "eggs"], f'{{They should take turns. The order became¦De ska turas om. Ordningen blev}} {log}'
+--- solution
+class Pause:
+    def __await__(self):
+        yield
+
+log = []
+
+async def boil(what, steps):
+    for n in range(steps):
+        log.append(what)
+        await Pause()
+    return f"{what} ready"
+
+def run_all(jobs):
+    answers = [None] * len(jobs)
+    waiting = list(enumerate(jobs))
+    while waiting:
+        for number, job in list(waiting):
+            try:
+                job.send(None)
+            except StopIteration as e:
+                answers[number] = e.value
+                waiting.remove((number, job))
+    return answers
+
+print(run_all([boil("eggs", 3), boil("tea", 1)]))
+print(log)
+~~~
+? You call fetch("a") without await. What do you get? ¦ Du anropar fetch("a") utan await. Vad får du?
+- The answer ¦ Svaret
++ A coroutine object, and nothing has run yet ¦ Ett coroutine-objekt, och inget har körts än
+= Python warns: coroutine was never awaited. ¦ Python varnar: coroutine was never awaited.
+## async-limits | Limits and time limits in async ¦ Gränser och tidsgränser i async
+Ten thousand calls at once bring down the server, or you. A `Semaphore` lets in a few at a time, and `asyncio.timeout` stops those that never finish. ¦ Tiotusen anrop på en gång sänker servern, eller dig. En `Semaphore` släpper in några åt gången, och `asyncio.timeout` stoppar dem som aldrig blir klara.
+```
+# no-run
+import asyncio
+gate = asyncio.Semaphore(10)
+async def polite(client, url):
+    async with gate, asyncio.timeout(15):
+        return await client.get(url)
+async def main(client, urls):
+    async with asyncio.TaskGroup() as group:
+        tasks = [group.create_task(polite(client, u)) for u in urls]
+    return [t.result() for t in tasks]
+```
+`TaskGroup` cancels the rest if one fails. `gather(..., return_exceptions=True)` instead lets all finish and gives the errors as answers. ¦ `TaskGroup` avbryter resten om en misslyckas. `gather(..., return_exceptions=True)` låter i stället alla bli klara och ger felen som svar.
+~~~sort TaskGroup | gather with return_exceptions ¦ TaskGroup | gather med return_exceptions
+All five parts are needed for the answer ¦ Alla fem delarna behövs för svaret = 1
+Check 300 web pages and list those that are down ¦ Kontrollera 300 webbsidor och lista dem som är nere = 2
+Fetch customer and order to show one page ¦ Hämta kund och beställning för att visa en sida = 1
+Send a message to every sensor, some of which are switched off ¦ Skicka ett meddelande till varje givare, där några är avstängda = 2
+~~~
+? In an async function you write time.sleep(5). What happens? ¦ I en async-funktion skriver du time.sleep(5). Vad händer?
+- Only that function waits ¦ Bara den funktionen väntar
++ Everything stands still for 5 seconds ¦ Allt står still i 5 sekunder
+= There is only one thread. Use await asyncio.sleep(5), and asyncio.to_thread for slow ordinary functions. ¦ Det finns bara en tråd. Använd await asyncio.sleep(5), och asyncio.to_thread för långsamma vanliga funktioner.
+## thread-pools | Thread pools ¦ Trådpooler
+For ordinary functions that wait, a thread pool is the simplest solution. ¦ För vanliga funktioner som väntar är en trådpool den enklaste lösningen.
+```
+# no-run
+from concurrent.futures import ThreadPoolExecutor, as_completed
+with ThreadPoolExecutor(max_workers=8) as pool:
+    jobs = {pool.submit(download, url): url for url in urls}
+    for job in as_completed(jobs):
+        try:
+            print(jobs[job], len(job.result()))
+        except OSError as e:
+            print(jobs[job], "failed:", e)
+```
+An error in a thread is only seen when you call `result()`. Whoever forgets that has a program that fails in silence. ¦ Ett fel i en tråd syns först när du anropar `result()`. Den som glömmer det har ett program som misslyckas i tysthet.
+~~~order What happens when the pool runs? ¦ Vad händer när poolen körs?
+submit puts the job in a queue ¦ submit lägger jobbet i en kö
+A free thread takes the job ¦ En ledig tråd tar jobbet
+The function waits for the network, and other threads run ¦ Funktionen väntar på nätet, och andra trådar kör
+The answer or the error is stored in the job ¦ Svaret eller felet sparas i jobbet
+result() gives the answer or raises the error ¦ result() ger svaret eller felet
+with waits until all the threads are finished ¦ with väntar tills alla trådar är klara
+~~~
+? How many threads are suitable for fetching web pages? ¦ Hur många trådar är lagom för att hämta webbsidor?
+- As many as there are pages ¦ Lika många som det finns sidor
++ Try 5 to 20 and measure, with consideration for the other end ¦ Prova 5 till 20 och mät, med hänsyn till den andra sidan
+= More does not become faster when the server or the network is the limit. ¦ Fler blir inte snabbare när servern eller nätet är gränsen.
+## race-conditions | When two change at the same time ¦ När två ändrar samtidigt
+`count += 1` is really three steps: read, add, write. If two threads read the same number, one of the additions is lost. ¦ `count += 1` är egentligen tre steg: läs, lägg till, skriv. Om två trådar läser samma tal försvinner en av ökningarna.
+```
+# no-run
+import threading
+lock = threading.Lock()
+with lock:
+    count += 1
+```
+Such faults come once in a thousand and never when you are looking. Best is to share nothing: let threads return answers, or send them through `queue.Queue`. ¦ Sådana fel kommer en gång på tusen och aldrig när du tittar. Bäst är att inte dela något: låt trådar returnera svar, eller skicka dem genom `queue.Queue`.
+~~~py Here two "threads" are generators that change at each `yield`, so the fault can be repeated. The answer should be 2 but becomes 1. Make `deposit` take the lock: wait with `yield` as long as `lock["taken"]` is True, take it, do the work and release it. ¦ Här är två "trådar" generatorer som byter vid varje `yield`, så att felet går att upprepa. Svaret ska bli 2 men blir 1. Låt `deposit` ta låset: vänta med `yield` så länge `lock["taken"]` är True, ta det, gör jobbet och släpp det.
+account = {"balance": 0}
+lock = {"taken": False}
+
+def deposit():
+    value = account["balance"]
+    yield
+    account["balance"] = value + 1
+
+def run(*threads):
+    threads = list(threads)
+    while threads:
+        for t in list(threads):
+            try:
+                next(t)
+            except StopIteration:
+                threads.remove(t)
+
+run(deposit(), deposit())
+print(account)
+--- check
+for _n in (2, 5):
+    account["balance"] = 0; lock["taken"] = False
+    run(*(deposit() for _ in range(_n)))
+    assert account["balance"] == _n, f'{{With¦Med}} {_n} {{threads the balance became¦trådar blev saldot}} {account["balance"]}'
+    assert lock["taken"] is False, '{{The lock was never released.¦Låset släpptes aldrig.}}'
+assert src.split("def deposit")[1].split("def run")[0].count("yield") >= 2, '{{Keep the yield between reading and writing: that is where the other thread gets its chance.¦Behåll yield mellan läsningen och skrivningen: det är där den andra tråden får sin chans.}}'
+--- solution
+account = {"balance": 0}
+lock = {"taken": False}
+
+def deposit():
+    while lock["taken"]:
+        yield
+    lock["taken"] = True
+    value = account["balance"]
+    yield
+    account["balance"] = value + 1
+    lock["taken"] = False
+
+def run(*threads):
+    threads = list(threads)
+    while threads:
+        for t in list(threads):
+            try:
+                next(t)
+            except StopIteration:
+                threads.remove(t)
+
+run(deposit(), deposit())
+print(account)
+~~~
+? Thread 1 has lock A and waits for B. Thread 2 has B and waits for A. What is it called? ¦ Tråd 1 har lås A och väntar på B. Tråd 2 har B och väntar på A. Vad kallas det?
+- Overload ¦ Överbelastning
++ Deadlock
+= Both wait for ever. Always take the locks in the same order. ¦ Båda väntar för evigt. Ta alltid låsen i samma ordning.
+## queues-and-workers | Queues between producers and workers ¦ Köer mellan producenter och arbetare
+With a queue, those who create work need not know those who do it. If the queue has a maximum size, a fast producer must wait for slow workers. That is called **back pressure**. ¦ Med en kö behöver de som skapar arbete inte känna dem som gör det. Om kön har en största storlek måste en snabb producent vänta på långsamma arbetare. Det kallas **mottryck** (back pressure).
+```
+# no-run
+import queue, threading
+q = queue.Queue(maxsize=100)
+def worker():
+    while (job := q.get()) is not None:
+        handle(job)
+threads = [threading.Thread(target=worker) for n in range(4)]
+for t in threads: t.start()
+for job in jobs: q.put(job)
+for t in threads: q.put(None)     # one stop signal each ¦ en stoppsignal var
+for t in threads: t.join()
+```
+~~~py Work out the time without threads: write `finish(jobs, workers)`, where `jobs` are times in seconds in the order they lie in the queue. A free worker takes the next one. Return when the last one is finished. ¦ Räkna ut tiden utan trådar: skriv `finish(jobs, workers)`, där `jobs` är tider i sekunder i den ordning de ligger i kön. En ledig arbetare tar nästa. Returnera när den sista är klar.
+import heapq
+
+def finish(jobs, workers):
+    return sum(jobs) / workers
+
+print(finish([4, 1, 1, 3], 2))
+--- check
+EQ('finish([4, 1, 1, 3], 2)', 5)
+EQ('finish([4, 1, 1, 3], 1)', 9)
+EQ('finish([5, 5, 5], 10)', 5)
+EQ('finish([], 3)', 0)
+--- solution
+import heapq
+
+def finish(jobs, workers):
+    free = [0] * workers
+    for seconds in jobs:
+        heapq.heappush(free, heapq.heappop(free) + seconds)
+    return max(free)
+
+print(finish([4, 1, 1, 3], 2))
+~~~
+? The queue only grows and grows. What does it tell you? ¦ Kön bara växer och växer. Vad säger det dig?
+- Everything is fine ¦ Allt är bra
++ Work comes in faster than it is done ¦ Arbete kommer in snabbare än det blir gjort
+= More workers, faster work or less in. A larger queue only postpones the problem. ¦ Fler arbetare, snabbare arbete eller mindre in. En större kö skjuter bara upp problemet.
+## processes-for-calculation | Use all the cores ¦ Använd alla kärnor
+```
+# no-run
+from concurrent.futures import ProcessPoolExecutor
+def heavy(n):
+    return sum(i * i for i in range(n))
+if __name__ == "__main__":
+    with ProcessPoolExecutor() as pool:
+        print(sum(pool.map(heavy, [2_000_000] * 8, chunksize=2)))
+```
+Each process has its own memory, and everything sent between them must be packed and unpacked. Therefore send few, large pieces of work and small answers. The line with `__main__` is needed, as the file is imported anew in each process on Windows and macOS. ¦ Varje process har sitt eget minne, och allt som skickas mellan dem måste packas och packas upp. Skicka därför få, stora arbetsbitar och små svar. Raden med `__main__` behövs, eftersom filen importeras på nytt i varje process i Windows och macOS.
+**Amdahl's law**: if 20 percent of the work cannot be shared, it never becomes more than 5 times faster. ¦ **Amdahls lag**: om 20 procent av arbetet inte går att dela blir det aldrig mer än 5 gånger snabbare.
+~~~py Write `speedup(serial, cores)`, where `serial` is the part from 0 to 1 that cannot be shared: 1 / (serial + (1 - serial) / cores). Then write `cores_needed(serial, target)`, which gives the smallest number of cores (up to 1024) that reaches the target, or `None`. ¦ Skriv `speedup(serial, cores)`, där `serial` är delen från 0 till 1 som inte går att dela: 1 / (serial + (1 - serial) / cores). Skriv sedan `cores_needed(serial, target)`, som ger det minsta antalet kärnor (upp till 1024) som når målet, eller `None`.
+def speedup(serial, cores):
+    return cores
+
+def cores_needed(serial, target):
+    return None
+
+print(speedup(0.2, 8), cores_needed(0.2, 2.9))
+--- check
+EQ('speedup(0.2, 8)', 3.3333333333)
+EQ('speedup(0, 4)', 4)
+EQ('cores_needed(0.2, 2.9)', 6)
+EQ('cores_needed(0.2, 6)', None)
+EQ('cores_needed(0.5, 1)', 1)
+--- solution
+def speedup(serial, cores):
+    return 1 / (serial + (1 - serial) / cores)
+
+def cores_needed(serial, target):
+    for cores in range(1, 1025):
+        if speedup(serial, cores) >= target:
+            return cores
+    return None
+
+print(speedup(0.2, 8), cores_needed(0.2, 2.9))
+~~~
+? With 8 processes the program became slower than with one. Why? ¦ Med 8 processer blev programmet långsammare än med en. Varför?
+- The cores were tired ¦ Kärnorna var trötta
++ The pieces were so small that packing took longer than calculating ¦ Bitarna var så små att packandet tog längre tid än räknandet
+= Raise chunksize, or let each process do more at a time. ¦ Höj chunksize, eller låt varje process göra mer åt gången.
