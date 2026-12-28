@@ -1,0 +1,29 @@
+"""Checks the built pages: links, anchors, ids, titles, descriptions, headings. python edu/audit.py"""
+import pathlib, re, collections, html
+D = pathlib.Path(__file__).parent / 'dist'; bad = 0; T = collections.Counter(); main = set()
+P = {}
+for f in D.rglob('*.html'): P[(f.parent.name, '/' if f.stem == 'index' else '/' + f.stem)] = f.read_text(encoding='utf-8')
+def say(*a):
+    global bad; bad += 1; print(*a)
+for (h, p), t in P.items():
+    body = re.sub(r'<script.*?</script>', '', t, flags=re.S); ids = re.findall(r'\sid="([^"]+)"', body); d = [i for i, n in collections.Counter(ids).items() if n > 1]
+    if d: say(h, p, 'double id', d)
+    if body.count('<h1') != 1: say(h, p, 'h1', body.count('<h1'))
+    title = re.search('<title>(.*?)</title>', t)[1]; T[title] += p != '/404'; desc = html.unescape(re.search('name="description" content="(.*?)"', t)[1])
+    if not 20 < len(desc) < 175 or '|' in desc: say(h, p, 'description', len(desc), desc)
+    if len(title) > 75: say(h, p, 'long title', title)
+    for u in re.findall(r'href="([^"]+)"', body):
+        u = html.unescape(u); m = re.match(r'https://(?:(\w+)\.)?edu\.salmanyahya\.com(/[^#?]*)(?:#(.*))?$', u) or re.match(r'()(/[^#?]*)(?:\?[^#]*)?(?:#(.*))?$', u)
+        if m:
+            hh = m[1] or ('edu' if u.startswith('http') else h); pp = m[2]
+            if re.search(r'\.\w+$', pp):
+                if not (D / hh / pp[1:]).is_file(): say(h, p, 'missing file', u)
+            elif (hh, pp) not in P: say(h, p, 'broken link', u)
+            elif m[3] and f'id="{m[3]}"' not in P[(hh, pp)]: say(h, p, 'missing anchor', u)
+        elif u.startswith('https://salmanyahya.com'): main.add(u.split('#')[0])
+        elif not re.match(r'#|https://fonts', u): say(h, p, 'other link', u)
+    if re.search(r'\*\*|~~~|\{x\[', re.sub(r'<(pre|textarea|code).*?</\1>|data-\w+="[^"]*"', '', body, flags=re.S)): say(h, p, 'leftover markup')
+    if re.search(r'[\w.+-]+@(?!example|ns1)[\w-]+\.\w+', body) and 'evil.test' not in body: say(h, p, 'e-mail?', re.search(r'[\w.+-]+@[\w-]+\.\w+', body)[0])
+for t, n in T.items():
+    if n > 1: say('same title', n, t)
+print(len(P), 'pages,', bad, 'remarks'); print(len(main), 'links to the main site:', *sorted(main))

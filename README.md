@@ -6,6 +6,7 @@ Personal website in Swedish and English. Static pages, one stylesheet, one scrip
 - `courses.py`: the text of the courses in the learning portal.
 - `site/`: the website. Only the contents of this folder belong on the server.
 - `site/css/site.css`, `site/js/site.js`: look and animation, edited by hand.
+- `edu/`: the education portal on `edu.salmanyahya.com` and its seven course addresses. It has its own guide in `edu/README.md`.
 - `preview.php`: local preview, `php -S 127.0.0.1:4187 preview.php`. Never upload it.
 - `BRAND.md`: colours, type, motion and tone.
 

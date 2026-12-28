@@ -1,0 +1,36 @@
+# Education portal
+
+The site behind `edu.salmanyahya.com` and its seven course addresses. Plain HTML, CSS and JavaScript, built by one Python script. No accounts, no database.
+
+| Address | Content |
+|---|---|
+| `edu` | All courses, study paths, practice drills, page for teachers, search |
+| `it.edu`, `python.edu`, `linux.edu`, `automation.edu`, `robotics.edu`, `cloud.edu`, `cybersecurity.edu` | One course each, four levels: Start, Foundation, Professional, Advanced |
+
+Each level ends with a project and a test of 12 random questions (80 percent to pass).
+
+## Work with it
+
+```
+python -X utf8 edu/build.py          # content -> edu/dist (not in git)
+python -X utf8 edu/test.py python    # runs every solution of one course, and checks that the start code fails
+python -X utf8 edu/audit.py          # links, anchors, ids, titles, descriptions
+python -X utf8 edu/preview.py        # http://edu.localhost:4190, http://python.localhost:4190 ...
+bash edu/publish.sh python           # uploads and compares; no name means all eight
+```
+
+## Files
+
+- `content/<course>.md` the material. `build.py` reads it, and also brings in the older lessons from `../courses.py` where a line says `@old <course> <number> <address>`.
+- `hub.py` the pages on `edu`.
+- `harness.py` runs a learner's Python and the checks. The same file is used in the browser and in `test.py`.
+- `static/py.js` Python in the browser (Pyodide from jsDelivr, in a worker). `static/shell.js` the simulated Linux. `static/drill.js` the drills. `static/edu.js` everything else on the page.
+- `static/edu.css` is added after the main site's `site.css`.
+
+The easiest way to write a lesson is to copy one with the same kind of exercise in `content/`.
+
+## Good to know
+
+- Progress is kept in the learner's browser only, in one small cookie per course shared by the eight addresses.
+- The seven course addresses are "DNS only" in Cloudflare on purpose. The free certificate there does not cover names this deep, so the web host's own certificate is used.
+- The code a learner writes runs only in that learner's browser, never on the server.
