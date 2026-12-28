@@ -1,0 +1,291 @@
++++ Numbers in IT ¦ Tal i IT
+## hexadecimal | Hexadecimal numbers ¦ Hexadecimala tal
+Four bits become one character from 0 to F, where A is 10 and F is 15. Therefore one byte is always written with two characters: `FF` is 255. ¦ Fyra bitar blir ett tecken från 0 till F, där A är 10 och F är 15. Därför skrivs en byte alltid med två tecken: `FF` är 255.
+You meet it in MAC addresses, IPv6, colours (`#1E90FF`) and error codes (`0x80070005`). ¦ Du möter det i MAC-adresser, IPv6, färger (`#1E90FF`) och felkoder (`0x80070005`).
+~~~calc
+`1F` in ordinary numbers (1 × 16 + 15) ¦ `1F` i vanliga tal (1 × 16 + 15) = 31 ± 0
+`C0` in ordinary numbers ¦ `C0` i vanliga tal = 192 ± 0
+`A8` in ordinary numbers ¦ `A8` i vanliga tal = 168 ± 0
+~~~
+? Why do engineers write hexadecimal and not binary? ¦ Varför skriver tekniker hexadecimalt och inte binärt?
+- The computer understands it better ¦ Datorn förstår det bättre
++ It is four times shorter and easy to turn into bits ¦ Det är fyra gånger kortare och lätt att göra om till bitar
+= Each character is exactly four bits. ¦ Varje tecken är exakt fyra bitar.
+## kilo-mega-giga | Kilo, mega, giga ¦ Kilo, mega, giga
+Disk makers count with 1,000 (TB). Windows counts with 1,024 but still writes TB. Therefore a new disk of 1 TB shows about 931 GB. Nothing is missing. ¦ Disktillverkare räknar med 1 000 (TB). Windows räknar med 1 024 men skriver ändå TB. Därför visar en ny disk på 1 TB ungefär 931 GB. Inget saknas.
+~~~calc
+2 TB as sold is 2,000,000,000,000 bytes. How many GB does Windows show? (divide by 1024³ = 1,073,741,824) ¦ 2 TB i butiken är 2 000 000 000 000 byte. Hur många GB visar Windows? (dela med 1024³ = 1 073 741 824) = 1863 ± 3 GB
+How many pictures of 5 MB fit in 64 GB? (count with 1,000) ¦ Hur många bilder på 5 MB får plats på 64 GB? (räkna med 1 000) = 12800 ± 0 {{pictures¦st}}
+~~~
+? The customer says that 69 GB is missing on the new disk. What do you answer? ¦ Kunden säger att det saknas 69 GB på den nya disken. Vad svarar du?
+- Send it back ¦ Skicka tillbaka den
++ The shop and Windows count in different ways ¦ Butiken och Windows räknar på olika sätt
+= The exact words are GB (1,000³) and GiB (1,024³). ¦ De exakta orden är GB (1 000³) och GiB (1 024³).
+## how-long-does-it-take | How long does a copy take? ¦ Hur lång tid tar en kopiering?
+Find the slowest part of the chain: disk, network or the other disk. That one decides. ¦ Hitta kedjans långsammaste del: disk, nät eller den andra disken. Den bestämmer.
+~~~calc
+400 GB is to be copied over 1 Gbit/s, which in practice gives 110 MB/s. How many hours? ¦ 400 GB ska kopieras över 1 Gbit/s, som i praktiken ger 110 MB/s. Hur många timmar? = 1.01 ± 0.05 h
+The same to the cloud at 50 Mbit/s (6.25 MB/s). How many hours? ¦ Samma till molnet på 50 Mbit/s (6,25 MB/s). Hur många timmar? = 17.8 ± 0.5 h
+~~~
+~~~py Write `hours(gigabytes, *speeds)` that gives the time in hours, where the speeds are in Mbit/s and the slowest one decides. Count with 80 percent of the speed in practice. ¦ Skriv `hours(gigabytes, *speeds)` som ger tiden i timmar, där hastigheterna är i Mbit/s och den långsammaste bestämmer. Räkna med 80 procent av hastigheten i praktiken.
+def hours(gigabytes, *speeds):
+    return gigabytes / speeds[0]
+
+print(round(hours(400, 1000, 250), 1), "h")
+--- check
+EQ('round(hours(400, 1000, 250), 3)', 4.444)
+EQ('round(hours(360, 1000), 3)', 1.0)
+EQ('round(hours(360, 1000, 4000, 2000), 3)', 1.0)
+--- solution
+def hours(gigabytes, *speeds):
+    megabits = gigabytes * 8000
+    return megabits / (min(speeds) * 0.8) / 3600
+
+print(round(hours(400, 1000, 250), 1), "h")
+~~~
+? 200,000 small files take much longer than one large file of the same size. Why? ¦ 200 000 små filer tar mycket längre tid än en stor fil av samma storlek. Varför?
+- Small files weigh more ¦ Små filer väger mer
++ Each file must be created, opened and closed ¦ Varje fil måste skapas, öppnas och stängas
+= Pack them into one file first, and it goes faster. ¦ Packa dem i en fil först, så går det fortare.
+## private-and-public | Private and public addresses ¦ Privata och publika adresser
+Three blocks are only used inside networks and are never seen on the internet. ¦ Tre block används bara inne i nätverk och syns aldrig på internet.
+| Block | From | To | ¦ | Block | Från | Till |
+| `10.0.0.0/8` | 10.0.0.0 | 10.255.255.255 |
+| `172.16.0.0/12` | 172.16.0.0 | 172.31.255.255 |
+| `192.168.0.0/16` | 192.168.0.0 | 192.168.255.255 |
+Also remember `127.0.0.1` (the computer itself) and `169.254.x.x` (got no answer from DHCP). ¦ Kom också ihåg `127.0.0.1` (datorn själv) och `169.254.x.x` (fick inget svar från DHCP).
+~~~sort Private | Public | Special ¦ Privat | Publik | Speciell
+10.4.200.7 = 1
+172.20.1.1 = 1
+172.32.1.1 = 2
+192.168.0.14 = 1
+8.8.8.8 = 2
+127.0.0.1 = 3
+169.254.12.9 = 3
+~~~
+? Two companies merge and both use 192.168.1.0/24. What is the problem? ¦ Två företag går ihop och båda använder 192.168.1.0/24. Vad är problemet?
+- None ¦ Inget
++ The same address exists on both sides, so the traffic cannot find its way ¦ Samma adress finns på båda sidor, så trafiken hittar inte rätt
+= Choose something less usual, such as 10.83.0.0/16, when you design a network. ¦ Välj något mindre vanligt, som 10.83.0.0/16, när du ritar ett nät.
+## mac-addresses | MAC addresses ¦ MAC-adresser
+Each network card has a MAC address of 48 bits, such as `3C:52:82:1A:0F:9B`. The first half tells who made it. It is used within the local network. The IP address is used for the whole journey. ¦ Varje nätverkskort har en MAC-adress på 48 bitar, som `3C:52:82:1A:0F:9B`. Första halvan berättar vem som gjort det. Den används inom det lokala nätet. IP-adressen används för hela resan.
+**ARP** is the question "Who has 192.168.1.1? Tell me your MAC address." ¦ **ARP** är frågan "Vem har 192.168.1.1? Säg din MAC-adress."
+~~~sh See which devices the computer has talked to, and find the MAC address of the router. ¦ Se vilka enheter datorn har pratat med, och hitta routerns MAC-adress.
+@cmd arp -a
+  Internet Address      Physical Address      Type
+  192.168.1.1           3c-52-82-1a-0f-9b     dynamic
+  192.168.1.20          00-1b-a9-44-10-02     dynamic
+@cmd getmac
+Physical Address
+f8-75-a4-0c-33-71
+@goal Show the table: `arp -a` ¦ Visa tabellen: `arp -a` :: out 3c-52-82
+@goal Show the computer's own address: `getmac` ¦ Visa datorns egen adress: `getmac` :: out f8-75-a4
+@solution
+arp -a
+getmac
+~~~
+? Two devices have the same IP address. What can arp -a show? ¦ Två enheter har samma IP-adress. Vad kan arp -a visa?
+- Nothing ¦ Ingenting
++ That the MAC address for that IP changes now and then ¦ Att MAC-adressen för den IP:n byts då och då
+= Then look up the maker of both, and you often know which devices they are. ¦ Slå sedan upp tillverkaren för båda, så vet du ofta vilka enheter det är.
+## ipv6-basics | IPv6 ¦ IPv6
+IPv4 has 4 billion addresses, and they are finished. IPv6 has 128 bits, written as eight groups: `2001:db8:0:0:0:0:0:1`. ¦ IPv4 har 4 miljarder adresser, och de är slut. IPv6 har 128 bitar, skrivna som åtta grupper: `2001:db8:0:0:0:0:0:1`.
+Leading zeros may be left out, and **one** row of zero groups becomes `::`, so `2001:db8::1`. `fe80::` is only valid on the local network. ¦ Inledande nollor får utelämnas, och **en** rad av nollgrupper blir `::`, alltså `2001:db8::1`. `fe80::` gäller bara på det lokala nätet.
+~~~fill Write the address as short as possible. ¦ Skriv adressen så kort som möjligt.
+2001:0db8:0000:0000:0000:0000:0000:0025 = 2001:db8::25
+fe80:0000:0000:0000:0000:0000:0000:0001 = fe80::1
+0000:0000:0000:0000:0000:0000:0000:0001 = ::1
+~~~
+? The firewall only has rules for IPv4, but IPv6 is on. What have you missed? ¦ Brandväggen har bara regler för IPv4, men IPv6 är på. Vad har du missat?
+- Nothing, it is the same ¦ Inget, det är samma
++ A whole road into the network without rules ¦ En hel väg in i nätet utan regler
+= Protect both, even if you believe you only use one. ¦ Skydda båda, även om du tror att du bara använder den ena.
+## checksums | Checksums: is the file the same? ¦ Kontrollsummor: är filen densamma?
+A checksum, such as SHA-256, is a fingerprint of a file. Change one single bit, and the whole number changes. ¦ En kontrollsumma, som SHA-256, är ett fingeravtryck av en fil. Ändra en enda bit, så ändras hela talet.
+~~~sh Compare the file you downloaded with the number on the maker's page: it should end in `9f3a`. ¦ Jämför filen du hämtade med talet på tillverkarens sida: det ska sluta på `9f3a`.
+@cmd Get-FileHash \S*setup\.exe
+Algorithm  Hash                      Path
+SHA256     5D41402ABC4B2A76...77B1   C:\Users\Kim\Downloads\setup.exe
+@cmd Get-FileHash \S*setup-new\.exe
+Algorithm  Hash                      Path
+SHA256     E3B0C44298FC1C14...9F3A   C:\Users\Kim\Downloads\setup-new.exe
+@goal Check the first file: `Get-FileHash setup.exe` ¦ Kontrollera den första filen: `Get-FileHash setup.exe` :: out 77B1
+@goal It did not match. Check the one you fetched again: `Get-FileHash setup-new.exe` ¦ Den stämde inte. Kontrollera den du hämtade på nytt: `Get-FileHash setup-new.exe` :: out 9F3A
+@solution
+Get-FileHash setup.exe
+Get-FileHash setup-new.exe
+~~~
+? The file and the checksum lie on the same hacked website. What is the check worth? ¦ Filen och kontrollsumman ligger på samma hackade webbplats. Vad är kontrollen värd?
+- It is enough ¦ Den räcker
++ Little, since the attacker can change both ¦ Lite, eftersom angriparen kan ändra båda
+= A digital signature is better, since it requires the maker's secret key. ¦ En digital signatur är bättre, eftersom den kräver tillverkarens hemliga nyckel.
++++ Networks in practice ¦ Nätverk i praktiken
+## how-a-switch-thinks | How a switch thinks ¦ Så tänker en switch
+A switch looks at the sender's MAC address and remembers which port it is on. If it does not know where the receiver is, it sends out on all ports. ¦ En switch tittar på avsändarens MAC-adress och minns vilken port den sitter på. Om den inte vet var mottagaren finns skickar den ut på alla portar.
+~~~order A sends to B for the first time. ¦ A skickar till B för första gången.
+A sends a frame to the switch on port 1 ¦ A skickar en ram till switchen på port 1
+The switch notes: A is on port 1 ¦ Switchen noterar: A finns på port 1
+B is unknown, so the frame goes out on all other ports ¦ B är okänd, så ramen går ut på alla andra portar
+B answers from port 4 ¦ B svarar från port 4
+The switch notes: B is on port 4 ¦ Switchen noterar: B finns på port 4
+The next frame goes only to port 4 ¦ Nästa ram går bara till port 4
+~~~
+? Someone puts both ends of a cable in the same switch. What happens? ¦ Någon sätter båda ändarna av en kabel i samma switch. Vad händer?
+- Nothing ¦ Ingenting
++ Traffic goes round and round until the network stops, unless the switch has loop protection ¦ Trafik går runt, runt tills nätet stannar, om switchen inte har slingskydd
+= Spanning Tree (STP) discovers loops and closes one port. ¦ Spanning Tree (STP) upptäcker slingor och stänger en port.
+## the-default-gateway | The way out ¦ Vägen ut
+Is the receiver in the same network? Then the computer sends directly. Otherwise it sends to the **default gateway**, the router. ¦ Finns mottagaren i samma nät? Då skickar datorn direkt. Annars skickar den till **default gateway**, routern.
+~~~sort Directly | Through the router ¦ Direkt | Genom routern
+From 192.168.1.10/24 to 192.168.1.77 ¦ Från 192.168.1.10/24 till 192.168.1.77 = 1
+From 192.168.1.10/24 to 192.168.2.77 ¦ Från 192.168.1.10/24 till 192.168.2.77 = 2
+From 10.0.5.4/16 to 10.0.200.9 ¦ Från 10.0.5.4/16 till 10.0.200.9 = 1
+From 10.0.5.4/24 to 10.0.200.9 ¦ Från 10.0.5.4/24 till 10.0.200.9 = 2
+~~~
+~~~py Write `next_hop(own, target, gateway)` where `own` is like `192.168.1.10/24`. Return the target if it is in the same network, and otherwise the gateway. ¦ Skriv `next_hop(own, target, gateway)` där `own` är som `192.168.1.10/24`. Returnera målet om det finns i samma nät, och annars gatewayen.
+import ipaddress
+
+def next_hop(own, target, gateway):
+    return target
+
+print(next_hop("192.168.1.10/24", "192.168.2.77", "192.168.1.1"))
+--- check
+EQ('next_hop("192.168.1.10/24", "192.168.1.77", "192.168.1.1")', "192.168.1.77")
+EQ('next_hop("192.168.1.10/24", "192.168.2.77", "192.168.1.1")', "192.168.1.1")
+EQ('next_hop("10.0.5.4/16", "10.0.200.9", "10.0.0.1")', "10.0.200.9")
+--- solution
+import ipaddress
+
+def next_hop(own, target, gateway):
+    network = ipaddress.ip_interface(own).network
+    return target if ipaddress.ip_address(target) in network else gateway
+
+print(next_hop("192.168.1.10/24", "192.168.2.77", "192.168.1.1"))
+~~~
+? A computer reaches the printer beside it but nothing on the internet. What is probably wrong? ¦ En dator når skrivaren bredvid men inget på internet. Vad är troligen fel?
+- The network card ¦ Nätverkskortet
++ The gateway is missing or wrong ¦ Gatewayen saknas eller är fel
+- The printer ¦ Skrivaren
+= Local traffic does not need the router. ¦ Lokal trafik behöver inte routern.
+## vlan-basics | VLAN: several networks in one switch ¦ VLAN: flera nät i en switch
+A **VLAN** divides a switch into several that do not see each other. The office on VLAN 10 and guests on VLAN 20 use the same cables, but are separated. ¦ Ett **VLAN** delar en switch i flera som inte ser varandra. Kontoret på VLAN 10 och gäster på VLAN 20 använder samma kablar men är åtskilda.
+An **access port** belongs to one VLAN (a computer). A **trunk port** carries several, marked with their number (between switches and to access points). ¦ En **accessport** hör till ett VLAN (en dator). En **trunkport** bär flera, märkta med sitt nummer (mellan switchar och till accesspunkter).
+~~~sort Access port | Trunk port ¦ Accessport | Trunkport
+A receptionist's computer ¦ En receptionists dator = 1
+The cable between two switches ¦ Kabeln mellan två switchar = 2
+An access point with office and guest Wi-Fi ¦ En accesspunkt med kontors- och gästwifi = 2
+A printer ¦ En skrivare = 1
+The cable to the firewall that routes between the VLANs ¦ Kabeln till brandväggen som routar mellan VLAN:en = 2
+~~~
+? A computer on VLAN 10 needs to reach a server on VLAN 30. What is required? ¦ En dator på VLAN 10 behöver nå en server på VLAN 30. Vad krävs?
+- A longer cable ¦ En längre kabel
++ A router or firewall between them, and a rule that allows it ¦ En router eller brandvägg mellan dem, och en regel som tillåter det
+= That is the point: you decide exactly what may pass. ¦ Det är poängen: du bestämmer exakt vad som får passera.
+## address-translation | NAT: many share one address ¦ NAT: många delar en adress
+The router replaces the private sender address with its own public one and remembers which inner device each port number belongs to. ¦ Routern byter den privata avsändaradressen mot sin egen publika och minns vilken inre enhet varje portnummer hör till.
+| Inside | Outside | To | ¦ | Inne | Ute | Till |
+| 192.168.1.34:51000 | 203.0.113.5:40001 | 198.51.100.7:443 |
+| 192.168.1.35:51000 | 203.0.113.5:40002 | 198.51.100.7:443 |
+A connection from outside does not match any row, and is therefore thrown away. To open one you make a **port forwarding**, and a VPN is nearly always better. ¦ En förbindelse utifrån stämmer inte med någon rad och kastas därför. För att öppna en gör du en **portvidarebefordran**, och en VPN är nästan alltid bättre.
+~~~py Finish `Nat`: `out(inner)` gives a port from 40001 upwards, the same for the same inner address. `back(port)` gives the inner address or `None`. ¦ Gör klart `Nat`: `out(inner)` ger en port från 40001 och uppåt, samma för samma inre adress. `back(port)` ger den inre adressen eller `None`.
+class Nat:
+    def __init__(self):
+        self.table = {}
+
+    def out(self, inner):
+        return 40001
+
+    def back(self, port):
+        return None
+
+n = Nat()
+print(n.out("192.168.1.34:51000"), n.out("192.168.1.35:51000"))
+--- check
+_n = Nat(); _a, _b = _n.out("a:1"), _n.out("b:1")
+assert (_a, _b) == (40001, 40002), f'{{The ports became¦Portarna blev}} {_a}, {_b}'
+assert _n.out("a:1") == 40001, '{{The same inner address should keep its port.¦Samma inre adress ska behålla sin port.}}'
+assert _n.back(40002) == "b:1" and _n.back(50000) is None, f'back(40002) -> {_n.back(40002)}, back(50000) -> {_n.back(50000)}'
+--- solution
+class Nat:
+    def __init__(self):
+        self.table = {}
+
+    def out(self, inner):
+        if inner not in self.table:
+            self.table[inner] = 40001 + len(self.table)
+        return self.table[inner]
+
+    def back(self, port):
+        for inner, p in self.table.items():
+            if p == port:
+                return inner
+        return None
+
+n = Nat()
+print(n.out("192.168.1.34:51000"), n.out("192.168.1.35:51000"))
+~~~
+? Is NAT a firewall? ¦ Är NAT en brandvägg?
+- Yes, that is enough ¦ Ja, det räcker
++ No, it hides, but it has no rules for what may go out ¦ Nej, den döljer, men har inga regler för vad som får gå ut
+= A program inside can still call wherever it wants. ¦ Ett program på insidan kan fortfarande ringa vart det vill.
+## plan-wifi | Wi-Fi for a workplace ¦ Wifi för en arbetsplats
+Each access point has a radio channel. Neighbours on the same channel must take turns. On 2.4 GHz only channels 1, 6 and 11 are free from each other. ¦ Varje accesspunkt har en radiokanal. Grannar på samma kanal måste turas om. På 2,4 GHz är bara kanal 1, 6 och 11 fria från varandra.
+More access points at lower power is better than one that shouts. ¦ Fler accesspunkter med lägre effekt är bättre än en som skriker.
+~~~calc
+80 people with 2 devices each, and 40 devices per access point. How many are needed at least? ¦ 80 personer med 2 enheter var, och 40 enheter per accesspunkt. Hur många behövs minst? = 4 ± 0
+Signal of -50 dBm falls 6 dB when the distance doubles. What is it at 4 times the distance? ¦ Signalen -50 dBm sjunker 6 dB när avståndet fördubblas. Vad är den vid 4 gånger avståndet? = -62 ± 0 dBm
+~~~
+~~~sort Good signal | Weak signal ¦ Bra signal | Svag signal
+-45 dBm = 1
+-60 dBm = 1
+-82 dBm = 2
+-90 dBm = 2
+~~~
+? Three access points beside each other on channel 6. What do you do? ¦ Tre accesspunkter bredvid varandra på kanal 6. Vad gör du?
+- Raise the power on all ¦ Höjer effekten på alla
++ Put them on 1, 6 and 11, and use 5 GHz more ¦ Lägger dem på 1, 6 och 11, och använder 5 GHz mer
+= Then they can speak at the same time. ¦ Då kan de tala samtidigt.
+## cables-and-poe | Network cables and PoE ¦ Nätverkskablar och PoE
+| Cable | Speed | Length | ¦ | Kabel | Hastighet | Längd |
+| Cat 5e | 1 Gbit/s | 100 m |
+| Cat 6 | 1 Gbit/s, 10 up to about 55 m | 100 m | ¦ | Cat 6 | 1 Gbit/s, 10 upp till ca 55 m | 100 m |
+| Cat 6A | 10 Gbit/s | 100 m |
+| Fibre | 10 Gbit/s and more | kilometres | ¦ | Fiber | 10 Gbit/s och mer | kilometer |
+**PoE** sends power in the network cable to cameras, telephones and access points. The switch has a total limit. ¦ **PoE** skickar ström i nätverkskabeln till kameror, telefoner och accesspunkter. Switchen har en total gräns.
+~~~calc
+A switch can give 370 W. 12 cameras take 13 W each, and 5 access points 25 W each. How many watts are left? ¦ En switch kan ge 370 W. 12 kameror tar 13 W var, och 5 accesspunkter 25 W var. Hur många watt är kvar? = 89 ± 0 W
+~~~
+? A new cable only gives 100 Mbit/s instead of 1,000. What is the most likely reason? ¦ En ny kabel ger bara 100 Mbit/s i stället för 1 000. Vad är den troligaste orsaken?
+- The computer is old ¦ Datorn är gammal
++ One of the eight wires has no contact ¦ En av de åtta trådarna har ingen kontakt
+= 1 Gbit/s needs all four pairs. 100 Mbit/s manages with two. ¦ 1 Gbit/s behöver alla fyra paren. 100 Mbit/s klarar sig med två.
+## follow-the-way | Follow the way through the network ¦ Följ vägen genom nätet
+`ping` asks if someone is there. `tracert` shows each router on the way. `Test-NetConnection` tests a certain port. ¦ `ping` frågar om någon är där. `tracert` visar varje router på vägen. `Test-NetConnection` testar en viss port.
+~~~sh The order system on 10.30.0.20, port 1433, does not answer. Find out where it stops. ¦ Ordersystemet på 10.30.0.20, port 1433, svarar inte. Ta reda på var det tar stopp.
+@cmd ping 10\.30\.0\.20
+Reply from 10.30.0.20: bytes=32 time=3ms TTL=126
+@cmd tracert 10\.30\.0\.20
+  1    1 ms   10.10.0.1
+  2    2 ms   10.30.0.1
+  3    3 ms   10.30.0.20
+@cmd Test-NetConnection 10\.30\.0\.20 -Port 1433
+PingSucceeded    : True
+TcpTestSucceeded : False
+@cmd Test-NetConnection 10\.30\.0\.20 -Port 3389
+PingSucceeded    : True
+TcpTestSucceeded : True
+@goal Is the server there? `ping 10.30.0.20` ¦ Är servern där? `ping 10.30.0.20` :: out Reply from 10.30.0.20
+@goal Which way does it go? `tracert 10.30.0.20` ¦ Vilken väg går det? `tracert 10.30.0.20` :: out 10.30.0.1
+@goal Test the port: `Test-NetConnection 10.30.0.20 -Port 1433` ¦ Testa porten: `Test-NetConnection 10.30.0.20 -Port 1433` :: out TcpTestSucceeded : False
+@goal Compare with remote desktop, port 3389 ¦ Jämför med fjärrskrivbord, port 3389 :: out TcpTestSucceeded : True
+@solution
+ping 10.30.0.20
+tracert 10.30.0.20
+Test-NetConnection 10.30.0.20 -Port 1433
+Test-NetConnection 10.30.0.20 -Port 3389
+~~~
+? What do you now know? ¦ Vad vet du nu?
+- The network cable is broken ¦ Nätverkskabeln är trasig
++ The way is fine, but the service has stopped or a firewall closes port 1433 ¦ Vägen är hel, men tjänsten har stannat eller en brandvägg stänger port 1433
+- The server is switched off ¦ Servern är avstängd
+= Next step: is the database service running on the server? ¦ Nästa steg: är databastjänsten i gång på servern?

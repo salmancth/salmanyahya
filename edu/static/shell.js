@@ -3,7 +3,7 @@
   const HOME = '/home/student';
   class Shell {
     constructor(setup = {}) {
-      this.cwd = HOME; this.env = { HOME, USER: 'student', PATH: '/usr/local/bin:/usr/bin:/bin' }; this.F = {}; this.history = []; this.seen = []; this.code = 0; this.cmds = setup.cmds || [];
+      this.cwd = HOME; this.env = { HOME, USER: 'student', PATH: '/usr/local/bin:/usr/bin:/bin' }; this.F = {}; this.history = []; this.seen = []; this.code = 0; this.cmds = setup.cmds || []; this.win = this.cmds.some(c => /[A-Z][a-z]+-[A-Z]/.test(c.rx.source)); if (this.win) this.cmds = this.cmds.map(c => ({ ...c, rx: RegExp(c.rx.source, 'i'), after: c.after && RegExp(c.after.source, 'i') })); // Windows does not care about capital letters
       for (const d of ['/', '/etc', '/home', HOME, '/tmp', '/var', '/var/log', '/opt', '/srv']) this.dir(d, d === HOME || d === '/tmp' ? 'student' : 'root');
       this.put('/etc/hostname', 'training\n', 'root'); this.put('/etc/passwd', 'root:x:0:0:root:/root:/bin/bash\nstudent:x:1000:1000:Student:/home/student:/bin/bash\n', 'root');
       for (const f of setup.files || []) { const p = this.abs(f.path); this.mk(p.slice(0, p.lastIndexOf('/')) || '/', p.startsWith(HOME) ? 'student' : 'root'); if (f.dir) this.dir(p, f.owner || (p.startsWith(HOME) ? 'student' : 'root')); else this.put(p, f.text, f.owner || (p.startsWith(HOME) ? 'student' : 'root'), f.mode); }
@@ -31,7 +31,12 @@
     }
     expand(g) { const plain = g.replace(/\u0001/g, ''), rx = s => RegExp('^' + s.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\u0001\*/g, '[^/]*').replace(/\u0001\?/g, '[^/]') + '$'), k = g.lastIndexOf('/'), base = k < 0 ? '' : g.slice(0, k + 1), tail = g.slice(k + 1); if (base.includes('\u0001')) return [plain]; const r = rx(tail), hit = this.kids(this.abs(base || '.')).map(x => x.split('/').pop()).filter(n => r.test(n) && (n[0] !== '.' || tail[0] === '.')).map(n => base + n); return hit.length ? hit : [plain]; }
     run(line) { this.history.push(line); let r; try { r = this.exec(line); } catch (e) { this.code = 2; r = { out: '', err: e.message + '\n' }; } this.seen.push({ line, out: r.out, ok: this.code === 0 }); return r; }
+    own(line, su) {
+      for (const c of [...this.cmds].reverse()) if (c.rx.test(line) && (!c.after || this.seen.some(s => s.ok && c.after.test(s.line)) )) { if (c.root && !su) return { err: `${line.split(' ')[0]}: permission denied (try sudo)` }; return c.fail ? { err: c.out.replace(/\n$/, '') } : { out: c.out }; }
+    }
     exec(text, su) {
+      // a whole line that the exercise knows, with its quotes and backslashes: PowerShell and other systems
+      const own = /[\\'"@()|]/.test(text) && this.own(text.trim(), su); if (own) { this.code = own.err ? 1 : 0; return { out: own.out || '', err: own.err ? own.err + '\n' : '' }; }
       const f = /^\s*for\s+(\w+)\s+in\s+([\s\S]*?)\s*(?:;|\n)\s*do\s+([\s\S]*?)(?:;|\n)\s*done\s*;?\s*(\|[\s\S]*)?$/.exec(text);
       if (f) { let out = '', err = ''; for (const { w } of this.lex(f[2], su)) { this.env[f[1]] = w; const r = this.exec(f[3], su); out += r.out; err += r.err; } if (f[4]) { const r = this.pipe(this.lex(f[4].slice(1), su), out, su); return { out: r.out, err: err + r.err }; } return { out, err }; }
       let out = '', err = '', part = [], skip = false; const parts = []; const cut = this.split(text);
@@ -54,7 +59,7 @@
     ls(p, long, all, name) { const row = (q, n) => { const f = this.F[q]; if (!long) return n; const m = f.mode, r = [6, 3, 0].map(s => (m >> s & 4 ? 'r' : '-') + (m >> s & 2 ? 'w' : '-') + (m >> s & 1 ? 'x' : '-')).join(''); return `${f.dir ? 'd' : '-'}${r} ${f.owner.padEnd(8)}${String(f.dir ? 4096 : f.size || f.text.length).padStart(8)} ${n}`; }; const f = this.F[p]; if (!f.dir) return row(p, name) + '\n'; const k = this.kids(p).filter(x => all || x.split('/').pop()[0] !== '.').map(x => row(x, x.split('/').pop())); return k.length ? k.join(long ? '\n' : '  ') + '\n' : ''; }
     cmd(a, inp, su) {
       if (a[0] === 'sudo') { a = a.slice(1); if (!a.length) return { err: 'usage: sudo command' }; su = true; }
-      const line = a.join(' '); for (const c of [...this.cmds].reverse()) if (c.rx.test(line) && (!c.after || this.seen.some(s => s.ok && c.after.test(s.line)) )) { if (c.root && !su) return { err: `${a[0]}: permission denied (try sudo)` }; return c.fail ? { err: c.out.replace(/\n$/, '') } : { out: c.out }; }
+      const own = this.own(a.join(' '), su); if (own) return own;
       const c = a[0], rest = a.slice(1), fl = [], ar = []; let opt = {}; const VAL = { head: 'n', tail: 'n', cut: 'df', sort: 'kt', awk: 'F', grep: 'mAB', mkdir: 'm' }[c] || '';
       for (let i = 0; i < rest.length; i++) { const x = rest[i]; if (/^-./.test(x) && !['echo', 'find', 'chmod', 'test', 'printf', 'expr'].includes(c)) { if (/^-\d+$/.test(x) && 'head tail'.includes(c)) { opt.n = x.slice(1); continue; } if (x.startsWith('--')) { fl.push(x); continue; } const k = [...x.slice(1)]; for (let j = 0; j < k.length; j++) { if (VAL.includes(k[j])) { opt[k[j]] = k.slice(j + 1).join('') || rest[++i]; break; } fl.push(k[j]); } } else ar.push(x); }
       const has = f => fl.includes(f), lines = t => t === '' ? [] : t.replace(/\n$/, '').split('\n'), nl = a => a.length ? a.join('\n') + '\n' : '', P = x => this.abs(x);
@@ -115,7 +120,7 @@
     met(g) {
       const [k, ...r] = g.split(' '), s = r.join(' '), P = this.abs(r[0] || ''), f = this.F[P], t = r.slice(1).join(' ');
       switch (k) { case 'cwd': return this.cwd === P; case 'exists': return !!f; case 'gone': return !f; case 'mode': return !!f && f.mode === parseInt(r[1], 8); case 'owner': return !!f && f.owner === r[1]; case 'has': return !!f && !f.dir && f.text.includes(t); case 'lacks': return !!f && !f.dir && !f.text.includes(t); case 'is': return !!f && !f.dir && f.text.trim() === t.replace(/\\n/g, '\n').trim();
-        case 'ran': { const x = RegExp(s); return this.seen.some(y => y.ok && x.test(y.line)); } case 'out': return this.seen.some(y => y.ok && y.out.includes(s.replace(/\\n/g, '\n'))); case 'only': return this.seen.some(y => y.ok && y.out.trim().split('\n').map(z => z.trim().replace(/\s+/g, ' ')).join('|') === s); }
+        case 'ran': { const x = RegExp(s, this.win ? 'i' : ''); return this.seen.some(y => y.ok && x.test(y.line)); } case 'out': return this.seen.some(y => y.ok && y.out.includes(s.replace(/\\n/g, '\n'))); case 'only': return this.seen.some(y => y.ok && y.out.trim().split('\n').map(z => z.trim().replace(/\s+/g, ' ')).join('|') === s); }
       throw Error('unknown goal ' + g);
     }
   }

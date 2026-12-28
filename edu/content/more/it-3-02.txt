@@ -1,0 +1,320 @@
++++ Servers and virtualisation ¦ Servrar och virtualisering
+## what-a-server-is | What makes a server a server? ¦ Vad gör en server till en server?
+A server is a computer that serves others. The hardware often has two power supplies, memory that corrects errors (ECC) and disks that can be changed while it runs. But the real difference is that nobody works on it: it does its job and is otherwise left in peace. ¦ En server är en dator som betjänar andra. Hårdvaran har ofta två nätaggregat, minne som rättar fel (ECC) och diskar som går att byta under drift. Men den verkliga skillnaden är att ingen arbetar vid den: den gör sitt jobb och får annars vara i fred.
+Prefer one role per server. If the printer server crashes, sign-in should not disappear. ¦ Ha helst en roll per server. Om skrivarservern kraschar ska inte inloggningen försvinna.
+~~~sort Good together | Keep apart ¦ Bra ihop | Håll isär
+A file server and its search index ¦ En filserver och dess sökindex = 1
+Domain controller and a web server on the internet ¦ Domänkontrollant och en webbserver mot internet = 2
+Backup and what is to be backed up ¦ Backup och det som ska säkerhetskopieras = 2
+DNS and domain controller ¦ DNS och domänkontrollant = 1
+~~~
+? You find an administrator who surfs the web on the server. What is the problem? ¦ Du hittar en administratör som surfar på servern. Vad är problemet?
+- It uses memory ¦ Det tar minne
++ One bad page runs with the highest rights on an important machine ¦ En enda dålig sida körs med högsta rättigheter på en viktig maskin
+= Manage servers from your own computer, with tools such as Windows Admin Center. ¦ Hantera servrar från din egen dator, med verktyg som Windows Admin Center.
+## raid-levels | RAID: disks that cover for each other ¦ RAID: diskar som täcker upp för varandra
+| Level | How | Can lose | Space with n disks | ¦ | Nivå | Hur | Tål att förlora | Plats med n diskar |
+| RAID 1 | a mirror | 1 | half | ¦ | RAID 1 | spegel | 1 | hälften |
+| RAID 5 | parity | 1 | n - 1 | ¦ | RAID 5 | paritet | 1 | n - 1 |
+| RAID 6 | double parity | 2 | n - 2 | ¦ | RAID 6 | dubbel paritet | 2 | n - 2 |
+| RAID 10 | mirrors in a row | 1 per pair | half | ¦ | RAID 10 | speglar i rad | 1 per par | hälften |
+~~~calc
+6 disks of 8 TB in RAID 6. How much space? ¦ 6 diskar på 8 TB i RAID 6. Hur mycket plats? = 32 ± 0 TB
+The same in RAID 10? ¦ Samma i RAID 10? = 24 ± 0 TB
+Rebuilding reads 8 TB at 150 MB/s. How many hours? ¦ Återuppbyggnaden läser 8 TB med 150 MB/s. Hur många timmar? = 14.8 ± 0.4 h
+~~~
+? Why is RAID 6 chosen for large disks? ¦ Varför väljs RAID 6 för stora diskar?
+- It is faster to write to ¦ Den är snabbare att skriva till
++ One more disk may break during the long rebuild ¦ En disk till kan gå sönder under den långa återuppbyggnaden
+= RAID protects against a broken disk. It does not protect against deletion, viruses or fire. It is not a backup. ¦ RAID skyddar mot en trasig disk. Det skyddar inte mot radering, virus eller brand. Det är inte backup.
+## virtual-machines | Virtual machines ¦ Virtuella maskiner
+A **hypervisor** (Hyper-V, VMware, Proxmox) shares one physical server between many virtual ones. Each believes it has a computer of its own. They can be moved, copied and restored as files. ¦ En **hypervisor** (Hyper-V, VMware, Proxmox) delar en fysisk server mellan många virtuella. Var och en tror att den har en egen dator. De går att flytta, kopiera och återställa som filer.
+~~~sh The virtual server `web1` is slow. Look at it from the host and give it more memory. ¦ Den virtuella servern `web1` är seg. Titta från värden och ge den mer minne.
+@cmd Get-VM(?: (?:-Name )?web1)?
+Name  State    CPUUsage(%)  MemoryAssigned(M)  Uptime
+web1  Running  12           2048               41.03:12:44
+@cmd Get-VMMemory (?:-VMName )?web1
+VMName  DynamicMemoryEnabled  Startup(MB)  Demand(MB)
+web1    False                 2048         3890
+@fail Set-VMMemory (?:-VMName )?web1 -StartupBytes 4GB
+Cannot change the memory while the virtual machine is running. Stop it first, at an agreed time.
+@cmd Stop-VM (?:-Name )?web1
+@cmd Set-VMMemory (?:-VMName )?web1 -StartupBytes 4GB | after Stop-VM
+@cmd Start-VM (?:-Name )?web1 | after Set-VMMemory
+@cmd Get-VM(?: (?:-Name )?web1)? | after Start-VM
+Name  State    CPUUsage(%)  MemoryAssigned(M)  Uptime
+web1  Running  9            4096               00:00:21
+@goal Look at it: `Get-VM web1` ¦ Titta på den: `Get-VM web1` :: out 2048
+@goal How much does it want? `Get-VMMemory web1` ¦ Hur mycket vill den ha? `Get-VMMemory web1` :: out 3890
+@goal Stop, give it 4 GB with `Set-VMMemory web1 -StartupBytes 4GB`, and start ¦ Stoppa, ge den 4 GB med `Set-VMMemory web1 -StartupBytes 4GB`, och starta :: ran Start-VM
+@goal Check ¦ Kontrollera :: out 4096
+@solution
+Get-VM web1
+Get-VMMemory web1
+Stop-VM web1
+Set-VMMemory web1 -StartupBytes 4GB
+Start-VM web1
+Get-VM web1
+~~~
+? A server gets 16 virtual processors although it needs 2, and becomes slower. Why? ¦ En server får 16 virtuella processorer fast den behöver 2, och blir långsammare. Varför?
+- Windows cannot count that far ¦ Windows kan inte räkna så långt
++ The host must find many free cores for it at the same time ¦ Värden måste hitta många lediga kärnor åt den samtidigt
+= Give what is needed, measure, and add. ¦ Ge det som behövs, mät, och lägg till.
+## snapshots | Snapshots are not backups ¦ Ögonblicksbilder är inte backup
+A snapshot remembers how the disk was, and writes all changes in a file beside it. Perfect for one hour before an update. If it is forgotten, the file grows until the storage is full. ¦ En ögonblicksbild (snapshot) minns hur disken var och skriver alla ändringar i en fil bredvid. Perfekt en timme före en uppdatering. Om den glöms bort växer filen tills lagringen är full.
+~~~order Update a server safely ¦ Uppdatera en server säkert
+Check that last night's backup succeeded ¦ Kontrollera att nattens backup lyckades
+Take a snapshot ¦ Ta en ögonblicksbild
+Update and restart ¦ Uppdatera och starta om
+Test with someone who uses the system ¦ Testa med någon som använder systemet
+Delete the snapshot within a day or so ¦ Ta bort ögonblicksbilden inom något dygn
+~~~
+? Why should you be careful with going back to an old snapshot of a database server? ¦ Varför ska du vara försiktig med att gå tillbaka till en gammal ögonblicksbild av en databasserver?
+- It takes a long time ¦ Det tar lång tid
++ Everything that customers have done since then disappears ¦ Allt som kunderna har gjort sedan dess försvinner
+= A snapshot moves the whole machine back in time, data included. ¦ En ögonblicksbild flyttar hela maskinen bakåt i tiden, även datan.
+## clusters | Clusters that take over ¦ Kluster som tar över
+With several hosts and shared storage, virtual machines are started on another host if one breaks. The cluster must have a **majority** (quorum) to dare to continue. Otherwise both halves could believe that they are alone. ¦ Med flera värdar och delad lagring startas virtuella maskiner på en annan värd om en går sönder. Klustret måste ha **majoritet** (kvorum) för att våga fortsätta. Annars kan båda halvorna tro att de är ensamma.
+~~~calc
+Three hosts with 256 GB each. How much may the virtual machines use in total if one host must be able to break? ¦ Tre värdar med 256 GB var. Hur mycket får de virtuella maskinerna använda totalt om en värd ska kunna gå sönder? = 512 ± 0 GB
+5 votes. How many must be left? ¦ 5 röster. Hur många måste vara kvar? = 3 ± 0
+4 votes. How many must be left? ¦ 4 röster. Hur många måste vara kvar? = 3 ± 0
+~~~
+? A cluster with two nodes: what is the third vote for? ¦ Ett kluster med två noder: vad är den tredje rösten till för?
+- More speed ¦ Mer fart
++ To decide who continues when they lose contact with each other ¦ Att avgöra vem som fortsätter när de tappar kontakten med varandra
+= It is called a witness, and can be a small file share or a cloud account. ¦ Den kallas vittne (witness), och kan vara en liten filyta eller ett molnkonto.
+## containers-intro | Containers ¦ Containrar
+A virtual machine has a whole operating system of its own. A **container** shares the host's kernel and only has the program and what it needs. It starts in a second and takes megabytes instead of gigabytes. ¦ En virtuell maskin har ett helt eget operativsystem. En **container** delar värdens kärna och har bara programmet och det som det behöver. Den startar på en sekund och tar megabyte i stället för gigabyte.
+~~~sort Virtual machine | Container ¦ Virtuell maskin | Container
+An old Windows program that requires its own version of Windows ¦ Ett gammalt Windowsprogram som kräver en egen Windowsversion = 1
+Ten copies of a web service that must start quickly ¦ Tio kopior av en webbtjänst som måste starta snabbt = 2
+A domain controller ¦ En domänkontrollant = 1
+The same environment on the developer's computer and in operation ¦ Samma miljö på utvecklarens dator och i drift = 2
+~~~
+? Where should a container's data be stored? ¦ Var ska en containers data sparas?
+- Inside the container ¦ Inuti containern
++ In a volume or database outside it ¦ I en volym eller databas utanför
+= The container is thrown away and replaced at each update. ¦ Containern kastas och ersätts vid varje uppdatering.
+## patch-servers | Update servers without stress ¦ Uppdatera servrar utan stress
+~~~order A monthly routine ¦ En månadsrutin
+Read what the month's updates concern, and known problems ¦ Läs vad månadens uppdateringar gäller, och kända problem
+Update the test servers ¦ Uppdatera testservrarna
+Wait a few days ¦ Vänta några dagar
+Update the first half of each pair ¦ Uppdatera första halvan av varje par
+Check that the services work ¦ Kontrollera att tjänsterna fungerar
+Update the other half ¦ Uppdatera andra halvan
+Report which servers failed and why ¦ Rapportera vilka servrar som misslyckades och varför
+~~~
+~~~py Write `waves(servers)`: `servers` is a dictionary from name to partner (or `None`). Divide the servers into two waves so that partners never end up in the same one, alphabetically within the wave. The partner who comes first in the alphabet is in the first wave. Those without a partner go in the last. ¦ Skriv `waves(servers)`: `servers` är en ordbok från namn till partner (eller `None`). Dela servrarna i två vågor så att partner aldrig hamnar i samma, i bokstavsordning inom vågen. Den partner som kommer först i alfabetet är i den första. De utan partner hamnar i den sista.
+def waves(servers):
+    return sorted(servers), []
+
+print(waves({"dc1": "dc2", "dc2": "dc1", "web1": "web2", "web2": "web1", "print": None}))
+--- check
+EQ('waves({"dc1": "dc2", "dc2": "dc1", "web1": "web2", "web2": "web1", "print": None})', (["dc1", "web1"], ["dc2", "print", "web2"]))
+EQ('waves({})', ([], []))
+--- solution
+def waves(servers):
+    first = sorted(name for name, partner in servers.items() if partner and name < partner)
+    return first, sorted(set(servers) - set(first))
+
+print(waves({"dc1": "dc2", "dc2": "dc1", "web1": "web2", "web2": "web1", "print": None}))
+~~~
+? "Never touch a running system." What is wrong with that? ¦ "Rör aldrig ett system som fungerar." Vad är fel med det?
+- Nothing ¦ Inget
++ It becomes more dangerous for each month, until nobody dares ¦ Det blir farligare för varje månad, tills ingen vågar
+= Small changes often are safer than large ones seldom. ¦ Små ändringar ofta är säkrare än stora sällan.
++++ Automate with PowerShell ¦ Automatisera med PowerShell
+## objects-in-the-pipe | Objects in the pipe ¦ Objekt i röret
+In PowerShell objects flow through the pipe and not text. You choose with `Where-Object`, sort with `Sort-Object` and choose columns with `Select-Object`. ¦ I PowerShell rinner objekt genom röret och inte text. Du väljer med `Where-Object`, sorterar med `Sort-Object` och väljer kolumner med `Select-Object`.
+~~~sh Find services that should run automatically but have stopped. ¦ Hitta tjänster som ska köra automatiskt men har stannat.
+@cmd Get-Service
+Status   Name       StartType
+Running  Dnscache   Automatic
+Stopped  Fax        Manual
+Stopped  W32Time    Automatic
+Running  Spooler    Automatic
+@cmd Get-Service \| Where-Object (?:Status -eq '?Stopped'?|\{ ?\$_\.Status -eq '?Stopped'? ?\})
+Status   Name       StartType
+Stopped  Fax        Manual
+Stopped  W32Time    Automatic
+@cmd Get-Service \| Where-Object \{ ?\$_\.Status -eq 'Stopped' -and \$_\.StartType -eq 'Automatic' ?\}
+Status   Name       StartType
+Stopped  W32Time    Automatic
+@goal Show all: `Get-Service` ¦ Visa alla: `Get-Service` :: out Dnscache
+@goal Only the stopped: `Get-Service | Where-Object Status -eq Stopped` ¦ Bara de stoppade: `Get-Service | Where-Object Status -eq Stopped` :: ran Where-Object
+@goal Stopped **and** automatic: `Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }` ¦ Stoppade **och** automatiska: `Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }` :: only Status   Name       StartType\nStopped  W32Time    Automatic
+@solution
+Get-Service
+Get-Service | Where-Object Status -eq Stopped
+Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }
+~~~
+? What does $_ mean? ¦ Vad betyder $_?
+- The last error ¦ Det senaste felet
++ The object that is in the pipe right now ¦ Objektet som är i röret just nu
+= Read it as "this one". ¦ Läs det som "den här".
+## ps-variables | Variables, lists and hash tables ¦ Variabler, listor och hashtabeller
+```
+$name = "PC-014"
+$servers = @("web1", "web2", "db1")
+$servers[0]                         # web1
+$user = @{ Name = "Kim"; Dept = "Sales" }
+$user.Dept                          # Sales
+"The computer is called $name"      # values are filled in ¦ värden fylls i
+'The computer is called $name'      # exactly as written ¦ precis som det står
+"Free: $($disk.Free / 1GB) GB"      # calculations need $( ) ¦ beräkningar behöver $( )
+```
+~~~fill Write the expression. ¦ Skriv uttrycket.
+The third server in `$servers` ¦ Den tredje servern i `$servers` = $servers[2]
+The number of elements in `$servers` ¦ Antalet element i `$servers` = $servers.Count|$servers.Length|@($servers).Count
+The name in `$user` ¦ Namnet i `$user` = $user.Name|$user['Name']|$user["Name"]
+~~~
+? "Price: $5" becomes "Price: ". Why? ¦ "Pris: $5" blir "Pris: ". Varför?
+- 5 is not text ¦ 5 är inte text
++ PowerShell looks for a variable called $5 ¦ PowerShell letar efter en variabel som heter $5
+= Use single quotation marks, or `$ with a backtick in front. ¦ Använd enkla citattecken, eller `$ med en grav accent framför.
+## ps-loops-and-conditions | Loops and conditions ¦ Loopar och villkor
+```
+foreach ($s in $servers) {
+    if (Test-Connection $s -Count 1 -Quiet) {
+        "$s answers"
+    } else {
+        "$s is silent"
+    }
+}
+```
+| Operator | Means | ¦ | Operator | Betyder |
+| `-eq` `-ne` | equal, not equal | ¦ | `-eq` `-ne` | lika, inte lika |
+| `-gt` `-lt` `-ge` | greater, less, at least | ¦ | `-gt` `-lt` `-ge` | större, mindre, minst |
+| `-like "web*"` | with wildcard | ¦ | `-like "web*"` | med jokertecken |
+| `-match "^web\d+$"` | regular expression | ¦ | `-match "^web\d+$"` | reguljärt uttryck |
+~~~fill Which operator? ¦ Vilken operator?
+More than 90 ¦ Mer än 90 = -gt
+The name begins with `srv` (with a star) ¦ Namnet börjar med `srv` (med en stjärna) = -like
+Not equal to ¦ Inte lika med = -ne
+~~~
+? if ($a = 5) is always true. What is wrong? ¦ if ($a = 5) är alltid sant. Vad är fel?
++ = gives a value, it should be -eq ¦ = ger ett värde, det ska vara -eq
+- 5 should be in quotation marks ¦ 5 ska stå inom citattecken
+= A classic trap for those who know other languages. ¦ En klassisk fälla för den som kan andra språk.
+## ps-csv | Many at once from a CSV file ¦ Många på en gång från en CSV-fil
+```
+Import-Csv .\new.csv | ForEach-Object {
+    New-ADUser -Name $_.Name -SamAccountName $_.Login -Department $_.Dept -WhatIf
+}
+```
+`-WhatIf` first. Read the whole list. Then remove it. ¦ `-WhatIf` först. Läs hela listan. Ta sedan bort det.
+~~~sh Create two accounts from the file, first as a test. ¦ Skapa två konton från filen, först som ett prov.
+@file /home/student/new.csv
+Name,Login,Dept
+Kim Berg,kimber,Sales
+Alex Lund,alelun,Stock
+@cmd Import-Csv new\.csv
+Name       Login   Dept
+Kim Berg   kimber  Sales
+Alex Lund  alelun  Stock
+@cmd Import-Csv new\.csv \| New-ADUser -WhatIf
+What if: Performing the operation "New" on target "CN=Kim Berg".
+What if: Performing the operation "New" on target "CN=Alex Lund".
+@cmd Import-Csv new\.csv \| New-ADUser
+@cmd Get-ADUser -Filter \* \| Select-Object Name | after Import-Csv new.csv \| New-ADUser$
+Name
+Administrator
+Kim Berg
+Alex Lund
+@goal Look at the file as objects: `Import-Csv new.csv` ¦ Titta på filen som objekt: `Import-Csv new.csv` :: out kimber
+@goal Test: `Import-Csv new.csv | New-ADUser -WhatIf` ¦ Prova: `Import-Csv new.csv | New-ADUser -WhatIf` :: out What if:
+@goal Do it, without `-WhatIf` ¦ Gör det, utan `-WhatIf` :: ran New-ADUser$
+@goal Check: `Get-ADUser -Filter * | Select-Object Name` ¦ Kontrollera: `Get-ADUser -Filter * | Select-Object Name` :: out Alex Lund
+@solution
+Import-Csv new.csv
+Import-Csv new.csv | New-ADUser -WhatIf
+Import-Csv new.csv | New-ADUser
+Get-ADUser -Filter * | Select-Object Name
+~~~
+? å, ä and ö become strange characters. What do you do? ¦ å, ä och ö blir konstiga tecken. Vad gör du?
+- Replace them with a and o ¦ Byter dem mot a och o
++ Add -Encoding UTF8, and save the file as UTF-8 ¦ Lägger till -Encoding UTF8, och sparar filen som UTF-8
+= People's names should be right. ¦ Människors namn ska vara rätt.
+## ps-functions | Functions with parameters ¦ Funktioner med parametrar
+```
+function Get-DiskReport {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] [string[]] $ComputerName,
+        [int] $WarnBelow = 15
+    )
+    foreach ($c in $ComputerName) {
+        $d = Get-Volume -CimSession $c -DriveLetter C
+        [pscustomobject]@{
+            Computer = $c
+            Free     = [math]::Round($d.SizeRemaining / $d.Size * 100)
+        }
+    }
+}
+```
+Return **objects**, not ready-made text. Then the next person can sort, filter and export. ¦ Returnera **objekt**, inte färdig text. Då kan nästa person sortera, filtrera och exportera.
+~~~sort Good for reuse | Bad ¦ Bra att återanvända | Dåligt
+Returns [pscustomobject] ¦ Returnerar [pscustomobject] = 1
+Write-Host "disk ok" in green ¦ Write-Host "disk ok" i grönt = 2
+The computer's name as a parameter ¦ Datorns namn som parameter = 1
+The server's name written into the code ¦ Serverns namn inskrivet i koden = 2
+~~~
+? What does Mandatory do if you forget the value? ¦ Vad gör Mandatory om du glömmer värdet?
+- Uses an empty text ¦ Använder en tom text
++ Asks for it ¦ Frågar efter det
+= In a scheduled job nobody answers, so always give the value there. ¦ I ett schemalagt jobb svarar ingen, så ge alltid värdet där.
+## ps-errors | Handle errors ¦ Hantera fel
+Most errors do not stop a script: it goes on with the next line. Add `-ErrorAction Stop` so that `try` can catch them. ¦ De flesta fel stoppar inte ett skript: det fortsätter med nästa rad. Lägg till `-ErrorAction Stop` så att `try` kan fånga dem.
+```
+$ErrorActionPreference = "Stop"
+try {
+    Copy-Item \\files\src\* D:\Backup -Recurse
+    Remove-Item \\files\src\* -Recurse
+} catch {
+    Write-Error "Stopped: $($_.Exception.Message)"
+    exit 1
+}
+```
+~~~order Why "Stop" matters: the copying fails, without "Stop". ¦ Varför "Stop" spelar roll: kopieringen misslyckas, utan "Stop".
+Copy-Item: the disk is full, red text ¦ Copy-Item: disken är full, röd text
+The script goes on ¦ Skriptet fortsätter
+Remove-Item deletes the originals ¦ Remove-Item tar bort originalen
+The job reports "finished" ¦ Jobbet rapporterar "klart"
+Somebody notices it three weeks later ¦ Någon märker det tre veckor senare
+~~~
+? What does exit 1 tell Task Scheduler? ¦ Vad säger exit 1 till Schemaläggaren?
+- That it should run again ¦ Att den ska köras igen
++ That it failed ¦ Att det misslyckades
+= 0 is good, everything else is an error. Watch that number. ¦ 0 är bra, allt annat är fel. Övervaka det talet.
+## ps-remoting | One command on fifty computers ¦ Ett kommando på femtio datorer
+```
+Invoke-Command -ComputerName (Get-Content servers.txt) -ScriptBlock {
+    Get-HotFix | Sort-Object InstalledOn | Select-Object -Last 1
+}
+```
+The commands run **there**, at the same time, and only the answers come back. ¦ Kommandona körs **där**, samtidigt, och bara svaren kommer tillbaka.
+~~~sh Which server is not updated? ¦ Vilken server är inte uppdaterad?
+@cmd Invoke-Command -ComputerName web1,web2,db1 -ScriptBlock \{ ?Get-HotFix \| Select-Object -Last 1 ?\}
+PSComputerName  HotFixID   InstalledOn
+web1            KB5048667  2026-12-10
+web2            KB5048667  2026-12-10
+db1             KB5043080  2026-09-12
+@cmd Enter-PSSession (?:-ComputerName )?db1
+[db1]: connected
+@cmd Get-Service wuauserv | after Enter-PSSession
+Status   Name      StartType
+Stopped  wuauserv  Disabled
+@goal Ask all three: `Invoke-Command -ComputerName web1,web2,db1 -ScriptBlock { Get-HotFix | Select-Object -Last 1 }` ¦ Fråga alla tre: `Invoke-Command -ComputerName web1,web2,db1 -ScriptBlock { Get-HotFix | Select-Object -Last 1 }` :: out KB5043080
+@goal Go to the one that is behind: `Enter-PSSession` ¦ Gå till den som ligger efter: `Enter-PSSession` :: out [db1]: connected
+@goal Look at the update service `wuauserv` ¦ Titta på uppdateringstjänsten `wuauserv` :: out Disabled
+@solution
+Invoke-Command -ComputerName web1,web2,db1 -ScriptBlock { Get-HotFix | Select-Object -Last 1 }
+Enter-PSSession db1
+Get-Service wuauserv
+~~~
+? You have found it switched off. Do you turn it on at once? ¦ Du har hittat den avstängd. Slår du på den direkt?
+- Yes ¦ Ja
++ First find out who turned it off and why ¦ Först tar du reda på vem som stängde av den och varför
+= Perhaps the database supplier has asked for it. Then a better solution is needed. ¦ Kanske har databasleverantören bett om det. Då behövs en bättre lösning.

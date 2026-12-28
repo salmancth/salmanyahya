@@ -335,11 +335,11 @@ class Links(HTMLParser):
         pass
 
 p = Links()
-p.feed('<p><a href="/one">1</a> <b>x</b> <a class="big" href="/two">2</a> <a name="x">3</a></p>')
+p.feed('<p><a href="one.html">1</a> <b>x</b> <a class="big" href="two.html">2</a> <a name="x">3</a></p>')
 print(p.found)
 --- check
-_p = Links(); _p.feed('<p><a href="/one">1</a> <link href="no.css"> <a class="big" href="/two">2</a> <a name="x">3</a></p>')
-assert _p.found == ["/one", "/two"], f'{{The page has the links /one and /two, but you found¦Sidan har länkarna /one och /two, men du hittade}} {_p.found}'
+_p = Links(); _p.feed('<p><a href="one.html">1</a> <link href="no.css"> <a class="big" href="two.html">2</a> <a name="x">3</a></p>')
+assert _p.found == ["one.html", "two.html"], f'{{The page has the links one.html and two.html, but you found¦Sidan har länkarna one.html och two.html, men du hittade}} {_p.found}'
 --- solution
 from html.parser import HTMLParser
 
@@ -354,7 +354,7 @@ class Links(HTMLParser):
             self.found.append(address)
 
 p = Links()
-p.feed('<p><a href="/one">1</a> <b>x</b> <a class="big" href="/two">2</a> <a name="x">3</a></p>')
+p.feed('<p><a href="one.html">1</a> <b>x</b> <a class="big" href="two.html">2</a> <a name="x">3</a></p>')
 print(p.found)
 ~~~
 ? The program worked yesterday but finds nothing today. What is the most likely reason? ¦ Programmet fungerade i går men hittar inget i dag. Vad är det troligaste skälet?

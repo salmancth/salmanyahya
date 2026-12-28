@@ -1,0 +1,320 @@
++++ Protocols in depth ¦ Mer om protokoll
+## tcp-handshake | How TCP opens a conversation ¦ Hur TCP öppnar ett samtal
+Before anything is sent the two agree in three steps: SYN, SYN-ACK, ACK. After that each part is numbered, acknowledged, and sent again if it is lost. ¦ Innan något skickas kommer de två överens i tre steg: SYN, SYN-ACK, ACK. Sedan numreras varje del, kvitteras och skickas igen om den försvinner.
+~~~order Open, talk and close ¦ Öppna, prata och stäng
+SYN: may we talk? ¦ SYN: får vi prata?
+SYN-ACK: yes, and may I? ¦ SYN-ACK: ja, och får jag?
+ACK: yes ¦ ACK: ja
+Data in both directions ¦ Data åt båda håll
+FIN: I am finished ¦ FIN: jag är klar
+~~~
+| You see | It usually means | ¦ | Du ser | Det betyder oftast |
+| Answer RST ("refused") | the server is there, but nothing listens on the port | ¦ | Svar RST ("refused") | servern finns, men inget lyssnar på porten |
+| No answer (timeout) | a firewall throws it away, or the server is gone | ¦ | Inget svar (timeout) | en brandvägg kastar det, eller servern är borta |
+? "Connection refused" comes at once. What is it not? ¦ "Connection refused" kommer direkt. Vad är det inte?
+- A stopped service ¦ En stoppad tjänst
++ A server that is switched off ¦ En avstängd server
+= Someone must be there to refuse. ¦ Någon måste finnas där för att neka.
+## http-codes | Codes from web servers ¦ Koder från webbservrar
+| Code | Meaning | Whose problem? | ¦ | Kod | Betydelse | Vems problem? |
+| 200 | OK | nobody's | ¦ | 200 | OK | ingens |
+| 301, 302 | moved | nobody's | ¦ | 301, 302 | flyttad | ingens |
+| 401, 403 | not signed in, not allowed | the client's | ¦ | 401, 403 | inte inloggad, inte tillåten | klientens |
+| 404 | does not exist | the client's | ¦ | 404 | finns inte | klientens |
+| 500 | the program on the server crashed | the server's | ¦ | 500 | programmet på servern kraschade | serverns |
+| 502, 503, 504 | what lies behind does not answer | the server's | ¦ | 502, 503, 504 | det som ligger bakom svarar inte | serverns |
+~~~fill Which code? ¦ Vilken kod?
+The page has been deleted ¦ Sidan har tagits bort = 404|410
+You are signed in but lack permission ¦ Du är inloggad men saknar behörighet = 403
+The web server is up, but the application behind it does not answer in time ¦ Webbservern är uppe, men programmet bakom svarar inte i tid = 504
+~~~
+? Everyone gets 503 after a campaign was sent out. What do you suspect? ¦ Alla får 503 efter att en kampanj skickats ut. Vad misstänker du?
+- Wrong password ¦ Fel lösenord
++ The server cannot manage the number of visitors ¦ Servern klarar inte antalet besökare
+= 503 means "temporarily unavailable", often overload. ¦ 503 betyder "tillfälligt otillgänglig", ofta överbelastning.
+## certificates | HTTPS and certificates ¦ HTTPS och certifikat
+A certificate says "this key belongs to example.com", signed by someone the computer trusts. The encryption then hides the content on the way. ¦ Ett certifikat säger "den här nyckeln hör till example.com", undertecknat av någon datorn litar på. Krypteringen döljer sedan innehållet på vägen.
+| Message | Cause | ¦ | Meddelande | Orsak |
+| has expired | nobody renewed it, or the computer's clock is wrong | ¦ | har gått ut | ingen förnyade det, eller så går datorns klocka fel |
+| wrong name | the certificate is for another address | ¦ | fel namn | certifikatet gäller en annan adress |
+| unknown issuer | home-made, or a link in the chain is missing | ¦ | okänd utfärdare | hemmagjort, eller en länk i kedjan saknas |
+~~~sort Expired | Wrong name | Unknown issuer ¦ Har gått ut | Fel namn | Okänd utfärdare
+All pages with HTTPS complain, and the computer thinks it is 2019 ¦ Alla sidor med HTTPS klagar, och datorn tror att det är 2019 = 1
+You open https://10.0.0.5 instead of the server's name ¦ Du öppnar https://10.0.0.5 i stället för serverns namn = 2
+A new switch shows a warning on its settings page ¦ En ny switch visar en varning på sin inställningssida = 3
+~~~
+? How do you avoid certificates expiring by surprise? ¦ Hur undviker du att certifikat går ut överraskande?
+- Choose a longer time ¦ Välja en längre tid
++ Renew automatically, and watch the date from outside ¦ Förnya automatiskt, och övervaka datumet utifrån
+= The permitted lifetime becomes shorter and shorter, so doing it by hand does not last. ¦ Den tillåtna livslängden blir allt kortare, så att göra det för hand håller inte.
+## how-email-travels | How e-mail travels ¦ Hur e-post reser
+SMTP sends, and IMAP reads. The sender's server asks DNS for the receiver's **MX record** and delivers there. ¦ SMTP skickar, och IMAP läser. Avsändarens server frågar DNS efter mottagarens **MX-post** och lämnar där.
+~~~order Kim (example.org) writes to Alex (example.net). ¦ Kim (example.org) skriver till Alex (example.net).
+Kim's program sends to the server of example.org ¦ Kims program skickar till servern för example.org
+The server asks DNS: which MX does example.net have? ¦ Servern frågar DNS: vilken MX har example.net?
+It connects to that server on port 25 ¦ Den ansluter till den servern på port 25
+The receiver checks the sender and filters spam ¦ Mottagaren kontrollerar avsändaren och filtrerar skräp
+The e-mail is put in Alex's mailbox ¦ Mejlet läggs i Alex brevlåda
+Alex's phone fetches it ¦ Alex telefon hämtar det
+~~~
+~~~sh Find out where e-mail to example.net goes. ¦ Ta reda på vart mejl till example.net går.
+@cmd nslookup -type=mx example\.net|Resolve-DnsName example\.net -Type MX
+example.net   MX preference = 10, mail exchanger = mx1.example.net
+example.net   MX preference = 20, mail exchanger = mx2.example.net
+@goal Ask for the MX record: `nslookup -type=mx example.net` ¦ Fråga efter MX-posten: `nslookup -type=mx example.net` :: out mx1.example.net
+@solution
+nslookup -type=mx example.net
+~~~
+? Which server is tried first, the one with 10 or 20? ¦ Vilken server provas först, den med 10 eller 20?
++ 10
+- 20
+= The lowest number has priority. The other one is the reserve. ¦ Lägsta talet har företräde. Den andra är reserv.
+## remote-protocols | SSH, RDP and VPN ¦ SSH, RDP och VPN
+| Tool | Gives | Port | ¦ | Verktyg | Ger | Port |
+| SSH | a command line on Linux, network equipment | 22 | ¦ | SSH | en kommandorad på Linux, nätverksutrustning | 22 |
+| RDP | the whole Windows desktop | 3389 | ¦ | RDP | hela Windows-skrivbordet | 3389 |
+| VPN | the whole computer becomes part of the network | varies | ¦ | VPN | hela datorn blir en del av nätet | varierar |
+Never open RDP straight to the internet. It is among the most common ways in for ransomware. ¦ Öppna aldrig RDP rakt mot internet. Det är en av de vanligaste vägarna in för utpressningsprogram.
+~~~sort SSH | RDP | VPN
+Change a setting in a switch ¦ Ändra en inställning i en switch = 1
+Help on a Windows server with a graphical program ¦ Hjälpa till på en Windowsserver med ett grafiskt program = 2
+Work from home with file shares and internal systems ¦ Arbeta hemifrån med filytor och interna system = 3
+~~~
+? A supplier wants to reach a server by RDP. What do you suggest? ¦ En leverantör vill nå en server med RDP. Vad föreslår du?
+- Open port 3389 for everyone ¦ Öppna port 3389 för alla
+- Change it to port 3390 ¦ Byta till port 3390
++ VPN or a jump server with two-step verification, open only when needed ¦ VPN eller hoppserver med tvåstegsverifiering, öppet bara när det behövs
+= Another port number is found within hours by those who search. ¦ Ett annat portnummer hittas inom timmar av den som letar.
+## time-and-ntp | The right time everywhere ¦ Rätt tid överallt
+All clocks drift. **NTP** (port 123) corrects them. If the clocks differ by more than five minutes, sign-in to the domain stops working, since Kerberos does not accept it. ¦ Alla klockor drar sig. **NTP** (port 123) rättar dem. Om klockorna skiljer mer än fem minuter slutar inloggning mot domänen fungera, eftersom Kerberos inte godtar det.
+~~~sh A computer cannot sign in to the domain. Check the clock and correct it. ¦ En dator kan inte logga in mot domänen. Kontrollera klockan och rätta den.
+@cmd w32tm /query /status
+Source: Local CMOS Clock
+Last Successful Sync Time: unspecified
+@cmd w32tm /stripchart /computer:dc1 /samples:1
+10:14:02, +00:07:41.2210000s
+@cmd w32tm /resync
+Sending resync command to local computer
+The command completed successfully.
+@cmd w32tm /stripchart /computer:dc1 /samples:1 | after w32tm /resync
+10:21:50, +00:00:00.0140000s
+@goal Where does it take the time from? `w32tm /query /status` ¦ Varifrån tar den tiden? `w32tm /query /status` :: out Local CMOS Clock
+@goal How wrong is it? `w32tm /stripchart /computer:dc1 /samples:1` ¦ Hur fel går den? `w32tm /stripchart /computer:dc1 /samples:1` :: out +00:07:41
+@goal Correct it: `w32tm /resync` ¦ Rätta den: `w32tm /resync` :: ran w32tm /resync
+@goal Measure again ¦ Mät igen :: out +00:00:00.01
+@solution
+w32tm /query /status
+w32tm /stripchart /computer:dc1 /samples:1
+w32tm /resync
+w32tm /stripchart /computer:dc1 /samples:1
+~~~
+? Why does correct time matter in logs? ¦ Varför är rätt tid viktigt i loggar?
+- They look better ¦ De ser bättre ut
++ Otherwise you cannot put events from several machines in order ¦ Annars går det inte att lägga händelser från flera maskiner i ordning
+= After a break-in that is the first thing you need. ¦ Efter ett intrång är det det första du behöver.
+## file-sharing-protocols | Share files in the network ¦ Dela filer i nätverket
+Windows shares files with **SMB** (port 445): `\\server\share`. Linux often uses NFS, and between companies SFTP is common. Old SMB version 1 must be off. ¦ Windows delar filer med **SMB** (port 445): `\\server\share`. Linux använder ofta NFS, och mellan företag är SFTP vanligt. Gamla SMB version 1 ska vara avstängt.
+~~~order `\\files\economy` cannot be opened. ¦ `\\files\economy` går inte att öppna.
+Does the name exist? nslookup files ¦ Finns namnet? nslookup files
+Does the server answer? ping files ¦ Svarar servern? ping files
+Is the port open? Test-NetConnection files -Port 445 ¦ Är porten öppen? Test-NetConnection files -Port 445
+Does the share exist? Get-SmbShare on the server ¦ Finns utdelningen? Get-SmbShare på servern
+Does the person have permission? Look at the groups ¦ Har personen behörighet? Titta på grupperna
+~~~
+? It works with \\10.0.0.8\economy but not with \\files\economy. What is wrong? ¦ Det fungerar med \\10.0.0.8\economy men inte med \\files\economy. Vad är fel?
+- Permissions ¦ Behörigheter
++ The name (DNS) ¦ Namnet (DNS)
+- The cable ¦ Kabeln
+= The same server and share, only another way of finding it. ¦ Samma server och utdelning, bara ett annat sätt att hitta dit.
++++ Tools in Windows ¦ Verktyg i Windows
+## powershell-first-steps | First steps in PowerShell ¦ Första stegen i PowerShell
+Commands are called Verb-Noun. Three help you to find the rest: `Get-Command` (which exist?), `Get-Help` (how?) and `Get-Member` (what does the answer contain?). ¦ Kommandon heter Verb-Substantiv. Tre hjälper dig att hitta resten: `Get-Command` (vilka finns?), `Get-Help` (hur?) och `Get-Member` (vad innehåller svaret?).
+~~~sh Find the command that restarts a service, and read how it is used. ¦ Hitta kommandot som startar om en tjänst, och läs hur det används.
+@cmd Get-Command -Noun Service
+Get-Service
+New-Service
+Restart-Service
+Start-Service
+Stop-Service
+@cmd Get-Help Restart-Service(?: -Examples)?
+Restart-Service [-Name] <string[]> [-Force] [-WhatIf]
+@cmd Restart-Service (?:-Name )?Spooler -WhatIf
+What if: Performing the operation "Restart-Service" on target "Print Spooler (Spooler)".
+@goal Which commands concern services? `Get-Command -Noun Service` ¦ Vilka kommandon gäller tjänster? `Get-Command -Noun Service` :: out Restart-Service
+@goal Read the help for `Restart-Service` ¦ Läs hjälpen för `Restart-Service` :: ran Get-Help Restart-Service
+@goal See what would happen with `Spooler`, without doing it ¦ Se vad som skulle hända med `Spooler`, utan att göra det :: out What if:
+@solution
+Get-Command -Noun Service
+Get-Help Restart-Service
+Restart-Service Spooler -WhatIf
+~~~
+? Get-Process | Get-Member shows what? ¦ Vad visar Get-Process | Get-Member?
+- All users ¦ Alla användare
++ Which properties and methods a process object has ¦ Vilka egenskaper och metoder ett processobjekt har
+= So you know what you can sort and filter by. ¦ Så vet du vad du kan sortera och filtrera på.
+## event-log-search | Search the event log ¦ Sök i händelseloggen
+The logs System and Application answer most questions. Filter on time and level, otherwise you drown. ¦ Loggarna System och Application svarar på de flesta frågor. Filtrera på tid och nivå, annars drunknar du.
+| Event | Means | ¦ | Händelse | Betyder |
+| 41 (Kernel-Power) | the power disappeared without a shutdown | ¦ | 41 (Kernel-Power) | strömmen försvann utan avstängning |
+| 6008 | the last shutdown was unexpected | ¦ | 6008 | senaste avstängningen var oväntad |
+| 7031, 7034 | a service stopped unexpectedly | ¦ | 7031, 7034 | en tjänst stannade oväntat |
+| 4625 (Security) | failed sign-in | ¦ | 4625 (Security) | misslyckad inloggning |
+| 1074 | someone restarted, and who | ¦ | 1074 | någon startade om, och vem |
+~~~sh The computer restarted in the night. Was it an update, a person or the power? ¦ Datorn startade om i natt. Var det en uppdatering, en person eller strömmen?
+@cmd Get-WinEvent -LogName System -MaxEvents \d+
+06:58  Information  6005  The Event log service was started.
+02:11  Information  1074  The process svchost.exe has initiated the restart ... Reason: Operating System: Service pack (Planned)
+02:10  Information  19    Installation Successful: Windows successfully installed the following update
+@cmd Get-WinEvent -FilterHashtable @\{ ?LogName ?= ?'System' ?; ?Id ?= ?1074 ?\}
+02:11  Information  1074  The process svchost.exe has initiated the restart ... Reason: Operating System: Service pack (Planned)
+@goal Show the latest: `Get-WinEvent -LogName System -MaxEvents 20` ¦ Visa de senaste: `Get-WinEvent -LogName System -MaxEvents 20` :: out 6005
+@goal Show only event 1074: `Get-WinEvent -FilterHashtable @{LogName='System'; Id=1074}` ¦ Visa bara händelse 1074: `Get-WinEvent -FilterHashtable @{LogName='System'; Id=1074}` :: ran FilterHashtable
+@solution
+Get-WinEvent -LogName System -MaxEvents 20
+Get-WinEvent -FilterHashtable @{LogName='System'; Id=1074}
+~~~
+? Which was it? ¦ Vad var det?
+- A power cut ¦ Ett strömavbrott
++ A planned update ¦ En planerad uppdatering
+- A break-in ¦ Ett intrång
+= A power cut would have given event 41 and 6008. ¦ Ett strömavbrott hade gett händelse 41 och 6008.
+## services-and-startup | Services and how they start ¦ Tjänster och hur de startar
+A service runs without anyone being signed in. It has a start type (Automatic, Manual, Disabled), an account it runs as, and other services it depends on. ¦ En tjänst körs utan att någon är inloggad. Den har en startmetod (Automatisk, Manuell, Inaktiverad), ett konto den körs som och andra tjänster den beror på.
+~~~sh The backup program's service `BackupAgent` does not start after a restart. Find out why. ¦ Backupprogrammets tjänst `BackupAgent` startar inte efter omstart. Ta reda på varför.
+@cmd Get-Service (?:-Name )?BackupAgent
+Status   Name         DisplayName
+Stopped  BackupAgent  Backup Agent
+@cmd Get-CimInstance Win32_Service -Filter "Name='BackupAgent'"
+Name         StartMode  State    StartName
+BackupAgent  Manual     Stopped  LAB\svc-backup
+@cmd Set-Service (?:-Name )?BackupAgent -StartupType Automatic
+@cmd Start-Service (?:-Name )?BackupAgent
+@cmd Get-Service (?:-Name )?BackupAgent | after Start-Service
+Status   Name         DisplayName
+Running  BackupAgent  Backup Agent
+@goal Look at the service: `Get-Service BackupAgent` ¦ Titta på tjänsten: `Get-Service BackupAgent` :: out Stopped  BackupAgent
+@goal See how it starts: `Get-CimInstance Win32_Service -Filter "Name='BackupAgent'"` ¦ Se hur den startar: `Get-CimInstance Win32_Service -Filter "Name='BackupAgent'"` :: out Manual
+@goal Make it start by itself: `Set-Service BackupAgent -StartupType Automatic` ¦ Låt den starta av sig själv: `Set-Service BackupAgent -StartupType Automatic` :: ran StartupType Automatic
+@goal Start it and check ¦ Starta den och kontrollera :: out Running  BackupAgent
+@solution
+Get-Service BackupAgent
+Get-CimInstance Win32_Service -Filter "Name='BackupAgent'"
+Set-Service BackupAgent -StartupType Automatic
+Start-Service BackupAgent
+Get-Service BackupAgent
+~~~
+? The service gives "logon failure" since Friday. What happened then? ¦ Tjänsten ger "logon failure" sedan i fredags. Vad hände då?
+- The disk became full ¦ Disken blev full
++ Someone changed the password of the account it runs as ¦ Någon bytte lösenordet på kontot den körs som
+= Managed service accounts (gMSA) change passwords by themselves, and solve it for good. ¦ Hanterade tjänstkonton (gMSA) byter lösenord själva och löser det för gott.
+## scheduled-tasks | Task Scheduler ¦ Schemaläggaren
+Tasks run at a time or an event. The most common faults: the task runs only when someone is signed in, the account lacks permission, or the path is wrong. ¦ Uppgifter körs vid en tid eller en händelse. Vanligaste felen: uppgiften körs bara när någon är inloggad, kontot saknar behörighet, eller så är sökvägen fel.
+~~~sh The nightly report has not come. Look at the task. ¦ Nattens rapport har inte kommit. Titta på uppgiften.
+@cmd Get-ScheduledTask -TaskName NightReport
+TaskPath  TaskName     State
+\         NightReport  Ready
+@cmd Get-ScheduledTaskInfo -TaskName NightReport
+LastRunTime        : 2026-12-28 02:00:01
+LastTaskResult     : 2
+NextRunTime        : 2026-12-30 02:00:00
+@cmd \(Get-ScheduledTask -TaskName NightReport\)\.Actions
+Execute   : powershell.exe
+Arguments : -File D:\Scripts\report.ps1
+@cmd Test-Path D:\\Scripts\\report\.ps1
+False
+@goal Does the task exist? `Get-ScheduledTask -TaskName NightReport` ¦ Finns uppgiften? `Get-ScheduledTask -TaskName NightReport` :: out Ready
+@goal How did it go last time? `Get-ScheduledTaskInfo -TaskName NightReport` ¦ Hur gick det senast? `Get-ScheduledTaskInfo -TaskName NightReport` :: out LastTaskResult     : 2
+@goal What does it run? `(Get-ScheduledTask -TaskName NightReport).Actions` ¦ Vad kör den? `(Get-ScheduledTask -TaskName NightReport).Actions` :: out report.ps1
+@goal Does the file exist? `Test-Path D:\Scripts\report.ps1` ¦ Finns filen? `Test-Path D:\Scripts\report.ps1` :: out False
+@solution
+Get-ScheduledTask -TaskName NightReport
+Get-ScheduledTaskInfo -TaskName NightReport
+(Get-ScheduledTask -TaskName NightReport).Actions
+Test-Path D:\Scripts\report.ps1
+~~~
+? LastTaskResult 0 means what? ¦ Vad betyder LastTaskResult 0?
++ The program ended without an error ¦ Programmet avslutades utan fel
+- It has never run ¦ Det har aldrig körts
+- Zero reports were made ¦ Noll rapporter gjordes
+= 2 is "the file cannot be found", exactly as here. ¦ 2 är "filen hittas inte", precis som här.
+## disk-tools | Disks and file systems ¦ Diskar och filsystem
+A **disk** is divided into **partitions**, and a partition gets a **file system** (NTFS, exFAT, ReFS) and often a letter. ¦ En **disk** delas i **partitioner**, och en partition får ett **filsystem** (NTFS, exFAT, ReFS) och ofta en bokstav.
+~~~order A new empty disk is to become D:. ¦ En ny tom disk ska bli D:.
+Get-Disk: find the right disk, look at the size ¦ Get-Disk: hitta rätt disk, titta på storleken
+Initialize-Disk -Number 1
+New-Partition -DiskNumber 1 -UseMaximumSize -DriveLetter D
+Format-Volume -DriveLetter D -FileSystem NTFS
+Get-Volume: check the result ¦ Get-Volume: kontrollera resultatet
+~~~
+~~~sort chkdsk | sfc /scannow | DISM
+The file system on D: has errors ¦ Filsystemet på D: har fel = 1
+Windows' own system files are damaged ¦ Windows egna systemfiler är skadade = 2
+sfc cannot repair, since its source is damaged ¦ sfc kan inte laga, eftersom dess källa är skadad = 3
+~~~
+? Why look at the size before you format? ¦ Varför titta på storleken innan du formaterar?
+- To choose NTFS ¦ För att välja NTFS
++ The numbers can lie, and the wrong disk is emptied in a second ¦ Numren kan lura dig, och fel disk töms på en sekund
+= Compare size, model and number. Then format. ¦ Jämför storlek, modell och nummer. Formatera sedan.
+## the-registry | The registry ¦ Registret
+The registry is a database with settings for Windows and programs. `HKLM` applies to the whole computer and `HKCU` to the signed-in user. ¦ Registret är en databas med inställningar för Windows och program. `HKLM` gäller hela datorn och `HKCU` den inloggade användaren.
+Export the key before you change it. Then you have a way back. ¦ Exportera nyckeln innan du ändrar. Då har du en väg tillbaka.
+~~~sh A program starts with Windows although it has been removed. Find the entry, save a copy and delete it. ¦ Ett program startar med Windows fast det är borttaget. Hitta posten, spara en kopia och ta bort den.
+@cmd Get-ItemProperty HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run
+OneDrive  : "C:\Program Files\Microsoft OneDrive\OneDrive.exe" /background
+OldChat   : "C:\OldChat\chat.exe"
+@cmd reg export HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run \S+
+The operation completed successfully.
+@fail Remove-Item HKCU:.*
+That would remove the whole key. Remove only the value with Remove-ItemProperty.
+@cmd Remove-ItemProperty HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run (?:-Name )?OldChat
+@cmd Get-ItemProperty HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run | after Remove-ItemProperty
+OneDrive  : "C:\Program Files\Microsoft OneDrive\OneDrive.exe" /background
+@goal Show what starts: `Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run` ¦ Visa vad som startar: `Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run` :: out OldChat
+@goal Save a copy: `reg export HKCU\Software\Microsoft\Windows\CurrentVersion\Run run.reg` ¦ Spara en kopia: `reg export HKCU\Software\Microsoft\Windows\CurrentVersion\Run run.reg` :: ran reg export
+@goal Remove the value: the same path with `Remove-ItemProperty` and `-Name OldChat` ¦ Ta bort värdet: samma sökväg med `Remove-ItemProperty` och `-Name OldChat` :: ran Remove-ItemProperty
+@solution
+Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run
+reg export HKCU\Software\Microsoft\Windows\CurrentVersion\Run run.reg
+Remove-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -Name OldChat
+Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run
+~~~
+? A page promises "a faster computer with this registry file". What do you do? ¦ En sida lovar "snabbare dator med den här registerfilen". Vad gör du?
+- Run it, it is only settings ¦ Kör den, det är bara inställningar
++ Leave it alone ¦ Låter den vara
+= A registry file can turn off protection or start foreign programs. ¦ En registerfil kan stänga av skydd eller starta främmande program.
+## performance-counters | Measure over time ¦ Mät över tid
+A momentary picture lies. Resource Monitor and Performance Monitor show how it changes. ¦ En ögonblicksbild ljuger. Resursövervakaren och Prestandaövervakaren visar hur det ändras.
+| Counter | Worry when | ¦ | Mätare | Oroa dig när |
+| Processor time | over 85 percent for a long time | ¦ | Processortid | över 85 procent länge |
+| Available memory | under 10 percent | ¦ | Ledigt minne | under 10 procent |
+| Disk queue | constantly over 2 per disk | ¦ | Diskkö | ständigt över 2 per disk |
+~~~py Write `slow_periods(values, limit, length)` that returns a list of (start, end) positions, where the value has been above the limit at least `length` measurements in a row. ¦ Skriv `slow_periods(values, limit, length)` som returnerar en lista med (start, slut) som positioner, där värdet har legat över gränsen minst `length` mätningar i rad.
+def slow_periods(values, limit, length):
+    return [(i, i) for i, v in enumerate(values) if v > limit]
+
+cpu = [20, 95, 30, 90, 92, 97, 40, 99, 99, 99]
+print(slow_periods(cpu, 85, 3))
+--- check
+EQ('slow_periods([20, 95, 30, 90, 92, 97, 40, 99, 99, 99], 85, 3)', [(3, 5), (7, 9)])
+EQ('slow_periods([99, 99], 85, 3)', [])
+EQ('slow_periods([], 85, 1)', [])
+--- solution
+def slow_periods(values, limit, length):
+    result, start = [], None
+    for i, value in enumerate([*values, limit]):
+        if value > limit:
+            if start is None:
+                start = i
+        elif start is not None:
+            if i - start >= length:
+                result.append((start, i - 1))
+            start = None
+    return result
+
+cpu = [20, 95, 30, 90, 92, 97, 40, 99, 99, 99]
+print(slow_periods(cpu, 85, 3))
+~~~
+? You need to know if a computer is slower than usual. What must you have? ¦ Du vill veta om en dator är långsammare än vanligt. Vad måste du ha?
+- A faster computer ¦ En snabbare dator
++ Measurements from when it was well ¦ Mätningar från när den mådde bra
+= A baseline. Collect it before you need it. ¦ Ett normalläge (baseline). Samla in det innan du behöver det.

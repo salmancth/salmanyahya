@@ -1,0 +1,251 @@
++++ Repair hardware ¦ Laga hårdvara
+## it-does-not-start | The computer does not start ¦ Datorn startar inte
+How far does it get? Each step tells you where to look. ¦ Hur långt kommer den? Varje steg berättar var du ska leta.
+| What you see | Look at | ¦ | Det du ser | Titta på |
+| Nothing at all, no lamps | cord, socket, power supply, battery | ¦ | Ingenting alls, inga lampor | sladd, uttag, nätaggregat, batteri |
+| Fans but a black screen, beeps | memory, graphics card, screen cable | ¦ | Fläktar men svart skärm, pip | minne, grafikkort, skärmkabel |
+| The maker's logotype, then "no boot device" | the disk, the boot order | ¦ | Tillverkarens logotyp, sedan "no boot device" | disken, startordningen |
+| Windows begins and then restarts | driver, update, disk | ¦ | Windows börjar och startar sedan om | drivrutin, uppdatering, disk |
+~~~order A completely dead desktop computer ¦ En helt död stationär dator
+Test the socket with a lamp ¦ Testa uttaget med en lampa
+Check the cord and the switch at the back ¦ Kontrollera sladden och strömbrytaren på baksidan
+Try another cord ¦ Prova en annan sladd
+Disconnect everything outside except screen and keyboard ¦ Koppla bort allt utanför utom skärm och tangentbord
+Test with another power supply ¦ Testa med ett annat nätaggregat
+~~~
+? A laptop is dead even with the charger in. What costs nothing to try? ¦ En bärbar dator är död även med laddaren i. Vad kostar inget att prova?
+- A new motherboard ¦ Ett nytt moderkort
++ Hold down the power button for 30 seconds, without the charger ¦ Hålla in strömknappen i 30 sekunder, utan laddaren
+= Remaining charge is let out, and surprisingly often it starts. ¦ Kvarvarande laddning töms, och förvånansvärt ofta startar den.
+## bios-and-boot | From power button to Windows ¦ Från strömknapp till Windows
+**UEFI** (formerly BIOS) wakes the parts, tests them (**POST**) and hands over to the disk that is first in the boot order. **Secure Boot** checks that the starting program is signed. ¦ **UEFI** (förr BIOS) väcker delarna, testar dem (**POST**) och lämnar över till disken som står först i startordningen. **Secure Boot** kontrollerar att startprogrammet är signerat.
+~~~order From the button to the desktop ¦ Från knappen till skrivbordet
+The power supply gives stable voltage ¦ Nätaggregatet ger stabil spänning
+UEFI starts and tests memory and processor ¦ UEFI startar och testar minne och processor
+Secure Boot checks the signature ¦ Secure Boot kontrollerar signaturen
+The boot manager on the disk is loaded ¦ Starthanteraren på disken laddas
+Windows loads drivers and services ¦ Windows laddar drivrutiner och tjänster
+Sign-in ¦ Inloggning
+~~~
+? After an update of UEFI the computer asks for a BitLocker key. Why? ¦ Efter en uppdatering av UEFI ber datorn om en BitLocker-nyckel. Varför?
+- The disk is broken ¦ Disken är trasig
++ The protection chip sees that something in the start has changed ¦ Skyddschippet ser att något i starten har ändrats
+= Pause BitLocker before such an update, and know where the recovery keys are. ¦ Pausa BitLocker före en sådan uppdatering, och vet var återställningsnycklarna finns.
+## memory-faults | Faults in the memory ¦ Fel i minnet
+Bad memory gives faults that seem random: different programs crash, blue screens with different codes, files that become damaged. ¦ Dåligt minne ger fel som verkar slumpartade: olika program kraschar, blåskärmar med olika koder, filer som blir skadade.
+~~~order Four memory modules. Which is broken? ¦ Fyra minnesmoduler. Vilken är trasig?
+Run a memory test overnight with all four ¦ Kör ett minnestest över natten med alla fyra
+Errors were found: take out two and test ¦ Fel hittades: ta ut två och testa
+No errors: the fault is in one of those you took out ¦ Inga fel: felet finns i en av dem du tog ut
+Put in one of them and test ¦ Sätt i en av dem och testa
+Replace the one that gives errors ¦ Byt den som ger fel
+Test again with all in place ¦ Testa igen med alla på plats
+~~~
+~~~calc
+How many tests are needed at most to find one faulty module out of eight, if you halve each time? ¦ Hur många tester behövs som mest för att hitta en trasig modul av åtta, om du halverar varje gång? = 3 ± 0
+~~~
+? The same fault always comes in the same program, never elsewhere. Is it the memory? ¦ Samma fel kommer alltid i samma program, aldrig annars. Är det minnet?
+- Probably ¦ Troligen
++ Hardly, bad memory does not choose program ¦ Knappast, dåligt minne väljer inte program
+= Repeatable faults usually lie in software. ¦ Upprepningsbara fel ligger oftast i programvara.
+## disk-health | Is the disk about to break? ¦ Är disken på väg att gå sönder?
+Disks keep a diary called **SMART**. Rising numbers for reallocated or unreadable sectors mean: copy the data today. ¦ Diskar för en dagbok som heter **SMART**. Stigande tal för flyttade eller oläsbara sektorer betyder: kopiera datan i dag.
+~~~sh A computer is slow and files take a long time to open. Look at the disk. ¦ En dator är seg och filer tar lång tid att öppna. Titta på disken.
+@cmd Get-PhysicalDisk
+Number FriendlyName     MediaType HealthStatus Size
+0      WD Blue 1TB      HDD       Warning      931.5 GB
+@cmd Get-PhysicalDisk \| Get-StorageReliabilityCounter
+DeviceId ReadErrorsUncorrected Wear Temperature PowerOnHours
+0        214                   0    41          38920
+@goal Show the disk's health: `Get-PhysicalDisk` ¦ Visa diskens hälsa: `Get-PhysicalDisk` :: out Warning
+@goal Look closer: `Get-PhysicalDisk | Get-StorageReliabilityCounter` ¦ Titta närmare: `Get-PhysicalDisk | Get-StorageReliabilityCounter` :: out 214
+@solution
+Get-PhysicalDisk
+Get-PhysicalDisk | Get-StorageReliabilityCounter
+~~~
+~~~calc
+38,920 hours of operation. How many years is that? ¦ 38 920 drifttimmar. Hur många år är det? = 4.44 ± 0.06 {{years¦år}}
+~~~
+? What do you do first? ¦ Vad gör du först?
+- Run chkdsk /r, which reads the whole disk ¦ Kör chkdsk /r, som läser hela disken
++ Copy what is important to another disk ¦ Kopierar det viktiga till en annan disk
+= A long test can be what finishes off a weak disk. ¦ Ett långt test kan vara det som knäcker en svag disk.
+## heat-and-dust | Heat and dust ¦ Värme och damm
+A processor that becomes too hot lowers its own speed. The computer is quick in the morning and slow after half an hour. ¦ En processor som blir för varm sänker sin egen fart. Datorn är snabb på morgonen och seg efter en halvtimme.
+~~~order Clean a desktop computer. ¦ Rengör en stationär dator.
+Shut down and pull out the cord ¦ Stäng av och dra ur sladden
+Take it outdoors or to a ventilated place ¦ Ta ut den eller till en ventilerad plats
+Hold the fans still ¦ Håll fast fläktarna
+Blow out the dust with short bursts of compressed air ¦ Blås ut dammet med korta stötar tryckluft
+Close it, start it and compare the temperature ¦ Stäng, starta och jämför temperaturen
+~~~
+? Why hold the fans still? ¦ Varför hålla fast fläktarna?
+- Otherwise it is noisy ¦ Annars låter det
++ They can be spun so fast that they break, or give off current ¦ De kan snurra så fort att de går sönder eller ger ifrån sig ström
+= A fan that is driven round works as a small generator. ¦ En fläkt som drivs runt fungerar som en liten generator.
+## batteries | Batteries ¦ Batterier
+A lithium battery likes 20 to 80 percent and room temperature. After some hundred full charges it holds less. `powercfg /batteryreport` shows how much is left. ¦ Ett litiumbatteri trivs med 20 till 80 procent och rumstemperatur. Efter några hundra fulla laddningar håller det mindre. `powercfg /batteryreport` visar hur mycket som är kvar.
+~~~calc
+The battery was designed for 57,000 mWh and now holds 34,200. How many percent are left? ¦ Batteriet var gjort för 57 000 mWh och håller nu 34 200. Hur många procent är kvar? = 60 ± 0 %
+The computer uses 9,500 mW. How many hours will it last? ¦ Datorn drar 9 500 mW. Hur många timmar räcker det? = 3.6 ± 0.05 h
+~~~
+? The battery has swollen, so that the touchpad is pressed up. What do you do? ¦ Batteriet har svällt, så att pekplattan trycks upp. Vad gör du?
+- Press it back ¦ Trycker tillbaka det
+- Go on using it with the charger ¦ Fortsätter använda den med laddaren
++ Turn it off, do not charge, and have the battery replaced and taken care of safely ¦ Stänger av, laddar inte, och låter byta batteriet och ta hand om det säkert
+= A swollen battery can catch fire. Never puncture it. ¦ Ett svullet batteri kan börja brinna. Stick aldrig hål på det.
+## repair-or-replace | Repair or replace? ¦ Laga eller byta?
+Compare the cost of repairing with the value of the time that remains, and include your own time. ¦ Jämför vad det kostar att laga med värdet av tiden som är kvar, och räkna med din egen tid.
+~~~py Write `advice(age, repair, new, life=5)`. A repair is worth it if its cost per remaining year is lower than the cost per year of a new one. Return `"repair"` or `"replace"`. When the age has reached `life`, always replace. ¦ Skriv `advice(age, repair, new, life=5)`. En reparation är värd det om dess kostnad per återstående år är lägre än kostnaden per år för en ny. Returnera `"repair"` eller `"replace"`. När åldern har nått `life` ska den alltid bytas.
+def advice(age, repair, new, life=5):
+    return "repair" if repair < new else "replace"
+
+print(advice(2, 1500, 9000), advice(4, 2500, 9000))
+--- check
+EQ('advice(2, 1500, 9000)', "repair")
+EQ('advice(4, 2500, 9000)', "replace")
+EQ('advice(5, 10, 9000)', "replace")
+EQ('advice(7, 10, 9000)', "replace")
+--- solution
+def advice(age, repair, new, life=5):
+    left = life - age
+    if left <= 0:
+        return "replace"
+    return "repair" if repair / left < new / life else "replace"
+
+print(advice(2, 1500, 9000), advice(4, 2500, 9000))
+~~~
+? An old computer works but gets no more security updates. What is it worth keeping for? ¦ En gammal dator fungerar men får inga fler säkerhetsuppdateringar. Vad kan den användas till?
+- Bank business ¦ Bankärenden
++ Something without a network, or give it a system that is still updated ¦ Något utan nätverk, eller ge den ett system som fortfarande uppdateras
+= Linux gives many older computers a new life. ¦ Linux ger många äldre datorer ett nytt liv.
++++ Users and devices ¦ Användare och enheter
+## local-accounts | Local accounts and administrators ¦ Lokala konton och administratörer
+Work as an ordinary user, and use an administrator account only when it is needed. A program that you start gets the same rights as you have. ¦ Arbeta som vanlig användare, och använd ett administratörskonto bara när det behövs. Ett program som du startar får samma rättigheter som du har.
+~~~sh Who is an administrator on this computer? Remove the one who should not be. ¦ Vem är administratör på den här datorn? Ta bort den som inte ska vara det.
+@cmd Get-LocalGroupMember (?:-Group )?Administrators
+ObjectClass Name             PrincipalSource
+User        PC-014\Admin     Local
+User        PC-014\kim       Local
+Group       LAB\IT-Support   ActiveDirectory
+Members: 3
+@cmd Remove-LocalGroupMember (?:-Group )?Administrators -Member kim
+@cmd Get-LocalGroupMember (?:-Group )?Administrators | after Remove-LocalGroupMember
+ObjectClass Name             PrincipalSource
+User        PC-014\Admin     Local
+Group       LAB\IT-Support   ActiveDirectory
+Members: 2
+@goal List them: `Get-LocalGroupMember Administrators` ¦ Lista dem: `Get-LocalGroupMember Administrators` :: out kim
+@goal Remove kim: `Remove-LocalGroupMember Administrators -Member kim` ¦ Ta bort kim: `Remove-LocalGroupMember Administrators -Member kim` :: ran Remove-LocalGroupMember
+@goal Check the list again ¦ Kontrollera listan igen :: out Members: 2
+@solution
+Get-LocalGroupMember Administrators
+Remove-LocalGroupMember Administrators -Member kim
+Get-LocalGroupMember Administrators
+~~~
+? The local administrator has the same password on all computers. What is the danger? ¦ Den lokala administratören har samma lösenord på alla datorer. Vad är faran?
+- It is easy to forget ¦ Det är lätt att glömma
++ Whoever takes one computer takes them all ¦ Den som tar en dator tar alla
+= Windows LAPS gives each computer its own password and changes it by itself. ¦ Windows LAPS ger varje dator ett eget lösenord och byter det självt.
+## file-permissions | Shares and NTFS ¦ Utdelningar och NTFS
+Two gates: the **share** (over the network) and **NTFS** (on the disk). The strictest one applies. Common practice: be generous on the share and exact in NTFS. ¦ Två grindar: **utdelningen** (över nätet) och **NTFS** (på disken). Den strängaste gäller. Vanligt: var generös på utdelningen och noggrann i NTFS.
+~~~fill Which right applies over the network: Read, Change or None? ¦ Vilken rättighet gäller över nätet: Read, Change eller None?
+Share: Change. NTFS: Read ¦ Utdelning: Change. NTFS: Read = Read
+Share: Read. NTFS: Full control ¦ Utdelning: Read. NTFS: Full control = Read
+Share: Full control. NTFS: Change ¦ Utdelning: Full control. NTFS: Change = Change
+Share: Change. NTFS: a Deny for the group ¦ Utdelning: Change. NTFS: ett Deny för gruppen = None
+~~~
+? Kim is in the group with Change and in another with Deny. What happens? ¦ Kim är med i gruppen med Change och i en annan med Deny. Vad händer?
+- Change wins ¦ Change vinner
++ Deny wins ¦ Deny vinner
+= Therefore use Deny seldom. It is better not to give the right. ¦ Använd därför Deny sällan. Det är bättre att inte ge rättigheten.
+## groups-not-people | Give rights to groups ¦ Ge rättigheter till grupper
+If you give Kim the right directly, nobody remembers it when Kim changes job. If the group Economy has the right, it is enough to move Kim. ¦ Om du ger Kim rättigheten direkt minns ingen det när Kim byter jobb. Om gruppen Ekonomi har rättigheten räcker det att flytta Kim.
+~~~py Write `leftovers(rights, groups, people)` that finds rights given to people directly. `rights` is a list of (folder, name). Return (folder, name) for everyone in `people` where the name is not a group. ¦ Skriv `leftovers(rights, groups, people)` som hittar rättigheter som getts direkt till personer. `rights` är en lista med (mapp, namn). Returnera (mapp, namn) för alla i `people` där namnet inte är en grupp.
+def leftovers(rights, groups, people):
+    return []
+
+RIGHTS = [("Economy", "G-Economy"), ("Economy", "kim"), ("Drawings", "G-Tech"), ("Drawings", "alex"), ("Old", "S-1-5-21-99")]
+print(leftovers(RIGHTS, {"G-Economy", "G-Tech"}, {"kim", "alex"}))
+--- check
+EQ('leftovers(RIGHTS, {"G-Economy", "G-Tech"}, {"kim", "alex"})', [("Economy", "kim"), ("Drawings", "alex")])
+EQ('leftovers([("A", "team")], {"team"}, {"team"})', [])
+--- solution
+def leftovers(rights, groups, people):
+    return [(folder, name) for folder, name in rights if name in people and name not in groups]
+
+RIGHTS = [("Economy", "G-Economy"), ("Economy", "kim"), ("Drawings", "G-Tech"), ("Drawings", "alex"), ("Old", "S-1-5-21-99")]
+print(leftovers(RIGHTS, {"G-Economy", "G-Tech"}, {"kim", "alex"}))
+~~~
+? In the list you see S-1-5-21-99 instead of a name. What is it? ¦ I listan ser du S-1-5-21-99 i stället för ett namn. Vad är det?
+- A virus ¦ Ett virus
++ An account that has been deleted ¦ Ett konto som har tagits bort
+= The right remains but belongs to nobody. Clean it away. ¦ Rättigheten finns kvar men tillhör ingen. Städa bort den.
+## drivers | Drivers ¦ Drivrutiner
+A driver translates between Windows and a device. The wrong one gives blue screens, no sound or a screen in the wrong size. ¦ En drivrutin översätter mellan Windows och en enhet. Fel drivrutin ger blåskärm, inget ljud eller en skärm i fel storlek.
+~~~order The Wi-Fi stopped after an update. ¦ Wifi slutade fungera efter en uppdatering.
+Device Manager: is there a yellow triangle? ¦ Enhetshanteraren: finns det en gul triangel?
+Read the error code under Properties ¦ Läs felkoden under Egenskaper
+Choose Roll Back Driver ¦ Välj Återställ tidigare drivrutin
+Test ¦ Testa
+Fetch the right driver from the computer maker, if it is still wrong ¦ Hämta rätt drivrutin från datortillverkaren, om det fortfarande är fel
+~~~
+? A site offers "all drivers in one program". What do you do? ¦ En sida erbjuder "alla drivrutiner i ett program". Vad gör du?
+- Install it ¦ Installerar det
++ Use Windows Update and the maker's page ¦ Använder Windows Update och tillverkarens sida
+= A driver runs deepest inside the system. Only take it from a source you trust. ¦ En drivrutin körs längst in i systemet. Ta den bara från en källa du litar på.
+## printers-in-companies | Printers in companies ¦ Skrivare i företag
+The path is: program, driver, queue (Spooler), port, network, printer. Find out how far the job gets. ¦ Vägen är: program, drivrutin, kö (Spooler), port, nätverk, skrivare. Ta reda på hur långt jobbet kommer.
+~~~sh One job blocks the queue for everyone. Find it and delete it. ¦ Ett jobb stoppar kön för alla. Hitta det och ta bort det.
+@cmd Get-PrintJob (?:-PrinterName )?Floor2
+Id  DocumentName        UserName  JobStatus
+14  drawing-A0.pdf      alex      Error, Printing
+15  letter.docx         kim       Normal
+16  invoice.pdf         robin     Normal
+@cmd Remove-PrintJob (?:-PrinterName )?Floor2 -ID 14
+@cmd Get-PrintJob (?:-PrinterName )?Floor2 | after Remove-PrintJob
+Id  DocumentName        UserName  JobStatus
+15  letter.docx         kim       Printing
+16  invoice.pdf         robin     Normal
+@goal Show the queue: `Get-PrintJob Floor2` ¦ Visa kön: `Get-PrintJob Floor2` :: out drawing-A0.pdf
+@goal Delete job 14: `Remove-PrintJob Floor2 -ID 14` ¦ Ta bort jobb 14: `Remove-PrintJob Floor2 -ID 14` :: ran Remove-PrintJob
+@goal See that kim's letter is being printed ¦ Se att kims brev skrivs ut :: out kim       Printing
+@solution
+Get-PrintJob Floor2
+Remove-PrintJob Floor2 -ID 14
+Get-PrintJob Floor2
+~~~
+? A test page from the printer's own panel works. What have you ruled out? ¦ En testsida från skrivarens egen panel fungerar. Vad har du uteslutit?
+- The network ¦ Nätverket
++ The printer itself, paper and toner ¦ Själva skrivaren, papper och toner
+- The driver ¦ Drivrutinen
+= The fault then lies in the computer, the queue or the network. ¦ Felet ligger då i datorn, kön eller nätet.
+## prepare-computers | Prepare computers the same way ¦ Förbered datorer på samma sätt
+Installing by hand gives twenty slightly different computers. With an image or Windows Autopilot they become alike, and a broken computer can be replaced within an hour. ¦ Att installera för hand ger tjugo lite olika datorer. Med en avbild eller Windows Autopilot blir de lika, och en trasig dator kan ersättas på en timme.
+~~~order A new employee's computer with Autopilot ¦ En nyanställds dator med Autopilot
+The supplier registers the computer's number with the company ¦ Leverantören registrerar datorns nummer hos företaget
+The computer is sent straight to the employee ¦ Datorn skickas direkt till den anställda
+The employee signs in with the work account ¦ Den anställda loggar in med jobbkontot
+Settings, protection and programs are installed ¦ Inställningar, skydd och program installeras
+The disk is encrypted and the key is stored centrally ¦ Disken krypteras och nyckeln sparas centralt
+The computer is ready for work ¦ Datorn är klar för arbete
+~~~
+~~~calc
+Manual installation takes 3 hours per computer, automatic 20 minutes of your time. How many hours are saved with 45 computers? ¦ Manuell installation tar 3 timmar per dator, automatisk 20 minuter av din tid. Hur många timmar sparas med 45 datorer? = 120 ± 0 h
+~~~
+? What should be in the image itself? ¦ Vad ska ligga i själva avbilden?
+- All programs the company owns ¦ Alla program som företaget äger
++ As little as possible, the rest is installed afterwards ¦ Så lite som möjligt, resten installeras efteråt
+= A thick image is old after one month. ¦ En tjock avbild är gammal efter en månad.
+## phones-at-work | Phones at work ¦ Telefoner på jobbet
+With **MDM** the company can require a screen lock, install apps and delete company data from a lost phone. If the phone is private, only the work part is managed. ¦ Med **MDM** kan företaget kräva skärmlås, installera appar och radera företagets data från en borttappad telefon. Om telefonen är privat hanteras bara jobbdelen.
+~~~sort The company may | The company may not ¦ Företaget får | Företaget får inte
+Require a lock code to read work e-mail ¦ Kräva låskod för att läsa jobbmejl = 1
+Read private messages on a private phone ¦ Läsa privata meddelanden på en privat telefon = 2
+Delete the work account when someone leaves ¦ Radera jobbkontot när någon slutar = 1
+Delete private photographs without agreement ¦ Radera privata foton utan överenskommelse = 2
+~~~
+? A colleague changes phone and can no longer sign in. What was forgotten? ¦ En kollega byter telefon och kan inte logga in längre. Vad glömdes?
+- The SIM card ¦ Sim-kortet
++ To move the authentication app before the old phone was wiped ¦ Att flytta inloggningsappen innan den gamla telefonen tömdes
+= Have two methods registered. And check who it is before you reset the sign-in. ¦ Ha två metoder registrerade. Och kontrollera vem det är innan du återställer inloggningen.

@@ -1,0 +1,261 @@
++++ Support in practice ¦ Support i praktiken
+## first-contact | The first minute ¦ Den första minuten
+The person has often struggled for a while before calling. Show that you have understood both the problem and what it means for them. ¦ Personen har ofta kämpat ett tag innan hen ringer. Visa att du har förstått både problemet och vad det betyder för hen.
+~~~order The start of a call ¦ Början på ett samtal
+Say who you are ¦ Säg vem du är
+Let the person finish speaking ¦ Låt personen tala till punkt
+Repeat it in your own words ¦ Upprepa med dina egna ord
+Ask how it affects the work ¦ Fråga hur det påverkar arbetet
+Say what happens now ¦ Säg vad som händer nu
+~~~
+~~~sort Builds trust | Destroys it ¦ Bygger förtroende | Förstör det
+"I will call you before 2, even if I am not finished" ¦ "Jag ringer före klockan 14, även om jag inte är klar" = 1
+"That is not my area" ¦ "Det är inte mitt område" = 2
+"So you cannot send the invoice today. Then we take that first" ¦ "Så du kan inte skicka fakturan i dag. Då tar vi det först" = 1
+"Nobody else has complained" ¦ "Ingen annan har klagat" = 2
+~~~
+? You promised to call at 2, but you have no news. What do you do? ¦ Du lovade att ringa klockan 14, men har inget nytt. Vad gör du?
+- Wait until you know more ¦ Väntar tills du vet mer
++ Call at 2 and say so ¦ Ringer klockan 14 och säger det
+= The promise was to call, not to be finished. ¦ Löftet var att ringa, inte att vara klar.
+## write-tickets | Write tickets others can take over ¦ Skriv ärenden som andra kan ta över
+Someone who has never heard of the ticket should be able to continue within two minutes. ¦ Någon som aldrig har hört talas om ärendet ska kunna fortsätta inom två minuter.
+~~~sort Heading that helps | Heading that does not ¦ Rubrik som hjälper | Rubrik som inte hjälper
+"Help!!" ¦ "Hjälp!!" = 2
+"Kim, PC-014: Outlook asks for password again and again since the change on Monday" ¦ "Kim, PC-014: Outlook ber om lösenord om och om igen sedan bytet i måndags" = 1
+"Computer" ¦ "Dator" = 2
+"Printer Floor2: jobs stay in the queue, everyone on the floor" ¦ "Skrivare Floor2: jobb fastnar i kön, alla på våningen" = 1
+~~~
+~~~do A ticket always contains ¦ Ett ärende innehåller alltid
+- Who, where, which device ¦ Vem, var, vilken enhet
+- What happens and what should happen, with the exact message ¦ Vad som händer och vad som ska hända, med det exakta meddelandet
+- Since when, and how many are affected ¦ Sedan när, och hur många som drabbas
+- What has been done, with times ¦ Vad som är gjort, med tider
+- The next step, and whose it is ¦ Nästa steg, och vems det är
+~~~
+? What do you write when it is solved? ¦ Vad skriver du när det är löst?
+- "Done" ¦ "Klart"
++ The cause and what you did ¦ Orsaken och vad du gjorde
+= Next time somebody will search for exactly this. ¦ Nästa gång söker någon efter precis det här.
+## difficult-conversations | When someone is angry ¦ När någon är arg
+Anger is usually about lost time and not about you. Listen to the end, confirm what is true, and move on to what you can do. ¦ Ilska handlar oftast om förlorad tid och inte om dig. Lyssna klart, bekräfta det som stämmer, och gå vidare till det du kan göra.
+~~~order An angry call ¦ Ett argt samtal
+Let the person speak without interrupting ¦ Låt personen prata utan att avbryta
+"I understand that it is annoying to be stopped twice in the same week" ¦ "Jag förstår att det är jobbigt att bli stoppad två gånger på samma vecka"
+"What is most urgent for you right now?" ¦ "Vad är mest brådskande för dig just nu?"
+Offer something you can do now ¦ Erbjud något du kan göra nu
+Say exactly when you will be in touch ¦ Säg exakt när du hör av dig
+~~~
+? The person begins to insult you. What may you do? ¦ Personen börjar förolämpa dig. Vad får du göra?
+- Answer in the same way ¦ Svara på samma sätt
++ Say calmly that you want to help but not under those terms, and end the call if it goes on ¦ Säga lugnt att du vill hjälpa men inte på det sättet, och avsluta om det fortsätter
+= Then tell your manager. It is not something you should carry alone. ¦ Berätta sedan för din chef. Det är inget du ska bära ensam.
+## knowledge-articles | Write instructions that are used ¦ Skriv instruktioner som används
+Write the heading as the user would search: "Outlook asks for a password again and again", not "Credential Manager". One action per step, and say what the person should see. ¦ Skriv rubriken som användaren skulle söka: "Outlook ber om lösenord om och om igen", inte "Autentiseringshanteraren". En handling per steg, och säg vad personen ska se.
+~~~order Put together an instruction. ¦ Sätt ihop en instruktion.
+Heading in the user's words ¦ Rubrik med användarens ord
+Who it is for, and how long it takes ¦ Vem den är för, och hur lång tid den tar
+The steps, with one action each ¦ Stegen, med en handling var
+How you see that it succeeded ¦ Hur man ser att det lyckades
+What to do if it did not ¦ Vad man gör om det inte gjorde det
+Date and who is responsible ¦ Datum och vem som ansvarar
+~~~
+? How do you know that the instruction works? ¦ Hur vet du att instruktionen fungerar?
+- You have read it through ¦ Du har läst igenom den
++ Someone who does not know the subject has followed it without your help ¦ Någon som inte kan ämnet har följt den utan din hjälp
+= Watch quietly. Each time the person hesitates, something needs to be changed. ¦ Titta tyst. Varje gång personen tvekar behöver något ändras.
+## find-patterns | See the pattern in the tickets ¦ Se mönstret i ärendena
+Twenty tickets about the same thing are one problem, not twenty. Once a week: what came in most, and what can be removed for good? ¦ Tjugo ärenden om samma sak är ett problem, inte tjugo. En gång i veckan: vad kom in mest, och vad kan tas bort för gott?
+~~~py Write `top(tickets, n)` that returns the `n` categories that took the most **minutes** in total, as (category, minutes, number), the largest first. ¦ Skriv `top(tickets, n)` som returnerar de `n` kategorier som tog flest **minuter** totalt, som (kategori, minuter, antal), störst först.
+TICKETS = [("password", 5), ("printer", 40), ("password", 5), ("vpn", 60), ("password", 10), ("printer", 25)]
+
+def top(tickets, n):
+    return []
+
+print(top(TICKETS, 2))
+--- check
+EQ('top(TICKETS, 2)', [("printer", 65, 2), ("vpn", 60, 1)])
+EQ('top(TICKETS, 9)', [("printer", 65, 2), ("vpn", 60, 1), ("password", 20, 3)])
+--- solution
+from collections import defaultdict
+
+TICKETS = [("password", 5), ("printer", 40), ("password", 5), ("vpn", 60), ("password", 10), ("printer", 25)]
+
+def top(tickets, n):
+    minutes = defaultdict(list)
+    for category, time in tickets:
+        minutes[category].append(time)
+    rows = [(c, sum(t), len(t)) for c, t in minutes.items()]
+    return sorted(rows, key=lambda r: -r[1])[:n]
+
+print(top(TICKETS, 2))
+~~~
+? Passwords are the most common ticket, but only take 5 minutes. Is it worth doing something about? ¦ Lösenord är det vanligaste ärendet, men tar bara 5 minuter. Är det värt att göra något åt?
+- No ¦ Nej
++ Yes, the user also waits, and it can be solved with self-service ¦ Ja, användaren väntar också, och det går att lösa med självservice
+= Count the users' time too, and not only your own. ¦ Räkna användarnas tid också, och inte bara din egen.
+## new-and-leaving | Someone starts, someone leaves ¦ Någon börjar, någon slutar
+A checklist makes sure that the new person can work from the first day, and that the one who leaves has no way in. ¦ En checklista ser till att den nya kan arbeta från första dagen, och att den som slutar inte har någon väg in.
+~~~order The last day ¦ Sista dagen
+The manager tells you the date and who takes over ¦ Chefen meddelar datum och vem som tar över
+Block sign-in at the agreed time ¦ Spärra inloggningen vid den bestämda tiden
+Sign out all sessions and remove the phone's work part ¦ Logga ut alla sessioner och ta bort telefonens jobbdel
+Hand over files and mailbox to the right person ¦ Lämna över filer och brevlåda till rätt person
+Collect computer, keys and cards ¦ Samla in dator, nycklar och kort
+Change shared passwords the person knew ¦ Byt delade lösenord som personen kände till
+Remove the licence and note that it is done ¦ Ta bort licensen och notera att det är klart
+~~~
+? Why block and not delete the account at once? ¦ Varför spärra och inte radera kontot direkt?
+- It is cheaper ¦ Det är billigare
++ Files, e-mail and rights may be needed during the handover ¦ Filer, mejl och rättigheter kan behövas under överlämningen
+= Delete after the time that the company has decided. ¦ Radera efter den tid som företaget har bestämt.
+## inventory | Know what you have ¦ Vet vad ni har
+You cannot protect, update or replace what you do not know about. The list needs: number, type, who has it, where, bought, warranty until. ¦ Du kan inte skydda, uppdatera eller byta det du inte känner till. Listan behöver: nummer, typ, vem som har den, var, köpt, garanti till.
+~~~py Write `compare(listed, seen)` that returns three sorted lists: those that are missing on the network, those that are unknown, and those that are in both. ¦ Skriv `compare(listed, seen)` som returnerar tre sorterade listor: de som saknas på nätet, de som är okända och de som finns i båda.
+def compare(listed, seen):
+    return listed, seen, []
+
+print(compare(["PC-1", "PC-2", "PRN-1"], ["PC-2", "PRN-1", "CAM-9"]))
+--- check
+EQ('compare(["PC-1", "PC-2", "PRN-1"], ["PC-2", "PRN-1", "CAM-9"])', (["PC-1"], ["CAM-9"], ["PC-2", "PRN-1"]))
+EQ('compare([], [])', ([], [], []))
+--- solution
+def compare(listed, seen):
+    a, b = set(listed), set(seen)
+    return sorted(a - b), sorted(b - a), sorted(a & b)
+
+print(compare(["PC-1", "PC-2", "PRN-1"], ["PC-2", "PRN-1", "CAM-9"]))
+~~~
+? There is a CAM-9 on the network that nobody knows about. What do you do? ¦ Det finns en CAM-9 på nätet som ingen känner till. Vad gör du?
+- Add it to the list and forget it ¦ Lägger till den i listan och glömmer den
++ Find out where it is and who put it there, and separate it meanwhile ¦ Tar reda på var den sitter och vem som satte dit den, och avskiljer den under tiden
+= Unknown devices are both a risk and a sign that a routine is missing. ¦ Okända enheter är både en risk och ett tecken på att en rutin saknas.
++++ The basics of security ¦ Säkerhetens grunder
+## kinds-of-malware | Kinds of malicious programs ¦ Sorters skadliga program
+| Kind | Does | ¦ | Sort | Gör |
+| Ransomware | encrypts files, demands payment, often steals them as well | ¦ | Utpressningsprogram | krypterar filer, kräver betalning, stjäl dem ofta också |
+| Trojan | looks useful, opens a door | ¦ | Trojan | ser nyttig ut, öppnar en dörr |
+| Infostealer | takes passwords and sign-ins from the browser | ¦ | Infostealer | tar lösenord och inloggningar från webbläsaren |
+| Worm | spreads by itself through the network | ¦ | Mask | sprider sig själv genom nätet |
+~~~fill Which kind? ¦ Vilken sort?
+All files are called .locked and a letter lies on the desktop ¦ Alla filer heter .locked och ett brev ligger på skrivbordet = ransomware|utpressningsprogram
+A "free PDF program" secretly opens a way in ¦ Ett "gratis PDF-program" öppnar i hemlighet en väg in = trojan
+It spreads from computer to computer without anyone clicking ¦ Det sprider sig från dator till dator utan att någon klickar = worm|mask
+~~~
+? A computer has had an infostealer. Is it enough to reinstall it? ¦ En dator har haft en infostealer. Räcker det att installera om den?
+- Yes ¦ Ja
++ No, all passwords and sessions must be changed as well ¦ Nej, alla lösenord och sessioner måste också bytas
+= They have already been sent away. ¦ De är redan skickade.
+## firewall-rules-basics | Read firewall rules ¦ Läs brandväggsregler
+The rules are read from the top, and the **first** that matches applies. Last comes "block everything". ¦ Reglerna läses uppifrån, och den **första** som stämmer gäller. Sist kommer "blockera allt".
+| No. | From | To | Port | Do | ¦ | Nr | Från | Till | Port | Gör |
+| 1 | Guests | Servers | all | Block | ¦ | 1 | Gäster | Servrar | alla | Blockera |
+| 2 | Office | Servers | 443, 445 | Allow | ¦ | 2 | Kontor | Servrar | 443, 445 | Tillåt |
+| 3 | all | Internet | 443 | Allow | ¦ | 3 | alla | Internet | 443 | Tillåt |
+| 4 | all | all | all | Block | ¦ | 4 | alla | alla | alla | Blockera |
+~~~sort Allowed | Blocked ¦ Tillåtet | Blockerat
+Office to a server, port 445 ¦ Kontor till en server, port 445 = 1
+A guest to a server, port 443 ¦ En gäst till en server, port 443 = 2
+A guest to the internet, port 443 ¦ En gäst till internet, port 443 = 1
+Office to a server, port 3389 ¦ Kontor till en server, port 3389 = 2
+~~~
+~~~py Write `decide(rules, source, target, port)`. Each rule is (source, target, ports, action), where `"any"` fits everything and `ports` is a set or `"any"`. Without a match the answer is `"block"`. ¦ Skriv `decide(rules, source, target, port)`. Varje regel är (source, target, ports, action), där `"any"` passar allt och `ports` är en mängd eller `"any"`. Utan träff blir svaret `"block"`.
+RULES = [("guest", "server", "any", "block"), ("office", "server", {443, 445}, "allow"), ("any", "internet", {443}, "allow")]
+
+def decide(rules, source, target, port):
+    return "allow"
+
+print(decide(RULES, "office", "server", 445))
+--- check
+EQ('decide(RULES, "office", "server", 445)', "allow")
+EQ('decide(RULES, "guest", "server", 443)', "block")
+EQ('decide(RULES, "guest", "internet", 443)', "allow")
+EQ('decide(RULES, "office", "server", 3389)', "block")
+EQ('decide([("any", "any", "any", "allow"), ("guest", "server", "any", "block")], "guest", "server", 1)', "allow")
+--- solution
+RULES = [("guest", "server", "any", "block"), ("office", "server", {443, 445}, "allow"), ("any", "internet", {443}, "allow")]
+
+def decide(rules, source, target, port):
+    for s, t, ports, action in rules:
+        if s in ("any", source) and t in ("any", target) and (ports == "any" or port in ports):
+            return action
+    return "block"
+
+print(decide(RULES, "office", "server", 445))
+~~~
+? A new rule at the bottom has no effect. Why? ¦ En ny regel längst ner har ingen effekt. Varför?
+- Rules need a day ¦ Regler behöver ett dygn
++ An earlier rule already matches ¦ En tidigare regel stämmer redan
+= Move it up, but think about what else it then affects. ¦ Flytta upp den, men tänk på vad mer den då påverkar.
+## least-privilege | As little permission as possible ¦ Så lite behörighet som möjligt
+Give what is needed for the job, for as long as it is needed. Then a stolen account does less harm, and mistakes become smaller. ¦ Ge det som behövs för jobbet, så länge det behövs. Då gör ett stulet konto mindre skada, och misstag blir mindre.
+~~~sort Suitable | Too much ¦ Lagom | För mycket
+The receptionist can see the calendar ¦ Receptionisten kan se kalendern = 1
+A backup program runs as domain administrator ¦ Ett backupprogram körs som domänadministratör = 2
+A consultant gets access for two weeks ¦ En konsult får åtkomst i två veckor = 1
+Everyone in the company can write in the folder Contracts ¦ Alla i företaget kan skriva i mappen Avtal = 2
+~~~
+? "Give me administrator, it is quicker." What do you answer? ¦ "Ge mig administratör, det går snabbare." Vad svarar du?
+- Yes ¦ Ja
+- No, never ¦ Nej, aldrig
++ "What do you need to do? Then I will find the right permission" ¦ "Vad behöver du göra? Så hittar jag rätt behörighet"
+= Behind the wish there is always a task that can be solved. ¦ Bakom önskemålet finns alltid en uppgift som går att lösa.
+## encryption-basics | Encryption in everyday language ¦ Kryptering på vardagsspråk
+**Symmetric**: the same key locks and unlocks. Fast, suits disks. **Asymmetric**: a public key locks and only the private one unlocks. It suits strangers who need to agree. HTTPS uses the second to agree on the first. ¦ **Symmetrisk**: samma nyckel låser och låser upp. Snabb, passar diskar. **Asymmetrisk**: en publik nyckel låser och bara den privata låser upp. Passar främlingar som behöver komma överens. HTTPS använder den andra för att komma överens om den första.
+A **hash** is not encryption: it cannot be turned back. That is why passwords are stored as hashes. ¦ En **hash** är inte kryptering: den går inte att vända tillbaka. Därför sparas lösenord som hashar.
+~~~sort Encryption | Hash ¦ Kryptering | Hash
+The disk in a laptop (BitLocker) ¦ Disken i en bärbar dator (BitLocker) = 1
+A stored password on a server ¦ Ett sparat lösenord på en server = 2
+Checking that a downloaded file is whole ¦ Kontrollera att en hämtad fil är hel = 2
+The traffic in a VPN ¦ Trafiken i en VPN = 1
+~~~
+? The laptop is stolen, turned off and encrypted. What can the thief read? ¦ Den bärbara datorn stjäls, avstängd och krypterad. Vad kan tjuven läsa?
+- Everything if the disk is moved to another computer ¦ Allt om disken flyttas till en annan dator
++ Practically nothing ¦ I praktiken ingenting
+= That is why the disk should be encrypted before anything happens. ¦ Därför ska disken vara krypterad innan något händer.
+## patch-in-order | Update in the right order ¦ Uppdatera i rätt ordning
+Everything cannot be updated today. First what can be reached from the internet and has a hole that is already being used, and last what stands alone. ¦ Allt går inte att uppdatera i dag. Först det som nås från internet och har ett hål som redan utnyttjas, och sist det som står ensamt.
+~~~order Which first? ¦ Vilket först?
+The VPN box, with a hole that is being used right now ¦ VPN-lådan, med ett hål som utnyttjas just nu
+The web server on the internet, serious hole but no known attacks ¦ Webbservern på internet, allvarligt hål men inga kända attacker
+All office computers, serious hole ¦ Alla kontorsdatorer, allvarligt hål
+An internal test server, minor hole ¦ En intern testserver, mindre hål
+~~~
+~~~calc
+120 computers, and 90 percent took the update by themselves. How many need help? ¦ 120 datorer, och 90 procent tog uppdateringen själva. Hur många behöver hjälp? = 12 ± 0
+~~~
+? A system cannot be updated since the supplier no longer exists. What do you do? ¦ Ett system går inte att uppdatera eftersom leverantören inte finns längre. Vad gör du?
+- Accept it ¦ Accepterar det
++ Separate it from the rest, limit who reaches it, and plan a replacement ¦ Avskiljer det från resten, begränsar vem som når det, och planerar ett byte
+= Write down the risk and who has accepted it. ¦ Skriv ner risken och vem som har godkänt den.
+## first-steps-incident | Suspected break-in: the first ten minutes ¦ Misstänkt intrång: de första tio minuterna
+Disconnect the network, but **do not turn off**. The memory can hold the only traces. Do not begin to clean. ¦ Koppla bort nätverket, men **stäng inte av**. Minnet kan ha de enda spåren. Börja inte städa.
+~~~order Strange files and a letter demanding payment ¦ Konstiga filer och ett brev som kräver betalning
+Pull out the network cable and turn off Wi-Fi ¦ Dra ur nätverkskabeln och stäng av wifi
+Call the one who is responsible for security ¦ Ring den som ansvarar för säkerheten
+Take a picture of the screen and write down the time ¦ Ta en bild av skärmen och skriv ner tiden
+Leave the computer on and untouched ¦ Lämna datorn på och orörd
+Warn the others about what you have seen ¦ Varna de andra om vad du har sett
+~~~
+~~~sort Do | Do not ¦ Gör | Gör inte
+Write down what you see and when ¦ Skriva ner vad du ser och när = 1
+Answer the blackmailer ¦ Svara utpressaren = 2
+Use your phone, not the company's chat ¦ Använda telefonen, inte företagets chatt = 1
+Delete the strange files ¦ Radera de konstiga filerna = 2
+~~~
+? Why not write about it in the company's chat? ¦ Varför inte skriva om det i företagets chatt?
+- It is slow ¦ Den är långsam
++ The attacker may be reading it ¦ Angriparen kanske läser den
+= Have another way to reach each other decided in advance. ¦ Ha ett annat sätt att nå varandra bestämt i förväg.
+## security-habits | Security as a habit ¦ Säkerhet som vana
+The best protection is that people dare to ask and that the right way is the easiest. If it is difficult to share a file safely, people send it unsafely. ¦ Det bästa skyddet är att folk vågar fråga och att det rätta sättet är det lättaste. Om det är svårt att dela en fil säkert skickar folk den osäkert.
+~~~do Look around at a workplace ¦ Se dig om på en arbetsplats
+- Are there unlocked computers when everyone is at lunch? ¦ Finns det olåsta datorer när alla är på lunch?
+- Are there passwords on notes? Why, what is too difficult? ¦ Finns det lösenord på lappar? Varför, vad är för svårt?
+- Can a stranger walk in with a ladder and a yellow vest? ¦ Kan en främling gå in med en stege och en gul väst?
+- Does everyone know whom to call? ¦ Vet alla vem de ska ringa?
+~~~
+? You hold a course, and half still fail the phishing test. What do you do? ¦ Du håller en kurs, och hälften misslyckas ändå på nätfisketestet. Vad gör du?
+- Publish their names ¦ Hänger ut deras namn
++ Make it easier to report, and add protection that does not depend on the eye ¦ Gör det lättare att rapportera, och lägger till skydd som inte hänger på ögat
+= Passkeys, filters and few permissions catch what people miss. ¦ Passkeys, filter och få behörigheter fångar det som människor missar.

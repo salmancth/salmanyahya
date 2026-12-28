@@ -1,0 +1,320 @@
++++ Active Directory in depth ¦ Mer om Active Directory
+## domain-and-controllers | Domain, forest and controllers ¦ Domän, skog och domänkontrollanter
+A **domain** is a common register of users, computers and groups. The register is on **domain controllers**, which copy everything to each other. Always have at least two. ¦ En **domän** är ett gemensamt register över användare, datorer och grupper. Registret finns på **domänkontrollanter**, som kopierar allt till varandra. Ha alltid minst två.
+Everything depends on DNS: computers find the controllers by asking for `_ldap._tcp.dc._msdcs.<domain>`. ¦ Allt hänger på DNS: datorerna hittar kontrollanterna genom att fråga efter `_ldap._tcp.dc._msdcs.<domän>`.
+~~~sh A computer cannot join the domain `lab.local`. Is it DNS? ¦ En dator kan inte gå med i domänen `lab.local`. Är det DNS?
+@cmd nslookup lab\.local
+Server:  dns.google
+Address:  8.8.8.8
+*** dns.google can't find lab.local: Non-existent domain
+@cmd Get-DnsClientServerAddress(?: -AddressFamily IPv4)?
+InterfaceAlias  ServerAddresses
+Ethernet        {8.8.8.8}
+@cmd Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses 10\.20\.0\.10
+@cmd nslookup lab\.local | after Set-DnsClientServerAddress
+Server:  dc1.lab.local
+Address:  10.20.0.10
+Name:    lab.local
+Addresses:  10.20.0.10, 10.20.0.11
+@goal Ask for the domain: `nslookup lab.local` ¦ Fråga efter domänen: `nslookup lab.local` :: out Non-existent domain
+@goal Which DNS server is used? `Get-DnsClientServerAddress` ¦ Vilken DNS-server används? `Get-DnsClientServerAddress` :: out {8.8.8.8}
+@goal Change to the domain's: `Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses 10.20.0.10` ¦ Byt till domänens: `Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses 10.20.0.10` :: ran Set-DnsClientServerAddress
+@goal Ask again ¦ Fråga igen :: out 10.20.0.11
+@solution
+nslookup lab.local
+Get-DnsClientServerAddress
+Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses 10.20.0.10
+nslookup lab.local
+~~~
+? Why should a domain computer not have 8.8.8.8 as a second DNS server? ¦ Varför ska en domändator inte ha 8.8.8.8 som andra DNS-server?
+- It is slow ¦ Den är långsam
++ It knows nothing about the domain, so sign-in fails now and then ¦ Den vet inget om domänen, så inloggning misslyckas då och då
+= The other one should be the second domain controller. ¦ Den andra ska vara den andra domänkontrollanten.
+## ou-structure | Organise with OUs ¦ Ordna med OU
+An **organisational unit** (OU) is a folder for which you can set policies and delegate administration. Build it according to **how things are managed**, not according to the organisation chart, which changes every year. ¦ En **organisationsenhet** (OU) är en mapp där du kan sätta principer och delegera administration. Bygg den efter **hur saker hanteras**, inte efter organisationsschemat, som ändras varje år.
+~~~sort OU | Group ¦ OU | Grupp
+All laptops get the same settings ¦ Alla bärbara datorer får samma inställningar = 1
+Permission to the folder Contracts ¦ Behörighet till mappen Avtal = 2
+Support may reset passwords for ordinary users, but not for administrators ¦ Support får återställa lösenord för vanliga användare, men inte för administratörer = 1
+A person who works in both Sales and Economy ¦ En person som arbetar både på Försäljning och Ekonomi = 2
+~~~
+? In how many OUs can an account be at the same time? ¦ I hur många OU kan ett konto ligga samtidigt?
++ One ¦ En
+- Any number ¦ Hur många som helst
+= But it can be a member of many groups. ¦ Men det kan vara med i många grupper.
+## group-nesting | AGDLP: groups in groups ¦ AGDLP: grupper i grupper
+**A**ccounts go into **G**lobal groups (role: `G-Economy`), which go into **D**omain **L**ocal groups (right: `DL-Contracts-Write`), which get the **P**ermission. Then you change role and right separately. ¦ Konton (**A**) läggs i **G**lobala grupper (roll: `G-Ekonomi`), som läggs i **D**omän**l**okala grupper (rättighet: `DL-Avtal-Skriv`), som får behörigheten (**P**). Då ändrar du roll och rättighet var för sig.
+~~~py Write `has(person, right, members)`, where `members` is a dictionary from group to members (people or groups at any depth). ¦ Skriv `has(person, right, members)`, där `members` är en ordbok från grupp till medlemmar (personer eller grupper på valfritt djup).
+MEMBERS = {"DL-Contracts-Write": ["G-Economy", "G-Lawyers"], "G-Economy": ["kim", "G-Payroll"], "G-Payroll": ["alex"], "G-Lawyers": ["robin"]}
+
+def has(person, right, members):
+    return person in members[right]
+
+print(has("alex", "DL-Contracts-Write", MEMBERS))
+--- check
+EQ('has("alex", "DL-Contracts-Write", MEMBERS)', True)
+EQ('has("robin", "DL-Contracts-Write", MEMBERS)', True)
+EQ('has("robin", "G-Economy", MEMBERS)', False)
+EQ('has("nobody", "DL-Contracts-Write", MEMBERS)', False)
+EQ('has("x", "A", {"A": ["B"], "B": ["A"]})', False)
+--- solution
+MEMBERS = {"DL-Contracts-Write": ["G-Economy", "G-Lawyers"], "G-Economy": ["kim", "G-Payroll"], "G-Payroll": ["alex"], "G-Lawyers": ["robin"]}
+
+def has(person, right, members):
+    look, seen = [right], set()
+    while look:
+        group = look.pop()
+        if group in seen:
+            continue
+        seen.add(group)
+        for member in members.get(group, []):
+            if member == person:
+                return True
+            look.append(member)
+    return False
+
+print(has("alex", "DL-Contracts-Write", MEMBERS))
+~~~
+? Kim has just been added to the group but still cannot enter. What is missing? ¦ Kim har just lagts till i gruppen men kommer ändå inte in. Vad saknas?
+- A restart of the server ¦ En omstart av servern
++ To sign out and in again ¦ Att logga ut och in igen
+= Group membership is written in the ticket you receive at sign-in. ¦ Gruppmedlemskap skrivs i biljetten som man får vid inloggning.
+## group-policy | Group Policy ¦ Grupprincip
+A **GPO** is a set of settings linked to a domain or OU. The order is **LSDOU**: local, site, domain, OU. The last one wins, that is, the one nearest the object. ¦ En **GPO** är en uppsättning inställningar länkad till en domän eller OU. Ordningen är **LSDOU**: lokal, plats (site), domän, OU. Den sista vinner, alltså den som är närmast objektet.
+~~~order In which order are they applied? ¦ I vilken ordning tillämpas de?
+Local policy ¦ Lokal princip
+Site ¦ Plats (site)
+Domain ¦ Domän
+OU Computers ¦ OU Datorer
+OU Computers\Laptops ¦ OU Datorer\Bärbara
+~~~
+~~~fill Domain: lock after 15 min. OU Computers: 10 min. OU Reception: 3 min. ¦ Domän: lås efter 15 min. OU Datorer: 10 min. OU Reception: 3 min.
+A computer in Computers\Reception. How many minutes? ¦ En dator i Datorer\Reception. Hur många minuter? = 3
+A computer directly in Computers ¦ En dator direkt i Datorer = 10
+The domain's GPO is set to Enforced. A computer in Reception? ¦ Domänens GPO sätts till Enforced. En dator i Reception? = 15
+~~~
+? You are testing a new GPO. How? ¦ Du testar en ny GPO. Hur?
+- On the domain, it is quickest ¦ På domänen, det går fortast
++ In an OU with a few test computers, and then more and more ¦ I en OU med några testdatorer, och sedan fler och fler
+= A mistake at domain level hits everyone within two hours. ¦ Ett misstag på domännivå träffar alla inom två timmar.
+## gpo-troubleshooting | When a policy does not take effect ¦ När en princip inte slår igenom
+`gpupdate /force` fetches now. `gpresult /r` shows which were applied and which were filtered out, and why. ¦ `gpupdate /force` hämtar nu. `gpresult /r` visar vilka som tillämpades och vilka som filtrerades bort, och varför.
+~~~sh The policy "Screen lock" does not apply to PC-031. Find out why. ¦ Principen "Screen lock" slår inte igenom på PC-031. Ta reda på varför.
+@cmd gpupdate(?: /force)?
+Computer Policy update has completed successfully.
+User Policy update has completed successfully.
+@cmd gpresult /r(?: /scope computer)?
+Applied Group Policy Objects
+    Default Domain Policy
+    Windows Update
+The following GPOs were not applied because they were filtered out
+    Screen lock
+        Filtering:  Denied (Security)
+@cmd Get-GPPermission -Name "?Screen lock"? -All
+Trustee                 Permission
+G-Office-Computers      GpoApply
+Domain Admins           GpoEditDeleteModifySecurity
+@cmd Get-ADPrincipalGroupMembership "?PC-031\$"? \| Select-Object Name
+Name
+Domain Computers
+@goal Fetch the policies: `gpupdate /force` ¦ Hämta principerna: `gpupdate /force` :: ran gpupdate
+@goal What was applied? `gpresult /r` ¦ Vad tillämpades? `gpresult /r` :: out Denied (Security)
+@goal Who may use it? `Get-GPPermission -Name "Screen lock" -All` ¦ Vem får använda den? `Get-GPPermission -Name "Screen lock" -All` :: out G-Office-Computers
+@goal Which groups is the computer in? `Get-ADPrincipalGroupMembership PC-031$ | Select-Object Name` ¦ Vilka grupper är datorn med i? `Get-ADPrincipalGroupMembership PC-031$ | Select-Object Name` :: out Domain Computers
+@solution
+gpupdate /force
+gpresult /r
+Get-GPPermission -Name "Screen lock" -All
+Get-ADPrincipalGroupMembership PC-031$ | Select-Object Name
+~~~
+? What was the cause? ¦ Vad var orsaken?
+- The policy is wrong ¦ Principen är fel
++ The computer is not a member of G-Office-Computers ¦ Datorn är inte med i G-Office-Computers
+= Add it, and restart: a computer gets its groups when it starts. ¦ Lägg till den och starta om: en dator får sina grupper när den startar.
+## kerberos | Kerberos: tickets instead of passwords ¦ Kerberos: biljetter i stället för lösenord
+You show your password once and get a **TGT**, like a festival wristband. With it you fetch a ticket to each service. The password never travels to the file server. ¦ Du visar ditt lösenord en gång och får en **TGT**, som ett festivalarmband. Med den hämtar du en biljett till varje tjänst. Lösenordet skickas aldrig till filservern.
+~~~order Open \\files\economy ¦ Öppna \\files\economy
+Kim signs in, and the computer asks the domain controller for a TGT ¦ Kim loggar in, och datorn ber domänkontrollanten om en TGT
+The controller checks and gives a TGT, valid for 10 hours ¦ Kontrollanten kontrollerar och ger en TGT som gäller i 10 timmar
+Kim opens the share, and the computer asks for a ticket to cifs/files ¦ Kim öppnar utdelningen, och datorn ber om en biljett till cifs/files
+The computer shows the ticket to the file server ¦ Datorn visar biljetten för filservern
+The file server reads the groups in the ticket and lets Kim in ¦ Filservern läser grupperna i biljetten och släpper in Kim
+~~~
+| Command | Shows | ¦ | Kommando | Visar |
+| `klist` | your tickets | ¦ | `klist` | dina biljetter |
+| `klist purge` | throws them away, so new ones are fetched | ¦ | `klist purge` | kastar dem, så att nya hämtas |
+| `setspn -L account` | which services an account stands for | ¦ | `setspn -L konto` | vilka tjänster ett konto står för |
+? It works with \\files but \\10.0.0.8 asks for a password or uses older NTLM. Why? ¦ Det fungerar med \\files men \\10.0.0.8 frågar efter lösenord eller använder äldre NTLM. Varför?
+- The IP address is wrong ¦ IP-adressen är fel
++ Tickets are issued to names, not to addresses ¦ Biljetter utfärdas till namn, inte till adresser
+= Therefore use names, also to be able to turn off NTLM. ¦ Använd därför namn, även för att kunna stänga av NTLM.
+## ad-health | Keep the directory healthy ¦ Håll katalogen frisk
+~~~sh One controller has not received changes since yesterday. Find out which and why. ¦ En kontrollant har inte fått ändringar sedan i går. Ta reda på vilken och varför.
+@cmd repadmin /replsummary
+Source DSA   largest delta   fails/total  %%  error
+ DC1              02m:11s       0 /   5    0
+ DC2          21h:47m:03s       5 /   5  100  (1722) The RPC server is unavailable.
+@cmd dcdiag /s:DC2
+   Starting test: Connectivity
+      The host DC2 could not be resolved to an IP address.
+      ......................... DC2 failed test Connectivity
+@cmd nslookup dc2\.lab\.local
+*** dc1.lab.local can't find dc2.lab.local: Non-existent domain
+@goal How is replication? `repadmin /replsummary` ¦ Hur går replikeringen? `repadmin /replsummary` :: out RPC server is unavailable
+@goal Test DC2: `dcdiag /s:DC2` ¦ Testa DC2: `dcdiag /s:DC2` :: out could not be resolved
+@goal Confirm it with `nslookup dc2.lab.local` ¦ Bekräfta med `nslookup dc2.lab.local` :: out can't find dc2.lab.local
+@solution
+repadmin /replsummary
+dcdiag /s:DC2
+nslookup dc2.lab.local
+~~~
+Accounts that nobody has used for 90 days, groups without an owner and old servers: go through them every quarter. ¦ Konton som ingen har använt på 90 dagar, grupper utan ägare och gamla servrar: gå igenom dem varje kvartal.
+? A controller has been switched off for 8 months. May you start it? ¦ En kontrollant har varit avstängd i 8 månader. Får du starta den?
+- Yes, it catches up ¦ Ja, den hinner i kapp
++ No, remove it from the directory and install a new one ¦ Nej, ta bort den ur katalogen och installera en ny
+= After 180 days (tombstone lifetime) it can bring deleted objects back to life. ¦ Efter 180 dagar (tombstone lifetime) kan den väcka borttagna objekt till liv.
++++ Microsoft 365 and Entra in depth ¦ Mer om Microsoft 365 och Entra
+## licences-and-groups | Licences through groups ¦ Licenser via grupper
+Give licences to a group and not to people one by one. Whoever joins gets everything, and whoever leaves gives the licence back. ¦ Ge licenser till en grupp och inte till personer en och en. Den som kommer in får allt, och den som går ut lämnar tillbaka licensen.
+~~~py Write `wasted(people, price)`: `people` is a list of (name, licensed, days since last sign-in or `None`). Return (names, cost per month) for licensed people who have not signed in for over 60 days or never. ¦ Skriv `wasted(people, price)`: `people` är en lista med (namn, licens, dagar sedan senaste inloggning eller `None`). Returnera (namn, kostnad per månad) för personer med licens som inte har loggat in på över 60 dagar eller aldrig.
+PEOPLE = [("kim", True, 1), ("old-intern", True, 214), ("scanner", True, None), ("alex", False, 300)]
+
+def wasted(people, price):
+    return [], 0
+
+print(wasted(PEOPLE, 240))
+--- check
+EQ('wasted(PEOPLE, 240)', (["old-intern", "scanner"], 480))
+EQ('wasted([("a", True, 60)], 100)', ([], 0))
+--- solution
+PEOPLE = [("kim", True, 1), ("old-intern", True, 214), ("scanner", True, None), ("alex", False, 300)]
+
+def wasted(people, price):
+    names = [name for name, licensed, days in people if licensed and (days is None or days > 60)]
+    return names, len(names) * price
+
+print(wasted(PEOPLE, 240))
+~~~
+? A person on parental leave has not signed in for 5 months. Do you remove the licence at once? ¦ En föräldraledig person har inte loggat in på 5 månader. Tar du bort licensen direkt?
+- Yes ¦ Ja
++ Ask the manager first, since the mailbox can disappear ¦ Fråga chefen först, eftersom brevlådan kan försvinna
+= The list is a question and not a decision. ¦ Listan är en fråga och inte ett beslut.
+## conditional-access | Conditional access ¦ Villkorsstyrd åtkomst
+"**If** someone does this, from there, on that device, **then** this is required." The rules are the most important protection in Entra ID. ¦ "**Om** någon gör detta, därifrån, på den enheten, **då** krävs det här." Reglerna är det viktigaste skyddet i Entra ID.
+| If | Then | ¦ | Om | Då |
+| everyone, all apps | two-step verification | ¦ | alla, alla appar | tvåstegsverifiering |
+| administrators | phishing-resistant method | ¦ | administratörer | metod som står emot nätfiske |
+| old protocols without support for it | block | ¦ | gamla protokoll utan stöd för det | blockera |
+| unmanaged device | only in the browser, no downloading | ¦ | ohanterad enhet | bara i webbläsaren, ingen nedladdning |
+~~~order Introduce a new rule without locking everybody out ¦ Inför en ny regel utan att låsa ute alla
+Create two emergency accounts that are exempt, and watch them ¦ Skapa två nödkonton som är undantagna, och övervaka dem
+Turn on the rule in report-only mode ¦ Slå på regeln i läget Endast rapport
+Read for a week who would have been stopped ¦ Läs i en vecka vilka som skulle ha stoppats
+Solve those cases ¦ Lös de fallen
+Turn it on for a pilot group ¦ Slå på för en pilotgrupp
+Turn it on for everyone ¦ Slå på för alla
+~~~
+? You are the only administrator and make a rule that blocks yourself. What saves you? ¦ Du är ensam administratör och gör en regel som spärrar dig själv. Vad räddar dig?
+- To wait ¦ Att vänta
++ The emergency account ¦ Nödkontot
+= Otherwise you wait for days for Microsoft's support. ¦ Annars väntar du i dagar på Microsofts support.
+## mail-flow | Follow an e-mail ¦ Följ ett mejl
+"The customer says that they sent it." **Message trace** shows what happened to it: delivered, filtered, refused or still waiting. ¦ "Kunden säger att de har skickat det." **Meddelandespårning** visar vad som hände: levererat, filtrerat, avvisat eller väntar.
+~~~sh Find the e-mail from invoice@example.org to kim. ¦ Hitta mejlet från invoice@example.org till kim.
+@cmd Get-MessageTrace(?:V2)? -SenderAddress invoice@example\.org
+Received          RecipientAddress   Subject        Status
+2026-12-28 09:12  kim@example.com    Invoice 4471   FilteredAsSpam
+@cmd Get-QuarantineMessage -SenderAddress invoice@example\.org
+Identity  Type  Subject       ReleaseStatus
+q-81      Spam  Invoice 4471  NOTRELEASED
+@cmd Preview-QuarantineMessage -Identity q-81
+From: invoice@example.org  SPF: fail  DKIM: none
+"Invoice 4471 for December."
+@goal Trace it: `Get-MessageTrace -SenderAddress invoice@example.org` ¦ Spåra det: `Get-MessageTrace -SenderAddress invoice@example.org` :: out FilteredAsSpam
+@goal Find it in quarantine: `Get-QuarantineMessage -SenderAddress invoice@example.org` ¦ Hitta det i karantänen: `Get-QuarantineMessage -SenderAddress invoice@example.org` :: out q-81
+@goal Look at it before you release anything: `Preview-QuarantineMessage -Identity q-81` ¦ Titta på det innan du släpper något: `Preview-QuarantineMessage -Identity q-81` :: out SPF: fail
+@solution
+Get-MessageTrace -SenderAddress invoice@example.org
+Get-QuarantineMessage -SenderAddress invoice@example.org
+Preview-QuarantineMessage -Identity q-81
+~~~
+? SPF fails, but the customer is real. What do you do? ¦ SPF misslyckas, men kunden är riktig. Vad gör du?
+- Allow the whole domain past the filter ¦ Släpper hela domänen förbi filtret
++ Confirm by phone, release this one, and tell the customer to correct their SPF ¦ Bekräftar per telefon, släpper det här, och ber kunden rätta sin SPF
+= An exception for the domain is also an exception for everyone who pretends to be it. ¦ Ett undantag för domänen är också ett undantag för alla som låtsas vara den.
+## shared-mailboxes | Mailboxes that are shared ¦ Brevlådor som delas
+| Kind | Suits | ¦ | Sort | Passar |
+| Shared mailbox | info@, several answer, no own sign-in | ¦ | Delad brevlåda | info@, flera svarar, ingen egen inloggning |
+| Distribution list | only sends on to everybody | ¦ | Distributionslista | skickar bara vidare till alla |
+| Microsoft 365 group | e-mail, files and calendar together | ¦ | Microsoft 365-grupp | mejl, filer och kalender ihop |
+| Resource mailbox | rooms and cars that are booked | ¦ | Resursbrevlåda | rum och bilar som bokas |
+~~~sort Shared mailbox | Distribution list | Microsoft 365 group | Resource ¦ Delad brevlåda | Distributionslista | Microsoft 365-grupp | Resurs
+support@, where four people answer ¦ support@, där fyra personer svarar = 1
+all-staff@ for information ¦ alla@ för information = 2
+A project of six months with files and meetings ¦ Ett projekt på sex månader med filer och möten = 3
+Meeting room Ada ¦ Mötesrummet Ada = 4
+~~~
+? Four people share the password to an ordinary mailbox. What is wrong with that? ¦ Fyra personer delar lösenordet till en vanlig brevlåda. Vad är fel med det?
+- It costs more ¦ Det kostar mer
++ Nobody knows who did what, and it must be changed when one leaves ¦ Ingen vet vem som gjorde vad, och det måste bytas när en slutar
+= A shared mailbox gives each person access with their own account. ¦ En delad brevlåda ger varje person åtkomst med sitt eget konto.
+## sharepoint-permissions | Permissions in SharePoint and Teams ¦ Behörigheter i SharePoint och Teams
+Each team has a site behind it. Give rights at the site level through owners, members and visitors. When you break inheritance on individual files, nobody can keep track of it in the end. ¦ Varje team har en webbplats bakom sig. Ge rättigheter på webbplatsnivå genom ägare, medlemmar och besökare. När du bryter arvet på enskilda filer kan ingen hålla reda på det till slut.
+~~~order Clean up a team where "everybody sees everything" ¦ Städa i ett team där "alla ser allt"
+Find the owners, and decide with them ¦ Hitta ägarna, och bestäm tillsammans med dem
+List links of the type "anyone" and guests ¦ Lista länkar av typen "alla" och gäster
+Remove links that nobody needs ¦ Ta bort länkar som ingen behöver
+Move sensitive files to a private channel or a site of their own ¦ Flytta känsliga filer till en privat kanal eller en egen webbplats
+Set a date for the next review ¦ Bestäm ett datum för nästa genomgång
+~~~
+? An AI assistant such as Copilot is introduced. Why are permissions suddenly urgent? ¦ En AI-assistent som Copilot införs. Varför blir behörigheter plötsligt brådskande?
+- It changes them ¦ Den ändrar dem
++ It finds everything the user has access to, also what nobody knew was open ¦ Den hittar allt användaren har åtkomst till, även det ingen visste var öppet
+= Before, a wrong permission was hidden by nobody finding the file. ¦ Förr doldes en felaktig behörighet av att ingen hittade filen.
+## intune-policies | Manage devices with Intune ¦ Hantera enheter med Intune
+Three building blocks: **configuration** (settings), **compliance** (is the device good enough?) and **apps**. Conditional access asks about compliance before it opens the door. ¦ Tre byggstenar: **konfiguration** (inställningar), **efterlevnad** (är enheten bra nog?) och **appar**. Villkorsstyrd åtkomst frågar om efterlevnad innan den öppnar dörren.
+~~~sort Configuration | Compliance | App ¦ Konfiguration | Efterlevnad | App
+Turn on BitLocker ¦ Slå på BitLocker = 1
+Is Windows at most 30 days behind with updates? ¦ Är Windows högst 30 dagar efter med uppdateringar? = 2
+Install Teams and the PDF program ¦ Installera Teams och PDF-programmet = 3
+Set the company's Wi-Fi ¦ Ställ in företagets wifi = 1
+Is the disk encrypted? ¦ Är disken krypterad? = 2
+~~~
+~~~py Write `verdict(device, days=30)` that returns a list of what is wrong: `"not encrypted"`, `"updates"` when `days_behind` is greater than `days`, and `"no lock"`. A missing piece of information counts as wrong. ¦ Skriv `verdict(device, days=30)` som returnerar en lista med vad som är fel: `"not encrypted"`, `"updates"` när `days_behind` är större än `days`, och `"no lock"`. En uppgift som saknas räknas som fel.
+def verdict(device, days=30):
+    return []
+
+print(verdict({"encrypted": True, "days_behind": 45, "lock": True}))
+--- check
+EQ('verdict({"encrypted": True, "days_behind": 45, "lock": True})', ["updates"])
+EQ('verdict({"encrypted": True, "days_behind": 30, "lock": True})', [])
+EQ('verdict({})', ["not encrypted", "updates", "no lock"])
+--- solution
+def verdict(device, days=30):
+    wrong = []
+    if not device.get("encrypted"):
+        wrong.append("not encrypted")
+    if device.get("days_behind", days + 1) > days:
+        wrong.append("updates")
+    if not device.get("lock"):
+        wrong.append("no lock")
+    return wrong
+
+print(verdict({"encrypted": True, "days_behind": 45, "lock": True}))
+~~~
+? Why should missing information count as wrong? ¦ Varför ska en uppgift som saknas räknas som fel?
+- To be strict ¦ För att vara sträng
++ A device that has stopped reporting is exactly the kind you should look at ¦ En enhet som har slutat rapportera är precis den sort du ska titta på
+= Safe systems say no when they do not know. ¦ Säkra system säger nej när de inte vet.
+## m365-backup | What Microsoft does not save for you ¦ Vad Microsoft inte sparar åt dig
+Microsoft keeps the service running. **Your data** is your responsibility: the recycle bins are emptied after a time (deleted files in SharePoint after 93 days), and a deleted mailbox after 30 days. ¦ Microsoft håller tjänsten i gång. **Datan** är ditt ansvar: papperskorgarna töms efter en tid (borttagna filer i SharePoint efter 93 dagar), och en borttagen brevlåda efter 30 dagar.
+~~~sort The recycle bin or versions are enough | A backup of its own is needed ¦ Papperskorgen eller versioner räcker | Egen backup behövs
+A file was deleted yesterday ¦ En fil togs bort i går = 1
+A project folder that disappeared five months ago ¦ En projektmapp som försvann för fem månader sedan = 2
+Someone saved over a document this morning ¦ Någon sparade över ett dokument i morse = 1
+An administrator account was taken over and everything was deleted ¦ Ett administratörskonto togs över och allt raderades = 2
+~~~
+? Is a retention policy the same as a backup? ¦ Är en bevarandeprincip samma sak som backup?
+- Yes ¦ Ja
++ No, it keeps data in the same place, but restoring much at once is slow and hard ¦ Nej, den behåller data på samma plats, men att återställa mycket på en gång är långsamt och svårt
+= It is made for legal requirements. Test how long it takes to bring back a whole team. ¦ Den är gjord för lagkrav. Testa hur lång tid det tar att få tillbaka ett helt team.

@@ -401,7 +401,7 @@ print(greet.calls)
 ~~~
 ? Your decorated function suddenly returns None. What did you forget? ¦ Din dekorerade funktion returnerar plötsligt None. Vad glömde du?
 - wraps
-+ return in front of function(*args, **kwargs) ¦ return framför function(*args, **kwargs)
++ `return` in front of `function(*args, **kwargs)` ¦ `return` framför `function(*args, **kwargs)`
 - The @ sign ¦ Tecknet @
 = The wrapper must pass the answer on. ¦ Omslaget måste skicka svaret vidare.
 ## decorators-with-arguments | Decorators with settings ¦ Dekoratorer med inställningar
