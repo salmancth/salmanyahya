@@ -1,0 +1,255 @@
++++ Service management in depth ¦ Mer om tjänstehantering
+## incident-or-problem | Incident, request, problem, change ¦ Incident, begäran, problem, ändring
+| Word | Means | ¦ | Ord | Betyder |
+| Incident | something is broken now, get it going | ¦ | Incident | något är trasigt nu, få i gång det |
+| Request | someone wants something that is ordinary | ¦ | Begäran | någon vill ha något vanligt |
+| Problem | the cause behind one or more incidents | ¦ | Problem | orsaken bakom en eller flera incidenter |
+| Change | something is to be altered in a controlled way | ¦ | Ändring | något ska ändras under kontroll |
+~~~sort Incident | Request | Problem | Change ¦ Incident | Begäran | Problem | Ändring
+The order system is down ¦ Ordersystemet ligger nere = 1
+"I need a new mouse" ¦ "Jag behöver en ny mus" = 2
+Why does the order system go down every Monday? ¦ Varför går ordersystemet ner varje måndag? = 3
+Move the database to a new server on Saturday ¦ Flytta databasen till en ny server på lördag = 4
+~~~
+? The service works again after a restart. Are you finished? ¦ Tjänsten fungerar igen efter en omstart. Är du klar?
+- Yes, everything ¦ Ja, helt
++ The incident is, but not the problem ¦ Incidenten är klar, men inte problemet
+= First get it going, then find out why. ¦ Först i gång, sedan varför.
+## priority-matrix | Prioritise fairly ¦ Prioritera rättvist
+Priority = **impact** (how many, how important) × **urgency** (how soon does it hurt). Not who shouts loudest. ¦ Prioritet = **påverkan** (hur många, hur viktigt) × **brådska** (hur snart gör det ont). Inte vem som ropar högst.
+~~~py Write `priority(impact, urgency)` with values 1 (high) to 3 (low). The sum 2 gives P1, 3 gives P2, 4 gives P3 and more gives P4. Then write `queue(tickets)` that sorts (id, impact, urgency, waited minutes) on priority and then on the longest wait, and returns the ids. ¦ Skriv `priority(impact, urgency)` med värden 1 (hög) till 3 (låg). Summan 2 ger P1, 3 ger P2, 4 ger P3 och mer ger P4. Skriv sedan `queue(tickets)` som sorterar (id, påverkan, brådska, väntat i minuter) på prioritet och sedan längst väntan, och returnerar id.
+def priority(impact, urgency):
+    return 1
+
+def queue(tickets):
+    return [t[0] for t in tickets]
+
+T = [("A", 3, 3, 500), ("B", 1, 1, 2), ("C", 2, 2, 10), ("D", 2, 2, 90)]
+print(queue(T))
+--- check
+EQ('[priority(1, 1), priority(1, 2), priority(2, 2), priority(3, 2), priority(3, 3)]', [1, 2, 3, 4, 4])
+EQ('queue(T)', ["B", "D", "C", "A"])
+--- solution
+def priority(impact, urgency):
+    return min(impact + urgency - 1, 4)
+
+def queue(tickets):
+    return [t[0] for t in sorted(tickets, key=lambda t: (priority(t[1], t[2]), -t[3]))]
+
+T = [("A", 3, 3, 500), ("B", 1, 1, 2), ("C", 2, 2, 10), ("D", 2, 2, 90)]
+print(queue(T))
+~~~
+? The managing director's mouse is broken, and at the same time the warehouse cannot send goods. What first? ¦ VD:ns mus är trasig, och samtidigt kan lagret inte skicka varor. Vad först?
+- The mouse ¦ Musen
++ The warehouse ¦ Lagret
+= A written matrix makes it easy to explain why. ¦ En skriven matris gör det lätt att förklara varför.
+## sla-and-measuring | Promise and measure ¦ Lova och mäta
+An **SLA** is a promise to the customer. Measure what the user notices: 95 percent solved within 8 hours says more than the average. ¦ Ett **SLA** är ett löfte till kunden. Mät det som användaren märker: 95 procent lösta inom 8 timmar säger mer än snittet.
+~~~calc
+Availability 99.5 percent in a month of 720 hours. How many hours may it be down? ¦ Tillgänglighet 99,5 procent på en månad med 720 timmar. Hur många timmar får det ligga nere? = 3.6 ± 0 h
+Nine tickets took 1 hour and one took 91. The average? ¦ Nio ärenden tog 1 timme och ett tog 91. Snittet? = 10 ± 0 h
+The median of the same? ¦ Medianen för samma? = 1 ± 0 h
+~~~
+? The team closes tickets quickly to reach the target, and users open them again. What is wrong? ¦ Teamet stänger ärenden snabbt för att nå målet, och användarna öppnar dem igen. Vad är fel?
+- The users ¦ Användarna
++ The measure rewards the wrong thing ¦ Måttet belönar fel sak
+= Also measure reopened tickets and satisfied users. ¦ Mät även återöppnade ärenden och nöjda användare.
+## root-cause | Find the root cause ¦ Hitta grundorsaken
+Ask "why?" until you come to something you can change. Do not stop at a person: "Alex forgot" is followed by "why was it possible to forget?" ¦ Fråga "varför?" tills du kommer till något du kan ändra. Stanna inte vid en person: "Alex glömde" följs av "varför gick det att glömma?"
+~~~order Five whys, from the event to the cause ¦ Fem varför, från händelsen till orsaken
+The web shop was down for two hours ¦ Webbutiken låg nere i två timmar
+The certificate had expired ¦ Certifikatet hade gått ut
+Nobody renewed it ¦ Ingen förnyade det
+The reminder went to a person who has left ¦ Påminnelsen gick till en person som har slutat
+Reminders are sent to people and not to a role ¦ Påminnelser skickas till personer och inte till en roll
+~~~
+? Which measure is the best? ¦ Vilken åtgärd är bäst?
+- Tell everybody to be more careful ¦ Säga åt alla att vara noggrannare
++ Renew automatically and warn a shared mailbox 30 days ahead ¦ Förnya automatiskt och varna en delad brevlåda 30 dagar före
+= "Be careful" is not a measure. ¦ "Var noggrann" är ingen åtgärd.
+## major-incident | When everything is burning ¦ När allt brinner
+Give out three roles at once: one who **leads** (and does not repair), one who **repairs** and one who **informs**. ¦ Dela ut tre roller direkt: en som **leder** (och inte lagar), en som **lagar** och en som **informerar**.
+~~~sort Leads | Repairs | Informs ¦ Leder | Lagar | Informerar
+Decides whether we go back to the old version ¦ Beslutar om vi går tillbaka till den gamla versionen = 1
+Reads logs and tests ¦ Läser loggar och testar = 2
+Writes to users every 30 minutes ¦ Skriver till användarna var 30:e minut = 3
+Keeps notes of times and decisions ¦ Noterar tider och beslut = 1
+~~~
+~~~order A good message in the middle of it ¦ Ett bra meddelande mitt i det
+What does not work ¦ Vad som inte fungerar
+Who is affected ¦ Vilka som drabbas
+What you can do meanwhile ¦ Vad man kan göra under tiden
+When the next message comes ¦ När nästa meddelande kommer
+~~~
+? You do not know the cause yet. What do you write? ¦ Du vet inte orsaken än. Vad skriver du?
+- Nothing until you know ¦ Inget förrän du vet
+- A guess ¦ En gissning
++ That you do not know yet, and when you will be in touch ¦ Att du inte vet än, och när du hör av dig
+= Silence is filled with rumours. ¦ Tystnad fylls med rykten.
+## change-risk | Assess a change ¦ Bedöm en ändring
+Three questions: What happens if it goes wrong? How do we notice it? How do we get back, and how long does it take? ¦ Tre frågor: Vad händer om det går fel? Hur märker vi det? Hur kommer vi tillbaka, och hur lång tid tar det?
+~~~sort Standard, just do it | Normal, plan and approve | Emergency, now ¦ Standard, bara gör | Normal, planera och godkänn | Akut, nu
+Change toner ¦ Byta toner = 1
+Upgrade the finance system ¦ Uppgradera ekonomisystemet = 2
+Close a hole that is being attacked right now ¦ Täppa till ett hål som angrips just nu = 3
+Add a user according to the routine ¦ Lägga till en användare enligt rutinen = 1
+~~~
+? "We have no way back." What do you do? ¦ "Vi har ingen väg tillbaka." Vad gör du?
+- Do it at night ¦ Gör det på natten
++ Do not begin until there is one, or until the owner has accepted the risk in writing ¦ Börjar inte förrän det finns en, eller tills ägaren har godkänt risken skriftligt
+= At night there are fewer people to help you too. ¦ På natten finns det dessutom färre som kan hjälpa dig.
+## self-service | Let people help themselves ¦ Låt folk hjälpa sig själva
+The best ticket is the one that never needs to be written. But only build self-service for what is common, simple and safe. ¦ Det bästa ärendet är det som aldrig behöver skrivas. Men bygg bara självservice för det som är vanligt, enkelt och säkert.
+~~~calc
+80 password tickets a month at 10 minutes, and self-service takes 75 percent of them. How many hours are saved per month? ¦ 80 lösenordsärenden i månaden à 10 minuter, och självservice tar 75 procent av dem. Hur många timmar sparas per månad? = 10 ± 0 h
+Building it takes 40 hours. After how many months has it paid off? ¦ Att bygga det tar 40 timmar. Efter hur många månader har det betalat sig? = 4 ± 0
+~~~
+? Few people use the new portal. What do you do first? ¦ Få använder den nya portalen. Vad gör du först?
+- Close the phone ¦ Stänger telefonen
++ Watch three users try, and correct what they get stuck on ¦ Tittar på när tre användare försöker, och rättar det de fastnar på
+= Often it is the words or the search that is wrong. ¦ Ofta är det orden eller sökningen som är fel.
++++ Security operations ¦ Säkerhet i drift
+## logs-to-collect | Which logs are worth collecting? ¦ Vilka loggar är värda att samla?
+Begin with questions and not with logs: Who signed in, from where? Who got more rights? What started on the computers? What went out through the firewall? ¦ Börja med frågor och inte med loggar: Vem loggade in, varifrån? Vem fick mer rättigheter? Vad startade på datorerna? Vad gick ut genom brandväggen?
+| Event ID | Means | ¦ | Händelse-ID | Betyder |
+| 4624 / 4625 | sign-in succeeded / failed | ¦ | 4624 / 4625 | inloggning lyckades / misslyckades |
+| 4720 | an account was created | ¦ | 4720 | ett konto skapades |
+| 4732 | someone was added to a local group | ¦ | 4732 | någon lades till i en lokal grupp |
+| 1102 | the security log was cleared | ¦ | 1102 | säkerhetsloggen tömdes |
+~~~fill Which number? ¦ Vilket nummer?
+Someone has cleared the log ¦ Någon har tömt loggen = 1102
+An unsuccessful sign-in ¦ En misslyckad inloggning = 4625
+A new account ¦ Ett nytt konto = 4720
+~~~
+? Why should the logs be sent to another server? ¦ Varför ska loggarna skickas till en annan server?
+- To save disk ¦ För att spara disk
++ An attacker who takes the computer can delete the ones on it ¦ En angripare som tar datorn kan radera dem som finns där
+= Give the log server its own accounts, separate from the domain. ¦ Ge loggservern egna konton, skilda från domänen.
+## detect-brute-force | Find password attacks ¦ Hitta lösenordsattacker
+**Brute force**: many attempts at one account. **Password spraying**: one attempt each at many accounts, so that no account is locked. ¦ **Brute force**: många försök mot ett konto. **Lösenordssprejning**: ett försök var mot många konton, så att inget konto låses.
+~~~py Write `detect(events)`, where each event is (ip, user, ok). Return a sorted list of (ip, kind): `"spray"` if an address has failed on at least 4 **different** accounts, otherwise `"brute"` if it has failed at least 5 times on the same account. ¦ Skriv `detect(events)`, där varje händelse är (ip, användare, ok). Returnera en sorterad lista med (ip, sort): `"spray"` om en adress har misslyckats på minst 4 **olika** konton, annars `"brute"` om den har misslyckats minst 5 gånger på samma konto.
+def detect(events):
+    return []
+
+E = [("9.9.9.1", "kim", False)] * 6 + [("9.9.9.2", u, False) for u in ("kim", "alex", "robin", "sam")] + [("10.0.0.5", "kim", False), ("10.0.0.5", "kim", True)]
+print(detect(E))
+--- check
+EQ('detect(E)', [("9.9.9.1", "brute"), ("9.9.9.2", "spray")])
+EQ('detect([])', [])
+EQ('detect([("1.1.1.1", "a", True)] * 9)', [])
+--- solution
+from collections import Counter, defaultdict
+
+def detect(events):
+    failed = defaultdict(Counter)
+    for ip, user, ok in events:
+        if not ok:
+            failed[ip][user] += 1
+    found = []
+    for ip, users in failed.items():
+        if len(users) >= 4:
+            found.append((ip, "spray"))
+        elif max(users.values()) >= 5:
+            found.append((ip, "brute"))
+    return sorted(found)
+
+E = [("9.9.9.1", "kim", False)] * 6 + [("9.9.9.2", u, False) for u in ("kim", "alex", "robin", "sam")] + [("10.0.0.5", "kim", False), ("10.0.0.5", "kim", True)]
+print(detect(E))
+~~~
+? After 40 failed attempts from 9.9.9.1 one succeeds. What is most urgent? ¦ Efter 40 misslyckade försök från 9.9.9.1 lyckas ett. Vad är mest bråttom?
+- Block the address ¦ Blockera adressen
++ Block the account and end its sessions ¦ Spärra kontot och avsluta dess sessioner
+= The attacker is already inside and can change address. ¦ Angriparen är redan inne och kan byta adress.
+## triage-alerts | Real or false? ¦ Äkta eller falskt?
+For each alert: what happened, on what, by whom, and is it normal for them? Ask the person by **phone**, not through the account that may be taken over. ¦ För varje larm: vad hände, på vad, av vem, och är det normalt för dem? Fråga personen per **telefon**, inte genom kontot som kan vara övertaget.
+~~~sort Look at now | Probably harmless, note it ¦ Titta nu | Troligen ofarligt, notera
+Word starts PowerShell with a long coded text ¦ Word startar PowerShell med en lång kodad text = 1
+IT's scanner tests ports as it does every Tuesday ¦ IT:s skanner testar portar som varje tisdag = 2
+An administrator signs in from two countries within an hour ¦ En administratör loggar in från två länder inom en timme = 1
+One wrong password on Monday morning ¦ Ett fel lösenord på måndag morgon = 2
+~~~
+? You get 300 alerts a day and look at 20. What do you do? ¦ Du får 300 larm om dagen och tittar på 20. Vad gör du?
+- Work faster ¦ Arbetar snabbare
++ Tune: remove those that never lead to anything, and write down why ¦ Finjusterar: tar bort dem som aldrig leder till något, och skriver ner varför
+= The important one hides among the unimportant. ¦ Det viktiga gömmer sig bland det oviktiga.
+## investigate-a-computer | Examine a computer ¦ Undersök en dator
+Collect what disappears first: network connections, processes, signed-in users. Then what remains on the disk. ¦ Samla det som försvinner först: nätanslutningar, processer, inloggade. Sedan det som finns kvar på disken.
+~~~sh An alert says that PC-022 is talking to 203.0.113.66. What is it? ¦ Ett larm säger att PC-022 pratar med 203.0.113.66. Vad är det?
+@cmd netstat -ano
+Proto  Local Address      Foreign Address     State        PID
+TCP    10.0.5.22:50112    203.0.113.66:443    ESTABLISHED  7348
+TCP    10.0.5.22:50090    10.0.9.4:445        ESTABLISHED  4
+@cmd Get-Process -Id 7348 \| Select-Object (?:Name, ?)?Path
+Name     Path
+svch0st  C:\Users\kim\AppData\Roaming\svch0st.exe
+@cmd Get-CimInstance Win32_Process -Filter "?ProcessId=7348"? \| Select-Object ParentProcessId, ?CommandLine
+ParentProcessId  CommandLine
+6120 (WINWORD)   svch0st.exe -silent
+@cmd Get-FileHash C:\\?Users\\?kim\\?AppData\\?Roaming\\?svch0st\.exe
+Algorithm  Hash
+SHA256     9C1185A5C5E9FC54612808977EE8F548B2258D31...
+@goal Which process? `netstat -ano` ¦ Vilken process? `netstat -ano` :: out 7348
+@goal Where is the file? `Get-Process -Id 7348 | Select-Object Name, Path` ¦ Var ligger filen? `Get-Process -Id 7348 | Select-Object Name, Path` :: out svch0st.exe
+@goal Who started it? `Get-CimInstance Win32_Process -Filter "ProcessId=7348" | Select-Object ParentProcessId, CommandLine` ¦ Vem startade den? `Get-CimInstance Win32_Process -Filter "ProcessId=7348" | Select-Object ParentProcessId, CommandLine` :: out WINWORD
+@goal Take a fingerprint: `Get-FileHash C:\Users\kim\AppData\Roaming\svch0st.exe` ¦ Ta ett fingeravtryck: `Get-FileHash C:\Users\kim\AppData\Roaming\svch0st.exe` :: out SHA256
+@solution
+netstat -ano
+Get-Process -Id 7348 | Select-Object Name, Path
+Get-CimInstance Win32_Process -Filter "ProcessId=7348" | Select-Object ParentProcessId, CommandLine
+Get-FileHash C:\Users\kim\AppData\Roaming\svch0st.exe
+~~~
+? What is the most suspicious? ¦ Vad är mest misstänkt?
+- Port 443 is used ¦ Port 443 används
++ A name that resembles a Windows file, with a zero, in the user's folder, started by Word ¦ Ett namn som liknar en Windowsfil, med en nolla, i användarens mapp, startat av Word
+= The real svchost.exe is in C:\Windows\System32. ¦ Den riktiga svchost.exe ligger i C:\Windows\System32.
+## vulnerability-management | From a thousand holes to ten ¦ Från tusen hål till tio
+A scan finds thousands of holes. The points (CVSS) say how bad a hole **can** be. Then ask: is it already being exploited, is it reachable, and how important is the system? ¦ En skanning hittar tusentals hål. Poängen (CVSS) säger hur illa ett hål **kan** vara. Fråga sedan: utnyttjas det redan, går det att nå, och hur viktigt är systemet?
+~~~py Write `rank(holes)` that sorts names so that those exploited **and** reachable from the internet come first, then those exploited, then those reachable, and last the others. Within each group the highest points first. ¦ Skriv `rank(holes)` som sorterar namn så att de som utnyttjas **och** nås från internet kommer först, sedan de som utnyttjas, sedan de som nås, och sist de andra. Inom varje grupp högst poäng först.
+HOLES = [("printer", 9.8, False, False), ("vpn", 7.5, True, True), ("web", 8.1, False, True), ("laptop", 7.8, True, False), ("blog", 9.1, False, True)]
+
+def rank(holes):
+    return [h[0] for h in sorted(holes, key=lambda h: -h[1])]
+
+print(rank(HOLES))
+--- check
+EQ('rank(HOLES)', ["vpn", "laptop", "blog", "web", "printer"])
+EQ('rank([])', [])
+--- solution
+HOLES = [("printer", 9.8, False, False), ("vpn", 7.5, True, True), ("web", 8.1, False, True), ("laptop", 7.8, True, False), ("blog", 9.1, False, True)]
+
+def rank(holes):
+    return [name for name, points, used, open_ in sorted(holes, key=lambda h: (-(h[2] * 2 + h[3]), -h[1]))]
+
+print(rank(HOLES))
+~~~
+? How do you know that a hole is really closed? ¦ Hur vet du att ett hål verkligen är stängt?
+- The update was installed ¦ Uppdateringen installerades
++ You scan again ¦ Du skannar igen
+= Sometimes a restart is missing or an old version is still there. ¦ Ibland saknas en omstart eller så finns en gammal version kvar.
+## harden-windows | Harden Windows ¦ Härda Windows
+Begin with a ready-made baseline (Microsoft's or CIS) instead of inventing your own. Test it on a few computers, since it can stop old programs. ¦ Börja med en färdig grundnivå (Microsofts eller CIS) i stället för att hitta på en egen. Testa på några datorer, eftersom den kan stoppa gamla program.
+~~~order The greatest benefit first ¦ Störst nytta först
+Two-step verification for everyone ¦ Tvåstegsverifiering för alla
+Automatic updates ¦ Automatiska uppdateringar
+Nobody works as administrator ¦ Ingen arbetar som administratör
+Block macros in files from the internet ¦ Blockera makron i filer från internet
+Allow only approved programs ¦ Tillåt bara godkända program
+~~~
+Different experts would order the last ones differently. The first two are rarely disputed. ¦ Olika experter skulle ordna de sista olika. De två första är sällan omstridda.
+? An old program requires SMB1. What do you do? ¦ Ett gammalt program kräver SMB1. Vad gör du?
+- Turn SMB1 on everywhere ¦ Slår på SMB1 överallt
++ Isolate that computer, and plan to replace the program ¦ Isolerar den datorn, och planerar att ersätta programmet
+= The WannaCry worm spread in 2017 through SMB1. ¦ Masken WannaCry spred sig 2017 genom SMB1.
+## tabletop-exercise | Practise at the table ¦ Öva vid bordet
+Two hours, coffee and an invented event. Nobody touches a computer. The question is always: "Who does what now, and how do you know that?" ¦ Två timmar, kaffe och en påhittad händelse. Ingen rör en dator. Frågan är alltid: "Vem gör vad nu, och hur vet du det?"
+~~~do Run it with your team ¦ Kör det med ditt team
+- 8:10: Three people say that their files have strange names ¦ 8:10: Tre personer säger att deras filer har konstiga namn
+- 8:25: The file server and the phone system are down ¦ 8:25: Filservern och telefonsystemet ligger nere
+- 9:00: A journalist calls ¦ 9:00: En journalist ringer
+- 10:00: The backup server does not respond ¦ 10:00: Backupservern svarar inte
+- Write down each "I do not know" and give it an owner and a date ¦ Skriv ner varje "det vet jag inte" och ge det en ägare och ett datum
+~~~
+? What is a successful exercise? ¦ Vad är en lyckad övning?
+- Everyone knew everything ¦ Alla kunde allt
++ You found three things to correct ¦ Ni hittade tre saker att rätta
+= It is cheap to find them now. ¦ Det är billigt att hitta dem nu.

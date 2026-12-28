@@ -1,0 +1,238 @@
++++ Continuity and crisis ¦ Kontinuitet och kris
+## business-impact | What hurts first? ¦ Vad gör ont först?
+A **business impact analysis** (BIA) asks the business, not IT: what happens after 1 hour, 1 day, 1 week without the system? ¦ En **konsekvensanalys** (BIA) frågar verksamheten, inte IT: vad händer efter 1 timme, 1 dag, 1 vecka utan systemet?
+~~~order Which system must come back first in a wholesale company? ¦ Vilket system måste komma tillbaka först hos en grossist?
+Network and identity, which everything else needs ¦ Nät och identitet, som allt annat behöver
+Order and warehouse system ¦ Order- och lagersystem
+Telephone and e-mail ¦ Telefon och mejl
+Payroll, eleven days before pay day ¦ Löner, elva dagar före löning
+The archive of old newsletters ¦ Arkivet med gamla nyhetsbrev
+~~~
+? All departments answer that their system is the most important. What do you do? ¦ Alla avdelningar svarar att deras system är viktigast. Vad gör du?
+- Put everything at the top ¦ Sätter allt överst
++ Ask about cost per hour and what can be done on paper meanwhile, and let the management decide ¦ Frågar om kostnad per timme och vad som går att göra på papper under tiden, och låter ledningen avgöra
+= If everything is priority one, nothing is. ¦ Om allt är prioritet ett är inget det.
+## dependencies-map | The order of recovery ¦ Ordningen vid återstart
+A system cannot be started before what it depends on. Calculate the order in advance, when it is calm. ¦ Ett system går inte att starta före det som det beror på. Räkna ut ordningen i förväg, när det är lugnt.
+~~~py Write `start_order(needs)`: `needs` is a dictionary from system to what it needs. Return an order where everything comes after what it needs. When there are several possible, take the alphabetically first. If it goes in a circle: `ValueError`. ¦ Skriv `start_order(needs)`: `needs` är en ordbok från system till vad det behöver. Returnera en ordning där allt kommer efter det som det behöver. När flera är möjliga tar du den första i alfabetet. Om det går i cirkel: `ValueError`.
+NEEDS = {"shop": ["db", "dns"], "db": ["storage"], "dns": ["network"], "storage": ["network"], "network": []}
+
+def start_order(needs):
+    return sorted(needs)
+
+print(start_order(NEEDS))
+--- check
+EQ('start_order(NEEDS)', ["network", "dns", "storage", "db", "shop"])
+RAISES('start_order({"a": ["b"], "b": ["a"]})', ValueError)
+--- solution
+NEEDS = {"shop": ["db", "dns"], "db": ["storage"], "dns": ["network"], "storage": ["network"], "network": []}
+
+def start_order(needs):
+    done = []
+    while len(done) < len(needs):
+        ready = sorted(s for s in needs if s not in done and all(n in done for n in needs[s]))
+        if not ready:
+            raise ValueError("circle")
+        done.append(ready[0])
+    return done
+
+print(start_order(NEEDS))
+~~~
+? The passwords for the backup are in a system that is started from the backup. What is that? ¦ Lösenorden till backupen finns i ett system som startas från backupen. Vad är det?
+- Practical ¦ Praktiskt
++ A circle that you only discover in a crisis ¦ En cirkel som man upptäcker först i en kris
+= Have those passwords on paper in a safe. ¦ Ha de lösenorden på papper i ett kassaskåp.
+## restore-everything | Restore everything ¦ Återställ allt
+Restoring one file shows that one file works. Once a year: build up the most important system from nothing, on separate equipment, with a clock. ¦ Att återställa en fil visar att en fil fungerar. En gång om året: bygg upp det viktigaste systemet från ingenting, på avskild utrustning, med klocka.
+~~~calc
+12 TB must be read at 400 MB/s. How many hours? ¦ 12 TB ska läsas med 400 MB/s. Hur många timmar? = 8.33 ± 0.1 h
+Add 2 hours of setup and 3 hours of testing. The business can bear 12. How many hours over? ¦ Lägg till 2 timmars förberedelse och 3 timmars test. Verksamheten tål 12. Hur många timmar över? = 1.33 ± 0.1 h
+~~~
+? How do you get below 12 hours? ¦ Hur kommer ni under 12 timmar?
+- Hope for a faster disk ¦ Hoppas på en snabbare disk
++ Restore what is needed first, and the archive afterwards ¦ Återställ det som behövs först, och arkivet efteråt
+= Seldom is everything needed on the first day. ¦ Sällan behövs allt första dagen.
+## crisis-communication | Communicate in a crisis ¦ Kommunicera i en kris
+Who says what to whom is decided in advance: staff, customers, authorities, media. Have templates ready and a way that works without your own systems. ¦ Vem som säger vad till vem bestäms i förväg: personal, kunder, myndigheter, media. Ha färdiga mallar och en väg som fungerar utan egna system.
+~~~sort Write it | Leave it out ¦ Skriv det | Utelämna det
+"We are investigating an IT security incident" ¦ "Vi utreder en it-säkerhetsincident" = 1
+"It was probably Alex who clicked" ¦ "Det var nog Alex som klickade" = 2
+"No customer data has leaked", before it has been examined ¦ "Inga kunduppgifter har läckt", innan det är undersökt = 2
+"Next message at 15:00" ¦ "Nästa besked kl. 15.00" = 1
+~~~
+? A journalist rings you directly. What do you do? ¦ En journalist ringer dig direkt. Vad gör du?
+- Explain how it happened ¦ Förklarar hur det gick till
+- Hang up ¦ Lägger på
++ Take name and number, and pass it to the one who is responsible for media ¦ Tar namn och nummer och lämnar till den som ansvarar för media
+= Friendly, brief and without guesses. ¦ Vänligt, kort och utan gissningar.
+## ransomware-plan | The plan against ransomware ¦ Planen mot utpressningsprogram
+~~~order The first day ¦ Första dygnet
+Isolate: cut networks between zones, protect the backup ¦ Isolera: bryt nät mellan zoner, skydda backupen
+Gather the crisis group through a separate channel ¦ Samla krisgruppen genom en separat kanal
+Bring in help: incident team, insurance, police ¦ Ta in hjälp: incidentteam, försäkring, polis
+Save evidence ¦ Säkra bevis
+Find the way in and close it ¦ Hitta vägen in och stäng den
+Build up again, clean, in the right order ¦ Bygg upp igen, rent, i rätt ordning
+~~~
+? Why must the way in be found before you restore? ¦ Varför måste vägen in hittas innan ni återställer?
+- For the report ¦ För rapporten
++ Otherwise they come back in the same way the next day ¦ Annars kommer de tillbaka samma väg dagen efter
+= It can also be weeks old, and be in the backup too. ¦ Den kan också vara veckor gammal och finnas även i backupen.
+? "Pay, then we get everything back." What speaks against it? ¦ "Betala, så får vi tillbaka allt." Vad talar emot?
++ No guarantee, slow unlocking, stolen data remains stolen, and it can be illegal ¦ Ingen garanti, långsam upplåsning, stulen data förblir stulen, och det kan vara olagligt
+- Nothing ¦ Inget
+= The decision belongs to the management, with legal and police advice. ¦ Beslutet är ledningens, med råd från jurist och polis.
+## learn-from-incident | Learn without blaming ¦ Lär utan att skylla
+Write a report within a week: what happened, minute by minute, what helped, what hindered, and at most five actions with an owner and a date. ¦ Skriv en rapport inom en vecka: vad som hände, minut för minut, vad som hjälpte, vad som hindrade, och högst fem åtgärder med ägare och datum.
+~~~py Write `measures(log)` for times in minutes: `{"start": 0, "detected": 25, "fixed": 85}`. Return (average time to detect, average time to repair after detection), rounded to whole minutes. ¦ Skriv `measures(log)` för tider i minuter: `{"start": 0, "detected": 25, "fixed": 85}`. Returnera (snittid till upptäckt, snittid från upptäckt till lagat), avrundat till hela minuter.
+LOG = [{"start": 0, "detected": 25, "fixed": 85}, {"start": 100, "detected": 105, "fixed": 125}]
+
+def measures(log):
+    return 0, 0
+
+print(measures(LOG))
+--- check
+EQ('measures(LOG)', (15, 40))
+EQ('measures([{"start": 5, "detected": 5, "fixed": 6}])', (0, 1))
+--- solution
+from statistics import mean
+
+LOG = [{"start": 0, "detected": 25, "fixed": 85}, {"start": 100, "detected": 105, "fixed": 125}]
+
+def measures(log):
+    return round(mean(i["detected"] - i["start"] for i in log)), round(mean(i["fixed"] - i["detected"] for i in log))
+
+print(measures(LOG))
+~~~
+? Half of the actions from the last report were never done. What do you do? ¦ Hälften av åtgärderna från förra rapporten blev aldrig gjorda. Vad gör du?
+- Write more actions ¦ Skriver fler åtgärder
++ Fewer actions, in the same list as other work, followed up by the manager ¦ Färre åtgärder, i samma lista som annat arbete, som chefen följer upp
+= A report nobody acts on costs more than it gives. ¦ En rapport som ingen agerar på kostar mer än den ger.
+## work-without-it | Work without IT ¦ Arbeta utan IT
+What do you do for three days without computers? Paper forms, printed phone lists, a cash box, a drawing of the network. Practise for one hour. ¦ Hur gör ni i tre dagar utan datorer? Pappersblanketter, utskrivna telefonlistor, en kontantkassa, en ritning av nätet. Öva en timme.
+~~~do Pack a crisis folder ¦ Packa en krispärm
+- Phone numbers of staff, suppliers and customers, on paper ¦ Telefonnummer till personal, leverantörer och kunder, på papper
+- Contracts and customer numbers with internet, electricity and IT support ¦ Avtal och kundnummer för internet, el och IT-support
+- The network drawing and the order of recovery ¦ Nätritningen och ordningen för återstart
+- Sealed emergency passwords ¦ Förseglade nödlösenord
+- Date of the latest review ¦ Datum för senaste genomgång
+~~~
+? The folder is in the server room. What is wrong? ¦ Pärmen står i serverrummet. Vad är fel?
+- It is dusty there ¦ Det är dammigt där
++ If there is a fire, or the door lock depends on the network, it cannot be reached ¦ Vid brand, eller om dörrlåset hänger på nätet, går den inte att nå
+= Two copies in different places. ¦ Två exemplar på olika platser.
++++ Laws, standards and evidence ¦ Lagar, standarder och bevis
+## gdpr-for-it | GDPR for IT people ¦ GDPR för IT-folk
+Personal data is everything that can be linked to a living person, also an IP address or a picture. Only collect what is needed for a clear purpose, protect it, and delete it when it is no longer needed. ¦ Personuppgifter är allt som kan kopplas till en levande person, även en IP-adress eller en bild. Samla bara det som behövs för ett tydligt ändamål, skydda det, och radera när det inte längre behövs.
+~~~sort Personal data | Not personal data ¦ Personuppgift | Inte personuppgift
+kim@example.com ¦ kim@example.com = 1
+A log with IP addresses and times ¦ En logg med IP-adresser och tider = 1
+The number of visitors per month ¦ Antal besökare per månad = 2
+Temperature in the server room ¦ Temperaturen i serverrummet = 2
+~~~
+? A laptop with a customer register is stolen. The disk is encrypted. What do you do? ¦ En bärbar dator med ett kundregister stjäls. Disken är krypterad. Vad gör du?
+- Nothing ¦ Inget
++ Report internally at once, so that it can be assessed and documented ¦ Rapporterar internt direkt, så att det kan bedömas och dokumenteras
+= A breach that can be a risk to people must be reported to the authority within 72 hours. This is an introduction and not legal advice: read the law's text or ask a lawyer. ¦ En incident som kan innebära risk för människor ska anmälas till myndigheten inom 72 timmar. Det här är en introduktion och inte juridisk rådgivning: läs lagtexten eller fråga en jurist.
+## nis2-overview | NIS2 in outline ¦ NIS2 i stora drag
+The EU directive NIS2 places demands on cybersecurity for many important sectors. Each country makes its own law from it, so always check what applies where you are. ¦ EU-direktivet NIS2 ställer krav på cybersäkerhet för många viktiga sektorer. Varje land gör en egen lag av det, så kontrollera alltid vad som gäller hos dig.
+| Time limit in the directive | What | ¦ | Tidsgräns i direktivet | Vad |
+| 24 hours | early warning about a significant incident | ¦ | 24 timmar | tidig varning om en betydande incident |
+| 72 hours | incident notification with first assessment | ¦ | 72 timmar | incidentanmälan med en första bedömning |
+| One month | final report | ¦ | En månad | slutrapport |
+~~~fill How many hours or months does the directive say? ¦ Hur många timmar eller månader säger direktivet?
+Early warning, hours ¦ Tidig varning, timmar = 24
+Incident notification, hours ¦ Incidentanmälan, timmar = 72
+Final report, months after the notification ¦ Slutrapport, månader efter anmälan = 1|one|en
+~~~
+? Who bears the responsibility according to the directive? ¦ Vem bär ansvaret enligt direktivet?
+- The IT technician ¦ IT-teknikern
++ The management, which must approve the measures and be trained ¦ Ledningen, som måste godkänna åtgärderna och utbildas
+= Security is therefore a matter for the board room. ¦ Säkerhet är därför en fråga för styrelserummet.
+## iso27001-basics | ISO 27001: work systematically ¦ ISO 27001: arbeta systematiskt
+The standard describes a **management system** (ISMS): find risks, choose protection, follow up, improve. Not a list of products. ¦ Standarden beskriver ett **ledningssystem** (LIS): hitta risker, välj skydd, följ upp, förbättra. Inte en lista med produkter.
+~~~order The wheel that is always turning ¦ Hjulet som alltid snurrar
+Decide what is to be covered and what the goals are ¦ Bestäm vad som ska omfattas och vilka målen är
+Assess the risks ¦ Bedöm riskerna
+Choose and introduce measures ¦ Välj och inför åtgärder
+Measure and audit ¦ Mät och granska
+Correct and improve ¦ Rätta och förbättra
+~~~
+? The auditor asks: "How do you know that leavers are blocked?" What is the best answer? ¦ Revisorn frågar: "Hur vet ni att de som slutar spärras?" Vad är det bästa svaret?
+- "We always do that" ¦ "Det gör vi alltid"
++ "Here is the routine, and here are the last ten with dates" ¦ "Här är rutinen, och här är de tio senaste med datum"
+= Say what you do, do what you say, show that you did it. ¦ Säg vad ni gör, gör vad ni säger, visa att ni gjorde det.
+## risk-assessment | Assess risks ¦ Bedöm risker
+Risk = probability × consequence. Then four choices: reduce, avoid, share (insurance, supplier) or accept. ¦ Risk = sannolikhet × konsekvens. Sedan fyra val: minska, undvika, dela (försäkring, leverantör) eller acceptera.
+~~~py Write `plan(risks, limit)`: `risks` is a list of (name, probability 1-5, consequence 1-5). Return (name, points) for those with points **at least** `limit`, or with consequence 5 regardless of points. The highest points first, then by name. ¦ Skriv `plan(risks, limit)`: `risks` är en lista med (namn, sannolikhet 1-5, konsekvens 1-5). Returnera (namn, poäng) för dem med **minst** `limit` poäng, eller med konsekvens 5 oavsett poäng. Högst poäng först, sedan efter namn.
+RISKS = [("phishing", 5, 3), ("fire", 1, 5), ("broken mouse", 5, 1), ("ransomware", 3, 5), ("power cut", 3, 3)]
+
+def plan(risks, limit):
+    return []
+
+print(plan(RISKS, 12))
+--- check
+EQ('plan(RISKS, 12)', [("phishing", 15), ("ransomware", 15), ("fire", 5)])
+EQ('plan(RISKS, 9)', [("phishing", 15), ("ransomware", 15), ("power cut", 9), ("fire", 5)])
+--- solution
+RISKS = [("phishing", 5, 3), ("fire", 1, 5), ("broken mouse", 5, 1), ("ransomware", 3, 5), ("power cut", 3, 3)]
+
+def plan(risks, limit):
+    rows = [(name, p * c) for name, p, c in risks if p * c >= limit or c == 5]
+    return sorted(rows, key=lambda r: (-r[1], r[0]))
+
+print(plan(RISKS, 12))
+~~~
+? Why take in fire although it only has 5 points? ¦ Varför ta med brand fast den bara har 5 poäng?
+- It is always done ¦ Man brukar göra det
++ What can end the company needs a plan even if it is rare ¦ Det som kan fälla företaget behöver en plan även om det är ovanligt
+= Multiplication hides rare disasters. ¦ Multiplikation gömmer sällsynta katastrofer.
+## retention-and-deletion | How long is it kept? ¦ Hur länge sparas det?
+Some things must be kept (accounting), others must be deleted (applications that led nowhere). Decide per kind of information, and let the system do it. ¦ Somligt måste sparas (bokföring), annat måste raderas (ansökningar som inte ledde någon vart). Bestäm per sorts information, och låt systemet göra det.
+~~~py Write `to_delete(items, rules, today)`: `items` is a list of (name, kind, year) and `rules` years per kind. Return the names where more than that number of years has passed. A kind without a rule must raise `KeyError`. ¦ Skriv `to_delete(items, rules, today)`: `items` är en lista med (namn, sort, år) och `rules` är år per sort. Returnera namnen där det har gått fler år än så. En sort utan regel ska ge `KeyError`.
+RULES = {"accounting": 7, "application": 2}
+
+def to_delete(items, rules, today):
+    return [name for name, kind, year in items]
+
+print(to_delete([("inv-2018", "accounting", 2018), ("inv-2020", "accounting", 2020), ("cv-anna", "application", 2023)], RULES, 2026))
+--- check
+EQ('to_delete([("inv-2018", "accounting", 2018), ("inv-2020", "accounting", 2020), ("cv-anna", "application", 2023)], RULES, 2026)', ["inv-2018", "cv-anna"])
+RAISES('to_delete([("x", "secret", 2000)], RULES, 2026)', KeyError)
+--- solution
+RULES = {"accounting": 7, "application": 2}
+
+def to_delete(items, rules, today):
+    return [name for name, kind, year in items if today - year > rules[kind]]
+
+print(to_delete([("inv-2018", "accounting", 2018), ("inv-2020", "accounting", 2020), ("cv-anna", "application", 2023)], RULES, 2026))
+~~~
+The years in the example are for practice. Check what applies to you. ¦ Åren i exemplet är till för övningen. Kontrollera vad som gäller för er.
+? Someone asks to be deleted, but there are invoices. What happens? ¦ Någon begär att bli raderad, men det finns fakturor. Vad händer?
+- Everything is deleted ¦ Allt raderas
++ What the law says must be kept is kept, and the rest is deleted ¦ Det som lagen säger ska sparas sparas, och resten raderas
+= Explain it to the person in plain language. ¦ Förklara det för personen på vanligt språk.
+## licences-and-open-source | Licences and open source ¦ Licenser och öppen källkod
+Open source is free to use but has conditions. **MIT** and **Apache**: keep the text. **GPL**: whoever passes on a program built on it must also give out the source code. ¦ Öppen källkod är fri att använda men har villkor. **MIT** och **Apache**: behåll texten. **GPL**: den som lämnar vidare ett program som bygger på den måste också lämna ut källkoden.
+~~~sort Usually fine in a closed product | Ask a lawyer first ¦ Går oftast bra i en sluten produkt | Fråga en jurist först
+A library with the MIT licence ¦ Ett bibliotek med MIT-licens = 1
+A library with GPL that is built into your program ¦ Ett bibliotek med GPL som byggs in i ert program = 2
+Code from a forum without any licence ¦ Kod från ett forum utan någon licens = 2
+A library with the Apache licence ¦ Ett bibliotek med Apache-licens = 1
+~~~
+? You find 40 copies of a program and have bought 25. What do you do? ¦ Du hittar 40 kopior av ett program och ni har köpt 25. Vad gör du?
+- Keep quiet ¦ Tiger
++ Report it, remove those not used, and buy what is missing ¦ Berättar, tar bort dem som inte används, och köper det som saknas
+= It is cheaper to find it yourself than for the supplier to do so. ¦ Det är billigare att hitta det själv än att leverantören gör det.
+## audit-ready | Always ready for an audit ¦ Alltid redo för granskning
+Let the daily work leave traces: approved changes, tested backups, reviewed rights. Then an audit takes an afternoon instead of three weeks. ¦ Låt det dagliga arbetet lämna spår: godkända ändringar, testade backuper, granskade rättigheter. Då tar en revision en eftermiddag i stället för tre veckor.
+~~~sort Evidence | Not evidence ¦ Bevis | Inte bevis
+A log of the last restore test with time and result ¦ En logg från senaste återställningstestet med tid och resultat = 1
+"We usually test" ¦ "Vi brukar testa" = 2
+A list of rights signed by the owner in October ¦ En rättighetslista signerad av ägaren i oktober = 1
+A policy that nobody has opened since 2021 ¦ En policy som ingen har öppnat sedan 2021 = 2
+~~~
+? The audit finds a real shortcoming. How do you react? ¦ Revisionen hittar en verklig brist. Hur reagerar du?
+- Explain it away ¦ Bortförklarar den
++ Thank them, agree on an action and a date ¦ Tackar, kommer överens om åtgärd och datum
+= The auditor found it before the attacker did. ¦ Revisorn hittade den före angriparen.

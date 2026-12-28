@@ -124,7 +124,7 @@ What has changed since then? ¦ Vad har ändrats sedan dess?
 - Say that somebody must have ¦ Säger att någon måste ha gjort det
 + Ask what was different today, for example an update or a new cable ¦ Frågar vad som var annorlunda i dag, till exempel en uppdatering eller en ny kabel
 = It is usually true. Look for the change without looking for a culprit. ¦ Det är oftast sant. Leta efter ändringen utan att leta efter en skyldig.
-## describe-an-error | Describe an error so that others understand ¦ Beskriv ett fel så att andra förstår
+## describe-an-error | Describe an error clearly ¦ Beskriv ett fel så att andra förstår
 A good description lets somebody who was not there recreate the fault: what you did, what should have happened, what happened, and on which computer. ¦ En bra beskrivning låter någon som inte var där återskapa felet: vad du gjorde, vad som skulle ha hänt, vad som hände, och på vilken dator.
 ~~~sort Belongs in the description | Unnecessary ¦ Hör hemma i beskrivningen | Onödigt
 The error code 0x80070005 ¦ Felkoden 0x80070005 = 1

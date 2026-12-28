@@ -144,7 +144,7 @@ Status   Name       StartType
 Stopped  W32Time    Automatic
 @goal Show all: `Get-Service` ¦ Visa alla: `Get-Service` :: out Dnscache
 @goal Only the stopped: `Get-Service | Where-Object Status -eq Stopped` ¦ Bara de stoppade: `Get-Service | Where-Object Status -eq Stopped` :: ran Where-Object
-@goal Stopped **and** automatic: `Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }` ¦ Stoppade **och** automatiska: `Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }` :: only Status   Name       StartType\nStopped  W32Time    Automatic
+@goal Stopped **and** automatic: `Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }` ¦ Stoppade **och** automatiska: `Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }` :: ran Status -eq 'Stopped' -and
 @solution
 Get-Service
 Get-Service | Where-Object Status -eq Stopped

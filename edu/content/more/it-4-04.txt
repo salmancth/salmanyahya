@@ -1,0 +1,297 @@
++++ Automation at scale ¦ Automation i stor skala
+## infrastructure-as-code | Infrastructure as code ¦ Infrastruktur som kod
+Describe how it **should be** in a file, and let a tool make it so. The file is reviewed, versioned and can build the same environment again after a fire. ¦ Beskriv hur det **ska vara** i en fil, och låt ett verktyg göra det så. Filen granskas, versionshanteras och kan bygga samma miljö igen efter en brand.
+~~~sh Look at what will change before you do it. ¦ Titta på vad som kommer att ändras innan du gör det.
+@file /home/student/main.tf
+resource "server" "web" {
+  size  = "medium"
+  disk  = 100
+}
+@cmd terraform plan
+  # server.web must be replaced
+-/+ size = "small" -> "medium"
+  ~ disk = 80 -> 100
+Plan: 1 to add, 0 to change, 1 to destroy.
+@cmd terraform state show server\.web
+size = "small"
+disk = 80
+created = "2025-04-02"
+@goal Read the file: `cat main.tf` ¦ Läs filen: `cat main.tf` :: out medium
+@goal What is there now? `terraform state show server.web` ¦ Vad finns nu? `terraform state show server.web` :: out small
+@goal What will happen? `terraform plan` ¦ Vad kommer att hända? `terraform plan` :: out 1 to destroy
+@solution
+cat main.tf
+terraform state show server.web
+terraform plan
+~~~
+? Do you run terraform apply now? ¦ Kör du terraform apply nu?
+- Yes, it is only a larger server ¦ Ja, det är bara en större server
++ No, the server is destroyed and built again. Where is its data? ¦ Nej, servern förstörs och byggs om. Var finns dess data?
+= Always read the last line of the plan. ¦ Läs alltid planens sista rad.
+## desired-state | Desired state and drift ¦ Önskat läge och avvikelser
+Somebody changes something by hand, and reality no longer agrees with the file. It is called **drift**. Compare every night. ¦ Någon ändrar något för hand, och verkligheten stämmer inte längre med filen. Det kallas **drift** (avvikelse). Jämför varje natt.
+~~~py Write `plan(wanted, actual)` that returns a sorted list of actions: `"create x"`, `"delete x"` and `"change x.key old -> new"`. ¦ Skriv `plan(wanted, actual)` som returnerar en sorterad lista med åtgärder: `"create x"`, `"delete x"` och `"change x.nyckel gammalt -> nytt"`.
+WANTED = {"web1": {"size": "m", "port": 443}, "web2": {"size": "m", "port": 443}}
+ACTUAL = {"web1": {"size": "s", "port": 443}, "test": {"size": "s", "port": 80}}
+
+def plan(wanted, actual):
+    return []
+
+print(plan(WANTED, ACTUAL))
+--- check
+EQ('plan(WANTED, ACTUAL)', ["change web1.size s -> m", "create web2", "delete test"])
+EQ('plan(WANTED, WANTED)', [])
+--- solution
+WANTED = {"web1": {"size": "m", "port": 443}, "web2": {"size": "m", "port": 443}}
+ACTUAL = {"web1": {"size": "s", "port": 443}, "test": {"size": "s", "port": 80}}
+
+def plan(wanted, actual):
+    steps = [f"create {n}" for n in wanted.keys() - actual.keys()]
+    steps += [f"delete {n}" for n in actual.keys() - wanted.keys()]
+    for name in wanted.keys() & actual.keys():
+        for key, value in wanted[name].items():
+            if actual[name].get(key) != value:
+                steps.append(f"change {name}.{key} {actual[name].get(key)} -> {value}")
+    return sorted(steps)
+
+print(plan(WANTED, ACTUAL))
+~~~
+? The comparison finds a rule added by hand during last night's incident. What do you do? ¦ Jämförelsen hittar en regel som lades till för hand under nattens incident. Vad gör du?
+- Let the tool remove it at once ¦ Låter verktyget ta bort den direkt
++ Find out why, and either put it into the code or remove it ¦ Tar reda på varför, och lägger antingen in den i koden eller tar bort den
+= The code should tell the truth about reality. ¦ Koden ska säga sanningen om verkligheten.
+## idempotence | Run it twice without harm ¦ Kör två gånger utan skada
+An **idempotent** job gives the same result however many times it is run. "Make sure the line is there" instead of "add the line". ¦ Ett **idempotent** jobb ger samma resultat hur många gånger det än körs. "Se till att raden finns" i stället för "lägg till raden".
+~~~sh Add `Port 2222` to `sshd.conf` so that the line only comes in once, however many times you run the command. ¦ Lägg till `Port 2222` i `sshd.conf` så att raden bara kommer in en gång, hur många gånger du än kör kommandot.
+@file /home/student/sshd.conf
+PermitRootLogin no
+PasswordAuthentication no
+@goal Write a command with `grep -q` and `||` that adds the line if it is missing ¦ Skriv ett kommando med `grep -q` och `||` som lägger till raden om den saknas :: ran grep -q.*\|\|
+@goal The line is there ¦ Raden finns :: has sshd.conf Port 2222
+@goal Run it again and count: `grep -c Port sshd.conf` gives 1 ¦ Kör igen och räkna: `grep -c Port sshd.conf` ger 1 :: only 1
+@solution
+grep -q 'Port 2222' sshd.conf || echo 'Port 2222' >> sshd.conf
+grep -q 'Port 2222' sshd.conf || echo 'Port 2222' >> sshd.conf
+grep -c Port sshd.conf
+~~~
+? Which one is idempotent? ¦ Vilken är idempotent?
+- "Increase the memory by 2 GB" ¦ "Öka minnet med 2 GB"
++ "The memory should be 8 GB" ¦ "Minnet ska vara 8 GB"
+= Describe the goal and not the step. ¦ Beskriv målet och inte steget.
+## pipelines-for-it | A pipeline for changes ¦ En pipeline för ändringar
+~~~order The way of a firewall rule, from idea to operation ¦ En brandväggsregels väg, från idé till drift
+Write the rule in a branch ¦ Skriv regeln i en gren
+Automatic check: right syntax, no "any to any" ¦ Automatisk kontroll: rätt syntax, inget "any till any"
+A colleague reviews ¦ En kollega granskar
+Test environment gets the rule and is tested ¦ Testmiljön får regeln och testas
+Approval ¦ Godkännande
+Rolled out in operation ¦ Rullas ut i drift
+Automatic test that the most important things still work ¦ Automatiskt test att det viktigaste fortfarande fungerar
+~~~
+~~~py Write `check(rules)`, where each rule is a dictionary with `from`, `to`, `port` and `why`. Return a list of errors: `"<no.>: open to all"` if both `from` and `to` are `"any"`, and `"<no.>: no reason"` if `why` is missing or empty. Numbers begin at 1. ¦ Skriv `check(rules)`, där varje regel är en ordbok med `from`, `to`, `port` och `why`. Returnera en lista med fel: `"<nr>: open to all"` om både `from` och `to` är `"any"`, och `"<nr>: no reason"` om `why` saknas eller är tom. Numren börjar på 1.
+def check(rules):
+    return []
+
+print(check([{"from": "any", "to": "any", "port": 80}, {"from": "office", "to": "web", "port": 443, "why": "shop"}]))
+--- check
+EQ('check([{"from": "any", "to": "any", "port": 80}, {"from": "office", "to": "web", "port": 443, "why": "shop"}])', ["1: open to all", "1: no reason"])
+EQ('check([{"from": "any", "to": "web", "port": 443, "why": ""}])', ["1: no reason"])
+EQ('check([])', [])
+--- solution
+def check(rules):
+    errors = []
+    for number, rule in enumerate(rules, 1):
+        if rule["from"] == rule["to"] == "any":
+            errors.append(f"{number}: open to all")
+        if not rule.get("why"):
+            errors.append(f"{number}: no reason")
+    return errors
+
+print(check([{"from": "any", "to": "any", "port": 80}, {"from": "office", "to": "web", "port": 443, "why": "shop"}]))
+~~~
+? There is a fire and the pipeline takes 40 minutes. May you change by hand? ¦ Det brinner och pipelinen tar 40 minuter. Får du ändra för hand?
+- Never ¦ Aldrig
++ Yes, according to an agreed emergency routine, and it goes into the code afterwards ¦ Ja, enligt en överenskommen nödrutin, och det läggs in i koden efteråt
+= And ask why it takes 40 minutes. ¦ Och fråga varför den tar 40 minuter.
+## worth-automating | Is it worth automating? ¦ Är det värt att automatisera?
+Calculate time, but also mistakes: a job that is done four times a year and goes wrong every other time can be more worthwhile than a daily one that never fails. ¦ Räkna tid, men också misstag: ett jobb som görs fyra gånger om året och går fel varannan gång kan vara mer värt än ett dagligt som aldrig misslyckas.
+~~~py Write `worth(minutes, times_per_month, build_hours, years=2)` that returns (hours saved in total after the build time, whole months until it has paid off, rounded up). ¦ Skriv `worth(minutes, times_per_month, build_hours, years=2)` som returnerar (sparade timmar totalt efter byggtiden, hela månader tills det har betalat sig, avrundat uppåt).
+def worth(minutes, times_per_month, build_hours, years=2):
+    return 0, 0
+
+print(worth(15, 40, 25))
+--- check
+EQ('worth(15, 40, 25)', (215.0, 3))
+EQ('worth(60, 1, 24)', (0.0, 24))
+--- solution
+from math import ceil
+
+def worth(minutes, times_per_month, build_hours, years=2):
+    per_month = minutes * times_per_month / 60
+    return per_month * 12 * years - build_hours, ceil(build_hours / per_month)
+
+print(worth(15, 40, 25))
+~~~
+? What is often forgotten in the calculation? ¦ Vad glöms ofta i kalkylen?
+- The price of electricity ¦ Elpriset
++ The script also has to be looked after ¦ Skriptet måste också skötas
+= Count some hours a year for changes. ¦ Räkna några timmar om året för ändringar.
+## ai-in-it | AI as an aid in IT ¦ AI som hjälp i IT
+An AI assistant is good at explaining error messages, suggesting scripts and summarising logs. It can also be wrong with great confidence. You are still responsible. ¦ En AI-assistent är bra på att förklara felmeddelanden, föreslå skript och sammanfatta loggar. Den kan också ha fel med stor säkerhet. Du ansvarar fortfarande.
+~~~sort Fine | Do not | With care, check first ¦ Går bra | Gör inte | Med försiktighet, kontrollera först
+Explain an error message without names and addresses ¦ Förklara ett felmeddelande utan namn och adresser = 1
+Paste in the customer register to find duplicates ¦ Klistra in kundregistret för att hitta dubbletter = 2
+Run a suggested script in the test environment after reading every line ¦ Köra ett föreslaget skript i testmiljön efter att ha läst varje rad = 3
+Paste passwords into the question ¦ Klistra in lösenord i frågan = 2
+~~~
+? It suggests a command with a flag you do not recognise. What do you do? ¦ Den föreslår ett kommando med en flagga du inte känner igen. Vad gör du?
+- Run it, it is probably right ¦ Kör det, det stämmer nog
++ Look it up in the documentation ¦ Slår upp den i dokumentationen
+= Sometimes the flag does not even exist. ¦ Ibland finns flaggan inte ens.
+## runbook-automation | From runbook to robot ¦ Från körinstruktion till robot
+~~~order Automate step by step, safely ¦ Automatisera steg för steg, säkert
+Do it by hand and write down each step ¦ Gör det för hand och skriv ner varje steg
+Follow the text a few times and correct it ¦ Följ texten några gånger och rätta den
+Let a script do the steps, you press the button ¦ Låt ett skript göra stegen, du trycker på knappen
+Let the script check itself and stop if something is wrong ¦ Låt skriptet kontrollera sig självt och stanna om något är fel
+Let the alarm start it, with a limit for how often ¦ Låt larmet starta det, med en gräns för hur ofta
+~~~
+? The robot restarts a service every time it stops. What limit is needed? ¦ Roboten startar om en tjänst varje gång den stannar. Vilken gräns behövs?
+- None ¦ Ingen
++ At most three times an hour, then a person is called ¦ Högst tre gånger i timmen, sedan kontaktas en människa
+= Otherwise it hides a fault that grows. ¦ Annars döljer den ett fel som växer.
++++ Reliability ¦ Tillförlitlighet
+## sli-and-slo | Measure what the user feels ¦ Mät det användaren känner
+**SLI** is a measurement: the share of searches that succeed within 1 second. **SLO** is the goal: 99.5 percent over 30 days. Not 100: it is infinitely expensive, and nobody notices the difference. ¦ **SLI** är ett mått: andelen sökningar som lyckas inom 1 sekund. **SLO** är målet: 99,5 procent under 30 dagar. Inte 100: det är oändligt dyrt, och ingen märker skillnaden.
+~~~py Write `sli(requests, limit=1.0)`: each request is (status, seconds). Good = status below 500 **and** at most `limit` seconds. Return the percentage with two decimals (100.0 for an empty list). ¦ Skriv `sli(requests, limit=1.0)`: varje anrop är (status, sekunder). Bra = status under 500 **och** högst `limit` sekunder. Returnera procent med två decimaler (100.0 för en tom lista).
+def sli(requests, limit=1.0):
+    return 100.0
+
+R = [(200, 0.2)] * 195 + [(500, 0.1)] * 2 + [(200, 4.0)] * 2 + [(404, 0.1)]
+print(sli(R))
+--- check
+EQ('sli(R)', 98.0)
+EQ('sli([])', 100.0)
+EQ('sli([(200, 1.0), (200, 1.1), (503, 0)])', 33.33)
+--- solution
+def sli(requests, limit=1.0):
+    if not requests:
+        return 100.0
+    good = sum(status < 500 and seconds <= limit for status, seconds in requests)
+    return round(100 * good / len(requests), 2)
+
+R = [(200, 0.2)] * 195 + [(500, 0.1)] * 2 + [(200, 4.0)] * 2 + [(404, 0.1)]
+print(sli(R))
+~~~
+? Why does 404 count as good here? ¦ Varför räknas 404 som bra här?
+- It is a mistake ¦ Det är ett misstag
++ The server did its job: the page does not exist ¦ Servern gjorde sitt jobb: sidan finns inte
+= But if the number of 404s suddenly rises, something is wrong with your links. ¦ Men om antalet 404 plötsligt ökar är något fel med era länkar.
+## error-budget | The error budget ¦ Felbudgeten
+SLO 99.5 percent means that 0.5 percent **may** fail. As long as there is budget left you can release quickly. When it is used up, you work on stability instead. ¦ SLO 99,5 procent betyder att 0,5 procent **får** misslyckas. Så länge det finns budget kvar kan ni släppa nytt snabbt. När den är slut arbetar ni med stabilitet i stället.
+~~~calc
+2,000,000 requests in a month, goal 99.5 percent. How many may fail? ¦ 2 000 000 anrop på en månad, mål 99,5 procent. Hur många får misslyckas? = 10000 ± 0
+6,500 have failed. How many percent of the budget are left? ¦ 6 500 har misslyckats. Hur många procent av budgeten är kvar? = 35 ± 0 %
+~~~
+? The budget is used up on the 12th. What does the team do? ¦ Budgeten är slut den 12:e. Vad gör teamet?
+- Changes the goal ¦ Ändrar målet
++ Pauses new features and corrects what causes the faults ¦ Pausar nya funktioner och rättar det som orsakar felen
+= The rule must be agreed on in advance, with the business. ¦ Regeln måste vara överenskommen i förväg, med verksamheten.
+## useful-alarms | Alarms that mean something ¦ Larm som betyder något
+Alarm on **symptoms** that users notice, not on every cause. A processor at 95 percent is no problem if everyone gets answers quickly. ¦ Larma på **symptom** som användarna märker, inte på varje orsak. En processor på 95 procent är inget problem om alla får snabba svar.
+~~~py An alarm should only come if the value has been over the limit for `need` measurements **in a row**, and not come again until it has been normal. Write `alarms(values, limit, need)` that returns the positions where the alarm goes off. ¦ Ett larm ska bara komma om värdet har varit över gränsen `need` mätningar **i rad**, och inte komma igen förrän det har varit normalt. Skriv `alarms(values, limit, need)` som returnerar positionerna där larmet går.
+def alarms(values, limit, need):
+    return [i for i, v in enumerate(values) if v > limit]
+
+print(alarms([1, 9, 1, 9, 9, 9, 9, 1, 9, 9, 9], 5, 3))
+--- check
+EQ('alarms([1, 9, 1, 9, 9, 9, 9, 1, 9, 9, 9], 5, 3)', [5, 10])
+EQ('alarms([9, 9], 5, 3)', [])
+EQ('alarms([6], 5, 1)', [0])
+--- solution
+def alarms(values, limit, need):
+    found, row = [], 0
+    for i, value in enumerate(values):
+        row = row + 1 if value > limit else 0
+        if row == need:
+            found.append(i)
+    return found
+
+print(alarms([1, 9, 1, 9, 9, 9, 9, 1, 9, 9, 9], 5, 3))
+~~~
+? What must be in every alarm? ¦ Vad måste finnas i varje larm?
+- A red colour ¦ En röd färg
++ What is wrong, what it means for users, and a link to what to do ¦ Vad som är fel, vad det betyder för användarna, och en länk till vad man ska göra
+= Think of the person who wakes up at 3. ¦ Tänk på den som vaknar klockan 3.
+## chaos-testing | Break things on purpose ¦ Ha sönder med flit
+You only know that the spare works when you have used it. Begin in the test environment, tell everybody, have a stop button, and turn off **one** thing. ¦ Du vet först att reserven fungerar när du har använt den. Börja i testmiljön, berätta för alla, ha en stoppknapp, och stäng av **en** sak.
+~~~order An experiment ¦ Ett experiment
+Say what is normal, in numbers ¦ Säg vad som är normalt, i siffror
+Guess what happens if web2 disappears ¦ Gissa vad som händer om web2 försvinner
+Decide when you stop ¦ Bestäm när ni avbryter
+Turn off web2 ¦ Stäng av web2
+Compare with the guess ¦ Jämför med gissningen
+Correct what surprised you ¦ Rätta det som överraskade er
+~~~
+? Nobody wants to take part, since "it might break". What does that say? ¦ Ingen vill vara med, eftersom "det kan gå sönder". Vad säger det?
+- That it is a bad idea ¦ Att det är en dålig idé
++ That you already suspect that the spare does not work ¦ Att ni redan misstänker att reserven inte fungerar
+= Better at 10 on a Tuesday than at 3 on a Sunday. ¦ Bättre klockan 10 en tisdag än klockan 3 en söndag.
+## gradual-rollout | Roll out little by little ¦ Rulla ut lite i taget
+1 percent, 10, 50, 100, with a pause and a measurement between each. **Feature flags** let you turn a feature off without a new release. ¦ 1 procent, 10, 50, 100, med en paus och en mätning mellan varje. **Funktionsflaggor** låter dig stänga av en funktion utan att släppa en ny version.
+~~~py Write `next_step(now, errors_new, errors_old)`: the steps are 1, 10, 50, 100. If the new version has more than double the old one's error rate, return 0 (go back). Otherwise the next step. At 100 stay there. ¦ Skriv `next_step(now, errors_new, errors_old)`: stegen är 1, 10, 50, 100. Om den nya versionen har mer än dubbelt så hög felandel som den gamla returnerar du 0 (backa). Annars nästa steg. Vid 100 stannar du kvar.
+STEPS = [1, 10, 50, 100]
+
+def next_step(now, errors_new, errors_old):
+    return 100
+
+print(next_step(10, 0.4, 0.5), next_step(10, 1.2, 0.5))
+--- check
+EQ('next_step(10, 0.4, 0.5)', 50)
+EQ('next_step(10, 1.2, 0.5)', 0)
+EQ('next_step(100, 0.1, 0.1)', 100)
+EQ('next_step(1, 1.0, 0.5)', 10)
+--- solution
+STEPS = [1, 10, 50, 100]
+
+def next_step(now, errors_new, errors_old):
+    if errors_new > 2 * errors_old:
+        return 0
+    return next((step for step in STEPS if step > now), 100)
+
+print(next_step(10, 0.4, 0.5), next_step(10, 1.2, 0.5))
+~~~
+? Why not only test on the developers' computers? ¦ Varför inte bara testa på utvecklarnas datorer?
+- They are too fast ¦ De är för snabba
++ Real users have other data, other devices and other habits ¦ Riktiga användare har annan data, andra enheter och andra vanor
+= A little at a time makes the surprises small. ¦ Lite i taget gör överraskningarna små.
+## reduce-toil | Reduce repetitive work ¦ Minska slitjobbet
+**Toil** is manual, repetitive and gives nothing lasting. If it takes more than half of the week, there is no time to remove it. Set a ceiling. ¦ **Slitjobb** (toil) är manuellt, upprepat och ger inget bestående. Om det tar mer än halva veckan finns ingen tid att ta bort det. Sätt ett tak.
+~~~sort Toil | Lasting work ¦ Slitjobb | Bestående arbete
+Clear the same full disk every Friday ¦ Rensa samma fulla disk varje fredag = 1
+Set a rule that rotates the logs ¦ Sätta en regel som roterar loggarna = 2
+Copy numbers from one system to another ¦ Kopiera siffror från ett system till ett annat = 1
+Teach the warehouse to solve the scanner themselves ¦ Lära lagret att lösa skannern själva = 2
+~~~
+~~~do This week ¦ Den här veckan
+- Write down everything you do more than twice ¦ Skriv ner allt du gör mer än två gånger
+- Mark the one that takes the most time in total ¦ Markera det som tar mest tid totalt
+- Set aside two hours to remove it ¦ Avsätt två timmar för att ta bort det
+~~~
+? Your team is praised for always rescuing the situation. What is the danger? ¦ Ert team får beröm för att alltid rädda situationen. Vad är faran?
+- There is none ¦ Det finns ingen
++ That fires are rewarded more than what prevents them ¦ Att bränder belönas mer än det som förebygger dem
+= Praise the one who made nothing happen. ¦ Beröm den som såg till att inget hände.
+## your-path-in-it | Your path from here ¦ Din väg härifrån
+Breadth first, then depth in one or two areas, and all the time the ability to explain. Technology changes; the method of troubleshooting and the way of treating people last a whole career. ¦ Bredd först, sedan djup i ett eller två områden, och hela tiden förmågan att förklara. Tekniken byts; metoden för felsökning och sättet att bemöta människor håller en hel karriär.
+~~~do Plan for the next three months ¦ Plan för de närmaste tre månaderna
+- Build a lab at home: an old computer with a hypervisor and three virtual servers ¦ Bygg ett labb hemma: en gammal dator med en hypervisor och tre virtuella servrar
+- Break it and restore it from backup ¦ Ha sönder det och återställ från backup
+- Write down what you did so that someone else can follow it ¦ Skriv ner vad du gjorde så att någon annan kan följa det
+- Explain one thing a week to someone who does not work with IT ¦ Förklara en sak i veckan för någon som inte arbetar med IT
+- Choose one area to go deeper into: network, cloud, security or automation ¦ Välj ett område att fördjupa dig i: nät, moln, säkerhet eller automation
+~~~
+? What says the most in a job interview? ¦ Vad säger mest på en anställningsintervju?
+- A long list of technologies ¦ En lång lista med tekniker
++ A fault you solved: how you thought, what you tried and what you learnt ¦ Ett fel du löste: hur du tänkte, vad du provade och vad du lärde dig
+= Keep a diary of them. You already have some from this course. ¦ För dagbok över dem. Du har redan några från den här kursen.

@@ -1,0 +1,240 @@
++++ Money and suppliers ¦ Pengar och leverantörer
+## it-budget | Make an IT budget ¦ Gör en IT-budget
+Divide it into three: **keep running** (licences, internet, support), **replace** (computers after some years) and **develop** (new things). Show what happens if something is removed. ¦ Dela upp den i tre: **hålla i gång** (licenser, internet, support), **byta ut** (datorer efter några år) och **utveckla** (nytt). Visa vad som händer om något tas bort.
+~~~calc
+80 computers, each kept for 4 years and costing 12,000 kr. How much per year, on average? ¦ 80 datorer som behålls i 4 år var och kostar 12 000 kr. Hur mycket per år i snitt? = 240000 ± 0 kr
+Licences: 80 people at 250 kr per month. Per year? ¦ Licenser: 80 personer à 250 kr i månaden. Per år? = 240000 ± 0 kr
+~~~
+? The management wants to cut 20 percent. What do you do? ¦ Ledningen vill skära 20 procent. Vad gör du?
+- Cut 20 percent of everything ¦ Skär 20 procent på allt
+- Say no ¦ Säger nej
++ Show three choices with what each means for the business and the risk ¦ Visar tre val med vad vart och ett betyder för verksamheten och risken
+= Then the decision is made by those who own it. ¦ Då fattas beslutet av dem som äger det.
+## total-cost | The price is not the cost ¦ Priset är inte kostnaden
+**TCO** is everything over the whole life: purchase, installation, training, operation, support, change of supplier, disposal. ¦ **TCO** är allt under hela livslängden: inköp, installation, utbildning, drift, support, byte av leverantör, skrotning.
+~~~py Write `tco(once, per_year, hours_per_month, rate, years)` for the total cost, and `cheaper(a, b, years)`, where a and b are tuples (once, per_year, hours_per_month, rate). Return `"a"` or `"b"` (`"a"` if equal). ¦ Skriv `tco(once, per_year, hours_per_month, rate, years)` för totalkostnaden, och `cheaper(a, b, years)`, där a och b är tupler (once, per_year, hours_per_month, rate). Returnera `"a"` eller `"b"` (`"a"` vid lika).
+def tco(once, per_year, hours_per_month, rate, years):
+    return once
+
+def cheaper(a, b, years):
+    return "a"
+
+own = (90000, 5000, 10, 600)
+service = (0, 60000, 1, 600)
+print(tco(*own, 5), tco(*service, 5), cheaper(own, service, 5))
+--- check
+EQ('tco(*own, 5)', 475000)
+EQ('tco(*service, 5)', 336000)
+EQ('cheaper(own, service, 5)', "b")
+EQ('cheaper((0, 0, 0, 0), (0, 0, 0, 0), 1)', "a")
+--- solution
+def tco(once, per_year, hours_per_month, rate, years):
+    return once + years * (per_year + 12 * hours_per_month * rate)
+
+def cheaper(a, b, years):
+    return "a" if tco(*a, years) <= tco(*b, years) else "b"
+
+own = (90000, 5000, 10, 600)
+service = (0, 60000, 1, 600)
+print(tco(*own, 5), tco(*service, 5), cheaper(own, service, 5))
+~~~
+? A free program: what is the cost? ¦ Ett gratisprogram: vad är kostnaden?
+- Zero ¦ Noll
++ The time to install, update, learn and support it ¦ Tiden för att installera, uppdatera, lära sig och stödja det
+= It can still be the best choice. ¦ Det kan ändå vara det bästa valet.
+## business-case | Convince with a calculation ¦ Övertyga med en kalkyl
+Write one page: the problem in money or hours, the proposal, the cost, what we gain, the risk, and what we need decided **today**. ¦ Skriv en sida: problemet i pengar eller timmar, förslaget, kostnaden, vad vi vinner, risken, och vad som behöver beslutas **i dag**.
+~~~calc
+30 people wait 6 minutes a day for a slow system, 220 days a year. Hours per year? ¦ 30 personer väntar 6 minuter om dagen på ett segt system, 220 dagar om året. Timmar per år? = 660 ± 0 h
+An hour costs 400 kr. Loss per year? ¦ En timme kostar 400 kr. Förlust per år? = 264000 ± 0 kr
+The solution costs 132,000 kr. Paid back in how many months? ¦ Lösningen kostar 132 000 kr. Återbetald på hur många månader? = 6 ± 0
+~~~
+? How do you make the calculation credible? ¦ Hur gör du kalkylen trovärdig?
+- Round everything upwards ¦ Avrunda allt uppåt
++ Say what you have measured and what you guess, and calculate cautiously ¦ Säg vad du har mätt och vad du gissar, och räkna försiktigt
+= One exposed exaggeration costs you the next three proposals. ¦ En avslöjad överdrift kostar dig de tre nästa förslagen.
+## choose-supplier | Compare suppliers fairly ¦ Jämför leverantörer rättvist
+Decide the criteria and weights **before** you read the offers. Otherwise you choose with your gut and calculate afterwards. ¦ Bestäm kriterier och vikter **innan** du läser offerterna. Annars väljer du med magen och räknar efteråt.
+~~~py Write `score(offers, weights)`: each offer has marks 1–5 per criterion. Return a list of (name, weighted sum) with the best first. An offer with mark 1 in `security` is excluded. ¦ Skriv `score(offers, weights)`: varje offert har betyg 1–5 per kriterium. Returnera en lista med (namn, viktad summa) med bäst först. En offert med betyg 1 i `security` utesluts.
+WEIGHTS = {"price": 3, "function": 4, "security": 3}
+OFFERS = {"North": {"price": 5, "function": 3, "security": 1}, "East": {"price": 3, "function": 4, "security": 4}, "West": {"price": 4, "function": 3, "security": 3}}
+
+def score(offers, weights):
+    return []
+
+print(score(OFFERS, WEIGHTS))
+--- check
+EQ('score(OFFERS, WEIGHTS)', [("East", 37), ("West", 33)])
+EQ('score({}, WEIGHTS)', [])
+--- solution
+WEIGHTS = {"price": 3, "function": 4, "security": 3}
+OFFERS = {"North": {"price": 5, "function": 3, "security": 1}, "East": {"price": 3, "function": 4, "security": 4}, "West": {"price": 4, "function": 3, "security": 3}}
+
+def score(offers, weights):
+    rows = [(name, sum(marks[k] * w for k, w in weights.items())) for name, marks in offers.items() if marks["security"] > 1]
+    return sorted(rows, key=lambda r: -r[1])
+
+print(score(OFFERS, WEIGHTS))
+~~~
+? What gives the most honest picture of a supplier? ¦ Vad ger den ärligaste bilden av en leverantör?
+- Their brochure ¦ Deras broschyr
++ To call two customers who have had them for several years ¦ Att ringa två kunder som har haft dem i flera år
+= Ask: "What happened the last time something went wrong?" ¦ Fråga: "Vad hände senast något gick fel?"
+## read-contracts | Read a contract ¦ Läs ett avtal
+Look for: notice period, automatic extension, price increases, what counts as downtime, who owns the data, how you get it back, and what they do with incidents. ¦ Leta efter: uppsägningstid, automatisk förlängning, prishöjningar, vad som räknas som avbrott, vem som äger datan, hur du får tillbaka den, och vad de gör vid incidenter.
+~~~sort Good for you | Warning signal ¦ Bra för dig | Varningssignal
+"The customer can export all data in an open format" ¦ "Kunden kan exportera all data i ett öppet format" = 1
+"The contract is extended by 36 months unless terminated 9 months before" ¦ "Avtalet förlängs med 36 månader om det inte sägs upp 9 månader före" = 2
+"Security incidents are reported to the customer within 24 hours" ¦ "Säkerhetsincidenter rapporteras till kunden inom 24 timmar" = 1
+"Planned maintenance does not count as downtime", without a limit ¦ "Planerat underhåll räknas inte som avbrott", utan gräns = 2
+~~~
+? When do you find out how to leave the supplier? ¦ När tar du reda på hur man lämnar leverantören?
+- When you are dissatisfied ¦ När du är missnöjd
++ Before you sign ¦ Innan du skriver på
+= It is the only time you have the upper hand. ¦ Det är enda gången du har övertaget.
+## supplier-risk | When the supplier is the risk ¦ När leverantören är risken
+Many break-ins go through a supplier who has a way in. List them: who has access, to what, how, and who switches it off? ¦ Många intrång går genom en leverantör som har en väg in. Lista dem: vem har åtkomst, till vad, hur, och vem stänger av den?
+~~~sort Reasonable | Unreasonable ¦ Rimligt | Orimligt
+Access is opened when needed and logged ¦ Åtkomst öppnas vid behov och loggas = 1
+A shared account "supplier" with the same password for five years ¦ Ett delat konto "leverantör" med samma lösenord i fem år = 2
+Personal accounts with two-step verification ¦ Personliga konton med tvåstegsverifiering = 1
+A remote program that is always on ¦ Ett fjärrprogram som alltid är på = 2
+~~~
+? Your most important supplier goes bankrupt tomorrow. What do you need to have? ¦ Er viktigaste leverantör går i konkurs i morgon. Vad behöver ni ha?
+- A good relationship ¦ En god relation
++ Your own copy of the data, the documentation and the passwords ¦ En egen kopia av datan, dokumentationen och lösenorden
+= Test once a year that the copy can be read without them. ¦ Testa en gång om året att kopian går att läsa utan dem.
+## lifecycle | From purchase to recycling ¦ Från inköp till återvinning
+~~~order The life of a computer ¦ En dators liv
+Order according to standard ¦ Beställ enligt standard
+Register and prepare ¦ Registrera och förbered
+Use, update and repair ¦ Använd, uppdatera och laga
+Take back, and wipe safely ¦ Ta tillbaka, och radera säkert
+Reuse or sell ¦ Återanvänd eller sälj
+Recycle what cannot be used ¦ Återvinn det som inte går att använda
+Remove from the register, save proof of wiping ¦ Ta bort ur registret, spara raderingsintyg
+~~~
+Most of a laptop's climate impact normally comes from the manufacturing. One more year of use is therefore often the best thing you can do. ¦ Den största delen av en bärbar dators klimatpåverkan kommer normalt från tillverkningen. Ett år till i bruk är därför ofta det bästa du kan göra.
+? How do you wipe an SSD that was encrypted the whole time? ¦ Hur raderar du en SSD som har varit krypterad hela tiden?
+- Drag the files to the recycle bin ¦ Dra filerna till papperskorgen
++ Destroy the key, for example with the disk's own secure erase ¦ Förstör nyckeln, till exempel med diskens egen säkra radering
+= Without the key the content is only noise. ¦ Utan nyckeln är innehållet bara brus.
++++ Lead people and work ¦ Led människor och arbete
+## new-as-leader | From technician to leader ¦ Från tekniker till ledare
+Your job is no longer to solve most tickets, but to make others able to. The hardest thing is to let someone do it more slowly than you would. ¦ Ditt jobb är inte längre att lösa flest ärenden, utan att göra andra i stånd till det. Det svåraste är att låta någon göra det långsammare än du skulle.
+~~~sort Leads | Rescues ¦ Leder | Räddar
+"What have you tried, and what do you think it is?" ¦ "Vad har du provat, och vad tror du att det är?" = 1
+"Move over, I will do it" ¦ "Flytta dig, jag gör det" = 2
+"Try, and I will sit beside you" ¦ "Försök, jag sitter bredvid" = 1
+Answers all the difficult tickets at night ¦ Svarar på alla svåra ärenden på natten = 2
+~~~
+? The server is on fire and only you can fix it. Do you coach then? ¦ Servern brinner och bara du kan laga den. Coachar du då?
+- Yes, always ¦ Ja, alltid
++ No, fix it, and make sure afterwards that two more can ¦ Nej, laga den, och se till efteråt att två till kan
+= Adapt to how urgent it is. ¦ Anpassa efter hur bråttom det är.
+## one-to-one | The conversation every other week ¦ Samtalet varannan vecka
+30 minutes, always, on the employee's terms. Not a status report. ¦ 30 minuter, alltid, på medarbetarens villkor. Inte en statusrapport.
+~~~do Three questions that hold ¦ Tre frågor som håller
+- What is going well, and what takes your energy? ¦ Vad går bra, och vad tar din energi?
+- What is in your way that I can remove? ¦ Vad står i vägen för dig som jag kan ta bort?
+- What would you like to be better at in six months? ¦ Vad vill du vara bättre på om ett halvår?
+~~~
+? You have an urgent meeting at the same time. What do you do? ¦ Du får ett brådskande möte samtidigt. Vad gör du?
+- Cancel the conversation ¦ Ställer in samtalet
++ Move it, to a time the same week ¦ Flyttar det, till en tid samma vecka
+= Whoever is always cancelled understands that they are not important. ¦ Den som alltid ställs in förstår att hen inte är viktig.
+## feedback | Give feedback ¦ Ge återkoppling
+Describe the **situation**, the **behaviour** you saw and its **effect**. Then ask. Praise in the same way: exactly, and soon. ¦ Beskriv **situationen**, **beteendet** du såg och dess **effekt**. Fråga sedan. Beröm på samma sätt: exakt, och snart.
+~~~order Put together feedback. ¦ Sätt ihop en återkoppling.
+"In the call with the warehouse this morning" ¦ "I samtalet med lagret i morse"
+"you hung up before they had finished speaking" ¦ "lade du på innan de hade pratat klart"
+"and they called me and were worried that nobody would come" ¦ "och de ringde mig och var oroliga för att ingen skulle komma"
+"How did you see it?" ¦ "Hur upplevde du det?"
+"What do we do next time?" ¦ "Hur gör vi nästa gång?"
+~~~
+? "You are always careless." What is wrong with it? ¦ "Du är alltid slarvig." Vad är fel med det?
+- It is too short ¦ Det är för kort
++ It judges the person and says nothing about what is to change ¦ Det dömer personen och säger inget om vad som ska ändras
+= Nobody can change "always". ¦ Ingen kan ändra på "alltid".
+## knowledge-spread | Spread the knowledge ¦ Sprid kunskapen
+**Bus factor**: how many people must disappear before nobody can? If the answer is one, you have a risk that no backup helps against. ¦ **Bussfaktor**: hur många måste försvinna innan ingen kan? Om svaret är en har ni en risk som ingen backup hjälper mot.
+~~~py Write `alone(skills)`: a dictionary from person to a list of systems. Return a dictionary from person to a sorted list of the systems that **only** they know. Leave out those with none. ¦ Skriv `alone(skills)`: en ordbok från person till en lista med system. Returnera en ordbok från person till en sorterad lista med de system som **bara** de kan. Utelämna dem som inte har några.
+SKILLS = {"kim": ["erp", "backup", "wifi"], "alex": ["wifi", "backup"], "robin": ["phones"]}
+
+def alone(skills):
+    return {}
+
+print(alone(SKILLS))
+--- check
+EQ('alone(SKILLS)', {"kim": ["erp"], "robin": ["phones"]})
+EQ('alone({"a": ["x"], "b": ["x"]})', {})
+--- solution
+from collections import Counter
+
+SKILLS = {"kim": ["erp", "backup", "wifi"], "alex": ["wifi", "backup"], "robin": ["phones"]}
+
+def alone(skills):
+    count = Counter(s for known in skills.values() for s in known)
+    found = {person: sorted(s for s in known if count[s] == 1) for person, known in skills.items()}
+    return {person: s for person, s in found.items() if s}
+
+print(alone(SKILLS))
+~~~
+? How do you best spread Kim's knowledge of the ERP system? ¦ Hur sprider du bäst Kims kunskap om affärssystemet?
+- Ask Kim to write a long document ¦ Ber Kim skriva ett långt dokument
++ Alex does the next change with Kim beside, and writes the routine ¦ Alex gör nästa ändring med Kim bredvid, och skriver rutinen
+= The one who learns writes the best instructions. ¦ Den som lär sig skriver de bästa instruktionerna.
+## on-call | On call without burning out ¦ Jour utan att bränna ut sig
+Few alarms, each one important, each with an instruction. Rest after a night's work. Every nightly alarm is followed up the next day: how do we avoid it? ¦ Få larm, vart och ett viktigt, vart och ett med en instruktion. Vila efter en natts arbete. Varje nattligt larm följs upp dagen efter: hur slipper vi det?
+~~~sort Wake someone | Can wait until morning ¦ Väck någon | Kan vänta till morgonen
+The payment service is down ¦ Betaltjänsten ligger nere = 1
+The disk is at 81 percent ¦ Disken är på 81 procent = 2
+One of three web servers has stopped, customers notice nothing ¦ En av tre webbservrar har stannat, kunderna märker inget = 2
+The backup storage is being deleted right now ¦ Backuplagringen raderas just nu = 1
+~~~
+~~~calc
+4 people share the on-call duty, one week each. How many weeks of on-call per person and year (52 weeks)? ¦ 4 personer delar jouren, en vecka var. Hur många jourveckor per person och år (52 veckor)? = 13 ± 0
+~~~
+? The same alarm has woken people five nights in a row, "but it goes over by itself". What do you do? ¦ Samma larm har väckt folk fem nätter i rad, "men det går över av sig självt". Vad gör du?
+- Get used to it ¦ Vänjer sig
++ Correct the cause or remove the alarm, this week ¦ Rättar orsaken eller tar bort larmet, den här veckan
+= Rules about working hours and rest also apply to on-call. ¦ Regler om arbetstid och vila gäller även vid jour.
+## plan-a-project | Run a small project ¦ Driv ett litet projekt
+Goal, owner, limit, risks, dates. Divide until each task is at most two days. Show something that works every week. ¦ Mål, ägare, avgränsning, risker, datum. Dela upp tills varje uppgift är högst två dagar. Visa något som fungerar varje vecka.
+~~~py Write `finish(tasks)`: `tasks` is a dictionary from name to (days, needs). Work can go on in parallel. Return on which day everything is finished. ¦ Skriv `finish(tasks)`: `tasks` är en ordbok från namn till (dagar, behöver). Arbete kan pågå parallellt. Returnera vilken dag allt är klart.
+TASKS = {"order": (5, []), "cable": (2, []), "install": (3, ["order", "cable"]), "teach": (1, ["install"]), "manual": (4, ["cable"])}
+
+def finish(tasks):
+    return sum(days for days, needs in tasks.values())
+
+print(finish(TASKS))
+--- check
+EQ('finish(TASKS)', 9)
+EQ('finish({"a": (2, []), "b": (7, [])})', 7)
+EQ('finish({"c": (1, ["b"]), "b": (1, ["a"]), "a": (1, [])})', 3)
+--- solution
+TASKS = {"order": (5, []), "cable": (2, []), "install": (3, ["order", "cable"]), "teach": (1, ["install"]), "manual": (4, ["cable"])}
+
+def finish(tasks):
+    def end(name):
+        days, needs = tasks[name]
+        return days + max((end(n) for n in needs), default=0)
+    return max(end(name) for name in tasks)
+
+print(finish(TASKS))
+~~~
+? "Cable" becomes one day late. Does the project end later? ¦ "Cable" blir en dag sen. Slutar projektet senare?
+- Yes ¦ Ja
++ No, "order" takes longer anyway ¦ Nej, "order" tar längre tid ändå
+= Watch the longest chain, the critical path. ¦ Bevaka den längsta kedjan, den kritiska linjen.
+## say-no | Say no with respect ¦ Säg nej med respekt
+A no that explains and offers a way forward is worth more than a yes that is never kept. ¦ Ett nej som förklarar och visar en väg framåt är värt mer än ett ja som aldrig hålls.
+~~~fill Which part of a good no: thanks, reason or alternative? ¦ Vilken del av ett bra nej: tack, skäl eller alternativ? ({{answer in English¦svara på svenska}})
+"Good that you raise it" ¦ "Bra att du tar upp det" = thanks|tack
+"This month we are replacing the backup, which cannot wait" ¦ "Den här månaden byter vi backupen, som inte kan vänta" = reason|skäl
+"In March we can begin, or you can start with a simple form now" ¦ "I mars kan vi börja, eller så startar ni med ett enkelt formulär nu" = alternative|alternativ
+~~~
+? A manager says that everything is urgent. What do you ask? ¦ En chef säger att allt är bråttom. Vad frågar du?
+- "Why do you always say that?" ¦ "Varför säger du alltid det?"
++ "Which of these three should wait, so that this one can go first?" ¦ "Vilken av de här tre ska vänta, så att den här kan gå först?"
+= The list makes the choice visible. ¦ Listan gör valet synligt.

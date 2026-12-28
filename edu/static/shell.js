@@ -36,7 +36,7 @@
     }
     exec(text, su) {
       // a whole line that the exercise knows, with its quotes and backslashes: PowerShell and other systems
-      const own = /[\\'"@()|]/.test(text) && this.own(text.trim(), su); if (own) { this.code = own.err ? 1 : 0; return { out: own.out || '', err: own.err ? own.err + '\n' : '' }; }
+      const own = /[\\'"@()|$]/.test(text) && this.own(text.trim(), su); if (own) { this.code = own.err ? 1 : 0; return { out: own.out || '', err: own.err ? own.err + '\n' : '' }; }
       const f = /^\s*for\s+(\w+)\s+in\s+([\s\S]*?)\s*(?:;|\n)\s*do\s+([\s\S]*?)(?:;|\n)\s*done\s*;?\s*(\|[\s\S]*)?$/.exec(text);
       if (f) { let out = '', err = ''; for (const { w } of this.lex(f[2], su)) { this.env[f[1]] = w; const r = this.exec(f[3], su); out += r.out; err += r.err; } if (f[4]) { const r = this.pipe(this.lex(f[4].slice(1), su), out, su); return { out: r.out, err: err + r.err }; } return { out, err }; }
       let out = '', err = '', part = [], skip = false; const parts = []; const cut = this.split(text);

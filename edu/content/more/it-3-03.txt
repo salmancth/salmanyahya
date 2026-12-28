@@ -1,0 +1,289 @@
++++ Networks for professionals ¦ Nätverk för proffs
+## switch-config | Set up a switch ¦ Ställ in en switch
+Many switches are configured with commands similar to Cisco's. A port towards a computer is an **access** port and belongs to one VLAN. A port towards another switch is a **trunk** and carries several. ¦ Många switchar ställs in med kommandon som liknar Ciscos. En port mot en dator är en **access**-port och hör till ett VLAN. En port mot en annan switch är en **trunk** och bär flera.
+~~~sh A new camera in port 12 gets no contact. Cameras belong to VLAN 30. ¦ En ny kamera i port 12 får ingen kontakt. Kameror hör till VLAN 30.
+@cmd show interfaces status
+Port   Name      Status     Vlan   Speed
+Gi1/11 camera-2  connected  30     100
+Gi1/12           connected  1      100
+Gi1/24 uplink    connected  trunk  1000
+@cmd configure terminal
+Enter configuration commands, one per line. End with "end".
+@cmd interface gi1/12 | after configure terminal
+@cmd switchport access vlan 30 | after interface gi1/12
+@cmd end
+@cmd show interfaces status | after switchport access vlan 30
+Port   Name      Status     Vlan   Speed
+Gi1/11 camera-2  connected  30     100
+Gi1/12           connected  30     100
+Gi1/24 uplink    connected  trunk  1000
+@cmd write memory
+Building configuration... [OK]
+@goal Look at the ports: `show interfaces status` ¦ Titta på portarna: `show interfaces status` :: out Gi1/12           connected  1 
+@goal Go in with `configure terminal` and choose `interface gi1/12` ¦ Gå in med `configure terminal` och välj `interface gi1/12` :: ran interface gi1/12
+@goal Set the VLAN: `switchport access vlan 30`, and then `end` ¦ Sätt VLAN: `switchport access vlan 30`, och sedan `end` :: ran ^end
+@goal Check the ports again ¦ Kontrollera portarna igen :: out Gi1/12           connected  30
+@goal Save: `write memory` ¦ Spara: `write memory` :: ran write memory
+@solution
+show interfaces status
+configure terminal
+interface gi1/12
+switchport access vlan 30
+end
+show interfaces status
+write memory
+~~~
+? You forget write memory. What happens at the next power cut? ¦ Du glömmer write memory. Vad händer vid nästa strömavbrott?
+- Nothing ¦ Inget
++ The camera is back in VLAN 1 ¦ Kameran är tillbaka i VLAN 1
+= The running configuration only lives in memory. ¦ Den aktiva konfigurationen finns bara i minnet.
+## spanning-tree | Loops and spanning tree ¦ Slingor och spanning tree
+A cable between two sockets that lead to the same switch makes a loop. Broadcasts then circulate for ever and the network stops within seconds. **Spanning tree** (STP) discovers the loop and blocks one of the ways. ¦ En kabel mellan två uttag som leder till samma switch gör en slinga. Broadcast snurrar då för evigt och nätet stannar inom sekunder. **Spanning tree** (STP) upptäcker slingan och blockerar en av vägarna.
+~~~order The whole office lost the network at 9:14 and all lamps flash. ¦ Hela kontoret tappade nätet 9:14 och alla lampor blinkar.
+Ask what was connected just before 9:14 ¦ Fråga vad som kopplades in strax före 9:14
+Look for the ports with extremely heavy traffic ¦ Leta efter portarna med extremt mycket trafik
+Pull out that cable ¦ Dra ur den kabeln
+See that the network comes back ¦ Se att nätet kommer tillbaka
+Turn on protection (BPDU guard) on all ports towards users ¦ Slå på skydd (BPDU guard) på alla portar mot användare
+~~~
+? What does BPDU guard do on a port towards a user? ¦ Vad gör BPDU guard på en port mot en användare?
+- Speeds it up ¦ Gör den snabbare
++ Shuts the port if someone connects a switch there ¦ Stänger porten om någon kopplar in en switch där
+= An ordinary computer never sends BPDU messages. ¦ En vanlig dator skickar aldrig BPDU-meddelanden.
+## routing-tables | Read a routing table ¦ Läs en routingtabell
+The router chooses the **most specific** route that matches: /24 before /16, and last of all 0.0.0.0/0. ¦ Routern väljer den **mest specifika** vägen som stämmer: /24 före /16, och allra sist 0.0.0.0/0.
+~~~py Write `next_hop(routes, address)`. `routes` is a list of (network, neighbour). Return the neighbour of the most specific match, or `None`. ¦ Skriv `next_hop(routes, address)`. `routes` är en lista med (nät, granne). Returnera grannen för den mest specifika träffen, eller `None`.
+from ipaddress import ip_address, ip_network
+
+ROUTES = [("0.0.0.0/0", "isp"), ("10.0.0.0/8", "core"), ("10.20.0.0/16", "branch"), ("10.20.5.0/24", "lab")]
+
+def next_hop(routes, address):
+    for network, neighbour in routes:
+        if ip_address(address) in ip_network(network):
+            return neighbour
+
+print(next_hop(ROUTES, "10.20.5.9"))
+--- check
+EQ('next_hop(ROUTES, "10.20.5.9")', "lab")
+EQ('next_hop(ROUTES, "10.20.9.9")', "branch")
+EQ('next_hop(ROUTES, "10.99.0.1")', "core")
+EQ('next_hop(ROUTES, "8.8.8.8")', "isp")
+EQ('next_hop([("10.0.0.0/8", "x")], "8.8.8.8")', None)
+--- solution
+from ipaddress import ip_address, ip_network
+
+ROUTES = [("0.0.0.0/0", "isp"), ("10.0.0.0/8", "core"), ("10.20.0.0/16", "branch"), ("10.20.5.0/24", "lab")]
+
+def next_hop(routes, address):
+    hits = [(ip_network(n).prefixlen, hop) for n, hop in routes if ip_address(address) in ip_network(n)]
+    return max(hits)[1] if hits else None
+
+print(next_hop(ROUTES, "10.20.5.9"))
+~~~
+? Traffic reaches the server but the answers never come back. What do you check? ¦ Trafiken når servern men svaren kommer aldrig tillbaka. Vad kontrollerar du?
+- The server's processor ¦ Serverns processor
++ That there is a route back too ¦ Att det finns en väg tillbaka också
+= Routing must be right in both directions. ¦ Routing måste stämma åt båda hållen.
+## vpn-types | VPN between places and people ¦ VPN mellan platser och människor
+**Site-to-site** joins two offices, and nobody notices it. **Remote access** joins one person. **ZTNA** gives access to one application instead of the whole network. ¦ **Site-to-site** förbinder två kontor, och ingen märker det. **Fjärråtkomst** förbinder en person. **ZTNA** ger tillgång till en applikation i stället för hela nätet.
+~~~sort Site-to-site | Remote access | ZTNA ¦ Site-to-site | Fjärråtkomst | ZTNA
+A warehouse and head office share the same system all day ¦ Ett lager och huvudkontoret delar samma system hela dagen = 1
+A technician needs to reach many internal servers from home ¦ En tekniker behöver nå många interna servrar hemifrån = 2
+A consultant should only reach the time system ¦ En konsult ska bara nå tidsystemet = 3
+~~~
+? Both offices use 192.168.1.0/24. What happens when they are joined? ¦ Båda kontoren använder 192.168.1.0/24. Vad händer när de kopplas ihop?
+- It works twice as well ¦ Det fungerar dubbelt så bra
++ The computers think that the other side is on their own network, and nothing gets through ¦ Datorerna tror att andra sidan ligger på det egna nätet, och inget kommer fram
+= Plan the addresses for all places from the beginning. ¦ Planera adresserna för alla platser från början.
+## packet-capture | Look inside the traffic ¦ Titta inuti trafiken
+When everyone says that "it is the network", a capture gives the answer. Look for: SYN without an answer (blocked), RST (refused), retransmissions (losses), long time before the answer (slow server). ¦ När alla säger att "det är nätet" ger en trafikinspelning svaret. Leta efter: SYN utan svar (blockerat), RST (avvisat), omsändningar (förluster), lång tid före svaret (seg server).
+~~~sh "The network is slow towards the order system." Is it? ¦ "Nätet är segt mot ordersystemet." Är det det?
+@cmd tcpdump -nr order\.pcap(?: port 443)?
+10:00:01.000 10.0.5.21 > 10.0.9.4.443: Flags [S]
+10:00:01.001 10.0.9.4.443 > 10.0.5.21: Flags [S.]
+10:00:01.002 10.0.5.21 > 10.0.9.4.443: Flags [P.] length 480
+10:00:01.003 10.0.9.4.443 > 10.0.5.21: Flags [.] ack 480
+10:00:07.914 10.0.9.4.443 > 10.0.5.21: Flags [P.] length 2210
+@goal Read the recording: `tcpdump -nr order.pcap` ¦ Läs inspelningen: `tcpdump -nr order.pcap` :: out 10:00:07.914
+@solution
+tcpdump -nr order.pcap
+~~~
+~~~calc
+How many milliseconds did the network take for the first answer (SYN to SYN-ACK)? ¦ Hur många millisekunder tog nätet för första svaret (SYN till SYN-ACK)? = 1 ± 0 ms
+How many seconds passed from the question's receipt to the answer? ¦ Hur många sekunder gick det från att frågan togs emot till svaret? = 6.911 ± 0.02 s
+~~~
+? Whose problem is it? ¦ Vems problem är det?
+- The network's ¦ Nätets
++ The server or its database ¦ Serverns eller dess databas
+= The question was received at once, but the server thought for almost 7 seconds. ¦ Frågan togs emot direkt, men servern tänkte i nästan 7 sekunder.
+## wifi-for-companies | Wi-Fi in companies ¦ Wifi i företag
+With **802.1X** everyone signs in with their own account or certificate, instead of a shared password. When someone leaves, only their access is closed. Guests get their own network that only reaches the internet. ¦ Med **802.1X** loggar var och en in med eget konto eller certifikat, i stället för ett delat lösenord. När någon slutar stängs bara den personens åtkomst. Gäster får ett eget nät som bara når internet.
+~~~sort 802.1X | Guest network | Own closed network ¦ 802.1X | Gästnät | Eget avskilt nät
+Employees' laptops ¦ Anställdas bärbara datorer = 1
+A visiting customer ¦ En kund på besök = 2
+Sensors that only know a password ¦ Givare som bara kan ett lösenord = 3
+~~~
+~~~calc
+120 people with 2 devices each. An access point handles about 40 active devices well. How many are needed? ¦ 120 personer med 2 enheter var. En accesspunkt klarar omkring 40 aktiva enheter bra. Hur många behövs? = 6 ± 0
+~~~
+? On one day nobody gets into the Wi-Fi. The access points are fine. What do you suspect? ¦ En dag kommer ingen in på wifi. Accesspunkterna mår bra. Vad misstänker du?
+- The walls ¦ Väggarna
++ The certificate on the sign-in server (RADIUS) has expired ¦ Certifikatet på inloggningsservern (RADIUS) har gått ut
+= Put all certificates in a list with a reminder 30 days ahead. ¦ Lägg alla certifikat i en lista med påminnelse 30 dagar före.
+## network-documentation | Draw the network ¦ Rita nätet
+Two drawings: the **physical** one (which cable goes where) and the **logical** one (networks, VLANs, routes, firewalls). A table with addresses is worth more than a beautiful picture. ¦ Två ritningar: den **fysiska** (vilken kabel går vart) och den **logiska** (nät, VLAN, vägar, brandväggar). En tabell med adresser är värd mer än en vacker bild.
+~~~sort Physical | Logical ¦ Fysisk | Logisk
+Port 14 in the panel goes to room 203 ¦ Port 14 i panelen går till rum 203 = 1
+VLAN 30 is 10.0.30.0/24 ¦ VLAN 30 är 10.0.30.0/24 = 2
+Guests may not reach the servers ¦ Gäster får inte nå servrarna = 2
+The switch is in the cabinet on floor 2 ¦ Switchen sitter i skåpet på plan 2 = 1
+~~~
+~~~do Test your documentation ¦ Testa din dokumentation
+- Give it to a colleague who has never been there ¦ Ge den till en kollega som aldrig har varit där
+- Ask: which cable do you pull to disconnect room 203? ¦ Fråga: vilken kabel drar du ur för att koppla bort rum 203?
+- Ask: which way does traffic go from the office to the backup? ¦ Fråga: vilken väg går trafiken från kontoret till backupen?
+- Correct what was wrong the same day ¦ Rätta det som var fel samma dag
+~~~
+? Where should the drawing also be? ¦ Var ska ritningen också finnas?
+- Only on the file server ¦ Bara på filservern
++ Somewhere you can reach when the network is down ¦ Någonstans du når när nätet ligger nere
+= That is exactly when you need it. ¦ Det är precis då du behöver den.
++++ Cloud for IT technicians ¦ Moln för IT-tekniker
+## cloud-models | IaaS, PaaS and SaaS ¦ IaaS, PaaS och SaaS
+| Model | You take care of | Example | ¦ | Modell | Du sköter | Exempel |
+| IaaS | operating system, programs, data | virtual server | ¦ | IaaS | operativsystem, program, data | virtuell server |
+| PaaS | program and data | database as a service | ¦ | PaaS | program och data | databas som tjänst |
+| SaaS | users and data | Microsoft 365 | ¦ | SaaS | användare och data | Microsoft 365 |
+~~~sort Your responsibility | The supplier's | Depends on the model ¦ Ditt ansvar | Leverantörens | Beror på modellen
+Who has access to the data ¦ Vem som har åtkomst till datan = 1
+The lock on the data centre's door ¦ Låset på datahallens dörr = 2
+Updating the operating system ¦ Uppdatera operativsystemet = 3
+Broken disks ¦ Trasiga diskar = 2
+~~~
+? Someone has put a storage space with customer data open to the world. Whose fault? ¦ Någon har lagt en lagringsyta med kunddata öppen mot världen. Vems fel?
+- The cloud supplier's ¦ Molnleverantörens
++ The customer's, that is, ours ¦ Kundens, alltså vårt
+= Settings and permissions are always the customer's responsibility. ¦ Inställningar och behörigheter är alltid kundens ansvar.
+## resource-groups | Resource groups, names and tags ¦ Resursgrupper, namn och taggar
+Put things that live and die together in the same resource group. Tag with owner, environment and cost centre from the first day. ¦ Lägg det som lever och dör tillsammans i samma resursgrupp. Tagga med ägare, miljö och kostnadsställe från första dagen.
+~~~sh Which resources have no owner? ¦ Vilka resurser saknar ägare?
+@cmd az group list -o table
+Name            Location       Status
+rg-shop-prod    swedencentral  Succeeded
+rg-test-old     westeurope     Succeeded
+@cmd az resource list -g rg-test-old -o table
+Name          Type                               Created
+vm-test-3     Microsoft.Compute/virtualMachines  2025-02-11
+disk-test-3   Microsoft.Compute/disks            2025-02-11
+@cmd az group show -n rg-test-old --query tags
+{}
+@cmd az group update -n rg-test-old --set tags.owner=unknown tags.review=2027-01-15
+{ "owner": "unknown", "review": "2027-01-15" }
+@goal List the groups: `az group list -o table` ¦ Lista grupperna: `az group list -o table` :: out rg-test-old
+@goal What is in the old one? `az resource list -g rg-test-old -o table` ¦ Vad finns i den gamla? `az resource list -g rg-test-old -o table` :: out vm-test-3
+@goal Does it have tags? `az group show -n rg-test-old --query tags` ¦ Har den taggar? `az group show -n rg-test-old --query tags` :: out {}
+@goal Mark it: `az group update -n rg-test-old --set tags.owner=unknown tags.review=2027-01-15` ¦ Märk den: `az group update -n rg-test-old --set tags.owner=unknown tags.review=2027-01-15` :: ran az group update
+@solution
+az group list -o table
+az resource list -g rg-test-old -o table
+az group show -n rg-test-old --query tags
+az group update -n rg-test-old --set tags.owner=unknown tags.review=2027-01-15
+~~~
+? Nobody knows whose vm-test-3 is. What do you do on the review day? ¦ Ingen vet vems vm-test-3 är. Vad gör du på granskningsdagen?
+- Delete it ¦ Raderar den
++ Take a copy, stop it, wait a few weeks, and then delete it ¦ Tar en kopia, stoppar den, väntar några veckor och raderar den sedan
+= A stopped server makes the right person call. ¦ En stoppad server får rätt person att ringa.
+## cloud-networks | Networks in the cloud ¦ Nätverk i molnet
+A virtual network (VNet) has subnets just like at home. **Security groups** are small firewalls around each subnet or machine. Databases should never have a public address. ¦ Ett virtuellt nätverk (VNet) har subnät precis som hemma. **Säkerhetsgrupper** är små brandväggar runt varje subnät eller maskin. Databaser ska aldrig ha en publik adress.
+~~~order From the internet to the data ¦ Från internet till datan
+The user's browser ¦ Användarens webbläsare
+Web firewall and load balancer with a public address ¦ Webbrandvägg och lastbalanserare med publik adress
+Subnet for the web servers, reached only from the load balancer ¦ Subnät för webbservrarna, nås bara från lastbalanseraren
+Subnet for the database, reached only from the web servers ¦ Subnät för databasen, nås bara från webbservrarna
+~~~
+? You need to get into a server in the cloud with RDP. How? ¦ Du behöver komma in på en server i molnet med RDP. Hur?
+- Open port 3389 to everyone ¦ Öppna port 3389 för alla
++ Through a bastion or VPN with two-step verification ¦ Genom en bastion eller VPN med tvåstegsverifiering
+= An open RDP port is attacked within minutes. ¦ En öppen RDP-port angrips inom några minuter.
+## cloud-storage-tiers | Storage at the right price ¦ Lagring till rätt pris
+Hot storage costs more per GB, cold costs more to read from. Move old files automatically with a lifecycle rule. ¦ Varm lagring kostar mer per GB, kall kostar mer att läsa från. Flytta gamla filer automatiskt med en livscykelregel.
+~~~py Write `cheapest(gb, reads)`: monthly cost is `gb * price + reads_gb * read_price`. Return (name, cost with 2 decimals) for the cheapest. The prices are made up. ¦ Skriv `cheapest(gb, reads)`: månadskostnaden är `gb * pris + lästa_gb * läspris`. Returnera (namn, kostnad med 2 decimaler) för det billigaste. Priserna är påhittade.
+TIERS = {"hot": (0.20, 0.0), "cool": (0.10, 0.10), "archive": (0.02, 0.60)}
+
+def cheapest(gb, reads):
+    return "hot", 0
+
+print(cheapest(1000, 0), cheapest(1000, 5000))
+--- check
+EQ('cheapest(1000, 0)', ("archive", 20.0))
+EQ('cheapest(1000, 5000)', ("hot", 200.0))
+EQ('cheapest(1000, 500)', ("cool", 150.0))
+--- solution
+TIERS = {"hot": (0.20, 0.0), "cool": (0.10, 0.10), "archive": (0.02, 0.60)}
+
+def cheapest(gb, reads):
+    costs = {name: round(gb * p + reads * r, 2) for name, (p, r) in TIERS.items()}
+    name = min(costs, key=costs.get)
+    return name, costs[name]
+
+print(cheapest(1000, 0), cheapest(1000, 5000))
+~~~
+? You put the backup in the archive tier. What must you remember? ¦ Du lägger backupen i arkivnivån. Vad måste du komma ihåg?
+- That it is unsafe ¦ Att den är osäker
++ That it can take hours before the files can be read ¦ Att det kan ta timmar innan filerna går att läsa
+= Compare that with how fast you must be up again. ¦ Jämför med hur snabbt ni måste vara i gång igen.
+## watch-the-bill | Keep an eye on the bill ¦ Håll koll på notan
+Common leaks: machines running at night, disks left behind, too large sizes, traffic out. Set a budget with a warning at 50, 80 and 100 percent before you create anything. ¦ Vanliga läckor: maskiner som går på natten, kvarglömda diskar, för stora storlekar, trafik ut. Sätt en budget med varning vid 50, 80 och 100 procent innan du skapar något.
+~~~calc
+A test server costs 1.50 kr per hour. What does it cost in 30 days, day and night? ¦ En testserver kostar 1,50 kr i timmen. Vad kostar den på 30 dygn? = 1080 ± 0 kr
+And if it only runs 10 hours on 21 working days? ¦ Och om den bara går 10 timmar på 21 arbetsdagar? = 315 ± 0 kr
+How many percent are saved? ¦ Hur många procent sparas? = 70.8 ± 0.3 %
+~~~
+? The budget reaches 100 percent. Does everything stop? ¦ Budgeten når 100 procent. Stannar allt?
+- Yes ¦ Ja
++ No, normally you only get a message ¦ Nej, normalt får du bara ett meddelande
+= The warning is only useful if somebody reads it and may act. ¦ Varningen är bara nyttig om någon läser den och får agera.
+## hybrid-identity | One identity in two worlds ¦ En identitet i två världar
+Many companies have Active Directory at home and Entra ID in the cloud. **Entra Connect** copies users to the cloud. Changes are made at home, and are seen in the cloud after up to 30 minutes. ¦ Många företag har Active Directory hemma och Entra ID i molnet. **Entra Connect** kopierar användare till molnet. Ändringar görs hemma och syns i molnet efter upp till 30 minuter.
+~~~sh Kim changed name in the directory one hour ago, but the cloud shows the old one. ¦ Kim bytte namn i katalogen för en timme sedan, men molnet visar det gamla.
+@cmd Get-ADUser kim -Properties DisplayName
+DisplayName : Kim Berglund
+Enabled     : True
+@cmd Get-ADSyncScheduler
+SyncCycleEnabled        : False
+NextSyncCycleStartTime  :
+@cmd Set-ADSyncScheduler -SyncCycleEnabled \$true
+@cmd Start-ADSyncSyncCycle -PolicyType Delta | after Set-ADSyncScheduler
+Result : Success
+@goal Is it right at home? `Get-ADUser kim -Properties DisplayName` ¦ Är det rätt hemma? `Get-ADUser kim -Properties DisplayName` :: out Berglund
+@goal Does the synchronisation run? `Get-ADSyncScheduler` ¦ Körs synkroniseringen? `Get-ADSyncScheduler` :: out SyncCycleEnabled        : False
+@goal Turn it on: `Set-ADSyncScheduler -SyncCycleEnabled $true` ¦ Slå på den: `Set-ADSyncScheduler -SyncCycleEnabled $true` :: ran Set-ADSyncScheduler
+@goal Start a round: `Start-ADSyncSyncCycle -PolicyType Delta` ¦ Starta en omgång: `Start-ADSyncSyncCycle -PolicyType Delta` :: out Success
+@solution
+Get-ADUser kim -Properties DisplayName
+Get-ADSyncScheduler
+Set-ADSyncScheduler -SyncCycleEnabled $true
+Start-ADSyncSyncCycle -PolicyType Delta
+~~~
+? Why should the cloud's administrators not be synchronised from home? ¦ Varför ska molnets administratörer inte synkroniseras hemifrån?
+- They get too many e-mails ¦ De får för många mejl
++ Whoever takes over the local directory would also take over the cloud ¦ Den som tar över den lokala katalogen skulle också ta över molnet
+= Use separate cloud accounts for administration. ¦ Använd separata molnkonton för administration.
+## move-to-cloud | Move to the cloud: six ways ¦ Flytta till molnet: sex vägar
+| Way | Means | ¦ | Väg | Betyder |
+| Retire | turn it off, nobody uses it | ¦ | Avveckla | stäng av, ingen använder det |
+| Retain | let it stay for now | ¦ | Behåll | låt det stå kvar tills vidare |
+| Rehost | move the machine as it is | ¦ | Flytta | flytta maskinen som den är |
+| Replatform | small changes, e.g. database as a service | ¦ | Anpassa | små ändringar, t.ex. databas som tjänst |
+| Repurchase | replace with a ready-made service | ¦ | Ersätt | byt till en färdig tjänst |
+| Refactor | rebuild for the cloud | ¦ | Bygg om | bygg om för molnet |
+~~~fill Which way (English word)? ¦ Vilken väg (engelskt ord)?
+An own e-mail server is replaced by Microsoft 365 ¦ En egen mejlserver ersätts med Microsoft 365 = Repurchase
+Nobody has signed in to the system for a year ¦ Ingen har loggat in i systemet på ett år = Retire
+The virtual server is copied straight over ¦ Den virtuella servern kopieras rakt av = Rehost
+A machine controller that must answer in 2 ms ¦ En maskinstyrning som måste svara inom 2 ms = Retain
+~~~
+? What do you move first? ¦ Vad flyttar du först?
+- The most important system ¦ Det viktigaste systemet
++ Something small that is really used, but can stand still for a day ¦ Något litet som verkligen används, men som kan stå still en dag
+= The first move is for learning. ¦ Den första flytten är till för att lära sig.

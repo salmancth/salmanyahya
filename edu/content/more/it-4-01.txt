@@ -1,0 +1,266 @@
++++ Design IT environments ¦ Utforma IT-miljöer
+## requirements-first | Begin with the need ¦ Börja med behovet
+"We need a new server" is a solution. Ask what should be possible, for whom, how fast, how often it may be down, and what happens if it does not get done. ¦ "Vi behöver en ny server" är en lösning. Fråga vad som ska bli möjligt, för vem, hur snabbt, hur ofta det får ligga nere, och vad som händer om det inte blir av.
+~~~sort Need | Solution in disguise ¦ Behov | Förklädd lösning
+"The drivers must see their route even without coverage" ¦ "Förarna måste se sin rutt även utan täckning" = 1
+"We need Kubernetes" ¦ "Vi behöver Kubernetes" = 2
+"At most 15 minutes of orders may be lost" ¦ "Högst 15 minuter av ordrar får gå förlorade" = 1
+"Buy the same as our competitor" ¦ "Köp samma som vår konkurrent" = 2
+~~~
+~~~do Questions for the first meeting ¦ Frågor till första mötet
+- What do you do today, step by step? ¦ Hur gör ni i dag, steg för steg?
+- What takes the longest or goes wrong most often? ¦ Vad tar längst tid eller går oftast fel?
+- How do you see in six months that it was worth it? ¦ Hur ser ni om sex månader att det var värt det?
+- Who will own it when the project is finished? ¦ Vem äger det när projektet är klart?
+~~~
+? The customer answers "it should be fast". What do you say? ¦ Kunden svarar "det ska vara snabbt". Vad säger du?
+- "Of course" ¦ "Självklart"
++ "How many seconds may a search take, with how many at the same time?" ¦ "Hur många sekunder får en sökning ta, med hur många samtidigt?"
+= Only what can be measured can be promised. ¦ Bara det som går att mäta går att lova.
+## single-point-of-failure | The only one of its kind ¦ Den enda i sitt slag
+Follow a service from user to data and ask at every step: what happens if this breaks? Power, internet, switch, firewall, server, disk, DNS, certificate, **and the only person who knows the password**. ¦ Följ en tjänst från användare till data och fråga vid varje steg: vad händer om det här går sönder? El, internet, switch, brandvägg, server, disk, DNS, certifikat, **och den enda personen som kan lösenordet**.
+~~~py Write `single(paths)`. Each path is a list of parts that all must work, and the service works if any path does. Return a sorted list of parts that are in **every** path. ¦ Skriv `single(paths)`. Varje väg är en lista med delar som alla måste fungera, och tjänsten fungerar om någon av vägarna gör det. Returnera en sorterad lista med delar som finns i **alla** vägar.
+def single(paths):
+    return []
+
+PATHS = [["isp-a", "fw1", "switch", "web1", "db"], ["isp-b", "fw2", "switch", "web2", "db"]]
+print(single(PATHS))
+--- check
+EQ('single(PATHS)', ["db", "switch"])
+EQ('single([["a", "b"]])', ["a", "b"])
+EQ('single([["a"], ["b"]])', [])
+--- solution
+def single(paths):
+    return sorted(set.intersection(*map(set, paths)))
+
+PATHS = [["isp-a", "fw1", "switch", "web1", "db"], ["isp-b", "fw2", "switch", "web2", "db"]]
+print(single(PATHS))
+~~~
+? You have two internet suppliers. Both cables go in the same ditch. How many do you have? ¦ Ni har två internetleverantörer. Båda kablarna går i samma dike. Hur många har ni?
+- Two ¦ Två
++ One, as far as an excavator is concerned ¦ En, om man frågar en grävmaskin
+= Look for what they have in common. ¦ Leta efter det som de har gemensamt.
+## calculate-availability | Calculate availability ¦ Räkna på tillgänglighet
+In a row they are multiplied: 0.99 × 0.99 = 0.98. Side by side the faults are multiplied: 1 − 0.01 × 0.01 = 0.9999. ¦ I rad multipliceras de: 0,99 × 0,99 = 0,98. Sida vid sida multipliceras felen: 1 − 0,01 × 0,01 = 0,9999.
+~~~calc
+Three parts in a row, each 99 percent. Availability in percent? ¦ Tre delar i rad, var och en 99 procent. Tillgänglighet i procent? = 97.03 ± 0.05 %
+Two parallel at 95 percent each. In percent? ¦ Två parallella med 95 procent var. I procent? = 99.75 ± 0.01 %
+99.9 percent of a year (8,760 h). Hours down? ¦ 99,9 procent av ett år (8 760 h). Timmar nere? = 8.76 ± 0.05 h
+~~~
+? In reality parallel parts rarely reach the calculated number. Why? ¦ I verkligheten når parallella delar sällan det uträknade talet. Varför?
+- The formula is wrong ¦ Formeln är fel
++ They fail for the same reason: the same update, the same power, the same mistake ¦ De fallerar av samma orsak: samma uppdatering, samma el, samma misstag
+= The formula presumes that the faults are independent. ¦ Formeln förutsätter att felen är oberoende.
+## capacity-planning | Plan the capacity ¦ Planera kapaciteten
+Measure the growth and count forward. Order when there is as much time left as the delivery takes, plus a margin. ¦ Mät ökningen och räkna framåt. Beställ när det är lika lång tid kvar som leveransen tar, plus marginal.
+~~~py Write `days_left(samples, capacity)`: `samples` is a list of (day, used GB). Use the average growth between the first and last. Return whole days from the last sample until it is full, or `None` if it is not growing. ¦ Skriv `days_left(samples, capacity)`: `samples` är en lista med (dag, använda GB). Använd den genomsnittliga ökningen mellan första och sista. Returnera hela dagar från sista mätningen tills det är fullt, eller `None` om det inte växer.
+def days_left(samples, capacity):
+    return 0
+
+print(days_left([(0, 500), (10, 540), (30, 620)], 1000))
+--- check
+EQ('days_left([(0, 500), (10, 540), (30, 620)], 1000)', 95)
+EQ('days_left([(0, 500), (30, 500)], 1000)', None)
+EQ('days_left([(0, 0), (1, 10)], 25)', 1)
+--- solution
+def days_left(samples, capacity):
+    (d0, u0), (d1, u1) = samples[0], samples[-1]
+    growth = (u1 - u0) / (d1 - d0)
+    if growth <= 0:
+        return None
+    return int((capacity - u1) / growth)
+
+print(days_left([(0, 500), (10, 540), (30, 620)], 1000))
+~~~
+? The calculation says 95 days. When will the disk really become full? ¦ Beräkningen säger 95 dagar. När blir disken full på riktigt?
+- In exactly 95 days ¦ Om exakt 95 dagar
++ Around then, or tomorrow if someone copies a film archive ¦ Ungefär då, eller i morgon om någon kopierar ett filmarkiv
+= That is why you need both a forecast and an alarm. ¦ Därför behövs både prognos och larm.
+## draw-architecture | Draw so that others understand ¦ Rita så att andra förstår
+One picture, one question. Whole systems and people in the first, programs and databases in the second, details only where it is difficult. Text on every arrow: **what** goes there and **how**. ¦ En bild, en fråga. Hela system och människor i den första, program och databaser i den andra, detaljer bara där det är svårt. Text på varje pil: **vad** som går där och **hur**.
+~~~sort Belongs in the overview | Belongs in the detail ¦ Hör till översikten | Hör till detaljen
+"Customer orders in the web shop" ¦ "Kunden beställer i webbutiken" = 1
+"TCP 5432 with TLS from web1 to db1" ¦ "TCP 5432 med TLS från web1 till db1" = 2
+"Finance gets invoices from the order system" ¦ "Ekonomi får fakturor från ordersystemet" = 1
+"Table orders has index on customer_id" ¦ "Tabellen orders har index på customer_id" = 2
+~~~
+? How do you test a drawing? ¦ Hur testar du en ritning?
+- Count the boxes ¦ Räkna rutorna
++ Let a new person explain the system to you using only the drawing ¦ Låt en ny person förklara systemet för dig med bara ritningen
+= What they cannot explain is missing from it. ¦ Det de inte kan förklara saknas i den.
+## decision-records | Write down why ¦ Skriv ner varför
+In two years someone asks: "Why on earth did they do that?" An **ADR** answers on half a page: background, what was chosen, what was rejected, consequences. ¦ Om två år frågar någon: "Varför i all världen gjorde de så?" En **ADR** svarar på en halv sida: bakgrund, vad som valdes, vad som valdes bort, följder.
+~~~order Put together a decision record. ¦ Sätt ihop ett beslutsdokument.
+Title, date and who decided ¦ Rubrik, datum och vilka som beslutade
+Background: what forced a choice ¦ Bakgrund: vad som tvingade fram ett val
+The alternatives, with advantages and disadvantages ¦ Alternativen, med för- och nackdelar
+The decision, in one sentence ¦ Beslutet, i en mening
+Consequences, also the unpleasant ones ¦ Följder, även de obekväma
+What would make us reconsider ¦ Vad som skulle få oss att ompröva
+~~~
+? The decision turned out to be wrong. Do you change the text? ¦ Beslutet visade sig vara fel. Ändrar du texten?
+- Yes, so that it looks right ¦ Ja, så att det ser rätt ut
++ No, write a new one that replaces it and says what you learnt ¦ Nej, skriv en ny som ersätter den och säger vad ni lärde er
+= The history is the point. ¦ Historiken är själva poängen.
+## legacy-systems | Live with old systems ¦ Lev med gamla system
+The old system earns money, that is why it is still there. Protect it, understand it, and replace it **piece by piece** behind a common surface. ¦ Det gamla systemet tjänar pengar, det är därför det finns kvar. Skydda det, förstå det, och ersätt det **bit för bit** bakom en gemensam yta.
+~~~order Replace piece by piece ¦ Ersätt bit för bit
+Put something in front that receives all calls and sends them on ¦ Sätt något framför som tar emot alla anrop och skickar vidare
+Choose one small function ¦ Välj en liten funktion
+Build it new and run both, compare the answers ¦ Bygg den ny och kör båda, jämför svaren
+Move the traffic for that function ¦ Flytta trafiken för den funktionen
+Remove the old part ¦ Ta bort den gamla delen
+Take the next function ¦ Ta nästa funktion
+~~~
+? "We rewrite everything at once, it takes one year." What is the greatest risk? ¦ "Vi skriver om allt på en gång, det tar ett år." Vad är den största risken?
+- That it becomes too good ¦ Att det blir för bra
++ That nothing is of use until the end, and that nobody knows all the rules in the old one ¦ Att inget är till nytta förrän på slutet, och att ingen känner till alla regler i det gamla
+= Small pieces give answers early. ¦ Små bitar ger svar tidigt.
++++ Security architecture ¦ Säkerhetsarkitektur
+## zero-trust | Zero Trust in practice ¦ Zero Trust i praktiken
+Three ideas: **verify** each time, give **least privilege**, and **assume** that someone is already inside. Being in the office does not prove anything. ¦ Tre idéer: **verifiera** varje gång, ge **minsta behörighet**, och **utgå från** att någon redan är inne. Att vara på kontoret bevisar inget.
+~~~sort Zero Trust | The old castle wall ¦ Zero Trust | Den gamla slottsmuren
+Each application checks identity and device ¦ Varje applikation kontrollerar identitet och enhet = 1
+Everything on the inside is trusted ¦ Allt på insidan är betrott = 2
+Administrator rights for one hour, after approval ¦ Administratörsrätt i en timme, efter godkännande = 1
+VPN gives access to all servers ¦ VPN ger tillgång till alla servrar = 2
+~~~
+? A supplier sells "Zero Trust in a box". What do you think? ¦ En leverantör säljer "Zero Trust i en låda". Vad tänker du?
+- Then we are finished ¦ Då är vi klara
++ It is a way of working, and a product can only be one part ¦ Det är ett arbetssätt, och en produkt kan bara vara en del
+= Begin with identity and two-step verification. ¦ Börja med identitet och tvåstegsverifiering.
+## threat-modelling | Think like an attacker ¦ Tänk som en angripare
+Draw the system, and ask four questions: What are we building? What can go wrong? What do we do about it? Did we do it well enough? **STRIDE** helps with the second. ¦ Rita systemet och ställ fyra frågor: Vad bygger vi? Vad kan gå fel? Vad gör vi åt det? Gjorde vi det bra nog? **STRIDE** hjälper med den andra.
+| Letter | Threat | Protection | ¦ | Bokstav | Hot | Skydd |
+| S | pretend to be another | sign-in | ¦ | S | låtsas vara någon annan | inloggning |
+| T | change data | signature, rights | ¦ | T | ändra data | signatur, rättigheter |
+| R | deny what one did | logs | ¦ | R | förneka vad man gjort | loggar |
+| I | leak information | encryption, rights | ¦ | I | läcka information | kryptering, rättigheter |
+| D | stop the service | limits, spare | ¦ | D | stoppa tjänsten | gränser, reserv |
+| E | raise one's rights | check every call | ¦ | E | höja sina rättigheter | kontroll av varje anrop |
+~~~fill Which letter? ¦ Vilken bokstav?
+A user changes the price in the web address and gets it cheaper ¦ En användare ändrar priset i webbadressen och får det billigare = T
+A million calls fill the server ¦ En miljon anrop fyller servern = D
+"It was not me", and nothing is logged ¦ "Det var inte jag", och inget är loggat = R
+An ordinary user opens /admin and it works ¦ En vanlig användare öppnar /admin och det fungerar = E
+~~~
+? When is threat modelling the cheapest? ¦ När är hotmodellering billigast?
++ Before anything is built ¦ Innan något är byggt
+- After the first attack ¦ Efter första attacken
+= Then it is enough to change a drawing. ¦ Då räcker det att ändra en ritning.
+## segmentation | Divide so that the fire does not spread ¦ Dela upp så att branden inte sprids
+Ask for each zone: what is it that **must** be able to talk to it? Office, servers, administration, guests, production and backup are kept apart. ¦ Fråga för varje zon: vad är det som **måste** kunna prata med den? Kontor, servrar, administration, gäster, produktion och backup hålls isär.
+~~~py Write `reach(rules, start)`: `rules` is a list of (from, to) that are allowed. Return a sorted list of all zones an attacker can reach from `start` by jumping from zone to zone. ¦ Skriv `reach(rules, start)`: `rules` är en lista med tillåtna (från, till). Returnera en sorterad lista med alla zoner som en angripare kan nå från `start` genom att hoppa från zon till zon.
+RULES = [("guest", "internet"), ("office", "servers"), ("servers", "backup"), ("admin", "servers"), ("office", "internet")]
+
+def reach(rules, start):
+    return sorted(b for a, b in rules if a == start)
+
+print(reach(RULES, "office"))
+--- check
+EQ('reach(RULES, "office")', ["backup", "internet", "servers"])
+EQ('reach(RULES, "guest")', ["internet"])
+EQ('reach([("a", "b"), ("b", "a")], "a")', ["b"])
+--- solution
+RULES = [("guest", "internet"), ("office", "servers"), ("servers", "backup"), ("admin", "servers"), ("office", "internet")]
+
+def reach(rules, start):
+    seen, look = {start}, [start]
+    while look:
+        zone = look.pop()
+        for a, b in rules:
+            if a == zone and b not in seen:
+                seen.add(b)
+                look.append(b)
+    return sorted(seen - {start})
+
+print(reach(RULES, "office"))
+~~~
+? The result shows that the office can reach the backup through the servers. What do you change? ¦ Resultatet visar att kontoret kan nå backupen genom servrarna. Vad ändrar du?
+- Nothing, it goes through a server ¦ Inget, det går via en server
++ Let the backup fetch from the servers, so that no server may connect to it ¦ Låt backupen hämta från servrarna, så att ingen server får ansluta till den
+= The direction of the rule matters as much as the port. ¦ Regelns riktning spelar lika stor roll som porten.
+## admin-tiers | Protect the administrators ¦ Skydda administratörerna
+An administrator who signs in on an ordinary computer leaves traces that can be stolen there. Therefore: separate accounts for each level, and a clean computer for administration. ¦ En administratör som loggar in på en vanlig dator lämnar spår som kan stjälas där. Därför: separata konton för varje nivå, och en ren dator för administration.
+| Level | Controls | ¦ | Nivå | Styr |
+| 0 | directory, identity, backup | ¦ | 0 | katalog, identitet, backup |
+| 1 | servers and services | ¦ | 1 | servrar och tjänster |
+| 2 | users' computers | ¦ | 2 | användarnas datorer |
+~~~sort Level 0 | Level 1 | Level 2 ¦ Nivå 0 | Nivå 1 | Nivå 2
+Domain controller ¦ Domänkontrollant = 1
+Kim's laptop ¦ Kims bärbara dator = 3
+The finance system's server ¦ Ekonomisystemets server = 2
+The server that synchronises to Entra ID ¦ Servern som synkroniserar till Entra ID = 1
+~~~
+? May a level 0 account sign in on Kim's laptop to help? ¦ Får ett konto på nivå 0 logga in på Kims bärbara dator för att hjälpa till?
+- Yes, briefly ¦ Ja, en kort stund
++ Never ¦ Aldrig
+= If the laptop is infected, the attacker gets the whole company. ¦ Om datorn är smittad får angriparen hela företaget.
+## secrets-in-operations | Passwords for machines ¦ Lösenord för maskiner
+Service accounts often have old passwords, high rights and no owner. Better: managed identities or gMSA, where nobody knows the password and it changes by itself. ¦ Tjänstekonton har ofta gamla lösenord, höga rättigheter och ingen ägare. Bättre: hanterade identiteter eller gMSA, där ingen kan lösenordet och det byts av sig självt.
+~~~sh Which service accounts are the most dangerous? ¦ Vilka tjänstekonton är farligast?
+@cmd Get-ADUser -Filter "?Name -like 'svc-\*'"? -Properties PasswordLastSet,MemberOf
+Name        PasswordLastSet  MemberOf
+svc-backup  2019-03-02       Domain Admins
+svc-print   2026-10-11       Print Operators
+svc-scan    2021-06-20       {}
+@cmd Get-ADServiceAccount -Filter \*
+Name       ObjectClass
+gmsa-sql   msDS-GroupManagedServiceAccount
+@goal List them: `Get-ADUser -Filter "Name -like 'svc-*'" -Properties PasswordLastSet,MemberOf` ¦ Lista dem: `Get-ADUser -Filter "Name -like 'svc-*'" -Properties PasswordLastSet,MemberOf` :: out svc-backup
+@goal Are there any managed ones? `Get-ADServiceAccount -Filter *` ¦ Finns det några hanterade? `Get-ADServiceAccount -Filter *` :: out gmsa-sql
+@solution
+Get-ADUser -Filter "Name -like 'svc-*'" -Properties PasswordLastSet,MemberOf
+Get-ADServiceAccount -Filter *
+~~~
+? Which one do you take first? ¦ Vilket tar du först?
++ svc-backup ¦ svc-backup
+- svc-print ¦ svc-print
+- svc-scan ¦ svc-scan
+= A password from 2019 with the highest rights in the domain. ¦ Ett lösenord från 2019 med de högsta rättigheterna i domänen.
+## defence-in-depth | Several layers ¦ Flera lager
+No protection is perfect. Ask for each attack: what stops it, what discovers it, and what limits the damage if both fail? ¦ Inget skydd är perfekt. Fråga för varje angrepp: vad stoppar det, vad upptäcker det, och vad begränsar skadan om båda misslyckas?
+~~~sort Prevents | Discovers | Limits the damage ¦ Förebygger | Upptäcker | Begränsar skadan
+Two-step verification ¦ Tvåstegsverifiering = 1
+Alarm at sign-in from a new country ¦ Larm vid inloggning från nytt land = 2
+A backup that cannot be changed ¦ Backup som inte går att ändra = 3
+Segmented network ¦ Uppdelat nätverk = 3
+Updated programs ¦ Uppdaterade program = 1
+~~~
+~~~calc
+A filter stops 95 percent, and of those that get through, 90 percent are reported by users. How many of 1,000 attempts are neither stopped nor reported? ¦ Ett filter stoppar 95 procent, och av dem som kommer igenom rapporterar användarna 90 procent. Hur många av 1 000 försök blir varken stoppade eller rapporterade? = 5 ± 0
+~~~
+? The budget covers three products for prevention. What do you say? ¦ Budgeten räcker till tre produkter som förebygger. Vad säger du?
+- Good, the more the better ¦ Bra, ju fler desto bättre
++ One layer of each kind is better than three of the same ¦ Ett lager av varje sort är bättre än tre av samma
+= Without discovery you do not know that prevention failed. ¦ Utan upptäckt vet du inte att skyddet brast.
+## security-exceptions | When someone needs an exception ¦ När någon behöver ett undantag
+Exceptions are normal. Forgotten exceptions are dangerous. Each needs a reason, an owner, compensating protection and an **end date**. ¦ Undantag är normala. Bortglömda undantag är farliga. Varje undantag behöver ett skäl, en ägare, ett kompenserande skydd och ett **slutdatum**.
+~~~py Write `review(exceptions, today)` that returns (expired, incomplete) as sorted lists of names. Dates are texts such as `"2026-12-29"`. An exception lacking `owner` or `end` is incomplete, otherwise it is expired if `end` is before today. ¦ Skriv `review(exceptions, today)` som returnerar (utgångna, ofullständiga) som sorterade listor med namn. Datum är texter som `"2026-12-29"`. Ett undantag som saknar `owner` eller `end` är ofullständigt, annars är det utgånget om `end` är före i dag.
+EX = {"smb1-lathe": {"owner": "sam", "end": "2026-06-30"}, "no-mfa-scanner": {"owner": None, "end": "2027-01-01"}, "open-port": {"owner": "kim", "end": "2027-03-01"}}
+
+def review(exceptions, today):
+    return [], []
+
+print(review(EX, "2026-12-29"))
+--- check
+EQ('review(EX, "2026-12-29")', (["smb1-lathe"], ["no-mfa-scanner"]))
+EQ('review({"a": {}}, "2026-12-29")', ([], ["a"]))
+--- solution
+EX = {"smb1-lathe": {"owner": "sam", "end": "2026-06-30"}, "no-mfa-scanner": {"owner": None, "end": "2027-01-01"}, "open-port": {"owner": "kim", "end": "2027-03-01"}}
+
+def review(exceptions, today):
+    expired, incomplete = [], []
+    for name, e in exceptions.items():
+        if not e.get("owner") or not e.get("end"):
+            incomplete.append(name)
+        elif e["end"] < today:
+            expired.append(name)
+    return sorted(expired), sorted(incomplete)
+
+print(review(EX, "2026-12-29"))
+~~~
+? Who should accept the risk? ¦ Vem ska godkänna risken?
+- The technician ¦ Teknikern
++ The person who owns the business that is affected ¦ Den som äger verksamheten som påverkas
+= Your job is to explain it so that it can be understood. ¦ Ditt jobb är att förklara den så att den går att förstå.
