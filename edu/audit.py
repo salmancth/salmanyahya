@@ -2,7 +2,9 @@
 import pathlib, re, collections, html
 D = pathlib.Path(__file__).parent / 'dist'; bad = 0; T = collections.Counter(); main = set()
 P = {}
-for f in D.rglob('*.html'): P[(f.parent.name, '/' if f.stem == 'index' else '/' + f.stem)] = f.read_text(encoding='utf-8')
+for f in D.rglob('*.html'):
+    q = f.relative_to(D).parts; P[(q[0], '/' + '/'.join(q[1:-1] + ('' if f.stem == 'index' else f.stem,)))] = f.read_text(encoding='utf-8')
+def other(p): return (p[3:] if p.startswith('/sv/') else '/sv' + p)
 def say(*a):
     global bad; bad += 1; print(*a)
 for (h, p), t in P.items():
@@ -12,6 +14,17 @@ for (h, p), t in P.items():
     title = re.search('<title>(.*?)</title>', t)[1]; T[title] += p != '/404'; desc = html.unescape(re.search('name="description" content="(.*?)"', t)[1])
     if not 20 < len(desc) < 175 or '|' in desc: say(h, p, 'description', len(desc), desc)
     if len(title) > 75: say(h, p, 'long title', title)
+    sv = p.startswith('/sv/')
+    if p != '/404':
+        if f'<html lang="{"sv" if sv else "en"}"' not in t: say(h, p, 'wrong language')
+        if (h, other(p)) not in P: say(h, p, 'no page in the other language')
+        base = f'https://{"" if h == "edu" else h + "."}edu.salmanyahya.com'; q = p[3:] if sv else p
+        if f'rel="canonical" href="{base}{p}"' not in t: say(h, p, 'canonical')
+        for l, x in (('en', q), ('sv', '/sv' + q)):
+            if f'hreflang="{l}" href="{base}{x}"' not in t: say(h, p, 'hreflang', l)
+        links = [u for u in re.findall(r'<a [^>]*href="([^"]+)"', body)]
+        n = sum(bool(re.match(r'(https://(\w+\.)?edu\.salmanyahya\.com)?/(?!sv/)', u)) and not re.search(r'\.\w+$', u) for u in links)
+        if sv and n > 1: say(h, p, 'links to English', n)
     for u in re.findall(r'href="([^"]+)"', body):
         u = html.unescape(u); m = re.match(r'https://(?:(\w+)\.)?edu\.salmanyahya\.com(/[^#?]*)(?:#(.*))?$', u) or re.match(r'()(/[^#?]*)(?:\?[^#]*)?(?:#(.*))?$', u)
         if m:

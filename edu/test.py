@@ -1,14 +1,16 @@
-"""Runs every exercise: the solution must pass, and the starting code must not. python edu/test.py [course ...]"""
+"""Runs every exercise: the solution must pass, and the starting code must not. python edu/test.py [sv] [course ...]"""
 import asyncio, json, pathlib, subprocess, sys, tempfile
 HERE = pathlib.Path(__file__).parent; sys.path.insert(0, str(HERE)); import build, harness
-for k in sys.argv[1:] or build.ORDER: build.C[k] = build.load(k)
+args = sys.argv[1:]; lang = 'sv' if 'sv' in args else 'en'; build.set_lang(lang)
+for k in [a for a in args if a != 'sv'] or build.ORDER: build.C[k] = build.load(k)
 bad = 0; cwd = pathlib.Path.cwd()
 import os
 for where, d in build.Lab.py:
-    go = lambda s: asyncio.run(harness.lab_run(s, d.get('check', '')))
+    go = lambda s: asyncio.run(harness.lab_run(s, d.get('check', ''), lang))
     if 'check' in d:
         a, b = go(d['solution']), go(d['start'])
         if a['ok'] is not True: bad += 1; print('SOLUTION FAILS', where, a)
+        if 'KeyError' in (b['msg'] or '') or 'IndexError' in (b['msg'] or ''): print('unclear message', where, b['msg'])
         if b['ok'] is True: bad += 1; print('START ALREADY PASSES', where)
     else:
         a = go(d['start'])

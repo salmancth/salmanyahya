@@ -1,13 +1,28 @@
 """Builds the education portal: python edu/build.py writes one folder per address to edu/dist/.
-Course texts are in content/*.md. The format is described in README.md."""
+Course texts are in content/*.md (English) and content/sv/*.md (Swedish). Swedish pages live under /sv/ with the same names."""
 import hashlib, html, json, pathlib, re, shutil, sys
 HERE = pathlib.Path(__file__).parent; ROOT = HERE.parent; DIST = HERE / 'dist'; sys.path.insert(0, str(ROOT))
 OLD = {'__file__': str(ROOT / 'build.py'), '__name__': 'old'}
 exec(compile((ROOT / 'build.py').read_text(encoding='utf-8').split('\nPAGES = [')[0], 'build.py', 'exec'), OLD); OLD['L'] = 1   # the existing courses, in English
 MARK, MAIN, HUB = OLD['MARK'], 'https://salmanyahya.com', 'https://edu.salmanyahya.com'
 ORDER = ['it', 'python', 'linux', 'automation', 'robotics', 'cloud', 'cybersecurity']
-LEVELS = ['Start', 'Foundation', 'Professional', 'Advanced']
-WHO = ['New to the subject, any age', 'You know the first steps', 'You want to do this at work', 'You want to lead the work']
+LG = 'en'; _ = lambda en, sv: sv if LG == 'sv' else en
+def set_lang(l):
+    global LG, LEVELS, WHO, DRILLS, C
+    LG = l; OLD['L'] = 0 if l == 'sv' else 1; C = ALL[l]; Lab.py, Lab.sh = [], []
+    LEVELS = _(['Start', 'Foundation', 'Professional', 'Advanced'], ['Start', 'Grund', 'Yrke', 'Avancerad'])
+    WHO = _(['New to the subject, any age', 'You know the first steps', 'You want to do this at work', 'You want to lead the work'], ['Ny i ämnet, oavsett ålder', 'Du kan de första stegen', 'Du vill arbeta med det här', 'Du vill leda arbetet'])
+    DRILLS = _({'binary': 'Binary numbers', 'subnet': 'Subnetting', 'ports': 'Port numbers', 'chmod': 'File permissions', 'analog': '4–20 mA signals', 'ohm': 'Ohm’s law and power', 'angle': 'Angles and coordinates', 'uptime': 'Uptime and error budget'},
+               {'binary': 'Binära tal', 'subnet': 'Subnät', 'ports': 'Portnummer', 'chmod': 'Filrättigheter', 'analog': '4–20 mA-signaler', 'ohm': 'Ohms lag och effekt', 'angle': 'Vinklar och koordinater', 'uptime': 'Drifttid och felbudget'})
+P = lambda p: ('/sv' if LG == 'sv' else '') + p   # the address of a page in the current language
+SOFT = 'återställnings|övningen säkerhets|bedömning säkerhets|program funktions|säkerhet tillstånds|maskinen frekvens|omriktare produktions|linje sorterings|linjen operativ|systemet tillför|litlighet framåt|kinematik'.split()
+def soft(t):
+    """Title with soft hyphens, so that long Swedish compounds can break on a phone."""
+    t = E(t)
+    for w in SOFT if LG == 'sv' else (): t = re.sub('(' + w.replace('|', ')(') + ')', r'\1&shy;\2', t, flags=re.I)
+    return t
+
+def local(h): return re.sub(r'href="((?:https://(?:\w+\.)?edu\.salmanyahya\.com)?)/(?!sv/|sv")([^".]*)"', r'href="\1/sv/\2"', h) if LG == 'sv' else h
 E = lambda s: html.escape(str(s), quote=False); A = lambda s: html.escape(str(s), quote=True)
 host = lambda k: f'https://{k}.edu.salmanyahya.com'
 def ident(slug): return ''.join('0123456789abcdefghijklmnopqrstuvwxyz'[int(hashlib.sha1(slug.encode()).hexdigest()[i:i + 4], 16) % 36] for i in (0, 4, 8))
@@ -29,7 +44,7 @@ def inline(s):
     s = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', s); s = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', r'<a href="\2">\1</a>', s)
     return re.sub(r'\0(\d+)\0', lambda m: keep[int(m[1])], s)
 tint = lambda c: OLD['tint'](c)
-sol = lambda s: f'<details class="sol" hidden><summary>Show one way to solve it</summary><div class="snipw"><pre class="snip" tabindex="0">{tint(s)}</pre></div></details>' if s else ''
+sol = lambda s: f'<details class="sol" hidden><summary>{_("Show one way to solve it", "Visa ett sätt att lösa det")}</summary><div class="snipw"><pre class="snip" tabindex="0">{tint(s)}</pre></div></details>' if s else ''
 
 class Lab:   # exercises, kept so that test.py can run every one of them
     py, sh = [], []
@@ -43,12 +58,12 @@ def exercise(kind, arg, body, where, cid):
     if kind == 'py':
         d = cut(body, 'check', 'solution'); Lab.py.append((where, d))
         need = ' data-need' if d.get('check') else ''
-        return f'<div class="prac py"{need} data-check="{A(d.get("check", ""))}"><h3>{"Practice: write Python" if need else "Try it: run and change"}</h3><p>{inline(arg)}</p><div class="src"><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Your Python code">{E(d["start"])}</textarea><pre class="outp" tabindex="0" aria-label="Output" hidden></pre></div><div class="acts"><button type="button" class="btn try">Run</button><button type="button" class="zero">Start over</button></div><p class="res" role="status"></p>{sol(d.get("solution"))}</div>'
+        return f'<div class="prac py"{need} data-check="{A(d.get("check", ""))}"><h3>{_("Practice: write Python", "Öva: skriv Python") if need else _("Try it: run and change", "Prova: kör och ändra")}</h3><p>{inline(arg)}</p><div class="src"><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="{_("Your Python code", "Din Pythonkod")}">{E(d["start"])}</textarea><pre class="outp" tabindex="0" aria-label="{_("Output", "Utskrift")}" hidden></pre></div><div class="acts"><button type="button" class="btn try">{_("Run", "Kör")}</button><button type="button" class="zero">{_("Start over", "Börja om")}</button></div><p class="res" role="status"></p>{sol(d.get("solution"))}</div>'
     if kind == 'sh':
         d = {'files': [], 'cmds': [], 'goals': [], 'cwd': None}; ex = ''; cur = None; goals = []
         for ln in body.split('\n'):
             if ln.startswith('@'):
-                w, _, r = ln[1:].partition(' '); cur = None
+                w, __, r = ln[1:].partition(' '); cur = None
                 if w in ('file', 'dir'):
                     p = r.split(); f = {'path': p[0]}; f.update({'dir': True} if w == 'dir' else {'text': ''})
                     for x in p[1:]: f.update({'mode': int(x, 8)} if x.isdigit() else {'owner': x})
@@ -64,7 +79,7 @@ def exercise(kind, arg, body, where, cid):
             elif cur is not None: k = 'text' if 'path' in cur else 'out'; cur[k] = cur.get(k, '') + ln + '\n'
         for c in d['cmds']: c['out'] = c['out'].rstrip('\n') + ('\n' if c['out'].strip() else '')
         ex = ex.strip('\n'); Lab.sh.append((where, d, ex)); gs = ''.join(f'<li>{inline(g)}<span class="sr"></span></li>' for g in goals)
-        return f'<div class="prac shl tty" data-need data-set="{A(json.dumps(d))}"><h3>Practice in the terminal</h3><p>{inline(arg)}</p><ul class="goals">{gs}</ul><div class="scr" role="log" tabindex="0" aria-label="Terminal output"></div><form><label for="{cid}" class="ps"></label><input id="{cid}" type="text" aria-label="Command" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button type="submit">Run</button></form><button type="button" class="zero">Start over</button>{sol(ex)}</div>'
+        return f'<div class="prac shl tty" data-need data-set="{A(json.dumps(d))}"><h3>{_("Practice in the terminal", "Öva i terminalen")}</h3><p>{inline(arg)}</p><ul class="goals">{gs}</ul><div class="scr" role="log" tabindex="0" aria-label="{_("Terminal output", "Terminalens utskrift")}"></div><form><label for="{cid}" class="ps"></label><input id="{cid}" type="text" aria-label="{_("Command", "Kommando")}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button type="submit">{_("Run", "Kör")}</button></form><button type="button" class="zero">{_("Start over", "Börja om")}</button>{sol(ex)}</div>'
     if kind == 'drill': return drill(arg)
     if kind == 'do':
         it = ''.join(f'<li><label><input type="checkbox"><span>{inline(x)}</span></label></li>' for x in re.findall(r'^- (.+)$', body, re.M))
@@ -76,12 +91,11 @@ def exercise(kind, arg, body, where, cid):
         rows = [(m[0], float(m[1]), float(m[2]), m[3]) for m in re.findall(r'^(.+) = (\S+) ± (\S+)(?: (.*))?$', body, re.M)]
         return OLD['practice'](('calc', rows), cid)
     raise ValueError(kind)
-DRILLS = {'binary': 'Binary numbers', 'subnet': 'Subnetting', 'ports': 'Port numbers', 'chmod': 'File permissions', 'analog': '4–20 mA signals', 'ohm': 'Ohm’s law and power', 'angle': 'Angles and coordinates', 'uptime': 'Uptime and error budget'}
-def drill(k): return f'<div class="prac drl" data-need data-kind="{k}" id="{k}"><h3>Drill: {DRILLS[k]}</h3><p class="muted">Five correct answers in a row and you know it. The questions never run out.</p><span class="five" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><p class="qn" aria-live="polite"></p><form><input type="text" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="btn">Check</button></form><p class="res" role="status"></p><button type="button" class="zero nxt" hidden>Next question</button></div>'
+def drill(k): return f'<div class="prac drl" data-need data-kind="{k}" id="{k}"><h3>{_("Drill", "Drill")}: {DRILLS[k]}</h3><p class="muted">{_("Five correct answers in a row and you know it. The questions never run out.", "Fem rätt i rad och du kan det. Frågorna tar aldrig slut.")}</p><span class="five" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><p class="qn" aria-live="polite"></p><form><input type="text" aria-label="{_("Your answer", "Ditt svar")}" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="btn">{_("Check", "Rätta")}</button></form><p class="res" role="status"></p><button type="button" class="zero nxt" hidden>{_("Next question", "Nästa fråga")}</button></div>'
 
 def question(q, i):
     o = q['o']; turn = (i * 2 + len(q['q'])) % len(o); idx = [(j + turn) % len(o) for j in range(len(o))]
-    return f'<div class="ask qz" role="group" aria-label="Question" data-need data-why="{A(q["w"])}"><p class="qn">{inline(q["q"])}</p>' + ''.join(f'<button type="button"{" data-r" if j == q["r"] else ""}>{inline(o[j])}</button>' for j in idx) + '<p class="res" role="status"></p></div>'
+    return f'<div class="ask qz" role="group" aria-label="{_("Question", "Fråga")}" data-need data-why="{A(q["w"])}"><p class="qn">{inline(q["q"])}</p>' + ''.join(f'<button type="button"{" data-r" if j == q["r"] else ""}>{inline(o[j])}</button>' for j in idx) + '<p class="res" role="status"></p></div>'
 
 def render(text, where, cid):
     """Lesson text to HTML, plus its questions."""
@@ -92,11 +106,11 @@ def render(text, where, cid):
         if l.startswith('```'):
             j = i + 1
             while lines[j] != '```': j += 1
-            out.append(f'<div class="snipw"><pre class="snip" tabindex="0">{tint(chr(10).join(lines[i + 1:j]))}</pre><button type="button" class="copy">Copy</button></div>'); i = j + 1; continue
+            out.append(f'<div class="snipw"><pre class="snip" tabindex="0">{tint(chr(10).join(lines[i + 1:j]))}</pre><button type="button" class="copy">{_("Copy", "Kopiera")}</button></div>'); i = j + 1; continue
         if l.startswith('~~~'):
             j = i + 1
             while lines[j] != '~~~': j += 1
-            k, _, a = l[3:].partition(' '); n += 1; out.append(exercise(k, a, '\n'.join(lines[i + 1:j]), where, f'{cid}{n}')); i = j + 1; continue
+            k, __, a = l[3:].partition(' '); n += 1; out.append(exercise(k, a, '\n'.join(lines[i + 1:j]), where, f'{cid}{n}')); i = j + 1; continue
         if l.startswith('? '):
             q = {'q': l[2:], 'o': [], 'r': None, 'w': ''}; i += 1
             while i < len(lines) and lines[i][:2] in ('- ', '+ ', '= '):
@@ -110,7 +124,7 @@ def render(text, where, cid):
         if l.startswith('> '):
             t = [];
             while i < len(lines) and lines[i].startswith('> '): t.append(inline(lines[i][2:])); i += 1
-            out.append('<aside class="work"><h3>At work</h3>' + ''.join(f'<p>{x}</p>' for x in t) + '</aside>'); continue
+            out.append('<aside class="work"><h3>' + _('At work', 'På jobbet') + '</h3>' + ''.join(f'<p>{x}</p>' for x in t) + '</aside>'); continue
         if l.startswith('| '):
             t = []
             while i < len(lines) and lines[i].startswith('| '): t.append([inline(c.strip()) for c in lines[i].strip('| ').split(' | ')]); i += 1
@@ -126,43 +140,44 @@ def render(text, where, cid):
 def absolute(h): return re.sub(r'href="/(?!/)', f'href="{MAIN}/', h)
 def old_lesson(key, i, cid):
     c = OLD['C'][key]; l = c['lessons'][i]; t = OLD['t']; q = l['ask']
-    b = ''.join(f'<p>{t(p)}</p>' for p in l['text']) + (f'<div class="snipw"><pre class="snip" tabindex="0">{tint(t(l["code"]))}</pre><button type="button" class="copy">Copy</button></div>' if l['code'] else '') + (OLD['practice'](l['do'], cid) if l['do'] else '')
-    q = {'q': html.unescape(t(q['q'])), 'o': [html.unescape(t(o)) for o in q['options']], 'r': q['right'], 'w': html.unescape(re.sub(r'^(Correct|Right)[.!] ', '', t(q['why'])))}
-    return absolute(b), q, html.unescape(t(l['h'])), f'{MAIN}/{c["slug"][0]}#{i + 1}'
+    b = ''.join(f'<p>{t(p)}</p>' for p in l['text']) + (f'<div class="snipw"><pre class="snip" tabindex="0">{tint(t(l["code"]))}</pre><button type="button" class="copy">{_("Copy", "Kopiera")}</button></div>' if l['code'] else '') + (OLD['practice'](l['do'], cid) if l['do'] else '')
+    q = {'q': html.unescape(t(q['q'])), 'o': [html.unescape(t(o)) for o in q['options']], 'r': q['right'], 'w': html.unescape(re.sub(r'^(Correct|Right|Rätt|Stämmer)[.!] ', '', t(q['why'])))}
+    return absolute(b), q, html.unescape(t(l['h']))
 
 def load(k):
-    head, *levels = re.split(r'^=== ', (HERE / f'content/{k}.md').read_text(encoding='utf-8'), flags=re.M); c = dict(re.findall(r'^(\w+): (.+)$', head, re.M)); c.update(key=k, levels=[], lessons=[])
+    head, *levels = re.split(r'^=== ', (HERE / f'content{P("")}/{k}.md').read_text(encoding='utf-8'), flags=re.M); c = dict(re.findall(r'^(\w+): (.+)$', head, re.M)); c.update(key=k, levels=[], lessons=[])
     for n, lv in enumerate(levels, 1):
-        first, _, rest = lv.partition('\n'); L = {'n': n, 'name': LEVELS[n - 1], 'goal': first, 'lessons': []}; mod = ''
+        first, __, rest = lv.partition('\n'); L = {'n': n, 'name': LEVELS[n - 1], 'goal': first, 'lessons': []}; mod = ''
         for blk in re.split(r'^(?=## |\+\+\+ |@old |#! )', rest, flags=re.M):
             if not blk.strip(): continue
-            h, _, body = blk.partition('\n')
+            h, __, body = blk.partition('\n')
             if h.startswith('+++ '): mod = h[4:]; continue
             if h.startswith('@old '):
-                _, key, i, slug = h.split(); b, q, title, sv = old_lesson(key, int(i), f'{key}{i}'); x = dict(slug=slug, title=title, min=10, html=b + question(q, int(i)), qs=[q], sv=sv, kind='lesson', text=re.sub('<[^>]+>', ' ', b))
+                _, key, i, slug = h.split(); b, q, title = old_lesson(key, int(i), f'{key}{i}'); x = dict(slug=slug, title=title, min=10, html=b + question(q, int(i)), qs=[q], kind='lesson', text=re.sub('<[^>]+>', ' ', b))
             else:
-                p = [s.strip() for s in h.split(' ', 1)[1].split('|')]; b, qs = render(body, f'{k}/{p[0]}', p[0]); x = dict(slug=p[0], title=p[1], min=p[2], html=b, qs=qs, sv=None, kind='project' if h[0:2] == '#!' else 'lesson', text=body)
-            x.update(level=n, mod=mod, id=ident(x['slug']), url='/' + x['slug']); L['lessons'].append(x); c['lessons'].append(x)
+                p = [s.strip() for s in h.split(' ', 1)[1].split('|')]; b, qs = render(body, f'{k}/{p[0]}', p[0]); x = dict(slug=p[0], title=p[1], min=p[2], html=b, qs=qs, kind='project' if h[0:2] == '#!' else 'lesson', text=body)
+            x.update(level=n, mod=mod, id=ident(x['slug']), url=P('/' + x['slug'])); L['lessons'].append(x); c['lessons'].append(x)
         L['bank'] = [{**q, 'u': x['url']} for x in L['lessons'] for q in x['qs']]; L['test'] = f'test-{n}'; L['tid'] = ident(L['test']); assert len(L['bank']) >= 12, (k, n, len(L['bank'])); c['levels'].append(L)
     ids = [x['id'] for x in c['lessons']] + [L['tid'] for L in c['levels']]; assert len(ids) == len(set(ids)), (k, 'two lessons share an id'); slugs = [x['slug'] for x in c['lessons']]; assert len(slugs) == len(set(slugs)), (k, [s for s in slugs if slugs.count(s) > 1]); c['ids'] = ids
     return c
 
-NAV = [('courses', 'Courses', HUB + '/#courses'), ('paths', 'Study paths', HUB + '/paths'), ('practice', 'Practice', HUB + '/practice'), ('teachers', 'For teachers', HUB + '/teachers'), ('me', 'salmanyahya.com', MAIN + '/en/')]
 def page(base, path, title, desc, body, on='', data='', scripts=()):
-    nav = ''.join(f'<a href="{u}"{" aria-current=page" if k == on else ""}>{n}</a>' for k, n, u in NAV)
+    path = re.sub('^/sv(?=/)', '', path); other = _('/sv', '') + path; NAV = [('courses', _('Courses', 'Kurser'), HUB + '/#courses'), ('paths', _('Study paths', 'Studievägar'), HUB + '/paths'), ('practice', _('Practice', 'Öva'), HUB + '/practice'), ('teachers', _('For teachers', 'För lärare'), HUB + '/teachers'), ('me', 'salmanyahya.com', MAIN + _('/en/', '/'))]
+    nav = local(''.join(f'<a href="{u}"{" aria-current=page" if k == on else ""}>{n}</a>' for k, n, u in NAV)) + f'<a class="lang" href="{other}" lang="{_("sv", "en")}" hreflang="{_("sv", "en")}">{_("Svenska", "English")}</a>'; body = local(body)
+    alt = ''.join(f'<link rel="alternate" hreflang="{a}" href="{base}{p}{path}">' for a, p in (('en', ''), ('sv', '/sv'), ('x-default', '')))
     js = ''.join(f'<script src="/{s}?v={VER}" defer></script>' for s in scripts)
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)}</title><meta name="description" content="{A(desc)}">
-<link rel="canonical" href="{base}{path}"><meta property="og:title" content="{A(title)}"><meta property="og:description" content="{A(desc)}"><meta property="og:url" content="{base}{path}"><meta property="og:type" content="website"><meta property="og:image" content="{MAIN}/images/share.png"><meta name="twitter:card" content="summary_large_image">
+<html lang="{LG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)}</title><meta name="description" content="{A(desc)}">
+<link rel="canonical" href="{base}{P(path)}">{alt}<meta property="og:title" content="{A(title)}"><meta property="og:description" content="{A(desc)}"><meta property="og:url" content="{base}{P(path)}"><meta property="og:type" content="website"><meta property="og:image" content="{MAIN}/images/share.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#e4e9eb"><link rel="icon" href="/mark.svg" type="image/svg+xml"><script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&amp;display=swap">
 <link rel="stylesheet" href="/site.css?v={VER}"><link rel="stylesheet" href="/edu.css?v={VER}">{js}</head>
-<body data-v="{VER}" {data}><!--email_off--><a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap"><a class="brand" href="{HUB}/">{MARK}<span>Salman Yahya <b>Education</b></span></a><button class="burger" type="button" aria-expanded="false" aria-controls="nav">Menu</button><nav class="nav" id="nav" aria-label="Main menu">{nav}</nav></div></header>
+<body data-v="{VER}" {data}><!--email_off--><a class="skip" href="#main">{_("Skip to content", "Till innehållet")}</a>
+<header class="top"><div class="wrap"><a class="brand" href="{HUB}{P("/")}">{MARK}<span>Salman Yahya <b>{_("Education", "Utbildning")}</b></span></a><button class="burger" type="button" aria-expanded="false" aria-controls="nav">{_("Menu", "Meny")}</button><nav class="nav" id="nav" aria-label="{_("Main menu", "Huvudmeny")}">{nav}</nav></div></header>
 <main id="main">{body}</main>
-<footer class="foot on-orange"><div class="wrap"><p>© 2026 Salman Yahya, Gothenburg</p><a href="{HUB}/">All courses</a><a href="{MAIN}/larportal" lang="sv">Kurser på svenska</a><a href="{MAIN}/en/contact">Ask a question</a></div></footer><!--/email_off--></body></html>
+<footer class="foot on-orange"><div class="wrap"><p>© 2026 Salman Yahya, {_("Gothenburg", "Göteborg")}</p><a href="{HUB}{P("/")}">{_("All courses", "Alla kurser")}</a><a href="{MAIN}{_("/en/learn", "/larportal")}">{_("Short courses", "Korta kurser")}</a><a href="{MAIN}{_("/en/contact", "/kontakt")}">{_("Ask a question", "Ställ en fråga")}</a></div></footer><!--/email_off--></body></html>
 '''
-def bar(c, zero='Not started'): return f'<div class="pbar" data-bar="{c["key"]}" data-ids="{".".join(c["ids"])}"><b><i></i></b><span data-zero="{zero}">{zero}</span></div>'
+def bar(c, zero=None): zero = zero or _('Not started', 'Inte påbörjad'); return f'<div class="pbar" data-bar="{c["key"]}" data-ids="{".".join(c["ids"])}"><b><i></i></b><span data-zero="{zero}">{zero}</span></div>'
 def hours(c): m = sum(int(x['min']) for x in c['lessons']); return round(m / 60)
 def scripts(h): return [s for s, t in (('learn.js', 'class="prac (plc|relay|rev|meter|sort|calc|tty")'), ('shell.js', 'class="prac shl'), ('drill.js', 'class="prac drl')) if re.search(t, h)] + ['edu.js']
 
@@ -174,52 +189,51 @@ def course_page(c):
         rows = ''; mod = ''
         for x in L['lessons']:
             if x['mod'] != mod: mod = x['mod']; rows += f'<li class="mod"><h3>{E(mod)}</h3></li>'
-            rows += f'<li><a href="{x["url"]}" data-done="{k}:{x["id"]}"><span class="tick" aria-hidden="true"></span><span class="nm">{E(x["title"])}</span>{"<em>Project</em>" if x["kind"] == "project" else ""}<span class="mn">{x["min"]} min</span><span class="sr"></span></a></li>'
-        rows += f'<li><a class="tst" href="/{L["test"]}" data-done="{k}:{L["tid"]}"><span class="tick" aria-hidden="true"></span><span class="nm">Test for this level</span><span class="mn">12 questions</span><span class="sr"></span></a></li>'
+            rows += f'<li><a href="{x["url"]}" data-done="{k}:{x["id"]}"><span class="tick" aria-hidden="true"></span><span class="nm">{soft(x["title"])}</span>{"<em>" + _("Project", "Projekt") + "</em>" if x["kind"] == "project" else ""}<span class="mn">{x["min"]} min</span><span class="sr"></span></a></li>'
+        rows += f'<li><a class="tst" href="/{L["test"]}" data-done="{k}:{L["tid"]}"><span class="tick" aria-hidden="true"></span><span class="nm">{_("Test for this level", "Prov på nivån")}</span><span class="mn">{_("12 questions", "12 frågor")}</span><span class="sr"></span></a></li>'
         lv += f'<section class="lvl" id="level-{L["n"]}"><div class="lvl-h"><span class="coil" aria-hidden="true">{"".join("<i class=on></i>" if j < L["n"] else "<i></i>" for j in range(4))}</span><h2>{L["name"]}</h2><p class="who">{WHO[L["n"] - 1]}</p><p>{inline(L["goal"])}</p></div><ol class="rows">{rows}</ol></section>'
     others = ''.join(f'<a href="{host(o)}/">{icon(o)}{E(C[o]["title"])}</a>' for o in ORDER if o != k)
-    body = f'''<header class="wrap chead"><div><h1>{E(c['title'])}</h1><p class="lead">{inline(c['intro'])}</p><div class="acts"><a class="btn" href="{first['url']}" data-resume="{k}" data-list="{A(lst)}">Start with lesson one</a><a class="go" href="#level-2">I know the basics</a></div>{bar(c)}</div><div class="can"><h2>After the course you can</h2><ul class="li">{''.join(f'<li>{inline(o)}</li>' for o in out)}</ul><p><b>You need:</b> {inline(c['need'])}</p></div></header>
+    body = f'''<header class="wrap chead"><div><h1>{E(c['title'])}</h1><p class="lead">{inline(c['intro'])}</p><div class="acts"><a class="btn" href="{first['url']}" data-resume="{k}" data-list="{A(lst)}">{_("Start with lesson one", "Börja med lektion ett")}</a><a class="go" href="#level-2">{_("I know the basics", "Jag kan grunderna")}</a></div>{bar(c)}</div><div class="can"><h2>{_("After the course you can", "Efter kursen kan du")}</h2><ul class="li">{''.join(f'<li>{inline(o)}</li>' for o in out)}</ul><p><b>{_("You need:", "Du behöver:")}</b> {inline(c['need'])}</p></div></header>
 <div class="wrap lvls">{lv}</div>
-<section class="sec wrap more"><h2 class="sub">Other courses</h2><div class="olist">{others}</div></section>'''
-    ld = f'<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "Course", "name": c["title"], "description": c["short"], "url": host(k) + "/", "inLanguage": "en", "isAccessibleForFree": True, "provider": {"@type": "Person", "name": "Salman Yahya", "url": MAIN}})}</script>'
-    return page(host(k), '/', f'{c["title"]} course, from first steps to advanced | Salman Yahya', c['short'], body + ld, 'courses', f'data-course="{k}"', ['edu.js'])
+<section class="sec wrap more"><h2 class="sub">{_("Other courses", "Andra kurser")}</h2><div class="olist">{others}</div></section>'''
+    ld = f'<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "Course", "name": c["title"], "description": c["short"], "url": host(k) + P("/"), "inLanguage": LG, "isAccessibleForFree": True, "provider": {"@type": "Person", "name": "Salman Yahya", "url": MAIN}})}</script>'
+    return page(host(k), '/', _(f'{c["title"]} course, from first steps to advanced | Salman Yahya', f'{c["title"]}: kurs, nybörjare till avancerad | Salman Yahya'), c['short'], body + ld, 'courses', f'data-course="{k}"', ['edu.js'])
 
-def crumbs(c, L): return f'<nav class="crumb" aria-label="Where you are"><a href="{HUB}/">Education</a><a href="/">{E(c["title"])}</a><a href="/#level-{L["n"]}">{L["name"]}</a></nav>'
+def crumbs(c, L): return f'<nav class="crumb" aria-label="{_("Where you are", "Du är här")}"><a href="{HUB}/">{_("Education", "Utbildning")}</a><a href="/">{E(c["title"])}</a><a href="/#level-{L["n"]}">{L["name"]}</a></nav>'
 def side(c, L, cur):
-    return f'<nav class="toc" aria-label="Lessons in this level"><ol>' + ''.join(f'<li><a href="{x["url"]}" data-done="{c["key"]}:{x["id"]}"{" aria-current=page" if x["slug"] == cur else ""}>{E(x["title"])}<span class="sr"></span></a></li>' for x in L['lessons']) + f'<li><a href="/{L["test"]}" data-done="{c["key"]}:{L["tid"]}"{" aria-current=page" if cur == L["test"] else ""}>Test for this level<span class="sr"></span></a></li></ol></nav>'
+    return f'<nav class="toc" aria-label="{_("Lessons in this level", "Lektioner på nivån")}"><ol>' + ''.join(f'<li><a href="{x["url"]}" data-done="{c["key"]}:{x["id"]}"{" aria-current=page" if x["slug"] == cur else ""}>{E(x["title"])}<span class="sr"></span></a></li>' for x in L['lessons']) + f'<li><a href="/{L["test"]}" data-done="{c["key"]}:{L["tid"]}"{" aria-current=page" if cur == L["test"] else ""}>{_("Test for this level", "Prov på nivån")}<span class="sr"></span></a></li></ol></nav>'
 def lesson_page(c, x):
     k = c['key']; L = c['levels'][x['level'] - 1]; seq = []
-    for l in c['levels']: seq += [(y['url'], y['title']) for y in l['lessons']] + [('/' + l['test'], f'Test: {l["name"]}')]
+    for l in c['levels']: seq += [(y['url'], y['title']) for y in l['lessons']] + [(P('/' + l['test']), f'{_("Test", "Prov")}: {l["name"]}')]
     i = [s[0] for s in seq].index(x['url']); nxt = seq[i + 1]; prev = seq[i - 1] if i else None
-    sv = f' <a href="{x["sv"]}" lang="sv" hreflang="sv">Läs på svenska</a>' if x['sv'] else ''
-    note = '<p class="muted tm">This course is independent. Product names belong to their companies. On real plants the manufacturer’s instructions and the site safety rules always apply.</p>' if k in ('automation', 'robotics') else ''
-    body = f'''<div class="wrap course learn">{side(c, L, x['slug'])}<article class="lessons"><header class="lhead">{crumbs(c, L)}<h1>{E(x['title'])}</h1><p class="muted">{'Project, about' if x['kind'] == 'project' else 'About'} {x['min']} minutes.{sv}</p></header><div class="les">{x['html']}</div>
-<p class="ended" role="status" hidden>You have finished this {x['kind']}.</p><p class="next">Next<a href="{nxt[0]}">{E(nxt[1])}</a></p><div class="lfoot">{f'<a class="go" href="{prev[0]}">Back: {E(prev[1])}</a>' if prev else ''}<button type="button" class="skipit">I already know this</button></div>{note}</article></div>'''
+    note = f'<p class="muted tm">{_("This course is independent. Product names belong to their companies. On real plants the manufacturer’s instructions and the site safety rules always apply.", "Kursen är fristående. Produktnamnen tillhör respektive företag. På riktiga anläggningar gäller alltid tillverkarens anvisningar och platsens säkerhetsregler.")}</p>' if k in ('automation', 'robotics') else ''
+    body = f'''<div class="wrap course learn">{side(c, L, x['slug'])}<article class="lessons"><header class="lhead">{crumbs(c, L)}<h1>{soft(x['title'])}</h1><p class="muted">{_('Project, about', 'Projekt, ungefär') if x['kind'] == 'project' else _('About', 'Ungefär')} {x['min']} {_('minutes', 'minuter')}.</p></header><div class="les">{x['html']}</div>
+<p class="ended" role="status" hidden>{_('You have finished this ' + x['kind'], 'Du är klar med ' + ('projektet' if x['kind'] == 'project' else 'lektionen'))}.</p><p class="next">{_('Next', 'Nästa')}<a href="{nxt[0]}">{E(nxt[1])}</a></p><div class="lfoot">{f'<a class="go" href="{prev[0]}">{_("Back", "Tillbaka")}: {E(prev[1])}</a>' if prev else ''}<button type="button" class="skipit">{_("I already know this", "Jag kan redan det här")}</button></div>{note}</article></div>'''
     first = []
     for ln in x['text'].strip().split('\n'):   # the opening text, up to the first table, list or exercise
         if re.match(r'\||~~~|```|- |\d+\. |\? |> |### ', ln): break
         first.append(ln)
     desc = re.sub(r'\s+', ' ', re.sub(r'[`*#]|<[^>]+>', '', ' '.join(first) or x['title'])).strip()
     desc = html.unescape(desc)[:155].rsplit(' ', 1)[0] + ' …' if len(desc) > 158 else html.unescape(desc)
-    return page(host(k), x['url'], f'{x["title"]} | {c["title"]} course', desc, body, 'courses', f'data-course="{k}" data-id="{x["id"]}"', scripts(x['html']))
+    return page(host(k), x['url'], f'{x["title"]} | {c["title"]}{_(" course", ", kurs")}', desc, body, 'courses', f'data-course="{k}" data-id="{x["id"]}"', scripts(x['html']))
 def test_page(c, L):
     k = c['key']; bank = json.dumps([{'q': re.sub(r'[`*]', '', q['q']), 'o': [re.sub(r'(?<!\*)[`]|\*\*', '', o) for o in q['o']], 'r': q['r'], 'w': re.sub(r'[`]|\*\*', '', q['w']), 'u': q['u']} for q in L['bank']], ensure_ascii=False).replace('<', '\\u003c')
-    nl = c['levels'][L['n']] if L['n'] < 4 else None; nxt = (nl['lessons'][0]['url'], f'{nl["name"]}: {nl["lessons"][0]["title"]}') if nl else (HUB + '/paths', 'Choose your next course')
-    body = f'''<div class="wrap course learn">{side(c, L, L['test'])}<article class="lessons"><header class="lhead">{crumbs(c, L)}<h1>Test: {L['name']}</h1><p class="lead">Twelve questions, picked at random from this level. You pass with 80 percent and can try as many times as you like.</p></header><div class="test"><div class="sheet"></div><button type="button" class="btn try">Check my answers</button><p class="res" role="status"></p><script type="application/json">{bank}</script></div><p class="next">Next<a href="{nxt[0]}">{E(nxt[1])}</a></p></article></div>'''
-    return page(host(k), '/' + L['test'], f'Test: {L["name"]} | {c["title"]} course', f'Test your knowledge of {c["title"]}, level {L["name"]}. Twelve random questions with explanations.', body, 'courses', f'data-course="{k}" data-id="{L["tid"]}"', ['edu.js'])
+    nl = c['levels'][L['n']] if L['n'] < 4 else None; nxt = (nl['lessons'][0]['url'], f'{nl["name"]}: {nl["lessons"][0]["title"]}') if nl else (HUB + '/paths', _('Choose your next course', 'Välj din nästa kurs'))
+    body = f'''<div class="wrap course learn">{side(c, L, L['test'])}<article class="lessons"><header class="lhead">{crumbs(c, L)}<h1>{_('Test', 'Prov')}: {L['name']}</h1><p class="lead">{_('Twelve questions, picked at random from this level. You pass with 80 percent and can try as many times as you like.', 'Tolv frågor som slumpas från nivån. Du klarar provet med 80 procent rätt och får försöka hur många gånger du vill.')}</p></header><div class="test"><div class="sheet"></div><button type="button" class="btn try">{_("Check my answers", "Rätta mina svar")}</button><p class="res" role="status"></p><script type="application/json">{bank}</script></div><p class="next">{_("Next", "Nästa")}<a href="{nxt[0]}">{E(nxt[1])}</a></p></article></div>'''
+    return page(host(k), '/' + L['test'], f'{_("Test", "Prov")}: {L["name"]} | {c["title"]}{_(" course", ", kurs")}', _(f'Test your knowledge of {c["title"]}, level {L["name"]}. Twelve random questions with explanations.', f'Testa dina kunskaper: {c["title"]}, nivå {L["name"]}. Tolv slumpade frågor med förklaringar.'), body, 'courses', f'data-course="{k}" data-id="{L["tid"]}"', ['edu.js'])
 
 HT = '''Options -Indexes
 RewriteEngine On
 RewriteCond %{HTTPS} off
 RewriteCond %{REQUEST_URI} !^/\\.well-known/
 RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-RewriteCond %{THE_REQUEST} \\s/index(\\.html)?[\\s?]
-RewriteRule ^index(\\.html)?$ / [R=301,L]
-RewriteCond %{THE_REQUEST} \\s/([a-z0-9-]+)\\.html[\\s?]
-RewriteRule ^([a-z0-9-]+)\\.html$ /$1 [R=301,L]
+RewriteCond %{THE_REQUEST} \\s/(sv/)?index(\\.html)?[\\s?]
+RewriteRule ^(sv/)?index(\\.html)?$ /$1 [R=301,L]
+RewriteCond %{THE_REQUEST} \\s/(sv/)?([a-z0-9-]+)\\.html[\\s?]
+RewriteRule ^((?:sv/)?[a-z0-9-]+)\\.html$ /$1 [R=301,L]
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{DOCUMENT_ROOT}/$1.html -f
-RewriteRule ^([a-z0-9-]+)/?$ $1.html [L]
+RewriteRule ^((?:sv/)?[a-z0-9-]+)/?$ $1.html [L]
 ErrorDocument 404 /404.html
 AddType text/javascript .js
 <IfModule mod_headers.c>
@@ -238,27 +252,34 @@ AddType text/javascript .js
 '''
 LEARN = (ROOT / 'site/js/learn.js').read_text(encoding='utf-8')   # the simulators; questions and progress are handled by edu.js here
 for a, b in (("$$('.ask')", "$$('.ask:not(.qz)')"), ("$$('.toc a')", "$$('.toc a[data-c]')"), ("$$('[data-course]')", "$$('[data-course][data-n]')"), ("$$('.tty')", "$$('.tty:not(.shl)')")): assert LEARN.count(a) == 1, a; LEARN = LEARN.replace(a, b)
-def write(key, pages):
+def write(key, pages):   # pages: {'/sv/loops': html}
     d = DIST / ('edu' if key == 'hub' else key); d.mkdir(parents=True, exist_ok=True); base = HUB if key == 'hub' else host(key)
     for f in ('edu.css', 'edu.js', 'shell.js', 'drill.js'): shutil.copy(HERE / 'static' / f, d / f)
     shutil.copy(ROOT / 'site/css/site.css', d / 'site.css'); (d / 'learn.js').write_text(LEARN, encoding='utf-8', newline='\n'); shutil.copy(ROOT / 'site/images/mark.svg', d / 'mark.svg')
     (d / 'py.js').write_text((HERE / 'static/py.js').read_text(encoding='utf-8').replace("let ready;", f"const HARNESS = {json.dumps((HERE / 'harness.py').read_text(encoding='utf-8'))};\nlet ready;"), encoding='utf-8', newline='\n')
-    pages['/404'] = page(base, '/404', 'Page not found', 'This page does not exist.', f'<div class="wrap phead"><h1>This page does not exist</h1><p class="lead">The lesson may have moved. All courses are on the start page.</p><div class="acts"><a class="btn" href="{HUB}/">See all courses</a></div></div>', '', '', ['edu.js']).replace('<meta name="theme-color"', '<meta name="robots" content="noindex"><meta name="theme-color"')
-    for p, h in pages.items(): (d / ((p.strip('/') or 'index') + '.html')).write_text(h, encoding='utf-8', newline='\n')
+    set_lang('en'); pages['/404'] = re.sub(r'<link rel="alternate"[^>]*>', '', page(base, '/404', 'Page not found | Sidan finns inte', 'This page does not exist. Sidan finns inte.', f'<div class="wrap phead"><h1>This page does not exist</h1><p class="lead">The lesson may have moved. All courses are on the start page.</p><div class="acts"><a class="btn" href="{HUB}/">See all courses</a></div><div lang="sv" style="margin-top:3.5rem"><h2>Sidan finns inte</h2><p class="lead">Lektionen kan ha flyttat. Alla kurser finns på startsidan.</p><div class="acts"><a class="btn" href="{HUB}/sv/">Se alla kurser</a></div></div></div>', '', '', ['edu.js']).replace('<meta name="theme-color"', '<meta name="robots" content="noindex"><meta name="theme-color"').replace('href="/sv/404"', f'href="{HUB}/sv/"'))
+    for p, h in pages.items(): f = d / (p[1:] + ('index' if p[-1] == '/' else '') + '.html'); f.parent.mkdir(exist_ok=True); f.write_text(h, encoding='utf-8', newline='\n')
     (d / '.htaccess').write_text(HT, encoding='utf-8', newline='\n'); (d / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n', encoding='utf-8', newline='\n')
     (d / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{base}{p}</loc></url>' for p in pages if p != '/404') + '</urlset>', encoding='utf-8', newline='\n')
 
-C = {}
+ALL = {'en': {}, 'sv': {}}; set_lang('en')
 def build(only=None):
     for d in DIST.glob("*/"): shutil.rmtree(d)
-    for k in ORDER:
-        if (HERE / f'content/{k}.md').exists() and (not only or k in only): C[k] = load(k)
-    for k, c in C.items():
-        if set(ORDER) <= set(C) or only: write(k, {'/': course_page(c) if set(ORDER) <= set(C) else '', **{x['url']: lesson_page(c, x) for x in c['lessons']}, **{'/' + L['test']: test_page(c, L) for L in c['levels']}})
-    if set(ORDER) <= set(C):
-        import hub; write('hub', hub.pages(sys.modules[__name__]))
-        (DIST / 'edu/lessons.json').write_text(json.dumps([[x['title'], f'{c["title"]}, {LEVELS[x["level"] - 1]}', host(k) + x['url'], ' '.join(sorted(set(re.findall(r'[a-z][a-z0-9-]{3,}', re.sub(r'~~~.*?~~~', ' ', x['text'], flags=re.S).lower()))))[:900]] for k, c in C.items() for x in c['lessons']], ensure_ascii=False), encoding='utf-8')
+    import hub; out = {k: {} for k in [*ORDER, 'hub']}; found = {}; count = {}
+    for l in ALL:
+        set_lang(l)
+        for k in ORDER: C[k] = load(k)
+        for k, c in C.items():
+            for x in ({'/': course_page(c)}, {x['url']: lesson_page(c, x) for x in c['lessons']}, {'/' + L['test']: test_page(c, L) for L in c['levels']}): out[k].update({P(re.sub('^/sv(?=/)', '', p)): h for p, h in x.items()})
+        count[l] = (len(Lab.py), len(Lab.sh)); out['hub'].update({P(p): h for p, h in hub.pages(sys.modules[__name__]).items()})
+        found[l] = json.dumps([[x['title'], f'{c["title"]}, {LEVELS[x["level"] - 1]}', host(k) + x['url'], ' '.join(sorted(set(re.findall(r'[^\W\d_][\w-]{3,}', re.sub(r'~~~.*?~~~', ' ', x['text'], flags=re.S).lower()))))[:900]] for k, c in C.items() for x in c['lessons']], ensure_ascii=False)
+    en, sv = ALL['en'], ALL['sv']
+    for k in ORDER:   # the two languages must have the same lessons, so that progress and the language link work
+        a, b = ([(x['slug'], x['min'], x['kind'], [(len(q['o']), q['r']) for q in x['qs']]) for x in c[k]['lessons']] for c in (en, sv)); assert a == b, (k, [x[0] for x, y in zip(a, b) if x != y])
+    for k, p in out.items(): write(k, p)
+    for l in found: (DIST / 'edu' / ('' if l == 'en' else l) / 'lessons.json').write_text(found[l], encoding='utf-8')
+    return count
 if __name__ == '__main__':
-    sys.modules['build'] = sys.modules[__name__]; sys.path.insert(0, str(HERE)); build(sys.argv[1:] or None)
+    sys.modules['build'] = sys.modules[__name__]; sys.path.insert(0, str(HERE)); n = build(); set_lang('en')
     for k, c in C.items(): print(f'{k:14} {len(c["lessons"])} lessons, {hours(c)} h, {sum(len(L["bank"]) for L in c["levels"])} questions')
-    print(len(Lab.py), 'Python tasks,', len(Lab.sh), 'terminal tasks')
+    for l, (a, b) in n.items(): print(l, a, 'Python tasks,', b, 'terminal tasks')

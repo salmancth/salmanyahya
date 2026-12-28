@@ -19,6 +19,15 @@ python -X utf8 edu/preview.py        # http://edu.localhost:4190, http://python.
 bash edu/publish.sh python           # uploads and compares; no name means all eight
 ```
 
+## Two languages
+
+Every page exists in English (`/first-program`) and Swedish (`/sv/first-program`), with the same address name, the same exercises and shared progress. The menu links to the other language.
+
+- `content/sv/<course>.md` is the Swedish text. It must have the same lessons, exercises and right answers as the English file; `build.py` stops if they differ.
+- In the code, `_('English', 'Svenska')` (Python) and `m_('English', 'Svenska')` (JavaScript) hold the texts of the pages themselves.
+- Code, variable names, program output and the answers of the practice terminal stay in English, as at work. Explanations, comments, goals and feedback are translated.
+- `python -X utf8 edu/test.py sv python` runs the Swedish exercises. Change both files when you change a lesson.
+
 ## Files
 
 - `content/<course>.md` the material. `build.py` reads it, and also brings in the older lessons from `../courses.py` where a line says `@old <course> <number> <address>`.

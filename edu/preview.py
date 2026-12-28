@@ -4,7 +4,7 @@ D = pathlib.Path(__file__).parent / 'dist'
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     def do_GET(s):
-        sub = s.headers.get('Host', '').split('.')[0]; p = s.path.split('?')[0].strip('/') or 'index'; base = D / (sub if (D / sub).is_dir() else 'edu'); f = base / p; code = 200
+        sub = s.headers.get('Host', '').split('.')[0]; p = s.path.split('?')[0].strip('/') or 'index'; p = 'sv/index' if p == 'sv' else p; base = D / (sub if (D / sub).is_dir() else 'edu'); f = base / p; code = 200
         if not f.is_file(): f = base / (p + '.html')
         if not f.is_file(): f, code = base / '404.html', 404
         b = f.read_bytes()
