@@ -1,0 +1,513 @@
++++ More about decisions ¦ Mer om val
+## true-and-false | True, False and the words between them ¦ Sant, falskt och orden mellan dem
+A comparison gives `True` or `False`. You can store the answer under a name, and then the code almost reads like a sentence. ¦ En jämförelse ger `True` eller `False`. Du kan spara svaret under ett namn, och då läses koden nästan som en mening.
+```
+age = 15
+has_ticket = True
+is_child = age < 13
+print(is_child)                    # False
+print(is_child or has_ticket)      # True
+print(not is_child and has_ticket) # True
+```
+`and` needs both to be true. `or` is satisfied with one. `not` turns the answer around. Python handles `not` first, then `and`, and last `or`. Use brackets when you mix them, for the sake of those who read. ¦ `and` kräver att båda är sanna. `or` nöjer sig med en. `not` vänder på svaret. Python tar `not` först, sedan `and` och sist `or`. Använd parenteser när du blandar dem, för läsarens skull.
+~~~py A machine may start when the door is closed and nobody has pressed the emergency stop. In service mode the door may be open. Write `may_start`. ¦ En maskin får starta när dörren är stängd och ingen har tryckt på nödstoppet. I serviceläge får dörren vara öppen. Skriv `may_start`.
+def may_start(door_closed, stop_pressed, service):
+    return door_closed
+
+print(may_start(True, False, False))
+--- check
+EQ('may_start(True, False, False)', True)
+EQ('may_start(True, True, False)', False)
+EQ('may_start(False, False, False)', False)
+EQ('may_start(False, False, True)', True)
+EQ('may_start(False, True, True)', False)
+--- solution
+def may_start(door_closed, stop_pressed, service):
+    return (door_closed or service) and not stop_pressed
+
+print(may_start(True, False, False))
+~~~
+? What does True or False and False give? ¦ Vad ger True or False and False?
++ True
+- False
+= and is handled first: False and False is False. Then True or False is True. ¦ and tas först: False and False är False. Sedan är True or False True.
+## between-two-values | Between two values ¦ Mellan två värden
+In Python you can write an interval just as in mathematics. ¦ I Python kan du skriva ett intervall precis som i matematiken.
+```
+temperature = 21
+print(18 <= temperature <= 24)    # True
+```
+Always test the **edges**: the value exactly on the limit, just below and just above. Most mistakes live there, because `<` and `<=` are easy to mix up. ¦ Testa alltid **kanterna**: värdet precis på gränsen, strax under och strax över. Där bor de flesta fel, för `<` och `<=` är lätta att blanda ihop.
+~~~py Write `grade(points)`: 90 or more gives `A`, 70 to 89 gives `B`, 50 to 69 gives `C`, and less gives `F`. ¦ Skriv `grade(points)`: 90 eller mer ger `A`, 70 till 89 ger `B`, 50 till 69 ger `C`, och mindre ger `F`.
+def grade(points):
+    return "A"
+
+print(grade(75))
+--- check
+EQ('grade(100)', 'A')
+EQ('grade(90)', 'A')
+EQ('grade(89)', 'B')
+EQ('grade(70)', 'B')
+EQ('grade(69)', 'C')
+EQ('grade(50)', 'C')
+EQ('grade(49)', 'F')
+--- solution
+def grade(points):
+    if points >= 90:
+        return "A"
+    if points >= 70:
+        return "B"
+    if points >= 50:
+        return "C"
+    return "F"
+
+print(grade(75))
+~~~
+? Why is it enough to write points >= 70 for B, without "and points < 90"? ¦ Varför räcker det att skriva points >= 70 för B, utan "and points < 90"?
++ Everyone with 90 or more has already left the function ¦ Alla med 90 eller mer har redan lämnat funktionen
+- Python guesses it ¦ Python gissar det
+- It is not enough ¦ Det räcker inte
+= return ends the function. The order of the conditions therefore matters. ¦ return avslutar funktionen. Därför spelar ordningen på villkoren roll.
+## one-of-many | Is it one of these? ¦ Är det en av de här?
+Beginners often write `if day == "sat" or "sun"`. That is always true, since a text that is not empty counts as true. The word `in` does what you mean. ¦ Nybörjare skriver ofta `if day == "sat" or "sun"`. Det är alltid sant, eftersom en text som inte är tom räknas som sann. Ordet `in` gör det du menar.
+```
+day = "mon"
+print(day in ("sat", "sun"))        # False
+print(day not in ("sat", "sun"))    # True
+print("x" in "text")                # True
+```
+~~~py The function should say yes to `yes`, `y`, `ok` and `sure`, no matter the case, but it says yes to everything. Fix it. ¦ Funktionen ska säga ja till `yes`, `y`, `ok` och `sure`, oavsett versaler, men den säger ja till allt. Rätta den.
+def is_yes(answer):
+    if answer == "yes" or "y" or "ok" or "sure":
+        return True
+    return False
+
+print(is_yes("no"))
+--- check
+EQ('is_yes("no")', False)
+EQ('is_yes("YES")', True)
+EQ('is_yes("ok")', True)
+EQ('is_yes("sure")', True)
+EQ('is_yes("")', False)
+--- solution
+def is_yes(answer):
+    return answer.lower() in ("yes", "y", "ok", "sure")
+
+print(is_yes("no"))
+~~~
+? How does Python read: if colour == "red" or "blue"? ¦ Hur läser Python: if colour == "red" or "blue"?
+- If the colour is red or blue ¦ Om färgen är röd eller blå
++ If the colour is red, or if "blue" is not empty ¦ Om färgen är röd, eller om "blue" inte är tom
+- As an error ¦ Som ett fel
+= The part after or stands on its own, and a text with letters is always true. ¦ Delen efter or står för sig själv, och en text med bokstäver är alltid sann.
+## empty-counts-as-false | Empty counts as false ¦ Tomt räknas som falskt
+In an `if`, Python treats some values as false: `0`, `""`, `[]`, `{}` and `None`. Everything else is true. ¦ I ett `if` behandlar Python vissa värden som falska: `0`, `""`, `[]`, `{}` och `None`. Allt annat är sant.
+```
+basket = []
+if not basket:
+    print("The basket is empty")
+print(bool(""), bool("0"), bool(0))   # False True False
+```
+`None` means "no value". Compare with `is None` when 0 is a real answer, for example a temperature. ¦ `None` betyder "inget värde". Jämför med `is None` när 0 är ett riktigt svar, till exempel en temperatur.
+~~~py The sensor gives `None` when it has no contact. But 0 degrees is also reported as missing. Fix it. ¦ Givaren ger `None` när den saknar kontakt. Men 0 grader rapporteras också som saknat. Rätta det.
+def report(value):
+    if not value:
+        return "no contact"
+    return f"{value} degrees"
+
+print(report(0))
+--- check
+EQ('report(0)', '0 degrees')
+EQ('report(None)', 'no contact')
+EQ('report(-3)', '-3 degrees')
+--- solution
+def report(value):
+    if value is None:
+        return "no contact"
+    return f"{value} degrees"
+
+print(report(0))
+~~~
+? Which of these counts as true in an if? ¦ Vilket av dessa räknas som sant i ett if?
+- ""
+- 0
++ "0"
+= "0" is a text with one character, so it is not empty. ¦ "0" är en text med ett tecken, så den är inte tom.
+## match-case | Choose among many with match ¦ Välj bland många med match
+When you compare the same value again and again, `match` is clearer than a long row of `elif`. ¦ När du jämför samma värde gång på gång är `match` tydligare än en lång rad `elif`.
+```
+command = "stop"
+match command:
+    case "start" | "run":
+        print("Starting")
+    case "stop":
+        print("Stopping")
+    case _:
+        print("Unknown command")
+```
+`|` means "or", and `_` catches everything that is left. Always have a `case _`, so that something unexpected does not pass in silence. ¦ `|` betyder "eller", och `_` fångar allt som är kvar. Ha alltid ett `case _`, så att något oväntat inte passerar i tysthet.
+~~~py Write `move(x, y, direction)` that returns the new position. `up` adds one to y, `down` takes one away, and `left` and `right` change x. Anything else leaves the position as it is. ¦ Skriv `move(x, y, direction)` som returnerar den nya positionen. `up` lägger till ett på y, `down` drar bort ett, och `left` och `right` ändrar x. Allt annat lämnar positionen som den är.
+def move(x, y, direction):
+    match direction:
+        case "up":
+            y = y + 1
+    return x, y
+
+print(move(0, 0, "left"))
+--- check
+EQ('move(0, 0, "up")', (0, 1))
+EQ('move(0, 0, "down")', (0, -1))
+EQ('move(2, 5, "left")', (1, 5))
+EQ('move(2, 5, "right")', (3, 5))
+EQ('move(2, 5, "jump")', (2, 5))
+--- solution
+def move(x, y, direction):
+    match direction:
+        case "up":
+            y = y + 1
+        case "down":
+            y = y - 1
+        case "left":
+            x = x - 1
+        case "right":
+            x = x + 1
+    return x, y
+
+print(move(0, 0, "left"))
+~~~
+? What does case _ do? ¦ Vad gör case _?
+- Matches an underscore ¦ Matchar ett understreck
++ Matches everything the earlier cases did not take ¦ Matchar allt som de tidigare fallen inte tog
+- Ends the program ¦ Avslutar programmet
+= It works like else and must stand last. ¦ Det fungerar som else och måste stå sist.
+## flat-decisions | Avoid stairs of if ¦ Undvik trappor av if
+Conditions inside conditions inside conditions are hard to read. Deal with what is **wrong** first and leave the function. What remains is the normal case, without indentation. ¦ Villkor inuti villkor inuti villkor är svåra att läsa. Ta hand om det som är **fel** först och lämna funktionen. Kvar blir det vanliga fallet, utan indrag.
+```
+def discount(age, member):
+    if age < 0:
+        return 0
+    if not member:
+        return 0
+    return 20 if age >= 65 else 10
+print(discount(70, True))    # 20
+```
+`a if condition else b` is a short choice on one line. Use it for simple things only. ¦ `a if villkor else b` är ett kort val på en rad. Använd det bara till enkla saker.
+~~~py Rewrite the function without an `if` inside another `if`. It should give the same answers as before. ¦ Skriv om funktionen utan `if` inuti ett annat `if`. Den ska ge samma svar som förut.
+def shipping(weight, country):
+    if weight > 0:
+        if country == "SE":
+            if weight < 2:
+                return 49
+            else:
+                return 99
+        else:
+            return 199
+    else:
+        return 0
+
+print(shipping(1, "SE"))
+--- check
+EQ('shipping(1, "SE")', 49)
+EQ('shipping(2, "SE")', 99)
+EQ('shipping(1, "DE")', 199)
+EQ('shipping(0, "SE")', 0)
+assert not any(l.startswith("        if ") for l in src.split("\n")), '{{There is still an if inside another if.¦Det finns fortfarande ett if inuti ett annat if.}}'
+--- solution
+def shipping(weight, country):
+    if weight <= 0:
+        return 0
+    if country != "SE":
+        return 199
+    if weight < 2:
+        return 49
+    return 99
+
+print(shipping(1, "SE"))
+~~~
+? What is gained by leaving the function early? ¦ Vad vinner man på att lämna funktionen tidigt?
+- The program becomes much faster ¦ Programmet blir mycket snabbare
++ The reader can forget the odd cases and follow the normal one ¦ Läsaren kan glömma specialfallen och följa det vanliga
+- Fewer variables are needed ¦ Det behövs färre variabler
+= The way of writing is called guard clauses. ¦ Sättet att skriva kallas vaktsatser (guard clauses).
+## check-input | Check before you trust ¦ Kontrollera innan du litar på det
+People type the wrong thing, and so do other programs. Check the value and say what is wrong, in words that help. ¦ Människor skriver fel, och det gör andra program också. Kontrollera värdet och tala om vad som är fel, med ord som hjälper.
+```
+def check_age(text):
+    if not text.strip():
+        return "Write your age"
+    if not text.strip().isdigit():
+        return "Use digits only"
+    if int(text) > 120:
+        return "Is that really your age?"
+    return "ok"
+print(check_age("twelve"))    # Use digits only
+```
+~~~py Write `check_password(p)`. Return `too short` when it has fewer than 12 characters, `common` when it is `password1234` in any mix of cases, and otherwise `ok`. ¦ Skriv `check_password(p)`. Returnera `too short` när det har färre än 12 tecken, `common` när det är `password1234` oavsett versaler, och annars `ok`.
+def check_password(p):
+    return "ok"
+
+print(check_password("abc"))
+--- check
+EQ('check_password("abc")', 'too short')
+EQ('check_password("12345678901")', 'too short')
+EQ('check_password("Password1234")', 'common')
+EQ('check_password("green horse runs far")', 'ok')
+--- solution
+def check_password(p):
+    if len(p) < 12:
+        return "too short"
+    if p.lower() == "password1234":
+        return "common"
+    return "ok"
+
+print(check_password("abc"))
+~~~
+? Which message helps the person most? ¦ Vilket meddelande hjälper personen mest?
+- Error 22
+- Invalid input ¦ Ogiltig inmatning
++ Write the date as 2026-12-31 ¦ Skriv datumet som 2026-12-31
+= Say what to do, not only that something is wrong. ¦ Tala om vad man ska göra, inte bara att något är fel.
++++ More about loops ¦ Mer om loopar
+## range-in-detail | Count with range ¦ Räkna med range
+`range` takes a start, a stop and a step. The stop is never included. ¦ `range` tar en start, ett stopp och ett steg. Stoppet är aldrig med.
+```
+print(list(range(5)))          # [0, 1, 2, 3, 4]
+print(list(range(2, 6)))       # [2, 3, 4, 5]
+print(list(range(0, 20, 5)))   # [0, 5, 10, 15]
+print(list(range(3, 0, -1)))   # [3, 2, 1]
+```
+~~~py Print a countdown from 10 to 1, one number per line, and then `Go!`. ¦ Skriv ut en nedräkning från 10 till 1, ett tal per rad, och sedan `Go!`.
+for number in range(10):
+    print(number)
+print("Go!")
+--- check
+assert out.split() == [str(n) for n in range(10, 0, -1)] + ["Go!"], '{{The output should be 10, 9, 8 and so on down to 1, and then Go!¦Utskriften ska vara 10, 9, 8 och så vidare ner till 1, och sedan Go!}}'
+USES('range(')
+--- solution
+for number in range(10, 0, -1):
+    print(number)
+print("Go!")
+~~~
+? How many numbers does range(1, 10) give? ¦ Hur många tal ger range(1, 10)?
++ 9
+- 10
+- 11
+= From 1 to 9. The stop, 10, is not included. ¦ Från 1 till 9. Stoppet, 10, är inte med.
+## while-loops | Repeat until something happens ¦ Upprepa tills något händer
+Use `for` when you know how many times. Use `while` when you do not know, only what you are waiting for. ¦ Använd `for` när du vet hur många gånger. Använd `while` när du inte vet det, bara vad du väntar på.
+```
+money = 1000
+years = 0
+while money < 2000:
+    money = money * 1.05
+    years = years + 1
+print(years)    # 15
+```
+Something inside the loop must bring you closer to the end. Otherwise it runs forever. Here the page stops your program after ten seconds. ¦ Något inuti loopen måste föra dig närmare slutet. Annars går den för evigt. Här stoppar sidan ditt program efter tio sekunder.
+~~~py A ball is dropped from 10 metres. Each bounce reaches 60 percent of the height before. Write `bounces(height)` that counts the bounces that reach at least 1 metre. ¦ En boll släpps från 10 meter. Varje studs når 60 procent av den förra höjden. Skriv `bounces(height)` som räknar studsarna som når minst 1 meter.
+def bounces(height):
+    count = 0
+    return count
+
+print(bounces(10))
+--- check
+EQ('bounces(10)', 4)
+EQ('bounces(1)', 0)
+EQ('bounces(100)', 9)
+--- solution
+def bounces(height):
+    count = 0
+    height = height * 0.6
+    while height >= 1:
+        count += 1
+        height = height * 0.6
+    return count
+
+print(bounces(10))
+~~~
+? A while loop never ends. What is the most likely reason? ¦ En while-loop tar aldrig slut. Vad är den troligaste orsaken?
+- The computer is too slow ¦ Datorn är för långsam
++ Nothing in the loop changes the value in the condition ¦ Inget i loopen ändrar värdet i villkoret
+- range is missing ¦ range saknas
+= Print the value inside the loop and you will see it stand still. ¦ Skriv ut värdet inuti loopen, så ser du att det står still.
+## break-and-continue | Stop early or skip one ¦ Sluta tidigt eller hoppa över en
+`break` leaves the loop at once. `continue` jumps to the next round. ¦ `break` lämnar loopen direkt. `continue` hoppar till nästa varv.
+```
+for value in [4, -1, 7, 99, 3]:
+    if value < 0:
+        continue          # {{skip faulty values¦hoppa över felaktiga värden}}
+    if value == 99:
+        break             # {{99 means the end¦99 betyder slut}}
+    print(value)
+```
+It prints 4 and 7. ¦ Det skriver ut 4 och 7.
+~~~py Write `first_long(words)` that returns the first word with more than six letters, and an empty text if there is none. Stop looking as soon as you have found it. ¦ Skriv `first_long(words)` som returnerar det första ordet med fler än sex bokstäver, och en tom text om det inte finns något. Sluta leta så fort du har hittat det.
+def first_long(words):
+    answer = ""
+    for word in words:
+        answer = word
+    return answer
+
+print(first_long(["cat", "elephant", "crocodile"]))
+--- check
+EQ('first_long(["cat", "elephant", "crocodile"])', 'elephant')
+EQ('first_long(["cat", "dog"])', '')
+EQ('first_long([])', '')
+--- solution
+def first_long(words):
+    answer = ""
+    for word in words:
+        if len(word) > 6:
+            answer = word
+            break
+    return answer
+
+print(first_long(["cat", "elephant", "crocodile"]))
+~~~
+? What does continue do? ¦ Vad gör continue?
+- Ends the loop ¦ Avslutar loopen
++ Goes straight to the next round ¦ Går direkt till nästa varv
+- Starts the loop over from the beginning ¦ Börjar om loopen från början
+= The rest of this round is skipped, but the loop goes on. ¦ Resten av varvet hoppas över, men loopen fortsätter.
+## sums-and-counters | Add up, count and find the largest ¦ Summera, räkna och hitta det största
+Most loops follow the same pattern: begin with a start value **before** the loop, change it **inside**, and use it **after**. ¦ De flesta loopar följer samma mönster: börja med ett startvärde **före** loopen, ändra det **inuti**, och använd det **efter**.
+```
+total = 0
+for price in [10, 25, 5]:
+    total += price
+print(total)    # 40
+```
+`total += price` is short for `total = total + price`. Python has `sum`, `max` and `len` ready-made, but you must be able to build the pattern yourself for everything that is not ready-made. ¦ `total += price` är kort för `total = total + price`. Python har `sum`, `max` och `len` färdiga, men du måste kunna bygga mönstret själv för allt som inte finns färdigt.
+~~~py Write `longest_dry(rain)` that says how many days in a row at most were without rain. ¦ Skriv `longest_dry(rain)` som säger hur många dagar i rad som mest var utan regn.
+def longest_dry(rain):
+    dry = 0
+    for mm in rain:
+        if mm == 0:
+            dry += 1
+    return dry
+
+print(longest_dry([0, 0, 5, 0, 0, 0, 2]))
+--- check
+EQ('longest_dry([0, 0, 5, 0, 0, 0, 2])', 3)
+EQ('longest_dry([0, 0, 0, 0, 1])', 4)
+EQ('longest_dry([3, 1])', 0)
+EQ('longest_dry([1, 0, 0])', 2)
+--- solution
+def longest_dry(rain):
+    dry = 0
+    best = 0
+    for mm in rain:
+        if mm == 0:
+            dry += 1
+            best = max(best, dry)
+        else:
+            dry = 0
+    return best
+
+print(longest_dry([0, 0, 5, 0, 0, 0, 2]))
+~~~
+? You look for the coldest day and begin with coldest = 0. What goes wrong? ¦ Du letar efter den kallaste dagen och börjar med coldest = 0. Vad går fel?
++ In summer the answer is 0, although no day was that cold ¦ På sommaren blir svaret 0, fast ingen dag var så kall
+- Nothing ¦ Inget
+- The loop never ends ¦ Loopen tar aldrig slut
+= Begin with the first value in the list instead. ¦ Börja med det första värdet i listan i stället.
+## enumerate-and-zip | Number and pair up ¦ Numrera och para ihop
+`enumerate` gives you the number along with each thing. `zip` walks through two lists side by side. ¦ `enumerate` ger dig numret tillsammans med varje sak. `zip` går igenom två listor sida vid sida.
+```
+runners = ["Ali", "Bo", "Cia"]
+times = [12.1, 12.4, 12.9]
+for place, name in enumerate(runners, start=1):
+    print(place, name)
+for name, time in zip(runners, times):
+    print(f"{name}: {time} s")
+```
+`zip` stops when the shortest list is finished. ¦ `zip` slutar när den kortaste listan är slut.
+~~~py Print the list with numbers, like `1. milk`, `2. bread`, `3. apples`. ¦ Skriv ut listan med nummer, som `1. milk`, `2. bread`, `3. apples`.
+shopping = ["milk", "bread", "apples"]
+for thing in shopping:
+    print(thing)
+--- check
+HAS('1. milk', '2. bread', '3. apples')
+USES('enumerate')
+--- solution
+shopping = ["milk", "bread", "apples"]
+for number, thing in enumerate(shopping, start=1):
+    print(f"{number}. {thing}")
+~~~
+? What does list(zip([1, 2, 3], ["a", "b"])) give? ¦ Vad ger list(zip([1, 2, 3], ["a", "b"]))?
+- Three pairs, the last one with nothing ¦ Tre par, det sista med tomt
++ Two pairs ¦ Två par
+- An error ¦ Ett fel
+= It ends with the shortest list. If that would be a mistake, write zip(a, b, strict=True). ¦ Det slutar med den kortaste listan. Om det vore ett fel, skriv zip(a, b, strict=True).
+## loop-in-loop | Loops inside loops ¦ Loopar inuti loopar
+For every round of the outer loop, the inner one runs from beginning to end. That is how you walk through rows and columns. ¦ För varje varv i den yttre loopen går den inre från början till slut. Så går du igenom rader och kolumner.
+```
+for row in range(1, 4):
+    for column in range(1, 4):
+        print(f"{row * column:3}", end="")
+    print()
+```
+`end=""` makes `print` stay on the same line. The empty `print()` starts a new one. ¦ `end=""` gör att `print` stannar på samma rad. Det tomma `print()` börjar en ny.
+~~~py Write `pyramid(height)` that returns a text with a triangle: row 1 has one star, row 2 has two, and so on. Put `\n` between the rows. ¦ Skriv `pyramid(height)` som returnerar en text med en triangel: rad 1 har en stjärna, rad 2 har två, och så vidare. Sätt `\n` mellan raderna.
+def pyramid(height):
+    return "*" * height
+
+print(pyramid(4))
+--- check
+EQ('pyramid(3)', '*\n**\n***')
+EQ('pyramid(1)', '*')
+--- solution
+def pyramid(height):
+    rows = []
+    for number in range(1, height + 1):
+        rows.append("*" * number)
+    return "\n".join(rows)
+
+print(pyramid(4))
+~~~
+? The outer loop runs 100 times and the inner one 100 times. How many times does the inner line run? ¦ Den yttre loopen går 100 gånger och den inre 100 gånger. Hur många gånger körs den innersta raden?
+- 200
++ 10,000 ¦ 10 000
+- 100
+= They are multiplied. That is why loops in loops can make a program slow. ¦ De multipliceras. Därför kan loopar i loopar göra ett program långsamt.
+## choose-a-loop | Which loop should I choose? ¦ Vilken loop ska jag välja?
+| Situation | Choose | ¦ | Situation | Välj |
+| Do something with every thing in a list | `for thing in things` | ¦ | Gör något med varje sak i en lista | `for thing in things` |
+| Do something an exact number of times | `for n in range(5)` | ¦ | Gör något ett bestämt antal gånger | `for n in range(5)` |
+| Wait for something, unknown how long | `while condition` | ¦ | Vänta på något, okänt hur länge | `while villkor` |
+| Only add up, or find the largest | no loop, `sum` or `max` | ¦ | Bara summera, eller hitta det största | ingen loop, `sum` eller `max` |
+Never change a list while you loop over it. Python then skips things. Make a new list instead. ¦ Ändra aldrig en lista medan du loopar över den. Då hoppar Python över saker. Gör en ny lista i stället.
+~~~sort for | while
+Print every name on a list ¦ Skriv ut varje namn på en lista = 1
+Ask again until the answer is correct ¦ Fråga igen tills svaret är rätt = 2
+Draw a square with four equal sides ¦ Rita en kvadrat med fyra lika sidor = 1
+Wait until the temperature is below 20 ¦ Vänta tills temperaturen är under 20 = 2
+Read a file line by line ¦ Läs en fil rad för rad = 1
+~~~
+~~~py The program should remove all negative values, but one remains. Make a new list instead of removing during the loop. ¦ Programmet ska ta bort alla negativa värden, men ett blir kvar. Gör en ny lista i stället för att ta bort under loopen.
+def only_positive(values):
+    for v in values:
+        if v < 0:
+            values.remove(v)
+    return values
+
+print(only_positive([4, -1, -2, 5]))
+--- check
+EQ('only_positive([4, -1, -2, 5])', [4, 5])
+EQ('only_positive([-1, -1, -1])', [])
+EQ('only_positive([0, 2])', [0, 2])
+--- solution
+def only_positive(values):
+    good = []
+    for v in values:
+        if v >= 0:
+            good.append(v)
+    return good
+
+print(only_positive([4, -1, -2, 5]))
+~~~
+? Why did -2 remain in the first version? ¦ Varför blev -2 kvar i den första versionen?
+- remove does not work with negative numbers ¦ remove fungerar inte med negativa tal
++ The list became shorter, and the loop jumped over the next value ¦ Listan blev kortare, och loopen hoppade över nästa värde
+- -2 is larger than -1 ¦ -2 är större än -1
+= When -1 disappears, -2 moves to its place, and the loop has already passed that place. ¦ När -1 försvinner flyttar -2 till dess plats, och den platsen har loopen redan passerat.

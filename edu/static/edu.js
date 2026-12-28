@@ -14,8 +14,10 @@
     $$('[data-bar]').forEach(b => { const ids = b.dataset.ids.split('.'), p = read(b.dataset.bar), n = ids.filter(i => p.has(i)).length; $('i', b).style.width = 100 * n / ids.length + '%'; const t = $('span', b); if (t) t.textContent = n ? m_(`${n} of ${ids.length} done`, `${n} av ${ids.length} klara`) : t.dataset.zero || m_(`${ids.length} lessons`, `${ids.length} lektioner`); });
     $$('[data-resume]').forEach(a => { const p = read(a.dataset.resume), L = JSON.parse(a.dataset.list), x = L.find(l => !p.has(l[0])); if (p.size && x) { a.href = x[1]; a.textContent = m_('Continue: ', 'Fortsätt: ') + x[2]; } });
   };
+  const parts = () => $$('[data-part]').forEach(x => { const [c, l] = x.dataset.part.split(':'), i = l.split('.'), p = read(c), n = i.filter(y => p.has(y)).length; if (n) x.textContent = m_(`${n} of ${i.length} done`, `${n} av ${i.length} klara`); });
   const finish = (c, id) => { const s = read(c); if (!s.has(id)) { s.add(id); save(c, s); } paint(); };
-  paint(); addEventListener('pageshow', paint);
+  paint(); parts(); addEventListener('pageshow', () => { paint(); parts(); });
+  const show = () => { const d = location.hash && document.getElementById(location.hash.slice(1)); if (d && d.matches('details')) d.open = true; }; show(); addEventListener('hashchange', show);
 
   /* a lesson is done when every question is answered correctly and every code task passes */
   const need = new Set(), done = () => { if (B.id && !need.size) { finish(B.course, B.id); const m = $('.ended'); if (m && m.hidden) { m.hidden = false; } } }, passed = k => { if (need.delete(k)) done(); };
@@ -65,6 +67,17 @@
   /* checklists */
   $$('.todo').forEach((u, i) => { const key = `todo:${B.course}:${B.id}:${i}`, on = new Set((store.get(key) || '').split(',').filter(Boolean)); $$('input', u).forEach((c, k) => { c.checked = on.has(String(k)); c.addEventListener('change', () => { c.checked ? on.add(String(k)) : on.delete(String(k)); store.set(key, [...on].join(',') || null); if ($$('input', u).every(y => y.checked)) passed(u._k); }); }); if (on.size && $$('input', u).every(y => y.checked)) passed(u._k); });
   const cpy = $$('.copy'); cpy.forEach(b => b.addEventListener('click', async () => { const p = b.parentElement.querySelector('pre'); try { await navigator.clipboard.writeText(p.innerText); b.textContent = m_('Copied', 'Kopierat'); } catch { getSelection().selectAllChildren(p); b.textContent = m_('Selected', 'Markerat'); } setTimeout(() => { b.textContent = m_('Copy', 'Kopiera'); }, 1600); }));
+
+  /* put the steps in order */
+  $$('.order').forEach(x => { const got = $('.got', x), pick = $('.stp', x), res = $('.res', x), all = $$('button', pick); let n = 0;
+    const reset = () => { n = 0; got.replaceChildren(); all.forEach(b => { b.hidden = false; b.classList.remove('no'); }); res.className = 'res'; res.textContent = ''; };
+    all.forEach(b => b.addEventListener('click', () => { all.forEach(y => y.classList.remove('no')); if (+b.dataset.n !== n) { b.classList.add('no'); res.className = 'res bad'; res.textContent = m_('Something else comes first.', 'Något annat kommer före.'); return; } const l = el('li'); l.innerHTML = b.innerHTML; got.append(l); b.hidden = true; n++; const left = all.find(y => !y.hidden); if (left) { res.className = 'res'; res.textContent = m_(`Step ${n} is right.`, `Steg ${n} är rätt.`); left.focus({ preventScroll: true }); } else { res.className = 'res ok'; res.textContent = m_('All steps are in the right order.', 'Alla steg är i rätt ordning.'); passed(x._k); } }));
+    $('.zero', x).addEventListener('click', reset); });
+
+  /* typed answers */
+  $$('.fill').forEach(x => { const f = $$('input', x), res = $('.res', x), see = $('.see', x), tidy = s => s.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.;]$/, ''); let tries = 0;
+    x.addEventListener('submit', e => { e.preventDefault(); let ok = 0; f.forEach(i => { const y = i.dataset.a.split('|').some(a => tidy(a) === tidy(i.value)); i.classList.toggle('yes', y); i.classList.toggle('no', !y); i.setAttribute('aria-invalid', !y); if (y) ok++; }); const all = ok === f.length; res.className = 'res ' + (all ? 'ok' : 'bad'); res.textContent = all ? m_('All correct.', 'Alla rätt.') : m_(`${ok} of ${f.length} correct. Change the marked ones and try again.`, `${ok} av ${f.length} rätt. Ändra de markerade och prova igen.`); if (all) passed(x._k); else if (++tries > 1) see.hidden = false; });
+    see.addEventListener('click', () => { res.className = 'res'; res.textContent = f.map(i => i.dataset.a.split('|')[0]).join('  ·  '); }); });
 
   /* level test: questions are drawn at random from the level */
   const test = $('.test'); if (test) {

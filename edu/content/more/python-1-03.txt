@@ -1,0 +1,456 @@
++++ More about functions ¦ Mer om funktioner
+## return-or-print | Return or print? ¦ Returnera eller skriva ut?
+`print` shows something to a person. `return` gives something back to the program, so that it can be used further. ¦ `print` visar något för en människa. `return` ger tillbaka något till programmet, så att det kan användas vidare.
+```
+def double(n):
+    return n * 2
+
+answer = double(4) + 1
+print(answer)    # 9
+```
+If `double` had only printed 8, there would have been nothing to add 1 to. A function without `return` gives back `None`. ¦ Om `double` bara hade skrivit ut 8 hade det inte funnits något att lägga 1 till. En funktion utan `return` ger tillbaka `None`.
+~~~py The program stops with an error, since `area` prints instead of returning. Fix it. ¦ Programmet stannar med ett fel, eftersom `area` skriver ut i stället för att returnera. Rätta det.
+def area(width, height):
+    print(width * height)
+
+total = 0
+total = area(3, 4)
+print("Two rooms:", total)
+--- check
+EQ('area(3, 4)', 12)
+EQ('area(2, 5) + area(1, 1)', 11)
+--- solution
+def area(width, height):
+    return width * height
+
+total = 0
+total = area(3, 4)
+print("Two rooms:", total)
+~~~
+? What does print(print("hi")) show? ¦ Vad visar print(print("hi"))?
+- hi
++ hi and then None ¦ hi och sedan None
+- hi hi
+= The inner print shows hi and gives back None, which the outer one shows. ¦ Den inre print visar hi och ger tillbaka None, som den yttre visar.
+## default-values | Values that are filled in for you ¦ Värden som fylls i åt dig
+A parameter may have a default value. The person who calls the function can then leave it out. ¦ En parameter kan ha ett standardvärde. Den som anropar funktionen kan då utelämna den.
+```
+def greet(name, greeting="Hello"):
+    return f"{greeting}, {name}!"
+
+print(greet("Mina"))                     # Hello, Mina!
+print(greet("Mina", greeting="Hi"))      # Hi, Mina!
+```
+Write the name of the parameter in the call when it is not obvious what the value means. `resize(800, keep=True)` says more than `resize(800, True)`. ¦ Skriv parameterns namn i anropet när det inte är uppenbart vad värdet betyder. `resize(800, keep=True)` säger mer än `resize(800, True)`.
+~~~py Write `price_with_vat(price, vat=25)` that adds VAT in percent. Books have 6 percent. ¦ Skriv `price_with_vat(price, vat=25)` som lägger på moms i procent. Böcker har 6 procent.
+def price_with_vat(price):
+    return price
+
+print(price_with_vat(100))
+--- check
+EQ('price_with_vat(100)', 125.0)
+EQ('price_with_vat(100, vat=6)', 106.0)
+EQ('price_with_vat(200, 12)', 224.0)
+--- solution
+def price_with_vat(price, vat=25):
+    return price + price * vat / 100
+
+print(price_with_vat(100))
+~~~
+? Why is def f(items=[]) a famous trap? ¦ Varför är def f(items=[]) en känd fälla?
+- Lists are not allowed there ¦ Listor är inte tillåtna där
++ The same list is reused in every call, so old things remain ¦ Samma lista återanvänds i varje anrop, så gamla saker blir kvar
+- The list becomes too long ¦ Listan blir för lång
+= Write items=None, and make a new list inside the function when it is None. ¦ Skriv items=None, och gör en ny lista inuti funktionen när den är None.
+## several-answers | Give back several answers ¦ Ge tillbaka flera svar
+A function can return several values with commas between them. The one who calls it unpacks them into several names. ¦ En funktion kan returnera flera värden med kommatecken mellan. Den som anropar packar upp dem i flera namn.
+```
+def share(sweets, friends):
+    return sweets // friends, sweets % friends
+
+each, left = share(17, 5)
+print(each, left)    # 3 2
+```
+~~~py Write `summary(values)` that returns the smallest, the largest and the average, in that order. ¦ Skriv `summary(values)` som returnerar det minsta, det största och medelvärdet, i den ordningen.
+def summary(values):
+    return min(values)
+
+print(summary([18, 21, 24]))
+--- check
+EQ('summary([18, 21, 24])', (18, 24, 21.0))
+EQ('summary([5])', (5, 5, 5.0))
+--- solution
+def summary(values):
+    return min(values), max(values), sum(values) / len(values)
+
+print(summary([18, 21, 24]))
+~~~
+? What happens with a, b = share(17, 5), if share returns three values? ¦ Vad händer med a, b = share(17, 5), om share returnerar tre värden?
+- The third is thrown away ¦ Det tredje kastas
++ You get a ValueError ¦ Du får ett ValueError
+- b becomes a list ¦ b blir en lista
+= The number of names must match the number of values. ¦ Antalet namn måste stämma med antalet värden.
+## inside-and-outside | What happens inside a function stays there ¦ Det som händer i en funktion stannar där
+A name that is created inside a function exists only there. Two functions can both have a variable called `total` without disturbing each other. ¦ Ett namn som skapas inuti en funktion finns bara där. Två funktioner kan båda ha en variabel som heter `total` utan att störa varandra.
+```
+total = 100
+
+def add(a, b):
+    total = a + b     # {{another total, only in here¦en annan total, bara här inne}}
+    return total
+
+print(add(1, 2))    # 3
+print(total)        # 100
+```
+Let everything a function needs come in through the parameters, and everything it finds out go out through `return`. Such functions can be tested, moved and trusted. ¦ Låt allt som en funktion behöver komma in genom parametrarna, och allt den kommer fram till gå ut genom `return`. Sådana funktioner går att testa, flytta och lita på.
+~~~py The function uses a variable from outside, so it can only be used for one player. Send in the points as a parameter instead, and return the new number. ¦ Funktionen använder en variabel utifrån, så den går bara att använda för en spelare. Skicka in poängen som en parameter i stället, och returnera det nya antalet.
+points = 10
+
+def bonus():
+    global points
+    points = points + 5
+
+bonus()
+print(points)
+--- check
+EQ('bonus(10)', 15)
+EQ('bonus(0)', 5)
+assert "global" not in src, '{{Take away global.¦Ta bort global.}}'
+--- solution
+def bonus(points):
+    return points + 5
+
+points = 10
+points = bonus(points)
+print(points)
+~~~
+? Why should you avoid global? ¦ Varför ska du undvika global?
+- It is forbidden ¦ Det är förbjudet
++ Any function may then change the value, and faults become hard to trace ¦ Vilken funktion som helst kan då ändra värdet, och fel blir svåra att spåra
+- It is slower ¦ Det är långsammare
+= With parameters and return you can see where the value goes. ¦ Med parametrar och return ser du vart värdet tar vägen.
+## describe-functions | Explain what the function does ¦ Förklara vad funktionen gör
+A text in three quotation marks right after `def` is called a **docstring**. `help(function)` shows it, and so do most editors. ¦ En text i tre citattecken direkt efter `def` kallas **docstring**. `help(funktion)` visar den, och det gör de flesta editorer också.
+```
+def bmi(weight_kg, height_m):
+    """Body mass index. Weight in kilos, height in metres."""
+    return weight_kg / height_m ** 2
+
+print(round(bmi(70, 1.75), 1))    # 22.9
+print(bmi.__doc__)
+```
+Tell what the reader cannot see from the name: units, limits, and what happens with odd values. ¦ Berätta det som läsaren inte kan se av namnet: enheter, gränser och vad som händer med udda värden.
+~~~py The function has a bad name and no explanation. Call it `litres_per_100km`, give the parameters names that say the unit, and write a docstring. ¦ Funktionen har ett dåligt namn och ingen förklaring. Kalla den `litres_per_100km`, ge parametrarna namn som säger enheten, och skriv en docstring.
+def calc(a, b):
+    return a / b * 100
+
+print(calc(35, 700))
+--- check
+EQ('litres_per_100km(35, 700)', 5.0)
+assert litres_per_100km.__doc__, '{{Write a docstring on the first line of the function.¦Skriv en docstring på funktionens första rad.}}'
+assert not {"a", "b"} & set(litres_per_100km.__code__.co_varnames), '{{Give the parameters names that explain them.¦Ge parametrarna namn som förklarar dem.}}'
+--- solution
+def litres_per_100km(litres, distance_km):
+    """Fuel consumption. Litres used and distance in kilometres."""
+    return litres / distance_km * 100
+
+print(litres_per_100km(35, 700))
+~~~
+? Which docstring is worth the most? ¦ Vilken docstring är mest värd?
+- """Calculates.""" ¦ """Räknar."""
+- """This is a function.""" ¦ """Det här är en funktion."""
++ """Speed in m/s. Returns 0 if the time is 0.""" ¦ """Hastighet i m/s. Returnerar 0 om tiden är 0."""
+= It says the unit and what happens in the odd case. ¦ Den säger enheten och vad som händer i specialfallet.
+## functions-together | Let functions use each other ¦ Låt funktioner använda varandra
+Large problems are solved by small functions that call each other. Each one does **one** thing. ¦ Stora problem löses av små funktioner som anropar varandra. Var och en gör **en** sak.
+```
+def is_weekend(day):
+    return day in ("sat", "sun")
+
+def ticket(age, day):
+    price = 60 if age < 18 else 120
+    return price + 20 if is_weekend(day) else price
+
+print(ticket(15, "sat"))    # 80
+```
+If you must use the word "and" to explain what a function does, it should probably be two. ¦ Om du måste använda ordet "och" för att förklara vad en funktion gör, borde den nog vara två.
+~~~py Write `is_leap(year)`, and use it in `days_in_february(year)`. A leap year can be divided by 4, but not by 100, unless it can be divided by 400. ¦ Skriv `is_leap(year)`, och använd den i `days_in_february(year)`. Ett skottår är delbart med 4, men inte med 100, om det inte är delbart med 400.
+def is_leap(year):
+    return False
+
+def days_in_february(year):
+    return 28
+
+print(days_in_february(2028))
+--- check
+EQ('is_leap(2028)', True)
+EQ('is_leap(1900)', False)
+EQ('is_leap(2000)', True)
+EQ('days_in_february(2028)', 29)
+EQ('days_in_february(2027)', 28)
+assert src.count("is_leap(") >= 2, '{{Use is_leap inside days_in_february.¦Använd is_leap inuti days_in_february.}}'
+--- solution
+def is_leap(year):
+    return year % 4 == 0 and year % 100 != 0 or year % 400 == 0
+
+def days_in_february(year):
+    return 29 if is_leap(year) else 28
+
+print(days_in_february(2028))
+~~~
+? The same five lines stand in three places in your program. What do you do? ¦ Samma fem rader står på tre ställen i ditt program. Vad gör du?
++ Make them a function ¦ Gör en funktion av dem
+- Leave them, they work ¦ Låter dem vara, de fungerar
+- Write a comment at each place ¦ Skriver en kommentar på varje ställe
+= Otherwise a fault must be corrected three times, and one is always forgotten. ¦ Annars måste ett fel rättas tre gånger, och ett glöms alltid bort.
+## any-number-of-values | Functions that take any number of values ¦ Funktioner som tar hur många värden som helst
+A star before the parameter collects all values. A star in the call spreads a list out. ¦ En stjärna före parametern samlar alla värden. En stjärna i anropet sprider ut en lista.
+```
+def average(*numbers):
+    return sum(numbers) / len(numbers)
+
+print(average(4, 6))          # 5.0
+print(average(1, 2, 3, 4))    # 2.5
+marks = [10, 20, 30]
+print(average(*marks))        # 20.0
+```
+~~~py `average()` without values stops with a ZeroDivisionError. Let it return 0 in that case. ¦ `average()` utan värden stannar med ett ZeroDivisionError. Låt den returnera 0 då.
+def average(*numbers):
+    return sum(numbers) / len(numbers)
+
+print(average(4, 6))
+--- check
+EQ('average()', 0)
+EQ('average(4, 6)', 5.0)
+EQ('average(*[1, 2, 3])', 2.0)
+--- solution
+def average(*numbers):
+    if not numbers:
+        return 0
+    return sum(numbers) / len(numbers)
+
+print(average(4, 6))
+~~~
+? What does print(*[1, 2, 3]) show? ¦ Vad visar print(*[1, 2, 3])?
+- [1, 2, 3]
++ 1 2 3
+- *123
+= The star spreads out the list, as if you had written print(1, 2, 3). ¦ Stjärnan sprider ut listan, som om du hade skrivit print(1, 2, 3).
++++ Your first lists ¦ Dina första listor
+## make-a-list | Many values under one name ¦ Många värden under ett namn
+A list keeps things in order. You make it with square brackets and pick things out with their number, just like letters in a text. ¦ En lista håller saker i ordning. Du gör den med hakparenteser och plockar ut saker med deras nummer, precis som bokstäver i en text.
+```
+colours = ["red", "green", "blue"]
+print(colours[0])       # red
+print(colours[-1])      # blue
+print(len(colours))     # 3
+colours[1] = "yellow"
+print(colours)          # ['red', 'yellow', 'blue']
+```
+Unlike a text, a list can be changed. ¦ Till skillnad från en text går en lista att ändra.
+~~~py Change the last thing in the list to `"tent"`, without counting how many there are. ¦ Ändra den sista saken i listan till `"tent"`, utan att räkna hur många det är.
+packing = ["map", "water", "knife", "umbrella"]
+print(packing)
+--- check
+EQ('packing', ["map", "water", "knife", "tent"])
+USES('[-1]')
+--- solution
+packing = ["map", "water", "knife", "umbrella"]
+packing[-1] = "tent"
+print(packing)
+~~~
+? A list has 5 things. What number does the last one have? ¦ En lista har 5 saker. Vilket nummer har den sista?
+- 5
++ 4
+- 0
+= Counting begins at 0. You can also write -1. ¦ Räkningen börjar på 0. Du kan också skriva -1.
+## add-and-remove | Add and remove ¦ Lägg till och ta bort
+| Write | It does | ¦ | Skriv | Det gör |
+| `things.append(x)` | adds x at the end | ¦ | `things.append(x)` | lägger till x sist |
+| `things.insert(0, x)` | puts x first | ¦ | `things.insert(0, x)` | lägger x först |
+| `things.remove(x)` | removes the first x | ¦ | `things.remove(x)` | tar bort det första x |
+| `things.pop()` | removes the last and gives it to you | ¦ | `things.pop()` | tar bort den sista och ger dig den |
+| `things.extend(more)` | adds everything in another list | ¦ | `things.extend(more)` | lägger till allt i en annan lista |
+These methods change the list itself and give back `None`. That is why `things = things.append(x)` destroys your list. ¦ De här metoderna ändrar själva listan och ger tillbaka `None`. Därför förstör `things = things.append(x)` din lista.
+~~~py A queue at the doctor's: Kim comes in last, then the first person is let in, and store that person in `next_one`. ¦ En kö hos läkaren: Kim ställer sig sist, sedan släpps den första personen in, och spara den personen i `next_one`.
+queue = ["Ada", "Bo", "Cia"]
+next_one = ""
+print(queue, next_one)
+--- check
+EQ('queue', ["Bo", "Cia", "Kim"])
+EQ('next_one', "Ada")
+USES('append', 'pop')
+--- solution
+queue = ["Ada", "Bo", "Cia"]
+queue.append("Kim")
+next_one = queue.pop(0)
+print(queue, next_one)
+~~~
+? What is x after x = [1, 2].append(3)? ¦ Vad är x efter x = [1, 2].append(3)?
+- [1, 2, 3]
++ None
+- 3
+= append changes the list and gives nothing back. ¦ append ändrar listan och ger inget tillbaka.
+## walk-through-a-list | Build a new list from an old one ¦ Bygg en ny lista av en gammal
+Begin with an empty list, walk through the old one and add what you want to have. ¦ Börja med en tom lista, gå igenom den gamla och lägg till det du vill ha.
+```
+prices = [100, 250, 80]
+sale = []
+for price in prices:
+    sale.append(price * 0.8)
+print(sale)    # [80.0, 200.0, 64.0]
+```
+~~~py Write `long_names(names)` that returns only the names with at least five letters, in capitals. ¦ Skriv `long_names(names)` som bara returnerar namnen med minst fem bokstäver, i versaler.
+def long_names(names):
+    result = []
+    return result
+
+print(long_names(["Ida", "Oscar", "Leo", "Fatima"]))
+--- check
+EQ('long_names(["Ida", "Oscar", "Leo", "Fatima"])', ["OSCAR", "FATIMA"])
+EQ('long_names([])', [])
+--- solution
+def long_names(names):
+    result = []
+    for name in names:
+        if len(name) >= 5:
+            result.append(name.upper())
+    return result
+
+print(long_names(["Ida", "Oscar", "Leo", "Fatima"]))
+~~~
+? Where should result = [] stand? ¦ Var ska result = [] stå?
++ Before the loop ¦ Före loopen
+- Inside the loop ¦ Inuti loopen
+- After the loop ¦ Efter loopen
+= Inside the loop the list would be emptied in every round. ¦ Inuti loopen skulle listan tömmas i varje varv.
+## sort-a-list | Put things in order ¦ Sätt saker i ordning
+`sorted(things)` gives a **new** list in order. `things.sort()` changes the list you have. ¦ `sorted(things)` ger en **ny** lista i ordning. `things.sort()` ändrar listan du har.
+```
+times = [12.9, 12.1, 12.4]
+print(sorted(times))                 # [12.1, 12.4, 12.9]
+print(sorted(times, reverse=True))   # [12.9, 12.4, 12.1]
+print(sorted(["bo", "Ada", "Cia"], key=str.lower))
+```
+With `key` you say what to sort by. `key=len` sorts words by length. ¦ Med `key` säger du vad det ska sorteras efter. `key=len` sorterar ord efter längd.
+~~~py Write `podium(times)` that returns the three best times, the fastest first, without changing the original list. ¦ Skriv `podium(times)` som returnerar de tre bästa tiderna, den snabbaste först, utan att ändra den ursprungliga listan.
+def podium(times):
+    times.sort()
+    return times
+
+results = [13.2, 12.1, 12.9, 12.4]
+print(podium(results), results)
+--- check
+_t = [13.2, 12.1, 12.9, 12.4]
+assert podium(_t) == [12.1, 12.4, 12.9], '{{Return the three fastest.¦Returnera de tre snabbaste.}}'
+assert _t == [13.2, 12.1, 12.9, 12.4], '{{The original list was changed. Use sorted().¦Den ursprungliga listan ändrades. Använd sorted().}}'
+--- solution
+def podium(times):
+    return sorted(times)[:3]
+
+results = [13.2, 12.1, 12.9, 12.4]
+print(podium(results), results)
+~~~
+? What does sorted(["10", "9", "2"]) give? ¦ Vad ger sorted(["10", "9", "2"])?
+- ['2', '9', '10']
++ ['10', '2', '9']
+- An error ¦ Ett fel
+= They are texts and are sorted letter by letter, so 1 comes before 2. Use key=int. ¦ De är texter och sorteras tecken för tecken, så 1 kommer före 2. Använd key=int.
+## copy-a-list | Two names for the same list ¦ Två namn på samma lista
+`b = a` does not make a copy. Both names point at the same list, like two address labels on the same house. ¦ `b = a` gör ingen kopia. Båda namnen pekar på samma lista, som två adresslappar på samma hus.
+```
+a = [1, 2, 3]
+b = a
+c = a.copy()
+a.append(4)
+print(b)    # [1, 2, 3, 4]
+print(c)    # [1, 2, 3]
+```
+This causes some of the most confusing faults in Python. Remember it the day a list changes "by itself". ¦ Det här orsakar några av de mest förvirrande felen i Python. Kom ihåg det den dag en lista ändras "av sig själv".
+~~~py The game saves the board before each move, so that you can undo. But undo does not work. Fix one line. ¦ Spelet sparar brädet före varje drag, så att man kan ångra. Men ångra fungerar inte. Rätta en rad.
+board = ["-", "-", "-"]
+saved = board
+board[0] = "X"
+board = saved
+print(board)
+--- check
+EQ('board', ["-", "-", "-"])
+assert 'board[0] = "X"' in src, '{{Leave the move in place and fix the saving.¦Låt draget vara kvar och rätta sparandet.}}'
+--- solution
+board = ["-", "-", "-"]
+saved = board.copy()
+board[0] = "X"
+board = saved
+print(board)
+~~~
+? A function receives a list and does things.append(1). Does the caller's list change? ¦ En funktion tar emot en lista och gör things.append(1). Ändras listan hos den som anropade?
++ Yes, it is the same list ¦ Ja, det är samma lista
+- No, functions get copies ¦ Nej, funktioner får kopior
+= Python passes on the thing itself, not a copy. ¦ Python skickar vidare själva saken, inte en kopia.
+## lists-in-lists | Boards, grids and tables ¦ Bräden, rutnät och tabeller
+A list can contain lists. The first number chooses the row and the second the column. ¦ En lista kan innehålla listor. Det första numret väljer raden och det andra kolumnen.
+```
+board = [["X", "O", " "],
+         [" ", "X", " "],
+         ["O", " ", "X"]]
+print(board[0][1])    # O
+for row in board:
+    print("|".join(row))
+```
+~~~py Write `count_mines(grid)` that counts how many `*` there are in the whole grid. ¦ Skriv `count_mines(grid)` som räknar hur många `*` det finns i hela rutnätet.
+def count_mines(grid):
+    mines = 0
+    return mines
+
+print(count_mines([["*", ".", "."], [".", "*", "*"]]))
+--- check
+EQ('count_mines([["*", ".", "."], [".", "*", "*"]])', 3)
+EQ('count_mines([["."]])', 0)
+EQ('count_mines([])', 0)
+--- solution
+def count_mines(grid):
+    mines = 0
+    for row in grid:
+        for square in row:
+            if square == "*":
+                mines += 1
+    return mines
+
+print(count_mines([["*", ".", "."], [".", "*", "*"]]))
+~~~
+? How do you reach the bottom left corner of a board with 3 rows? ¦ Hur når du nedre vänstra hörnet på ett bräde med 3 rader?
++ board[2][0]
+- board[0][2]
+- board[3][1]
+= Row number 2 is the third one, and column number 0 is the first one. ¦ Rad nummer 2 är den tredje, och kolumn nummer 0 är den första.
+## list-questions | Ask a list questions ¦ Ställ frågor till en lista
+Many loops are not needed, since Python already knows the answers. ¦ Många loopar behövs inte, eftersom Python redan kan svaren.
+```
+marks = [12, 18, 9, 15]
+print(max(marks), min(marks), sum(marks))    # 18 9 54
+print(15 in marks)                           # True
+print(marks.index(9))                        # 2
+print(any(m < 10 for m in marks))            # {{True, at least one¦True, minst en}}
+print(all(m >= 10 for m in marks))           # {{False, not every one¦False, inte alla}}
+```
+~~~py Everyone must have at least 10 points and somebody must have at least 18 for the class to get a prize. Write `prize(marks)`. An empty class gets no prize. ¦ Alla måste ha minst 10 poäng och någon måste ha minst 18 för att klassen ska få ett pris. Skriv `prize(marks)`. En tom klass får inget pris.
+def prize(marks):
+    return max(marks) >= 18
+
+print(prize([12, 18, 9, 15]))
+--- check
+EQ('prize([12, 18, 9, 15])', False)
+EQ('prize([12, 18, 10])', True)
+EQ('prize([12, 17])', False)
+EQ('prize([])', False)
+--- solution
+def prize(marks):
+    return all(m >= 10 for m in marks) and any(m >= 18 for m in marks)
+
+print(prize([12, 18, 9, 15]))
+~~~
+? What does all([]) give? ¦ Vad ger all([])?
++ True
+- False
+- An error ¦ Ett fel
+= Nothing in the list is false. Think about whether an empty list should count as approved in your program. ¦ Inget i listan är falskt. Tänk efter om en tom lista ska räknas som godkänd i ditt program.

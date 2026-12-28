@@ -1,0 +1,571 @@
++++ The standard library ¦ Standardbiblioteket
+## statistics-module | Averages that tell the truth ¦ Medelvärden som talar sanning
+One very large value can pull the average far away from what is normal. The **median**, the value in the middle, is calmer. ¦ Ett enda mycket stort värde kan dra medelvärdet långt från det normala. **Medianen**, värdet i mitten, är lugnare.
+```
+import statistics as st
+pay = [28, 30, 31, 32, 200]
+print(st.mean(pay))              # 64.2
+print(st.median(pay))            # 31
+print(round(st.stdev([10, 12, 11, 13]), 2))   # 1.29
+```
+The standard deviation says how much the values usually differ from the average. ¦ Standardavvikelsen säger hur mycket värdena brukar skilja sig från medelvärdet.
+~~~py Write `outliers(values)` that returns the values that lie more than two standard deviations from the average. ¦ Skriv `outliers(values)` som returnerar de värden som ligger mer än två standardavvikelser från medelvärdet.
+import statistics as st
+
+def outliers(values):
+    return []
+
+print(outliers([20, 21, 19, 20, 22, 20, 21, 45]))
+--- check
+EQ('outliers([20, 21, 19, 20, 22, 20, 21, 45])', [45])
+EQ('outliers([20, 21, 19, 20])', [])
+--- solution
+import statistics as st
+
+def outliers(values):
+    middle, spread = st.mean(values), st.stdev(values)
+    return [v for v in values if abs(v - middle) > 2 * spread]
+
+print(outliers([20, 21, 19, 20, 22, 20, 21, 45]))
+~~~
+? A newspaper writes about what people "normally" earn. Which measure is fairest? ¦ En tidning skriver om vad folk "normalt" tjänar. Vilket mått är rättvisast?
+- The average ¦ Medelvärdet
++ The median ¦ Medianen
+- The largest ¦ Det största
+= Half earn more and half earn less, no matter how rich the richest are. ¦ Hälften tjänar mer och hälften mindre, hur rika de rikaste än är.
+## itertools | Combine and chain ¦ Kombinera och kedja
+`itertools` has building blocks for loops. They spare you loops inside loops. ¦ `itertools` har byggstenar för loopar. De sparar dig loopar inuti loopar.
+```
+from itertools import combinations, product, chain, pairwise
+print(list(combinations("ABC", 2)))      # [('A', 'B'), ('A', 'C'), ('B', 'C')]
+print(len(list(product([0, 1], repeat=3))))   # 8
+print(list(chain([1, 2], [3])))          # [1, 2, 3]
+print([b - a for a, b in pairwise([3, 7, 12])])   # [4, 5]
+```
+~~~py Every team should meet every other team once. Write `matches(teams)` that returns texts such as `A - B`. ¦ Varje lag ska möta varje annat lag en gång. Skriv `matches(teams)` som returnerar texter som `A - B`.
+from itertools import combinations
+
+def matches(teams):
+    return [f"{a} - {b}" for a in teams for b in teams]
+
+print(matches(["A", "B", "C"]))
+--- check
+EQ('matches(["A", "B", "C"])', ["A - B", "A - C", "B - C"])
+EQ('len(matches(list("ABCDEF")))', 15)
+--- solution
+from itertools import combinations
+
+def matches(teams):
+    return [f"{a} - {b}" for a, b in combinations(teams, 2)]
+
+print(matches(["A", "B", "C"]))
+~~~
+? You want both A - B at home and B - A away. Which one do you use? ¦ Du vill ha både A - B hemma och B - A borta. Vilken använder du?
+- combinations
++ permutations
+- chain
+= permutations gives both orders. ¦ permutations ger båda ordningarna.
+## exact-money | Exact numbers with Decimal ¦ Exakta tal med Decimal
+`Decimal` counts like you do on paper. Make it from **text**, otherwise the error from `float` follows along. ¦ `Decimal` räknar som du gör på papper. Gör den av **text**, annars följer felet från `float` med.
+```
+from decimal import Decimal, ROUND_HALF_UP
+print(Decimal("0.10") + Decimal("0.20"))    # 0.30
+print(Decimal("2.675").quantize(Decimal("0.01"), ROUND_HALF_UP))   # 2.68
+print(round(2.675, 2))                      # 2.67
+```
+~~~py Split a bill so that the parts add up exactly. Write `split(amount, people)` with whole öre: the ones who come first pay the öre left over. ¦ Dela en nota så att delarna stämmer exakt. Skriv `split(amount, people)` med hela ören: de som kommer först betalar de ören som blir över.
+from decimal import Decimal
+
+def split(amount, people):
+    return [round(float(amount) / people, 2)] * people
+
+print(split("100.00", 3))
+--- check
+EQ('split("100.00", 3)', [Decimal("33.34"), Decimal("33.33"), Decimal("33.33")])
+EQ('sum(split("99.99", 7))', Decimal("99.99"))
+EQ('split("10.00", 2)', [Decimal("5.00"), Decimal("5.00")])
+--- solution
+from decimal import Decimal
+
+def split(amount, people):
+    ore = int(Decimal(amount) * 100)
+    each, left = divmod(ore, people)
+    return [Decimal(each + (1 if n < left else 0)) / 100 for n in range(people)]
+
+print(split("100.00", 3))
+~~~
+? What does Decimal(0.1) == Decimal("0.1") give? ¦ Vad ger Decimal(0.1) == Decimal("0.1")?
+- True
++ False
+= Decimal(0.1) shows the small error in the float: 0.1000000000000000055... ¦ Decimal(0.1) visar det lilla felet i float: 0.1000000000000000055...
+## command-line-programs | Programs with options ¦ Program med alternativ
+`argparse` turns a script into a real command: it reads the options, checks them, and writes the help text for you. ¦ `argparse` gör ett skript till ett riktigt kommando: det läser alternativen, kontrollerar dem och skriver hjälptexten åt dig.
+```
+import argparse
+p = argparse.ArgumentParser(description="Resize pictures")
+p.add_argument("folder")
+p.add_argument("--width", type=int, default=800, help="in pixels")
+p.add_argument("--dry-run", action="store_true")
+a = p.parse_args(["pics", "--width", "400"])
+print(a.folder, a.width, a.dry_run)    # pics 400 False
+```
+In a real program you write `parse_args()` without a list. Then it reads what was typed after the name of the program. ¦ I ett riktigt program skriver du `parse_args()` utan lista. Då läser den det som skrevs efter programmets namn.
+~~~py Write `options(arguments)` for a program that is called `report 2026 --month 3 --verbose`. The year is an int, the month 1 to 12 with 1 as default, and verbose is on or off. ¦ Skriv `options(arguments)` för ett program som anropas `report 2026 --month 3 --verbose`. Året är en int, månaden 1 till 12 med 1 som standard, och verbose är på eller av.
+import argparse
+
+def options(arguments):
+    p = argparse.ArgumentParser(prog="report")
+    p.add_argument("year")
+    return p.parse_args(arguments)
+
+print(options(["2026"]))
+--- check
+EQ('vars(options(["2026", "--month", "3", "--verbose"]))', {"year": 2026, "month": 3, "verbose": True})
+EQ('vars(options(["2027"]))', {"year": 2027, "month": 1, "verbose": False})
+RAISES('options(["2026", "--month", "13"])', SystemExit)
+--- solution
+import argparse
+
+def options(arguments):
+    p = argparse.ArgumentParser(prog="report")
+    p.add_argument("year", type=int)
+    p.add_argument("--month", type=int, default=1, choices=range(1, 13))
+    p.add_argument("--verbose", action="store_true")
+    return p.parse_args(arguments)
+
+print(options(["2026"]))
+~~~
+? What is the point of --dry-run? ¦ Vad är poängen med --dry-run?
+- The program runs faster ¦ Programmet går snabbare
++ To see what would happen without anything being changed ¦ Att se vad som skulle hända utan att något ändras
+= Build it into every program that deletes, moves or sends. ¦ Bygg in det i varje program som tar bort, flyttar eller skickar.
+## environment-variables | Settings and secrets outside the code ¦ Inställningar och hemligheter utanför koden
+Passwords and keys must not stand in the code, since the code is copied and shared. Read them from **environment variables**. ¦ Lösenord och nycklar ska inte stå i koden, eftersom koden kopieras och delas. Läs dem från **miljövariabler**.
+```
+import os
+os.environ["APP_PORT"] = "8080"          # {{normally set outside¦sätts normalt utanför}}
+print(int(os.environ.get("APP_PORT", "80")))   # 8080
+print(os.environ.get("APP_NAME", "demo"))      # demo
+```
+Everything in the environment is text. The text `"False"` is therefore true in an `if`. ¦ Allt i miljön är text. Texten `"False"` är därför sann i ett `if`.
+~~~py Write `flag(name)` that gives True for `1`, `true`, `yes` and `on` regardless of case, and False for everything else and when it is missing. ¦ Skriv `flag(name)` som ger True för `1`, `true`, `yes` och `on` oavsett versaler, och False för allt annat och när den saknas.
+import os
+
+def flag(name):
+    return bool(os.environ.get(name))
+
+os.environ["DEBUG"] = "False"
+print(flag("DEBUG"))
+--- check
+for _v, _w in (("False", False), ("0", False), ("TRUE", True), ("on", True), ("1", True), ("", False)):
+    os.environ["LAB_X"] = _v
+    assert flag("LAB_X") is _w, f'{{With the value¦Med värdet}} {_v!r} {{the answer should be¦ska svaret vara}} {_w}.'
+del os.environ["LAB_X"]
+EQ('flag("LAB_X")', False)
+--- solution
+import os
+
+def flag(name):
+    return os.environ.get(name, "").lower() in ("1", "true", "yes", "on")
+
+os.environ["DEBUG"] = "False"
+print(flag("DEBUG"))
+~~~
+? You happened to publish a key on GitHub and deleted it a minute later. What do you do? ¦ Du råkade publicera en nyckel på GitHub och tog bort den en minut senare. Vad gör du?
+- Nothing, it is gone ¦ Ingenting, den är borta
++ Make a new key and switch off the old one ¦ Gör en ny nyckel och stänger av den gamla
+= The history remains, and robots find keys within seconds. ¦ Historiken finns kvar, och robotar hittar nycklar inom sekunder.
+## run-other-programs | Start other programs ¦ Starta andra program
+`subprocess.run` starts a program, waits, and gives you what it printed. ¦ `subprocess.run` startar ett program, väntar och ger dig det som det skrev ut.
+```
+# no-run
+import subprocess
+r = subprocess.run(["git", "status", "--short"], capture_output=True, text=True, timeout=30)
+if r.returncode != 0:
+    print("git failed:", r.stderr)
+print(r.stdout)
+```
+Send the command as a **list**. With `shell=True` and a text, a file name such as `x; rm -rf ~` can become a command of its own. ¦ Skicka kommandot som en **lista**. Med `shell=True` och en text kan ett filnamn som `x; rm -rf ~` bli ett eget kommando.
+~~~py The browser cannot start other programs, so here you build the command. Write `ping(host, count)` that returns the list for `ping -c 3 example.com`. Host names may only have letters, digits, dots and hyphens and not begin with a hyphen. Otherwise raise `ValueError`. ¦ Webbläsaren kan inte starta andra program, så här bygger du kommandot. Skriv `ping(host, count)` som returnerar listan för `ping -c 3 example.com`. Datornamn får bara ha bokstäver, siffror, punkter och bindestreck och inte börja med ett bindestreck. Ge annars `ValueError`.
+import re
+
+def ping(host, count):
+    return f"ping -c {count} {host}"
+
+print(ping("example.com", 3))
+--- check
+EQ('ping("example.com", 3)', ["ping", "-c", "3", "example.com"])
+RAISES('ping("x; rm -rf ~", 1)', ValueError)
+RAISES('ping("-f", 1)', ValueError)
+RAISES('ping("", 1)', ValueError)
+--- solution
+import re
+
+def ping(host, count):
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.-]*", host):
+        raise ValueError(f"not a host name: {host!r}")
+    return ["ping", "-c", str(count), host]
+
+print(ping("example.com", 3))
+~~~
+? What does returncode 0 mean? ¦ Vad betyder returncode 0?
++ The program finished without errors ¦ Programmet blev klart utan fel
+- The program printed nothing ¦ Programmet skrev inget
+- The program was not found ¦ Programmet hittades inte
+= Everything other than 0 means that something went wrong. ¦ Allt annat än 0 betyder att något gick fel.
+## fingerprints | Fingerprints of files ¦ Fingeravtryck av filer
+A **hash** is a short fingerprint of any amount of data. If a single character changes, the whole fingerprint changes. ¦ En **hash** är ett kort fingeravtryck av hur mycket data som helst. Om ett enda tecken ändras blir hela fingeravtrycket ett annat.
+```
+import hashlib
+print(hashlib.sha256(b"hello").hexdigest()[:16])    # 2cf24dba5fb0a30e
+print(hashlib.sha256(b"hello!").hexdigest()[:16])   # ce06092fb948d9ff
+```
+It is used for seeing whether a download is whole, for finding duplicates, and for seeing whether a file has been changed. For passwords you need a slow kind, such as `scrypt`. ¦ Det används för att se om en nedladdning är hel, för att hitta dubbletter och för att se om en fil har ändrats. Till lösenord behövs en långsam sort, till exempel `scrypt`.
+~~~py Write `duplicates(files)`, where `files` is a dictionary with name and content (bytes). Return a sorted list of groups with names that have the same content. ¦ Skriv `duplicates(files)`, där `files` är en ordbok med namn och innehåll (byte). Returnera en sorterad lista med grupper av namn som har samma innehåll.
+import hashlib
+
+def duplicates(files):
+    return []
+
+print(duplicates({"a.jpg": b"cat", "b.jpg": b"dog", "c.jpg": b"cat"}))
+--- check
+EQ('duplicates({"a.jpg": b"cat", "b.jpg": b"dog", "c.jpg": b"cat"})', [["a.jpg", "c.jpg"]])
+EQ('duplicates({"a": b"1", "b": b"2"})', [])
+EQ('duplicates({"d": b"x", "a": b"y", "c": b"x", "b": b"y"})', [["a", "b"], ["c", "d"]])
+--- solution
+import hashlib
+
+def duplicates(files):
+    groups = {}
+    for name in sorted(files):
+        mark = hashlib.sha256(files[name]).hexdigest()
+        groups.setdefault(mark, []).append(name)
+    return sorted(g for g in groups.values() if len(g) > 1)
+
+print(duplicates({"a.jpg": b"cat", "b.jpg": b"dog", "c.jpg": b"cat"}))
+~~~
+? Can you get the file back from its SHA-256? ¦ Kan du få tillbaka filen från dess SHA-256?
+- Yes, with the right key ¦ Ja, med rätt nyckel
++ No, it only works in one direction ¦ Nej, det går bara åt ett håll
+= It is a fingerprint, not encryption. ¦ Det är ett fingeravtryck, inte kryptering.
++++ Objects in depth ¦ Mer om objekt
+## readable-objects | Objects that can be read ¦ Objekt som går att läsa
+Without help an object prints as `<__main__.Pump object at 0x7f...>`. Write `__repr__`, and every fault search becomes easier. ¦ Utan hjälp skrivs ett objekt ut som `<__main__.Pump object at 0x7f...>`. Skriv `__repr__`, så blir varje felsökning lättare.
+```
+class Pump:
+    def __init__(self, name, bar):
+        self.name, self.bar = name, bar
+    def __repr__(self):
+        return f"Pump({self.name!r}, {self.bar})"
+print([Pump("P1", 2.5)])    # [Pump('P1', 2.5)]
+```
+`__repr__` is for programmers and should look like the code that makes the object. `__str__` is for people. ¦ `__repr__` är för programmerare och bör se ut som koden som skapar objektet. `__str__` är för människor.
+~~~py Give `Temperature` a `__repr__` such as `Temperature(21.5)` and a `__str__` such as `21.5 °C`. ¦ Ge `Temperature` en `__repr__` som `Temperature(21.5)` och en `__str__` som `21.5 °C`.
+class Temperature:
+    def __init__(self, degrees):
+        self.degrees = degrees
+
+print(Temperature(21.5))
+--- check
+EQ('repr(Temperature(21.5))', 'Temperature(21.5)')
+EQ('str(Temperature(21.5))', '21.5 °C')
+--- solution
+class Temperature:
+    def __init__(self, degrees):
+        self.degrees = degrees
+
+    def __repr__(self):
+        return f"Temperature({self.degrees})"
+
+    def __str__(self):
+        return f"{self.degrees} °C"
+
+print(Temperature(21.5))
+~~~
+? Which one is used when you print a list of objects? ¦ Vilken används när du skriver ut en lista med objekt?
+- __str__
++ __repr__
+= Lists show their contents with repr. If you write only one of them, write __repr__. ¦ Listor visar sitt innehåll med repr. Om du bara skriver en av dem, skriv __repr__.
+## dataclasses | Classes that write themselves ¦ Klasser som skriver sig själva
+Many classes only hold values. `@dataclass` writes `__init__`, `__repr__` and comparison for you. ¦ Många klasser håller bara värden. `@dataclass` skriver `__init__`, `__repr__` och jämförelse åt dig.
+```
+from dataclasses import dataclass, field
+
+@dataclass
+class Order:
+    id: int
+    customer: str
+    rows: list = field(default_factory=list)
+
+a = Order(1, "Ada")
+print(a)                       # Order(id=1, customer='Ada', rows=[])
+print(a == Order(1, "Ada"))    # True
+```
+Lists need `field(default_factory=list)`, so that every object gets a list of its own. With `@dataclass(frozen=True)` the values cannot be changed afterwards. ¦ Listor behöver `field(default_factory=list)`, så att varje objekt får en egen lista. Med `@dataclass(frozen=True)` går värdena inte att ändra efteråt.
+~~~py Make `Product` a dataclass with `name`, `price` and `stock`, which is 0 if nothing is said. Add the method `value()` that gives price times stock. ¦ Gör `Product` till en dataclass med `name`, `price` och `stock`, som är 0 om inget sägs. Lägg till metoden `value()` som ger pris gånger lager.
+class Product:
+    pass
+
+print(Product())
+--- check
+EQ('repr(Product("bolt", 2.5))', "Product(name='bolt', price=2.5, stock=0)")
+EQ('Product("bolt", 2.5, 10).value()', 25.0)
+EQ('Product("a", 1) == Product("a", 1)', True)
+--- solution
+from dataclasses import dataclass
+
+@dataclass
+class Product:
+    name: str
+    price: float
+    stock: int = 0
+
+    def value(self):
+        return self.price * self.stock
+
+print(Product("bolt", 2.5, 10))
+~~~
+? When is a dataclass the wrong choice? ¦ När är en dataclass fel val?
+- When there are three values ¦ När det är tre värden
++ When the object mostly does things and hides how ¦ När objektet mest gör saker och döljer hur
+- When the values have types ¦ När värdena har typer
+= A dataclass is at its best as a tidy container for values. ¦ En dataclass är som bäst som en prydlig behållare för värden.
+## inheritance | Build on another class ¦ Bygg vidare på en annan klass
+A class can inherit everything from another one and change only what differs. `super()` calls the original. ¦ En klass kan ärva allt från en annan och bara ändra det som skiljer. `super()` anropar originalet.
+```
+class Sensor:
+    def __init__(self, name): self.name = name
+    def read(self): return 0
+    def report(self): return f"{self.name}: {self.read()}"
+
+class Thermometer(Sensor):
+    def read(self): return 21.5
+
+print(Thermometer("hall").report())    # hall: 21.5
+```
+Notice that `report` was written once, but still uses the new `read`. ¦ Lägg märke till att `report` skrevs en gång, men ändå använder det nya `read`.
+~~~py `SavingsAccount` should inherit from `Account`, but refuse withdrawals that make the balance less than zero. Use `super()` for the rest. ¦ `SavingsAccount` ska ärva från `Account`, men vägra uttag som gör saldot mindre än noll. Använd `super()` till resten.
+class Account:
+    def __init__(self, balance=0):
+        self.balance = balance
+
+    def withdraw(self, amount):
+        self.balance -= amount
+        return self.balance
+
+class SavingsAccount(Account):
+    pass
+
+print(SavingsAccount(100).withdraw(30))
+--- check
+EQ('SavingsAccount(100).withdraw(30)', 70)
+RAISES('SavingsAccount(100).withdraw(101)', ValueError)
+EQ('Account(100).withdraw(101)', -1)
+USES('super()')
+--- solution
+class Account:
+    def __init__(self, balance=0):
+        self.balance = balance
+
+    def withdraw(self, amount):
+        self.balance -= amount
+        return self.balance
+
+class SavingsAccount(Account):
+    def withdraw(self, amount):
+        if amount > self.balance:
+            raise ValueError("not enough money")
+        return super().withdraw(amount)
+
+print(SavingsAccount(100).withdraw(30))
+~~~
+? When does inheritance suit? ¦ När passar arv?
++ When you can say that B is a kind of A ¦ När du kan säga att B är ett slags A
+- When B needs a function from A ¦ När B behöver en funktion från A
+- Always ¦ Alltid
+= A car is a vehicle, but a car has an engine. For "has", put the object inside instead. ¦ En bil är ett fordon, men en bil har en motor. För "har", lägg objektet inuti i stället.
+## composition | Objects made of objects ¦ Objekt gjorda av objekt
+Large things are built by putting objects inside each other. It is called **composition** and bends more easily than inheritance. ¦ Stora saker byggs genom att lägga objekt i varandra. Det kallas **komposition** och är smidigare än arv.
+```
+class Engine:
+    def start(self): return "engine on"
+class Lights:
+    def on(self): return "lights on"
+class Car:
+    def __init__(self, engine, lights): self.engine, self.lights = engine, lights
+    def start(self): return [self.engine.start(), self.lights.on()]
+print(Car(Engine(), Lights()).start())    # ['engine on', 'lights on']
+```
+Since the engine is sent in, you can replace it with a pretend engine in a test. ¦ Eftersom motorn skickas in kan du byta den mot en låtsasmotor i ett test.
+~~~py `Alarm` creates its own e-mail sender, so it cannot be tested without sending real letters. Let it receive the sender instead: `Alarm(sender)`. ¦ `Alarm` skapar sin egen mejlsändare, så den går inte att testa utan att skicka riktiga mejl. Låt den ta emot sändaren i stället: `Alarm(sender)`.
+class RealMail:
+    def send(self, text):
+        raise RuntimeError("a real letter was sent")
+
+class Alarm:
+    def __init__(self):
+        self.sender = RealMail()
+
+    def check(self, temperature):
+        if temperature > 80:
+            self.sender.send(f"Too hot: {temperature}")
+
+Alarm().check(20)
+--- check
+class _P:
+    def __init__(self): self.sent = []
+    def send(self, t): self.sent.append(t)
+_p = _P(); Alarm(_p).check(90); Alarm(_p).check(20)
+assert _p.sent == ["Too hot: 90"], f'{{The pretend sender received¦Låtsassändaren fick}} {_p.sent}'
+--- solution
+class RealMail:
+    def send(self, text):
+        raise RuntimeError("a real letter was sent")
+
+class Alarm:
+    def __init__(self, sender):
+        self.sender = sender
+
+    def check(self, temperature):
+        if temperature > 80:
+            self.sender.send(f"Too hot: {temperature}")
+
+Alarm(RealMail()).check(20)
+~~~
+? What is it called when an object receives what it needs from outside? ¦ Vad kallas det när ett objekt får det som det behöver utifrån?
+- Inheritance ¦ Arv
++ Dependency injection
+- Recursion ¦ Rekursion
+= A difficult name for something simple: send it in as a parameter. ¦ Ett svårt namn på något enkelt: skicka in det som en parameter.
+## properties | Values with a guard ¦ Värden med en vakt
+With `@property` a method looks like an ordinary value. With a setter you can check before something is changed. ¦ Med `@property` ser en metod ut som ett vanligt värde. Med en setter kan du kontrollera innan något ändras.
+```
+class Rectangle:
+    def __init__(self, w, h): self.w, self.h = w, h
+    @property
+    def area(self): return self.w * self.h
+r = Rectangle(3, 4)
+r.w = 10
+print(r.area)    # 40
+```
+The area is never wrong, since it is worked out when it is asked for. ¦ Arean blir aldrig fel, eftersom den räknas ut när någon frågar.
+~~~py `level` in a tank must always be 0 to 100. Make it a property with a setter that raises `ValueError` for anything else. ¦ `level` i en tank måste alltid vara 0 till 100. Gör den till en property med en setter som ger `ValueError` för allt annat.
+class Tank:
+    def __init__(self, level):
+        self.level = level
+
+t = Tank(50)
+t.level = 80
+print(t.level)
+--- check
+EQ('Tank(50).level', 50)
+RAISES('Tank(101)', ValueError)
+RAISES('setattr(Tank(5), "level", -1)', ValueError)
+_k = Tank(5); _k.level = 100
+assert _k.level == 100, '{{100 should be allowed.¦100 ska vara tillåtet.}}'
+--- solution
+class Tank:
+    def __init__(self, level):
+        self.level = level
+
+    @property
+    def level(self):
+        return self._level
+
+    @level.setter
+    def level(self, value):
+        if not 0 <= value <= 100:
+            raise ValueError(f"level must be 0 to 100, got {value}")
+        self._level = value
+
+t = Tank(50)
+t.level = 80
+print(t.level)
+~~~
+? What does the underscore in self._level mean? ¦ Vad betyder understrecket i self._level?
+- The value is encrypted ¦ Värdet är krypterat
++ Please do not touch this from outside ¦ Rör inte det här utifrån, tack
+- The value is a constant ¦ Värdet är en konstant
+= It is an agreement between programmers. Python does not prevent anyone. ¦ Det är en överenskommelse mellan programmerare. Python hindrar ingen.
+## operators-for-objects | Teach objects + and < ¦ Lär objekt + och <
+Behind `+` is the method `__add__`, behind `==` is `__eq__`, behind `<` is `__lt__`, and behind `len()` is `__len__`. Write them, and your objects feel like built-in ones. ¦ Bakom `+` finns metoden `__add__`, bakom `==` finns `__eq__`, bakom `<` finns `__lt__`, och bakom `len()` finns `__len__`. Skriv dem, så känns dina objekt som inbyggda.
+```
+class Money:
+    def __init__(self, ore): self.ore = ore
+    def __add__(self, other): return Money(self.ore + other.ore)
+    def __lt__(self, other): return self.ore < other.ore
+    def __repr__(self): return f"{self.ore / 100:.2f} kr"
+print(Money(250) + Money(1075))                     # 13.25 kr
+print(sorted([Money(500), Money(99)]))              # [0.99 kr, 5.00 kr]
+```
+~~~py Write `Vector(x, y)` that can be added with `+`, compared with `==`, and printed as `Vector(1, 2)`. ¦ Skriv `Vector(x, y)` som kan adderas med `+`, jämföras med `==` och skrivas ut som `Vector(1, 2)`.
+class Vector:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+print(Vector(1, 2))
+--- check
+EQ('repr(Vector(1, 2) + Vector(3, 4))', 'Vector(4, 6)')
+EQ('Vector(1, 2) == Vector(1, 2)', True)
+EQ('Vector(1, 2) == Vector(2, 1)', False)
+EQ('Vector(1, 2) == "text"', False)
+--- solution
+class Vector:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+    def __add__(self, other):
+        return Vector(self.x + other.x, self.y + other.y)
+
+    def __eq__(self, other):
+        return isinstance(other, Vector) and (self.x, self.y) == (other.x, other.y)
+
+    def __repr__(self):
+        return f"Vector({self.x}, {self.y})"
+
+print(Vector(1, 2) + Vector(3, 4))
+~~~
+? Without __eq__, what does Vector(1, 2) == Vector(1, 2) give? ¦ Utan __eq__, vad ger Vector(1, 2) == Vector(1, 2)?
+- True
++ False
+- An error ¦ Ett fel
+= Then Python asks only whether it is the very same object. ¦ Då frågar Python bara om det är exakt samma objekt.
+## class-methods | Other ways to create objects ¦ Andra sätt att skapa objekt
+A `@classmethod` belongs to the class and not to a single object. The most common use is an extra way to create objects, for example from text. ¦ En `@classmethod` hör till klassen och inte till ett enskilt objekt. Vanligast är att använda den som ett extra sätt att skapa objekt, till exempel från text.
+```
+class Colour:
+    def __init__(self, r, g, b): self.rgb = (r, g, b)
+    @classmethod
+    def from_hex(cls, text):
+        return cls(*bytes.fromhex(text.lstrip("#")))
+print(Colour.from_hex("#ff8000").rgb)    # (255, 128, 0)
+```
+~~~py Add `Time.from_text("08:45")` and the method `minutes()` that gives minutes since midnight. ¦ Lägg till `Time.from_text("08:45")` och metoden `minutes()` som ger minuter sedan midnatt.
+class Time:
+    def __init__(self, hour, minute):
+        self.hour, self.minute = hour, minute
+
+print(Time(8, 45).hour)
+--- check
+EQ('Time.from_text("08:45").minutes()', 525)
+EQ('Time(0, 0).minutes()', 0)
+EQ('type(Time.from_text("23:59")).__name__', 'Time')
+--- solution
+class Time:
+    def __init__(self, hour, minute):
+        self.hour, self.minute = hour, minute
+
+    @classmethod
+    def from_text(cls, text):
+        hour, minute = text.split(":")
+        return cls(int(hour), int(minute))
+
+    def minutes(self):
+        return self.hour * 60 + self.minute
+
+print(Time.from_text("08:45").minutes())
+~~~
+? Why cls(...) and not Colour(...) in the method? ¦ Varför cls(...) och inte Colour(...) i metoden?
+- It is shorter ¦ Det är kortare
++ Then it also works for classes that inherit ¦ Då fungerar det också för klasser som ärver
+= cls is the class that the method was called on. ¦ cls är den klass som metoden anropades på.

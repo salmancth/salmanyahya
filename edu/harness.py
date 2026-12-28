@@ -25,7 +25,24 @@ async def lab_run(src, check, lang='en'):
             res['line'] = e.lineno if isinstance(e, SyntaxError) else next((f.lineno for f in reversed(traceback.extract_tb(e.__traceback__)) if f.filename == 'your code'), None)
         res['out'] = buf.getvalue()[:20000]
         if check and not res['error']:
-            ns.update(out=res['out'], src=src)
+            def EQ(expr, want):   # EQ('double(4)', 8): run the learner's code and compare
+                try: got = eval(expr, ns)
+                except Exception as e: raise AssertionError(m(f'{expr} stopped with {type(e).__name__}: {e}', f'{expr} stannade med {type(e).__name__}: {e}'))
+                same = abs(got - want) < 1e-6 if isinstance(want, float) and isinstance(got, (int, float)) else got == want
+                assert same, m(f'{expr} should give {want!r}, but gave {got!r}.', f'{expr} ska ge {want!r}, men gav {got!r}.')
+
+            def HAS(*texts):
+                for t in texts: assert str(t) in res['out'], m(f'The output should contain {t}', f'Utskriften ska innehålla {t}')
+
+            def USES(*parts):
+                for t in parts: assert t in src, m(f'Use {t} in your code.', f'Använd {t} i din kod.')
+
+            def RAISES(expr, kind):
+                try: eval(expr, ns)
+                except kind: return
+                except Exception as e: raise AssertionError(m(f'{expr} should raise {kind.__name__}, but raised {type(e).__name__}.', f'{expr} ska ge {kind.__name__}, men gav {type(e).__name__}.'))
+                raise AssertionError(m(f'{expr} should raise {kind.__name__}.', f'{expr} ska ge {kind.__name__}.'))
+            ns.update(out=res['out'], src=src, EQ=EQ, HAS=HAS, USES=USES, RAISES=RAISES)
             try:
                 await go(check, 'check')
                 res['ok'] = True

@@ -1,0 +1,456 @@
++++ Small programs to build ¦ Små program att bygga
+## guess-the-number | Game: guess the number ¦ Spel: gissa talet
+The computer thinks of a number between 1 and 100. How many guesses do you need? If you always guess in the **middle**, seven are always enough, since every guess throws away half of what is left. ¦ Datorn tänker på ett tal mellan 1 och 100. Hur många gissningar behöver du? Om du alltid gissar i **mitten** räcker alltid sju, eftersom varje gissning kastar bort hälften av det som är kvar.
+The first step is the judge: the function that answers a guess. ¦ Första steget är domaren: funktionen som svarar på en gissning.
+~~~py Write `judge(secret, guess)` that answers `higher`, `lower` or `correct`. Then let `guesses(secret)` count how many guesses are needed when you always take the middle. ¦ Skriv `judge(secret, guess)` som svarar `higher`, `lower` eller `correct`. Låt sedan `guesses(secret)` räkna hur många gissningar som behövs när man alltid tar mitten.
+def judge(secret, guess):
+    return "correct"
+
+def guesses(secret):
+    low, high, count = 1, 100, 0
+    while True:
+        guess = (low + high) // 2
+        count += 1
+        answer = judge(secret, guess)
+        if answer == "correct":
+            return count
+
+print(guesses(73))
+--- check
+EQ('judge(50, 20)', 'higher')
+EQ('judge(50, 80)', 'lower')
+EQ('judge(50, 50)', 'correct')
+EQ('guesses(50)', 1)
+EQ('max(guesses(n) for n in range(1, 101))', 7)
+--- solution
+def judge(secret, guess):
+    if guess < secret:
+        return "higher"
+    if guess > secret:
+        return "lower"
+    return "correct"
+
+def guesses(secret):
+    low, high, count = 1, 100, 0
+    while True:
+        guess = (low + high) // 2
+        count += 1
+        answer = judge(secret, guess)
+        if answer == "correct":
+            return count
+        if answer == "higher":
+            low = guess + 1
+        else:
+            high = guess - 1
+
+print(guesses(73))
+~~~
+? About how many guesses are needed for a number between 1 and 1,000? ¦ Ungefär hur många gissningar behövs för ett tal mellan 1 och 1 000?
+- 70
++ 10
+- 500
+= Halving 1,000 ten times gives about 1. The method is called binary search. ¦ Halverar du 1 000 tio gånger får du ungefär 1. Metoden kallas binärsökning.
+## rock-paper-scissors | Game: rock, paper, scissors ¦ Spel: sten, sax, påse
+Do not write nine `if`. Describe the rule instead: which thing beats which. Then only three cases are left: a draw, a win or a loss. ¦ Skriv inte nio `if`. Beskriv regeln i stället: vad som slår vad. Då är bara tre fall kvar: oavgjort, vinst eller förlust.
+~~~py Write `winner(a, b)`. It returns `draw`, `a` or `b`. Use the list with pairs that win. ¦ Skriv `winner(a, b)`. Den returnerar `draw`, `a` eller `b`. Använd listan med par som vinner.
+WINS = [("rock", "scissors"), ("scissors", "paper"), ("paper", "rock")]
+
+def winner(a, b):
+    return "draw"
+
+print(winner("rock", "paper"))
+--- check
+EQ('winner("rock", "rock")', 'draw')
+EQ('winner("rock", "scissors")', 'a')
+EQ('winner("rock", "paper")', 'b')
+EQ('winner("paper", "rock")', 'a')
+EQ('winner("scissors", "rock")', 'b')
+--- solution
+WINS = [("rock", "scissors"), ("scissors", "paper"), ("paper", "rock")]
+
+def winner(a, b):
+    if a == b:
+        return "draw"
+    return "a" if (a, b) in WINS else "b"
+
+print(winner("rock", "paper"))
+~~~
+? You want to add lizard and Spock. What must be changed? ¦ Du vill lägga till ödla och Spock. Vad behöver ändras?
+- The whole function ¦ Hela funktionen
++ Only the list with winning pairs ¦ Bara listan med vinnande par
+- Nothing ¦ Ingenting
+= When the rules are data and not code, the program is easy to extend. ¦ När reglerna är data och inte kod är programmet lätt att bygga ut.
+## secret-messages | Program: secret messages ¦ Program: hemliga meddelanden
+Julius Caesar moved every letter three steps in the alphabet. `ord` gives the number of a character and `chr` goes the other way. ¦ Julius Caesar flyttade varje bokstav tre steg i alfabetet. `ord` ger ett teckens nummer och `chr` går åt andra hållet.
+```
+print(ord("a"))        # 97
+print(chr(97 + 3))     # d
+print((25 + 3) % 26)   # {{2, so z becomes c¦2, så z blir c}}
+```
+~~~py Write `encrypt(text, steps)`. Only small letters a to z are moved, and everything else stays. With `-steps` the message must come back. ¦ Skriv `encrypt(text, steps)`. Bara små bokstäver a till z flyttas, och allt annat står kvar. Med `-steps` ska meddelandet komma tillbaka.
+def encrypt(text, steps):
+    result = ""
+    for c in text:
+        result += c
+    return result
+
+print(encrypt("meet me at six", 3))
+--- check
+EQ('encrypt("abc", 3)', 'def')
+EQ('encrypt("xyz", 3)', 'abc')
+EQ('encrypt("hi there!", 1)', 'ij uifsf!')
+EQ('encrypt(encrypt("meet me at six", 7), -7)', 'meet me at six')
+--- solution
+def encrypt(text, steps):
+    result = ""
+    for c in text:
+        if "a" <= c <= "z":
+            c = chr((ord(c) - 97 + steps) % 26 + 97)
+        result += c
+    return result
+
+print(encrypt("meet me at six", 3))
+~~~
+? Is this cipher safe for real secrets? ¦ Är det här chiffret säkert för riktiga hemligheter?
+- Yes, if nobody knows the number ¦ Ja, om ingen vet talet
++ No, there are only 25 possibilities to try ¦ Nej, det finns bara 25 möjligheter att prova
+= Never build your own encryption for real use. Use a well-known library. ¦ Bygg aldrig egen kryptering för skarp användning. Använd ett välkänt bibliotek.
+## quiz | Program: a quiz ¦ Program: ett frågespel
+Keep the questions in a list and the logic in functions. Then somebody who cannot program can add questions. ¦ Ha frågorna i en lista och logiken i funktioner. Då kan någon som inte kan programmera lägga till frågor.
+~~~py Write `score(answers)` that compares with the right answers in `QUESTIONS` and returns the number of points. Ignore the case and extra spaces. ¦ Skriv `score(answers)` som jämför med de rätta svaren i `QUESTIONS` och returnerar antalet poäng. Bry dig inte om versaler och extra mellanslag.
+QUESTIONS = [
+    ("What is the capital of Sweden?", "Stockholm"),
+    ("How many bits are there in a byte?", "8"),
+    ("Which planet is closest to the sun?", "Mercury"),
+]
+
+def score(answers):
+    return 0
+
+print(score(["stockholm", "7", " Mercury "]))
+--- check
+EQ('score(["stockholm", "7", " Mercury "])', 2)
+EQ('score(["Stockholm", "8", "mercury"])', 3)
+EQ('score(["", "", ""])', 0)
+EQ('score(["Stockholm"])', 1)
+--- solution
+QUESTIONS = [
+    ("What is the capital of Sweden?", "Stockholm"),
+    ("How many bits are there in a byte?", "8"),
+    ("Which planet is closest to the sun?", "Mercury"),
+]
+
+def score(answers):
+    points = 0
+    for (question, right), answer in zip(QUESTIONS, answers):
+        if answer.strip().lower() == right.lower():
+            points += 1
+    return points
+
+print(score(["stockholm", "7", " Mercury "]))
+~~~
+? Why should the questions not stand inside the function? ¦ Varför ska frågorna inte stå inuti funktionen?
+- It is forbidden ¦ Det är förbjudet
++ Then you can change questions without touching the code ¦ Då kan du byta frågor utan att röra koden
+- It becomes faster ¦ Det blir snabbare
+= Separate what often changes from what seldom changes. ¦ Skilj det som ofta ändras från det som sällan ändras.
+## make-a-password | Program: a password maker ¦ Program: en lösenordsmaskin
+People choose bad passwords. Let the computer choose, with the module `secrets`, which is made for secrets. `random` can be predicted. ¦ Människor väljer dåliga lösenord. Låt datorn välja, med modulen `secrets`, som är gjord för hemligheter. `random` går att förutsäga.
+```
+import secrets, string
+letters = string.ascii_letters + string.digits
+print(secrets.choice(letters))
+```
+~~~py Write `password(length)` with letters and digits. It must contain at least one digit, so make a new one until it does. ¦ Skriv `password(length)` med bokstäver och siffror. Det måste innehålla minst en siffra, så gör ett nytt tills det gör det.
+import secrets, string
+
+def password(length):
+    return "a" * length
+
+print(password(16))
+--- check
+_all = [password(8) for _i in range(300)]
+assert all(len(p) == 8 for p in _all), '{{The length should be the one you asked for.¦Längden ska vara den man bad om.}}'
+assert len(set(_all)) > 290, '{{The passwords are too much alike. Draw every character at random.¦Lösenorden är för lika varandra. Slumpa varje tecken.}}'
+assert all(any(c.isdigit() for c in p) for p in _all), '{{Some passwords have no digit.¦Några lösenord saknar siffra.}}'
+assert all(c in string.ascii_letters + string.digits for p in _all for c in p), '{{Use only letters and digits.¦Använd bara bokstäver och siffror.}}'
+USES('secrets.')
+--- solution
+import secrets, string
+
+def password(length):
+    characters = string.ascii_letters + string.digits
+    while True:
+        p = ""
+        for n in range(length):
+            p += secrets.choice(characters)
+        if any(c.isdigit() for c in p):
+            return p
+
+print(password(16))
+~~~
+? What makes a password hardest to guess? ¦ Vad gör ett lösenord svårast att gissa?
+- An exclamation mark at the end ¦ Ett utropstecken på slutet
++ Length ¦ Längd
+- A capital at the beginning ¦ En versal i början
+= Every extra character multiplies the number of possibilities. ¦ Varje extra tecken multiplicerar antalet möjligheter.
+## text-statistics | Program: statistics about a text ¦ Program: statistik om en text
+How many words are there, how long are they, and how long does it take to read? Such small tools are built from what you already know. ¦ Hur många ord är det, hur långa är de, och hur lång tid tar det att läsa? Sådana små verktyg bygger du av det du redan kan.
+~~~py Write `facts(text)` that returns the number of words, the longest word and the reading time in whole minutes, rounded up. Count 200 words per minute, and remove `.,!?` around the words. ¦ Skriv `facts(text)` som returnerar antalet ord, det längsta ordet och lästiden i hela minuter, avrundat uppåt. Räkna med 200 ord per minut, och ta bort `.,!?` runt orden.
+def facts(text):
+    words = text.split()
+    return len(words)
+
+print(facts("The robot stopped. Nobody understood why!"))
+--- check
+EQ('facts("The robot stopped. Nobody understood why!")', (6, 'understood', 1))
+EQ('facts("word " * 201)', (201, 'word', 2))
+EQ('facts("word " * 200)', (200, 'word', 1))
+--- solution
+import math
+
+def facts(text):
+    words = []
+    for word in text.split():
+        words.append(word.strip(".,!?"))
+    longest = max(words, key=len)
+    return len(words), longest, math.ceil(len(words) / 200)
+
+print(facts("The robot stopped. Nobody understood why!"))
+~~~
+? What happens if the text is empty? ¦ Vad händer om texten är tom?
+- You get 0 ¦ Du får 0
++ max stops with an error, so that case must be handled ¦ max stannar med ett fel, så det fallet måste tas om hand
+- Nothing ¦ Ingenting
+= Always try your program with nothing, with one thing and with many. ¦ Prova alltid ditt program med inget, med en sak och med många.
+## noughts-and-crosses | Game: who has won? ¦ Spel: vem har vunnit?
+Noughts and crosses has eight winning lines. Write them down as data, and the check becomes a few lines of code. ¦ Luffarschack på 3 x 3 rutor har åtta vinnande rader. Skriv ner dem som data, så blir kontrollen några rader kod.
+~~~py The board is a text with nine characters, row by row. Finish `won(board)`, which returns `X`, `O` or an empty text. ¦ Brädet är en text med nio tecken, rad för rad. Gör klart `won(board)`, som returnerar `X`, `O` eller en tom text.
+LINES = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8)]
+
+def won(board):
+    for a, b, c in LINES:
+        if board[a] == board[b] == board[c]:
+            return board[a]
+    return ""
+
+print(won("XO XO X  "))
+--- check
+EQ('won("XO XO X  ")', 'X')
+EQ('won("XO OX   X")', 'X')
+EQ('won("XXO O O X")', 'O')
+EQ('won("         ")', '')
+EQ('won("XOXXOOOXX")', '')
+--- solution
+LINES = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8),
+         (0, 4, 8), (2, 4, 6)]
+
+def won(board):
+    for a, b, c in LINES:
+        if board[a] != " " and board[a] == board[b] == board[c]:
+            return board[a]
+    return ""
+
+print(won("XO XO X  "))
+~~~
+? The program returned a space as the winner. Why? ¦ Programmet returnerade ett mellanslag som vinnare. Varför?
+- The board was wrong ¦ Brädet var fel
++ Three empty squares in a row are also equal ¦ Tre tomma rutor i rad är också lika
+- return was in the wrong place ¦ return stod på fel ställe
+= Test with an empty board. Odd starting positions reveal much. ¦ Testa med ett tomt bräde. Udda startlägen avslöjar mycket.
++++ Think like a programmer ¦ Tänk som en programmerare
+## read-the-error | Read the error from the bottom ¦ Läs felet nerifrån
+The last line says **what** went wrong. The lines above say **where**. ¦ Sista raden säger **vad** som gick fel. Raderna ovanför säger **var**.
+| Error | It usually means | ¦ | Fel | Det betyder oftast |
+| `SyntaxError` | a bracket, colon or quotation mark is missing | ¦ | `SyntaxError` | en parentes, ett kolon eller ett citattecken saknas |
+| `IndentationError` | wrong number of spaces | ¦ | `IndentationError` | fel antal mellanslag |
+| `NameError` | misspelt, or used before it was created | ¦ | `NameError` | felstavat, eller använt innan det skapades |
+| `TypeError` | wrong kind of value, for example text + number | ¦ | `TypeError` | fel sorts värde, till exempel text + tal |
+| `IndexError` | the list is shorter than you think | ¦ | `IndexError` | listan är kortare än du tror |
+| `ValueError` | right kind, but impossible value | ¦ | `ValueError` | rätt sort, men omöjligt värde |
+~~~fill Which error do these lines give? Type the name. ¦ Vilket fel ger de här raderna? Skriv namnet.
+`print(nmae)`, when the variable is called `name` ¦ `print(nmae)`, när variabeln heter `name` = NameError
+`"Age: " + 14` = TypeError
+`int("twelve")` = ValueError
+`[1, 2, 3][3]` = IndexError
+`print("hi"` = SyntaxError
+~~~
+~~~py There are three errors in this program. Press Run, read the last line, correct, and run again. ¦ Det finns tre fel i det här programmet. Tryck på Kör, läs sista raden, rätta och kör igen.
+prices = [10, 20, 30]
+total = 0
+for price in prices
+    total += price
+print("Total: " + totl)
+--- check
+HAS('Total: 60')
+--- solution
+prices = [10, 20, 30]
+total = 0
+for price in prices:
+    total += price
+print("Total:", total)
+~~~
+? The message points at line 8, but line 8 looks right. Where do you look? ¦ Meddelandet pekar på rad 8, men rad 8 ser rätt ut. Var letar du?
++ On line 7, for a bracket that was never closed ¦ På rad 7, efter en parentes som aldrig stängdes
+- On line 80
+- In Python itself ¦ I själva Python
+= Python notices the mistake only when the next line does not fit. ¦ Python märker misstaget först när nästa rad inte passar ihop.
+## follow-the-program | Be the computer ¦ Var datorn
+When you do not understand a program, follow it by hand. Draw a table with one column for each variable and write down every change. ¦ När du inte förstår ett program, följ det för hand. Rita en tabell med en kolumn för varje variabel och skriv ner varje ändring.
+```
+a = 3
+b = 5
+a = a + b
+b = a - b
+a = a - b
+```
+| After line | a | b | ¦ | Efter rad | a | b |
+| 2 | 3 | 5 |
+| 3 | 8 | 5 |
+| 4 | 8 | 3 |
+| 5 | 5 | 3 |
+The program swaps the values. In Python you may simply write `a, b = b, a`. ¦ Programmet byter plats på värdena. I Python kan du bara skriva `a, b = b, a`.
+~~~calc
+x = 1; for n in range(4): x = x * 2. What is x? ¦ x = 1; for n in range(4): x = x * 2. Vad är x? = 16 ± 0
+s = 0; for n in range(1, 5): s += n. What is s? ¦ s = 0; for n in range(1, 5): s += n. Vad är s? = 10 ± 0
+n = 20; while n > 5: n = n - 4. What is n? ¦ n = 20; while n > 5: n = n - 4. Vad är n? = 4 ± 0
+~~~
+? What is the greatest use of following by hand? ¦ Vad är den största nyttan med att följa för hand?
+- It is faster than the computer ¦ Det är snabbare än datorn
++ You see the exact line where reality differs from what you thought ¦ Du ser exakt den rad där verkligheten skiljer sig från det du trodde
+= A fault is always a difference between what you believe and what the program does. ¦ Ett fel är alltid en skillnad mellan det du tror och det programmet gör.
+## look-inside | Print your way to the fault ¦ Skriv ut dig fram till felet
+When a program gives the wrong answer without an error message, you need to see what happens inside. Write `print(f"{price=}")`, and you get both the name and the value. ¦ När ett program ger fel svar utan felmeddelande behöver du se vad som händer inuti. Skriv `print(f"{price=}")`, så får du både namnet och värdet.
+```
+price, count = 25, 3
+print(f"{price=} {count=}")    # price=25 count=3
+```
+Put the first print in the middle of the program. Is the value right there? Then the fault is further down, otherwise further up. ¦ Sätt den första utskriften mitt i programmet. Är värdet rätt där? Då sitter felet längre ner, annars längre upp.
+~~~py The average should be 20, but it is wrong. Look inside with print, find the fault and correct it. ¦ Medelvärdet ska vara 20, men det är fel. Titta inuti med print, hitta felet och rätta det.
+def average(values):
+    total = 0
+    for v in values:
+        total = v
+    return total / len(values)
+
+print(average([10, 20, 30]))
+--- check
+EQ('average([10, 20, 30])', 20.0)
+EQ('average([5])', 5.0)
+--- solution
+def average(values):
+    total = 0
+    for v in values:
+        total += v
+    return total / len(values)
+
+print(average([10, 20, 30]))
+~~~
+? You have found the fault. What do you do with the extra print lines? ¦ Du har hittat felet. Vad gör du med de extra print-raderna?
++ Take them away ¦ Tar bort dem
+- Leave them in case ¦ Låter dem vara för säkerhets skull
+= Otherwise the real output drowns. ¦ Annars drunknar den riktiga utskriften.
+## split-the-problem | Cut the problem into pieces ¦ Dela problemet i bitar
+"Make a shop" is too big. "Add up the prices in a list" can be done now. Divide until every piece feels almost too simple. ¦ "Gör en butik" är för stort. "Lägg ihop priserna i en lista" går att göra nu. Dela tills varje bit känns nästan för enkel.
+~~~order How do you start on a program that counts the calls to a helpdesk per day? ¦ Hur börjar du på ett program som räknar samtalen till en helpdesk per dag?
+Write down one example of input and the answer you expect ¦ Skriv ner ett exempel på indata och svaret du väntar dig
+Pick out the date from a single line ¦ Plocka ut datumet ur en enda rad
+Do the same for every line in the example ¦ Gör samma sak för varje rad i exemplet
+Count the lines per date ¦ Räkna raderna per datum
+Try the real file ¦ Prova den riktiga filen
+Print it nicely ¦ Skriv ut det snyggt
+~~~
+~~~py First step only: write `date_of(line)` that picks the date out of a line. ¦ Bara första steget: skriv `date_of(line)` som plockar ut datumet ur en rad.
+def date_of(line):
+    return line
+
+print(date_of("2026-12-28 09:14 printer Kim"))
+--- check
+EQ('date_of("2026-12-28 09:14 printer Kim")', '2026-12-28')
+EQ('date_of("2027-01-02 10:00 login")', '2027-01-02')
+--- solution
+def date_of(line):
+    return line.split()[0]
+
+print(date_of("2026-12-28 09:14 printer Kim"))
+~~~
+? You are stuck. What helps most often? ¦ Du sitter fast. Vad hjälper oftast?
+- Write more code ¦ Skriv mer kod
++ Solve a smaller version of the same problem ¦ Lös en mindre version av samma problem
+- Start over in another language ¦ Börja om i ett annat språk
+= With three lines instead of three thousand you see what is going on. ¦ Med tre rader i stället för tre tusen ser du vad som händer.
+## good-names | Choose names that explain ¦ Välj namn som förklarar
+Code is read ten times more often than it is written. A good name saves the reader a comment. ¦ Kod läses tio gånger oftare än den skrivs. Ett bra namn sparar läsaren en kommentar.
+| Instead of | Write | ¦ | I stället för | Skriv |
+| `x`, `data2`, `tmp` | `price`, `orders`, `last_visit` |
+| `flag` | `is_open`, `has_paid` |
+| `calc()` | `total_price()` |
+Python programmers write small letters with underscores: `total_price`. Constants are written `MAX_SPEED`. Do not use the names `list`, `str`, `sum` or `max`, since you then lose the ready-made functions. ¦ Pythonprogrammerare skriver små bokstäver med understreck: `total_price`. Konstanter skrivs `MAX_SPEED`. Använd inte namnen `list`, `str`, `sum` eller `max`, för då förlorar du de färdiga funktionerna.
+~~~py The program stops with "'int' object is not callable", because someone has used up the name `sum`. Rename the variable to something that explains. ¦ Programmet stannar med "'int' object is not callable", för någon har tagit namnet `sum`. Byt namn på variabeln till något som förklarar.
+sum = 0
+for n in [1, 2, 3]:
+    sum += n
+print(sum)
+print(sum([4, 5]))
+--- check
+HAS('6', '9')
+assert "sum =" not in src and "sum +=" not in src, '{{There is still a variable called sum.¦Det finns fortfarande en variabel som heter sum.}}'
+--- solution
+total = 0
+for n in [1, 2, 3]:
+    total += n
+print(total)
+print(sum([4, 5]))
+~~~
+? Which name suits a variable that says whether a door is open? ¦ Vilket namn passar en variabel som säger om en dörr är öppen?
+- door
+- d
++ door_is_open
+= Names that begin with or contain is or has tell you that the value is True or False. ¦ Namn med is eller has berättar att värdet är True eller False.
+## plan-in-words | Write the plan in ordinary words ¦ Skriv planen med vanliga ord
+Before you write Python, write the steps in your own language as comments. Then fill in the code under each comment. If you cannot explain a step in words, you cannot program it yet. ¦ Innan du skriver Python, skriv stegen på ditt eget språk som kommentarer. Fyll sedan i koden under varje kommentar. Om du inte kan förklara ett steg med ord kan du inte programmera det än.
+~~~py The plan is ready. Fill in the code. ¦ Planen är klar. Fyll i koden.
+def second_largest(values):
+    # remove duplicates ¦ ta bort dubbletter
+    # sort with the largest first ¦ sortera med det största först
+    # return number two, or None if there is none ¦ returnera nummer två, eller None om det inte finns något
+    return values[1]
+
+print(second_largest([4, 9, 9, 7]))
+--- check
+EQ('second_largest([4, 9, 9, 7])', 7)
+EQ('second_largest([5, 5])', None)
+EQ('second_largest([1, 2])', 1)
+--- solution
+def second_largest(values):
+    # remove duplicates ¦ ta bort dubbletter
+    unique = set(values)
+    # sort with the largest first ¦ sortera med det största först
+    ordered = sorted(unique, reverse=True)
+    # return number two, or None if there is none ¦ returnera nummer två, eller None om det inte finns något
+    return ordered[1] if len(ordered) > 1 else None
+
+print(second_largest([4, 9, 9, 7]))
+~~~
+? What should a comment in finished code say? ¦ Vad ska en kommentar i färdig kod säga?
+- What the line does, word for word ¦ Vad raden gör, ord för ord
++ Why it is done this way ¦ Varför det görs så här
+- Who wrote it ¦ Vem som skrev den
+= What it does can be seen in the code. The reason cannot. ¦ Vad den gör syns i koden. Skälet syns inte.
+## ask-for-help | Ask for help so that you get it ¦ Be om hjälp så att du får den
+A good question contains four things: what you want to achieve, the smallest code that shows the fault, the whole error message as text, and what you have already tried. ¦ En bra fråga innehåller fyra saker: vad du vill uppnå, den minsta kod som visar felet, hela felmeddelandet som text, och vad du redan har provat.
+Half of all questions answer themselves while you write them. Programmers call it explaining to the rubber duck. ¦ Hälften av alla frågor får sitt svar medan du skriver dem. Programmerare kallar det att förklara för gummiankan.
+AI assistants are useful in the same way, but they can be confidently wrong. Run the code, test the edges, and never use a line you cannot explain. ¦ AI-assistenter är användbara på samma sätt, men de kan ha fel med stor säkerhet. Kör koden, testa kanterna, och använd aldrig en rad du inte kan förklara.
+~~~sort Helps | Does not help ¦ Hjälper | Hjälper inte
+"It does not work" ¦ "Det funkar inte" = 2
+The whole error message copied as text ¦ Hela felmeddelandet kopierat som text = 1
+Ten lines that show the fault ¦ Tio rader som visar felet = 1
+A photo of the screen from an angle ¦ Ett snett foto av skärmen = 2
+"I expected 20 but got 30" ¦ "Jag väntade mig 20 men fick 30" = 1
+"URGENT!!!" ¦ "BRÅTTOM!!!" = 2
+~~~
+? An AI assistant gives you code that works, but you do not understand it. What do you do? ¦ En AI-assistent ger dig kod som fungerar, men du förstår den inte. Vad gör du?
+- Use it, it works ¦ Använder den, den fungerar
++ Ask for an explanation and try small parts until you do ¦ Ber om en förklaring och provar små delar tills du gör det
+- Give up ¦ Ger upp
+= The day it breaks, you are the one who must repair it. ¦ Den dag den går sönder är det du som ska laga den.

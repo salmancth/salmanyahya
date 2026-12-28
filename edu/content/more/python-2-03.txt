@@ -1,0 +1,515 @@
++++ Dates and time ¦ Datum och tid
+## dates | Count with dates ¦ Räkna med datum
+Never count days by hand. The module `datetime` knows about months, leap years and turns of the year. ¦ Räkna aldrig dagar för hand. Modulen `datetime` kan månader, skottår och årsskiften.
+```
+from datetime import date, timedelta
+d = date(2026, 12, 28)
+print(d + timedelta(days=7))              # 2027-01-04
+print((date(2027, 6, 24) - d).days)       # 178
+print(d.weekday(), d.isoweekday())        # 0 1
+```
+`weekday()` gives 0 for Monday, and `isoweekday()` gives 1. ¦ `weekday()` ger 0 för måndag, och `isoweekday()` ger 1.
+~~~py An invoice must be paid within 30 days. If the last day is a Saturday or Sunday, it moves to the Monday after. Write `due(day)`. ¦ En faktura ska betalas inom 30 dagar. Om sista dagen är en lördag eller söndag flyttas den till måndagen efter. Skriv `due(day)`.
+from datetime import date, timedelta
+
+def due(day):
+    return day + timedelta(days=30)
+
+print(due(date(2026, 12, 28)))
+--- check
+EQ('str(due(date(2026, 12, 28)))', '2027-01-27')
+EQ('str(due(date(2026, 12, 31)))', '2027-02-01')
+EQ('str(due(date(2027, 1, 1)))', '2027-02-01')
+--- solution
+from datetime import date, timedelta
+
+def due(day):
+    last = day + timedelta(days=30)
+    while last.weekday() >= 5:
+        last += timedelta(days=1)
+    return last
+
+print(due(date(2026, 12, 28)))
+~~~
+? What does date(2026, 2, 29) give? ¦ Vad ger date(2026, 2, 29)?
+- 1 March ¦ 1 mars
++ A ValueError ¦ Ett ValueError
+- 28 February ¦ 28 februari
+= 2026 is not a leap year, and Python refuses dates that do not exist. ¦ 2026 är inget skottår, och Python vägrar datum som inte finns.
+## read-dates | Read and write dates as text ¦ Läs och skriv datum som text
+`strptime` reads text into a date, and `strftime` writes a date as text. The codes are the same in both. ¦ `strptime` läser text till ett datum, och `strftime` skriver ett datum som text. Koderna är desamma i båda.
+| Code | Means | ¦ | Kod | Betyder |
+| `%Y` `%m` `%d` | year, month, day | ¦ | `%Y` `%m` `%d` | år, månad, dag |
+| `%H` `%M` `%S` | hour, minute, second | ¦ | `%H` `%M` `%S` | timme, minut, sekund |
+```
+from datetime import datetime
+t = datetime.strptime("28/12/2026 09:30", "%d/%m/%Y %H:%M")
+print(t.isoformat())                  # 2026-12-28T09:30:00
+print(t.strftime("%Y-%m-%d"))         # 2026-12-28
+```
+Store dates as `2026-12-28`. Then text is sorted in the right order, and nobody mixes up day and month. ¦ Spara datum som `2026-12-28`. Då sorteras text i rätt ordning, och ingen blandar ihop dag och månad.
+~~~py Dates come in two forms, `2026-12-28` and `28/12/2026`. Write `read(text)` that gives a `date` for both. ¦ Datum kommer i två former, `2026-12-28` och `28/12/2026`. Skriv `read(text)` som ger ett `date` för båda.
+from datetime import date, datetime
+
+def read(text):
+    return datetime.strptime(text, "%Y-%m-%d").date()
+
+print(read("2026-12-28"))
+--- check
+EQ('read("2026-12-28")', date(2026, 12, 28))
+EQ('read("28/12/2026")', date(2026, 12, 28))
+RAISES('read("28.12.26")', ValueError)
+--- solution
+from datetime import date, datetime
+
+def read(text):
+    form = "%d/%m/%Y" if "/" in text else "%Y-%m-%d"
+    return datetime.strptime(text, form).date()
+
+print(read("2026-12-28"))
+~~~
+? What date is 03/04/2026? ¦ Vilket datum är 03/04/2026?
+- 3 April ¦ 3 april
+- 4 March ¦ 4 mars
++ It cannot be known without asking ¦ Det går inte att veta utan att fråga
+= In Britain it is April and in the USA March. Write 2026-04-03. ¦ I Storbritannien är det april och i USA mars. Skriv 2026-04-03.
+## time-zones | Time zones without tears ¦ Tidszoner utan tårar
+A time without a zone is only half the truth. The rule is: **store in UTC, show in local time**. ¦ En tid utan zon är bara halva sanningen. Regeln är: **spara i UTC, visa i lokal tid**.
+```
+from datetime import datetime, timedelta, timezone
+utc = datetime(2026, 12, 28, 23, 30, tzinfo=timezone.utc)
+winter = timezone(timedelta(hours=1))
+print(utc.astimezone(winter))    # 2026-12-29 00:30:00+01:00
+```
+Real zones change between summer and winter time. Use `ZoneInfo("Europe/Stockholm")` from the module `zoneinfo`, which knows the rules. The night when the clock goes back, the hour between 2 and 3 happens twice. ¦ Riktiga zoner byter mellan sommartid och vintertid. Använd `ZoneInfo("Europe/Stockholm")` från modulen `zoneinfo`, som kan reglerna. Den natt då klockan ställs tillbaka händer timmen mellan 2 och 3 två gånger.
+~~~py Two servers log in different zones. Write `seconds_between(a, b)` for texts such as `2026-12-28T10:00:00+01:00`. ¦ Två servrar loggar i olika zoner. Skriv `seconds_between(a, b)` för texter som `2026-12-28T10:00:00+01:00`.
+from datetime import datetime
+
+def seconds_between(a, b):
+    return 0
+
+print(seconds_between("2026-12-28T10:00:00+01:00", "2026-12-28T09:00:30+00:00"))
+--- check
+EQ('seconds_between("2026-12-28T10:00:00+01:00", "2026-12-28T09:00:30+00:00")', 30.0)
+EQ('seconds_between("2026-12-28T00:30:00+01:00", "2026-12-27T23:30:00+00:00")', 0.0)
+--- solution
+from datetime import datetime
+
+def seconds_between(a, b):
+    return (datetime.fromisoformat(b) - datetime.fromisoformat(a)).total_seconds()
+
+print(seconds_between("2026-12-28T10:00:00+01:00", "2026-12-28T09:00:30+00:00"))
+~~~
+? A meeting is stored as 10:00 without a zone, and people in three countries read it. What happens? ¦ Ett möte sparas som 10:00 utan zon, och folk i tre länder läser det. Vad händer?
+- Everyone comes on time ¦ Alla kommer i tid
++ They come at different times ¦ De kommer vid olika tider
+= Each program assumes its own zone. ¦ Varje program antar sin egen zon.
+## measure-time | How long does it take? ¦ Hur lång tid tar det?
+Use `time.perf_counter()` to measure, not the clock on the wall. The ordinary clock can be adjusted while you measure. ¦ Använd `time.perf_counter()` för att mäta, inte väggklockan. Den vanliga klockan kan justeras medan du mäter.
+```
+import time
+start = time.perf_counter()
+total = sum(range(1_000_000))
+print(f"{(time.perf_counter() - start) * 1000:.1f} ms")
+```
+`time.sleep(2)` pauses the program for two seconds. For small things, use the module `timeit`, which repeats many times. ¦ `time.sleep(2)` pausar programmet i två sekunder. För små saker, använd modulen `timeit`, som upprepar många gånger.
+~~~py Write `measure(function)` that runs the function and returns a pair: the answer and the time in seconds. ¦ Skriv `measure(function)` som kör funktionen och returnerar ett par: svaret och tiden i sekunder.
+import time
+
+def measure(function):
+    return function(), 0
+
+print(measure(lambda: sum(range(100000))))
+--- check
+def _s(): time.sleep(0.05); return 7
+_a, _t = measure(_s)
+assert _a == 7, '{{Return the answer of the function first.¦Returnera funktionens svar först.}}'
+assert 0.04 < _t < 1, f'{{The time should be about 0.05 s, but was¦Tiden ska vara ungefär 0,05 s, men var}} {_t}'
+--- solution
+import time
+
+def measure(function):
+    start = time.perf_counter()
+    answer = function()
+    return answer, time.perf_counter() - start
+
+print(measure(lambda: sum(range(100000))))
+~~~
+? You measure once and get 80 ms. What do you do next? ¦ Du mäter en gång och får 80 ms. Vad gör du sedan?
+- Write 80 ms in the report ¦ Skriver 80 ms i rapporten
++ Measure several times and look at the smallest and the spread ¦ Mäter flera gånger och tittar på det minsta och spridningen
+= The computer does other things at the same time. ¦ Datorn gör annat samtidigt.
+## calendars | Weeks, months and working days ¦ Veckor, månader och arbetsdagar
+Week 1 is the week with the first Thursday of the year. Therefore the last days of December may belong to week 1 of the next year. ¦ Vecka 1 är veckan med årets första torsdag. Därför kan de sista dagarna i december tillhöra vecka 1 nästa år.
+```
+from datetime import date
+import calendar
+print(date(2026, 12, 28).isocalendar().week)   # 53
+print(calendar.monthrange(2028, 2)[1])         # 29
+```
+~~~py Write `workdays(first, last)` that counts Monday to Friday, both days included. ¦ Skriv `workdays(first, last)` som räknar måndag till fredag, båda dagarna medräknade.
+from datetime import date, timedelta
+
+def workdays(first, last):
+    return (last - first).days
+
+print(workdays(date(2026, 12, 28), date(2027, 1, 3)))
+--- check
+EQ('workdays(date(2026, 12, 28), date(2027, 1, 3))', 5)
+EQ('workdays(date(2026, 12, 26), date(2026, 12, 27))', 0)
+EQ('workdays(date(2026, 12, 28), date(2026, 12, 28))', 1)
+--- solution
+from datetime import date, timedelta
+
+def workdays(first, last):
+    days = [first + timedelta(days=n) for n in range((last - first).days + 1)]
+    return sum(1 for d in days if d.weekday() < 5)
+
+print(workdays(date(2026, 12, 28), date(2027, 1, 3)))
+~~~
+? What is missing before this can be used for salaries? ¦ Vad saknas innan det här kan användas för löner?
+- Nothing ¦ Inget
++ Public holidays, which differ between countries ¦ Helgdagar, som skiljer sig mellan länder
+= Rules from the real world must come from someone who knows them. ¦ Regler från verkligheten måste komma från någon som kan dem.
+## repeat-regularly | Do something regularly ¦ Gör något regelbundet
+A program that collects a value every minute drifts if it only sleeps 60 seconds, since the work also takes time. Count out when the next round **should** be. ¦ Ett program som hämtar ett värde varje minut glider om det bara sover 60 sekunder, eftersom arbetet också tar tid. Räkna ut när nästa varv **ska** vara.
+```
+start, interval = 100.0, 60
+now = 187.4
+print(start + ((now - start) // interval + 1) * interval)    # 220.0
+```
+For jobs once an hour or a day, let the operating system do it: cron or systemd in Linux, the Task Scheduler in Windows. They start again after a power cut. ¦ För jobb en gång i timmen eller om dagen, låt operativsystemet göra det: cron eller systemd i Linux, Schemaläggaren i Windows. De startar igen efter ett strömavbrott.
+~~~py Write `next_run(now)` for a job that runs at 02:30 every night. `now` is a `datetime`, and exactly 02:30 counts as already run. ¦ Skriv `next_run(now)` för ett jobb som körs 02:30 varje natt. `now` är en `datetime`, och exakt 02:30 räknas som redan kört.
+from datetime import datetime, timedelta
+
+def next_run(now):
+    return now.replace(hour=2, minute=30, second=0, microsecond=0)
+
+print(next_run(datetime(2026, 12, 28, 9, 0)))
+--- check
+EQ('str(next_run(datetime(2026, 12, 28, 9, 0)))', '2026-12-29 02:30:00')
+EQ('str(next_run(datetime(2026, 12, 28, 1, 15)))', '2026-12-28 02:30:00')
+EQ('str(next_run(datetime(2026, 12, 31, 2, 30)))', '2027-01-01 02:30:00')
+--- solution
+from datetime import datetime, timedelta
+
+def next_run(now):
+    run = now.replace(hour=2, minute=30, second=0, microsecond=0)
+    if run <= now:
+        run += timedelta(days=1)
+    return run
+
+print(next_run(datetime(2026, 12, 28, 9, 0)))
+~~~
+? Why are night jobs often placed at 03:30 and not at 02:30? ¦ Varför läggs nattjobb ofta 03:30 och inte 02:30?
+- The computer is faster then ¦ Datorn är snabbare då
++ One night a year 02:30 does not exist, and one night it comes twice ¦ En natt om året finns inte 02:30, och en natt kommer den två gånger
+= The clock changes between 2 and 3 in most of Europe. ¦ Klockan ställs om mellan 2 och 3 i större delen av Europa.
+## age-and-birthdays | Mini project: the birthday list ¦ Miniprojekt: födelsedagslistan
+How old is somebody today? The year minus the year of birth is wrong for everyone who has not had their birthday yet. ¦ Hur gammal är någon i dag? Året minus födelseåret är fel för alla som inte har fyllt år än.
+~~~py Write `age(born, today)` and `days_to_birthday(born, today)`. Those born on 29 February celebrate on 1 March in ordinary years. ¦ Skriv `age(born, today)` och `days_to_birthday(born, today)`. De som är födda 29 februari firar 1 mars vanliga år.
+from datetime import date
+
+def age(born, today):
+    return today.year - born.year
+
+def days_to_birthday(born, today):
+    return (born.replace(year=today.year) - today).days
+
+print(age(date(2010, 12, 30), date(2026, 12, 28)))
+--- check
+EQ('age(date(2010, 12, 30), date(2026, 12, 28))', 15)
+EQ('age(date(2010, 12, 28), date(2026, 12, 28))', 16)
+EQ('days_to_birthday(date(2010, 12, 30), date(2026, 12, 28))', 2)
+EQ('days_to_birthday(date(2010, 1, 1), date(2026, 12, 28))', 4)
+EQ('days_to_birthday(date(2010, 12, 28), date(2026, 12, 28))', 0)
+EQ('days_to_birthday(date(2008, 2, 29), date(2027, 2, 28))', 1)
+--- solution
+from datetime import date
+
+def age(born, today):
+    had_birthday = (today.month, today.day) >= (born.month, born.day)
+    return today.year - born.year - (0 if had_birthday else 1)
+
+def birthday(born, year):
+    try:
+        return born.replace(year=year)
+    except ValueError:
+        return date(year, 3, 1)
+
+def days_to_birthday(born, today):
+    day = birthday(born, today.year)
+    if day < today:
+        day = birthday(born, today.year + 1)
+    return (day - today).days
+
+print(age(date(2010, 12, 30), date(2026, 12, 28)))
+~~~
+? Why does the function take today as a parameter instead of asking the clock? ¦ Varför tar funktionen today som parameter i stället för att fråga klockan?
+- It is faster ¦ Det är snabbare
++ Then it can be tested with any day at all ¦ Då kan den testas med vilken dag som helst
+= A function that asks the clock gives different answers tomorrow, and so does its test. ¦ En funktion som frågar klockan ger ett annat svar i morgon, och det gör dess test också.
++++ When things go wrong ¦ När något går fel
+## catch-the-right-error | Catch the right error ¦ Fånga rätt fel
+Catch only the errors you know how to handle, and put as little as possible inside `try`. ¦ Fånga bara de fel du vet hur du ska hantera, och ha så lite som möjligt inuti `try`.
+```
+def read_number(text):
+    try:
+        return int(text)
+    except ValueError:
+        return None
+print(read_number("12"), read_number("x"))    # 12 None
+```
+A bare `except:` also swallows misspelt names and Ctrl+C. The program seems to work but is silently wrong. ¦ Ett naket `except:` sväljer också felstavade namn och Ctrl+C. Programmet verkar fungera men är fel i tysthet.
+~~~py The function hides a misspelling, so the answer is always 0. Catch only the errors that can come from bad input: `ValueError` and `ZeroDivisionError`. Then correct the misspelling. ¦ Funktionen döljer en felstavning, så svaret blir alltid 0. Fånga bara de fel som kan komma av dålig inmatning: `ValueError` och `ZeroDivisionError`. Rätta sedan felstavningen.
+def share(total, people):
+    try:
+        return int(total) / int(peple)
+    except:
+        return 0
+
+print(share("100", "4"))
+--- check
+EQ('share("100", "4")', 25.0)
+EQ('share("100", "0")', 0)
+EQ('share("abc", "4")', 0)
+assert "except:" not in src and "except Exception" not in src, '{{Name the errors: except (ValueError, ZeroDivisionError):¦Namnge felen: except (ValueError, ZeroDivisionError):}}'
+--- solution
+def share(total, people):
+    try:
+        return int(total) / int(people)
+    except (ValueError, ZeroDivisionError):
+        return 0
+
+print(share("100", "4"))
+~~~
+? What is worst? ¦ Vad är värst?
+- A program that stops with an error ¦ Ett program som stannar med ett fel
++ A program that goes on with the wrong answer ¦ Ett program som fortsätter med fel svar
+= The first one is noticed at once. The second one is found in the annual accounts. ¦ Det första märks direkt. Det andra hittas i årsbokslutet.
+## raise-errors | Raise the alarm yourself ¦ Slå larm själv
+With `raise` you stop when something is impossible. Do it early, close to the cause, and write what you got. ¦ Med `raise` stannar du när något är omöjligt. Gör det tidigt, nära orsaken, och skriv vad du fick.
+```
+def set_speed(rpm):
+    if not 0 <= rpm <= 3000:
+        raise ValueError(f"rpm must be 0 to 3000, got {rpm}")
+    return rpm
+print(set_speed(1500))    # 1500
+```
+~~~py Write `withdraw(balance, amount)`. The amount must be above zero, and there must be enough money. Otherwise raise a `ValueError` that mentions the amount. ¦ Skriv `withdraw(balance, amount)`. Beloppet måste vara över noll, och pengarna måste räcka. Annars, ge ett `ValueError` som nämner beloppet.
+def withdraw(balance, amount):
+    return balance - amount
+
+print(withdraw(100, 30))
+--- check
+EQ('withdraw(100, 30)', 70)
+EQ('withdraw(100, 100)', 0)
+RAISES('withdraw(100, 0)', ValueError)
+RAISES('withdraw(100, -5)', ValueError)
+RAISES('withdraw(100, 101)', ValueError)
+try: withdraw(100, 101)
+except ValueError as e: assert "101" in str(e), '{{Write the amount in the message.¦Skriv beloppet i meddelandet.}}'
+--- solution
+def withdraw(balance, amount):
+    if amount <= 0:
+        raise ValueError(f"amount must be above zero, got {amount}")
+    if amount > balance:
+        raise ValueError(f"cannot take {amount}, the balance is {balance}")
+    return balance - amount
+
+print(withdraw(100, 30))
+~~~
+? Why not return -1 when something is wrong? ¦ Varför inte returnera -1 när något är fel?
+- -1 takes more space ¦ -1 tar mer plats
++ The caller may forget to check, and count on with -1 ¦ Den som anropar kan glömma att kontrollera och räkna vidare med -1
+= An exception cannot be ignored by accident. ¦ Ett undantag går inte att missa av misstag.
+## finally-and-with | Always clean up ¦ Städa alltid efter dig
+`else` runs when nothing went wrong, and `finally` runs **always**. ¦ `else` körs när inget gick fel, och `finally` körs **alltid**.
+```
+def work(x):
+    try:
+        print(10 / x)
+    except ZeroDivisionError:
+        print("cannot")
+    finally:
+        print("machine off")
+work(0)
+```
+Most often you do not need `finally`, since `with` does the same for files, locks and connections. ¦ Oftast behöver du inte `finally`, eftersom `with` gör samma sak för filer, lås och anslutningar.
+~~~py The pump must be turned off even when `job` stops with an error. The error should still be passed on. ¦ Pumpen måste stängas av även när `job` stannar med ett fel. Felet ska ändå skickas vidare.
+pump = "off"
+
+def run(job):
+    global pump
+    pump = "on"
+    answer = job()
+    pump = "off"
+    return answer
+
+print(run(lambda: 5), pump)
+--- check
+EQ('run(lambda: 5)', 5)
+RAISES('run(lambda: 1 / 0)', ZeroDivisionError)
+EQ('pump', 'off')
+--- solution
+pump = "off"
+
+def run(job):
+    global pump
+    pump = "on"
+    try:
+        return job()
+    finally:
+        pump = "off"
+
+print(run(lambda: 5), pump)
+~~~
+? Does finally run even when there is a return in try? ¦ Körs finally även när det finns ett return i try?
++ Yes, before the function is left ¦ Ja, innan funktionen lämnas
+- No ¦ Nej
+= That is what makes it reliable for cleaning up. ¦ Det är det som gör den pålitlig för städning.
+## logging-basics | Write a log instead of print ¦ Skriv logg i stället för print
+`logging` gives every message a time and a level, and you can choose afterwards how much you want to see. ¦ `logging` ger varje meddelande en tid och en nivå, och du kan i efterhand välja hur mycket du vill se.
+| Level | For | ¦ | Nivå | För |
+| `DEBUG` | details when you look for a fault | ¦ | `DEBUG` | detaljer när du letar fel |
+| `INFO` | normal events | ¦ | `INFO` | normala händelser |
+| `WARNING` | odd, but we go on | ¦ | `WARNING` | konstigt, men vi fortsätter |
+| `ERROR` | something was not done | ¦ | `ERROR` | något blev inte gjort |
+~~~py Set the level so that `INFO` and above are shown, but not `DEBUG`. Then change the last line so that it is logged as an error. ¦ Sätt nivån så att `INFO` och uppåt visas, men inte `DEBUG`. Ändra sedan sista raden så att den loggas som ett fel.
+import logging, sys
+logging.basicConfig(stream=sys.stdout, level=logging.WARNING, format="%(levelname)s %(message)s", force=True)
+log = logging.getLogger("app")
+
+log.debug("opening file")
+log.info("started")
+print("disk is full")
+--- check
+HAS('INFO started', 'ERROR disk is full')
+assert "DEBUG" not in out, '{{DEBUG should not be shown.¦DEBUG ska inte visas.}}'
+--- solution
+import logging, sys
+logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(levelname)s %(message)s", force=True)
+log = logging.getLogger("app")
+
+log.debug("opening file")
+log.info("started")
+log.error("disk is full")
+~~~
+? What must never be written in a log? ¦ Vad får aldrig skrivas i en logg?
+- Times ¦ Tider
++ Passwords and personal details ¦ Lösenord och personuppgifter
+- Error messages ¦ Felmeddelanden
+= Logs are copied, sent and saved for a long time. ¦ Loggar kopieras, skickas och sparas länge.
+## try-again | Try again, but not forever ¦ Försök igen, men inte för evigt
+Networks fail now and then. Trying again helps, if you wait longer each time and give up in the end. ¦ Nätverk krånglar då och då. Att försöka igen hjälper, om du väntar längre för varje gång och till slut ger upp.
+~~~py Write `retry(job, tries)`. It runs `job` until it succeeds, but at most `tries` times. Only `ConnectionError` is tried again. When the tries are finished, the last error is passed on. ¦ Skriv `retry(job, tries)`. Den kör `job` tills det lyckas, men högst `tries` gånger. Bara `ConnectionError` provas igen. När försöken är slut skickas det sista felet vidare.
+def retry(job, tries):
+    return job()
+
+count = 0
+def shaky():
+    global count
+    count += 1
+    if count < 3:
+        raise ConnectionError("no answer")
+    return "ok"
+
+print(retry(shaky, 5))
+--- check
+count = 0
+EQ('retry(shaky, 5)', 'ok')
+count = -10
+RAISES('retry(shaky, 4)', ConnectionError)
+assert count == -6, f'{{The job should have been tried 4 times, but it was¦Jobbet ska ha provats 4 gånger, men det blev}} {count + 10}'
+RAISES('retry(lambda: int("x"), 3)', ValueError)
+--- solution
+def retry(job, tries):
+    for number in range(1, tries + 1):
+        try:
+            return job()
+        except ConnectionError:
+            if number == tries:
+                raise
+
+count = 0
+def shaky():
+    global count
+    count += 1
+    if count < 3:
+        raise ConnectionError("no answer")
+    return "ok"
+
+print(retry(shaky, 5))
+~~~
+? A payment timed out. Is it safe to try again? ¦ En betalning fick ingen svarstid. Är det säkert att försöka igen?
+- Yes, always ¦ Ja, alltid
++ Only if the receiver can recognise the same payment ¦ Bara om mottagaren kan känna igen samma betalning
+= It may have gone through although the answer got lost. Send along a unique number for each payment. ¦ Den kan ha gått igenom fast svaret försvann. Skicka med ett unikt nummer för varje betalning.
+## assert-assumptions | Write down what must be true ¦ Skriv ner det som måste stämma
+`assert` checks something that **cannot** be false if the program is correctly written. It is a note to programmers, not protection against users. ¦ `assert` kontrollerar något som **inte kan** vara falskt om programmet är rätt skrivet. Det är en notis till programmerare, inte ett skydd mot användare.
+```
+def middle(a, b, c):
+    m = sorted((a, b, c))[1]
+    assert min(a, b, c) <= m <= max(a, b, c)
+    return m
+print(middle(9, 2, 5))    # 5
+```
+Python can be started with `-O`, and then all asserts are skipped. Therefore check input with `if` and `raise`. ¦ Python kan startas med `-O`, och då hoppas alla assert över. Kontrollera därför inmatning med `if` och `raise`.
+~~~sort assert | raise
+The user writes a negative age ¦ Användaren skriver en negativ ålder = 2
+The sum of the parts equals the whole after my own calculation ¦ Summan av delarna är lika med helheten efter min egen beräkning = 1
+A file from another company lacks a column ¦ En fil från ett annat företag saknar en kolumn = 2
+My sorted list really is sorted ¦ Min sorterade lista är verkligen sorterad = 1
+The card is not valid ¦ Kortet är inte giltigt = 2
+~~~
+? An assert protects the function that deletes customers. What is wrong with that? ¦ En assert skyddar funktionen som tar bort kunder. Vad är fel med det?
+- assert is slow ¦ assert är långsamt
++ It disappears when Python is started with -O ¦ Den försvinner när Python startas med -O
+- Nothing ¦ Inget
+= Protection must be an ordinary if with raise. ¦ Skydd måste vara ett vanligt if med raise.
+## read-dirty-data | Mini project: read dirty data ¦ Miniprojekt: läs smutsig data
+Real files have empty lines, odd values and missing columns. A good program takes what is right, and reports the rest with a line number so that somebody can correct it. ¦ Riktiga filer har tomma rader, konstiga värden och kolumner som saknas. Ett bra program tar det som är rätt och rapporterar resten med radnummer så att någon kan rätta det.
+~~~py Write `read(text)` that returns two things: a list with (name, number), and a list with the numbers of the lines that could not be read. The first line is number 1, and empty lines are ignored. ¦ Skriv `read(text)` som returnerar två saker: en lista med (namn, tal), och en lista med numren på raderna som inte gick att läsa. Första raden är nummer 1, och tomma rader ignoreras.
+TEXT = """pump1;12.5
+pump2;abc
+
+pump3
+pump4;7"""
+
+def read(text):
+    good, bad = [], []
+    for line in text.splitlines():
+        name, value = line.split(";")
+        good.append((name, float(value)))
+    return good, bad
+
+print(read(TEXT))
+--- check
+EQ('read(TEXT)', ([("pump1", 12.5), ("pump4", 7.0)], [2, 4]))
+EQ('read("")', ([], []))
+EQ('read("a;1;2")', ([], [1]))
+--- solution
+TEXT = """pump1;12.5
+pump2;abc
+
+pump3
+pump4;7"""
+
+def read(text):
+    good, bad = [], []
+    for number, line in enumerate(text.splitlines(), start=1):
+        if not line.strip():
+            continue
+        try:
+            name, value = line.split(";")
+            good.append((name, float(value)))
+        except ValueError:
+            bad.append(number)
+    return good, bad
+
+print(read(TEXT))
+~~~
+? 900 out of 1,000 lines are bad. What should the program do? ¦ 900 av 1 000 rader är dåliga. Vad ska programmet göra?
+- Save the 100 good ones and say done ¦ Spara de 100 bra och säga klart
++ Stop and say that the file is probably the wrong one ¦ Stanna och säga att det troligen är fel fil
+= Set a limit for how much may be wrong before you trust the rest. ¦ Sätt en gräns för hur mycket som får vara fel innan du litar på resten.

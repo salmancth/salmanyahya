@@ -35,7 +35,7 @@ for (h, p), t in P.items():
             elif m[3] and f'id="{m[3]}"' not in P[(hh, pp)]: say(h, p, 'missing anchor', u)
         elif u.startswith('https://salmanyahya.com'): main.add(u.split('#')[0])
         elif not re.match(r'#|https://fonts', u): say(h, p, 'other link', u)
-    if re.search(r'\*\*|~~~|\{x\[', re.sub(r'<(pre|textarea|code).*?</\1>|data-\w+="[^"]*"', '', body, flags=re.S)): say(h, p, 'leftover markup')
+    if re.search(r'\*\*\S|~~~|\{x\[', re.sub(r'<(pre|textarea|code).*?</\1>|data-\w+="[^"]*"', '', body, flags=re.S)): say(h, p, 'leftover markup')
     if re.search(r'[\w.+-]+@(?!example|ns1)[\w-]+\.\w+', body) and 'evil.test' not in body: say(h, p, 'e-mail?', re.search(r'[\w.+-]+@[\w-]+\.\w+', body)[0])
 for t, n in T.items():
     if n > 1: say('same title', n, t)

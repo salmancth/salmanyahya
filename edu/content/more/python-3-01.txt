@@ -1,0 +1,548 @@
++++ Testing in depth ¦ Mer om tester
+## what-to-test | Choose what to test ¦ Välj vad du ska testa
+You cannot test everything. Choose values that tell you the most: a normal one, the edges, nothing at all, and something that is wrong. ¦ Du kan inte testa allt. Välj värden som berättar mest: ett vanligt, kanterna, inget alls och något som är fel.
+| Kind | Example for "discount for 10 or more" | ¦ | Sort | Exempel för "rabatt vid 10 eller fler" |
+| Normal | 25 | ¦ | Vanligt | 25 |
+| Edge | 9, 10, 11 | ¦ | Kant | 9, 10, 11 |
+| Empty | 0 | ¦ | Tomt | 0 |
+| Wrong | -1, "ten" | ¦ | Fel | -1, "ten" |
+~~~py `total` gives a 10 percent discount for 10 pieces or more. Somebody has written it wrong. Fill in `CASES` with (count, expected) so that your test finds the fault, but do not change `total`. The price is 5. ¦ `total` ger 10 procent rabatt vid 10 stycken eller fler. Någon har skrivit den fel. Fyll i `CASES` med (antal, väntat) så att ditt test hittar felet, men ändra inte `total`. Priset är 5.
+def total(count):
+    price = count * 5
+    return price * 0.9 if count > 10 else price
+
+CASES = [(1, 5), (20, 90)]
+
+for count, expected in CASES:
+    print(count, "ok" if total(count) == expected else "WRONG")
+--- check
+assert "count > 10" in src, '{{Leave total as it is.¦Låt total vara som den är.}}'
+_right = lambda c: c * 5 * 0.9 if c >= 10 else c * 5
+for _c, _e in CASES: assert abs(_right(_c) - _e) < 1e-9, f'{{Your expected value for¦Ditt väntade värde för}} {_c} {{is not right.¦stämmer inte.}}'
+assert "WRONG" in out, '{{Your cases do not find the fault. Which count is exactly on the edge?¦Dina fall hittar inte felet. Vilket antal ligger precis på kanten?}}'
+--- solution
+def total(count):
+    price = count * 5
+    return price * 0.9 if count > 10 else price
+
+CASES = [(1, 5), (9, 45), (10, 45), (11, 49.5), (20, 90)]
+
+for count, expected in CASES:
+    print(count, "ok" if total(count) == expected else "WRONG")
+~~~
+? All your tests pass. What does that prove? ¦ Alla dina tester går igenom. Vad bevisar det?
+- That the program is free from faults ¦ Att programmet är felfritt
++ That it works for the cases you thought of ¦ Att det fungerar för de fall du tänkte på
+= That is why you add a test each time a fault gets past you. ¦ Därför lägger du till ett test varje gång ett fel slinker igenom.
+## pytest-basics | Tests with pytest ¦ Tester med pytest
+`pytest` finds files called `test_*.py` and functions called `test_*`, runs them, and shows exactly what differed. ¦ `pytest` hittar filer som heter `test_*.py` och funktioner som heter `test_*`, kör dem och visar exakt vad som skilde.
+```
+# no-run
+import pytest
+from shop import total
+
+@pytest.mark.parametrize("count, expected", [(9, 45), (10, 45), (11, 49.5)])
+def test_discount(count, expected):
+    assert total(count) == pytest.approx(expected)
+
+def test_negative_is_refused():
+    with pytest.raises(ValueError):
+        total(-1)
+```
+```
+pip install pytest
+pytest -q
+```
+Give a test a name that tells what is wrong when it fails. `test_negative_is_refused` says more than `test_2`. ¦ Ge testet ett namn som berättar vad som är fel när det misslyckas. `test_negative_is_refused` säger mer än `test_2`.
+~~~py Here you build the core of pytest. Write `run_tests(names)` that runs every function in the dictionary whose name begins with `test_`, and returns a dictionary with `passed` or the text of the `AssertionError`. ¦ Här bygger du kärnan i pytest. Skriv `run_tests(names)` som kör varje funktion i ordboken vars namn börjar med `test_`, och returnerar en ordbok med `passed` eller texten i `AssertionError`.
+def test_sum():
+    assert 1 + 1 == 2
+
+def test_bad():
+    assert "a".upper() == "B", "expected B"
+
+def helper():
+    raise RuntimeError("not a test")
+
+def run_tests(names):
+    return {}
+
+print(run_tests(dict(globals())))
+--- check
+EQ('run_tests({"test_sum": test_sum, "test_bad": test_bad, "helper": helper})', {"test_sum": "passed", "test_bad": "expected B"})
+--- solution
+def test_sum():
+    assert 1 + 1 == 2
+
+def test_bad():
+    assert "a".upper() == "B", "expected B"
+
+def helper():
+    raise RuntimeError("not a test")
+
+def run_tests(names):
+    results = {}
+    for name, function in names.items():
+        if not name.startswith("test_"):
+            continue
+        try:
+            function()
+            results[name] = "passed"
+        except AssertionError as e:
+            results[name] = str(e)
+    return results
+
+print(run_tests(dict(globals())))
+~~~
+? What does parametrize give you? ¦ Vad ger parametrize dig?
+- Faster tests ¦ Snabbare tester
++ One test per row, and you see which row failed ¦ Ett test per rad, och du ser vilken rad som misslyckades
+- Random values ¦ Slumpade värden
+= With a loop inside one test everything stops at the first fault. ¦ Med en loop inuti ett test stannar allt vid det första felet.
+## fakes-and-mocks | Pretend parts in tests ¦ Låtsasdelar i tester
+A test must not send letters, call the bank or wait for the network. Replace such parts with pretend ones that remember how they were used. ¦ Ett test får inte skicka mejl, ringa banken eller vänta på nätet. Byt ut sådana delar mot låtsasdelar som minns hur de användes.
+```
+from unittest.mock import Mock
+bank = Mock()
+bank.pay.return_value = "ok"
+print(bank.pay(100, to="Ada"))          # ok
+bank.pay.assert_called_once_with(100, to="Ada")
+print(bank.pay.call_count)              # 1
+```
+Replace what lies on the **edge** of your program: network, clock, chance, files. If you replace everything, you test only your own pretence. ¦ Byt ut det som ligger på **kanten** av ditt program: nät, klocka, slump, filer. Om du byter ut allt testar du bara din egen låtsasvärld.
+~~~py Write a test function `test_retry()` that shows that `notify` tries once more when the first call gives `ConnectionError`. Use `Mock` with `side_effect=[ConnectionError(), "sent"]`. ¦ Skriv en testfunktion `test_retry()` som visar att `notify` försöker en gång till när det första anropet ger `ConnectionError`. Använd `Mock` med `side_effect=[ConnectionError(), "sent"]`.
+from unittest.mock import Mock
+
+def notify(sender, text):
+    try:
+        return sender.send(text)
+    except ConnectionError:
+        return sender.send(text)
+
+def test_retry():
+    pass
+
+test_retry()
+--- check
+USES('side_effect', 'assert')
+test_retry()
+_real = notify
+def notify(sender, text): return "sent"
+try: test_retry(); _found = False
+except AssertionError: _found = True
+notify = _real
+assert _found, '{{Your test also passes when notify never calls the sender. Check call_count.¦Ditt test går igenom även när notify aldrig anropar sändaren. Kontrollera call_count.}}'
+--- solution
+from unittest.mock import Mock
+
+def notify(sender, text):
+    try:
+        return sender.send(text)
+    except ConnectionError:
+        return sender.send(text)
+
+def test_retry():
+    sender = Mock()
+    sender.send.side_effect = [ConnectionError(), "sent"]
+    assert notify(sender, "hi") == "sent"
+    assert sender.send.call_count == 2
+
+test_retry()
+~~~
+? Which part should NOT be replaced in a test of a price calculation? ¦ Vilken del ska INTE bytas ut i ett test av en prisberäkning?
+- The payment service ¦ Betaltjänsten
+- The clock ¦ Klockan
++ The calculation itself ¦ Själva beräkningen
+= That is what you want to know about. ¦ Det är den du vill veta något om.
+## test-fixtures | Prepare and clean up in tests ¦ Förbered och städa i tester
+Every test must be able to run alone and in any order. Then it needs its own clean start: a new folder, an empty database. In pytest that is called a **fixture**. ¦ Varje test måste kunna köras ensamt och i vilken ordning som helst. Då behöver det en egen ren start: en ny mapp, en tom databas. I pytest kallas det en **fixture**.
+```
+# no-run
+import pytest, sqlite3
+
+@pytest.fixture
+def db():
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE users (name TEXT)")
+    yield con          # the test runs here ¦ testet körs här
+    con.close()        # clean up ¦ städning
+
+def test_empty(db):
+    assert db.execute("SELECT count(*) FROM users").fetchone()[0] == 0
+```
+pytest also has ready-made ones: `tmp_path` gives a new folder, and `monkeypatch` changes environment variables and takes them back afterwards. ¦ pytest har också färdiga: `tmp_path` ger en ny mapp, och `monkeypatch` ändrar miljövariabler och återställer dem efteråt.
+~~~py These two tests disturb each other, since they share `basket`. Give each one its own by letting `new_basket()` create it. ¦ De här två testerna stör varandra, eftersom de delar `basket`. Ge var och en sin egen genom att låta `new_basket()` skapa den.
+basket = []
+
+def new_basket():
+    return basket
+
+def test_add():
+    b = new_basket()
+    b.append("milk")
+    assert len(b) == 1
+
+def test_empty():
+    assert new_basket() == []
+
+print("ready")
+--- check
+for _o in ((test_add, test_empty), (test_empty, test_add), (test_add, test_add)):
+    for _t in _o:
+        try: _t()
+        except AssertionError: raise AssertionError('{{The tests still depend on the order.¦Testerna beror fortfarande på ordningen.}}')
+--- solution
+def new_basket():
+    return []
+
+def test_add():
+    b = new_basket()
+    b.append("milk")
+    assert len(b) == 1
+
+def test_empty():
+    assert new_basket() == []
+
+print("ready")
+~~~
+? A test passes alone but fails together with the others. What do you suspect? ¦ Ett test går igenom ensamt men misslyckas tillsammans med de andra. Vad misstänker du?
++ Something shared is left behind by another test ¦ Något gemensamt lämnas kvar av ett annat test
+- pytest is broken ¦ pytest är trasigt
+- Too many tests ¦ För många tester
+= Look for global variables, files and databases that are used by several tests. ¦ Leta efter globala variabler, filer och databaser som används av flera tester.
+## test-first | Write the test first ¦ Skriv testet först
+In test-driven development you work in small rounds: **red** (write a test that fails), **green** (the simplest code that passes), **clean** (improve without changing what it does). ¦ I testdriven utveckling arbetar du i små varv: **rött** (skriv ett test som misslyckas), **grönt** (den enklaste koden som går igenom), **städat** (förbättra utan att ändra vad den gör).
+Seeing the test fail first matters. A test that has never failed may be testing nothing. ¦ Det är viktigt att se testet misslyckas först. Ett test som aldrig har misslyckats kanske inte testar någonting.
+~~~py The tests are ready. Write `roman(n)` for 1 to 39 until they all pass. ¦ Testerna är klara. Skriv `roman(n)` för 1 till 39 tills alla går igenom.
+def roman(n):
+    return ""
+
+for n, expected in [(1, "I"), (3, "III"), (4, "IV"), (5, "V"), (9, "IX"), (14, "XIV"), (39, "XXXIX")]:
+    print(n, expected, "ok" if roman(n) == expected else f"got {roman(n)!r}")
+--- check
+for _n, _e in [(1, "I"), (2, "II"), (3, "III"), (4, "IV"), (5, "V"), (8, "VIII"), (9, "IX"), (10, "X"), (14, "XIV"), (26, "XXVI"), (39, "XXXIX")]:
+    EQ(f'roman({_n})', _e)
+--- solution
+def roman(n):
+    result = ""
+    for value, letters in [(10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")]:
+        while n >= value:
+            result += letters
+            n -= value
+    return result
+
+for n, expected in [(1, "I"), (3, "III"), (4, "IV"), (5, "V"), (9, "IX"), (14, "XIV"), (39, "XXXIX")]:
+    print(n, expected, "ok" if roman(n) == expected else f"got {roman(n)!r}")
+~~~
+? A customer reports a fault. What do you write first? ¦ En kund rapporterar ett fel. Vad skriver du först?
+- The correction ¦ Rättningen
++ A test that shows the fault ¦ Ett test som visar felet
+- An apology ¦ En ursäkt
+= Then you know when it is corrected, and it can never come back unnoticed. ¦ Då vet du när det är rättat, och det kan aldrig komma tillbaka obemärkt.
+## test-properties | Test with a thousand random values ¦ Testa med tusen slumpade värden
+Instead of writing single examples you can write what must **always** be true: if you pack and unpack you get the same back, and a sorted list has the same length. Then you let the computer try random values. ¦ I stället för att skriva enstaka exempel kan du skriva vad som **alltid** ska vara sant: om du packar och packar upp får du samma sak tillbaka, och en sorterad lista har samma längd. Sedan låter du datorn prova slumpade värden.
+The library `hypothesis` does it professionally and also finds the smallest example that fails. ¦ Biblioteket `hypothesis` gör det proffsigt och hittar också det minsta exemplet som misslyckas.
+~~~py `pack` turns `aaab` into `3a1b`, and `unpack` goes back. It works for the example, but not always. Write `find_fault()` that tries random texts of digits and letters until `unpack(pack(t)) != t`, and returns that text. ¦ `pack` gör `aaab` till `3a1b`, och `unpack` går tillbaka. Det fungerar för exemplet, men inte alltid. Skriv `find_fault()` som provar slumpade texter av siffror och bokstäver tills `unpack(pack(t)) != t`, och returnerar den texten.
+import random, re
+from itertools import groupby
+
+def pack(text):
+    return "".join(f"{len(list(g))}{c}" for c, g in groupby(text))
+
+def unpack(text):
+    return "".join(c * int(n) for n, c in re.findall(r"(\d+)(\D)", text))
+
+def find_fault():
+    return "aaab"
+
+t = find_fault()
+print(repr(t), "->", pack(t), "->", repr(unpack(pack(t))))
+--- check
+random.seed(3); _t = find_fault()
+assert isinstance(_t, str) and unpack(pack(_t)) != _t, '{{That text survives the journey. Go on trying.¦Den texten klarar resan. Fortsätt prova.}}'
+USES('random.')
+--- solution
+import random, re
+from itertools import groupby
+
+def pack(text):
+    return "".join(f"{len(list(g))}{c}" for c, g in groupby(text))
+
+def unpack(text):
+    return "".join(c * int(n) for n, c in re.findall(r"(\d+)(\D)", text))
+
+def find_fault():
+    while True:
+        t = "".join(random.choice("ab12") for n in range(random.randint(0, 6)))
+        if unpack(pack(t)) != t:
+            return t
+
+t = find_fault()
+print(repr(t), "->", pack(t), "->", repr(unpack(pack(t))))
+~~~
+? What was the fault? ¦ Vad var felet?
+- Long texts ¦ Långa texter
++ Digits in the text are mixed up with the counts ¦ Siffror i texten blandas ihop med antalen
+- Empty texts ¦ Tomma texter
+= 1 becomes 11, and then nobody knows what is a count and what is content. ¦ 1 blir 11, och då vet ingen vad som är antal och vad som är innehåll.
+## coverage | How much is tested? ¦ Hur mycket är testat?
+**Coverage** shows which lines ran during the tests. It reveals what is untested, but not whether the tests are any good. ¦ **Täckning** (coverage) visar vilka rader som kördes under testerna. Den avslöjar vad som är otestat, men inte om testerna är bra.
+```
+pip install pytest-cov
+pytest --cov=shop --cov-report=term-missing
+```
+A line can be run without anybody checking the answer. 100 percent is therefore no goal in itself. Look at the red lines and ask: would it hurt if this were wrong? ¦ En rad kan köras utan att någon kontrollerar svaret. 100 procent är därför inget mål i sig. Titta på de röda raderna och fråga: skulle det göra ont om det här vore fel?
+~~~sort Test first | Can wait ¦ Testa först | Kan vänta
+How the salary is worked out ¦ Hur lönen räknas ut = 1
+The text in the "About" window ¦ Texten i fönstret "Om" = 2
+Who is allowed to see a patient's record ¦ Vem som får se en patients journal = 1
+The colour of a button ¦ Färgen på en knapp = 2
+Restoring from a backup ¦ Återställning från backup = 1
+~~~
+? The tests run every line but have no assert. What are they worth? ¦ Testerna kör varje rad men har inga assert. Vad är de värda?
+- As much as others ¦ Lika mycket som andra
++ They show only that nothing crashes ¦ De visar bara att inget kraschar
+= Coverage becomes 100 percent, and the answers may all be wrong. ¦ Täckningen blir 100 procent, och svaren kan alla vara fel.
++++ Types and quality ¦ Typer och kvalitet
+## type-hints | Say what you expect ¦ Säg vad du väntar dig
+Type hints tell people and tools what goes in and out. Python itself ignores them when the program runs. ¦ Typangivelser berättar för människor och verktyg vad som går in och ut. Python själv struntar i dem när programmet körs.
+```
+def average(values: list[float]) -> float:
+    return sum(values) / len(values)
+
+def find(name: str, ages: dict[str, int]) -> int | None:
+    return ages.get(name)
+print(find("Kim", {"Ada": 36}))    # None
+```
+The program `mypy` (or the editor) reads the hints and finds faults before you run: here that the answer may be `None`. ¦ Programmet `mypy` (eller editorn) läser dem och hittar fel innan du kör: här att svaret kan vara `None`.
+~~~py Give `longest` complete types: a list of texts goes in, and out comes a text, or `None` when the list is empty. Then handle the empty list. ¦ Ge `longest` fullständiga typer: en lista med texter går in, och ut kommer en text, eller `None` när listan är tom. Ta sedan hand om den tomma listan.
+def longest(words):
+    return max(words, key=len)
+
+print(longest(["cat", "horse"]))
+--- check
+EQ('longest(["cat", "horse"])', 'horse')
+EQ('longest([])', None)
+_h = longest.__annotations__
+assert _h.get("words") == list[str], '{{Write words: list[str]¦Skriv words: list[str]}}'
+assert _h.get("return") == (str | None), '{{Write -> str | None¦Skriv -> str | None}}'
+--- solution
+def longest(words: list[str]) -> str | None:
+    if not words:
+        return None
+    return max(words, key=len)
+
+print(longest(["cat", "horse"]))
+~~~
+? You call average("abc"), although values should be list[float]. What does Python do? ¦ Du anropar average("abc"), fast values ska vara list[float]. Vad gör Python?
+- Stops at once because of the type ¦ Stannar direkt på grund av typen
++ Runs, and stops only when the sum does not work ¦ Kör, och stannar först när summan inte går
+= The hints are checked by mypy or the editor, not by Python. ¦ Typerna kontrolleras av mypy eller editorn, inte av Python.
+## typed-dicts-and-enums | Limit the choices ¦ Begränsa valen
+A text such as `"actvie"` is easily misspelt. An **Enum** has only the values you decide. ¦ En text som `"actvie"` är lätt att stava fel. En **Enum** har bara de värden du bestämmer.
+```
+from enum import Enum
+class State(Enum):
+    NEW = "new"
+    ACTIVE = "active"
+    CLOSED = "closed"
+print(State("active"))        # State.ACTIVE
+print(State.NEW.value)        # new
+print([s.name for s in State])   # ['NEW', 'ACTIVE', 'CLOSED']
+```
+`State("actvie")` gives a ValueError at once, where the mistake was made. ¦ `State("actvie")` ger ett ValueError direkt, där misstaget gjordes.
+~~~py Write `change(now, new)` for tickets. Allowed: NEW to ACTIVE, ACTIVE to CLOSED, and CLOSED to ACTIVE. Everything else gives `ValueError`. ¦ Skriv `change(now, new)` för ärenden. Tillåtet: NEW till ACTIVE, ACTIVE till CLOSED, och CLOSED till ACTIVE. Allt annat ger `ValueError`.
+from enum import Enum
+
+class State(Enum):
+    NEW = "new"
+    ACTIVE = "active"
+    CLOSED = "closed"
+
+def change(now: State, new: State) -> State:
+    return new
+
+print(change(State.NEW, State.ACTIVE))
+--- check
+EQ('change(State.NEW, State.ACTIVE)', State.ACTIVE)
+EQ('change(State.CLOSED, State.ACTIVE)', State.ACTIVE)
+RAISES('change(State.NEW, State.CLOSED)', ValueError)
+RAISES('change(State.ACTIVE, State.NEW)', ValueError)
+RAISES('change(State.CLOSED, State.CLOSED)', ValueError)
+--- solution
+from enum import Enum
+
+class State(Enum):
+    NEW = "new"
+    ACTIVE = "active"
+    CLOSED = "closed"
+
+ALLOWED = {(State.NEW, State.ACTIVE), (State.ACTIVE, State.CLOSED), (State.CLOSED, State.ACTIVE)}
+
+def change(now: State, new: State) -> State:
+    if (now, new) not in ALLOWED:
+        raise ValueError(f"cannot go from {now.value} to {new.value}")
+    return new
+
+print(change(State.NEW, State.ACTIVE))
+~~~
+? Why are the allowed changes a set and not a row of if? ¦ Varför är de tillåtna ändringarna en mängd och inte en rad if?
+- if does not work with Enum ¦ if fungerar inte med Enum
++ The whole rule can be seen in one place and is easy to change ¦ Hela regeln syns på ett ställe och är lätt att ändra
+= A table of states is also easy to draw and discuss with the customer. ¦ En tabell över tillstånd är också lätt att rita och diskutera med kunden.
+## format-and-lint | Let tools handle the style ¦ Låt verktyg sköta stilen
+Discussions about spaces are a waste of time. `ruff` formats the code the same way for everyone and finds common mistakes. ¦ Diskussioner om mellanslag är slöseri med tid. `ruff` formaterar koden likadant för alla och hittar vanliga misstag.
+```
+pip install ruff
+ruff format .
+ruff check . --fix
+```
+Let it run automatically before every commit. Then reviews are about what the code does and not about how it looks. ¦ Låt det köras automatiskt före varje commit. Då handlar granskningar om vad koden gör och inte om hur den ser ut.
+~~~py A linter reads code as a tree. Write `unused_imports(code)` that returns a sorted list of modules that are imported with `import x` but never used. ¦ En linter läser koden som ett träd. Skriv `unused_imports(code)` som returnerar en sorterad lista med moduler som importeras med `import x` men aldrig används.
+import ast
+
+def unused_imports(code):
+    tree = ast.parse(code)
+    imported = {a.name for node in ast.walk(tree) if isinstance(node, ast.Import) for a in node.names}
+    return sorted(imported)
+
+print(unused_imports("import os, json\nprint(json.dumps(1))"))
+--- check
+EQ('unused_imports("import os, json\\nprint(json.dumps(1))")', ['os'])
+EQ('unused_imports("import re\\nre.compile(\'a\')")', [])
+EQ('unused_imports("x = 1")', [])
+--- solution
+import ast
+
+def unused_imports(code):
+    tree = ast.parse(code)
+    imported = {a.name for node in ast.walk(tree) if isinstance(node, ast.Import) for a in node.names}
+    used = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
+    return sorted(imported - used)
+
+print(unused_imports("import os, json\nprint(json.dumps(1))"))
+~~~
+? The linter complains about a line you know is right. What do you do? ¦ Lintern klagar på en rad som du vet är rätt. Vad gör du?
+- Turn off the linter ¦ Stänger av lintern
++ Make an exception for that line, with a comment that says why ¦ Gör ett undantag för den raden, med en kommentar som säger varför
+= One exception with a reason is fine. A linter that is turned off helps nobody. ¦ Ett undantag med ett skäl är bra. En avstängd linter hjälper ingen.
+## refactor-safely | Improve without breaking ¦ Förbättra utan att förstöra
+**Refactoring** means changing how the code is built but not what it does. Take one small step at a time, and run the tests after each. ¦ **Refaktorering** betyder att ändra hur koden är byggd men inte vad den gör. Ta ett litet steg i taget och kör testerna efter varje.
+~~~order In which order do you work? ¦ I vilken ordning arbetar du?
+Make sure there are tests, and that they pass ¦ Se till att det finns tester och att de går igenom
+Make one small change ¦ Gör en liten ändring
+Run the tests ¦ Kör testerna
+Commit ¦ Gör en commit
+Take the next small change ¦ Ta nästa lilla ändring
+~~~
+~~~py `report` has the same calculation three times. Take it out into a function `line(name, values)`, so that `report` gives exactly the same text. ¦ `report` har samma beräkning tre gånger. Bryt ut den till en funktion `line(name, values)`, så att `report` ger exakt samma text.
+def report(a, b, c):
+    text = ""
+    text += "north: " + str(round(sum(a) / len(a), 1)) + "\n"
+    text += "south: " + str(round(sum(b) / len(b), 1)) + "\n"
+    text += "west: " + str(round(sum(c) / len(c), 1)) + "\n"
+    return text
+
+print(report([1, 2], [3, 4], [5, 5, 6]))
+--- check
+EQ('report([1, 2], [3, 4], [5, 5, 6])', 'north: 1.5\nsouth: 3.5\nwest: 5.3\n')
+EQ('line("east", [1, 2])', 'east: 1.5\n')
+assert src.count("sum(") == 1, '{{The calculation should be written only once.¦Beräkningen ska bara stå en gång.}}'
+--- solution
+def line(name, values):
+    return f"{name}: {round(sum(values) / len(values), 1)}\n"
+
+def report(a, b, c):
+    return line("north", a) + line("south", b) + line("west", c)
+
+print(report([1, 2], [3, 4], [5, 5, 6]))
+~~~
+? You find a fault while refactoring. What do you do? ¦ Du hittar ett fel medan du refaktorerar. Vad gör du?
+- Fix it at the same time ¦ Rättar det samtidigt
++ Write it down, finish, and fix it in a commit of its own ¦ Skriver upp det, gör klart, och rättar det i en egen commit
+= Otherwise nobody can tell which change caused what. ¦ Annars kan ingen se vilken ändring som orsakade vad.
+## code-review | Review code kindly and well ¦ Granska kod vänligt och bra
+Review the code, not the person. Ask questions, explain why, and say what is good too. ¦ Granska koden, inte personen. Ställ frågor, förklara varför, och säg vad som är bra också.
+| Look for this first | Then | ¦ | Titta efter det här först | Sedan |
+| Does it do the right thing? Edges? | Names and structure | ¦ | Gör den rätt sak? Kanter? | Namn och struktur |
+| Safety and personal details | Can it be simpler? | ¦ | Säkerhet och personuppgifter | Kan det bli enklare? |
+| Are there tests? | Style: leave it to the tools | ¦ | Finns det tester? | Stil: låt verktygen sköta det |
+~~~sort Good comment | Bad comment ¦ Bra kommentar | Dålig kommentar
+"What happens if the list is empty?" ¦ "Vad händer om listan är tom?" = 1
+"This is ugly" ¦ "Det här är fult" = 2
+"Could we use sorted() here? It is one line shorter" ¦ "Kan vi använda sorted() här? Det blir en rad kortare" = 1
+"Why did you not think?" ¦ "Varför tänkte du inte efter?" = 2
+"Nice that you added a test for leap years" ¦ "Bra att du lade till ett test för skottår" = 1
+~~~
+? You get 40 files to review. What do you say? ¦ Du får 40 filer att granska. Vad säger du?
+- "Looks good" ¦ "Ser bra ut"
++ "Can it be split into smaller parts?" ¦ "Kan den delas i mindre delar?"
+= Nobody finds faults in 40 files. In small changes they show. ¦ Ingen hittar fel i 40 filer. I små ändringar syns de.
+## write-documentation | Documentation that is read ¦ Dokumentation som blir läst
+A README answers five questions: what is it, how do I install it, how do I use it, how do I run the tests, and whom do I ask? ¦ En README svarar på fem frågor: vad är det, hur installerar jag det, hur använder jag det, hur kör jag testerna, och vem frågar jag?
+Examples in documentation become outdated. With `doctest` Python runs the examples in your docstrings and tells you when they no longer are true. ¦ Exempel i dokumentation blir gamla. Med `doctest` kör Python exemplen i dina docstrings och säger till när de inte stämmer längre.
+~~~py Write a docstring for `clamp` with two examples in the form that `doctest` reads: a line with `>>> clamp(15, 0, 10)` and the answer on the line below. ¦ Skriv en docstring för `clamp` med två exempel i den form som `doctest` läser: en rad med `>>> clamp(15, 0, 10)` och svaret på raden under.
+import doctest
+
+def clamp(value, low, high):
+    return max(low, min(value, high))
+
+print(doctest.testmod())
+--- check
+import types as _ty
+_m = _ty.ModuleType("lab"); _m.__dict__.update(clamp=clamp); clamp.__module__ = "lab"
+_f = doctest.DocTestFinder(exclude_empty=True).find(clamp, "clamp", globs={"clamp": clamp})
+_n = sum(len(t.examples) for t in _f)
+assert _n >= 2, f'{{Found¦Hittade}} {_n} {{examples, but there should be two.¦exempel, men det ska vara två.}}'
+_r = doctest.DocTestRunner(verbose=False)
+for _t in _f: _r.run(_t, out=lambda s: None)
+assert _r.failures == 0, '{{One of the answers in your examples is not right.¦Ett av svaren i dina exempel stämmer inte.}}'
+--- solution
+import doctest
+
+def clamp(value, low, high):
+    """Keep value between low and high.
+
+    >>> clamp(15, 0, 10)
+    10
+    >>> clamp(-3, 0, 10)
+    0
+    """
+    return max(low, min(value, high))
+
+print(doctest.testmod())
+~~~
+? What should stand first in a README? ¦ Vad ska stå först i en README?
+- The licence ¦ Licensen
++ What the program does and for whom ¦ Vad programmet gör och för vem
+- The history ¦ Historiken
+= Within ten seconds the reader decides whether to go on. ¦ Inom tio sekunder bestämmer läsaren om det är värt att fortsätta.
+## complexity | Keep functions small and simple ¦ Håll funktioner små och enkla
+Every `if`, `for`, `while`, `and` and `or` adds a way through the function, and each way needs a test. When the number passes ten, it is hard for anyone to hold it in their head. ¦ Varje `if`, `for`, `while`, `and` och `or` lägger till en väg genom funktionen, och varje väg behöver ett test. När antalet passerar tio är det svårt för någon att hålla allt i huvudet.
+~~~py Write `ways(code)` that returns 1 plus the number of `if`, `for`, `while`, `except` and conditional expressions (`IfExp`) in the code. Use `ast.walk`. ¦ Skriv `ways(code)` som returnerar 1 plus antalet `if`, `for`, `while`, `except` och villkorsuttryck (`IfExp`) i koden. Använd `ast.walk`.
+import ast
+
+def ways(code):
+    return code.count("if") + 1
+
+print(ways("life = 1\nif life: pass"))
+--- check
+EQ('ways("life = 1\\nif life: pass")', 2)
+EQ('ways("x = 1")', 1)
+EQ('ways("for a in b:\\n  while a:\\n    a = 1 if b else 2")', 4)
+EQ('ways("try: pass\\nexcept ValueError: pass")', 2)
+--- solution
+import ast
+
+BRANCHES = (ast.If, ast.For, ast.While, ast.ExceptHandler, ast.IfExp)
+
+def ways(code):
+    return 1 + sum(isinstance(node, BRANCHES) for node in ast.walk(ast.parse(code)))
+
+print(ways("life = 1\nif life: pass"))
+~~~
+? A function has 14 ways through it. What is the first thing you do? ¦ En funktion har 14 vägar genom sig. Vad gör du först?
+- Write a long comment ¦ Skriver en lång kommentar
++ Take out a part that does one thing and give it a name ¦ Bryter ut en del som gör en sak och ger den ett namn
+- Rewrite it from scratch ¦ Skriver om den från början
+= Small steps with tests in between are safe. Starting over seldom is. ¦ Små steg med tester emellan är säkert. Att börja om är det sällan.

@@ -1,0 +1,520 @@
++++ Files and formats ¦ Filer och format
+## paths | Find your way among files with pathlib ¦ Hitta rätt bland filer med pathlib
+A path is more than text. `Path` knows the name, the ending and the folder, and works the same in Windows, macOS and Linux. ¦ En sökväg är mer än text. `Path` kan namnet, ändelsen och mappen, och fungerar likadant i Windows, macOS och Linux.
+```
+from pathlib import Path
+p = Path("reports") / "2026" / "sales.csv"
+print(p.name, p.stem, p.suffix)    # sales.csv sales .csv
+print(p.parent.name)               # 2026
+print(p.exists())                  # False
+p.parent.mkdir(parents=True, exist_ok=True)
+p.write_text("a;b", encoding="utf-8")
+print(p.read_text(encoding="utf-8"))   # a;b
+```
+`/` joins the parts. You never need to think about whether it should be `/` or `\`. ¦ `/` sätter ihop delarna. Du behöver aldrig fundera på om det ska vara `/` eller `\`.
+~~~py Write `backup_name(path)`: `data/orders.csv` becomes `data/orders-backup.csv`. ¦ Skriv `backup_name(path)`: `data/orders.csv` blir `data/orders-backup.csv`.
+from pathlib import Path
+
+def backup_name(path):
+    return Path(path)
+
+print(backup_name("data/orders.csv"))
+--- check
+EQ('Path(backup_name("data/orders.csv")).as_posix()', 'data/orders-backup.csv')
+EQ('Path(backup_name("x.tar")).as_posix()', 'x-backup.tar')
+--- solution
+from pathlib import Path
+
+def backup_name(path):
+    p = Path(path)
+    return p.with_name(p.stem + "-backup" + p.suffix)
+
+print(backup_name("data/orders.csv"))
+~~~
+? What is wrong with open("C:\new\table.txt")? ¦ Vad är fel med open("C:\new\table.txt")?
+- Python cannot open files on C: ¦ Python kan inte öppna filer på C:
++ \n and \t become a new line and a tab ¦ \n och \t blir en ny rad och en tabb
+- The file ending ¦ Filändelsen
+= Use Path, forward slashes, or r"C:\new\table.txt". ¦ Använd Path, vanliga snedstreck, eller r"C:\new\table.txt".
+## write-files | Write, add and never overwrite by mistake ¦ Skriv, lägg till och skriv aldrig över av misstag
+| Mode | Does | ¦ | Läge | Gör |
+| `"r"` | reads, and the file must exist | ¦ | `"r"` | läser, och filen måste finnas |
+| `"w"` | **empties the file** and writes | ¦ | `"w"` | **tömmer filen** och skriver |
+| `"a"` | writes at the end | ¦ | `"a"` | skriver i slutet |
+| `"x"` | writes, but stops if the file exists | ¦ | `"x"` | skriver, men stannar om filen finns |
+```
+with open("log.txt", "a", encoding="utf-8") as f:
+    f.write("started\n")
+```
+`with` closes the file even if something goes wrong in between. Always write `encoding="utf-8"`, otherwise å, ä and ö may break on another computer. ¦ `with` stänger filen även om något går fel däremellan. Skriv alltid `encoding="utf-8"`, annars kan å, ä och ö gå sönder på en annan dator.
+~~~py The diary loses yesterday every time. Correct `note` so that everything remains, one note per line. ¦ Dagboken tappar bort gårdagen varje gång. Rätta `note` så att allt blir kvar, en anteckning per rad.
+def note(text):
+    with open("diary.txt", "w", encoding="utf-8") as f:
+        f.write(text)
+
+note("Monday: rain")
+note("Tuesday: sun")
+print(open("diary.txt", encoding="utf-8").read())
+--- check
+note("Wednesday: snö")
+_l = open("diary.txt", encoding="utf-8").read().split("\n")
+assert [x for x in _l if x] == ["Monday: rain", "Tuesday: sun", "Wednesday: snö"], f'{{The file contains¦Filen innehåller}} {_l}'
+--- solution
+def note(text):
+    with open("diary.txt", "a", encoding="utf-8") as f:
+        f.write(text + "\n")
+
+note("Monday: rain")
+note("Tuesday: sun")
+print(open("diary.txt", encoding="utf-8").read())
+~~~
+? A power cut happens while a program rewrites an important file. How do you protect it? ¦ Strömmen går medan ett program skriver om en viktig fil. Hur skyddar du den?
+- Write faster ¦ Skriv fortare
++ Write to a new file, and rename it when it is complete ¦ Skriv till en ny fil, och byt namn på den när den är klar
+- Use mode "a" ¦ Använd läge "a"
+= The rename happens all at once, so the old file is whole until the new one is ready. ¦ Namnbytet sker på en gång, så den gamla filen är hel tills den nya är klar.
+## csv-files | Tables in CSV files ¦ Tabeller i CSV-filer
+CSV looks easy to split by hand, until someone writes `"Bolt, long"` with a comma inside. Let the module `csv` do it. ¦ CSV ser lätt ut att dela för hand, tills någon skriver `"Bolt, long"` med ett kommatecken inuti. Låt modulen `csv` göra det.
+```
+import csv, io
+text = 'item,count\n"Bolt, long",4\nNut,9\n'
+rows = list(csv.DictReader(io.StringIO(text)))
+print(rows[0]["item"])     # Bolt, long
+print(sum(int(r["count"]) for r in rows))   # 13
+```
+With a real file you write `open("stock.csv", newline="", encoding="utf-8")` instead of `io.StringIO`. Files from a Swedish Excel often use `;`: add `delimiter=";"`. ¦ Med en riktig fil skriver du `open("stock.csv", newline="", encoding="utf-8")` i stället för `io.StringIO`. Filer från svensk Excel använder ofta `;`: lägg till `delimiter=";"`.
+~~~py The file uses semicolons and decimal commas. Write `total(text)` that adds up the column `price`. ¦ Filen använder semikolon och decimalkomma. Skriv `total(text)` som summerar kolumnen `price`.
+import csv, io
+TEXT = "item;price\nBolt;2,50\n\"Nut; small\";1,25\n"
+
+def total(text):
+    return 0
+
+print(total(TEXT))
+--- check
+EQ('total(TEXT)', 3.75)
+EQ('total("item;price\\nA;10\\n")', 10.0)
+--- solution
+import csv, io
+TEXT = "item;price\nBolt;2,50\n\"Nut; small\";1,25\n"
+
+def total(text):
+    rows = csv.DictReader(io.StringIO(text), delimiter=";")
+    return sum(float(r["price"].replace(",", ".")) for r in rows)
+
+print(total(TEXT))
+~~~
+? What type are the values from DictReader? ¦ Vilken typ har värdena från DictReader?
+- Numbers when they look like numbers ¦ Tal när de ser ut som tal
++ Always text ¦ Alltid text
+= Convert them yourself, and you decide what happens with odd values. ¦ Omvandla dem själv, så bestämmer du vad som händer med udda värden.
+## json-files | JSON: the language between programs ¦ JSON: språket mellan program
+JSON looks almost like Python dictionaries and lists. All languages can read it. ¦ JSON ser nästan ut som ordböcker och listor i Python. Alla språk kan läsa det.
+```
+import json
+text = json.dumps({"name": "Åsa", "ok": True, "note": None}, ensure_ascii=False)
+print(text)                      # {"name": "Åsa", "ok": true, "note": null}
+print(json.loads(text)["ok"])    # True
+```
+`dumps` and `loads` with an s work with text. `dump` and `load` work directly with files. JSON has no dates and no tuples, so dates are written as text such as `2026-12-31`. ¦ `dumps` och `loads` med s arbetar med text. `dump` och `load` arbetar direkt med filer. JSON har inga datum och inga tupler, så datum skrivs som text, till exempel `2026-12-31`.
+~~~py Write `save(points)` and `load()`. If the file `points.json` does not exist, `load` should give an empty dictionary. ¦ Skriv `save(points)` och `load()`. Om filen `points.json` inte finns ska `load` ge en tom ordbok.
+import json
+from pathlib import Path
+
+def save(points):
+    pass
+
+def load():
+    return {}
+
+print(load())
+save({"Åsa": 10})
+print(load())
+--- check
+save({"Åsa": 10, "Bo": 7})
+EQ('load()', {"Åsa": 10, "Bo": 7})
+Path("points.json").unlink()
+EQ('load()', {})
+--- solution
+import json
+from pathlib import Path
+
+FILE = Path("points.json")
+
+def save(points):
+    FILE.write_text(json.dumps(points, ensure_ascii=False, indent=2), encoding="utf-8")
+
+def load():
+    if not FILE.exists():
+        return {}
+    return json.loads(FILE.read_text(encoding="utf-8"))
+
+print(load())
+save({"Åsa": 10})
+print(load())
+~~~
+? You save {1: "a"} as JSON and read it back. What is the key? ¦ Du sparar {1: "a"} som JSON och läser tillbaka det. Vad är nyckeln?
+- 1
++ "1"
+= Keys in JSON are always text. ¦ Nycklar i JSON är alltid text.
+## text-encoding | Why å becomes Ã¥ ¦ Varför å blir Ã¥
+A file contains bytes, not letters. The **encoding** is the table that translates. If one program writes with one table and another reads with a different one, you get rubbish. ¦ En fil innehåller byte, inte bokstäver. **Teckenkodningen** är tabellen som översätter. Om ett program skriver med en tabell och ett annat läser med en annan får du skräp.
+```
+print("å".encode("utf-8"))                    # b'\xc3\xa5'
+print("å".encode("utf-8").decode("latin-1"))  # Ã¥
+print(len("å"), len("å".encode("utf-8")))     # 1 2
+```
+UTF-8 can write all the languages of the world and is the standard. When you see `Ã¥`, someone has read UTF-8 with an old table. When you see `UnicodeDecodeError`, it is the other way round. ¦ UTF-8 kan skriva alla världens språk och är standard. När du ser `Ã¥` har någon läst UTF-8 med en gammal tabell. När du ser `UnicodeDecodeError` är det tvärtom.
+~~~py Repair a text that has been read the wrong way. `GÃ¶teborg` should become `Göteborg`. ¦ Reparera en text som har lästs på fel sätt. `GÃ¶teborg` ska bli `Göteborg`.
+def repair(text):
+    return text
+
+print(repair("GÃ¶teborg"))
+--- check
+EQ('repair("GÃ¶teborg")', 'Göteborg')
+EQ('repair("Ã¥ska")', 'åska')
+USES('encode', 'decode')
+--- solution
+def repair(text):
+    return text.encode("latin-1").decode("utf-8")
+
+print(repair("GÃ¶teborg"))
+~~~
+? A CSV file for Excel shows å wrong when it is double-clicked. What helps? ¦ En CSV-fil för Excel visar å fel när den dubbelklickas. Vad hjälper?
+- encoding="ascii"
++ encoding="utf-8-sig"
+- A different font ¦ Ett annat typsnitt
+= It puts a mark first in the file which tells Excel that it is UTF-8. ¦ Det lägger ett märke först i filen som berättar för Excel att det är UTF-8.
+## many-files | Work through a whole folder ¦ Gå igenom en hel mapp
+`glob` finds files with a pattern. `rglob` also searches in all subfolders. ¦ `glob` hittar filer med ett mönster. `rglob` letar också i alla undermappar.
+```
+from pathlib import Path
+for f in ("a.txt", "b.txt", "c.jpg"): Path(f).write_text("hello")
+print(sorted(p.name for p in Path(".").glob("*.txt")))   # ['a.txt', 'b.txt']
+print(Path("a.txt").stat().st_size)                      # 5
+```
+Before you rename or delete many files: print what **would** happen and look at the list first. ¦ Innan du byter namn på eller tar bort många filer: skriv ut vad som **skulle** hända och titta på listan först.
+~~~py Write `plan(folder)` that returns a sorted list of pairs (old name, new name), where spaces become `_` and everything is in small letters. Take only files whose name changes, and rename nothing. ¦ Skriv `plan(folder)` som returnerar en sorterad lista med par (gammalt namn, nytt namn), där mellanslag blir `_` och allt är små bokstäver. Ta bara med filer vars namn ändras, och byt inte namn på något.
+from pathlib import Path
+Path("pics").mkdir(exist_ok=True)
+for name in ("My Dog.JPG", "cat.jpg", "Big Tree.jpg"):
+    (Path("pics") / name).write_text("")
+
+def plan(folder):
+    return []
+
+print(plan("pics"))
+--- check
+EQ('plan("pics")', [("Big Tree.jpg", "big_tree.jpg"), ("My Dog.JPG", "my_dog.jpg")])
+EQ('sorted(p.name for p in Path("pics").iterdir())', ["Big Tree.jpg", "My Dog.JPG", "cat.jpg"])
+--- solution
+from pathlib import Path
+Path("pics").mkdir(exist_ok=True)
+for name in ("My Dog.JPG", "cat.jpg", "Big Tree.jpg"):
+    (Path("pics") / name).write_text("")
+
+def plan(folder):
+    pairs = []
+    for p in Path(folder).iterdir():
+        new = p.name.lower().replace(" ", "_")
+        if new != p.name:
+            pairs.append((p.name, new))
+    return sorted(pairs)
+
+print(plan("pics"))
+~~~
+? Two files would get the same new name. What must the program do? ¦ Två filer skulle få samma nya namn. Vad måste programmet göra?
+- Let the last one win ¦ Låta den sista vinna
++ Discover it and stop before anything is changed ¦ Upptäcka det och stanna innan något ändras
+- Delete both ¦ Ta bort båda
+= Otherwise one of the files disappears for good. ¦ Annars försvinner en av filerna för gott.
+## big-files | Files that are too big for the memory ¦ Filer som är för stora för minnet
+`read()` fetches the whole file at once. A log of 20 GB does not fit. Loop over the file instead, and you have one line at a time. ¦ `read()` hämtar hela filen på en gång. En logg på 20 GB får inte plats. Loopa över filen i stället, så har du en rad i taget.
+```
+with open("big.log", "w") as f:
+    for n in range(1000): f.write(f"line {n}\n")
+with open("big.log") as f:
+    print(sum(1 for line in f))    # 1000
+```
+Every line ends with `\n`. Remove it with `line.rstrip("\n")`. ¦ Varje rad slutar med `\n`. Ta bort det med `line.rstrip("\n")`.
+~~~py Write `last_error(path)` that returns the last line containing `ERROR`, without reading the whole file into a list. Return `None` if there is none. ¦ Skriv `last_error(path)` som returnerar den sista raden som innehåller `ERROR`, utan att läsa in hela filen i en lista. Returnera `None` om det inte finns någon.
+with open("app.log", "w") as f:
+    f.write("INFO start\nERROR disk full\nINFO retry\nERROR timeout\nINFO ok\n")
+
+def last_error(path):
+    return None
+
+print(last_error("app.log"))
+--- check
+EQ('last_error("app.log")', 'ERROR timeout')
+open("ok.log", "w").write("INFO fine\n")
+EQ('last_error("ok.log")', None)
+assert "readlines" not in src and ".read()" not in src, '{{Loop over the file instead of reading all of it.¦Loopa över filen i stället för att läsa in allt.}}'
+--- solution
+with open("app.log", "w") as f:
+    f.write("INFO start\nERROR disk full\nINFO retry\nERROR timeout\nINFO ok\n")
+
+def last_error(path):
+    found = None
+    with open(path) as f:
+        for line in f:
+            if "ERROR" in line:
+                found = line.rstrip("\n")
+    return found
+
+print(last_error("app.log"))
+~~~
+? How much memory does the loop use for a file of 20 GB? ¦ Hur mycket minne använder loopen för en fil på 20 GB?
+- 20 GB
++ About as much as the longest line ¦ Ungefär lika mycket som den längsta raden
+- Half ¦ Hälften
+= Lines that have been handled are forgotten. ¦ Rader som är klara glöms bort.
++++ Patterns in text: regular expressions ¦ Mönster i text: reguljära uttryck
+## regex-basics | Describe what you look for ¦ Beskriv det du letar efter
+A **regular expression** describes a pattern: "three letters, a hyphen and four digits". ¦ Ett **reguljärt uttryck** beskriver ett mönster: "tre bokstäver, ett bindestreck och fyra siffror".
+| Write | Matches | ¦ | Skriv | Matchar |
+| `\d` | a digit | ¦ | `\d` | en siffra |
+| `\w` | letter, digit or `_` | ¦ | `\w` | bokstav, siffra eller `_` |
+| `\s` | space, tab, new line | ¦ | `\s` | mellanslag, tabb, ny rad |
+| `.` | any character | ¦ | `.` | vilket tecken som helst |
+| `[abc]` | one of these | ¦ | `[abc]` | ett av dessa |
+| `+` `*` `?` | one or more, zero or more, zero or one | ¦ | `+` `*` `?` | ett eller flera, noll eller flera, noll eller ett |
+| `{4}` | exactly four | ¦ | `{4}` | exakt fyra |
+```
+import re
+print(re.search(r"\d+", "Room 214, floor 2").group())   # 214
+print(re.findall(r"\d+", "Room 214, floor 2"))          # ['214', '2']
+```
+~~~py Write `numbers(text)` that finds every number with or without decimals, for example `3`, `2.5` and `0.75`. Return them as text. ¦ Skriv `numbers(text)` som hittar alla tal med eller utan decimaler, till exempel `3`, `2.5` och `0.75`. Returnera dem som text.
+import re
+
+def numbers(text):
+    return re.findall(r"\d", text)
+
+print(numbers("3 pumps, 2.5 bar and 0.75 kW"))
+--- check
+EQ('numbers("3 pumps, 2.5 bar and 0.75 kW")', ['3', '2.5', '0.75'])
+EQ('numbers("end 15.")', ['15'])
+EQ('numbers("none")', [])
+--- solution
+import re
+
+def numbers(text):
+    return re.findall(r"\d+(?:\.\d+)?", text)
+
+print(numbers("3 pumps, 2.5 bar and 0.75 kW"))
+~~~
+? Why write r before the pattern? ¦ Varför skriva r före mönstret?
++ So that the backslashes are left alone ¦ Så att bakstrecken får vara i fred
+- r means regex ¦ r betyder regex
+- It becomes faster ¦ Det blir snabbare
+= Otherwise Python tries to give the backslash its own meaning first. ¦ Annars försöker Python ge bakstrecket sin egen betydelse först.
+## regex-validate | Check that everything fits ¦ Kontrollera att allt stämmer
+`search` is satisfied if the pattern is somewhere in the text. `fullmatch` requires that the **whole** text fits. Use it for checking input. ¦ `search` nöjer sig om mönstret finns någonstans i texten. `fullmatch` kräver att **hela** texten passar. Använd den för att kontrollera inmatning.
+```
+import re
+print(bool(re.search(r"\d{3}", "12345")))      # True
+print(bool(re.fullmatch(r"\d{3}", "12345")))   # False
+```
+~~~py Write `is_plate(text)` for newer Swedish number plates: three letters, two digits, and then a digit or a letter. One space after the letters is allowed, and small letters too. ¦ Skriv `is_plate(text)` för nyare svenska registreringsnummer: tre bokstäver, två siffror, och sedan en siffra eller en bokstav. Ett mellanslag efter bokstäverna är tillåtet, och små bokstäver också.
+import re
+
+def is_plate(text):
+    return re.search(r"[A-Z]{3}\d{3}", text) is not None
+
+print(is_plate("ABC 12D"))
+--- check
+EQ('is_plate("ABC123")', True)
+EQ('is_plate("ABC 12D")', True)
+EQ('is_plate("abc12d")', True)
+EQ('is_plate("ABCD123")', False)
+EQ('is_plate("ABC1234")', False)
+EQ('is_plate("AB 123")', False)
+--- solution
+import re
+
+def is_plate(text):
+    return re.fullmatch(r"[A-Za-z]{3} ?\d{2}[A-Za-z0-9]", text) is not None
+
+print(is_plate("ABC 12D"))
+~~~
+? Should you check e-mail addresses with a very strict pattern? ¦ Ska du kontrollera e-postadresser med ett mycket strängt mönster?
+- Yes, as strict as possible ¦ Ja, så strängt som möjligt
++ No, check that there is an @ and send a message to it ¦ Nej, kolla att det finns ett @ och skicka ett mejl till den
+= The rules allow far more than people believe, and only a letter that arrives proves that the address works. ¦ Reglerna tillåter långt mer än folk tror, och bara ett mejl som kommer fram bevisar att adressen fungerar.
+## regex-groups | Pick out the parts ¦ Plocka ut delarna
+Brackets in the pattern make **groups**, and you can give them names. ¦ Parenteser i mönstret gör **grupper**, och du kan ge dem namn.
+```
+import re
+m = re.search(r"(?P<user>\w+) logged in from (?P<ip>[\d.]+)", "Kim logged in from 10.0.0.7")
+print(m["user"], m["ip"])    # Kim 10.0.0.7
+print(re.findall(r"(\w+)=(\d+)", "a=1 b=22"))    # [('a', '1'), ('b', '22')]
+```
+`search` returns `None` when nothing is found, so always check before you ask for the groups. ¦ `search` returnerar `None` när inget hittas, så kontrollera alltid innan du frågar efter grupperna.
+~~~py Write `parse(line)` that returns a dictionary with `time`, `level` and `text`, or `None` if the line does not look like that. ¦ Skriv `parse(line)` som returnerar en ordbok med `time`, `level` och `text`, eller `None` om raden inte ser ut så.
+import re
+
+def parse(line):
+    return None
+
+print(parse("09:14:03 [ERROR] disk is full"))
+--- check
+EQ('parse("09:14:03 [ERROR] disk is full")', {"time": "09:14:03", "level": "ERROR", "text": "disk is full"})
+EQ('parse("10:00:00 [INFO] ok")', {"time": "10:00:00", "level": "INFO", "text": "ok"})
+EQ('parse("hello")', None)
+--- solution
+import re
+
+def parse(line):
+    m = re.fullmatch(r"(?P<time>\d\d:\d\d:\d\d) \[(?P<level>\w+)\] (?P<text>.*)", line)
+    return m.groupdict() if m else None
+
+print(parse("09:14:03 [ERROR] disk is full"))
+~~~
+? You need brackets only to hold parts together, not as a group. What do you write? ¦ Du behöver parenteser bara för att hålla ihop delar, inte som en grupp. Vad skriver du?
+- ((...))
++ (?:...)
+- [...]
+= Otherwise findall gives you the group instead of the whole match. ¦ Annars ger findall dig gruppen i stället för hela träffen.
+## regex-replace | Replace with patterns ¦ Ersätt med mönster
+`re.sub` replaces everything that matches. In the new text `\1` means "what group one found". ¦ `re.sub` ersätter allt som matchar. I den nya texten betyder `\1` "det som grupp ett hittade".
+```
+import re
+print(re.sub(r"\s+", " ", "too    many   spaces"))              # too many spaces
+print(re.sub(r"(\d{4})-(\d\d)-(\d\d)", r"\3/\2 \1", "2026-12-31"))   # 31/12 2026
+```
+~~~py Before a log is shared, personal numbers must be hidden. Replace the last four digits in `YYYYMMDD-NNNN` with `****`. ¦ Innan en logg delas måste personnummer döljas. Byt de sista fyra siffrorna i `YYYYMMDD-NNNN` mot `****`.
+import re
+
+def hide(text):
+    return re.sub(r"\d", "*", text)
+
+print(hide("Patient 19900101-1234 room 12"))
+--- check
+EQ('hide("Patient 19900101-1234 room 12")', 'Patient 19900101-**** room 12')
+EQ('hide("order 12-3456")', 'order 12-3456')
+EQ('hide("20001231-0000 and 19850607-9999")', '20001231-**** and 19850607-****')
+--- solution
+import re
+
+def hide(text):
+    return re.sub(r"(\d{8})-\d{4}", r"\1-****", text)
+
+print(hide("Patient 19900101-1234 room 12"))
+~~~
+? When is replace better than re.sub? ¦ När är replace bättre än re.sub?
++ When you look for an exact text ¦ När du letar efter en exakt text
+- Never ¦ Aldrig
+- When the text is long ¦ När texten är lång
+= Simple tools for simple jobs. replace has no characters with special meanings. ¦ Enkla verktyg till enkla jobb. replace har inga tecken med särskild betydelse.
+## regex-greedy | Greedy patterns take too much ¦ Giriga mönster tar för mycket
+`.*` takes as much as it can. Add a question mark, `.*?`, and it takes as little as it can. ¦ `.*` tar så mycket den kan. Lägg till ett frågetecken, `.*?`, så tar den så lite den kan.
+```
+import re
+text = "<b>one</b> and <b>two</b>"
+print(re.findall(r"<b>(.*)</b>", text))     # ['one</b> and <b>two']
+print(re.findall(r"<b>(.*?)</b>", text))    # ['one', 'two']
+```
+Often it is clearer to say what may **not** come: `"([^"]*)"` means "quotation mark, everything that is not a quotation mark, quotation mark". ¦ Ofta är det tydligare att säga vad som **inte** får komma: `"([^"]*)"` betyder "citattecken, allt som inte är ett citattecken, citattecken".
+~~~py Write `quoted(text)` that returns everything written within quotation marks. ¦ Skriv `quoted(text)` som returnerar allt som står inom citattecken.
+import re
+
+def quoted(text):
+    return re.findall(r'"(.*)"', text)
+
+print(quoted('Press "Start" and then "OK".'))
+--- check
+EQ("quoted('Press \"Start\" and then \"OK\".')", ['Start', 'OK'])
+EQ("quoted('nothing')", [])
+EQ("quoted('\"\"')", [''])
+--- solution
+import re
+
+def quoted(text):
+    return re.findall(r'"([^"]*)"', text)
+
+print(quoted('Press "Start" and then "OK".'))
+~~~
+? Should you read whole web pages with regular expressions? ¦ Ska du läsa hela webbsidor med reguljära uttryck?
+- Yes, it is what they are for ¦ Ja, det är vad de är till för
++ No, use a program library that understands HTML ¦ Nej, använd ett programbibliotek som förstår HTML
+= HTML has layers in layers, which patterns cannot follow. ¦ HTML har lager i lager, och det kan mönster inte följa.
+## regex-start-and-word | Borders: beginning, end and whole words ¦ Gränser: början, slut och hela ord
+Some signs match a **place** and not a character: `^` the beginning, `$` the end, and `\b` the edge of a word. ¦ Några tecken matchar en **plats** och inte ett tecken: `^` början, `$` slutet, och `\b` kanten på ett ord.
+```
+import re
+print(re.findall(r"cat", "cat concatenate"))       # ['cat', 'cat']
+print(re.findall(r"\bcat\b", "cat concatenate"))   # ['cat']
+log = "INFO a\nERROR b\nINFO c"
+print(re.findall(r"^ERROR.*$", log, re.M))         # ['ERROR b']
+```
+`re.M` lets `^` and `$` work for every line, and `re.I` ignores upper and lower case. ¦ `re.M` låter `^` och `$` gälla för varje rad, och `re.I` struntar i stora och små bokstäver.
+~~~py Write `count_word(text, word)` that counts whole words regardless of case. The word may contain characters such as `.`, so use `re.escape`. ¦ Skriv `count_word(text, word)` som räknar hela ord oavsett versaler. Ordet kan innehålla tecken som `.`, så använd `re.escape`.
+import re
+
+def count_word(text, word):
+    return text.count(word)
+
+print(count_word("The robot, robots and robotics. ROBOT!", "robot"))
+--- check
+EQ('count_word("The robot, robots and robotics. ROBOT!", "robot")', 2)
+EQ('count_word("v1.0 and v1x0", "v1.0")', 1)
+EQ('count_word("", "x")', 0)
+--- solution
+import re
+
+def count_word(text, word):
+    return len(re.findall(r"\b" + re.escape(word) + r"\b", text, re.I))
+
+print(count_word("The robot, robots and robotics. ROBOT!", "robot"))
+~~~
+? What does re.escape do? ¦ Vad gör re.escape?
++ Makes characters like . and + mean just themselves ¦ Gör att tecken som . och + bara betyder sig själva
+- Removes spaces ¦ Tar bort mellanslag
+- Ends the search ¦ Avslutar sökningen
+= Always use it when part of the pattern comes from a user. ¦ Använd den alltid när en del av mönstret kommer från en användare.
+## parse-a-log | Mini project: a real log ¦ Miniprojekt: en riktig logg
+Now you put it together: patterns, dictionaries and counting. A web server writes a line per visit, and you want to know which addresses get errors. ¦ Nu sätter du ihop det: mönster, ordböcker och räkning. En webbserver skriver en rad per besök, och du vill veta vilka adresser som får fel.
+~~~py Write `errors(log)` that returns a list of pairs (path, number) for answers with codes 400 to 599, the most common first. Lines that cannot be read are skipped. ¦ Skriv `errors(log)` som returnerar en lista med par (sökväg, antal) för svar med koderna 400 till 599, den vanligaste först. Rader som inte går att läsa hoppas över.
+import re
+from collections import Counter
+
+LOG = """10.0.0.1 - - [28/Dec/2026:09:00:01] "GET /start HTTP/1.1" 200 512
+10.0.0.2 - - [28/Dec/2026:09:00:02] "GET /old HTTP/1.1" 404 0
+broken line
+10.0.0.2 - - [28/Dec/2026:09:00:04] "POST /pay HTTP/1.1" 500 12
+10.0.0.3 - - [28/Dec/2026:09:00:09] "GET /old HTTP/1.1" 404 0"""
+
+def errors(log):
+    return []
+
+print(errors(LOG))
+--- check
+EQ('errors(LOG)', [('/old', 2), ('/pay', 1)])
+EQ('errors("")', [])
+EQ("errors('1.1.1.1 - - [x] \"GET /404 HTTP/1.1\" 200 500')", [])
+--- solution
+import re
+from collections import Counter
+
+LOG = """10.0.0.1 - - [28/Dec/2026:09:00:01] "GET /start HTTP/1.1" 200 512
+10.0.0.2 - - [28/Dec/2026:09:00:02] "GET /old HTTP/1.1" 404 0
+broken line
+10.0.0.2 - - [28/Dec/2026:09:00:04] "POST /pay HTTP/1.1" 500 12
+10.0.0.3 - - [28/Dec/2026:09:00:09] "GET /old HTTP/1.1" 404 0"""
+
+def errors(log):
+    count = Counter()
+    for line in log.splitlines():
+        m = re.search(r'"\w+ (\S+) [^"]*" (\d{3})', line)
+        if m and 400 <= int(m[2]) <= 599:
+            count[m[1]] += 1
+    return count.most_common()
+
+print(errors(LOG))
+~~~
+? What should a program do with lines it does not understand? ¦ Vad ska ett program göra med rader det inte förstår?
+- Stop ¦ Stanna
+- Hide them ¦ Dölja dem
++ Skip them, but count how many there are and tell you ¦ Hoppa över dem, men räkna hur många de är och berätta det
+= One strange line is normal. A thousand mean that the format has changed. ¦ En konstig rad är normalt. Tusen betyder att formatet har ändrats.

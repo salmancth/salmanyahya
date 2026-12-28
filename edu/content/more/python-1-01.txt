@@ -1,0 +1,446 @@
++++ Text in depth ¦ Mer om text
+## text-methods | Change text with methods ¦ Ändra text med metoder
+A text can do things by itself. You write a dot after it and then the name of the **method**. ¦ En text kan göra saker på egen hand. Du skriver en punkt efter den och sedan namnet på **metoden**.
+```
+name = "anna LARSSON"
+print(name.upper())    # ANNA LARSSON
+print(name.lower())    # anna larsson
+print(name.title())    # Anna Larsson
+```
+A method never changes the original text. It gives you a new one, so store the answer if you need it later. ¦ En metod ändrar aldrig den ursprungliga texten. Den ger dig en ny, så spara svaret om du behöver det senare.
+~~~py Someone wrote the city in a messy way. Store a tidy version, `Gothenburg`, in `tidy`, made with a method and not typed by hand. ¦ Någon har skrivit staden slarvigt. Spara en snygg version, `Gothenburg`, i `tidy`, gjord med en metod och inte skriven för hand.
+city = "gOTHENburg"
+tidy = city
+print(tidy)
+--- check
+EQ('tidy', 'Gothenburg')
+USES('city.')
+--- solution
+city = "gOTHENburg"
+tidy = city.title()
+print(tidy)
+~~~
+? What is printed by: word = "hi", then word.upper(), then print(word)? ¦ Vad skrivs ut av: word = "hi", sedan word.upper(), sedan print(word)?
+- HI
++ hi
+- An error ¦ Ett fel
+= upper() made a new text, but nobody stored it. Write word = word.upper() to keep it. ¦ upper() gjorde en ny text, men ingen sparade den. Skriv word = word.upper() för att behålla den.
+## letters-by-number | Pick out letters by number ¦ Plocka ut bokstäver med nummer
+Every character in a text has a number, an **index**. The first one has number 0. Negative numbers count from the end. ¦ Varje tecken i en text har ett nummer, ett **index**. Det första har nummer 0. Negativa nummer räknar från slutet.
+```
+word = "Python"
+print(word[0])      # P
+print(word[-1])     # n
+print(word[0:3])    # Pyt
+print(word[3:])     # hon
+print(len(word))    # 6
+```
+`word[0:3]` is called a slice. It begins at 0 and stops **before** 3. ¦ `word[0:3]` kallas ett utsnitt. Det börjar på 0 och slutar **före** 3.
+~~~py A product code begins with two letters for the country and ends with four digits for the year. Pick out both. ¦ En produktkod börjar med två bokstäver för landet och slutar med fyra siffror för året. Plocka ut båda.
+code = "SE-ROBOT-2026"
+country = ""
+year = ""
+print(country, year)
+--- check
+EQ('country', 'SE')
+EQ('year', '2026')
+USES('code[')
+--- solution
+code = "SE-ROBOT-2026"
+country = code[:2]
+year = code[-4:]
+print(country, year)
+~~~
+? What does "robot"[1] give? ¦ Vad ger "robot"[1]?
+- r
++ o
+- b
+= Counting begins at 0, so number 1 is the second letter. ¦ Räkningen börjar på 0, så nummer 1 är den andra bokstaven.
+? What happens with "abc"[5]? ¦ Vad händer med "abc"[5]?
+- You get an empty text ¦ Du får en tom text
++ You get an IndexError ¦ Du får ett IndexError
+- You get the last letter ¦ Du får den sista bokstaven
+= There is no character number 5. A slice, "abc"[5:], is more forgiving and gives an empty text. ¦ Det finns inget tecken nummer 5. Ett utsnitt, "abc"[5:], är snällare och ger en tom text.
+## text-with-values | Put values into text ¦ Sätt in värden i text
+Write an `f` before the quotation marks, and Python fills in everything between `{` and `}`. ¦ Skriv ett `f` före citattecknen, så fyller Python i allt mellan `{` och `}`.
+```
+name = "Rosie"
+speed = 1.23456
+print(f"{name} moves at {speed:.2f} m/s")   # Rosie moves at 1.23 m/s
+print(f"{7:03}")                            # 007
+print(f"{1250000:,}")                       # 1,250,000
+```
+After the colon you say how the value should look: `.2f` is two decimals, `03` fills with zeros to three characters. ¦ Efter kolonet säger du hur värdet ska se ut: `.2f` är två decimaler, `03` fyller på med nollor till tre tecken.
+~~~py Print the receipt line `Coffee: 3 x 32.50 = 97.50`. Use an f-string so that it works for any price. ¦ Skriv ut kvittoraden `Coffee: 3 x 32.50 = 97.50`. Använd en f-sträng så att den fungerar för alla priser.
+item = "Coffee"
+count = 3
+price = 32.5
+print(item)
+--- check
+HAS('Coffee: 3 x 32.50 = 97.50')
+USES('{count', '.2f')
+--- solution
+item = "Coffee"
+count = 3
+price = 32.5
+print(f"{item}: {count} x {price:.2f} = {count * price:.2f}")
+~~~
+? What does f"{5:03}" give? ¦ Vad ger f"{5:03}"?
+- 5.000
++ 005
+- 555
+= The zero says what to fill with, and the three says how wide it should be. ¦ Nollan säger vad det ska fyllas på med, och trean hur brett det ska vara.
+## special-characters | New lines, quotation marks and backslashes ¦ Radbrytningar, citattecken och bakstreck
+Some characters cannot be typed directly inside a text. The backslash `\` gives the next character a special meaning. ¦ Vissa tecken går inte att skriva direkt i en text. Bakstrecket `\` ger nästa tecken en särskild betydelse.
+| Write | Get | ¦ | Skriv | Få |
+| `\n` | new line | ¦ | `\n` | ny rad |
+| `\t` | tab, a jump to the next column | ¦ | `\t` | tabb, ett hopp till nästa kolumn |
+| `\"` | a quotation mark | ¦ | `\"` | ett citattecken |
+| `\\` | a backslash | ¦ | `\\` | ett bakstreck |
+Three quotation marks in a row let the text run over several lines. An `r` before the text turns the special meaning off, which is handy for Windows paths: `r"C:\new"`. ¦ Tre citattecken i rad låter texten gå över flera rader. Ett `r` före texten stänger av den särskilda betydelsen, vilket är praktiskt för sökvägar i Windows: `r"C:\new"`.
+~~~py Print two lines with a single `print`: first `Name:` and then `C:\new`. Watch out for the `\n` that hides in the path. ¦ Skriv ut två rader med en enda `print`: först `Name:` och sedan `C:\new`. Se upp för det `\n` som gömmer sig i sökvägen.
+print("Name:\nC:\new")
+--- check
+lines = out.strip().split("\n")
+assert len(lines) == 2, f'{{There should be 2 lines, but there are¦Det ska vara 2 rader, men det är}} {len(lines)}.'
+assert lines == ["Name:", "C:\\new"], '{{The second line should be C:\\\\new. Write two backslashes.¦Den andra raden ska vara C:\\\\new. Skriv två bakstreck.}}'
+--- solution
+print("Name:\nC:\\new")
+~~~
+? How do you print the text She said "hi"? ¦ Hur skriver du ut texten She said "hi"?
+- print("She said "hi"")
++ print('She said "hi"')
+- print(She said "hi")
+= Use the other kind of quotation mark on the outside, or write \" inside. ¦ Använd den andra sortens citattecken ytterst, eller skriv \" inuti.
+## search-in-text | Search in text ¦ Sök i text
+The word `in` asks whether something is in a text. Methods tell you more about where and how many. ¦ Ordet `in` frågar om något finns i en text. Metoder berättar mer om var och hur många.
+```
+line = "ERROR: motor 3 is hot"
+print("motor" in line)            # True
+print(line.startswith("ERROR"))   # True
+print(line.find("motor"))         # 7
+print(line.count("o"))            # 3
+print(line.replace("hot", "ok"))
+```
+`find` gives -1 when nothing is found. Upper and lower case matter, so use `line.lower()` first if you want to find both. ¦ `find` ger -1 när inget hittas. Stora och små bokstäver spelar roll, så använd `line.lower()` först om du vill hitta båda.
+~~~py Finish the function. It should say whether the word is in the line, without caring about upper and lower case. ¦ Gör klart funktionen. Den ska svara på om ordet finns i raden, utan att bry sig om stora och små bokstäver.
+def mentions(line, word):
+    return word in line
+
+print(mentions("Motor stopped", "motor"))
+--- check
+EQ('mentions("Motor stopped", "motor")', True)
+EQ('mentions("motor ok", "MOTOR")', True)
+EQ('mentions("pump ok", "motor")', False)
+--- solution
+def mentions(line, word):
+    return word.lower() in line.lower()
+
+print(mentions("Motor stopped", "motor"))
+~~~
+? What does "banana".find("x") give? ¦ Vad ger "banana".find("x")?
+- 0
++ -1
+- False
+= 0 would mean that it was found right at the beginning. ¦ 0 skulle betyda att det hittades allra först.
+## split-and-join | Split and join text ¦ Dela och sätt ihop text
+`split` cuts a text into a list of parts. `join` does the opposite. ¦ `split` klipper en text till en lista med delar. `join` gör tvärtom.
+```
+row = "Kim;14;Malmo"
+parts = row.split(";")
+print(parts)               # ['Kim', '14', 'Malmo']
+print(parts[0])            # Kim
+print(" - ".join(parts))   # Kim - 14 - Malmo
+```
+`split()` without anything inside cuts at spaces and ignores extra ones. Notice that `join` stands after the text that should be placed **between** the parts. ¦ `split()` utan något inuti klipper vid mellanslag och struntar i extra sådana. Lägg märke till att `join` står efter den text som ska hamna **mellan** delarna.
+~~~py Write `initials(name)`. "Ada Lovelace" should give "AL", and it should work for any number of names. ¦ Skriv `initials(name)`. "Ada Lovelace" ska ge "AL", och den ska fungera för hur många namn som helst.
+def initials(name):
+    return name
+
+print(initials("Ada Lovelace"))
+--- check
+EQ('initials("Ada Lovelace")', 'AL')
+EQ('initials("guido van rossum")', 'GVR')
+EQ('initials("  Grace   Hopper ")', 'GH')
+--- solution
+def initials(name):
+    letters = ""
+    for part in name.split():
+        letters += part[0].upper()
+    return letters
+
+print(initials("Ada Lovelace"))
+~~~
+? What does "a,b,,c".split(",") give? ¦ Vad ger "a,b,,c".split(",")?
+- ['a', 'b', 'c']
++ ['a', 'b', '', 'c']
+- ['a,b', 'c']
+= Between the two commas there is an empty text. Only split() with nothing inside skips empty parts. ¦ Mellan de två kommatecknen finns en tom text. Bara split() utan något inuti hoppar över tomma delar.
+## clean-text | Clean what people type ¦ Städa det som folk skriver
+People add spaces, use capitals and forget hyphens. Clean the text **before** you compare or save it. ¦ Folk lägger till mellanslag, använder versaler och glömmer bindestreck. Städa texten **innan** du jämför eller sparar den.
+```
+answer = "  Yes! "
+print(answer.strip())             # Yes!
+print(answer.strip(" !").lower()) # yes
+print("a-b c".replace("-", "").replace(" ", ""))   # abc
+print("4521".isdigit())           # True
+```
+`strip` takes away characters at both ends, never in the middle. Methods can be joined in a chain, and they run from left to right. ¦ `strip` tar bort tecken i båda ändarna, aldrig i mitten. Metoder kan kopplas ihop i en kedja, och de körs från vänster till höger.
+~~~py Phone numbers come in as `031-12 34 56` and ` 031 123456`. Write `clean(number)` that leaves only the digits. ¦ Telefonnummer kommer in som `031-12 34 56` och ` 031 123456`. Skriv `clean(number)` som bara lämnar siffrorna.
+def clean(number):
+    return number
+
+print(clean("031-12 34 56"))
+--- check
+EQ('clean("031-12 34 56")', '031123456')
+EQ('clean(" 031 123456")', '031123456')
+EQ('clean("(031) 12.34.56")', '031123456')
+--- solution
+def clean(number):
+    digits = ""
+    for character in number:
+        if character.isdigit():
+            digits += character
+    return digits
+
+print(clean("031-12 34 56"))
+~~~
+? Why do you store a phone number as text and not as a number? ¦ Varför sparar du ett telefonnummer som text och inte som ett tal?
+- Text takes less space ¦ Text tar mindre plats
++ The zero at the beginning would disappear ¦ Nollan i början skulle försvinna
+- Numbers cannot be printed ¦ Tal går inte att skriva ut
+= The same goes for postcodes and article numbers. If you never count with it, it is text. ¦ Detsamma gäller postnummer och artikelnummer. Om du aldrig räknar med det är det text.
++++ Numbers in depth ¦ Mer om tal
+## whole-and-decimal | Whole numbers and decimals ¦ Heltal och decimaltal
+Python has two common kinds of numbers. `int` is a whole number, and `float` has a decimal point. A division with `/` always gives a `float`. ¦ Python har två vanliga sorters tal. `int` är ett heltal, och `float` har decimalpunkt. En division med `/` ger alltid en `float`.
+```
+print(type(7))      # <class 'int'>
+print(type(7.0))    # <class 'float'>
+print(8 / 2)        # 4.0
+print(0.1 + 0.2)    # 0.30000000000000004
+```
+The last line is not a bug in Python. The computer stores decimals in binary, and 0.1 cannot be written exactly in binary, just as 1/3 cannot be written exactly with decimals. ¦ Sista raden är inget fel i Python. Datorn lagrar decimaltal binärt, och 0.1 går inte att skriva exakt binärt, precis som 1/3 inte går att skriva exakt med decimaler.
+~~~py Write `same(a, b)` that says that two decimals are equal if they differ by less than 0.000001. ¦ Skriv `same(a, b)` som säger att två decimaltal är lika om de skiljer sig med mindre än 0.000001.
+def same(a, b):
+    return a == b
+
+print(same(0.1 + 0.2, 0.3))
+--- check
+EQ('same(0.1 + 0.2, 0.3)', True)
+EQ('same(0.3, 0.1 + 0.2)', True)
+EQ('same(1.0, 1.1)', False)
+EQ('same(1.1, 1.0)', False)
+--- solution
+def same(a, b):
+    return abs(a - b) < 0.000001
+
+print(same(0.1 + 0.2, 0.3))
+~~~
+? How do programs store money safely? ¦ Hur lagrar program pengar på ett säkert sätt?
+- As float, with many decimals ¦ Som float, med många decimaler
++ As whole öre or cents, or with the type Decimal ¦ Som hela ören, eller med typen Decimal
+- As text ¦ Som text
+= Small errors in float add up over thousands of payments. ¦ Små fel i float växer när det blir tusentals betalningar.
+## remainder | Whole division and remainder ¦ Heltalsdivision och rest
+`//` divides and throws away the decimals. `%` gives what is left over, the **remainder**. ¦ `//` dividerar och kastar decimalerna. `%` ger det som blir över, **resten**.
+```
+print(17 // 5)   # 3
+print(17 % 5)    # 2
+print(10 % 2)    # {{0, so 10 is even¦0, så 10 är jämnt}}
+```
+The remainder is useful more often than you think: even and odd numbers, every tenth row, hours and minutes. ¦ Resten är användbar oftare än man tror: jämna och udda tal, var tionde rad, timmar och minuter.
+~~~py Write `as_time(minutes)`. 135 minutes should give the text `2 h 15 min`. ¦ Skriv `as_time(minutes)`. 135 minuter ska ge texten `2 h 15 min`.
+def as_time(minutes):
+    return f"{minutes} min"
+
+print(as_time(135))
+--- check
+EQ('as_time(135)', '2 h 15 min')
+EQ('as_time(59)', '0 h 59 min')
+EQ('as_time(600)', '10 h 0 min')
+--- solution
+def as_time(minutes):
+    return f"{minutes // 60} h {minutes % 60} min"
+
+print(as_time(135))
+~~~
+? Which expression is True for every third row? ¦ Vilket uttryck är sant för var tredje rad?
+- row / 3 == 0
++ row % 3 == 0
+- row // 3 == 0
+= The remainder is 0 exactly when the number can be divided evenly by 3. ¦ Resten är 0 precis när talet går jämnt upp i 3.
+## rounding | Round numbers correctly ¦ Avrunda tal rätt
+There are several ways to get rid of decimals, and they give different answers. ¦ Det finns flera sätt att bli av med decimaler, och de ger olika svar.
+```
+import math
+print(round(3.7))        # 4
+print(round(3.14159, 2)) # 3.14
+print(int(3.99))         # {{3, cuts off¦3, klipper av}}
+print(math.ceil(3.01))   # {{4, always up¦4, alltid uppåt}}
+print(math.floor(3.99))  # {{3, always down¦3, alltid nedåt}}
+print(round(2.5))        # {{2, to the nearest even number¦2, till närmaste jämna tal}}
+```
+The last line surprises most people. Python rounds exact halves to the nearest **even** number, so that large sums do not drift upwards. ¦ Sista raden förvånar de flesta. Python avrundar exakta halvor till närmaste **jämna** tal, så att stora summor inte driver uppåt.
+~~~py A box holds 12 bottles. Write `boxes(bottles)` that says how many boxes you need. A box that is not full also counts. ¦ En låda rymmer 12 flaskor. Skriv `boxes(bottles)` som säger hur många lådor du behöver. En låda som inte är full räknas också.
+def boxes(bottles):
+    return round(bottles / 12)
+
+print(boxes(13))
+--- check
+EQ('boxes(13)', 2)
+EQ('boxes(12)', 1)
+EQ('boxes(0)', 0)
+EQ('boxes(25)', 3)
+--- solution
+import math
+
+def boxes(bottles):
+    return math.ceil(bottles / 12)
+
+print(boxes(13))
+~~~
+? You calculate step by step. When do you round? ¦ Du räknar i flera steg. När avrundar du?
+- After every step ¦ Efter varje steg
++ Only when you show the answer ¦ Bara när du visar svaret
+- Before the first step ¦ Före första steget
+= Every rounding adds a small error, and the errors follow along through the steps. ¦ Varje avrundning lägger till ett litet fel, och felen följer med genom stegen.
+## math-module | Ready-made mathematics ¦ Färdig matematik
+Python comes with modules full of ready-made functions. You fetch one with `import`. ¦ Python har moduler fulla av färdiga funktioner. Du hämtar en med `import`.
+```
+import math
+print(math.pi)            # 3.141592653589793
+print(math.sqrt(81))      # 9.0
+print(math.hypot(3, 4))   # 5.0
+print(2 ** 10)            # 1024
+print(abs(-7), max(3, 9, 4), min(3, 9, 4))
+```
+`**` means "to the power of". `abs`, `max` and `min` need no import. ¦ `**` betyder "upphöjt till". `abs`, `max` och `min` behöver ingen import.
+~~~py A pizza with a diameter of 40 cm costs 120 kronor, and two of 28 cm cost 130 together. Write `area(diameter)` and find out which offer gives more pizza. ¦ En pizza med 40 cm diameter kostar 120 kronor, och två på 28 cm kostar 130 tillsammans. Skriv `area(diameter)` och ta reda på vilket erbjudande som ger mest pizza.
+import math
+
+def area(diameter):
+    return diameter
+
+print("One large:", area(40))
+print("Two small:", 2 * area(28))
+--- check
+EQ('round(area(40), 1)', 1256.6)
+EQ('round(area(28), 1)', 615.8)
+--- solution
+import math
+
+def area(diameter):
+    return math.pi * (diameter / 2) ** 2
+
+print("One large:", area(40))
+print("Two small:", 2 * area(28))
+~~~
+? What does 3 ** 2 give? ¦ Vad ger 3 ** 2?
+- 6
++ 9
+- 32
+= 3 ** 2 is 3 times 3. ¦ 3 ** 2 är 3 gånger 3.
+## random-numbers | Chance and dice ¦ Slump och tärningar
+The module `random` gives numbers that nobody can guess in advance. Games, simulations and tests use it. ¦ Modulen `random` ger tal som ingen kan gissa i förväg. Spel, simuleringar och tester använder den.
+```
+import random
+print(random.randint(1, 6))                # {{a die, 1 to 6¦en tärning, 1 till 6}}
+print(random.choice(["red", "blue"]))      # {{one of them¦en av dem}}
+cards = ["A", "K", "Q"]
+random.shuffle(cards)                      # {{mixes the list¦blandar listan}}
+print(cards)
+```
+Write `random.seed(1)` first, and you get the same "random" numbers every time. That is good when you look for a fault. For passwords you use the module `secrets` instead. ¦ Skriv `random.seed(1)` först, så får du samma "slumptal" varje gång. Det är bra när du letar fel. Till lösenord använder du modulen `secrets` i stället.
+~~~py Write `roll_two()` that throws two dice and returns the sum. ¦ Skriv `roll_two()` som kastar två tärningar och returnerar summan.
+import random
+
+def roll_two():
+    return random.randint(2, 12)
+
+print(roll_two())
+--- check
+import random as _r
+_r.seed(5); v = [roll_two() for _i in range(6000)]
+assert set(v) == set(range(2, 13)), '{{The sum of two dice is between 2 and 12.¦Summan av två tärningar är mellan 2 och 12.}}'
+assert v.count(7) > 2 * v.count(2), '{{7 should be much more common than 2. Throw two dice and add them, instead of drawing one number from 2 to 12.¦7 ska vara mycket vanligare än 2. Kasta två tärningar och lägg ihop, i stället för att dra ett tal från 2 till 12.}}'
+--- solution
+import random
+
+def roll_two():
+    return random.randint(1, 6) + random.randint(1, 6)
+
+print(roll_two())
+~~~
+? Why is 7 the most common sum of two dice? ¦ Varför är 7 den vanligaste summan av två tärningar?
+- The dice are loaded ¦ Tärningarna är riggade
++ More combinations give 7 than any other sum ¦ Fler kombinationer ger 7 än någon annan summa
+- 7 is in the middle of 1 and 6 ¦ 7 ligger mitt emellan 1 och 6
+= Six combinations out of 36 give 7, but only one gives 2. ¦ Sex kombinationer av 36 ger 7, men bara en ger 2.
+## convert-types | From text to number and back ¦ Från text till tal och tillbaka
+Everything a person types and everything in a file is text. You must convert it before you can count. ¦ Allt som en person skriver och allt i en fil är text. Du måste omvandla det innan du kan räkna.
+```
+print("5" + "5")            # 55
+print(int("5") + int("5"))  # 10
+print(float("3.5") * 2)     # 7.0
+print("Age: " + str(14))
+```
+`int("abc")` stops with a `ValueError`. So does `int("3.5")`, since it is not a whole number. A decimal comma, `"3,5"`, must become a point first. ¦ `int("abc")` stannar med ett `ValueError`. Det gör `int("3.5")` också, eftersom det inte är ett heltal. Ett decimalkomma, `"3,5"`, måste bli en punkt först.
+~~~py Write `to_number(text)` that handles both `3.5` and `3,5`, with spaces around. ¦ Skriv `to_number(text)` som klarar både `3.5` och `3,5`, med mellanslag runt om.
+def to_number(text):
+    return text
+
+print(to_number(" 3,5 ") * 2)
+--- check
+EQ('to_number(" 3,5 ")', 3.5)
+EQ('to_number("3.5")', 3.5)
+EQ('to_number("12")', 12.0)
+--- solution
+def to_number(text):
+    return float(text.strip().replace(",", "."))
+
+print(to_number(" 3,5 ") * 2)
+~~~
+? What does "3" * 4 give? ¦ Vad ger "3" * 4?
+- 12
++ 3333
+- An error ¦ Ett fel
+= Text times a number repeats the text. No error warns you, so check the type when an answer looks strange. ¦ Text gånger ett tal upprepar texten. Inget fel varnar dig, så kontrollera typen när ett svar ser konstigt ut.
+## units | Convert units without mistakes ¦ Räkna om enheter utan misstag
+In 1999 a space probe was lost at Mars because one program used pounds and another used newtons. Put the unit in the name of the variable, and you avoid most of these mistakes. ¦ År 1999 förlorades en rymdsond vid Mars för att ett program räknade i pund och ett annat i newton. Skriv enheten i variabelns namn, så slipper du de flesta sådana misstag.
+```
+speed_kmh = 90
+speed_ms = speed_kmh / 3.6
+print(f"{speed_ms:.1f} m/s")     # 25.0 m/s
+
+file_mb = 700
+line_mbit = 100
+print(file_mb * 8 / line_mbit, "seconds")   # 56.0 seconds
+```
+Internet speed is measured in mega**bits** and files in mega**bytes**. One byte is eight bits. ¦ Internethastighet mäts i mega**bit** och filer i mega**byte**. En byte är åtta bitar.
+~~~py Write `c_to_f(celsius)` and `f_to_c(fahrenheit)`. Fahrenheit is Celsius times 9/5 plus 32. ¦ Skriv `c_to_f(celsius)` och `f_to_c(fahrenheit)`. Fahrenheit är Celsius gånger 9/5 plus 32.
+def c_to_f(celsius):
+    return 0
+
+def f_to_c(fahrenheit):
+    return 0
+
+print(c_to_f(100), f_to_c(32))
+--- check
+EQ('c_to_f(100)', 212.0)
+EQ('c_to_f(-40)', -40.0)
+EQ('f_to_c(32)', 0.0)
+EQ('f_to_c(c_to_f(21.5))', 21.5)
+--- solution
+def c_to_f(celsius):
+    return celsius * 9 / 5 + 32
+
+def f_to_c(fahrenheit):
+    return (fahrenheit - 32) * 5 / 9
+
+print(c_to_f(100), f_to_c(32))
+~~~
+? How do you test two functions that are each other's opposite? ¦ Hur testar du två funktioner som är varandras motsats?
+- With a calculator, once ¦ Med en miniräknare, en gång
++ Convert there and back, and see that you get the same number ¦ Räkna om fram och tillbaka, och se att du får samma tal
+- It cannot be tested ¦ Det går inte att testa
+= It is a quick test that finds almost every mistake in a formula. ¦ Det är ett snabbt test som hittar nästan alla fel i en formel.

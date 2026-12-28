@@ -1,0 +1,505 @@
++++ Lists, tuples and sets ¦ Listor, tupler och mängder
+## list-comprehension | A list on one line ¦ En lista på en rad
+"Make a new list from an old one" is so common that it has its own way of writing. ¦ "Gör en ny lista av en gammal" är så vanligt att det har ett eget skrivsätt.
+```
+prices = [100, 250, 80]
+print([p * 2 for p in prices])             # [200, 500, 160]
+print([p for p in prices if p < 200])      # [100, 80]
+```
+Read it aloud: "p times two, for every p in prices". Use it when it fits on one line and is still easy to read. Otherwise an ordinary loop is better. ¦ Läs det högt: "p gånger två, för varje p i prices". Använd det när det ryms på en rad och fortfarande är lätt att läsa. Annars är en vanlig loop bättre.
+~~~py Write `emails(names)` that gives `ada@example.com` for `Ada`, but skips empty names. Do it with a list comprehension. ¦ Skriv `emails(names)` som ger `ada@example.com` för `Ada`, men hoppar över tomma namn. Gör det med en listbyggare.
+def emails(names):
+    result = []
+    for name in names:
+        result.append(name)
+    return result
+
+print(emails(["Ada", "", "Bo"]))
+--- check
+EQ('emails(["Ada", "", "Bo"])', ["ada@example.com", "bo@example.com"])
+EQ('emails([])', [])
+assert "append" not in src, '{{Write it on one line, with square brackets around for.¦Skriv det på en rad, med hakparenteser runt for.}}'
+--- solution
+def emails(names):
+    return [f"{name.lower()}@example.com" for name in names if name]
+
+print(emails(["Ada", "", "Bo"]))
+~~~
+? What does [n % 2 for n in range(4)] give? ¦ Vad ger [n % 2 for n in range(4)]?
++ [0, 1, 0, 1]
+- [0, 2]
+- [1, 3]
+= Every number is replaced by its remainder. A condition after would have chosen among them. ¦ Varje tal byts mot sin rest. Ett villkor efteråt hade valt bland dem.
+## sort-by-key | Sort by what you want ¦ Sortera efter vad du vill
+`key` takes a function that is asked about each thing: what should you be sorted by? A `lambda` is a small function without a name. ¦ `key` tar en funktion som får frågan om varje sak: vad ska du sorteras efter? En `lambda` är en liten funktion utan namn.
+```
+people = [("Bo", 41), ("Ada", 36), ("Cia", 41)]
+print(sorted(people, key=lambda p: p[1]))
+print(sorted(people, key=lambda p: (-p[1], p[0])))   # [('Bo', 41), ('Cia', 41), ('Ada', 36)]
+```
+With a tuple as key it is sorted by the first part, and by the second when the first is equal. Minus turns the order of numbers around. ¦ Med en tuple som nyckel sorteras det efter den första delen, och efter den andra när den första är lika. Minus vänder ordningen på tal.
+~~~py Sort the tickets: the most urgent first (1 is most urgent), and the oldest first when they are equally urgent. ¦ Sortera ärendena: det mest brådskande först (1 är mest brådskande), och det äldsta först när de är lika brådskande.
+tickets = [
+    {"id": 1, "priority": 3, "hours": 5},
+    {"id": 2, "priority": 1, "hours": 2},
+    {"id": 3, "priority": 1, "hours": 9},
+]
+
+def order(tickets):
+    return sorted(tickets, key=lambda t: t["priority"])
+
+print([t["id"] for t in order(tickets)])
+--- check
+EQ('[t["id"] for t in order(tickets)]', [3, 2, 1])
+EQ('[t["id"] for t in order([{"id": 7, "priority": 2, "hours": 1}, {"id": 8, "priority": 2, "hours": 4}])]', [8, 7])
+--- solution
+tickets = [
+    {"id": 1, "priority": 3, "hours": 5},
+    {"id": 2, "priority": 1, "hours": 2},
+    {"id": 3, "priority": 1, "hours": 9},
+]
+
+def order(tickets):
+    return sorted(tickets, key=lambda t: (t["priority"], -t["hours"]))
+
+print([t["id"] for t in order(tickets)])
+~~~
+? Which one gives the longest word? ¦ Vilken ger det längsta ordet?
+- max(words)
++ max(words, key=len)
+- len(max(words))
+= max and min take key too. Without it the last word in the alphabet wins. ¦ max och min tar också key. Utan den vinner det sista ordet i alfabetet.
+## tuples | Tuples: values that belong together ¦ Tupler: värden som hör ihop
+A **tuple** is written with round brackets and cannot be changed. Use it for things with a fixed number of parts, such as a position or a colour. Use a list for many of the same kind. ¦ En **tuple** skrivs med runda parenteser och går inte att ändra. Använd den för saker med ett fast antal delar, som en position eller en färg. Använd en lista för många av samma slag.
+```
+point = (3, 4)
+x, y = point
+print(x)                    # 3
+first, *rest = [1, 2, 3]
+print(first, rest)          # 1 [2, 3]
+visits = {(3, 4): "here"}
+print(visits[point])        # here
+```
+Since a tuple cannot change, it may be a key in a dictionary. A list may not. ¦ Eftersom en tuple inte kan ändras får den vara nyckel i en ordbok. Det får inte en lista.
+~~~py Write `distance(a, b)` between two points, for example `(0, 0)` and `(3, 4)`. Unpack the points into names first. ¦ Skriv `distance(a, b)` mellan två punkter, till exempel `(0, 0)` och `(3, 4)`. Packa upp punkterna till namn först.
+def distance(a, b):
+    return 0
+
+print(distance((0, 0), (3, 4)))
+--- check
+EQ('distance((0, 0), (3, 4))', 5.0)
+EQ('distance((1, 1), (1, 1))', 0.0)
+EQ('distance((2, 3), (-1, -1))', 5.0)
+--- solution
+def distance(a, b):
+    ax, ay = a
+    bx, by = b
+    return ((ax - bx) ** 2 + (ay - by) ** 2) ** 0.5
+
+print(distance((0, 0), (3, 4)))
+~~~
+? How do you write a tuple with a single value? ¦ Hur skriver du en tuple med ett enda värde?
+- (5)
++ (5,)
+- tuple[5]
+= It is the comma that makes the tuple. (5) is just the number 5 in brackets. ¦ Det är kommatecknet som gör tupeln. (5) är bara talet 5 inom parentes.
+## sets | Sets: every thing once ¦ Mängder: varje sak en gång
+A **set** has no duplicates and no order. It is made for two questions: is this in it, and what do two groups have in common? ¦ En **mängd** har inga dubbletter och ingen ordning. Den är gjord för två frågor: finns det här med, och vad har två grupper gemensamt?
+```
+monday = {"Ada", "Bo", "Cia"}
+tuesday = {"Bo", "Cia", "Dan"}
+print(sorted(monday & tuesday))   # {{['Bo', 'Cia'], both days¦['Bo', 'Cia'], båda dagarna}}
+print(sorted(monday - tuesday))   # {{['Ada'], only monday¦['Ada'], bara måndag}}
+print(len(monday | tuesday))      # {{4, everyone¦4, alla}}
+print(len(set("banana")))         # 3
+```
+~~~py Compare the list of computers that should have been updated with the list of those that have been. Write `missing(should, done)` that returns a sorted list with those that remain. ¦ Jämför listan med datorer som skulle uppdateras med listan över dem som är klara. Skriv `missing(should, done)` som returnerar en sorterad lista med dem som återstår.
+def missing(should, done):
+    return should
+
+print(missing(["pc3", "pc1", "pc2"], ["pc2", "pc9"]))
+--- check
+EQ('missing(["pc3", "pc1", "pc2"], ["pc2", "pc9"])', ["pc1", "pc3"])
+EQ('missing(["a", "a"], [])', ["a"])
+EQ('missing([], ["x"])', [])
+--- solution
+def missing(should, done):
+    return sorted(set(should) - set(done))
+
+print(missing(["pc3", "pc1", "pc2"], ["pc2", "pc9"]))
+~~~
+? How do you make an empty set? ¦ Hur gör du en tom mängd?
+- {}
++ set()
+- []
+= {} is an empty dictionary, since dictionaries got the brackets first. ¦ {} är en tom ordbok, eftersom ordböckerna fick klamrarna först.
+## stack-and-queue | Piles and queues ¦ Högar och köer
+In a **pile** (stack) you take the last thing first, like plates. In a **queue** you take the first thing first, like in a shop. ¦ I en **hög** (stack) tar du den sista saken först, som tallrikar. I en **kö** tar du den första först, som i en butik.
+```
+from collections import deque
+queue = deque(["a", "b"])
+queue.append("c")
+print(queue.popleft())      # a
+last_three = deque([1, 2, 3, 4], maxlen=3)
+print(list(last_three))     # [2, 3, 4]
+```
+A list works well as a pile with `append` and `pop`. As a queue it is slow, since `pop(0)` must move all the others. `deque` does it at once. ¦ En lista fungerar bra som hög med `append` och `pop`. Som kö är den långsam, eftersom `pop(0)` måste flytta alla andra. `deque` gör det direkt.
+~~~py Write `balanced(text)` that says whether every bracket `(` and `[` is closed in the right order. Put opening brackets on a pile. ¦ Skriv `balanced(text)` som säger om varje parentes `(` och `[` stängs i rätt ordning. Lägg inledande parenteser på en hög.
+def balanced(text):
+    return text.count("(") == text.count(")")
+
+print(balanced("([)]"))
+--- check
+EQ('balanced("(a[b]c)")', True)
+EQ('balanced("([)]")', False)
+EQ('balanced(")(")', False)
+EQ('balanced("((")', False)
+EQ('balanced("")', True)
+--- solution
+def balanced(text):
+    pairs = {")": "(", "]": "["}
+    pile = []
+    for c in text:
+        if c in "([":
+            pile.append(c)
+        elif c in pairs:
+            if not pile or pile.pop() != pairs[c]:
+                return False
+    return not pile
+
+print(balanced("([)]"))
+~~~
+? Undo in a text editor takes back the latest change first. What does it use? ¦ Ångra i en textredigerare tar tillbaka den senaste ändringen först. Vad använder den?
++ A pile ¦ En hög
+- A queue ¦ En kö
+- A set ¦ En mängd
+= Last in, first out. ¦ Sist in, först ut.
+## slices-in-depth | Slices with steps ¦ Utsnitt med steg
+A slice has three parts: start, stop and step. All of them can be left out. ¦ Ett utsnitt har tre delar: start, stopp och steg. Alla går att utelämna.
+```
+n = [0, 1, 2, 3, 4, 5, 6]
+print(n[::2])      # [0, 2, 4, 6]
+print(n[::-1])     # [6, 5, 4, 3, 2, 1, 0]
+print(n[-3:])      # [4, 5, 6]
+print(n[:-1])      # [0, 1, 2, 3, 4, 5]
+```
+A slice is always a new list, and it never gives an IndexError. `n[:]` is therefore a copy. ¦ Ett utsnitt är alltid en ny lista, och det ger aldrig ett IndexError. `n[:]` är därför en kopia.
+~~~py Write `pages(things, size)` that divides a list into pages. The last page may be shorter. ¦ Skriv `pages(things, size)` som delar en lista i sidor. Sista sidan får vara kortare.
+def pages(things, size):
+    return [things]
+
+print(pages([1, 2, 3, 4, 5], 2))
+--- check
+EQ('pages([1, 2, 3, 4, 5], 2)', [[1, 2], [3, 4], [5]])
+EQ('pages([1, 2], 5)', [[1, 2]])
+EQ('pages([], 3)', [])
+--- solution
+def pages(things, size):
+    return [things[i:i + size] for i in range(0, len(things), size)]
+
+print(pages([1, 2, 3, 4, 5], 2))
+~~~
+? What does "abcdef"[1::2] give? ¦ Vad ger "abcdef"[1::2]?
+- ace
++ bdf
+- bcd
+= Start at number 1 and take every second one. ¦ Börja på nummer 1 och ta varannan.
+## choose-a-container | List, tuple, set or dictionary? ¦ Lista, tuple, mängd eller ordbok?
+| Need | Choose | ¦ | Behov | Välj |
+| Order, may change, duplicates allowed | `list` | ¦ | Ordning, får ändras, dubbletter tillåtna | `list` |
+| Fixed parts that belong together | `tuple` | ¦ | Fasta delar som hör ihop | `tuple` |
+| Only: is it in there? No duplicates | `set` | ¦ | Bara: finns den med? Inga dubbletter | `set` |
+| Look up with a name or a number | `dict` | ¦ | Slå upp med ett namn eller ett nummer | `dict` |
+The choice matters for speed. To look for something in a list with a million things, Python must look at them one by one. In a set or a dictionary it goes straight there. ¦ Valet påverkar farten. För att leta i en lista med en miljon saker måste Python titta på dem en i taget. I en mängd eller en ordbok går den raka vägen.
+~~~sort list | tuple | set | dict
+The latest measurements in order ¦ De senaste mätvärdena i ordning = 1
+Longitude and latitude of a town ¦ En stads longitud och latitud = 2
+Phone numbers by name ¦ Telefonnummer efter namn = 4
+E-mail addresses that have already received the letter ¦ E-postadresser som redan har fått brevet = 3
+Price for each article number ¦ Pris för varje artikelnummer = 4
+~~~
+~~~py `common` is correct but slow. Make it fast by using a set for the lookup. It should keep the order from `a`. ¦ `common` är rätt men långsam. Gör den snabb genom att använda en mängd för uppslaget. Den ska behålla ordningen från `a`.
+def common(a, b):
+    return [x for x in a if x in b]
+
+print(common([3, 1, 2], [2, 3]))
+--- check
+EQ('common([3, 1, 2], [2, 3])', [3, 2])
+import time as _t
+_s = _t.perf_counter(); common(list(range(20000)), list(range(20000, 40000))); _d = _t.perf_counter() - _s
+assert _d < 0.5, f'{{Still slow¦Fortfarande långsam}}: {_d:.1f} s. {{Make a set of b before the loop.¦Gör en mängd av b före loopen.}}'
+--- solution
+def common(a, b):
+    in_b = set(b)
+    return [x for x in a if x in in_b]
+
+print(common([3, 1, 2], [2, 3]))
+~~~
+? You look up customers by customer number thousands of times. What do you use? ¦ Du slår upp kunder på kundnummer tusentals gånger. Vad använder du?
+- A list ¦ En lista
++ A dictionary ¦ En ordbok
+- A tuple ¦ En tuple
+= A dictionary finds the right one directly, however many there are. ¦ En ordbok hittar rätt direkt, hur många de än är.
++++ Dictionaries in depth ¦ Mer om ordböcker
+## safe-lookup | Look up without a crash ¦ Slå upp utan krasch
+`ages["Kim"]` stops with a KeyError when Kim is missing. `get` gives `None`, or whatever you choose. ¦ `ages["Kim"]` stannar med ett KeyError när Kim saknas. `get` ger `None`, eller det du väljer.
+```
+ages = {"Ada": 36}
+print(ages.get("Kim"))        # None
+print(ages.get("Kim", 0))     # 0
+print("Ada" in ages)          # True
+```
+Use `get` when it is normal that something is missing. Use square brackets when it **must** be there. A KeyError is then a good alarm. ¦ Använd `get` när det är normalt att något saknas. Använd hakparenteser när det **måste** finnas. Då är ett KeyError ett bra larm.
+~~~py Prices are in a dictionary. Write `total(basket)` where unknown goods cost 0 but are printed as `unknown: ...`. ¦ Priserna finns i en ordbok. Skriv `total(basket)` där okända varor kostar 0 men skrivs ut som `unknown: ...`.
+PRICES = {"apple": 5, "milk": 14}
+
+def total(basket):
+    return sum(PRICES[thing] for thing in basket)
+
+print(total(["apple", "milk", "unicorn"]))
+--- check
+EQ('total(["apple", "milk", "unicorn"])', 19)
+EQ('total([])', 0)
+HAS('unknown: unicorn')
+--- solution
+PRICES = {"apple": 5, "milk": 14}
+
+def total(basket):
+    amount = 0
+    for thing in basket:
+        if thing not in PRICES:
+            print("unknown:", thing)
+        amount += PRICES.get(thing, 0)
+    return amount
+
+print(total(["apple", "milk", "unicorn"]))
+~~~
+? A setting must exist for the program to be safe. How do you read it? ¦ En inställning måste finnas för att programmet ska vara säkert. Hur läser du den?
++ settings["limit"]
+- settings.get("limit")
+- settings.get("limit", 0)
+= Better to stop at once than to run on with a silent guess. ¦ Bättre att stanna direkt än att köra vidare med en tyst gissning.
+## walk-through-a-dictionary | Walk through a dictionary ¦ Gå igenom en ordbok
+```
+stock = {"bolt": 12, "nut": 0, "washer": 7}
+for name, count in stock.items():
+    print(name, count)
+print(list(stock.keys()))      # ['bolt', 'nut', 'washer']
+print(sum(stock.values()))     # 19
+print(max(stock, key=stock.get))   # bolt
+```
+`items()` gives both key and value, and is what you almost always want. A dictionary remembers the order in which things were added. ¦ `items()` ger både nyckel och värde, och är det du nästan alltid vill ha. En ordbok minns i vilken ordning sakerna lades till.
+~~~py Write `to_order(stock, limit)` that returns a sorted list with the names of everything that has fewer than `limit` left. ¦ Skriv `to_order(stock, limit)` som returnerar en sorterad lista med namnen på allt som har färre än `limit` kvar.
+def to_order(stock, limit):
+    return list(stock)
+
+print(to_order({"washer": 7, "bolt": 12, "nut": 0}, 10))
+--- check
+EQ('to_order({"washer": 7, "bolt": 12, "nut": 0}, 10)', ["nut", "washer"])
+EQ('to_order({"a": 5}, 5)', [])
+--- solution
+def to_order(stock, limit):
+    return sorted(name for name, count in stock.items() if count < limit)
+
+print(to_order({"washer": 7, "bolt": 12, "nut": 0}, 10))
+~~~
+? What do you get from: for x in stock? ¦ Vad får du av: for x in stock?
+- The values ¦ Värdena
++ The keys ¦ Nycklarna
+- Pairs ¦ Par
+= Without .items() you get only the keys. ¦ Utan .items() får du bara nycklarna.
+## count-things | Count how often something occurs ¦ Räkna hur ofta något förekommer
+Counting is the most common use of a dictionary. `Counter` does it for you. ¦ Att räkna är den vanligaste användningen av en ordbok. `Counter` gör det åt dig.
+```
+from collections import Counter
+faults = ["printer", "login", "printer", "wifi", "printer", "login"]
+c = Counter(faults)
+print(c["printer"])          # 3
+print(c.most_common(2))      # [('printer', 3), ('login', 2)]
+print(c["screen"])           # 0
+```
+Without Counter you write `d[x] = d.get(x, 0) + 1`. It is worth knowing both. ¦ Utan Counter skriver du `d[x] = d.get(x, 0) + 1`. Det är bra att kunna båda.
+~~~py Two words are anagrams if they contain the same letters equally many times. Write `anagram(a, b)` that ignores case and spaces. ¦ Två ord är anagram om de innehåller samma bokstäver lika många gånger. Skriv `anagram(a, b)` som inte bryr sig om versaler och mellanslag.
+from collections import Counter
+
+def anagram(a, b):
+    return set(a) == set(b)
+
+print(anagram("Dormitory", "dirty room"))
+--- check
+EQ('anagram("Dormitory", "dirty room")', True)
+EQ('anagram("aab", "abb")', False)
+EQ('anagram("listen", "Silent")', True)
+--- solution
+from collections import Counter
+
+def letters(text):
+    return Counter(text.lower().replace(" ", ""))
+
+def anagram(a, b):
+    return letters(a) == letters(b)
+
+print(anagram("Dormitory", "dirty room"))
+~~~
+? What does Counter("aab")["z"] give? ¦ Vad ger Counter("aab")["z"]?
+- A KeyError ¦ Ett KeyError
++ 0
+- None
+= Something that never occurred has occurred zero times. ¦ Det som aldrig har förekommit har förekommit noll gånger.
+## group-things | Group by something ¦ Gruppera efter något
+Counting answers "how many". Grouping answers "which ones". ¦ Att räkna svarar på "hur många". Att gruppera svarar på "vilka".
+```
+from collections import defaultdict
+people = [("Ada", "IT"), ("Bo", "Sales"), ("Cia", "IT")]
+groups = defaultdict(list)
+for name, team in people:
+    groups[team].append(name)
+print(dict(groups))    # {'IT': ['Ada', 'Cia'], 'Sales': ['Bo']}
+```
+`defaultdict(list)` makes an empty list by itself the first time a key is used. ¦ `defaultdict(list)` gör själv en tom lista första gången en nyckel används.
+~~~py Write `by_length(words)` that returns an ordinary dictionary with the words grouped by number of letters. ¦ Skriv `by_length(words)` som returnerar en vanlig ordbok med orden grupperade efter antal bokstäver.
+def by_length(words):
+    groups = {}
+    for word in words:
+        groups[len(word)] = [word]
+    return groups
+
+print(by_length(["hi", "cat", "to", "dog"]))
+--- check
+EQ('by_length(["hi", "cat", "to", "dog"])', {2: ["hi", "to"], 3: ["cat", "dog"]})
+EQ('by_length([])', {})
+EQ('type(by_length(["a"])).__name__', 'dict')
+--- solution
+from collections import defaultdict
+
+def by_length(words):
+    groups = defaultdict(list)
+    for word in words:
+        groups[len(word)].append(word)
+    return dict(groups)
+
+print(by_length(["hi", "cat", "to", "dog"]))
+~~~
+? What went wrong in the starting code? ¦ Vad var fel i startkoden?
++ Every new word replaced the list that was already there ¦ Varje nytt ord ersatte listan som redan fanns
+- len gives the wrong number ¦ len ger fel tal
+- Dictionaries cannot contain lists ¦ Ordböcker kan inte innehålla listor
+= Assigning replaces. Append adds. ¦ Att tilldela ersätter. append lägger till.
+## nested-data | Data inside data ¦ Data inuti data
+Answers from web services are almost always dictionaries with lists with dictionaries. Go inwards one step at a time. ¦ Svar från webbtjänster är nästan alltid ordböcker med listor med ordböcker. Gå inåt ett steg i taget.
+```
+order = {"id": 17, "customer": {"name": "Ada", "city": "Lund"},
+         "rows": [{"item": "bolt", "count": 4}, {"item": "nut", "count": 9}]}
+print(order["customer"]["city"])      # Lund
+print(order["rows"][1]["item"])       # nut
+print(sum(r["count"] for r in order["rows"]))   # 13
+```
+Print it nicely with `json.dumps(order, indent=2)` when you get lost. ¦ Skriv ut det snyggt med `json.dumps(order, indent=2)` när du går vilse.
+~~~py Write `city(order)` that gives the city, or `unknown` when the customer or the city is missing. ¦ Skriv `city(order)` som ger staden, eller `unknown` när kunden eller staden saknas.
+def city(order):
+    return order["customer"]["city"]
+
+print(city({"id": 1, "customer": {"name": "Ada", "city": "Lund"}}))
+--- check
+EQ('city({"id": 1, "customer": {"name": "Ada", "city": "Lund"}})', 'Lund')
+EQ('city({"id": 1, "customer": {"name": "Ada"}})', 'unknown')
+EQ('city({"id": 1})', 'unknown')
+--- solution
+def city(order):
+    return order.get("customer", {}).get("city", "unknown")
+
+print(city({"id": 1, "customer": {"name": "Ada", "city": "Lund"}}))
+~~~
+? Why {} as the default in the first get? ¦ Varför {} som standard i det första get?
+- It looks better ¦ Det ser bättre ut
++ So that the next get has a dictionary to ask ¦ Så att nästa get har en ordbok att fråga
+- To save memory ¦ För att spara minne
+= None has no get. An empty dictionary has, and answers that the city is missing. ¦ None har inget get. En tom ordbok har det, och svarar att staden saknas.
+## build-dictionaries | Build and merge dictionaries ¦ Bygg och slå ihop ordböcker
+```
+names = ["ada", "bo"]
+print({n: len(n) for n in names})        # {'ada': 3, 'bo': 2}
+codes = {"SE": 46, "NO": 47}
+print({v: k for k, v in codes.items()})  # {46: 'SE', 47: 'NO'}
+defaults = {"port": 80, "debug": False}
+mine = {"port": 8080}
+print(defaults | mine)                   # {'port': 8080, 'debug': False}
+```
+With `|` the right side wins. That is exactly what you want for settings: the defaults first, and then whatever the user has chosen. ¦ Med `|` vinner den högra sidan. Det är precis vad du vill ha för inställningar: standardvärdena först, och sedan det användaren har valt.
+~~~py Write `settings(mine)` that fills in what is missing from `DEFAULTS`. Keys that do not exist in `DEFAULTS` should give a `ValueError`, since they are probably misspelt. ¦ Skriv `settings(mine)` som fyller i det som saknas från `DEFAULTS`. Nycklar som inte finns i `DEFAULTS` ska ge ett `ValueError`, eftersom de troligen är felstavade.
+DEFAULTS = {"port": 80, "debug": False}
+
+def settings(mine):
+    return mine
+
+print(settings({"port": 8080}))
+--- check
+EQ('settings({"port": 8080})', {"port": 8080, "debug": False})
+EQ('settings({})', {"port": 80, "debug": False})
+RAISES('settings({"prot": 1})', ValueError)
+EQ('DEFAULTS', {"port": 80, "debug": False})
+--- solution
+DEFAULTS = {"port": 80, "debug": False}
+
+def settings(mine):
+    unknown = set(mine) - set(DEFAULTS)
+    if unknown:
+        raise ValueError(f"unknown settings: {sorted(unknown)}")
+    return DEFAULTS | mine
+
+print(settings({"port": 8080}))
+~~~
+? You turn {"a": 1, "b": 1} around so that values become keys. What happens? ¦ Du vänder på {"a": 1, "b": 1} så att värden blir nycklar. Vad händer?
+- You get two keys ¦ Du får två nycklar
++ Only one remains, since keys must be unique ¦ Bara en blir kvar, eftersom nycklar måste vara unika
+- An error ¦ Ett fel
+= The last one overwrites the earlier one, without any warning. ¦ Den sista skriver över den tidigare, utan någon varning.
+## remember-answers | Remember answers you have worked out ¦ Kom ihåg svar du redan har räknat ut
+If a calculation takes time and the same question comes again, store the answer in a dictionary. That is called a **cache**. ¦ Om en beräkning tar tid och samma fråga kommer igen, spara svaret i en ordbok. Det kallas **cache**.
+```
+from functools import lru_cache
+
+@lru_cache
+def fib(n):
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+print(fib(80))    # 23416728348467685
+```
+Without the cache this would take thousands of years. But a cache can be too old. Use it only when the same question always has the same answer. ¦ Utan cache skulle det här ta tusentals år. Men en cache kan bli för gammal. Använd den bara när samma fråga alltid har samma svar.
+~~~py `slow(x)` counts how often it is called. Write `quick(x)` that gives the same answer but calls `slow` only once for each x. ¦ `slow(x)` räknar hur ofta den anropas. Skriv `quick(x)` som ger samma svar men bara anropar `slow` en gång för varje x.
+calls = 0
+
+def slow(x):
+    global calls
+    calls += 1
+    return x ** 3
+
+def quick(x):
+    return slow(x)
+
+print([quick(2), quick(2), quick(3)], calls)
+--- check
+calls = 0
+EQ('[quick(11), quick(11), quick(12), quick(11)]', [1331, 1331, 1728, 1331])
+assert calls == 2, f'{{slow was called¦slow anropades}} {calls} {{times, but 2 are enough.¦gånger, men 2 räcker.}}'
+--- solution
+calls = 0
+
+def slow(x):
+    global calls
+    calls += 1
+    return x ** 3
+
+answers = {}
+
+def quick(x):
+    if x not in answers:
+        answers[x] = slow(x)
+    return answers[x]
+
+print([quick(2), quick(2), quick(3)], calls)
+~~~
+? Which one should not be cached for a whole day? ¦ Vilket bör inte cachas en hel dag?
+- The square root of a number ¦ Kvadratroten ur ett tal
++ The number of tickets left ¦ Antalet biljetter som finns kvar
+- The capital of a country ¦ Huvudstaden i ett land
+= It changes all the time, and an old answer sells the same seat twice. ¦ Det ändras hela tiden, och ett gammalt svar säljer samma plats två gånger.
