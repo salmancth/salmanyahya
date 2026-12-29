@@ -1,0 +1,557 @@
+slug: runapp-project
+name: The running app with a bill of 214,000 kr ¦ Löparappen med en räkning på 214 000 kr
+tag: Running app project ¦ Löparappsprojektet
+title: Cloud project: cut a start-up's cloud bill without breaking the app ¦ Molnprojekt: halvera ett litet bolags molnräkning utan att sänka appen
+desc: A real-life cloud project in 11 steps: read the bill, tag, stop leaks, choose the right size, run containers, build a pipeline, hide secrets and release safely. ¦ Ett molnprojekt som på riktigt i 11 steg: läs räkningen, märk upp, stoppa läckor, välj rätt storlek, kör containrar, bygg en kedja och släpp säkert.
+lead: Milslingan is a running app with nine employees and 80,000 users. In May, the cloud bill was 214,000 kr, more than all the salaries for the developers. Nobody knows what most of it is for. The money lasts for seven more months. The founder, Noor, asks you for two things: halve the bill, and do not let the app go down on a single Sunday. ¦ Milslingan är en löparapp med nio anställda och 80 000 användare. I maj blev molnräkningen 214 000 kr, mer än alla löner till utvecklarna. Ingen vet vad det mesta är till för. Pengarna räcker i sju månader till. Grundaren Noor ber dig om två saker: halvera räkningen, och låt inte appen gå ner en enda söndag.
+short: Nine employees, 80,000 users and a cloud bill nobody can explain. In 11 steps you halve it, and make the app steadier at the same time. ¦ Nio anställda, 80 000 användare och en molnräkning som ingen kan förklara. I 11 steg halverar du den, och gör appen stadigare på samma gång.
+tile: A cloud bill nobody can explain: halve it, and make the app steadier meanwhile. ¦ En molnräkning som ingen kan förklara: halvera den, och gör appen stadigare under tiden.
+can: Read a cloud bill and find the big posts; Give every resource an owner; Find what costs money without doing anything; Choose the right size from measurements; Move old data to cheaper storage; Set limits for containers; Build a pipeline that tests before it releases; Get secrets out of the code; Release to a few first and go back in a minute ¦ Läsa en molnräkning och hitta de stora posterna; Ge varje resurs en ägare; Hitta det som kostar utan att göra något; Välja rätt storlek efter mätning; Flytta gammal data till billigare lagring; Sätta gränser för containrar; Bygga en kedja som testar innan den släpper; Få ut hemligheter ur koden; Släppa till några få först och backa på en minut
+need: what a server and a database are, and how to find your way in a terminal. The level Start is enough for most of it. ¦ vad en server och en databas är, och att hitta i en terminal. Nivån Start räcker till det mesta.
+note: Milslingan is made up, and all prices are chosen for teaching. Real prices differ between providers and change often: always look at the provider's own price list. ¦ Milslingan är påhittad, och alla priser är valda för undervisning. Riktiga priser skiljer sig mellan leverantörer och ändras ofta: titta alltid i leverantörens egen prislista.
+art: A cloud with a long receipt hanging from it, and a runner below ¦ Ett moln med ett långt kvitto som hänger ner, och en löpare nedanför
+fact: {{214,000 kr¦214 000 kr}} | {{the bill in May¦räkningen i maj}}
+fact: {{80,000¦80 000}} | {{users¦användare}}
+fact: 7 | {{months until the money is gone¦månader tills pengarna är slut}}
+fact: 9 | {{employees¦anställda}}
+ref: https://www.finops.org/introduction/what-is-finops/ | FinOps Foundation | {{How companies work together on cloud costs.¦Hur företag arbetar tillsammans med molnkostnader.}}
+ref: https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html | AWS: storage lifecycle | {{Rules that move or remove old files by themselves.¦Regler som flyttar eller tar bort gamla filer av sig själva.}}
+ref: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/ | Kubernetes: requests and limits | {{How much a container asks for, and how much it may have at most.¦Hur mycket en container ber om, och hur mycket den får som mest.}}
+ref: https://docs.docker.com/build/building/best-practices/ | Docker: best practices | {{Smaller and safer images.¦Mindre och säkrare avbilder.}}
+ref: https://docs.github.com/en/actions/concepts/workflows-and-actions/workflows | GitHub: workflows | {{Pipelines that test and release your code.¦Kedjor som testar och släpper din kod.}}
+@@hero
+<path class="gr" d="M0 292h520v28H0z"/><path class="bx" d="M96 132q-52 0-52-42 0-40 46-42 14-38 62-38 44 0 58 34 58-4 58 46 0 42-52 42z"/><path class="dk" d="M96 72h84v14H96zM96 96h84v14H96z"/><path class="oo" d="M192 72h26v14h-26zM192 96h26v14h-26z"/>
+<path class="bx" d="M326 40h134v232l-11-10-11 10-11-10-11 10-12-10-11 10-11-10-11 10-11-10-11 10-12-10-11 10z"/><path class="ln th" d="M344 66h62M344 90h50M344 114h66M344 138h44M344 162h58M344 186h50M430 66h14M426 90h18M430 114h14M422 138h22M430 162h14M426 186h18"/><path class="oo" d="M344 212h100v24H344z"/><path class="ln ds" d="M268 92q30-10 58 0"/>
+<circle class="dk" cx="150" cy="180" r="12"/><path class="ln" d="M148 194l-8 40M148 204l26 14 14-12M146 204l-24 8-6 18M140 234l30 18-6 38M140 234l-14 30-30 6"/><path class="ln or th" d="M54 200h36M42 222h40M58 244h26"/>
+@@end
+
++++ Where does the money go? ¦ Vart går pengarna?
+: You cannot save on something you do not understand. ¦ Du kan inte spara på något du inte förstår.
+## run-the-bill | 214,000 kr, 1,140 lines ¦ 214 000 kr, 1 140 rader | 20
+The bill has 1,140 lines, with names such as `BoxUsage:c5.4xl` and `DataTransfer-Out-Bytes`. Do not read from the top. Add up per service and begin with the largest. In nearly every bill, five or six lines make up most of the sum. ¦ Räkningen har 1 140 rader, med namn som `BoxUsage:c5.4xl` och `DataTransfer-Out-Bytes`. Läs inte uppifrån. Summera per tjänst och börja med den största. I nästan varje räkning står fem sex rader för det mesta av summan.
+~~~py Write `biggest(lines, share)`. Each line is (service, kr). Add up per service, sort with the largest first, and give back the names of as few services as possible that together make up at least `share` percent of everything. ¦ Skriv `biggest(lines, share)`. Varje rad är (tjänst, kr). Summera per tjänst, sortera störst först, och ge tillbaka namnen på så få tjänster som möjligt som tillsammans blir minst `share` procent av allt.
+MAY = [("servers", 61000), ("database", 48000), ("storage", 21000), ("servers", 35000), ("traffic", 24000),
+       ("logs", 17000), ("disks", 6000), ("e-mail", 1500), ("dns", 500)]
+
+def biggest(lines, share):
+    return [name for name, _ in lines]
+
+print(sum(kr for _, kr in MAY), "kr")
+print(biggest(MAY, 80))
+--- check
+EQ('biggest(MAY, 80)', ["servers", "database", "traffic", "storage"])
+EQ('biggest(MAY, 40)', ["servers"])
+EQ('biggest([("a", 1), ("b", 9)], 90)', ["b"])
+--- solution
+MAY = [("servers", 61000), ("database", 48000), ("storage", 21000), ("servers", 35000), ("traffic", 24000),
+       ("logs", 17000), ("disks", 6000), ("e-mail", 1500), ("dns", 500)]
+
+def biggest(lines, share):
+    total = {}
+    for name, kr in lines:
+        total[name] = total.get(name, 0) + kr
+    goal, so_far, names = sum(total.values()) * share / 100, 0, []
+    for name in sorted(total, key=total.get, reverse=True):
+        if so_far >= goal:
+            break
+        so_far += total[name]
+        names.append(name)
+    return names
+
+print(sum(kr for _, kr in MAY), "kr")
+print(biggest(MAY, 80))
+~~~
+~~~calc What does it mean? ¦ Vad betyder det?
+Cost per user and month: 214,000 kr, 80,000 users ¦ Kostnad per användare och månad: 214 000 kr, 80 000 användare = 2.68 ± 0.01 kr
+Servers are 96,000 kr. How many percent of the bill? ¦ Servrarna är 96 000 kr. Hur många procent av räkningen? = 44.9 ± 0.2 %
+Only 6 % of the users pay, 29 kr a month. Income? ¦ Bara 6 % av användarna betalar, 29 kr i månaden. Intäkt? = 139200 ± 0 kr
+~~~
+? Why is cost **per user** a better figure than the total sum? ¦ Varför är kostnad **per användare** en bättre siffra än totalsumman?
+- It is smaller ¦ Den är mindre
++ If the app doubles, the bill may grow. But the cost per user should not ¦ Om appen fördubblas får räkningen växa. Men kostnaden per användare ska inte göra det
+- The provider wants it ¦ Leverantören vill ha den
+= Then you see the difference between "it is going well for us" and "we are wasting money". ¦ Då ser du skillnaden mellan "det går bra för oss" och "vi slösar".
+> Noor has put the bill on the fridge, next to a drawing. "Now everybody sees it when they get milk," Noor says. The best cost tool of the entire project. ¦ Noor har satt räkningen på kylskåpet, bredvid en teckning. "Nu ser alla den när de hämtar mjölk", säger Noor. Det bästa kostnadsverktyget i hela projektet.
+## run-whose-is-it | Whose is this? ¦ Vems är det här? | 25
+There are 64 servers. One is called `test-old-2`, another `jonas-try`. Jonas left in 2024. Nobody dares to switch anything off. So first: every resource gets three **tags**: owner, environment and purpose. What nobody claims within two weeks is stopped, not deleted. ¦ Det finns 64 servrar. En heter `test-old-2`, en annan `jonas-try`. Jonas slutade 2024. Ingen vågar stänga av något. Så först: varje resurs får tre **taggar**: ägare, miljö och syfte. Det som ingen tar ansvar för inom två veckor stoppas, men raderas inte.
+~~~sh The list of resources: name, owner, environment, kr per month. A dash means that the tag is missing. ¦ Listan över resurser: namn, ägare, miljö, kr per månad. Ett streck betyder att taggen saknas.
+@file resources.txt
+api-1 backend prod 7800
+api-2 backend prod 7800
+map-worker maps prod 9200
+test-old-2 - - 4100
+jonas-try - test 5600
+db-main backend prod 31000
+db-copy - - 17000
+web web prod 2300
+@goal The names of those without an owner ¦ Namnen på dem utan ägare :: only test-old-2|jonas-try|db-copy
+@goal How many kr per month do they cost together? Only the number ¦ Hur många kr i månaden kostar de tillsammans? Bara talet :: only 26700
+@goal Cost for `prod` altogether, only the number ¦ Kostnad för `prod` totalt, bara talet :: only 58100
+@solution
+awk '$2 == "-" {print $1}' resources.txt
+awk '$2 == "-" {s += $4} END {print s}' resources.txt
+awk '$3 == "prod" {s += $4} END {print s}' resources.txt
+~~~
+? Why stop first and delete later? ¦ Varför stoppa först och radera sedan?
+- It costs less ¦ Det kostar mindre
++ If someone shouts, it can be running again in a minute. What has been deleted never comes back ¦ Om någon ropar till är den igång igen på en minut. Det raderade kommer aldrig tillbaka
+- The provider requires it ¦ Leverantören kräver det
+= `db-copy` turned out to feed the payout report on the first of every month. It was silent for three weeks before anyone noticed. ¦ `db-copy` visade sig mata utbetalningsrapporten den första varje månad. Det var tyst i tre veckor innan någon märkte det.
+@@form tags | {{Form: rules for tags¦Blankett: regler för taggar}}
+| {{Tag¦Tagg}} | {{Allowed values¦Tillåtna värden}} | {{Why¦Varför}} |
+| owner | {{a team, never a person¦ett team, aldrig en person}} | {{people leave¦människor slutar}} |
+| env | prod, test, dev | {{test may be switched off at night¦test får stängas på natten}} |
+| purpose | . | . |
+### {{Without an owner¦Utan ägare}}
+| {{Resource¦Resurs}} | {{Asked, date¦Frågat, datum}} | {{Stopped¦Stoppad}} | {{Deleted (30 days later)¦Raderad (30 dagar senare)}} |
+| . | . | . | . |
+| . | . | . | . |
+| . | . | . | . |
+@@end
+## run-leaks | Things that run for nobody ¦ Sådant som går för ingen | 25
+A disk whose server is gone still costs money. So does an address that points nowhere, a test environment that runs on Christmas Eve, and backups from 2022. They are called leaks. They never break anything, and that is why nobody sees them. ¦ En disk vars server är borta kostar fortfarande pengar. Det gör också en adress som inte pekar någonstans, en testmiljö som går på julafton och säkerhetskopior från 2022. De kallas läckor. De får aldrig något att gå sönder, och därför ser ingen dem.
+~~~sh Look for disks and addresses that nobody uses. ¦ Leta efter diskar och adresser som ingen använder.
+@cmd cloud disks list
+disk-01  api-1   100 GB  in use
+disk-02  api-2   100 GB  in use
+disk-07  -       500 GB  available
+disk-11  -       500 GB  available
+@cmd cloud disks list --state available
+disk-07  -       500 GB  available
+disk-11  -       500 GB  available
+@cmd cloud addresses list
+198.51.100.10  web
+198.51.100.44  -
+@fail cloud disks delete .*
+Error: no snapshot. Take one first: cloud disks snapshot NAME
+@cmd cloud disks snapshot disk-07
+snapshot of disk-07 done
+@cmd cloud disks delete disk-07 | after snapshot disk-07
+disk-07 deleted
+@goal List only the free disks: `cloud disks list --state available` ¦ Lista bara de lediga diskarna: `cloud disks list --state available` :: ran --state available
+@goal Which addresses are there? `cloud addresses list` ¦ Vilka adresser finns? `cloud addresses list` :: out 198.51.100.44
+@goal Save a snapshot of `disk-07` first: `cloud disks snapshot disk-07` ¦ Spara först en ögonblicksbild av `disk-07`: `cloud disks snapshot disk-07` :: out snapshot of disk-07 done
+@goal Then delete it: `cloud disks delete disk-07` ¦ Radera den sedan: `cloud disks delete disk-07` :: out disk-07 deleted
+@solution
+cloud disks list --state available
+cloud addresses list
+cloud disks snapshot disk-07
+cloud disks delete disk-07
+~~~
+~~~calc The test environment costs 18,000 kr a month and runs all the time (168 hours a week). ¦ Testmiljön kostar 18 000 kr i månaden och går dygnet runt (168 timmar i veckan).
+It is only needed on weekdays 7–19. How many hours a week? ¦ Den behövs bara vardagar 7–19. Hur många timmar i veckan? = 60 ± 0 h
+What does it cost then per month? ¦ Vad kostar den då per månad? = 6429 ± 2 kr
+~~~
+~~~sort A leak | Looks like one, but keep it ¦ En läcka | Ser ut som en, men behåll
+A disk without a server for 14 months ¦ En disk utan server i 14 månader = 1
+Last night's backup that nobody has opened ¦ Nattens säkerhetskopia som ingen har öppnat = 2
+A load balancer without servers behind it ¦ En lastbalanserare utan servrar bakom = 1
+A second database server that only stands by ¦ En andra databasserver som bara står redo = 2
+A test server called `delete-me` ¦ En testserver som heter `delete-me` = 1
+~~~
+> A task that stops the test environment at 19:00 takes ten minutes to write. Add a button to start it again for anyone who works late, otherwise someone will remove the task. ¦ En uppgift som stoppar testmiljön klockan 19 tar tio minuter att skriva. Lägg till en knapp för att starta den igen för den som jobbar sent, annars tar någon bort uppgiften.
++++ The right size ¦ Rätt storlek
+: Measure first. Then choose smaller, one step at a time. ¦ Mät först. Välj sedan mindre, ett steg i taget.
+## run-right-size | A lorry to fetch milk ¦ En lastbil för att hämta mjölk | 25
+The servers were chosen the week before the launch, "to be on the safe side". On average they use 9 % of the processor. But averages lie: on Sunday at 10, when everybody is out running, it is something else. Look at the **95th percentile**, the level that is exceeded only 5 % of the time. ¦ Servrarna valdes veckan före lanseringen, "för säkerhets skull". I snitt använder de 9 % av processorn. Men medelvärden ljuger: på söndag klockan 10, när alla är ute och springer, är det något annat. Titta på **95:e percentilen**, nivån som överskrids bara 5 % av tiden.
+~~~py Write `p95(values)`: sort, and take the value at place `ceil(0.95 × number)` (the first place is 1). Then write `cores(values, now)`: the smallest of 1, 2, 4, 8, 16 cores that keeps the 95th percentile at 60 % or below. `values` are percentages with `now` cores. ¦ Skriv `p95(values)`: sortera, och ta värdet på plats `ceil(0.95 × antal)` (första platsen är 1). Skriv sedan `cores(values, now)`: det minsta av 1, 2, 4, 8, 16 kärnor som håller 95:e percentilen på 60 % eller lägre. `values` är procent med `now` kärnor.
+from math import ceil
+WEEK = [4, 5, 6, 5, 7, 8, 6, 5, 9, 11, 8, 6, 5, 4, 7, 22, 25, 14, 8, 6]
+
+def p95(values):
+    return max(values)
+
+def cores(values, now):
+    return now
+
+print("average", sum(WEEK) / len(WEEK), "p95", p95(WEEK))
+print("cores:", cores(WEEK, 16))
+--- check
+EQ('p95(WEEK)', 22)
+EQ('p95([1, 2, 3])', 3)
+EQ('p95(list(range(1, 101)))', 95)
+EQ('cores(WEEK, 16)', 8)
+EQ('cores([50] * 20, 2)', 2)
+EQ('cores([5] * 20, 4)', 1)
+--- solution
+from math import ceil
+WEEK = [4, 5, 6, 5, 7, 8, 6, 5, 9, 11, 8, 6, 5, 4, 7, 22, 25, 14, 8, 6]
+
+def p95(values):
+    return sorted(values)[ceil(0.95 * len(values)) - 1]
+
+def cores(values, now):
+    needed = p95(values) * now
+    for n in (1, 2, 4, 8, 16):
+        if needed / n <= 60:
+            return n
+    return 16
+
+print("average", sum(WEEK) / len(WEEK), "p95", p95(WEEK))
+print("cores:", cores(WEEK, 16))
+~~~
+? The processor stands at 9 %, but the memory at 85 %. What do you do? ¦ Processorn ligger på 9 %, men minnet på 85 %. Vad gör du?
+- Halve the server, the processor decides ¦ Halverar servern, processorn avgör
++ Choose a type with fewer cores but the same memory ¦ Väljer en sort med färre kärnor men lika mycket minne
+- Double it ¦ Dubblerar den
+= Whatever runs out first decides the size. It can also be disk or network. ¦ Det som tar slut först bestämmer storleken. Det kan också vara disk eller nät.
+~~~order Make a server smaller without anyone noticing. ¦ Gör en server mindre utan att någon märker det.
+Measure for at least two weeks, with two Sundays ¦ Mät i minst två veckor, med två söndagar
+Change **one** of the servers ¦ Byt **en** av servrarna
+Look at the response times until Sunday evening ¦ Titta på svarstiderna till söndag kväll
+Change the others ¦ Byt de andra
+Look at the next bill and write down what it became ¦ Titta på nästa räkning och skriv upp vad det blev
+~~~
+? When the size has been right for three months, the provider offers 30 % off if you commit for a year. Why not at once? ¦ När storleken har varit rätt i tre månader erbjuder leverantören 30 % rabatt om ni binder er ett år. Varför inte direkt?
+- Discounts are always a trick ¦ Rabatter är alltid lurendrejeri
++ You would have committed to the lorry ¦ Ni hade bundit er vid lastbilen
+- It does not matter ¦ Det spelar ingen roll
+= First clean up, then the right size, and only then a discount. In that order. ¦ Först städa, sedan rätt storlek, och först därefter rabatt. I den ordningen.
+## run-old-maps | Nine million old maps ¦ Nio miljoner gamla kartor | 25
+Every run creates a picture of the route. It is looked at for a few days, then almost never. All of them are in the most expensive storage. A **lifecycle rule** moves them by itself: after 30 days to cheaper storage, after a year to the archive. ¦ Varje löprunda skapar en bild av banan. Den tittar man på i några dagar, sedan nästan aldrig. Alla ligger i den dyraste lagringen. En **livscykelregel** flyttar dem av sig själv: efter 30 dagar till billigare lagring, efter ett år till arkivet.
+| {{Storage¦Lagring}} | {{kr per TB and month¦kr per TB och månad}} | {{To read 1 TB¦Att läsa 1 TB}} | {{Waiting time¦Väntetid}} |
+| {{Fast¦Snabb}} | 250 | {{0 kr¦0 kr}} | {{none¦ingen}} |
+| {{Seldom¦Sällan}} | 130 | {{100 kr¦100 kr}} | {{none¦ingen}} |
+| {{Archive¦Arkiv}} | 40 | {{250 kr¦250 kr}} | {{hours¦timmar}} |
+~~~calc 80 TB: 4 TB newer than 30 days, 26 TB up to a year, 50 TB older. ¦ 80 TB: 4 TB nyare än 30 dagar, 26 TB upp till ett år, 50 TB äldre.
+Today, all in fast ¦ I dag, allt i snabb = 20000 ± 0 kr
+With the rule: 4 fast, 26 seldom, 50 archive ¦ Med regeln: 4 snabb, 26 sällan, 50 arkiv = 6380 ± 0 kr
+Saved per year ¦ Sparat per år = 163440 ± 0 kr
+~~~
+~~~py Write `place(age_days, opened_days_ago)`, which gives `"fast"`, `"seldom"` or `"archive"`. Younger than 30 days: fast. Opened in the last 30 days: fast, however old it is. From 30 up to 365 days: seldom. Otherwise archive. `opened_days_ago` can be `None` (never). ¦ Skriv `place(age_days, opened_days_ago)`, som ger `"fast"`, `"seldom"` eller `"archive"`. Yngre än 30 dagar: fast. Öppnad de senaste 30 dagarna: fast, hur gammal den än är. Från 30 upp till 365 dagar: seldom. Annars archive. `opened_days_ago` kan vara `None` (aldrig).
+def place(age_days, opened_days_ago):
+    return "fast"
+
+for f in ((3, None), (200, 90), (900, 2), (900, 400)):
+    print(f, place(*f))
+--- check
+EQ('place(3, None)', "fast")
+EQ('place(30, None)', "seldom")
+EQ('place(200, 90)', "seldom")
+EQ('place(900, 2)', "fast")
+EQ('place(365, 100)', "archive")
+EQ('place(900, None)', "archive")
+--- solution
+def place(age_days, opened_days_ago):
+    if age_days < 30 or (opened_days_ago is not None and opened_days_ago < 30):
+        return "fast"
+    return "seldom" if age_days < 365 else "archive"
+
+for f in ((3, None), (200, 90), (900, 2), (900, 400)):
+    print(f, place(*f))
+~~~
+? A user wants to see their very first marathon from 2021. It is in the archive. What should the app do? ¦ En användare vill se sitt allra första maraton från 2021. Det ligger i arkivet. Vad ska appen göra?
+- Show an error message ¦ Visa ett felmeddelande
++ Draw the picture again from the coordinates, which take up almost nothing ¦ Rita bilden på nytt av koordinaterna, som nästan inte tar någon plats
+- Move everything back to fast ¦ Flytta tillbaka allt till snabb
+= The best question about storage: does it have to be saved at all, or can it be made again? Milslingan removed 50 TB of old pictures in the end. ¦ Den bästa frågan om lagring: måste det sparas alls, eller går det att göra om? Till slut tog Milslingan bort 50 TB gamla bilder.
++++ Steady operation ¦ Stadig drift
+: What is cheap and falls over is not cheap. ¦ Det som är billigt och ramlar är inte billigt.
+## run-containers | Boxes of the right size ¦ Lådor i rätt storlek | 25
+The parts of the app run in containers in a cluster. Each one says how much it **requests** and the most it may have, its **limit**. The developers wrote "2 cores, 4 GB" everywhere, because it was in an example. So the cluster is full on paper and empty in reality. ¦ Appens delar körs i containrar i ett kluster. Var och en säger hur mycket den **begär** (request) och hur mycket den får som mest, sin **gräns** (limit). Utvecklarna skrev "2 kärnor, 4 GB" överallt, för att det stod i ett exempel. Därför är klustret fullt på papperet och tomt i verkligheten.
+~~~sh Compare what the parts have asked for with what they use. ¦ Jämför vad delarna har begärt med vad de använder.
+@cmd kubectl get pods
+NAME           READY  STATUS     RESTARTS
+api-5d9        1/1    Running    0
+map-7c1        1/1    Running    0
+push-88f       0/1    OOMKilled  14
+stats-2ab      0/1    Pending    0
+@cmd kubectl top pods
+NAME           CPU    MEMORY
+api-5d9        180m   410Mi
+map-7c1        900m   1300Mi
+@cmd kubectl describe pod push-88f
+Last State: Terminated  Reason: OOMKilled
+Limits: memory: 128Mi
+@cmd kubectl describe pod stats-2ab
+Requests: cpu: 2, memory: 4Gi
+Warning  FailedScheduling  0/3 nodes are available: 3 Insufficient cpu.
+@goal How are they? `kubectl get pods` ¦ Hur mår de? `kubectl get pods` :: out Pending
+@goal What do they really use? `kubectl top pods` ¦ Vad använder de egentligen? `kubectl top pods` :: out 180m
+@goal Why does `push-88f` die? `kubectl describe pod push-88f` ¦ Varför dör `push-88f`? `kubectl describe pod push-88f` :: out memory: 128Mi
+@goal Why does `stats-2ab` not start? ¦ Varför startar inte `stats-2ab`? :: out Insufficient cpu
+@solution
+kubectl get pods
+kubectl top pods
+kubectl describe pod push-88f
+kubectl describe pod stats-2ab
+~~~
+~~~calc The cluster has 3 machines with 4 cores each. ¦ Klustret har 3 maskiner med 4 kärnor var.
+How many parts that each request 2 cores fit? ¦ Hur många delar som begär 2 kärnor var får plats? = 6 ± 0
+And if they request 0.25 cores each? ¦ Och om de begär 0,25 kärnor var? = 48 ± 0
+~~~
+~~~sort The request is wrong | The limit is wrong ¦ Begäran är fel | Gränsen är fel
+Killed for using too much memory, 14 times ¦ Dödad för att den använde för mycket minne, 14 gånger = 2
+Cannot be placed although the machines are resting ¦ Får inte plats trots att maskinerna vilar = 1
+The cluster is 95 % booked and 12 % used ¦ Klustret är 95 % bokat och 12 % använt = 1
+Runs fine for a day and then dies when there are many users ¦ Går bra en dag och dör sedan när användarna är många = 2
+~~~
+@@file deployment.yaml show | {{The settings after measuring¦Inställningarna efter mätning}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  labels: {owner: backend, env: prod}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: api}
+  template:
+    metadata:
+      labels: {app: api}
+    spec:
+      containers:
+        - name: api
+          image: registry.example/api:1.42.0
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {memory: 768Mi}
+          readinessProbe:
+            httpGet: {path: /ready, port: 8080}
+@@end
+? What happens when `/ready` does not answer? ¦ Vad händer när `/ready` inte svarar?
+- The container is deleted ¦ Containern raderas
++ It gets no traffic until it answers again ¦ Den får ingen trafik förrän den svarar igen
+- Everybody gets an error message ¦ Alla får ett felmeddelande
+= So a slow start is never visible to the runners. It is one of the cheapest safety measures there is. ¦ Så en långsam start syns aldrig för löparna. Det är ett av de billigaste skydden som finns.
+## run-the-pipeline | From laptop to user ¦ Från laptop till användare | 25
+Today, Sam releases new versions from a laptop, usually on Friday. If Sam is on holiday, nothing is released. Now a **pipeline** takes over: every change is tested, built into an image with a number, tried in the test environment, and only then released. ¦ I dag släpper Sam nya versioner från sin laptop, oftast på fredagar. Är Sam på semester släpps inget. Nu tar en **kedja** över: varje ändring testas, byggs till en avbild med ett nummer, provas i testmiljön och släpps först därefter.
+@@draw 860 200 | {{From change to user¦Från ändring till användare}} | {{The same image goes all the way. If a step fails, the journey ends there.¦Samma avbild går hela vägen. Misslyckas ett steg slutar resan där.}}
+b 10 60 150 70 | {{Change¦Ändring}} | {{in Git¦i Git}}
+b 185 60 150 70 | {{Test¦Testa}} | {{3 minutes¦3 minuter}}
+b 360 60 150 70 | {{Build¦Bygg}} | {{once¦en gång}}
+b 535 60 150 70 | {{Try out¦Prova}} | {{test env.¦testmiljön}}
+b 710 60 140 70 dk | {{Release¦Släpp}} | {{5 % first¦5 % först}}
+l | M160 95H185
+l | M335 95H360
+l | M510 95H535
+l or | M685 95H710
+@@end
+~~~order Put the steps in the pipeline in order. ¦ Sätt stegen i kedjan i ordning.
+Someone else reads the change ¦ Någon annan läser ändringen
+The tests run ¦ Testerna körs
+The image is built and gets the number 1.43.0 ¦ Avbilden byggs och får numret 1.43.0
+The image is checked for known holes ¦ Avbilden kontrolleras mot kända hål
+The same image goes to the test environment ¦ Samma avbild går till testmiljön
+The same image goes to 5 % of the users ¦ Samma avbild går till 5 % av användarna
+~~~
+@@file pipeline.yml show | {{A pipeline to start from¦En kedja att börja med}}
+name: api
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t registry.example/api:${{ github.sha }} .
+@@end
+? Why build the image only once, and not again for production? ¦ Varför byggs avbilden bara en gång, och inte igen för produktion?
+- It saves electricity ¦ Det sparar ström
++ Otherwise you test one thing and release another. A small package may have changed in between ¦ Annars testar du en sak och släpper en annan. Ett litet paket kan ha ändrats emellan
+- It is not possible twice ¦ Det går inte två gånger
+= The only thing that differs between test and production should be the settings. ¦ Det enda som ska skilja mellan test och produktion är inställningarna.
+~~~calc What does the pipeline cost, and what does it give? ¦ Vad kostar kedjan, och vad ger den?
+Before: 4 releases a month, 90 minutes each. Hours? ¦ Före: 4 släpp i månaden, 90 minuter var. Timmar? = 6 ± 0 h
+After: 60 releases a month, 2 minutes of human time each. Hours? ¦ Efter: 60 släpp i månaden, 2 minuter mänsklig tid var. Timmar? = 2 ± 0 h
+~~~
+## run-secrets | The password in the code ¦ Lösenordet i koden | 25
+In `config.py` there is the password to the database, in plain text, since 2023. Eleven people have had access to the code. To delete the line does not help: Git remembers everything. A secret that has been in the code has to be **changed**, not hidden. ¦ I `config.py` står lösenordet till databasen, i klartext, sedan 2023. Elva personer har haft tillgång till koden. Att ta bort raden hjälper inte: Git minns allt. En hemlighet som har stått i koden måste **bytas**, inte gömmas.
+~~~sh Find secrets in the code, and make the program read from the environment instead. ¦ Hitta hemligheter i koden, och låt programmet läsa från miljön i stället.
+@file app/config.py
+import os
+DB_HOST = "db.internal.example"
+DB_PASSWORD = "sommar-2023"
+@file app/mail.py
+API_KEY = "test-key-1234"
+@file app/main.py
+from config import DB_HOST
+@goal Search for `PASSWORD` and `KEY` in all of `app` ¦ Sök efter `PASSWORD` och `KEY` i hela `app` :: out DB_PASSWORD = "sommar-2023"
+@goal You found the other one too ¦ Du hittade den andra också :: out test-key-1234
+@goal The password is gone from `app/config.py` ¦ Lösenordet är borta ur `app/config.py` :: lacks app/config.py sommar-2023
+@goal It reads `os.environ["DB_PASSWORD"]` instead ¦ Den läser `os.environ["DB_PASSWORD"]` i stället :: has app/config.py os.environ["DB_PASSWORD"]
+@solution
+grep -rE "PASSWORD|KEY" app
+sed -i 's/"sommar-2023"/os.environ["DB_PASSWORD"]/' app/config.py
+cat app/config.py
+~~~
+~~~order The password has been in the code for years. What do you do? ¦ Lösenordet har legat i koden i flera år. Vad gör du?
+Put a new password in the secret store ¦ Lägg ett nytt lösenord i hemlighetsvalvet
+Let the program read from there, and release it ¦ Låt programmet läsa därifrån, och släpp det
+Change to the new one in the database ¦ Byt till det nya i databasen
+Turn off the old one, and see that nothing stops ¦ Stäng av det gamla, och se att inget stannar
+Look in the logs: has anyone unknown used the old one? ¦ Titta i loggarna: har någon okänd använt det gamla?
+Let the pipeline stop code that contains secrets ¦ Låt kedjan stoppa kod som innehåller hemligheter
+~~~
+? Must the program be down while the password is changed? ¦ Måste programmet ligga nere medan lösenordet byts?
+- Yes, for a while ¦ Ja, en stund
++ No, if the database allows two users for a while: the old and the new ¦ Nej, om databasen tillåter två användare ett tag: den gamla och den nya
+- Yes, for a day ¦ Ja, ett dygn
+= Overlap is the trick behind nearly every change without a stop. ¦ Överlapp är knepet bakom nästan alla byten utan stopp.
+> Do not look for who wrote the password in the code. It was Noor, at two in the morning, the night before launch. Without that night there would have been no company. ¦ Leta inte efter vem som skrev lösenordet i koden. Det var Noor, klockan två på natten, dagen före lansering. Utan den natten hade det inte funnits något företag.
++++ See and dare ¦ Se och våga
+: With good eyes and a way back, you dare to change things on a Sunday. ¦ Med bra ögon och en väg tillbaka vågar man ändra saker på en söndag.
+## run-see-everything | 17,000 kr for logs nobody reads ¦ 17 000 kr för loggar ingen läser | 25
+The app writes 40 lines for every run, and all are kept for two years. Yet nobody could say why it was slow last Sunday. More data is not more knowledge. Keep three things: **metrics** (how many, how fast), **logs** (what went wrong) and **traces** (where the time went). ¦ Appen skriver 40 rader för varje löprunda, och alla sparas i två år. Ändå kunde ingen säga varför den var långsam i söndags. Mer data är inte mer kunskap. Behåll tre saker: **mätvärden** (hur många, hur fort), **loggar** (vad gick fel) och **spår** (vart tiden tog vägen).
+~~~sort Metric | Log | Trace ¦ Mätvärde | Logg | Spår
+Number of runs saved per minute ¦ Antal sparade rundor per minut = 1
+"Could not save run 5512: disk full" ¦ "Kunde inte spara runda 5512: disken full" = 2
+This request spent 1.9 of its 2.1 seconds in the map service ¦ Den här förfrågan var 1,9 av sina 2,1 sekunder i karttjänsten = 3
+95 % of the answers came within 300 ms ¦ 95 % av svaren kom inom 300 ms = 1
+~~~
+~~~py One slow request, divided into parts. Write `slowest(trace)`: each part is (name, start, end, parent). Its **own** time is its time minus that of its children. Give back (name, own time) for the largest. ¦ En långsam förfrågan, uppdelad i delar. Skriv `slowest(trace)`: varje del är (namn, start, slut, förälder). Dess **egna** tid är tiden minus barnens. Ge tillbaka (namn, egen tid) för den största.
+TRACE = [("save run", 0, 2100, None), ("check login", 0, 40, "save run"),
+         ("draw map", 50, 1990, "save run"), ("fetch tiles", 100, 1900, "draw map"), ("database", 1995, 2090, "save run")]
+
+def slowest(trace):
+    name, start, end, parent = max(trace, key=lambda t: t[2] - t[1])
+    return name, end - start
+
+print(slowest(TRACE))
+--- check
+EQ('slowest(TRACE)', ("fetch tiles", 1800))
+EQ('slowest([("a", 0, 100, None), ("b", 0, 30, "a")])', ("a", 70))
+--- solution
+TRACE = [("save run", 0, 2100, None), ("check login", 0, 40, "save run"),
+         ("draw map", 50, 1990, "save run"), ("fetch tiles", 100, 1900, "draw map"), ("database", 1995, 2090, "save run")]
+
+def slowest(trace):
+    own = {name: end - start for name, start, end, _ in trace}
+    for name, start, end, parent in trace:
+        if parent:
+            own[parent] -= end - start
+    name = max(own, key=own.get)
+    return name, own[name]
+
+print(slowest(TRACE))
+~~~
+? The run is saved in 0.1 seconds, but the user waits 2 seconds for the map. What is the best solution? ¦ Rundan sparas på 0,1 sekunder, men användaren väntar 2 sekunder på kartan. Vilken är bästa lösningen?
+- Bigger servers ¦ Större servrar
++ Save at once and answer "done". Draw the map afterwards, from a queue ¦ Spara direkt och svara "klart". Rita kartan efteråt, från en kö
+- Remove the map ¦ Ta bort kartan
+= It also cut the cost: the queue levels out the Sunday peak, so half of the map servers could go. ¦ Det sänkte också kostnaden: kön jämnar ut söndagstoppen, så hälften av kartservrarna kunde försvinna.
+~~~calc The logs: 40 lines, 300 bytes each, 60,000 runs a day. ¦ Loggarna: 40 rader, 300 byte var, 60 000 rundor om dagen.
+GB per day? ¦ GB per dag? = 0.72 ± 0.001 GB
+Kept for 730 days: how many GB? ¦ Sparat i 730 dagar: hur många GB? = 525.6 ± 0.5 GB
+4 lines per run, kept for 30 days: how many GB? ¦ 4 rader per runda, sparat i 30 dagar: hur många GB? = 2.16 ± 0.01 GB
+~~~
+## run-canary | Five percent first ¦ Fem procent först | 25
+Version 1.43 is ready. Instead of giving it to 80,000 users, it is given to 5 %. A program compares them with the others for ten minutes. If the new one has more errors, all traffic goes back by itself. It is called a **canary release**. ¦ Version 1.43 är klar. I stället för att ge den till 80 000 användare får 5 % den. Ett program jämför dem med de andra i tio minuter. Har den nya fler fel går all trafik tillbaka av sig själv. Det kallas **kanariesläpp**.
+~~~py Write `decide(old, new)`. Each is (requests, errors, p95 in ms). Give back `"wait"` if the new one has fewer than 1,000 requests, `"back"` if its share of errors is more than 1 percentage point higher or p95 is more than 20 % slower, otherwise `"on"`. ¦ Skriv `decide(old, new)`. Var och en är (förfrågningar, fel, p95 i ms). Ge tillbaka `"wait"` om den nya har färre än 1 000 förfrågningar, `"back"` om dess andel fel är mer än 1 procentenhet högre eller p95 är mer än 20 % långsammare, annars `"on"`.
+def decide(old, new):
+    return "on"
+
+print(decide((95000, 190, 300), (5000, 12, 310)))
+print(decide((95000, 190, 300), (5000, 200, 310)))
+print(decide((95000, 190, 300), (400, 0, 90)))
+--- check
+EQ('decide((95000, 190, 300), (5000, 12, 310))', "on")
+EQ('decide((95000, 190, 300), (5000, 200, 310))', "back")
+EQ('decide((95000, 190, 300), (5000, 12, 400))', "back")
+EQ('decide((95000, 190, 300), (400, 300, 90))', "wait")
+--- solution
+def decide(old, new):
+    if new[0] < 1000:
+        return "wait"
+    more_errors = new[1] / new[0] - old[1] / old[0] > 0.01
+    slower = new[2] > old[2] * 1.2
+    return "back" if more_errors or slower else "on"
+
+print(decide((95000, 190, 300), (5000, 12, 310)))
+print(decide((95000, 190, 300), (5000, 200, 310)))
+print(decide((95000, 190, 300), (400, 0, 90)))
+~~~
+? With fewer than 1,000 requests, the program waits even if 300 of 400 fail. Is that wise? ¦ Med färre än 1 000 förfrågningar väntar programmet även om 300 av 400 misslyckas. Är det klokt?
+- Yes, rules are rules ¦ Ja, regler är regler
++ No. Add a rule: if more than half fail, go back at once ¦ Nej. Lägg till en regel: om mer än hälften misslyckas, gå tillbaka direkt
+- It cannot happen ¦ Det kan inte hända
+= Good that you noticed. Rules written on a calm Tuesday always miss something. ¦ Bra att du märkte det. Regler som skrivs en lugn tisdag missar alltid något.
+~~~sh Version 1.43 is worse. Go back. ¦ Version 1.43 är sämre. Gå tillbaka.
+@cmd kubectl rollout history deploy(?:ment)?/api
+REVISION  CHANGE
+41        api:1.42.0
+42        api:1.43.0
+@cmd kubectl rollout undo deploy(?:ment)?/api(?: --to-revision=41)?
+deployment.apps/api rolled back
+@cmd kubectl rollout status deploy(?:ment)?/api
+Waiting: 1 of 2 updated replicas are available...
+@cmd kubectl rollout status deploy(?:ment)?/api | after rollout undo
+deployment "api" successfully rolled out (api:1.42.0)
+@goal Which versions are there? `kubectl rollout history deployment/api` ¦ Vilka versioner finns? `kubectl rollout history deployment/api` :: out api:1.42.0
+@goal Go back: `kubectl rollout undo deployment/api` ¦ Gå tillbaka: `kubectl rollout undo deployment/api` :: out rolled back
+@goal Check: `kubectl rollout status deployment/api` ¦ Kontrollera: `kubectl rollout status deployment/api` :: out successfully rolled out
+@solution
+kubectl rollout history deployment/api
+kubectl rollout undo deployment/api
+kubectl rollout status deployment/api
+~~~
+> A database change cannot be undone by going back. So first add the new column, let both versions work, and remove the old one a week later. ¦ En ändring i databasen går inte att ångra genom att backa. Lägg därför först till den nya kolumnen, låt båda versionerna fungera, och ta bort den gamla en vecka senare.
+## run-handover | A bill that everybody understands ¦ En räkning som alla förstår | 30
+Six months later. The bill is 96,000 kr, and the app has 105,000 users. But clouds grow again, like weeds. What stops it from being 214,000 kr next year too? A budget with an alarm, a habit, and an owner for every post. ¦ Ett halvår senare. Räkningen är 96 000 kr, och appen har 105 000 användare. Men moln växer igen, som ogräs. Vad hindrar att det blir 214 000 kr nästa år också? En budget med larm, en vana och en ägare till varje post.
+~~~calc Then and now. ¦ Då och nu.
+How many percent lower is the bill? ¦ Hur många procent lägre är räkningen? = 55.1 ± 0.2 %
+Cost per user now ¦ Kostnad per användare nu = 0.91 ± 0.01 kr
+~~~
+~~~py Write `alarm(day, spent, budget, days=30)`. Assume that the same amount is spent every day for the rest of the month. Give back the expected sum as a whole number, and `True` if it is more than 10 % over budget. ¦ Skriv `alarm(day, spent, budget, days=30)`. Anta att det går åt lika mycket varje dag resten av månaden. Ge tillbaka den väntade summan som heltal, och `True` om den är mer än 10 % över budget.
+def alarm(day, spent, budget, days=30):
+    return spent, spent > budget
+
+print(alarm(6, 19000, 96000))
+print(alarm(6, 31000, 96000))
+--- check
+EQ('alarm(6, 19000, 96000)', (95000, False))
+EQ('alarm(6, 31000, 96000)', (155000, True))
+EQ('alarm(15, 52000, 100000)', (104000, False))
+--- solution
+def alarm(day, spent, budget, days=30):
+    expected = round(spent / day * days)
+    return expected, expected > budget * 1.1
+
+print(alarm(6, 19000, 96000))
+print(alarm(6, 31000, 96000))
+~~~
+? Why is an alarm on day 6 worth more than one when the budget is spent? ¦ Varför är ett larm dag 6 mer värt än ett när budgeten är slut?
+- It is sent by e-mail ¦ Det skickas med mejl
++ There are 24 days left to do something about it ¦ Det finns 24 dagar kvar att göra något åt det
+- Day 6 is a lucky number ¦ Dag 6 är ett lyckotal
+= A loop that someone started by mistake can cost as much in a weekend as the whole app does in a month. ¦ En slinga som någon startade av misstag kan kosta lika mycket på en helg som hela appen gör på en månad.
+~~~do Once a month, 30 minutes ¦ En gång i månaden, 30 minuter
+- Cost per user: up or down? ¦ Kostnad per användare: upp eller ner?
+- The five largest posts, and who owns them ¦ De fem största posterna, och vem som äger dem
+- What is new since last month? ¦ Vad är nytt sedan förra månaden?
+- Resources without tags: stop them ¦ Resurser utan taggar: stoppa dem
+- One thing to make better before next time, not five ¦ En sak att göra bättre till nästa gång, inte fem
+- Practise once per quarter: restore a backup, go back one version ¦ Öva en gång per kvartal: läs tillbaka en säkerhetskopia, backa en version
+~~~
+@@form month | {{Form: the cloud bill, monthly¦Blankett: molnräkningen, varje månad}}
+| {{Month¦Månad}} | . | {{Users¦Användare}} | . |
+| {{Sum¦Summa}} | . | {{Per user¦Per användare}} | . |
+### {{The five largest¦De fem största}}
+| {{Service¦Tjänst}} | {{Owner¦Ägare}} | {{kr now¦kr nu}} | {{kr before¦kr förut}} | {{Why¦Varför}} |
+| . | . | . | . | . |
+| . | . | . | . | . |
+| . | . | . | . | . |
+| . | . | . | . | . |
+| . | . | . | . | . |
+### {{Until next time¦Till nästa gång}}
+| {{What¦Vad}} | {{Who¦Vem}} | {{Expected saving¦Väntad besparing}} |
+| . | . | . |
+@@end
+~~~sort Safe to save on | Never save on this ¦ Går bra att spara på | Spara aldrig på det här
+Servers that rest ¦ Servrar som vilar = 1
+Backups that have been tested ¦ Säkerhetskopior som är provade = 2
+Old pictures that can be drawn again ¦ Gamla bilder som går att rita om = 1
+The second database server ¦ Den andra databasservern = 2
+Logs from the test environment ¦ Loggar från testmiljön = 1
+~~~
+> The bill is still on the fridge. The drawing beside it has been replaced by a new one: a runner, a cloud and a very small receipt. ¦ Räkningen sitter kvar på kylskåpet. Teckningen bredvid är utbytt mot en ny: en löpare, ett moln och ett väldigt litet kvitto.

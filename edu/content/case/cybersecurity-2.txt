@@ -1,0 +1,529 @@
+slug: proof-project
+name: The customer who wants proof ¦ Kunden som vill ha bevis
+tag: Proof project ¦ Bevisprojektet
+title: Security project: from "trust us" to an ISO 27001 certificate ¦ Säkerhetsprojekt: från "lita på oss" till ett certifikat för ISO 27001
+desc: A real-life security project in 12 steps: answer the customer honestly, find gaps, judge risks, clean up access, fix code, test with permission and get certified. ¦ Ett säkerhetsprojekt som på riktigt i 12 steg: svara kunden ärligt, hitta luckor, bedöm risker, rensa behörigheter, laga kod, testa med tillstånd och bli certifierad.
+lead: Tidkullen AB makes a booking system for dentists. It has 34 employees and has never been hacked, as far as anyone knows. Then an e-mail arrives from a region with 60 clinics: "We want to buy. Answer these 118 questions, and have an ISO 27001 certificate within nine months." The managing director, Mirja, looks at you. You are good at computers, after all. ¦ Tidkullen AB gör ett bokningssystem för tandläkare. Bolaget har 34 anställda och har aldrig blivit hackat, såvitt någon vet. Då kommer ett mejl från en region med 60 kliniker: "Vi vill köpa. Svara på de här 118 frågorna, och ha ett certifikat för ISO 27001 inom nio månader." Vd:n Mirja tittar på dig. Du är ju bra på datorer.
+short: 34 employees, 118 questions and nine months. In 12 steps you go from "trust us" to a security that can be shown, tested and certified. ¦ 34 anställda, 118 frågor och nio månader. I 12 steg går du från "lita på oss" till en säkerhet som går att visa, prova och certifiera.
+tile: 118 questions and nine months: from "trust us" to a security that can be shown. ¦ 118 frågor och nio månader: från "lita på oss" till en säkerhet som går att visa.
+can: Answer a customer's security questions honestly; Decide what the work should cover; Judge risks and choose measures with reasons; Find accounts that should not exist; Make demands on suppliers; Train colleagues without shaming them; Choose which holes are closed first; Correct a login that can be fooled; Order a penetration test with permission; Prepare for an auditor without tidying up for show ¦ Svara ärligt på en kunds säkerhetsfrågor; Bestämma vad arbetet ska omfatta; Bedöma risker och välja åtgärder med skäl; Hitta konton som inte borde finnas; Ställa krav på leverantörer; Träna kollegor utan att skämma ut dem; Välja vilka hål som täpps till först; Rätta en inloggning som går att lura; Beställa ett penetrationstest med tillstånd; Förbereda sig för en revisor utan att städa för syns skull
+need: what a password, a server and an update are. The level Start is enough for most of it, and Foundation for the code. ¦ vad ett lösenord, en server och en uppdatering är. Nivån Start räcker till det mesta, och Grund till koden.
+note: Tidkullen and the region are made up. The standard is protected by copyright: here it is explained in our own words, and a company that is to be certified must buy it. Only test systems that are your own or that you have written permission for. ¦ Tidkullen och regionen är påhittade. Standarden är skyddad av upphovsrätt: här förklaras den med egna ord, och ett företag som ska certifieras måste köpa den. Testa bara system som är dina egna eller som du har skriftligt tillstånd för.
+art: A folder with a checklist and a shield with a seal ¦ En pärm med en checklista och en sköld med ett sigill
+fact: 118 | {{questions from the customer¦frågor från kunden}}
+fact: 9 | {{months until the certificate¦månader till certifikatet}}
+fact: 34 | {{employees¦anställda}}
+fact: 93 | {{controls to decide on¦säkerhetsåtgärder att ta ställning till}}
+ref: https://www.iso.org/standard/27001 | ISO/IEC 27001:2022 | {{The standard itself. It is bought from ISO or, in Sweden, from SIS.¦Själva standarden. Den köps av ISO eller, i Sverige, av SIS.}}
+ref: https://owasp.org/projects/top-ten | OWASP Top Ten | {{The most common weaknesses in web applications.¦De vanligaste svagheterna i webbappar.}}
+ref: https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html | OWASP: SQL injection | {{How to write database queries that cannot be fooled.¦Hur du skriver databasfrågor som inte går att lura.}}
+ref: https://www.first.org/cvss/ | FIRST: CVSS | {{How the seriousness of a weakness is given a number.¦Hur allvaret i en svaghet får en siffra.}}
+ref: https://www.cisa.gov/known-exploited-vulnerabilities-catalog | CISA: Known Exploited Vulnerabilities | {{Holes that are used in attacks right now.¦Hål som används i angrepp just nu.}}
+ref: https://www.ncsc.gov.uk/collection/supply-chain-security | NCSC: Supply chain security | {{Twelve principles for demands on suppliers.¦Tolv principer för krav på leverantörer.}}
+@@hero
+<path class="gr" d="M0 290h520v30H0z"/><path class="bx" d="M52 40h210v250H52z"/><path class="dk" d="M52 40h26v250H52z"/><path class="dk" d="M136 26h62v26h-62z"/><path class="bx" d="M98 78h22v22H98zM98 120h22v22H98zM98 162h22v22H98zM98 204h22v22H98zM98 246h22v22H98z"/><path class="ln or" d="M102 88l6 7 14-17M102 130l6 7 14-17M102 172l6 7 14-17M102 214l6 7 14-17"/><path class="ln th" d="M134 84h108M134 94h70M134 126h108M134 136h84M134 168h108M134 178h60M134 210h108M134 220h90M134 252h108M134 262h50"/>
+<path class="dk" d="M388 62l88 30v72q0 72-88 106-88-34-88-106V92z"/><circle class="oo" cx="388" cy="160" r="44"/><path class="ln wl" d="M366 160l16 18 30-36"/><path class="ln ds" d="M262 160h38"/><path class="oo" d="M364 200l-12 44 18-8 10 16 8-46zM412 200l12 44-18-8-10 16-8-46z"/>
+@@end
+
++++ Say it as it is ¦ Säg som det är
+: An honest "no" with a date is worth more than a "yes" that does not hold. ¦ Ett ärligt "nej" med ett datum är värt mer än ett "ja" som inte håller.
+## proof-118-questions | 118 questions, and someone wants to write yes ¦ 118 frågor, och någon vill skriva ja | 20
+The sales manager has already filled in the form: 118 yes. It took a quarter of an hour. You ask for one example: "Do you test your backups?" "Well, we have backups." That is the difference between **having**, **doing** and **being able to show**. ¦ Säljchefen har redan fyllt i formuläret: 118 ja. Det tog en kvart. Du ber om ett exempel: "Testar ni era säkerhetskopior?" "Alltså, vi har säkerhetskopior." Det är skillnaden mellan att **ha**, att **göra** och att **kunna visa**.
+~~~sort Yes, and we can show it | Partly | No, but on this date ¦ Ja, och vi kan visa det | Delvis | Nej, men det här datumet
+"Is login protected with two steps?" On for everyone, there is a list ¦ "Skyddas inloggning med två steg?" På för alla, det finns en lista = 1
+"Do you test your backups?" Never done, but booked for March ¦ "Testar ni säkerhetskopior?" Aldrig gjort, men bokat till mars = 3
+"Are computers encrypted?" All except the four in the warehouse ¦ "Är datorerna krypterade?" Alla utom fyra på lagret = 2
+"Is there a plan for incidents?" There is nothing written ¦ "Finns en plan för incidenter?" Det finns inget skrivet = 3
+"Are updates installed?" Automatically, with a report every week ¦ "Installeras uppdateringar?" Automatiskt, med en rapport varje vecka = 1
+~~~
+? What happens if you write 118 yes, and there is a data breach in a year? ¦ Vad händer om ni skriver 118 ja, och det blir ett intrång om ett år?
+- Nothing, it was only a form ¦ Inget, det var bara ett formulär
++ The answers are part of the contract. It can mean damages, and nobody trusts you any more ¦ Svaren är en del av avtalet. Det kan bli skadestånd, och ingen litar på er längre
+- The customer has to pay ¦ Kunden får betala
+= And the customer's security manager has seen a hundred such forms. 118 yes is the only answer that nobody believes. ¦ Och kundens säkerhetschef har sett hundra sådana formulär. 118 ja är det enda svar som ingen tror på.
+~~~calc The honest count: 61 yes, 34 partly, 23 no. ¦ Den ärliga räkningen: 61 ja, 34 delvis, 23 nej.
+Share of yes ¦ Andel ja = 51.7 ± 0.1 %
+Partly and no have to be dealt with in 9 months. How many per month? ¦ Delvis och nej ska åtgärdas på 9 månader. Hur många i månaden? = 6.3 ± 0.05
+~~~
+@@form answer | {{Form: answers to a customer's security questions¦Blankett: svar på en kunds säkerhetsfrågor}}
+| {{Question¦Fråga}} | {{Yes, partly, no¦Ja, delvis, nej}} | {{What can we show?¦Vad kan vi visa?}} | {{If not yes: what, who, when¦Om inte ja: vad, vem, när}} |
+| . | . | . | . |
+| . | . | . | . |
+| . | . | . | . |
+| . | . | . | . |
+| {{Checked by someone other than the seller¦Granskat av någon annan än säljaren}} | . | {{Date¦Datum}} | . |
+@@end
+> The region's security manager called the next day: "Finally someone who answers no." The contract was signed with the 57 points as an appendix with dates. ¦ Regionens säkerhetschef ringde dagen efter: "Äntligen någon som svarar nej." Avtalet skrevs med de 57 punkterna som bilaga med datum.
+## proof-what-is-included | Draw the line ¦ Dra gränsen | 25
+ISO 27001 does not say which firewall you must have. It says that you must **know** what you have to protect, judge the risks, do something about them, check that it works, and improve. First you decide what is included, the **scope**. Too small and the customer laughs. Too large and you never finish. ¦ ISO 27001 säger inte vilken brandvägg ni ska ha. Den säger att ni ska **veta** vad ni har att skydda, bedöma riskerna, göra något åt dem, kontrollera att det fungerar och förbättra. Först bestämmer ni vad som ingår, **omfattningen**. För liten och kunden skrattar. För stor och ni blir aldrig klara.
+~~~sort Must be included | Can be left out, with a reason ¦ Måste ingå | Kan lämnas utanför, med skäl
+The booking system and its database ¦ Bokningssystemet och dess databas = 1
+The support staff who can see patients' bookings ¦ Supporten som ser patienternas bokningar = 1
+The old web shop for calendars, closed since 2021 ¦ Den gamla webbutiken för kalendrar, stängd sedan 2021 = 2
+The company that runs the servers ¦ Företaget som sköter servrarna = 1
+The coffee machine ¦ Kaffemaskinen = 2
+The laptops with access to the code ¦ De bärbara datorerna med tillgång till koden = 1
+~~~
+~~~py The list of what is to be protected. Write `needs_care(assets)`: names of those with class 3 in **any** of secrecy, correctness and availability, plus those that lack an owner. In the same order as the list. ¦ Listan över det som ska skyddas. Skriv `needs_care(assets)`: namnen på dem som har klass 3 i **någon** av hemlighet, riktighet och tillgänglighet, plus dem som saknar ägare. I samma ordning som listan.
+ASSETS = [
+    {"name": "booking database", "owner": "Ravi", "secret": 3, "correct": 3, "available": 3},
+    {"name": "source code", "owner": "Ravi", "secret": 2, "correct": 3, "available": 2},
+    {"name": "website", "owner": "Lova", "secret": 1, "correct": 2, "available": 2},
+    {"name": "old backup disk", "owner": "", "secret": 2, "correct": 1, "available": 1},
+]
+
+def needs_care(assets):
+    return [a["name"] for a in assets]
+
+print(needs_care(ASSETS))
+--- check
+EQ('needs_care(ASSETS)', ["booking database", "source code", "old backup disk"])
+EQ('needs_care([{"name": "x", "owner": "A", "secret": 2, "correct": 2, "available": 2}])', [])
+--- solution
+ASSETS = [
+    {"name": "booking database", "owner": "Ravi", "secret": 3, "correct": 3, "available": 3},
+    {"name": "source code", "owner": "Ravi", "secret": 2, "correct": 3, "available": 2},
+    {"name": "website", "owner": "Lova", "secret": 1, "correct": 2, "available": 2},
+    {"name": "old backup disk", "owner": "", "secret": 2, "correct": 1, "available": 1},
+]
+
+def needs_care(assets):
+    return [a["name"] for a in assets
+            if not a["owner"] or max(a["secret"], a["correct"], a["available"]) == 3]
+
+print(needs_care(ASSETS))
+~~~
+? An old backup disk is found in a drawer. Nobody knows what is on it. How is it to be treated? ¦ En gammal reservdisk hittas i en låda. Ingen vet vad som finns på den. Hur ska den behandlas?
+- As rubbish ¦ Som skräp
++ As if it held the most sensitive thing you have, until someone knows ¦ Som om den innehöll det känsligaste ni har, tills någon vet
+- As not sensitive ¦ Som okänslig
+= It held all the bookings from 2019. Unencrypted. ¦ Den innehöll alla bokningar från 2019. Okrypterade.
+## proof-the-risks | What are we actually afraid of? ¦ Vad är vi egentligen rädda för? | 25
+Gather five people from different parts of the company for two hours. Ask: "What would make us land in the newspaper?" Judge each answer: how likely, how bad. Then choose one of four: **reduce**, **avoid**, **share** or **accept**. Whoever accepts signs with their name. ¦ Samla fem personer från olika delar av företaget i två timmar. Fråga: "Vad skulle få oss att hamna i tidningen?" Bedöm varje svar: hur troligt, hur illa. Välj sedan ett av fyra: **minska**, **undvik**, **dela** eller **acceptera**. Den som accepterar skriver under med sitt namn.
+~~~py Write `plan(risks, limit)`. The risk is likelihood × consequence. Give back the names of those **above** the limit, the highest first. If two are equal, the one with the worse consequence goes first. ¦ Skriv `plan(risks, limit)`. Risken är sannolikhet × konsekvens. Ge tillbaka namnen på dem **över** gränsen, högst först. Är två lika går den med värst konsekvens först.
+RISKS = [("laptop stolen", 4, 3), ("supplier hacked", 3, 4), ("flood in the office", 1, 3),
+         ("wrong clinic sees booking", 3, 5), ("former employee logs in", 4, 4), ("e-mail down", 3, 2)]
+
+def plan(risks, limit):
+    return [r[0] for r in risks]
+
+for name in plan(RISKS, 8):
+    print(name)
+--- check
+EQ('plan(RISKS, 8)', ["former employee logs in", "wrong clinic sees booking", "supplier hacked", "laptop stolen"])
+EQ('plan(RISKS, 15)', ["former employee logs in"])
+EQ('plan([], 5)', [])
+--- solution
+RISKS = [("laptop stolen", 4, 3), ("supplier hacked", 3, 4), ("flood in the office", 1, 3),
+         ("wrong clinic sees booking", 3, 5), ("former employee logs in", 4, 4), ("e-mail down", 3, 2)]
+
+def plan(risks, limit):
+    big = [r for r in risks if r[1] * r[2] > limit]
+    big.sort(key=lambda r: (r[1] * r[2], r[2]), reverse=True)
+    return [r[0] for r in big]
+
+for name in plan(RISKS, 8):
+    print(name)
+~~~
+~~~sort Reduce | Avoid | Share | Accept ¦ Minska | Undvik | Dela | Acceptera
+Encrypt all laptops ¦ Kryptera alla bärbara datorer = 1
+Stop storing personal identity numbers, they are not needed ¦ Sluta spara personnummer, de behövs inte = 2
+Take out insurance and set demands in the contract ¦ Teckna försäkring och ställ krav i avtalet = 3
+The office may be closed for a day, everyone can work from home ¦ Kontoret får vara stängt en dag, alla kan arbeta hemifrån = 4
+~~~
+The standard has a list of 93 controls in four groups: 37 about organisation, 8 about people, 14 about premises and 34 about technology. For each one you write: do we use it or not, and **why**. That document is called the **Statement of Applicability**, and it is the first thing the auditor asks for. ¦ Standarden har en lista med 93 säkerhetsåtgärder i fyra grupper: 37 om organisation, 8 om människor, 14 om lokaler och 34 om teknik. För var och en skriver ni: använder vi den eller inte, och **varför**. Det dokumentet kallas **uttalande om tillämplighet**, och det är det första revisorn frågar efter.
+? May you say no to a control? ¦ Får ni säga nej till en åtgärd?
+- No, all 93 are compulsory ¦ Nej, alla 93 är obligatoriska
++ Yes, if there is a reason that holds ¦ Ja, om det finns ett skäl som håller
+- Yes, always ¦ Ja, alltid
+= "We do not develop software" would be a good reason. For Tidkullen it would be a lie. ¦ "Vi utvecklar ingen programvara" vore ett bra skäl. För Tidkullen vore det en lögn.
+@@file risks.csv | {{Risk register to fill in¦Riskregister att fylla i}}
+{{Risk;Likelihood 1-5;Consequence 1-5;Choice;Measure;Owner;Done by;Left after¦Risk;Sannolikhet 1-5;Konsekvens 1-5;Val;Åtgärd;Ägare;Klart;Kvar efteråt}}
+{{Former employee logs in;4;4;reduce;Accounts closed the last day;IT;February;1x4¦Tidigare anställd loggar in;4;4;minska;Konton stängs sista dagen;IT;Februari;1x4}}
+{{Wrong clinic sees booking;3;5;reduce;Test per release;Development;March;1x5¦Fel klinik ser bokning;3;5;minska;Test vid varje släpp;Utveckling;Mars;1x5}}
+@@end
++++ Close what is open ¦ Stäng det som står öppet
+: Most of it is not about hackers but about order. ¦ Det mesta handlar inte om hackare utan om ordning.
+## proof-who-can-get-in | 34 employees, 51 accounts ¦ 34 anställda, 51 konton | 25
+There are 34 people in the company, and 51 accounts that can log in. Some belong to machines. Some belong to people who left years ago. One belongs to a summer temp who has administrator rights in the booking system. ¦ Det finns 34 personer i företaget och 51 konton som kan logga in. Några tillhör maskiner. Några tillhör folk som slutade för flera år sedan. Ett tillhör en sommarvikarie som är administratör i bokningssystemet.
+~~~sh Compare the staff list with the accounts. ¦ Jämför personallistan med kontona.
+@file staff.txt
+amir
+lova
+mirja
+ravi
+@file accounts.txt
+amir user 2026-10-02
+backup-robot service 2026-10-03
+hugo admin 2024-06-14
+lova user 2026-10-01
+mirja user 2026-09-28
+ravi admin 2026-10-03
+sommar1 admin 2025-08-11
+@goal Accounts whose name is not on the staff list: only the names ¦ Konton vars namn inte finns i personallistan: bara namnen :: only backup-robot|hugo|sommar1
+@goal Which of all the accounts are administrators? Only the names ¦ Vilka av alla konton är administratörer? Bara namnen :: only hugo|ravi|sommar1
+@goal Save those to be closed (administrators not on the staff list) in `close.txt` ¦ Spara dem som ska stängas (administratörer som inte finns i personallistan) i `close.txt` :: has close.txt hugo
+@goal The temp is there too ¦ Vikarien finns också där :: has close.txt sommar1
+@goal But not Ravi ¦ Men inte Ravi :: lacks close.txt ravi
+@solution
+awk '{print $1}' accounts.txt | grep -v -w -f staff.txt
+awk '$2 == "admin" {print $1}' accounts.txt
+awk '$2 == "admin" {print $1}' accounts.txt | grep -v -w -f staff.txt > close.txt
+cat close.txt
+~~~
+? `backup-robot` is not a person. What do you do with it? ¦ `backup-robot` är ingen människa. Vad gör du med det?
+- Close it, it is not staff ¦ Stänger det, det är inte personal
++ Give it an owner, only the rights it needs, and no possibility to log in as a person ¦ Ger det en ägare, bara de rättigheter det behöver och ingen möjlighet att logga in som en person
+- Make it administrator ¦ Gör det till administratör
+= Close it without asking and tonight's backup disappears in silence. ¦ Stäng det utan att fråga och nattens säkerhetskopia försvinner i tysthet.
+~~~order Someone leaves the company. ¦ Någon slutar på företaget.
+HR tells IT the date, as soon as it is known ¦ Personalansvarig berättar datumet för it, så fort det är känt
+Work and files are handed over to a colleague ¦ Arbete och filer lämnas över till en kollega
+The computer, phone and key card are handed in on the last day ¦ Dator, telefon och nyckelkort lämnas in sista dagen
+All accounts are closed the same day ¦ Alla konton stängs samma dag
+Shared passwords that the person knew are changed ¦ Delade lösenord som personen kunde byts
+Someone ticks off the list and saves it ¦ Någon prickar av listan och sparar den
+~~~
+> The last line is the one the auditor looks at. Not whether you do it, but whether you can show that you did it for the three people who left in the spring. ¦ Sista raden är den revisorn tittar på. Inte om ni gör det, utan om ni kan visa att ni gjorde det för de tre som slutade i våras.
+## proof-the-suppliers | The keys that others have ¦ Nycklarna som andra har | 25
+Tidkullen uses 47 services from others. The company that runs the servers can read everything. The one that sends text messages sees names and times. A small tool for statistics on the website turns out to receive the address of every page, with the booking number in it. ¦ Tidkullen använder 47 tjänster från andra. Företaget som sköter servrarna kan läsa allt. Det som skickar sms ser namn och tider. Ett litet verktyg för statistik på webbplatsen visar sig få adressen till varje sida, med bokningsnumret i.
+~~~py Write `level(s)`, which decides how thoroughly a supplier is to be checked. `"high"` if it sees patient data **or** the service stops without it within an hour. `"medium"` if it sees staff data. Otherwise `"low"`. ¦ Skriv `level(s)`, som avgör hur noga en leverantör ska granskas. `"high"` om den ser patientuppgifter **eller** tjänsten stannar utan den inom en timme. `"medium"` om den ser personaluppgifter. Annars `"low"`.
+SUPPLIERS = {
+    "server company": {"patients": True, "staff": True, "stops_after_h": 0},
+    "text messages": {"patients": True, "staff": False, "stops_after_h": 48},
+    "domain names": {"patients": False, "staff": False, "stops_after_h": 1},
+    "payroll": {"patients": False, "staff": True, "stops_after_h": 400},
+    "coffee": {"patients": False, "staff": False, "stops_after_h": 999},
+}
+
+def level(s):
+    return "low"
+
+for name, s in SUPPLIERS.items():
+    print(name, level(s))
+--- check
+EQ('[level(s) for s in SUPPLIERS.values()]', ["high", "high", "high", "medium", "low"])
+EQ('level({"patients": False, "staff": False, "stops_after_h": 2})', "low")
+--- solution
+SUPPLIERS = {
+    "server company": {"patients": True, "staff": True, "stops_after_h": 0},
+    "text messages": {"patients": True, "staff": False, "stops_after_h": 48},
+    "domain names": {"patients": False, "staff": False, "stops_after_h": 1},
+    "payroll": {"patients": False, "staff": True, "stops_after_h": 400},
+    "coffee": {"patients": False, "staff": False, "stops_after_h": 999},
+}
+
+def level(s):
+    if s["patients"] or s["stops_after_h"] <= 1:
+        return "high"
+    return "medium" if s["staff"] else "low"
+
+for name, s in SUPPLIERS.items():
+    print(name, level(s))
+~~~
+~~~sort Ask a supplier with level "high" | Enough for level "low" ¦ Fråga en leverantör med nivån "high" | Räcker för nivån "low"
+How soon do you tell us if you are hacked? ¦ Hur snabbt berättar ni för oss om ni blir hackade? = 1
+Do you have an invoice address? ¦ Har ni en fakturaadress? = 2
+Which suppliers do you use in turn? ¦ Vilka leverantörer använder ni i er tur? = 1
+How do we get our data out if we leave? ¦ Hur får vi ut våra data om vi slutar? = 1
+Can you show a certificate, and what it covers? ¦ Kan ni visa ett certifikat, och vad det omfattar? = 1
+~~~
+? The server company sends its ISO 27001 certificate. What do you look at first? ¦ Serverföretaget skickar sitt certifikat för ISO 27001. Vad tittar du på först?
+- The logo ¦ Loggan
++ The scope and the date: does it cover the service you buy, and is it still valid? ¦ Omfattningen och datumet: gäller det tjänsten ni köper, och gäller det fortfarande?
+- The number of pages ¦ Antalet sidor
+= A certificate can cover the head office only. That is not where your data is. ¦ Ett certifikat kan gälla bara huvudkontoret. Där finns inte era data.
+@@form supplier | {{Form: check of a supplier¦Blankett: granskning av leverantör}}
+| {{Supplier and service¦Leverantör och tjänst}} | . |
+| {{What can they see?¦Vad kan de se?}} | . |
+| {{What stops if they are down?¦Vad stannar om de ligger nere?}} | . |
+| {{Level: high, medium, low¦Nivå: hög, mellan, låg}} | . |
+| {{Contract, data processing agreement¦Avtal, personuppgiftsbiträdesavtal}} | . |
+| {{Notice in case of an incident, within¦Besked vid incident, inom}} | . |
+| {{How do we get out?¦Hur tar vi oss ur?}} | . |
+| {{Next check¦Nästa granskning}} | . |
+@@end
+## proof-the-people | Eleven clicked ¦ Elva klickade | 25
+You send a harmless practice e-mail: "Your parcel could not be delivered." Eleven of 34 click. The sales manager wants to know who. You do not tell. The interesting figure is another one: how many **reported** it, and how fast? ¦ Du skickar ett ofarligt övningsmejl: "Ditt paket kunde inte levereras." Elva av 34 klickar. Säljchefen vill veta vilka. Du säger inte det. Den intressanta siffran är en annan: hur många **rapporterade** det, och hur snabbt?
+~~~calc Three rounds with practice e-mails. ¦ Tre omgångar med övningsmejl.
+Round 1: 11 of 34 clicked ¦ Omgång 1: 11 av 34 klickade = 32.4 ± 0.1 %
+Round 1: 4 of 34 reported ¦ Omgång 1: 4 av 34 rapporterade = 11.8 ± 0.1 %
+Round 3: 26 of 34 reported ¦ Omgång 3: 26 av 34 rapporterade = 76.5 ± 0.1 %
+~~~
+? In round 3, two people still click. But the first report comes after 90 seconds. Is it good? ¦ I omgång 3 klickar fortfarande två. Men första rapporten kommer efter 90 sekunder. Är det bra?
+- No, zero is the goal ¦ Nej, noll är målet
++ Yes. Someone always clicks. With a report after 90 seconds you can remove the e-mail from the others ¦ Ja. Någon klickar alltid. Med en rapport efter 90 sekunder hinner ni ta bort mejlet hos de andra
+- It says nothing ¦ Det säger inget
+= A company in which people dare to say "I clicked" is safer than one where nobody says that they did. ¦ Ett företag där folk vågar säga "jag klickade" är säkrare än ett där ingen säger att de gjorde det.
+~~~sort Makes people safer | Makes people quiet ¦ Gör folk säkrare | Gör folk tysta
+Thank whoever reports, also when it was a real e-mail ¦ Tacka den som rapporterar, även när mejlet var äkta = 1
+A list on the wall of those who clicked ¦ En lista på väggen över dem som klickade = 2
+A button for reporting in the e-mail program ¦ En knapp för att rapportera i mejlprogrammet = 1
+Ten minutes at the Monday meeting with an example from this week ¦ Tio minuter på måndagsmötet med ett exempel från veckan = 1
+A three-hour course once a year with a test ¦ En tre timmar lång kurs en gång om året med prov = 2
+~~~
+> Mirja, the managing director, was one of the eleven, and said so at the Monday meeting. After that, everyone dared to report. ¦ Mirja, vd:n, var en av de elva och berättade det på måndagsmötet. Efter det vågade alla rapportera.
++++ Mend what is broken ¦ Laga det som är trasigt
+: Not everything at once, but the right thing first. ¦ Inte allt på en gång, men rätt sak först.
+## proof-which-hole-first | 312 holes and one Tuesday ¦ 312 hål och en tisdag | 25
+A program goes through all the servers and finds 312 known weaknesses. Each has a number from 0 to 10, **CVSS**. But 9.8 on a computer without a network is less urgent than 7.5 on the website, if the hole is already being used in attacks. ¦ Ett program går igenom alla servrar och hittar 312 kända svagheter. Var och en har en siffra från 0 till 10, **CVSS**. Men 9,8 på en dator utan nät är mindre bråttom än 7,5 på webbplatsen, om hålet redan används i angrepp.
+~~~py Write `days(h)`, how many days you have. Exploited **and** reachable from the internet: 2. Exploited **or** (reachable and CVSS at least 9): 7. Otherwise CVSS at least 7: 30. The rest: 90. ¦ Skriv `days(h)`, hur många dagar ni har på er. Används i angrepp **och** nås från internet: 2. Används **eller** (nås och CVSS minst 9): 7. Annars CVSS minst 7: 30. Resten: 90.
+HOLES = [
+    {"where": "web server", "cvss": 7.5, "reachable": True, "exploited": True},
+    {"where": "lab computer", "cvss": 9.8, "reachable": False, "exploited": False},
+    {"where": "mail gateway", "cvss": 9.1, "reachable": True, "exploited": False},
+    {"where": "file server", "cvss": 6.5, "reachable": False, "exploited": True},
+    {"where": "printer", "cvss": 4.3, "reachable": False, "exploited": False},
+]
+
+def days(h):
+    return round(100 - 10 * h["cvss"])
+
+for h in sorted(HOLES, key=days):
+    print(days(h), h["where"])
+--- check
+EQ('[days(h) for h in HOLES]', [2, 30, 7, 7, 90])
+EQ('days({"cvss": 7.0, "reachable": True, "exploited": False})', 30)
+--- solution
+HOLES = [
+    {"where": "web server", "cvss": 7.5, "reachable": True, "exploited": True},
+    {"where": "lab computer", "cvss": 9.8, "reachable": False, "exploited": False},
+    {"where": "mail gateway", "cvss": 9.1, "reachable": True, "exploited": False},
+    {"where": "file server", "cvss": 6.5, "reachable": False, "exploited": True},
+    {"where": "printer", "cvss": 4.3, "reachable": False, "exploited": False},
+]
+
+def days(h):
+    if h["exploited"] and h["reachable"]:
+        return 2
+    if h["exploited"] or (h["reachable"] and h["cvss"] >= 9):
+        return 7
+    return 30 if h["cvss"] >= 7 else 90
+
+for h in sorted(HOLES, key=days):
+    print(days(h), h["where"])
+~~~
+? The update for the web server breaks the printing of receipts. What do you do within the 2 days? ¦ Uppdateringen av webbservern förstör utskriften av kvitton. Vad gör du inom de 2 dagarna?
+- Wait until the receipts work ¦ Väntar tills kvittona fungerar
++ Block the vulnerable function meanwhile, write down why, and set a new date ¦ Spärrar den sårbara funktionen under tiden, skriver ner varför och sätter ett nytt datum
+- Switch off the scanner ¦ Stänger av skannern
+= An exception is allowed. An exception without an owner and an end date is a hole with a nice name. ¦ Ett undantag är tillåtet. Ett undantag utan ägare och slutdatum är ett hål med ett fint namn.
+~~~calc After three months. ¦ Efter tre månader.
+312 holes are now 41. How many percent are gone? ¦ 312 hål är nu 41. Hur många procent är borta? = 86.9 ± 0.1 %
+9 of the 41 have passed their date. How many percent are in time? ¦ 9 av de 41 har passerat sitt datum. Hur många procent är i tid? = 78 ± 0.1 %
+~~~
+## proof-the-search-box | The search box that said too much ¦ Sökrutan som sa för mycket | 30
+Ravi shows the code for the search box. The text that the user writes is pasted straight into the question to the database. As long as people write names, it works. But whoever writes a piece of a database question can change the question itself. It is called **SQL injection** and is one of the oldest holes there are. ¦ Ravi visar koden för sökrutan. Texten som användaren skriver klistras rakt in i frågan till databasen. Så länge folk skriver namn fungerar det. Men den som skriver en bit av en databasfråga kan ändra själva frågan. Det kallas **SQL-injektion** och är ett av de äldsta hålen som finns.
+~~~py This is your own practice database. `search` must only show bookings for the clinic that is logged in. Correct it so that the values are sent **beside** the question, with `?`. ¦ Det här är din egen övningsdatabas. `search` ska bara visa bokningar för kliniken som är inloggad. Rätta den så att värdena skickas **vid sidan av** frågan, med `?`.
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE booking (clinic TEXT, name TEXT, time TEXT)")
+db.executemany("INSERT INTO booking VALUES (?, ?, ?)", [
+    ("north", "Alm", "09:00"), ("north", "Berg", "10:00"), ("south", "Alm", "11:00"), ("south", "O'Hara", "12:00")])
+
+def search(clinic, name):
+    q = "SELECT name, time FROM booking WHERE clinic = '" + clinic + "' AND name = '" + name + "'"
+    return db.execute(q).fetchall()
+
+print(search("north", "Alm"))
+print(search("north", "x' OR '1'='1"))
+--- check
+EQ('search("north", "Alm")', [("Alm", "09:00")])
+EQ('search("north", "x\' OR \'1\'=\'1")', [])
+EQ('search("south", "O\'Hara")', [("O'Hara", "12:00")])
+USES('?')
+--- solution
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE booking (clinic TEXT, name TEXT, time TEXT)")
+db.executemany("INSERT INTO booking VALUES (?, ?, ?)", [
+    ("north", "Alm", "09:00"), ("north", "Berg", "10:00"), ("south", "Alm", "11:00"), ("south", "O'Hara", "12:00")])
+
+def search(clinic, name):
+    q = "SELECT name, time FROM booking WHERE clinic = ? AND name = ?"
+    return db.execute(q, (clinic, name)).fetchall()
+
+print(search("north", "Alm"))
+print(search("north", "x' OR '1'='1"))
+~~~
+Look at the last check: the patient O'Hara could not be found before, because the apostrophe in the name broke the question. Holes of this kind often show themselves as strange little faults long before anyone uses them. ¦ Titta på den sista kontrollen: patienten O'Hara gick inte att hitta förut, eftersom apostrofen i namnet förstörde frågan. Sådana hål visar sig ofta som konstiga småfel långt innan någon utnyttjar dem.
+~~~py The next hole: a clinic can change the number in the address and see another clinic's booking. Write `show(user, number)`: give back the booking only if it belongs to the user's clinic, otherwise `None`. A number that does not exist also gives `None`. ¦ Nästa hål: en klinik kan ändra numret i adressen och se en annan kliniks bokning. Skriv `show(user, number)`: ge tillbaka bokningen bara om den tillhör användarens klinik, annars `None`. Ett nummer som inte finns ger också `None`.
+BOOKINGS = {101: {"clinic": "north", "name": "Alm"}, 102: {"clinic": "south", "name": "O'Hara"}}
+
+def show(user, number):
+    return BOOKINGS[number]
+
+print(show({"clinic": "north"}, 101))
+print(show({"clinic": "north"}, 102))
+--- check
+EQ('show({"clinic": "north"}, 101)', {"clinic": "north", "name": "Alm"})
+EQ('show({"clinic": "north"}, 102)', None)
+EQ('show({"clinic": "south"}, 999)', None)
+--- solution
+BOOKINGS = {101: {"clinic": "north", "name": "Alm"}, 102: {"clinic": "south", "name": "O'Hara"}}
+
+def show(user, number):
+    b = BOOKINGS.get(number)
+    return b if b and b["clinic"] == user["clinic"] else None
+
+print(show({"clinic": "north"}, 101))
+print(show({"clinic": "north"}, 102))
+~~~
+? Why the same answer for "does not exist" and "not yours"? ¦ Varför samma svar för "finns inte" och "inte din"?
+- It is shorter ¦ Det är kortare
++ Otherwise someone can find out which numbers exist by trying them ¦ Annars kan någon ta reda på vilka nummer som finns genom att prova
+- It is a mistake ¦ Det är ett misstag
+= The log, on the other hand, should show the difference. A clinic that asks for 400 numbers that are not its own is worth a telephone call. ¦ Loggen ska däremot visa skillnaden. En klinik som frågar efter 400 nummer som inte är dess egna är värd ett telefonsamtal.
+## proof-the-permitted-attack | Pay someone to break in ¦ Betala någon för att bryta sig in | 25
+Now you ask an outside company to try to get in, a **penetration test**. The difference between a tester and a criminal is a piece of paper: written permission that says what, when, how and by whom. Without the paper it is a crime, even if the intention was good. ¦ Nu ber ni ett utomstående företag att försöka ta sig in, ett **penetrationstest**. Skillnaden mellan en testare och en brottsling är ett papper: ett skriftligt tillstånd som säger vad, när, hur och av vem. Utan papperet är det ett brott, även om avsikten var god.
+~~~order From idea to a closed hole. ¦ Från idé till ett stängt hål.
+Decide what you want to know: can one clinic see another's data? ¦ Bestäm vad ni vill veta: kan en klinik se en annans data?
+Write what is included and what must not be touched ¦ Skriv vad som ingår och vad som inte får röras
+Get permission also from the company that runs the servers ¦ Hämta tillstånd även från företaget som sköter servrarna
+Sign, with times and a telephone number for stopping ¦ Skriv under, med tider och ett telefonnummer för stopp
+The test is carried out in the test environment ¦ Testet görs i testmiljön
+Read the report together, and ask what you do not understand ¦ Läs rapporten tillsammans, och fråga om det ni inte förstår
+Mend, and let the same people test again ¦ Laga, och låt samma personer testa igen
+~~~
+@@form permission | {{Form: permission for a security test¦Blankett: tillstånd för säkerhetstest}}
+| {{Customer and tester¦Beställare och testare}} | . |
+| {{Included: addresses and systems¦Ingår: adresser och system}} | . |
+| {{Must not be touched¦Får inte röras}} | . |
+| {{Permitted methods, forbidden methods¦Tillåtna metoder, förbjudna metoder}} | . |
+| {{From and to, date and time¦Från och till, datum och tid}} | . |
+| {{Stop at once: name and telephone¦Stoppa genast: namn och telefon}} | . |
+| {{If real personal data is seen¦Om riktiga personuppgifter syns}} | . |
+| {{When everything is deleted afterwards¦När allt raderas efteråt}} | . |
+| {{Permission from the server company¦Tillstånd från serverföretaget}} | . |
+| {{Signature of someone who may decide¦Underskrift av någon som får bestämma}} | . |
+@@end
+? The report has 23 findings. One of them is "critical". Mirja asks: "Was it a bad result?" ¦ Rapporten har 23 fynd. Ett är "kritiskt". Mirja frågar: "Var det ett dåligt resultat?"
+- Yes, hide the report ¦ Ja, göm rapporten
++ No. That hole was there yesterday too. Now you know, before anyone else ¦ Nej. Det hålet fanns i går också. Nu vet ni det, före någon annan
+- Yes, change tester ¦ Ja, byt testare
+= The bad result would be the same finding next year. ¦ Det dåliga resultatet vore samma fynd nästa år.
+> The critical finding was not in the code. It was a test account with the password `test`, created on a Friday three years ago. ¦ Det kritiska fyndet fanns inte i koden. Det var ett testkonto med lösenordet `test`, skapat en fredag för tre år sedan.
++++ Show it ¦ Visa det
+: Now you must be able to answer the question "how do you know that?" ¦ Nu ska ni kunna svara på frågan "hur vet ni det?"
+## proof-a-bad-day | What if it happens anyway? ¦ Om det ändå händer? | 25
+Sixty clinics open at 07:30. If the booking system is down, how long can they manage on paper? You ask them. The answer is four hours. And how much may be lost? "At most what we entered in the last fifteen minutes." Now you have two figures that all your technology must live up to. ¦ Sextio kliniker öppnar 07:30. Om bokningssystemet ligger nere, hur länge klarar de sig med papper? Ni frågar dem. Svaret är fyra timmar. Och hur mycket får försvinna? "Högst det vi skrev in den senaste kvarten." Nu har ni två siffror som all er teknik måste leva upp till.
+~~~calc The demands: back within 4 hours (RTO), at most 15 minutes lost (RPO). The first practice: ¦ Kraven: tillbaka inom 4 timmar (RTO), högst 15 minuter förlorat (RPO). Första övningen:
+Discovered after 25 min, decision 40 min, new server 55 min, restoring 95 min, checking 30 min. In all? ¦ Upptäckt efter 25 min, beslut 40 min, ny server 55 min, återläsning 95 min, kontroll 30 min. Totalt? = 245 ± 0 min
+How many minutes too much? ¦ Hur många minuter för mycket? = 5 ± 0 min
+The backup is taken every hour. How much can be lost at worst? ¦ Säkerhetskopian tas varje timme. Hur mycket kan försvinna som mest? = 60 ± 0 min
+~~~
+? What is the cheapest way to become faster than four hours? ¦ Vilket är det billigaste sättet att bli snabbare än fyra timmar?
+- A new, faster server ¦ En ny, snabbare server
++ Decide in advance who may say "restore". That took 40 minutes ¦ Bestäm i förväg vem som får säga "läs tillbaka". Det tog 40 minuter
+- Practise less ¦ Öva mindre
+= Three people were waiting for each other. Now there is a list with names, and the first one who answers decides. ¦ Tre personer väntade på varandra. Nu finns en lista med namn, och den första som svarar bestämmer.
+~~~sh Is the backup whole? Compare it with the original's checksum and count the bookings. ¦ Är säkerhetskopian hel? Jämför den med originalets kontrollsumma och räkna bokningarna.
+@file bookings.csv
+101,north,09:00
+102,south,12:00
+103,north,13:30
+@file restore/bookings.csv
+101,north,09:00
+102,south,12:00
+@cmd sha256sum bookings\.csv restore/bookings\.csv
+9f2c41d7  bookings.csv
+51ab07e3  restore/bookings.csv
+@goal Compare the checksums: `sha256sum bookings.csv restore/bookings.csv` ¦ Jämför kontrollsummorna: `sha256sum bookings.csv restore/bookings.csv` :: out 51ab07e3
+@goal Show what differs with `diff` ¦ Visa vad som skiljer med `diff` :: ran diff
+@goal The missing booking is visible ¦ Bokningen som saknas syns :: out 103,north,13:30
+@solution
+sha256sum bookings.csv restore/bookings.csv
+diff bookings.csv restore/bookings.csv
+~~~
+~~~sort The customers must be told | Only an internal note ¦ Kunderna måste få veta | Bara en intern anteckning
+One clinic could see another's bookings for two hours ¦ En klinik kunde se en annans bokningar i två timmar = 1
+A server restarted at night, nobody noticed ¦ En server startade om på natten, ingen märkte det = 2
+Backups for the past week cannot be read ¦ Säkerhetskopior från senaste veckan går inte att läsa = 1
+A colleague reported a false e-mail and did not click ¦ En kollega rapporterade ett falskt mejl och klickade inte = 2
+~~~
+For personal data, there is also the 72-hour rule: a breach that involves a risk for people must be reported to the authority within 72 hours. But Tidkullen processes the data **on behalf of** the clinics. So it is the clinics that report, and you must tell them without delay. ¦ För personuppgifter finns också 72-timmarsregeln: en incident som innebär en risk för människor ska anmälas till myndigheten inom 72 timmar. Men Tidkullen behandlar uppgifterna **åt** klinikerna. Därför är det klinikerna som anmäler, och ni måste berätta för dem utan dröjsmål.
+## proof-look-at-yourselves | Check yourselves first ¦ Granska er själva först | 25
+Before the outsider comes, you make an **internal audit**. Lova from marketing checks IT, and IT checks marketing: nobody audits their own work. Three questions for each point: What does it say that you do? Do you do it? Show me. ¦ Innan den utomstående kommer gör ni en **internrevision**. Lova på marknad granskar it, och it granskar marknad: ingen granskar sitt eget arbete. Tre frågor på varje punkt: Vad står det att ni gör? Gör ni det? Visa mig.
+~~~py The rule says that all accounts are closed the same day as someone leaves. Write `late(people)`: a list of (name, days late) for those closed too late, the worst first. If the account is not closed at all (`None`), count until `TODAY`. ¦ Regeln säger att alla konton stängs samma dag som någon slutar. Skriv `late(people)`: en lista med (namn, dagar för sent) för dem som stängdes för sent, värst först. Är kontot inte stängt alls (`None`), räkna till `TODAY`.
+from datetime import date
+TODAY = date(2026, 5, 20)
+PEOPLE = [("Sofia", date(2026, 3, 31), date(2026, 3, 31)), ("Joel", date(2026, 4, 15), date(2026, 4, 21)),
+          ("Nadja", date(2026, 4, 30), None)]
+
+def late(people):
+    return []
+
+print(late(PEOPLE))
+--- check
+EQ('late(PEOPLE)', [("Nadja", 20), ("Joel", 6)])
+EQ('late(PEOPLE[:1])', [])
+--- solution
+from datetime import date
+TODAY = date(2026, 5, 20)
+PEOPLE = [("Sofia", date(2026, 3, 31), date(2026, 3, 31)), ("Joel", date(2026, 4, 15), date(2026, 4, 21)),
+          ("Nadja", date(2026, 4, 30), None)]
+
+def late(people):
+    found = [(name, ((closed or TODAY) - left).days) for name, left, closed in people]
+    return sorted([f for f in found if f[1] > 0], key=lambda f: -f[1])
+
+print(late(PEOPLE))
+~~~
+~~~sort Major nonconformity | Minor nonconformity | Suggestion ¦ Större avvikelse | Mindre avvikelse | Förslag
+No risk assessment has been made at all ¦ Ingen riskbedömning har gjorts alls = 1
+One of twelve laptops lacked encryption ¦ En av tolv datorer saknade kryptering = 2
+The list of suppliers could also show the contract date ¦ Listan över leverantörer kunde också visa avtalsdatum = 3
+Management has never gone through the security work ¦ Ledningen har aldrig gått igenom säkerhetsarbetet = 1
+A visitor's log lacks two signatures ¦ En besöksliggare saknar två signaturer = 2
+~~~
+? Joel's account was closed six days late. What is the best measure? ¦ Joels konto stängdes sex dagar för sent. Vilken är den bästa åtgärden?
+- Close the account ¦ Stäng kontot
+- Remind everyone to be careful ¦ Påminn alla om att vara noga
++ Find out why: HR told IT by e-mail to someone on holiday. Let the end date in the HR system create the ticket by itself ¦ Ta reda på varför: personal mejlade någon på it som hade semester. Låt slutdatumet i personalsystemet skapa ärendet av sig självt
+= To close the account corrects the fault. To change the routine corrects the **cause**. The auditor always asks for the latter. ¦ Att stänga kontot rättar felet. Att ändra rutinen rättar **orsaken**. Revisorn frågar alltid efter det senare.
+> Do not tidy up for show the week before. An auditor who sees thirty documents with the same date understands exactly what has happened. ¦ Städa inte för syns skull veckan innan. En revisor som ser trettio dokument med samma datum förstår precis vad som har hänt.
+## proof-the-auditor | The auditor comes ¦ Revisorn kommer | 30
+The external audit has two stages. In the first, the auditor reads your documents: is it in place? In the second, the auditor comes to see you: do you live by it? They do not ask you. They ask the person at the reception desk: "What do you do if you find a USB stick?" ¦ Den externa revisionen har två steg. I det första läser revisorn era dokument: finns det på plats? I det andra kommer revisorn på besök: lever ni efter det? Då frågar de inte dig. De frågar den som sitter i receptionen: "Vad gör du om du hittar ett usb-minne?"
+~~~order Nine months. ¦ Nio månader.
+Management decides, and sets aside time and money ¦ Ledningen beslutar, och avsätter tid och pengar
+Scope, assets and risks ¦ Omfattning, tillgångar och risker
+Measures are introduced and people are trained ¦ Åtgärder införs och folk tränas
+It is used for a few months, so that there is something to show ¦ Det används några månader, så att det finns något att visa
+Internal audit and management review ¦ Internrevision och ledningens genomgång
+Stage 1: the documents ¦ Steg 1: dokumenten
+Stage 2: the visit ¦ Steg 2: besöket
+Follow-up visit every year, a new complete audit after three ¦ Uppföljande besök varje år, en ny hel revision efter tre
+~~~
+? The auditor asks something you do not know. What do you answer? ¦ Revisorn frågar något du inte vet. Vad svarar du?
+- Something that sounds right ¦ Något som låter rätt
++ "I don't know, but I'll find out who does" ¦ "Det vet jag inte, men jag tar reda på vem som gör det"
+- "It's secret" ¦ "Det är hemligt"
+= To know where the answer is, that is order too. To make something up is a nonconformity with a person's name on it. ¦ Att veta var svaret finns är också ordning. Att hitta på är en avvikelse med någons namn på.
+~~~calc The result. ¦ Resultatet.
+0 major, 3 minor. The customer's 57 open points are now 2. How many percent are solved? ¦ 0 större, 3 mindre. Kundens 57 öppna punkter är nu 2. Hur många procent är lösta? = 96.5 ± 0.1 %
+The work took 1,150 hours at 700 kr, and audit and tests cost 310,000 kr. In all? ¦ Arbetet tog 1 150 timmar à 700 kr, och revision och tester kostade 310 000 kr. Totalt? = 1115000 ± 0 kr
+The contract is worth 2,400,000 kr a year. After how many months has it been paid back? ¦ Avtalet är värt 2 400 000 kr om året. Efter hur många månader är det igen? = 5.6 ± 0.05
+~~~
+~~~do The year after ¦ Året efter
+- Every month: accounts, holes past their date, exceptions that have expired ¦ Varje månad: konton, hål över tiden, undantag som har gått ut
+- Every quarter: restore a backup, practise one event ¦ Varje kvartal: läs tillbaka en säkerhetskopia, öva en händelse
+- Every six months: the risk list, with someone who has not been there before ¦ Varje halvår: risklistan, med någon som inte har varit med förut
+- Every year: internal audit, suppliers with level high, management review ¦ Varje år: internrevision, leverantörer med hög nivå, ledningens genomgång
+- With every new service: ask before you buy, not after ¦ Vid varje ny tjänst: fråga innan ni köper, inte efter
+- A substitute for you, who has done everything once ¦ En ersättare för dig, som har gjort allt en gång
+~~~
+@@form review | {{Form: management review¦Blankett: ledningens genomgång}}
+| {{Date and present¦Datum och närvarande}} | . |
+| {{What has happened since last time?¦Vad har hänt sedan sist?}} | . |
+| {{Incidents and what we learned¦Incidenter och vad vi lärde oss}} | . |
+| {{The five largest risks right now¦De fem största riskerna just nu}} | . |
+| {{Open nonconformities¦Öppna avvikelser}} | . |
+| {{What do customers and authorities demand?¦Vad kräver kunder och myndigheter?}} | . |
+| {{Decisions: what, who, when, money¦Beslut: vad, vem, när, pengar}} | . |
+@@end
+? Now you have the certificate. Are you safe? ¦ Nu har ni certifikatet. Är ni säkra?
+- Yes, it says so on the wall ¦ Ja, det står på väggen
++ No, but you know what you have, what you are afraid of, and what you do on a bad day ¦ Nej, men ni vet vad ni har, vad ni är rädda för och vad ni gör en dålig dag
+- No, it was unnecessary ¦ Nej, det var onödigt
+= Nobody is completely safe. But few are as prepared as those who have been forced to answer the question "how do you know that?" ¦ Ingen är helt säker. Men få är så förberedda som de som har tvingats svara på frågan "hur vet ni det?"
+> In the frame in reception there is not the certificate but the first form: 118 yes, crossed out with a red pen. "So that we remember," says Mirja. ¦ I ramen i receptionen sitter inte certifikatet utan det första formuläret: 118 ja, överstrukna med röd penna. "Så att vi minns", säger Mirja.

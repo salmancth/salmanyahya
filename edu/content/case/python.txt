@@ -10,7 +10,7 @@ can: Turn a vague wish into requirements that can be tested; Read files in diffe
 need: functions, lists and dictionaries. The levels Start and Foundation are enough. ¦ funktioner, listor och ordlistor. Nivåerna Start och Grund räcker.
 note: Björkudda Heat is made up, and all prices and numbers are chosen for teaching. A real energy company also follows the rules for metering, billing and personal data. ¦ Björkudda Värme är påhittat, och alla priser och siffror är valda för undervisning. Ett riktigt energibolag följer också reglerna för mätning, fakturering och personuppgifter.
 art: A heating plant with pipes to four houses ¦ Ett värmeverk med ledningar till fyra hus
-fact: 1 240 | {{buildings¦byggnader}}
+fact: {{1,240¦1 240}} | {{buildings¦byggnader}}
 fact: 3 | {{kinds of meters¦sorters mätare}}
 fact: 3 {{days¦dagar}} | {{of copying every month¦av kopiering varje månad}}
 fact: 41 | {{wrong bills last year¦felaktiga räkningar förra året}}

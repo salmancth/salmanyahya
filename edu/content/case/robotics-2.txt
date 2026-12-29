@@ -1,0 +1,536 @@
+slug: parcel-project
+name: The parcels that go to the wrong town ¦ Paketen som åker till fel stad
+tag: Parcel project ¦ Paketprojektet
+title: Robot project: a sorting robot with a camera at a parcel terminal ¦ Robotprojekt: en sorterande robot med kamera på en paketterminal
+desc: A real-life robot project in 11 steps: teach the camera where things are, sort with RAPID, handle missed picks, work safely beside people and prove it with numbers. ¦ Ett robotprojekt som på riktigt i 11 steg: lär kameran var saker är, sortera med RAPID, hantera missade grepp, arbeta säkert bredvid folk och bevisa det med siffror.
+lead: Every night between 23:00 and 04:30, 1,900 parcels pass through Lillåns Paketterminal. Four people lift, read, turn and throw them into cages. Around three o'clock everybody is tired, and 59 parcels end up on the wrong lorry. You are going to put a robot with a camera beside them. No two parcels look the same, and there is no fence. ¦ Varje natt mellan 23:00 och 04:30 passerar 1 900 paket genom Lillåns Paketterminal. Fyra personer lyfter, läser, vänder och slänger dem i burar. Runt klockan tre är alla trötta, och 59 paket hamnar på fel lastbil. Du ska ställa en robot med kamera bredvid dem. Inga två paket är lika, och det finns inget staket.
+short: 1,900 parcels a night, 59 on the wrong lorry, and people working beside the robot. In 11 steps you give it eyes, and program it in the browser. ¦ 1 900 paket per natt, 59 på fel lastbil, och folk som arbetar bredvid roboten. I 11 steg ger du den ögon, och programmerar den i webbläsaren.
+tile: A robot with a camera sorts parcels beside people: calibration, RAPID and safety. ¦ En robot med kamera sorterar paket bredvid folk: kalibrering, RAPID och säkerhet.
+can: Decide which parcels a robot should leave alone; Turn a picture point into a place in millimetres; Correct for the height of the parcel; Choose a place with TEST in RAPID; Try again when a grip fails, and give up in time; Check a parcel number with its check digit; Calculate a safe distance without a fence; Prove with enough parcels that it works ¦ Avgöra vilka paket en robot ska låta bli; Göra en bildpunkt till en plats i millimeter; Rätta för paketets höjd; Välja plats med TEST i RAPID; Försöka igen när ett grepp missar, och ge upp i tid; Kontrollera ett paketnummer med kontrollsiffran; Räkna ut ett säkert avstånd utan staket; Bevisa med tillräckligt många paket att det fungerar
+need: movements, points and the vacuum gripper in RAPID. The levels Start and Foundation are enough. ¦ rörelser, punkter och vakuumgripdonet i RAPID. Nivåerna Start och Grund räcker.
+note: Lillåns Paketterminal is made up, and all numbers are chosen for teaching. The safety calculations show the way of thinking. A real installation requires a complete risk assessment, the standards in full and people with the right training. ¦ Lillåns Paketterminal är påhittad, och alla siffror är valda för undervisning. Säkerhetsräkningarna visar tankesättet. En riktig installation kräver en fullständig riskbedömning, standarderna i sin helhet och personer med rätt utbildning.
+art: A robot arm above a belt with parcels, and a camera that looks down ¦ En robotarm över ett band med paket, och en kamera som tittar ner
+fact: {{1,900¦1 900}} | {{parcels a night¦paket per natt}}
+fact: 59 | {{on the wrong lorry¦på fel lastbil}}
+fact: {{5.5 h¦5,5 h}} | {{is all the time there is¦är all tid som finns}}
+fact: 0 | {{fences¦staket}}
+ref: https://www.iso.org/standard/73934.html | ISO 10218-2:2025 | {{Safety requirements for robot applications, also those beside people.¦Säkerhetskrav för robottillämpningar, även de bredvid människor.}}
+ref: https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html | OpenCV: camera calibration | {{How a real camera is measured with a chessboard.¦Hur en riktig kamera mäts upp med ett schackbräde.}}
+ref: https://www.av.se/en/ | {{Swedish Work Environment Authority¦Arbetsmiljöverket}} | {{Rules on machines and night work.¦Regler om maskiner och nattarbete.}}
+ref: https://eur-lex.europa.eu/eli/reg/2023/1230/oj | {{EU Machinery Regulation¦EU:s maskinförordning}} 2023/1230 | {{Applies from January 20, 2027, and replaces the Machinery Directive.¦Gäller från den 20 januari 2027 och ersätter maskindirektivet.}}
+@@hero
+<path class="gr" d="M0 286h520v34H0z"/><path class="bx" d="M20 216h260v14H20z"/><path class="ln" d="M40 230v56M260 230v56"/><path class="bx" d="M36 176h58v40H36zM122 188h40v28h-40z"/><path class="oo" d="M196 166h54v50h-54z"/><path class="ln th" d="M65 176v40M223 166v50"/><path class="dk" d="M126 26h34v26h-34z"/><circle class="oo" cx="143" cy="58" r="8"/><path class="ln ds" d="M138 66L40 212M148 66L252 212"/><path class="ln" d="M143 26V8"/>
+<path class="dk" d="M312 256h60v30h-60z"/><path d="M342 250L326 128L228 108" fill="none" stroke="#0b2530" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><circle class="oo" cx="342" cy="248" r="11"/><circle class="oo" cx="326" cy="128" r="11"/><path class="dk" d="M220 112h12v36h-12zM206 148h40v10h-40z"/>
+<path class="bx" d="M404 126h98v160h-98z"/><path class="ln th" d="M404 166h98M404 206h98M404 246h98M428 126v160M453 126v160M478 126v160"/><path class="oo" d="M414 250h36v36h-36z"/><path class="dk" d="M456 262h34v24h-34z"/><path class="ln or ds" d="M250 120C320 60 400 60 440 112"/>
+@@end
+
++++ Understand the night ¦ Förstå natten
+: Not everything should be done by the robot. Find out what should. ¦ Allt ska inte göras av roboten. Ta reda på vad som ska det.
+## parcel-the-night | Three o'clock at the belt ¦ Klockan tre vid bandet | 20
+You are there a whole night. At midnight they laugh and sort without looking. At three it is quiet, and Farid holds a parcel for four seconds without seeing it. The faults are not spread evenly over the night. Neither should the robot's help be. ¦ Du är där en hel natt. Vid midnatt skrattar de och sorterar utan att titta. Klockan tre är det tyst, och Farid håller i ett paket i fyra sekunder utan att se det. Felen är inte jämnt fördelade över natten. Det ska inte robotens hjälp heller vara.
+~~~calc A night in figures. ¦ En natt i siffror.
+1,900 parcels in 5.5 hours. How many seconds per parcel for the whole terminal? ¦ 1 900 paket på 5,5 timmar. Hur många sekunder per paket för hela terminalen? = 10.4 ± 0.05 s
+59 wrong of 1,900. How many percent? ¦ 59 fel av 1 900. Hur många procent? = 3.1 ± 0.05 %
+Each fault costs 85 kr. How much per year (250 nights)? ¦ Varje fel kostar 85 kr. Hur mycket per år (250 nätter)? = 1253750 ± 0 kr
+~~~
+~~~py Faults per hour. Write `worst_hour(parcels, faults)`: dictionaries from hour to number. Give back the hour with the highest **share** of faults, and the share in percent with one decimal. ¦ Fel per timme. Skriv `worst_hour(parcels, faults)`: ordböcker från timme till antal. Ge tillbaka timmen med högst **andel** fel, och andelen i procent med en decimal.
+PARCELS = {23: 420, 0: 480, 1: 430, 2: 280, 3: 200, 4: 90}
+FAULTS = {23: 6, 0: 7, 1: 11, 2: 14, 3: 17, 4: 4}
+
+def worst_hour(parcels, faults):
+    hour = max(parcels, key=parcels.get)
+    return hour, 0.0
+
+print(worst_hour(PARCELS, FAULTS))
+--- check
+EQ('worst_hour(PARCELS, FAULTS)', (3, 8.5))
+EQ('worst_hour({1: 10, 2: 100}, {1: 2, 2: 5})', (1, 20.0))
+--- solution
+PARCELS = {23: 420, 0: 480, 1: 430, 2: 280, 3: 200, 4: 90}
+FAULTS = {23: 6, 0: 7, 1: 11, 2: 14, 3: 17, 4: 4}
+
+def worst_hour(parcels, faults):
+    share = {h: 100 * faults[h] / parcels[h] for h in parcels}
+    hour = max(share, key=share.get)
+    return hour, round(share[hour], 1)
+
+print(worst_hour(PARCELS, FAULTS))
+~~~
+? What do you tell the four on your first night? ¦ Vad säger du till de fyra första natten?
+- "The robot makes fewer mistakes than you" ¦ "Roboten gör färre fel än ni"
++ "I want to see what is heavy and dull. What would you like to be rid of?" ¦ "Jag vill se vad som är tungt och trist. Vad vill ni bli av med?"
+- Nothing, it only causes worry ¦ Inget, det skapar bara oro
+= Farid's answer became the whole project: "The ones from the lower belt. I've bent down eleven thousand times this month." ¦ Farids svar blev hela projektet: "De från nedre bandet. Jag har böjt mig elva tusen gånger den här månaden."
+@@form night | {{Form: a night at the terminal¦Blankett: en natt på terminalen}}
+| {{Time¦Tid}} | {{Parcels¦Paket}} | {{Faults¦Fel}} | {{What did you see?¦Vad såg du?}} |
+| 23–00 | . | . | . |
+| 00–01 | . | . | . |
+| 01–02 | . | . | . |
+| 02–03 | . | . | . |
+| 03–04 | . | . | . |
+| 04–04:30 | . | . | . |
+### {{Parcels that need hands¦Paket som behöver händer}}
+| {{Kind¦Sort}} | {{How many¦Hur många}} | {{Why¦Varför}} |
+| . | . | . |
+| . | . | . |
+| . | . | . |
+@@end
+## parcel-leave-alone | The ones the robot leaves alone ¦ De som roboten låter bli | 25
+A skiing bag, a plant, a box that is open, a roll of carpet. A good sorting robot is mostly good at saying **"not me"**. The camera measures the parcel and the robot takes only what it is sure of. The rest continues to the people. ¦ Ett skidfodral, en krukväxt, en öppen låda, en rulle matta. En bra sorteringsrobot är mest bra på att säga **"inte jag"**. Kameran mäter paketet och roboten tar bara det den är säker på. Resten fortsätter till människorna.
+~~~py Write `why_not(p)`. Give back the first reason that applies, in this order, or `""` if the robot may take it: `"heavy"` (over 8 kg), `"small"` (shortest side of the top under 120 mm), `"long"` (longest side over 600), `"soft"` (soft is True). ¦ Skriv `why_not(p)`. Ge tillbaka första skälet som stämmer, i den här ordningen, eller `""` om roboten får ta det: `"heavy"` (över 8 kg), `"small"` (kortaste sidan på ovansidan under 120 mm), `"long"` (längsta sidan över 600), `"soft"` (soft är True).
+PARCELS = [
+    {"kg": 3.2, "l": 400, "w": 300, "soft": False},
+    {"kg": 1.1, "l": 1700, "w": 160, "soft": False},
+    {"kg": 9.5, "l": 500, "w": 400, "soft": False},
+    {"kg": 0.4, "l": 300, "w": 250, "soft": True},
+    {"kg": 0.2, "l": 90, "w": 180, "soft": False},
+]
+
+def why_not(p):
+    return ""
+
+for p in PARCELS:
+    print(p, why_not(p) or "robot")
+--- check
+EQ('[why_not(p) for p in PARCELS]', ["", "long", "heavy", "soft", "small"])
+EQ('why_not({"kg": 8, "l": 600, "w": 120, "soft": False})', "")
+--- solution
+PARCELS = [
+    {"kg": 3.2, "l": 400, "w": 300, "soft": False},
+    {"kg": 1.1, "l": 1700, "w": 160, "soft": False},
+    {"kg": 9.5, "l": 500, "w": 400, "soft": False},
+    {"kg": 0.4, "l": 300, "w": 250, "soft": True},
+    {"kg": 0.2, "l": 90, "w": 180, "soft": False},
+]
+
+def why_not(p):
+    if p["kg"] > 8:
+        return "heavy"
+    if min(p["l"], p["w"]) < 120:
+        return "small"
+    if max(p["l"], p["w"]) > 600:
+        return "long"
+    return "soft" if p["soft"] else ""
+
+for p in PARCELS:
+    print(p, why_not(p) or "robot")
+~~~
+~~~calc 72 % of the parcels suit the robot. ¦ 72 % av paketen passar roboten.
+How many per night? ¦ Hur många per natt? = 1368 ± 0
+How many seconds does it have for each one, in 5.5 hours? ¦ Hur många sekunder har den på sig för vart och ett, på 5,5 timmar? = 14.5 ± 0.1 s
+The robot can lift 10 kg. The gripper weighs 1.8 kg. How heavy may a parcel be at most? ¦ Roboten orkar 10 kg. Gripdonet väger 1,8 kg. Hur tungt får ett paket vara som mest? = 8.2 ± 0 kg
+~~~
+? The seller says: "With our gripper you can take 95 %." What do you answer? ¦ Säljaren säger: "Med vårt gripdon klarar ni 95 %." Vad svarar du?
+- "We'll take it" ¦ "Vi tar det"
++ "Bring it here one night, and we'll test with our own parcels" ¦ "Ta hit det en natt, så provar vi med våra egna paket"
+- "Impossible" ¦ "Omöjligt"
+= Everything works with clean boxes in a showroom. Yours have been out in the rain. ¦ Allt fungerar med rena lådor i en utställning. Era har stått ute i regnet.
++++ Give the robot eyes ¦ Ge roboten ögon
+: The camera sees points in a picture. The robot wants millimetres. ¦ Kameran ser punkter i en bild. Roboten vill ha millimeter.
+## parcel-pixels | From picture to millimetres ¦ Från bild till millimeter | 25
+The camera says: "Parcel at 960, 540." It means picture points, **pixels**. The robot needs to know where that is on the belt. You put two marks on the belt, measure where they are with the robot, and see where they are in the picture. The rest is arithmetic. ¦ Kameran säger: "Paket vid 960, 540." Den menar bildpunkter, **pixlar**. Roboten måste veta var det är på bandet. Du sätter två märken på bandet, mäter var de är med roboten och ser var de är i bilden. Resten är räkning.
+@@draw 860 290 | {{Two marks tie the picture to the belt¦Två märken knyter ihop bilden med bandet}} | {{The same two marks, seen by the camera and by the robot.¦Samma två märken, sedda av kameran och av roboten.}}
+r 20 30 360 230 | {{The picture (pixels)¦Bilden (pixlar)}}
+r 480 30 360 230 | {{The belt (mm)¦Bandet (mm)}}
+b 60 90 130 50 dk | {{Mark 1¦Märke 1}} | 200, 100
+b 220 180 130 50 dk | {{Mark 2¦Märke 2}} | 1800, 900
+b 520 90 130 50 | {{Mark 1¦Märke 1}} | 1300, −1000
+b 680 180 140 50 | {{Mark 2¦Märke 2}} | 2100, −600
+l or | M380 145H480
+@@end
+~~~py Write `to_mm(u, v)`. The camera hangs straight, so x follows from u and y follows from v. Use the two marks. ¦ Skriv `to_mm(u, v)`. Kameran hänger rakt, så x följer av u och y följer av v. Använd de två märkena.
+PIX = [(200, 100), (1800, 900)]
+MM = [(1300, -1000), (2100, -600)]
+
+def to_mm(u, v):
+    return u, v
+
+print("mark 1:", to_mm(200, 100))
+print("parcel:", to_mm(960, 540))
+--- check
+EQ('to_mm(200, 100)', (1300, -1000))
+EQ('to_mm(1800, 900)', (2100, -600))
+EQ('to_mm(960, 540)', (1680, -780))
+EQ('to_mm(0, 0)', (1200, -1050))
+--- solution
+PIX = [(200, 100), (1800, 900)]
+MM = [(1300, -1000), (2100, -600)]
+
+def to_mm(u, v):
+    kx = (MM[1][0] - MM[0][0]) / (PIX[1][0] - PIX[0][0])
+    ky = (MM[1][1] - MM[0][1]) / (PIX[1][1] - PIX[0][1])
+    return MM[0][0] + (u - PIX[0][0]) * kx, MM[0][1] + (v - PIX[0][1]) * ky
+
+print("mark 1:", to_mm(200, 100))
+print("parcel:", to_mm(960, 540))
+~~~
+? Everything is right in the middle, but 14 mm wrong out at the edges. What is it? ¦ Allt stämmer i mitten men är 14 mm fel ute i kanterna. Vad är det?
+- The robot is crooked ¦ Roboten är sned
++ The lens bends the picture. It must be measured with a chessboard and straightened out ¦ Linsen böjer bilden. Den måste mätas upp med ett schackbräde och rätas ut
+- The belt is moving ¦ Bandet rör sig
+= All cameras bend a little. That is why a third mark is used **only** for checking, and out at the edge. ¦ Alla kameror böjer lite. Därför används ett tredje märke **bara** för kontroll, och långt ut i kanten.
+## parcel-the-height | The tall box that moved ¦ Den höga lådan som flyttade sig | 25
+Flat parcels are picked perfectly. Tall ones are missed by 7 cm, always outwards. The camera sees the **top** of the box, but calculates as if it lay on the belt. It is like holding up a hand in front of a lamp: the shadow lands further out. ¦ Platta paket plockas perfekt. Höga missas med 7 cm, alltid utåt. Kameran ser lådans **ovansida** men räknar som om den låg på bandet. Det är som att hålla upp handen framför en lampa: skuggan hamnar längre ut.
+~~~calc The camera hangs 2,000 mm above the belt. A box is 400 mm tall and its middle is 300 mm from the point below the camera. ¦ Kameran hänger 2 000 mm över bandet. En låda är 400 mm hög och dess mitt är 300 mm från punkten under kameran.
+Distance from the camera to the top of the box ¦ Avstånd från kameran till lådans ovansida = 1600 ± 0 mm
+Where does the camera think that it is? 300 × 2,000 / 1,600 ¦ Var tror kameran att den är? 300 × 2 000 / 1 600 = 375 ± 0 mm
+How large is the fault? ¦ Hur stort är felet? = 75 ± 0 mm
+~~~
+~~~py Write `real(x, y, height)`, which moves the point the camera believes in to the right place. The point under the camera is (1700, −800), and the camera hangs 2,000 mm up. ¦ Skriv `real(x, y, height)`, som flyttar punkten som kameran tror på till rätt plats. Punkten under kameran är (1700, −800), och kameran hänger 2 000 mm upp.
+CX, CY, CAMERA = 1700, -800, 2000
+
+def real(x, y, height):
+    return x, y
+
+print(real(2075, -800, 400))
+print(real(1700, -800, 400))
+--- check
+EQ('real(2075, -800, 400)', (2000, -800))
+EQ('real(1700, -800, 400)', (1700, -800))
+EQ('real(1300, -600, 0)', (1300, -600))
+EQ('real(1300, -400, 500)', (1400, -500))
+--- solution
+CX, CY, CAMERA = 1700, -800, 2000
+
+def real(x, y, height):
+    k = (CAMERA - height) / CAMERA
+    return CX + (x - CX) * k, CY + (y - CY) * k
+
+print(real(2075, -800, 400))
+print(real(1700, -800, 400))
+~~~
+? How does the robot find out the height of the parcel? ¦ Hur får roboten veta paketets höjd?
+- It guesses 200 mm ¦ Den gissar på 200 mm
++ A camera that measures depth, or a light beam across the belt ¦ En kamera som mäter djup, eller en ljusstråle tvärs över bandet
+- Farid types it in ¦ Farid knappar in den
+= The height is needed twice: to get the right place, and to know when to stop on the way down. ¦ Höjden behövs två gånger: för att hitta rätt plats, och för att veta när den ska stanna på vägen ner.
+> When you do not understand a fault, draw it. Mark every miss as an arrow on a sheet of paper. When all arrows pointed outwards, everyone saw it at once. ¦ När du inte förstår ett fel, rita det. Markera varje miss som en pil på ett papper. När alla pilar pekade utåt såg alla det direkt.
++++ Program the sorting ¦ Programmera sorteringen
+: Pick, choose, put down. And know what to do when it does not go well. ¦ Plocka, välj, ställ ner. Och vet vad som ska hända när det inte går bra.
+## parcel-right-cage | Three cages, one program ¦ Tre burar, ett program | 25
+The first parcel is going to cage 2. The one after that perhaps to cage 1. You do not write a program per cage. `TEST` looks at a number and chooses the branch that fits, and `DEFAULT` takes everything that does not. ¦ Första paketet ska till bur 2. Nästa kanske till bur 1. Du skriver inte ett program per bur. `TEST` tittar på ett tal och väljer den gren som passar, och `DEFAULT` tar allt som inte passar.
+~~~rap The parcel is going to cage 2. The program always chooses cage 1. Use `TEST nCage` with `CASE 1`, `CASE 2` and `DEFAULT` (cage 3 is for everything that is unclear). ¦ Paketet ska till bur 2. Programmet väljer alltid bur 1. Använd `TEST nCage` med `CASE 1`, `CASE 2` och `DEFAULT` (bur 3 är för allt oklart).
+@point pBelt 1700 -700 200
+@point pCage1 1000 900 200
+@point pCage2 1500 900 200
+@point pCage3 2000 900 200
+@box A 1700 -700
+@goal The parcel is in cage 2 ¦ Paketet står i bur 2 :: at A 1500 900 0
+@goal `TEST` chooses the cage ¦ `TEST` väljer bur :: code TEST\s+nCage
+@goal Unclear parcels have a place of their own ¦ Oklara paket har en egen plats :: code DEFAULT
+@goal Finishes at home ¦ Slutar hemma :: tcp 1400 0 900
+PROC main()
+  VAR num nCage:=2;
+  Pick;
+  PutDown pCage1;
+  MoveJ pHome, v1000, fine, tVacuum;
+ENDPROC
+
+PROC Pick()
+  MoveJ Offs(pBelt,0,0,300), v1000, z50, tVacuum;
+  MoveL pBelt, v300, fine, tVacuum;
+  Set doVacuum;
+  WaitDI diVacuumOK, 1;
+  MoveL Offs(pBelt,0,0,300), v500, z50, tVacuum;
+ENDPROC
+
+PROC PutDown(robtarget p)
+  MoveJ Offs(p,0,0,300), v1000, z50, tVacuum;
+  MoveL p, v300, fine, tVacuum;
+  Reset doVacuum;
+  WaitTime 0.3;
+  MoveL Offs(p,0,0,300), v500, z50, tVacuum;
+ENDPROC
+--- solution
+PROC main()
+  VAR num nCage:=2;
+  Pick;
+  TEST nCage
+  CASE 1:
+    PutDown pCage1;
+  CASE 2:
+    PutDown pCage2;
+  DEFAULT:
+    PutDown pCage3;
+  ENDTEST
+  MoveJ pHome, v1000, fine, tVacuum;
+ENDPROC
+
+PROC Pick()
+  MoveJ Offs(pBelt,0,0,300), v1000, z50, tVacuum;
+  MoveL pBelt, v300, fine, tVacuum;
+  Set doVacuum;
+  WaitDI diVacuumOK, 1;
+  MoveL Offs(pBelt,0,0,300), v500, z50, tVacuum;
+ENDPROC
+
+PROC PutDown(robtarget p)
+  MoveJ Offs(p,0,0,300), v1000, z50, tVacuum;
+  MoveL p, v300, fine, tVacuum;
+  Reset doVacuum;
+  WaitTime 0.3;
+  MoveL Offs(p,0,0,300), v500, z50, tVacuum;
+ENDPROC
+~~~
+? A new town gets cage 4. What happens until the program has been updated? ¦ En ny stad får bur 4. Vad händer tills programmet har uppdaterats?
+- The parcels are thrown on the floor ¦ Paketen slängs på golvet
++ They end up in cage 3, where a person looks at them ¦ De hamnar i bur 3, där en människa tittar på dem
+- The robot stops ¦ Roboten stannar
+= A `TEST` without `DEFAULT` would have kept the parcel in the air and gone on. Always have a place for what you did not think of. ¦ En `TEST` utan `DEFAULT` hade behållit paketet i luften och fortsatt. Ha alltid en plats för det du inte tänkte på.
+## parcel-camera-picks | Wherever they are lying ¦ Var de än ligger | 25
+Now the camera decides where to pick. The parcels lie as they fell. For each one the camera gives x and y from the corner of the belt, and the label gives the cage. One procedure with three numbers does the rest. ¦ Nu bestämmer kameran var du ska plocka. Paketen ligger som de föll. För vart och ett ger kameran x och y från bandets hörn, och etiketten ger buren. En procedur med tre tal gör resten.
+~~~rap Three parcels. The camera says: A at (200, 200) to cage 1, B at (350, 650) to cage 3, C at (100, 1000) to cage 2. Complete `SortOne` and call it three times. ¦ Tre paket. Kameran säger: A på (200, 200) till bur 1, B på (350, 650) till bur 3, C på (100, 1000) till bur 2. Gör klart `SortOne` och anropa den tre gånger.
+@point pCorner 1400 -1100 200
+@point pCage1 1000 900 200
+@box A 1600 -900
+@box B 1750 -450
+@box C 1500 -100
+@goal A is in cage 1 ¦ A står i bur 1 :: at A 1000 900 0
+@goal B is in cage 3 ¦ B står i bur 3 :: at B 2000 900 0
+@goal C is in cage 2 ¦ C står i bur 2 :: at C 1500 900 0
+@goal The camera's numbers are used with `Offs(pCorner, …)` ¦ Kamerans tal används med `Offs(pCorner, …)` :: code Offs\s*\(\s*pCorner\s*,\s*x\s*,\s*y
+@goal Finishes at home ¦ Slutar hemma :: tcp 1400 0 900
+PROC main()
+  SortOne 200, 200, 1;
+  ! two more ¦ två till
+  MoveJ pHome, v1500, fine, tVacuum;
+ENDPROC
+
+! The cages stand 500 mm apart in x ¦ Burarna står med 500 mm mellanrum i x
+PROC SortOne(num x, num y, num cage)
+  MoveJ Offs(pCorner,x,y,300), v1500, z50, tVacuum;
+  MoveL Offs(pCorner,x,y,0), v300, fine, tVacuum;
+  Set doVacuum;
+  WaitDI diVacuumOK, 1;
+  MoveL Offs(pCorner,x,y,300), v500, z50, tVacuum;
+  ! to the right cage ¦ till rätt bur
+  Reset doVacuum;
+ENDPROC
+--- solution
+PROC main()
+  SortOne 200, 200, 1;
+  SortOne 350, 650, 3;
+  SortOne 100, 1000, 2;
+  MoveJ pHome, v1500, fine, tVacuum;
+ENDPROC
+
+! The cages stand 500 mm apart in x ¦ Burarna står med 500 mm mellanrum i x
+PROC SortOne(num x, num y, num cage)
+  MoveJ Offs(pCorner,x,y,300), v1500, z50, tVacuum;
+  MoveL Offs(pCorner,x,y,0), v300, fine, tVacuum;
+  Set doVacuum;
+  WaitDI diVacuumOK, 1;
+  MoveL Offs(pCorner,x,y,300), v500, z50, tVacuum;
+  MoveJ Offs(pCage1,(cage-1)*500,0,300), v1000, z50, tVacuum;
+  MoveL Offs(pCage1,(cage-1)*500,0,0), v300, fine, tVacuum;
+  Reset doVacuum;
+  WaitTime 0.3;
+  MoveL Offs(pCage1,(cage-1)*500,0,300), v500, z50, tVacuum;
+ENDPROC
+~~~
+? Three parcels lie partly on top of each other. Which one is picked first? ¦ Tre paket ligger delvis på varandra. Vilket plockas först?
+- The one furthest away ¦ Det längst bort
++ The one on top, that is, the highest ¦ Det översta, alltså det högsta
+- The heaviest ¦ Det tyngsta
+= Take a new picture after each pick. The others may have moved. ¦ Ta en ny bild efter varje plock. De andra kan ha flyttat sig.
+## parcel-try-again | It slipped away ¦ Den gled undan | 25
+The parcel was wet, the suction cup hissed and came up empty. A person would try again. So should the robot, but not for ever. **Two** attempts with a new picture between them, then it goes on to the people. ¦ Paketet var vått, sugkoppen väste och kom upp tom. En människa skulle försöka igen. Det ska roboten också göra, men inte i all evighet. **Två** försök med ny bild emellan, sedan går det vidare till människorna.
+~~~rap The parcel has slid 300 mm in y since the picture was taken. Look for it: first attempt at `pSeen`, second at 300 mm further on. Count the attempts and write `Attempts: ` and the number. When it holds, take the parcel to the cage. ¦ Paketet har glidit 300 mm i y sedan bilden togs. Leta efter det: första försöket vid `pSeen`, andra 300 mm längre fram. Räkna försöken och skriv `Attempts: ` och antalet. När det sitter fast, ta paketet till buren.
+@point pSeen 1700 -900 200
+@point pCage 1500 900 200
+@box A 1700 -600
+@goal The parcel is in the cage ¦ Paketet står i buren :: at A 1500 900 0
+@goal The number of attempts is written ¦ Antalet försök skrivs ut :: say Attempts: 2
+@goal A loop with a limit ¦ En slinga med en gräns :: code WHILE|FOR
+@goal Finishes at home without vacuum ¦ Slutar hemma utan vakuum :: tcp 1400 0 900
+VAR num nTry:=0;
+VAR bool bHeld:=FALSE;
+MoveJ Offs(pSeen,0,0,300), v1000, z50, tVacuum;
+MoveL pSeen, v300, fine, tVacuum;
+Set doVacuum;
+WaitTime 0.4;
+! does it hold? otherwise once more ¦ sitter det fast? annars en gång till
+MoveJ pHome, v1000, fine, tVacuum;
+--- solution
+VAR num nTry:=0;
+VAR bool bHeld:=FALSE;
+WHILE nTry < 2 AND NOT bHeld DO
+  MoveJ Offs(pSeen,0,nTry*300,300), v1000, z50, tVacuum;
+  MoveL Offs(pSeen,0,nTry*300,0), v300, fine, tVacuum;
+  Set doVacuum;
+  WaitTime 0.4;
+  IF diVacuumOK = 1 THEN
+    bHeld := TRUE;
+  ELSE
+    Reset doVacuum;
+  ENDIF
+  MoveL Offs(pSeen,0,nTry*300,300), v500, z50, tVacuum;
+  nTry := nTry + 1;
+ENDWHILE
+TPWrite "Attempts: " \Num:=nTry;
+IF bHeld THEN
+  MoveJ Offs(pCage,0,0,300), v1000, z50, tVacuum;
+  MoveL pCage, v300, fine, tVacuum;
+  Reset doVacuum;
+  WaitTime 0.3;
+  MoveL Offs(pCage,0,0,300), v500, z50, tVacuum;
+ENDIF
+MoveJ pHome, v1000, fine, tVacuum;
+~~~
+~~~calc 94 % hold on the first attempt. Of the others, 70 % hold on the second. ¦ 94 % sitter fast på första försöket. Av de andra sitter 70 % på det andra.
+How many percent are taken in all? ¦ Hur många procent tas totalt? = 98.2 ± 0.05 %
+How many of 1,368 go on to the people? ¦ Hur många av 1 368 går vidare till människorna? = 24.6 ± 0.5
+~~~
+? The suction cup drops a parcel halfway to the cage. How does the robot notice? ¦ Sugkoppen tappar ett paket halvvägs till buren. Hur märker roboten det?
+- It hears it ¦ Den hör det
++ It checks the vacuum again when it arrives, before it says that the parcel is sorted ¦ Den kollar vakuumet igen när den är framme, innan den säger att paketet är sorterat
+- It never notices ¦ Den märker det aldrig
+= Otherwise the system believes that the parcel is on the lorry, while it is lying under the belt. ¦ Annars tror systemet att paketet är på lastbilen, medan det ligger under bandet.
+## parcel-the-label | A number that can check itself ¦ Ett nummer som kan kontrollera sig självt | 25
+The camera also reads the label. Rain and creases turn a 3 into an 8. International parcel numbers therefore have a **check digit**: the ninth digit is calculated from the first eight. If it does not match, the number was misread. ¦ Kameran läser också etiketten. Regn och veck gör en 3:a till en 8:a. Internationella paketnummer har därför en **kontrollsiffra**: den nionde siffran räknas ut av de första åtta. Stämmer den inte har numret lästs fel.
+| {{Digit¦Siffra}} | 4 | 7 | 3 | 1 | 2 | 4 | 8 | 2 |
+| {{Times¦Gånger}} | 8 | 6 | 4 | 2 | 3 | 5 | 9 | 7 |
+| {{Becomes¦Blir}} | 32 | 42 | 12 | 2 | 6 | 20 | 72 | 14 |
+The sum is 200. 200 divided by 11 leaves 2. 11 − 2 = **9**, and that is the check digit: 473124829. If the answer is 10, the digit is 0. If it is 11, the digit is 5. ¦ Summan är 200. 200 delat med 11 ger resten 2. 11 − 2 = **9**, och det är kontrollsiffran: 473124829. Blir svaret 10 är siffran 0. Blir det 11 är siffran 5.
+~~~py Write `valid(number)` that takes nine digits as text and says whether the check digit is right. Anything other than nine digits gives `False`. ¦ Skriv `valid(number)` som tar nio siffror som text och säger om kontrollsiffran stämmer. Allt annat än nio siffror ger `False`.
+def valid(number):
+    return len(number) == 9
+
+print(valid("473124829"))
+print(valid("478124829"))
+--- check
+EQ('valid("473124829")', True)
+EQ('valid("478124829")', False)
+EQ('valid("000000005")', True)
+EQ('valid("000000000")', False)
+EQ('valid("000009000")', True)
+EQ('valid("47312482")', False)
+EQ('valid("47312A829")', False)
+--- solution
+def valid(number):
+    if len(number) != 9 or not number.isdigit():
+        return False
+    digits = [int(d) for d in number]
+    total = sum(d * w for d, w in zip(digits, (8, 6, 4, 2, 3, 5, 9, 7)))
+    check = {10: 0, 11: 5}.get(11 - total % 11, 11 - total % 11)
+    return check == digits[8]
+
+print(valid("473124829"))
+print(valid("478124829"))
+~~~
+? The number cannot be read. What should the robot do? ¦ Numret går inte att läsa. Vad ska roboten göra?
+- Take the most common cage ¦ Ta den vanligaste buren
++ Turn the parcel once for a new picture, otherwise cage 3 ¦ Vända paketet en gång för en ny bild, annars bur 3
+- Leave it on the belt all night ¦ Låta det ligga på bandet hela natten
+= A guess would be right quite often. But the whole point was to get rid of the guesses. ¦ En gissning skulle bli rätt ganska ofta. Men hela poängen var att bli av med gissningarna.
++++ Beside people ¦ Bredvid människor
+: No fence does not mean no rules. It means more thinking. ¦ Inget staket betyder inte inga regler. Det betyder mer tankearbete.
+## parcel-without-a-fence | How close may you come? ¦ Hur nära får du komma? | 25
+There is no room for a fence. Instead, a scanner sees the floor. If someone comes into the yellow zone, the robot slows down. In the red zone it stops. The red zone must be so large that the robot has **stopped** before the person arrives. ¦ Det finns ingen plats för ett staket. I stället ser en skanner golvet. Kommer någon in i den gula zonen saktar roboten ner. I den röda stannar den. Den röda zonen måste vara så stor att roboten har **stannat** innan personen är framme.
+@@draw 860 230 | {{Three zones on the floor¦Tre zoner på golvet}} | {{The yellow zone is there so that the red one seldom has to be used.¦Den gula zonen finns för att den röda sällan ska behövas.}}
+b 20 60 170 90 dk | {{The robot¦Roboten}} | {{lifts and turns¦lyfter och vrider}}
+b 200 60 210 90 | {{Red zone¦Röd zon}} | {{stands still¦står stilla}}
+b 420 60 210 90 | {{Yellow zone¦Gul zon}} | {{250 mm per second¦250 mm per sekund}}
+b 640 60 200 90 | {{Free¦Fritt}} | {{full speed¦full fart}}
+l or | M830 180H430
+t 440 206 s | {{someone comes walking: 1,600 mm per second¦någon kommer gående: 1 600 mm per sekund}}
+@@end
+~~~calc A common way to calculate: distance = 1,600 mm/s × the time until the robot stands still + an addition for an arm that reaches in. ¦ Ett vanligt sätt att räkna: avstånd = 1 600 mm/s × tiden tills roboten står still + ett tillägg för en arm som når in.
+The scanner needs 0.1 s, the control 0.05 s and the brakes 0.35 s. In all? ¦ Skannern behöver 0,1 s, styrningen 0,05 s och bromsarna 0,35 s. Totalt? = 0.5 ± 0 s
+How far does a person walk in that time? ¦ Hur långt går en person på den tiden? = 800 ± 0 mm
+The addition is 1,200 − 0.4 × the height of the beam. The beam is 200 mm above the floor. ¦ Tillägget är 1 200 − 0,4 × strålens höjd. Strålen ligger 200 mm över golvet. = 1120 ± 0 mm
+The least distance for the red zone? ¦ Minsta avstånd för den röda zonen? = 1920 ± 0 mm
+~~~
+~~~sort Reduces the danger itself | Protects by technology | Only information ¦ Minskar själva faran | Skyddar med teknik | Bara information
+Rounded gripper without sharp edges ¦ Rundat gripdon utan vassa kanter = 1
+Lower speed and lighter parcels ¦ Lägre fart och lättare paket = 1
+Scanner that stops the robot ¦ Skanner som stoppar roboten = 2
+Sign: "Mind the robot" ¦ Skylt: "Se upp för roboten" = 3
+Emergency stop that can be reached from both sides ¦ Nödstopp som går att nå från båda sidor = 2
+A route on the floor so that nobody needs to walk there ¦ En gångväg så att ingen behöver gå där = 1
+~~~
+? "It's a collaborative robot, so it's safe." What is wrong with the sentence? ¦ "Det är en samarbetande robot, alltså är den säker." Vad är fel med meningen?
+- Nothing ¦ Inget
++ The robot may be safe, but what it holds may not be. An 8 kg box with a metal corner is judged together with the arm ¦ Roboten kan vara säker, men inte det den håller i. En låda på 8 kg med metallhörn bedöms ihop med armen
+- Such robots do not exist ¦ Sådana robotar finns inte
+= The whole application is assessed: robot, gripper, parcel, place and people. Every time any of them changes. ¦ Hela tillämpningen bedöms: robot, gripdon, paket, plats och människor. Varje gång något av dem ändras.
+@@form zones | {{Form: risk assessment without a fence¦Blankett: riskbedömning utan staket}}
+| {{Situation¦Situation}} | {{What can hurt?¦Vad kan skada?}} | {{Likely? 1–4¦Troligt? 1–4}} | {{Serious? 1–4¦Allvarligt? 1–4}} | {{Measure¦Åtgärd}} | {{Checked by¦Kontrollerat av}} |
+| {{Picks up a dropped parcel¦Plockar upp ett tappat paket}} | . | . | . | . | . |
+| {{Changes a full cage¦Byter en full bur}} | . | . | . | . | . |
+| {{Cleans the suction cup¦Rengör sugkoppen}} | . | . | . | . | . |
+| {{A visitor without training¦En besökare utan utbildning}} | . | . | . | . | . |
+| . | . | . | . | . | . |
+@@end
+> The scanner stopped the robot 212 times the first night. The cages stood in the wrong place, so everyone took a short cut through the red zone. You did not move the zone. You moved the cages. ¦ Skannern stoppade roboten 212 gånger första natten. Burarna stod fel, så alla genade genom den röda zonen. Du flyttade inte zonen. Du flyttade burarna.
++++ Prove it ¦ Bevisa det
+: Ten good nights are worth more than a hundred promises. ¦ Tio bra nätter är värda mer än hundra löften.
+## parcel-ten-nights | Ten nights with a tally ¦ Tio nätter med streck | 25
+The robot has sorted 40 parcels without a fault. "It's ready!" says the boss. But the people have 3.1 % faults, and 40 correct in a row can be pure luck. How many are needed before you know? ¦ Roboten har sorterat 40 paket utan fel. "Den är klar!" säger chefen. Men människorna har 3,1 % fel, och 40 rätt i rad kan vara ren tur. Hur många behövs innan du vet?
+~~~calc The rule of three: if you have seen n correct and no faults, the share of faults is with 95 % certainty below 3 / n. ¦ Treans regel: har du sett n rätt och inga fel är andelen fel med 95 % säkerhet under 3 / n.
+After 40 correct: below how many percent? ¦ Efter 40 rätt: under hur många procent? = 7.5 ± 0 %
+How many correct in a row are needed to be below 0.5 %? ¦ Hur många rätt i rad behövs för att vara under 0,5 %? = 600 ± 0
+Ten nights: 13,680 parcels, 11 wrong. How many percent? ¦ Tio nätter: 13 680 paket, 11 fel. Hur många procent? = 0.08 ± 0.005 %
+~~~
+~~~py Write `report(nights)`. Each night is (tried, taken, wrong). Give back a dictionary for all of them together: `"taken"` in percent of the tried with one decimal, `"wrong"` in percent of the taken with two decimals, and `"worst"`, the place in the list (from 1) of the night with the most wrong. ¦ Skriv `report(nights)`. Varje natt är (försökta, tagna, fel). Ge tillbaka en ordbok för alla tillsammans: `"taken"` i procent av de försökta med en decimal, `"wrong"` i procent av de tagna med två decimaler, och `"worst"`, platsen i listan (från 1) för natten med flest fel.
+NIGHTS = [(1350, 1290, 0), (1402, 1371, 1), (1333, 1180, 7), (1391, 1370, 0)]
+
+def report(nights):
+    return {"taken": 0, "wrong": 0, "worst": 1}
+
+print(report(NIGHTS))
+--- check
+EQ('report(NIGHTS)', {"taken": 95.2, "wrong": 0.15, "worst": 3})
+EQ('report([(100, 50, 1)])', {"taken": 50.0, "wrong": 2.0, "worst": 1})
+--- solution
+NIGHTS = [(1350, 1290, 0), (1402, 1371, 1), (1333, 1180, 7), (1391, 1370, 0)]
+
+def report(nights):
+    tried, taken, wrong = (sum(n[i] for n in nights) for i in range(3))
+    worst = max(range(len(nights)), key=lambda i: nights[i][2])
+    return {"taken": round(100 * taken / tried, 1), "wrong": round(100 * wrong / taken, 2), "worst": worst + 1}
+
+print(report(NIGHTS))
+~~~
+? Night 3 was much worse: fewer taken and seven wrong. What do you do first? ¦ Natt 3 var mycket sämre: färre tagna och sju fel. Vad gör du först?
+- Leave it out of the report ¦ Lämnar den utanför rapporten
++ Look at the pictures from that night ¦ Tittar på bilderna från den natten
+- Change the gripper ¦ Byter gripdon
+= The sun? At night? No: a lamp above the belt had begun to flicker. The pictures were dark every other time. Always save the picture of every miss. ¦ Solen? På natten? Nej: en lampa över bandet hade börjat blinka. Bilderna var mörka varannan gång. Spara alltid bilden av varje miss.
+## parcel-handover | Farid turns it on ¦ Farid startar den | 30
+After ten nights the robot has moved in. Farid starts it at 22:50, changes suction cups and reads the pictures of the misses. The other three sort skis and plants, and have time to look at the addresses. Nobody bends down to the lower belt any longer. ¦ Efter tio nätter har roboten flyttat in. Farid startar den 22:50, byter sugkoppar och läser bilderna av missarna. De andra tre sorterar skidor och krukväxter, och hinner titta på adresserna. Ingen böjer sig längre ner till nedre bandet.
+~~~calc What did it become? ¦ Vad blev det?
+Wrong per night now: 1 from the robot and 6 from the people, who are less tired. How many fewer than 59? ¦ Fel per natt nu: 1 från roboten och 6 från människorna, som är mindre trötta. Hur många färre än 59? = 52 ± 0
+At 85 kr and 250 nights: saved per year ¦ Med 85 kr och 250 nätter: sparat per år = 1105000 ± 0 kr
+The cell cost 1,450,000 kr and costs 90,000 kr a year to run. Months until it has paid for itself? ¦ Cellen kostade 1 450 000 kr och kostar 90 000 kr om året att driva. Månader tills den har betalat sig? = 17.1 ± 0.2
+~~~
+~~~order Farid's start at 22:50. ¦ Farids start klockan 22:50.
+Look: is the floor clear, are the cages in place? ¦ Titta: är golvet fritt, står burarna rätt?
+Test the emergency stop and the scanner ¦ Prova nödstoppet och skannern
+Clean the camera and the suction cups ¦ Torka av kameran och sugkopparna
+Run the parcel with the known number to cage 1 ¦ Kör paketet med det kända numret till bur 1
+Start automatic operation ¦ Starta automatisk drift
+Note the time and anything unusual ¦ Anteckna tid och allt ovanligt
+~~~
+~~~do Before you go home ¦ Innan du åker hem
+- Two people per shift can restart after a stop, and have done it alone ¦ Två personer per skift kan starta om efter ett stopp, och har gjort det själva
+- Spare suction cups and a hose are in the drawer beside it ¦ Reservsugkoppar och en slang ligger i lådan bredvid
+- The program and the calibration are saved in two places, with a date ¦ Programmet och kalibreringen är sparade på två ställen, med datum
+- If the camera has been moved: a guide for new calibration in 20 minutes ¦ Om kameran har flyttats: en guide för ny kalibrering på 20 minuter
+- The risk assessment is signed and is in the folder ¦ Riskbedömningen är underskriven och finns i pärmen
+- If the robot stands still a whole night: how do we sort then? ¦ Om roboten står still en hel natt: hur sorterar vi då?
+~~~
+@@form shift | {{Form: shift log for the robot¦Blankett: skiftlogg för roboten}}
+| {{Date¦Datum}} | {{Taken¦Tagna}} | {{Missed¦Missade}} | {{Wrong¦Fel}} | {{Stops¦Stopp}} | {{Note and name¦Anteckning och namn}} |
+| . | . | . | . | . | . |
+| . | . | . | . | . | . |
+| . | . | . | . | . | . |
+| . | . | . | . | . | . |
+| . | . | . | . | . | . |
+@@end
+? Someone has knocked the camera with a ladder. It looks straight. What applies? ¦ Någon har stött till kameran med en stege. Den ser rak ut. Vad gäller?
+- Run as usual ¦ Kör som vanligt
++ Test with the control mark at the edge. More than 3 mm wrong: calibrate again ¦ Prova med kontrollmärket i kanten. Mer än 3 mm fel: kalibrera om
+- Buy a new camera ¦ Köp en ny kamera
+= One degree of tilt at a height of two metres is 35 mm on the belt. No eye sees it, but every suction cup does. ¦ En grads lutning på två meters höjd är 35 mm på bandet. Inget öga ser det, men varje sugkopp märker det.
+> On the last night there is a parcel in cage 3 with your name on it. Inside is one of the first suction cups, worn out, on a small wooden plate. ¦ Sista natten ligger det ett paket i bur 3 med ditt namn på. I det ligger en av de första sugkopparna, utsliten, på en liten träplatta.

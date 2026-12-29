@@ -1,0 +1,531 @@
+slug: forest-project
+name: Thirty small computers in the forest ¦ Trettio små datorer i skogen
+tag: Forest project ¦ Skogsprojektet
+title: Linux project: thirty fire-watch computers without a power socket ¦ Linuxprojekt: trettio brandvakter utan eluttag
+desc: A real-life Linux project in 11 steps: build one image, make services that heal themselves, survive bad networks, update thirty machines and find the silent one. ¦ Ett Linuxprojekt som på riktigt i 11 steg: bygg en avbild, gör tjänster som lagar sig själva, tål dåligt nät, uppdatera trettio maskiner och hitta den tysta.
+lead: Norrskogens Brandvakt has set up thirty masts with a camera, a smoke sensor and a small Linux computer. They run on sun and mobile network, up to nine kilometres from the nearest road. Every week some of them fall silent, and somebody has to walk there. You are going to see to it that nobody has to. ¦ Norrskogens Brandvakt har satt upp trettio master med kamera, röksensor och en liten Linuxdator. De går på sol och mobilnät, upp till nio kilometer från närmaste väg. Varje vecka tystnar några av dem, och någon måste gå dit. Du ska se till att ingen behöver det.
+short: Thirty Linux computers on masts, with sun, mobile network and nine kilometres to the road. In 11 steps you make them look after themselves. ¦ Trettio Linuxdatorer på master, med sol, mobilnät och nio kilometer till vägen. I 11 steg får du dem att sköta sig själva.
+tile: Thirty Linux computers nobody can reach on foot in a hurry: make them heal themselves. ¦ Trettio Linuxdatorer som ingen når till fots i en hast: få dem att laga sig själva.
+can: Build one image that becomes thirty different machines; Write a service that starts again by itself; Save data when the network is gone, and send it later; Make a memory card last for years; Reach machines without a single open port; Give thirty machines the same command, safely; Update in waves, with a way back; Find the machine that has fallen silent ¦ Bygga en avbild som blir trettio olika maskiner; Skriva en tjänst som startar om sig själv; Spara data när nätet är borta, och skicka den senare; Få ett minneskort att hålla i åratal; Nå maskiner utan en enda öppen port; Ge trettio maskiner samma kommando, säkert; Uppdatera i vågor, med en väg tillbaka; Hitta maskinen som har tystnat
+need: the terminal, files and permissions. The levels Start and Foundation are enough. ¦ terminalen, filer och rättigheter. Nivåerna Start och Grund räcker.
+note: Norrskogens Brandvakt is made up, and all addresses and numbers are chosen for teaching. If you see a fire in real life, call the emergency number, 112 in Sweden. ¦ Norrskogens Brandvakt är påhittad, och alla adresser och siffror är valda för undervisning. Ser du en brand på riktigt, ring 112.
+art: A mast with a solar panel and a camera above a spruce forest ¦ En mast med solpanel och kamera ovanför en granskog
+fact: 30 | {{masts with a computer¦master med en dator}}
+fact: 9 km | {{to the nearest road, at most¦till närmaste väg, som mest}}
+fact: 4 | {{fall silent every week¦tystnar varje vecka}}
+fact: 0 | {{power sockets¦eluttag}}
+ref: https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html | systemd.service | {{Everything a service file can contain, also the watchdog.¦Allt en tjänstefil kan innehålla, även vakthunden.}}
+ref: https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html | systemd.timer | {{Jobs that run at certain times.¦Jobb som körs vid vissa tider.}}
+ref: https://www.wireguard.com/quickstart/ | WireGuard | {{The encrypted tunnel, explained by those who made it.¦Den krypterade tunneln, förklarad av dem som gjorde den.}}
+ref: https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_strategies.html | Ansible: strategies | {{How to update a few machines at a time.¦Hur du uppdaterar några maskiner i taget.}}
+ref: https://www.gnu.org/software/bash/manual/bash.html | Bash manual | {{The whole language, from those who write it.¦Hela språket, från dem som skriver det.}}
+@@hero
+<path class="gr" d="M0 296h520v24H0z"/><path class="gr" d="M20 296l40-96 40 96zM88 296l34-80 34 80zM330 296l44-108 44 108zM404 296l36-86 36 86z"/><path class="dk" d="M58 236l26 60H32zM374 230l30 66h-60z"/><path class="dk" d="M252 60h12v236h-12z"/><path class="ln" d="M258 296l-46-120M258 296l46-120M234 236h48M242 200h32"/><path class="bx" d="M226 120h64v52h-64z"/><path class="oo" d="M236 130h18v10h-18z"/><path class="ln th" d="M236 150h44M236 160h30"/>
+<path class="dk" d="M150 60l84-20v54l-84 20z"/><path class="ln wl th" d="M178 53v54M206 47v54M150 87l84-20"/><path class="bx" d="M272 62h52v28h-52z"/><circle class="oo" cx="324" cy="76" r="12"/><path class="ln ds" d="M340 66L460 20M340 88L460 140"/><path class="ln or" d="M258 60V34M244 30a20 20 0 0 1 28 0M234 18a34 34 0 0 1 48 0"/>
+@@end
+
++++ One that works ¦ En som fungerar
+: Before there are thirty, there must be one that you trust. ¦ Innan det blir trettio måste det finnas en som du litar på.
+## forest-one-box | The box on the kitchen table ¦ Lådan på köksbordet | 20
+You have been given a box from mast 14, which fell silent in July. Do not look for what is wrong yet. Look at what it **is**: what processor, how much memory, which disk, and what did it say last before it died? ¦ Du har fått en låda från mast 14, som tystnade i juli. Leta inte efter felet än. Titta på vad den **är**: vilken processor, hur mycket minne, vilken disk, och vad sa den sist innan den dog?
+~~~sh Get to know the box. ¦ Lär känna lådan.
+@cmd uname -m
+aarch64
+@cmd free -m
+              total   used   free
+Mem:           1893    412   1204
+@cmd lsblk
+NAME         SIZE  TYPE  MOUNTPOINT
+mmcblk0     29.7G  disk
+|-mmcblk0p1  512M  part  /boot
+`-mmcblk0p2 29.2G  part  /
+@cmd (?:sudo )?journalctl -b -1(?: -n \d+)?(?: --no-pager)?
+Jul 19 02:14:07 mast14 kernel: mmcblk0: error -110 sending status command
+Jul 19 02:14:09 mast14 kernel: EXT4-fs error (device mmcblk0p2)
+Jul 19 02:14:09 mast14 kernel: Remounting filesystem read-only
+@cmd (?:sudo )?dmesg(?: \| tail)?
+[    2.11] mmc0: new high speed SDHC card
+@goal Which processor? `uname -m` ¦ Vilken processor? `uname -m` :: out aarch64
+@goal How much memory? `free -m` ¦ Hur mycket minne? `free -m` :: out 1893
+@goal What is the disk? `lsblk` ¦ Vad är disken för något? `lsblk` :: out mmcblk0
+@goal The last words before it died: `journalctl -b -1` ¦ De sista orden innan den dog: `journalctl -b -1` :: out Remounting filesystem read-only
+@solution
+uname -m
+free -m
+lsblk
+journalctl -b -1
+~~~
+? What killed mast 14? ¦ Vad dödade mast 14?
+- The mobile network ¦ Mobilnätet
++ The memory card wore out. The system protected itself by stopping all writing ¦ Minneskortet blev utslitet. Systemet skyddade sig genom att sluta skriva
+- Lightning ¦ Blixten
+= A cheap card can only be written to a certain number of times. In step 5 you will find out who was writing so much. ¦ Ett billigt kort går bara att skriva till ett visst antal gånger. I steg 5 tar du reda på vem som skrev så mycket.
+~~~sort Must work without people | May wait until someone walks there ¦ Måste fungera utan människor | Får vänta tills någon går dit
+Start again after a power cut ¦ Starta igen efter strömavbrott = 1
+Clean the camera lens ¦ Putsa kameralinsen = 2
+Find its way back when the network has been gone ¦ Hitta tillbaka när nätet varit borta = 1
+Change a broken battery ¦ Byta ett trasigt batteri = 2
+Undo an update that went wrong ¦ Ångra en uppdatering som gick fel = 1
+~~~
+@@form mast | {{Form: card for a mast¦Blankett: kort för en mast}}
+| {{Name and position¦Namn och position}} | . |
+| {{Way there: road, path, key¦Väg dit: bilväg, stig, nyckel}} | . |
+| {{Serial number and SIM card¦Serienummer och simkort}} | . |
+| {{Image version and date¦Avbildens version och datum}} | . |
+### {{Visits¦Besök}}
+| {{Date¦Datum}} | {{Why¦Varför}} | {{What was done¦Vad gjordes}} | {{Could it have been avoided?¦Hade det gått att undvika?}} |
+| . | . | . | . |
+| . | . | . | . |
+| . | . | . | . |
+@@end
+## forest-the-image | One image, thirty machines ¦ En avbild, trettio maskiner | 25
+Somebody has set up the boxes by hand, one per evening. No two are alike. You make **one** image that is written to every card. But if all thirty are exactly alike, they have the same name and the same keys. So the machine must find out at first start who it is. ¦ Någon har ställt in lådorna för hand, en per kväll. Inga två är lika. Du gör **en** avbild som skrivs till alla kort. Men är alla trettio exakt lika har de samma namn och samma nycklar. Därför måste maskinen vid första starten ta reda på vem den är.
+~~~sh Write `firstboot.sh`: find the serial number in the list and write the right name in `hostname`. ¦ Skriv `firstboot.sh`: hitta serienumret i listan och skriv rätt namn i `hostname`.
+@file serial
+10000000a1b2c3d4
+@file masts.csv
+10000000ffee0011,mast01
+10000000a1b2c3d4,mast14
+100000005566aabb,mast22
+@goal Which serial number does the machine have? ¦ Vilket serienummer har maskinen? :: out 10000000a1b2c3d4
+@goal The script `firstboot.sh` exists and can be run ¦ Skriptet `firstboot.sh` finns och går att köra :: mode firstboot.sh 755
+@goal After running, `hostname` contains `mast14` ¦ Efter körning innehåller `hostname` texten `mast14` :: is hostname mast14
+@goal And no other name ¦ Och inget annat namn :: lacks hostname mast01
+@solution
+cat serial
+echo 'grep "$(cat serial)" masts.csv | cut -d, -f2 > hostname' > firstboot.sh
+chmod 755 firstboot.sh
+./firstboot.sh
+cat hostname
+~~~
+~~~sort The same on all | Its own on each ¦ Samma på alla | Egen på var och en
+Programs and versions ¦ Program och versioner = 1
+SSH host keys ¦ SSH-värdnycklar = 2
+Name ¦ Namn = 2
+`/etc/machine-id` ¦ `/etc/machine-id` = 2
+Time zone ¦ Tidszon = 1
+Key for the tunnel ¦ Nyckel till tunneln = 2
+~~~
+? Why must the key for the tunnel not be in the image? ¦ Varför får nyckeln till tunneln inte ligga i avbilden?
+- It takes up space ¦ Den tar plats
++ Whoever steals one box would have the key to all thirty ¦ Den som stjäl en låda skulle ha nyckeln till alla trettio
+- It becomes too slow ¦ Det blir för långsamt
+= Boxes in a forest are stolen. Then you should be able to block **one** key and carry on. ¦ Lådor i en skog blir stulna. Då ska du kunna spärra **en** nyckel och gå vidare.
+## forest-the-service | A program that gets up again ¦ Ett program som reser sig igen | 25
+The watch program was started from a file called `start_everything.sh`. If it crashed, it stayed down. Now **systemd** looks after it: starts it, starts it again after a crash, and even when it has frozen without crashing. The last one is called a **watchdog**: the program must report every 30 seconds, otherwise it is restarted. ¦ Vaktprogrammet startades från en fil som hette `start_everything.sh`. Kraschade det låg det kvar. Nu sköter **systemd** om det: startar det, startar om det efter en krasch, och till och med när det har fryst utan att krascha. Det sista kallas **vakthund**: programmet måste höra av sig var 30:e sekund, annars startas det om.
+@@file firewatch.service show | {{The service file¦Tjänstefilen}}
+[Unit]
+Description=Fire watch: camera and smoke sensor
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+User=watch
+ExecStart=/opt/watch/watch.py
+Restart=always
+RestartSec=5
+WatchdogSec=30
+MemoryMax=400M
+
+[Install]
+WantedBy=multi-user.target
+@@end
+~~~fill Read the file. ¦ Läs filen.
+After how many seconds without a sign of life is it restarted? ¦ Efter hur många sekunder utan livstecken startas det om? = 30
+Which user does it run as? ¦ Vilken användare kör det som? = watch
+Which line stops it from eating all the memory? ¦ Vilken rad hindrar det från att äta allt minne? = MemoryMax|MemoryMax=400M
+~~~
+~~~sh The service will not start. Find the reason, correct it and check. ¦ Tjänsten vill inte starta. Hitta orsaken, rätta och kontrollera.
+@file /opt/watch/watch.py 644 watch
+#!/usr/bin/env python3
+import sdnotify, camera
+@cmd systemctl status firewatch(?: --no-pager)?
+firewatch.service - Fire watch: camera and smoke sensor
+   Active: activating (auto-restart) (Result: exit-code)
+  Process: ExecStart=/opt/watch/watch.py (code=exited, status=203/EXEC)
+@cmd (?:sudo )?journalctl -u firewatch(?: .*)?
+firewatch.service: Failed at step EXEC spawning /opt/watch/watch.py: Permission denied
+@rootcmd systemctl restart firewatch
+@cmd systemctl status firewatch(?: --no-pager)? | after chmod.*[\s\S]*systemctl restart firewatch
+firewatch.service - Fire watch: camera and smoke sensor
+   Active: active (running)
+   Status: "watching, last picture 2 s ago"
+@goal What does it say? `systemctl status firewatch` ¦ Vad säger den? `systemctl status firewatch` :: out 203/EXEC
+@goal What does the log say? `journalctl -u firewatch` ¦ Vad säger loggen? `journalctl -u firewatch` :: out Permission denied
+@goal The file can be run ¦ Filen går att köra :: mode /opt/watch/watch.py 755
+@goal Restart it ¦ Starta om den :: ran systemctl restart firewatch
+@solution
+systemctl status firewatch
+journalctl -u firewatch
+sudo chmod 755 /opt/watch/watch.py
+sudo systemctl restart firewatch
+systemctl status firewatch
+~~~
+? `StartLimitIntervalSec=0` turns off the rule that systemd gives up after five quick attempts. Why do you want that here? ¦ `StartLimitIntervalSec=0` stänger av regeln att systemd ger upp efter fem snabba försök. Varför vill du det här?
+- To start faster ¦ För att starta snabbare
++ Nobody is there to start it again. It must carry on trying until the camera has woken up ¦ Ingen finns på plats och startar om. Den måste fortsätta försöka tills kameran har vaknat
+- It is always best ¦ Det är alltid bäst
+= On an ordinary server you would rather have it stop and call you. Good settings depend on where the machine is. ¦ På en vanlig server vill du hellre att den stannar och ringer dig. Bra inställningar beror på var maskinen står.
++++ Survive in the forest ¦ Överleva i skogen
+: No network, worn cards and dark weeks in December. ¦ Inget nät, slitna kort och mörka veckor i december.
+## forest-no-network | When the network is gone ¦ När nätet är borta | 25
+In the valley the mobile network disappears when it snows. The old program threw away all readings that could not be sent. The new one puts them in a queue on the disk first, and removes them **only** when the receiver has said that it has them. ¦ I dalen försvinner mobilnätet när det snöar. Det gamla programmet kastade alla mätvärden som inte gick att skicka. Det nya lägger dem först i en kö på disken, och tar bort dem **först** när mottagaren har sagt att den har fått dem.
+~~~py Write `send_all(queue, send)`. Send the oldest first. `send(x)` gives `True` when the receiver has confirmed. Stop at the first that fails. Give back those that are left. ¦ Skriv `send_all(queue, send)`. Skicka det äldsta först. `send(x)` ger `True` när mottagaren har bekräftat. Stanna vid det första som misslyckas. Ge tillbaka det som är kvar.
+def send_all(queue, send):
+    for x in queue:
+        send(x)
+    return []
+
+received = []
+def bad_network(x):
+    if len(received) == 2:
+        return False
+    received.append(x)
+    return True
+
+print("left:", send_all(["02:10", "02:20", "02:30", "02:40"], bad_network))
+print("received:", received)
+--- check
+got = []
+def net(x):
+    if len(got) == 2: return False
+    got.append(x); return True
+EQ('send_all([1, 2, 3, 4], net)', [3, 4])
+EQ('got', [1, 2])
+EQ('send_all([], net)', [])
+EQ('send_all([7, 8], lambda x: True)', [])
+--- solution
+def send_all(queue, send):
+    for i, x in enumerate(queue):
+        if not send(x):
+            return queue[i:]
+    return []
+
+received = []
+def bad_network(x):
+    if len(received) == 2:
+        return False
+    received.append(x)
+    return True
+
+print("left:", send_all(["02:10", "02:20", "02:30", "02:40"], bad_network))
+print("received:", received)
+~~~
+~~~calc How long can it be alone? ¦ Hur länge klarar den sig ensam?
+One reading a minute of 200 bytes. How many MB (1,000,000 bytes) in 30 days? ¦ Ett mätvärde i minuten på 200 byte. Hur många MB (1 000 000 byte) på 30 dagar? = 8.64 ± 0.01 MB
+One picture every 10 minutes of 400 kB. How many GB in 30 days? ¦ En bild var tionde minut på 400 kB. Hur många GB på 30 dagar? = 1.73 ± 0.01 GB
+~~~
+? The network has been gone for two days and comes back. Smoke is seen right now. What is sent first? ¦ Nätet har varit borta i två dygn och kommer tillbaka. Just nu syns rök. Vad skickas först?
+- The oldest, order is order ¦ Det äldsta, ordning är ordning
++ The alarm. It has a queue of its own that goes before everything else ¦ Larmet. Det har en egen kö som går före allt annat
+- The pictures, they are the largest ¦ Bilderna, de är störst
+= Two queues: alarms and the rest. Otherwise the fire waits behind 288 pictures of snow. ¦ Två köer: larm och resten. Annars väntar branden bakom 288 bilder på snö.
+? The receiver gets the same reading twice, because the confirmation was lost on the way. What do you do? ¦ Mottagaren får samma mätvärde två gånger, eftersom bekräftelsen kom bort på vägen. Vad gör du?
+- Stop sending confirmations ¦ Slutar skicka bekräftelser
++ Let the receiver recognise mast and time, and store it only once ¦ Låter mottagaren känna igen mast och tid, och spara det bara en gång
+- Nothing can be done ¦ Det går inte att göra något
+= Once too many can be cleaned up. Once too few is gone for ever. ¦ En gång för mycket går att städa bort. En gång för lite är borta för alltid.
+## forest-the-card | Who is writing so much? ¦ Vem skriver så mycket? | 25
+Mast 14 died after 14 months. A card of this kind stands about 20 TB of writing. Measure how much is written, who does it, and move what is not needed into the memory. ¦ Mast 14 dog efter 14 månader. Ett kort av den här sorten tål ungefär 20 TB skrivningar. Mät hur mycket som skrivs, vem som gör det, och flytta det som inte behövs till minnet.
+~~~sh Find the largest writer, and move its files to memory (`tmpfs`). ¦ Hitta den som skriver mest, och flytta dess filer till minnet (`tmpfs`).
+@file /etc/fstab
+/dev/mmcblk0p2  /  ext4  defaults  0  1
+@file writes.txt
+watch.py      /var/lib/watch      310
+journald      /var/log/journal    1900
+camera        /var/cache/frames   44800
+timesyncd     /var/lib/systemd    2
+@rootcmd mount -a
+@cmd findmnt /var/cache/frames | after mount -a
+TARGET             SOURCE  FSTYPE  OPTIONS
+/var/cache/frames  tmpfs   tmpfs   rw,noatime,size=256M
+@goal Column 3 is MB per day. Print only the name of the largest ¦ Kolumn 3 är MB per dygn. Skriv bara namnet på den största :: only camera
+@goal Add a line to `/etc/fstab`: `tmpfs /var/cache/frames tmpfs noatime,size=256M 0 0` ¦ Lägg till en rad i `/etc/fstab`: `tmpfs /var/cache/frames tmpfs noatime,size=256M 0 0` :: has /etc/fstab tmpfs /var/cache/frames tmpfs
+@goal Turn it on with `mount -a` and look: `findmnt /var/cache/frames` ¦ Slå på det med `mount -a` och titta: `findmnt /var/cache/frames` :: out size=256M
+@solution
+sort -k3 -n writes.txt | tail -1 | awk '{print $1}'
+echo 'tmpfs /var/cache/frames tmpfs noatime,size=256M 0 0' | sudo tee -a /etc/fstab
+sudo mount -a
+findmnt /var/cache/frames
+~~~
+~~~calc How long does the card last? ¦ Hur länge håller kortet?
+Before: 47 GB a day. Days until 20,000 GB? ¦ Före: 47 GB om dagen. Dagar till 20 000 GB? = 425.5 ± 1
+After: 2.2 GB a day. Years? ¦ Efter: 2,2 GB om dagen. År? = 24.9 ± 0.2
+~~~
+? 425 days is 14 months. What does it mean that the calculation agrees with mast 14? ¦ 425 dagar är 14 månader. Vad betyder det att uträkningen stämmer med mast 14?
+- Pure chance ¦ Ren slump
++ That the explanation holds, and that masts 15 to 30 are next, in the order they were put up ¦ Att förklaringen håller, och att mast 15 till 30 står på tur, i den ordning de sattes upp
+- That the card was faulty from the start ¦ Att kortet var trasigt från början
+= A good explanation says something about what will happen next. Then you can get there first. ¦ En bra förklaring säger något om vad som händer härnäst. Då kan du hinna före.
+? What do you lose by keeping the pictures in memory? ¦ Vad förlorar du på att ha bilderna i minnet?
+- Nothing ¦ Inget
++ At a power cut the latest, unsent pictures disappear. So alarm pictures are still written to the card ¦ Vid strömavbrott försvinner de senaste, oskickade bilderna. Därför skrivs larmbilder ändå till kortet
+- The computer becomes slower ¦ Datorn blir långsammare
+= Every choice costs something. Write down what, so that no one is surprised. ¦ Varje val kostar något. Skriv ner vad, så att ingen blir överraskad.
+## forest-dark-weeks | The dark weeks ¦ De mörka veckorna | 25
+In December the sun gives almost nothing. The box must know how much power it has left and do less: fewer pictures, sleep at night, but **never** switch off the smoke sensor. ¦ I december ger solen nästan inget. Lådan måste veta hur mycket ström den har kvar och göra mindre: färre bilder, sova på natten, men **aldrig** stänga av röksensorn.
+~~~calc The battery holds 480 Wh. ¦ Batteriet rymmer 480 Wh.
+The box uses 5 W all the time. How many hours without sun? ¦ Lådan drar 5 W hela tiden. Hur många timmar utan sol? = 96 ± 0 h
+In saving mode it uses 1.5 W. How many days? ¦ I sparläge drar den 1,5 W. Hur många dygn? = 13.3 ± 0.1
+A 100 W panel gives 0.4 hours of full sun a day in December. Energy per day? ¦ En panel på 100 W ger 0,4 timmar full sol om dagen i december. Energi per dygn? = 40 ± 0 Wh
+Is that enough for saving mode? How much is used per day? ¦ Räcker det till sparläget? Hur mycket går åt per dygn? = 36 ± 0 Wh
+~~~
+~~~sh Write `power.sh` that reads the percentage in `battery` and prints `normal` (50 or more), `save` (20 to 49) or `smoke-only` (below 20). Test with several values. ¦ Skriv `power.sh` som läser procenten i `battery` och skriver `normal` (50 eller mer), `save` (20 till 49) eller `smoke-only` (under 20). Prova med flera värden.
+@file battery
+64
+@goal It can be run ¦ Den går att köra :: mode power.sh 755
+@goal At 64: only `normal` ¦ Vid 64: bara `normal` :: only normal
+@goal At 35: only `save` ¦ Vid 35: bara `save` :: only save
+@goal At 12: only `smoke-only` ¦ Vid 12: bara `smoke-only` :: only smoke-only
+@solution
+echo "awk '{ if (\$1 >= 50) print \"normal\"; else if (\$1 >= 20) print \"save\"; else print \"smoke-only\" }' battery" > power.sh
+chmod 755 power.sh
+./power.sh
+echo 35 > battery
+./power.sh
+echo 12 > battery
+./power.sh
+~~~
+@@file power.timer show | {{Runs the check every ten minutes¦Kör kontrollen var tionde minut}}
+[Unit]
+Description=Check the battery
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=10min
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target
+@@end
+? The battery goes up and down around 50 %. The box jumps between the modes every ten minutes. How do you stop it? ¦ Batteriet pendlar kring 50 %. Lådan hoppar mellan lägena var tionde minut. Hur stoppar du det?
+- Check less often ¦ Kolla mer sällan
++ Two limits: save below 50, normal again only above 60 ¦ Två gränser: spara under 50, normalt igen först över 60
+- Remove saving mode ¦ Ta bort sparläget
+= It is called **hysteresis**. The thermostat at home does exactly the same. ¦ Det kallas **hysteres**. Termostaten hemma gör precis likadant.
++++ Look after all thirty ¦ Sköta alla trettio
+: One command, thirty machines, and always a way back. ¦ Ett kommando, trettio maskiner, och alltid en väg tillbaka.
+## forest-the-tunnel | No open doors ¦ Inga öppna dörrar | 25
+The old boxes had SSH open on the mobile network. In the log for mast 03 there are 41,000 login attempts in a month. Now the boxes **call home** instead, through an encrypted tunnel with WireGuard. No port is open on the mobile side at all. ¦ De gamla lådorna hade SSH öppet mot mobilnätet. I loggen för mast 03 finns 41 000 inloggningsförsök på en månad. Nu **ringer lådorna hem** i stället, genom en krypterad tunnel med WireGuard. Ingen port är öppen mot mobilnätet alls.
+@@draw 860 260 | {{The boxes call home¦Lådorna ringer hem}} | {{All traffic starts from the forest. You reach a box through the tunnel, by its address inside.¦All trafik börjar i skogen. Du når en låda genom tunneln, på dess adress därinne.}}
+r 10 10 300 240 | {{The forest¦Skogen}}
+b 40 60 180 50 | mast01 | 10.66.0.1
+b 40 120 180 50 | mast02 | 10.66.0.2
+b 40 180 180 50 | mast30 | 10.66.0.30
+b 420 110 180 70 dk | {{Home server¦Hemserver}} | 10.66.0.254
+b 700 110 140 70 | {{You¦Du}}
+l or | M220 85H360V145H420
+l or | M220 145H420
+l or | M220 205H360V145H420
+l | M700 145H600
+t 345 44 s | {{mobile network¦mobilnät}}
+@@end
+~~~sh Finish the settings for mast 14 and check. The home server is `vpn.example:51820`, and the box must send a sign of life every 25 seconds. ¦ Gör klart inställningarna för mast 14 och kontrollera. Hemservern är `vpn.example:51820`, och lådan ska skicka ett livstecken var 25:e sekund.
+@file wg0.conf
+[Interface]
+Address = 10.66.0.14/32
+PrivateKey = (own key, made on the box)
+
+[Peer]
+PublicKey = homeserverkey=
+AllowedIPs = 10.66.0.254/32
+@rootcmd wg-quick up \S*wg0(?:\.conf)?
+interface wg0 is up
+@rootcmd wg show(?: wg0)?
+interface: wg0
+peer: homeserverkey=
+  latest handshake: (none)
+@rootcmd wg show(?: wg0)? | after wg-quick up
+interface: wg0
+peer: homeserverkey=
+  endpoint: vpn.example:51820
+  latest handshake: 4 seconds ago
+@rootcmd ss -tlnp
+LISTEN  10.66.0.14:22  sshd
+@goal Add `Endpoint = vpn.example:51820` ¦ Lägg till `Endpoint = vpn.example:51820` :: has wg0.conf Endpoint = vpn.example:51820
+@goal Add `PersistentKeepalive = 25` ¦ Lägg till `PersistentKeepalive = 25` :: has wg0.conf PersistentKeepalive = 25
+@goal Only you may read the file: 600 ¦ Bara du får läsa filen: 600 :: mode wg0.conf 600
+@goal Start it: `sudo wg-quick up ./wg0.conf`, then `sudo wg show` ¦ Starta: `sudo wg-quick up ./wg0.conf`, sedan `sudo wg show` :: out 4 seconds ago
+@goal SSH only listens inside the tunnel: `sudo ss -tlnp` ¦ SSH lyssnar bara inne i tunneln: `sudo ss -tlnp` :: out 10.66.0.14:22
+@solution
+echo 'Endpoint = vpn.example:51820' >> wg0.conf
+echo 'PersistentKeepalive = 25' >> wg0.conf
+chmod 600 wg0.conf
+sudo wg-quick up ./wg0.conf
+sudo wg show
+sudo ss -tlnp
+~~~
+? `AllowedIPs = 10.66.0.254/32`. What does that protect against if mast 14 is stolen? ¦ `AllowedIPs = 10.66.0.254/32`. Vad skyddar det mot om mast 14 blir stulen?
+- That it is stolen ¦ Att den blir stulen
++ Not enough alone: the home server must also only let it reach what it needs, and never the other masts ¦ Inte tillräckligt ensamt: hemservern måste också bara släppa den till det den behöver, och aldrig till de andra masterna
+- Everything ¦ Allt
+= The thief can change the file on the box. Rules that protect must be where the thief is not. ¦ Tjuven kan ändra filen på lådan. Regler som skyddar måste finnas där tjuven inte är.
+## forest-thirty-at-once | The same question to thirty ¦ Samma fråga till trettio | 25
+"Which ones have less than 20 % disk left?" Logging in thirty times is not an answer. A loop is. But a loop with `rm` in it makes the same mistake thirty times in twenty seconds. ¦ "Vilka har mindre än 20 % disk kvar?" Att logga in trettio gånger är inget svar. En slinga är det. Men en slinga med `rm` i gör samma misstag trettio gånger på tjugo sekunder.
+~~~sh Ask all the masts in the list about their disk. ¦ Fråga alla master i listan om deras disk.
+@file masts.txt
+mast01
+mast02
+mast03
+mast04
+@cmd ssh (?:-o \S+ )*mast01 ["']?df(?: -h)?(?: /)?["']?
+/dev/mmcblk0p2   29G   11G   17G   40% /
+@cmd ssh (?:-o \S+ )*mast02 ["']?df(?: -h)?(?: /)?["']?
+/dev/mmcblk0p2   29G   26G    2G   93% /
+@cmd ssh (?:-o \S+ )*mast03 ["']?df(?: -h)?(?: /)?["']?
+/dev/mmcblk0p2   29G   12G   16G   43% /
+@cmd ssh (?:-o \S+ )*mast04 ["']?df(?: -h)?(?: /)?["']?
+ssh: connect to host mast04 port 22: Connection timed out
+@goal Test on one first: `ssh mast01 df /` ¦ Prova på en först: `ssh mast01 df /` :: out 40%
+@goal Then all of them, with a loop over `masts.txt` ¦ Sedan alla, med en slinga över `masts.txt` :: ran for
+@goal You found the one that is almost full ¦ Du hittade den som är nästan full :: out 93%
+@goal And the one that does not answer ¦ Och den som inte svarar :: out timed out
+@solution
+ssh mast01 df /
+for m in $(cat masts.txt); do echo $m; ssh $m df /; done
+~~~
+? Mast 04 did not answer. What should a good loop do? ¦ Mast 04 svarade inte. Vad ska en bra slinga göra?
+- Stop there ¦ Stanna där
++ Wait a few seconds at most, write it down and go on with the next ¦ Vänta högst några sekunder, skriva upp det och gå vidare till nästa
+- Skip it without saying anything ¦ Hoppa över den utan att säga något
+= `ssh -o ConnectTimeout=5`. With thirty machines, one is always out of reach. That must not stop the others, nor be hidden. ¦ `ssh -o ConnectTimeout=5`. Med trettio maskiner är alltid någon utom räckhåll. Det får inte stoppa de andra, och inte heller döljas.
+~~~order A change on all thirty. ¦ En ändring på alla trettio.
+Ask only, change nothing: how does it look now? ¦ Fråga bara, ändra inget: hur ser det ut nu?
+Do it on the test box on the kitchen table ¦ Gör det på provlådan på köksbordet
+Do it on **one** mast that is easy to walk to ¦ Gör det på **en** mast som är lätt att gå till
+Wait a day and look ¦ Vänta ett dygn och titta
+Do the rest, five at a time ¦ Gör resten, fem i taget
+Ask again: does everything look the same now? ¦ Fråga igen: ser allt likadant ut nu?
+~~~
+## forest-the-update | An update with a way back ¦ En uppdatering med en väg tillbaka | 30
+If an update kills the network on mast 22, somebody has to walk for four hours. So there are **two** systems on the card, A and B. You update the one that is asleep, start it, and if it does not manage to call home within ten minutes, the box goes back by itself. ¦ Om en uppdatering dödar nätet på mast 22 måste någon gå i fyra timmar. Därför finns det **två** system på kortet, A och B. Du uppdaterar det som sover, startar det, och om det inte lyckas ringa hem inom tio minuter går lådan tillbaka av sig själv.
+@@draw 860 230 | {{Two systems, one is always whole¦Två system, ett är alltid helt}} | {{The box approves itself first when it has reached home. Otherwise it starts the old one next time.¦Lådan godkänner sig själv först när den har nått hem. Annars startar den det gamla nästa gång.}}
+b 20 30 190 60 dk | {{System A¦System A}} | {{running, version 7¦kör, version 7}}
+b 20 140 190 60 | {{System B¦System B}} | {{asleep, gets 8¦sover, får 8}}
+b 310 140 200 60 | {{Start B, once¦Starta B, en gång}}
+b 610 140 230 60 dk | {{Home answers: keep B¦Hem svarar: behåll B}}
+b 610 30 230 60 | {{Silence: back to A¦Tystnad: åter till A}}
+l | M210 170H310
+l or | M510 170H610
+l ds | M510 160H560V60H610
+@@end
+~~~py Write `next_system(running, trial, home_answers)`. `trial` says that this is the first start of a new system. If it is a trial and home does not answer: change to the other one. Otherwise stay. Give back `(system, trial)` for the next start. ¦ Skriv `next_system(running, trial, home_answers)`. `trial` säger att det här är första starten av ett nytt system. Är det ett prov och hem inte svarar: byt till det andra. Stanna annars. Ge tillbaka `(system, trial)` för nästa start.
+def next_system(running, trial, home_answers):
+    return running, trial
+
+print(next_system("B", True, True))
+print(next_system("B", True, False))
+print(next_system("A", False, False))
+--- check
+EQ('next_system("B", True, True)', ("B", False))
+EQ('next_system("B", True, False)', ("A", False))
+EQ('next_system("A", True, False)', ("B", False))
+EQ('next_system("A", False, False)', ("A", False))
+EQ('next_system("B", False, True)', ("B", False))
+--- solution
+def next_system(running, trial, home_answers):
+    if trial and not home_answers:
+        return "A" if running == "B" else "B", False
+    return running, False
+
+print(next_system("B", True, True))
+print(next_system("B", True, False))
+print(next_system("A", False, False))
+~~~
+? A box that is already approved loses the network. Why must it **not** change system then? ¦ En låda som redan är godkänd tappar nätet. Varför får den då **inte** byta system?
+- It takes too long ¦ Det tar för lång tid
++ The network is gone because of the weather, not because of the system. It would jump back and forth in every snowfall ¦ Nätet är borta på grund av vädret, inte systemet. Den skulle hoppa fram och tillbaka vid varje snöfall
+- It may do that ¦ Det får den
+= "No network" only says something about the update right after the update. ¦ "Inget nät" säger bara något om uppdateringen precis efter uppdateringen.
+~~~sh Update in waves. The recipe takes `--limit` and stops by itself if someone in the wave fails. ¦ Uppdatera i vågor. Receptet tar `--limit` och stannar självt om någon i vågen misslyckas.
+@cmd ansible-playbook update\.yml --limit test
+test01 : ok=6 changed=3 failed=0
+@fail ansible-playbook update\.yml(?: --limit all)?
+Stop! Test box and one mast first.
+@cmd ansible-playbook update\.yml --limit mast01
+mast01 : ok=6 changed=3 failed=0
+@cmd ansible all -a ["']cat /etc/image-version["']
+test01 | 7
+mast01 | 7
+mast02 | 7
+mast03 | 7
+@cmd ansible all -a ["']cat /etc/image-version["'] | after --limit mast01
+test01 | 8
+mast01 | 8
+mast02 | 7
+mast03 | 7
+@goal Which versions are out there? `ansible all -a "cat /etc/image-version"` ¦ Vilka versioner finns ute? `ansible all -a "cat /etc/image-version"` :: out mast03 | 7
+@goal The test box: `ansible-playbook update.yml --limit test` ¦ Provlådan: `ansible-playbook update.yml --limit test` :: out test01 : ok=6
+@goal One mast: `--limit mast01` ¦ En mast: `--limit mast01` :: out mast01 : ok=6
+@goal Ask for the versions again ¦ Fråga efter versionerna igen :: out mast01 | 8
+@solution
+ansible all -a "cat /etc/image-version"
+ansible-playbook update.yml --limit test
+ansible-playbook update.yml --limit mast01
+ansible all -a "cat /etc/image-version"
+~~~
++++ Keep watch over the watch ¦ Vakta vakten
+: A mast that says nothing looks exactly like a mast without a fire. ¦ En mast som inget säger ser exakt ut som en mast utan brand.
+## forest-the-silent-one | The one that says nothing ¦ Den som inget säger | 25
+The most dangerous fault is not an alarm but **silence**. "No fire" and "the box is dead" look the same on the map. So every mast sends a sign of life every ten minutes, and it is the home server that raises the alarm when it is missing. ¦ Det farligaste felet är inte ett larm utan **tystnad**. "Ingen brand" och "lådan är död" ser likadant ut på kartan. Därför skickar varje mast ett livstecken var tionde minut, och det är hemservern som larmar när det uteblir.
+~~~sh Signs of life: mast, minutes since the last one, battery, version. ¦ Livstecken: mast, minuter sedan det senaste, batteri, version.
+@file alive.txt
+mast01 4 81 8
+mast02 7 77 8
+mast03 3 22 8
+mast04 190 64 7
+mast05 9 79 8
+mast06 45 15 8
+@goal Silent for more than 30 minutes: only the names ¦ Tysta i mer än 30 minuter: bara namnen :: only mast04|mast06
+@goal Battery under 25 but still alive (30 minutes or less): only the names ¦ Batteri under 25 men vid liv (30 minuter eller mindre): bara namnen :: only mast03
+@goal Who has not got version 8? Only the names ¦ Vem har inte version 8? Bara namnen :: only mast04
+@solution
+awk '$2 > 30 {print $1}' alive.txt
+awk '$2 <= 30 && $3 < 25 {print $1}' alive.txt
+awk '$4 != 8 {print $1}' alive.txt
+~~~
+? Mast 06 had 15 % battery and then fell silent. Mast 04 had 64 % and the old version. Which one do you walk to first? ¦ Mast 06 hade 15 % batteri och tystnade sedan. Mast 04 hade 64 % och gammal version. Vilken går du till först?
+- 06, it has the lowest battery ¦ 06, den har lägst batteri
++ 04. 06 will probably wake up by itself in the sun, 04 has no such explanation ¦ 04. 06 vaknar troligen själv i solen, 04 har ingen sådan förklaring
+- Neither ¦ Ingen
+= Bring a new card with version 8 and a battery anyway. Nobody wants to walk nine kilometres twice. ¦ Ta med ett nytt kort med version 8 och ett batteri ändå. Ingen vill gå nio kilometer två gånger.
+~~~sort Wake someone | Look in the morning | Only in the statistics ¦ Väck någon | Titta på morgonen | Bara i statistiken
+Smoke in two pictures in a row ¦ Rök på två bilder i rad = 1
+Five masts in the same valley fall silent at once ¦ Fem master i samma dal tystnar samtidigt = 1
+One mast has been silent for an hour in a snowstorm ¦ En mast har varit tyst i en timme i snöstorm = 2
+A box restarted at 03:12 and works ¦ En låda startade om 03:12 och fungerar = 3
+Battery 22 % ¦ Batteri 22 % = 2
+~~~
+## forest-handover | The day it burns ¦ Dagen då det brinner | 30
+On June 6 at 04:51, mast 19 sees smoke. At 04:52 the alarm is with the rescue service, with picture and position. At 05:20 the fire is as large as a football pitch, and it stays at that. The program worked for a year without anyone thinking about it. That is the point. ¦ Den 6 juni klockan 04:51 ser mast 19 rök. 04:52 är larmet hos räddningstjänsten, med bild och position. 05:20 är branden stor som en fotbollsplan, och större blir den inte. Programmet hade fungerat i ett år utan att någon tänkte på det. Det är hela poängen.
+~~~calc The year in figures. ¦ Året i siffror.
+30 masts were silent for 263 hours altogether, out of 30 × 8,760. Availability? ¦ 30 master var tysta i 263 timmar sammanlagt, av 30 × 8 760. Tillgänglighet? = 99.9 ± 0.01 %
+Before: 4 walks a week. This year: 11 in all. How many walks were saved in 52 weeks? ¦ Före: 4 vandringar i veckan. I år: 11 totalt. Hur många vandringar sparades på 52 veckor? = 197 ± 0
+~~~
+~~~do Hand over the forest ¦ Lämna över skogen
+- The image can be built from the files in Git by someone other than you ¦ Avbilden går att bygga från filerna i Git av någon annan än du
+- A spare box is ready, and it takes under an hour to turn it into any mast ¦ En reservlåda står klar, och det tar under en timme att göra den till vilken mast som helst
+- A stolen box can be shut out in one minute, and you have practised it ¦ En stulen låda går att stänga ute på en minut, och ni har övat det
+- A card for every mast: the way there, key, serial number ¦ Ett kort för varje mast: vägen dit, nyckel, serienummer
+- The alarm is tested every month, all the way to the person who answers ¦ Larmet provas varje månad, hela vägen till personen som svarar
+- Update calendar: small ones every month, never on a Friday, never when the fire risk is high ¦ Kalender för uppdateringar: små varje månad, aldrig på en fredag, aldrig när brandrisken är hög
+~~~
+? Why not update when the fire risk is high? ¦ Varför inte uppdatera när brandrisken är hög?
+- The computers get too warm ¦ Datorerna blir för varma
++ Every change is a small risk. You take it when the masts are needed the least ¦ Varje ändring är en liten risk. Den tar du när masterna behövs som minst
+- It is forbidden ¦ Det är förbjudet
+= The exception is a serious security hole. Then you weigh one risk against another, and write down why. ¦ Undantaget är ett allvarligt säkerhetshål. Då väger du en risk mot en annan, och skriver ner varför.
+@@form fleet | {{Form: looking after many machines¦Blankett: sköta många maskiner}}
+### {{Every week¦Varje vecka}}
+| {{Check¦Kontroll}} | {{Limit¦Gräns}} | {{Done by¦Gjort av}} |
+| {{Masts silent for more than 30 minutes¦Master tysta i mer än 30 minuter}} | 0 | . |
+| {{Lowest battery¦Lägsta batteri}} | 25 % | . |
+| {{Masts with an old version¦Master med gammal version}} | 0 | . |
+| . | . | . |
+### {{Updates¦Uppdateringar}}
+| {{Date¦Datum}} | {{Version¦Version}} | {{Wave: test, one, five, all¦Våg: prov, en, fem, alla}} | {{Went back?¦Gick tillbaka?}} |
+| . | . | . | . |
+| . | . | . | . |
+| . | . | . | . |
+@@end
+> The rescue leader wants to thank "whoever sat up and watched the screens all night". Nobody did. It was a memory card, a loop in Bash and a service that got up again 14 times. ¦ Räddningsledaren vill tacka "den som satt uppe och bevakade skärmarna hela natten". Det gjorde ingen. Det var ett minneskort, en slinga i Bash och en tjänst som reste sig igen 14 gånger.

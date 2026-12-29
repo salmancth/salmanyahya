@@ -10,9 +10,9 @@ can: Map an unknown server without breaking it; Find and close logins and ports 
 need: the terminal, files and permissions. The levels Start and Foundation are enough. ¦ terminalen, filer och rättigheter. Nivåerna Start och Grund räcker.
 note: Näsuddsposten is made up, and all addresses and numbers are chosen for teaching. Only work on servers that you have been given permission to work on. ¦ Näsuddsposten är påhittad, och alla adresser och siffror är valda för undervisning. Arbeta bara på servrar som du har fått tillstånd att arbeta på.
 art: A newspaper page beside a rack with a single server ¦ En tidningssida bredvid ett rack med en enda server
-fact: 40 000 | {{readers a day¦läsare om dagen}}
+fact: {{40,000¦40 000}} | {{readers a day¦läsare om dagen}}
 fact: 1 | {{server, no spare¦server, ingen reserv}}
-fact: 1 187 {{days¦dagar}} | {{since the last restart¦sedan senaste omstarten}}
+fact: {{1,187¦1 187}} {{days¦dagar}} | {{since the last restart¦sedan senaste omstarten}}
 fact: 0 | {{pages of documentation¦sidor dokumentation}}
 ref: https://documentation.ubuntu.com/server/ | Ubuntu Server | {{The official guide to Ubuntu as a server.¦Den officiella guiden till Ubuntu som server.}}
 ref: https://nginx.org/en/docs/http/ngx_http_proxy_module.html | nginx: proxy | {{Every setting for passing on traffic and for caching.¦Alla inställningar för att skicka vidare trafik och för cache.}}

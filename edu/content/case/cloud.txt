@@ -10,8 +10,8 @@ can: Translate a business problem into numbers that can be built for; Choose bet
 need: what a server and a network are, about the levels Start and Foundation. ¦ vad en server och ett nätverk är, ungefär nivåerna Start och Grund.
 note: Vidderbuss is made up, and all prices and numbers are chosen for teaching. The principles are the same with all the large cloud providers. Check their price lists before you promise a sum. ¦ Vidderbuss är påhittat, och alla priser och siffror är valda för undervisning. Principerna är desamma hos alla stora molnleverantörer. Kolla deras prislistor innan du lovar en summa.
 art: A bus on a mountain road under a cloud with servers ¦ En buss på en fjällväg under ett moln med servrar
-fact: 18 000 | {{want to buy in the first minute¦vill köpa första minuten}}
-fact: 6 200 | {{seats¦platser}}
+fact: {{18,000¦18 000}} | {{want to buy in the first minute¦vill köpa första minuten}}
+fact: {{6,200¦6 200}} | {{seats¦platser}}
 fact: 09:02 | {{when it crashed last year¦då det kraschade i fjol}}
 fact: 5 {{months¦månader}} | {{until the next release¦till nästa släpp}}
 ref: https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html | AWS Well-Architected | {{Questions to ask about every system in a cloud, whichever provider.¦Frågor att ställa om varje system i ett moln, oavsett leverantör.}}

@@ -1,0 +1,448 @@
+slug: school-project
+name: The school where nothing works at 08:10 ¦ Skolan där inget fungerar klockan 08:10
+tag: School project ¦ Skolprojektet
+title: IT project: rescue the IT support at a school with 620 pupils ¦ IT-projekt: rädda it-supporten på en skola med 620 elever
+desc: A real-life IT project in 11 steps: sort 140 tickets, find the morning fault, fix addresses and Wi-Fi, handle phishing, swap computers and measure it. ¦ Ett IT-projekt som på riktigt i 11 steg: sortera 140 ärenden, hitta morgonfelet, rätta adresser och wifi, hantera nätfiske, byta datorer och mäta.
+lead: Kastanjeängsskolan has 620 pupils, 58 teachers and one IT technician, who is now off sick with exhaustion. There are 140 open tickets, and every morning at 08:10 the network dies. You come in as a substitute on Monday. The first teacher is already waiting outside the door. ¦ Kastanjeängsskolan har 620 elever, 58 lärare och en it-tekniker, som nu är sjukskriven för utmattning. Det finns 140 öppna ärenden, och varje morgon klockan 08:10 dör nätet. Du kommer som vikarie på måndag. Den första läraren väntar redan utanför dörren.
+short: 620 pupils, 140 open tickets and a network that dies every morning. In 11 steps you go from putting out fires to an IT support that works without anyone burning out. ¦ 620 elever, 140 öppna ärenden och ett nät som dör varje morgon. I 11 steg går du från att släcka bränder till en it-support som fungerar utan att någon går sönder.
+tile: 140 open tickets and a network that dies every morning: from putting out fires to calm. ¦ 140 öppna ärenden och ett nät som dör varje morgon: från brandsläckning till lugn.
+can: Put a mountain of tickets in the right order; Ask questions that lead to the fault; Find a network fault that only shows in the morning; Plan addresses and Wi-Fi for hundreds of devices; Help someone who has clicked on the wrong link; Swap computers without stopping lessons; Write a guide that people really use; Show with numbers that it has got better ¦ Sätta ett berg av ärenden i rätt ordning; Ställa frågor som leder till felet; Hitta ett nätfel som bara syns på morgonen; Planera adresser och wifi för hundratals enheter; Hjälpa någon som har klickat på fel länk; Byta datorer utan att stoppa lektioner; Skriva en guide som folk verkligen använder; Visa med siffror att det har blivit bättre
+need: what an IP address is and how to find your way in a terminal. The level Start is enough for most of it. ¦ vad en ip-adress är och att hitta i en terminal. Nivån Start räcker till det mesta.
+note: Kastanjeängsskolan is made up, and all names, tickets and numbers are chosen for teaching. A real school also follows the rules on pupils' personal data and secrecy. ¦ Kastanjeängsskolan är påhittad, och alla namn, ärenden och siffror är valda för undervisning. En riktig skola följer också reglerna om elevers personuppgifter och sekretess.
+art: A school building with a clock showing ten past eight, and a stack of tickets ¦ En skolbyggnad med en klocka som visar tio över åtta, och en trave ärenden
+fact: 620 | {{pupils with a computer each¦elever med var sin dator}}
+fact: 140 | {{open tickets¦öppna ärenden}}
+fact: 08:10 | {{when the network dies¦då nätet dör}}
+fact: 1 | {{technician, off sick¦tekniker, sjukskriven}}
+ref: https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top | Microsoft: DHCP | {{How computers get their addresses, and how the pool is set.¦Hur datorer får sina adresser, och hur poolen ställs in.}}
+ref: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig | Microsoft: ipconfig | {{The first command to know when the network is acting up.¦Första kommandot att kunna när nätet krånglar.}}
+ref: https://learn.microsoft.com/en-us/autopilot/ | Microsoft: Windows Autopilot | {{Computers that set themselves up at first start.¦Datorer som ställer in sig själva vid första starten.}}
+ref: https://www.ncsc.gov.uk/guidance/phishing | NCSC: Phishing | {{Advice on false messages, for whole organisations.¦Råd om falska meddelanden, för hela organisationer.}}
+ref: https://www.imy.se/verksamhet/dataskydd/det-har-galler-enligt-gdpr/personuppgiftsincidenter/ | IMY: Personuppgiftsincidenter | {{What to do when personal data has gone astray.¦Vad du ska göra när personuppgifter har kommit på avvägar.}}
+@@hero
+<path class="gr" d="M0 286h520v34H0z"/><path class="bx" d="M30 150h300v136H30z"/><path class="bx" d="M136 82l44-40 44 40v204h-88z"/><circle class="bx" cx="180" cy="104" r="24"/><path class="ln or" d="M180 104v-15M180 104l16 6"/><path class="dk" d="M162 226h36v60h-36z"/><path class="dk" d="M48 172h30v32H48zM92 172h30v32H92zM238 172h30v32h-30zM282 172h30v32h-30zM48 230h30v32H48zM92 230h30v32H92zM238 230h30v32h-30zM282 230h30v32h-30z"/><path class="oo" d="M282 172h30v32h-30z"/><path class="ln" d="M180 42V16"/><path class="oo" d="M180 14h34l-9 9 9 9h-34z"/>
+<path class="bx" d="M376 244h112v42H376z"/><path class="bx" d="M384 202h112v42H384z"/><path class="bx" d="M372 160h112v42H372z"/><path class="oo" d="M382 118h112v42H382z"/><path class="ln th" d="M392 262h66M400 220h66M388 178h66M392 270h40M400 228h40M388 186h40"/><path class="ln wl th" d="M398 134h70M398 144h44"/><path class="ln ds" d="M330 190q20-14 38-14"/>
+@@end
+
++++ Stop the bleeding ¦ Stoppa blödningen
+: 140 tickets are not 140 faults. Sort first, repair afterwards. ¦ 140 ärenden är inte 140 fel. Sortera först, laga sedan.
+## school-first-morning | A queue outside the door ¦ En kö utanför dörren | 20
+There are five people waiting. Everyone says "it's urgent". If you help whoever shouts the loudest, the quiet fault that affects two hundred is left. Decide on two questions: **how many** does it affect, and **what stops** if we wait? ¦ Fem personer väntar. Alla säger "det är bråttom". Hjälper du den som ropar högst blir det tysta felet som drabbar tvåhundra kvar. Avgör med två frågor: **hur många** drabbas, och **vad stannar** om vi väntar?
+~~~order In which order do you take them? ¦ I vilken ordning tar du dem?
+The whole network has gone down, 620 pupils ¦ Hela nätet har gått ner, 620 elever
+The national test starts in 40 minutes, and one class cannot log in ¦ Nationella provet börjar om 40 minuter, och en klass kan inte logga in
+The headteacher's projector is broken, the meeting is at 14:00 ¦ Rektorns projektor är trasig, mötet är klockan 14:00
+A teacher wants a larger screen ¦ En lärare vill ha en större skärm
+~~~
+~~~sort Fix now | Give a time today | Put in the queue ¦ Fixa nu | Ge en tid i dag | Lägg i kön
+A teacher is standing in front of 28 pupils and cannot show the lesson ¦ En lärare står framför 28 elever och kan inte visa lektionen = 1
+The printer by the library is out of toner, there is another one 20 metres away ¦ Skrivaren vid biblioteket saknar toner, det finns en annan 20 meter bort = 3
+A pupil who needs text read aloud has a broken headset ¦ En elev som behöver uppläst text har ett trasigt headset = 1
+A new teacher starts tomorrow and has no account ¦ En ny lärare börjar i morgon och har inget konto = 2
+"My computer has been slow since August" ¦ "Min dator har varit seg sedan augusti" = 3
+~~~
+? "It's urgent!" says a teacher. What is the best reply? ¦ "Det är bråttom!" säger en lärare. Vilket är bästa svaret?
+- "Everything is urgent" ¦ "Allt är bråttom"
++ "What can't you do right now, and when do you need it?" ¦ "Vad kan du inte göra just nu, och när behöver du det?"
+- "Send an e-mail" ¦ "Skicka ett mejl"
+= You get the answer you need, and the person feels heard. Often they lower the urgency themselves. ¦ Du får svaret du behöver, och personen känner sig hörd. Ofta sänker de brådskan själva.
+> Put a note on the door: "In the corridor I forget. Write a ticket, then I promise to answer before lunch." And keep the promise. It takes three days before it works. ¦ Sätt en lapp på dörren: "I korridoren glömmer jag. Skriv ett ärende, så lovar jag svar före lunch." Och håll löftet. Det tar tre dagar innan det fungerar.
+@@form ticket | {{Form: a good ticket¦Blankett: ett bra ärende}}
+| {{Who and where (room)¦Vem och var (sal)}} | . |
+| {{What did you want to do?¦Vad ville du göra?}} | . |
+| {{What happened instead? Exact text¦Vad hände i stället? Exakt text}} | . |
+| {{Since when? Always or sometimes?¦Sedan när? Alltid eller ibland?}} | . |
+| {{Only you, or others too?¦Bara du, eller fler?}} | . |
+| {{What has already been tried?¦Vad är redan prövat?}} | . |
+### {{Filled in by IT¦Fylls i av it}}
+| {{How many are affected¦Hur många drabbas}} | {{What stops¦Vad stannar}} | {{Order 1–4¦Ordning 1–4}} | {{Promised time¦Lovad tid}} |
+| . | . | . | . |
+@@end
+## school-ticket-mountain | 140 tickets, or eleven faults ¦ 140 ärenden, eller elva fel | 25
+You do not read 140 tickets from top to bottom. You look for what is common. If 38 people write about the same thing, that is **one** problem with 38 witnesses. ¦ Du läser inte 140 ärenden uppifrån och ner. Du letar efter det gemensamma. Skriver 38 personer om samma sak är det **ett** problem med 38 vittnen.
+~~~sh The export from the ticket system: number, date, time, category, room. ¦ Exporten från ärendesystemet: nummer, datum, tid, kategori, sal.
+@file tickets.csv
+id;date;time;category;room
+101;2026-09-01;08:12;network;A12
+102;2026-09-01;08:13;network;A14
+103;2026-09-01;10:40;printer;LIB
+104;2026-09-02;08:11;network;A12
+105;2026-09-02;08:15;network;A10
+106;2026-09-02;13:05;password;B03
+107;2026-09-03;08:12;network;A14
+108;2026-09-03;09:20;password;B07
+109;2026-09-03;11:00;screen;C01
+110;2026-09-04;08:14;network;A11
+111;2026-09-04;12:30;printer;LIB
+112;2026-09-04;14:10;password;B02
+@goal How many tickets, not counting the heading? Only the number ¦ Hur många ärenden, utan rubriken? Bara talet :: only 12
+@goal Count per category, the largest first ¦ Räkna per kategori, störst först :: out 6 network
+@goal At which hour do the network faults come? Only the hours, each once ¦ Vilken timme kommer nätfelen? Bara timmarna, var och en en gång :: only 08
+@goal In which rooms? Each once ¦ I vilka salar? Var och en en gång :: only A10|A11|A12|A14
+@solution
+tail -n +2 tickets.csv | wc -l
+tail -n +2 tickets.csv | cut -d';' -f4 | sort | uniq -c | sort -rn
+grep network tickets.csv | cut -d';' -f3 | cut -d: -f1 | sort -u
+grep network tickets.csv | cut -d';' -f5 | sort -u
+~~~
+~~~calc The whole pile: 140 tickets. 62 network at 08:10, 31 passwords, 18 the library printer, the rest various. ¦ Hela högen: 140 ärenden. 62 nät klockan 08:10, 31 lösenord, 18 bibliotekets skrivare, resten blandat.
+How many percent disappear if the three largest are solved? ¦ Hur många procent försvinner om de tre största blir lösta? = 79.3 ± 0.2 %
+31 passwords at 12 minutes. How many hours? ¦ 31 lösenord à 12 minuter. Hur många timmar? = 6.2 ± 0.05 h
+~~~
+? All network tickets come from building A, just after 08:10. What have you learned? ¦ Alla nätärenden kommer från hus A, strax efter 08:10. Vad har du lärt dig?
+- That the computers in building A are bad ¦ Att datorerna i hus A är dåliga
++ Two clues: something in building A, and something that happens when everyone comes at once ¦ Två ledtrådar: något i hus A, och något som händer när alla kommer samtidigt
+- That the teachers complain a lot ¦ Att lärarna klagar mycket
+= Time and place are worth more than any error message. That is why the form asks for both. ¦ Tid och plats är värda mer än något felmeddelande. Därför frågar blanketten efter båda.
++++ Find the morning fault ¦ Hitta morgonfelet
+: The same fault every day is a gift. You know when to be there. ¦ Samma fel varje dag är en gåva. Du vet när du ska vara på plats.
+## school-ten-past-eight | Ten past eight in room A12 ¦ Tio över åtta i sal A12 | 25
+On Tuesday you are standing in A12 at 08:05 with a computer. At 08:12 hands go up. Work from the bottom to the top: cable or Wi-Fi, address, the router, name, the website. At the first step that fails, you stop. ¦ På tisdagen står du i A12 klockan 08:05 med en dator. 08:12 åker händerna upp. Arbeta nerifrån och upp: kabel eller wifi, adress, routern, namn, webbsidan. Vid första steget som misslyckas stannar du.
+~~~sh A pupil's computer that "has no internet". ¦ En elevs dator som "inte har internet".
+@cmd ipconfig(?: /all)?
+Wireless LAN adapter Wi-Fi:
+   Connection  : connected to KAS-PUPIL, signal 88%
+   IPv4 Address: 169.254.31.7
+   Subnet Mask : 255.255.0.0
+   Gateway     :
+@cmd ping (?:-n \d+ )?10\.20\.0\.1
+PING: transmit failed. General failure.
+@cmd ipconfig /renew
+An error occurred: unable to contact your DHCP server. Request has timed out.
+@cmd ping (?:-n \d+ )?(?:\S*\.example|8\.8\.8\.8)
+Ping request could not find host.
+@goal Which address does the computer have? `ipconfig` ¦ Vilken adress har datorn? `ipconfig` :: out 169.254.31.7
+@goal Can it reach the router? `ping 10.20.0.1` ¦ Når den routern? `ping 10.20.0.1` :: out General failure
+@goal Ask for a new address: `ipconfig /renew` ¦ Be om en ny adress: `ipconfig /renew` :: out unable to contact
+@solution
+ipconfig
+ping 10.20.0.1
+ipconfig /renew
+~~~
+? The signal is 88 %, but the address begins with 169.254. What does it mean? ¦ Signalen är 88 %, men adressen börjar på 169.254. Vad betyder det?
+- The Wi-Fi is too weak ¦ Wifi är för svagt
++ The computer asked for an address, got no answer and made one up ¦ Datorn bad om en adress, fick inget svar och hittade på en själv
+- The internet provider is down ¦ Internetleverantören ligger nere
+= 169.254 is always the same message: "I asked, and nobody answered." The fault lies with whoever hands out addresses, DHCP, or on the way there. ¦ 169.254 är alltid samma besked: "Jag frågade, och ingen svarade." Felet finns hos den som delar ut adresser, DHCP, eller på vägen dit.
+~~~order From the bottom to the top. ¦ Nerifrån och upp.
+Is it connected at all, by cable or Wi-Fi? ¦ Är den ansluten alls, med kabel eller wifi?
+Does it have a proper address? ¦ Har den en riktig adress?
+Does the router answer? ¦ Svarar routern?
+Does an address out on the internet answer? ¦ Svarar en adress ute på internet?
+Can names be translated into addresses (DNS)? ¦ Går namn att översätta till adresser (DNS)?
+Does the website itself work? ¦ Fungerar själva webbsidan?
+~~~
+> The teacher in A12 has restarted computers every morning for three weeks and thought it was their own fault. Tell them what it is, even before you have fixed it. ¦ Läraren i A12 har startat om datorer varje morgon i tre veckor och trott att felet var deras eget. Berätta vad det är, även innan du har lagat det.
+## school-out-of-addresses | The addresses have run out ¦ Adresserna är slut | 25
+On the server you find the pool: 10.20.0.50 to 10.20.0.250. It was set when the school had 90 computers. Now every pupil has a computer **and** a phone. And each address is on loan for 8 days, even if the phone that borrowed it has graduated. ¦ På servern hittar du poolen: 10.20.0.50 till 10.20.0.250. Den ställdes in när skolan hade 90 datorer. Nu har varje elev en dator **och** en telefon. Och varje adress är utlånad i 8 dygn, även om telefonen som lånade den har slutat nian.
+~~~sh Look at the DHCP server. ¦ Titta på DHCP-servern.
+@cmd Get-DhcpServerv4Scope
+ScopeId    Name     StartRange   EndRange     LeaseDuration
+10.20.0.0  Pupils   10.20.0.50   10.20.0.250  8.00:00:00
+@cmd Get-DhcpServerv4ScopeStatistics
+ScopeId    Free  InUse  PercentageInUse
+10.20.0.0  0     201    100
+@cmd Get-WinEvent -LogName DhcpAdminEvents(?: -MaxEvents \d+)?
+08:09:51  Warning  1376  Scope 10.20.0.0 has no addresses left
+@goal Which addresses may it hand out? `Get-DhcpServerv4Scope` ¦ Vilka adresser får den dela ut? `Get-DhcpServerv4Scope` :: out 10.20.0.250
+@goal How many are left? `Get-DhcpServerv4ScopeStatistics` ¦ Hur många är kvar? `Get-DhcpServerv4ScopeStatistics` :: out 100
+@goal Does the log say the same? `Get-WinEvent -LogName DhcpAdminEvents` ¦ Säger loggen samma sak? `Get-WinEvent -LogName DhcpAdminEvents` :: out no addresses left
+@solution
+Get-DhcpServerv4Scope
+Get-DhcpServerv4ScopeStatistics
+Get-WinEvent -LogName DhcpAdminEvents
+~~~
+~~~calc How many are needed? ¦ Hur många behövs?
+Addresses from .50 to .250, both included ¦ Adresser från .50 till .250, båda inräknade = 201 ± 0
+620 pupils with 2 devices each, and 30 % extra ¦ 620 elever med 2 enheter var, och 30 % extra = 1612 ± 0
+A /21 network has 2,048 addresses. How many can be used by devices? ¦ Ett /21-nät har 2 048 adresser. Hur många kan enheter använda? = 2046 ± 0
+~~~
+~~~py Write `fits(network, devices)` that says whether the network is large enough with 30 % extra. Use `ipaddress` and do not count the network's first and last address. ¦ Skriv `fits(network, devices)` som säger om nätet räcker med 30 % extra. Använd `ipaddress` och räkna inte nätets första och sista adress.
+import ipaddress
+
+def fits(network, devices):
+    return True
+
+for n in ("10.20.0.0/24", "10.20.0.0/22", "10.20.0.0/21"):
+    print(n, fits(n, 1240))
+--- check
+EQ('fits("10.20.0.0/24", 1240)', False)
+EQ('fits("10.20.0.0/22", 1240)', False)
+EQ('fits("10.20.0.0/21", 1240)', True)
+EQ('fits("192.168.1.0/24", 195)', True)
+EQ('fits("192.168.1.0/24", 196)', False)
+--- solution
+import ipaddress
+
+def fits(network, devices):
+    return ipaddress.ip_network(network).num_addresses - 2 >= devices * 1.3
+
+for n in ("10.20.0.0/24", "10.20.0.0/22", "10.20.0.0/21"):
+    print(n, fits(n, 1240))
+~~~
+? What can you do **today**, before the network is rebuilt? ¦ Vad kan du göra **i dag**, innan nätet byggs om?
+- Ask the pupils to stay at home ¦ Be eleverna stanna hemma
++ Shorten the loan time from 8 days to a few hours, so that forgotten addresses come back ¦ Korta lånetiden från 8 dygn till några timmar, så att glömda adresser kommer tillbaka
+- Restart the server every morning ¦ Starta om servern varje morgon
+= It gives you air for some weeks. Then you build it properly: a larger network, and phones on one of their own. ¦ Det ger dig luft i några veckor. Sedan bygger du ordentligt: ett större nät, och telefoner på ett eget.
+## school-wifi | Thirty in the same room ¦ Trettio i samma rum | 25
+The addresses are enough, but in A12 the video still stutters. All 28 pupils share **one** radio. Wi-Fi is like a conversation: only one can speak at a time on each channel. And the neighbouring classrooms are on the same channel. ¦ Adresserna räcker, men i A12 hackar filmen ändå. Alla 28 elever delar på **en** radio. Wifi är som ett samtal: bara en kan tala i taget på varje kanal. Och klassrummen bredvid ligger på samma kanal.
+@@draw 860 300 | {{Channels in building A¦Kanaler i hus A}} | {{Neighbours, also above and below, must have different channels. The numbers are for 5 GHz.¦Grannar, även ovanför och under, ska ha olika kanaler. Siffrorna gäller 5 GHz.}}
+r 10 10 840 280 | {{Building A¦Hus A}}
+b 40 60 180 80 | A20 | {{channel 52¦kanal 52}}
+b 240 60 180 80 | A21 | {{channel 100¦kanal 100}}
+b 440 60 180 80 | A22 | {{channel 36¦kanal 36}}
+b 640 60 180 80 | A23 | {{channel 116¦kanal 116}}
+b 40 180 180 80 dk | A10 | {{channel 36¦kanal 36}}
+b 240 180 180 80 dk | A11 | {{channel 116¦kanal 116}}
+b 440 180 180 80 dk | A12 | {{channel 52¦kanal 52}}
+b 640 180 180 80 dk | A14 | {{channel 100¦kanal 100}}
+@@end
+~~~py Check the plan before you climb the ladder. Write `clashes(plan, neighbours)` that gives the pairs of neighbours that have the same channel. ¦ Kontrollera planen innan du klättrar på stegen. Skriv `clashes(plan, neighbours)` som ger de grannpar som har samma kanal.
+PLAN = {"A10": 36, "A11": 36, "A12": 52, "A14": 100, "A20": 52, "A21": 100, "A22": 52, "A23": 116}
+NEIGHBOURS = [("A10", "A11"), ("A11", "A12"), ("A12", "A14"), ("A20", "A21"), ("A21", "A22"),
+              ("A22", "A23"), ("A10", "A20"), ("A11", "A21"), ("A12", "A22"), ("A14", "A23")]
+
+def clashes(plan, neighbours):
+    return []
+
+print(clashes(PLAN, NEIGHBOURS))
+--- check
+EQ('clashes(PLAN, NEIGHBOURS)', [("A10", "A11"), ("A12", "A22")])
+EQ('clashes({"a": 1, "b": 6}, [("a", "b")])', [])
+--- solution
+PLAN = {"A10": 36, "A11": 36, "A12": 52, "A14": 100, "A20": 52, "A21": 100, "A22": 52, "A23": 116}
+NEIGHBOURS = [("A10", "A11"), ("A11", "A12"), ("A12", "A14"), ("A20", "A21"), ("A21", "A22"),
+              ("A22", "A23"), ("A10", "A20"), ("A11", "A21"), ("A12", "A22"), ("A14", "A23")]
+
+def clashes(plan, neighbours):
+    return [(a, b) for a, b in neighbours if plan[a] == plan[b]]
+
+print(clashes(PLAN, NEIGHBOURS))
+~~~
+~~~sort Helps | Does not help ¦ Hjälper | Hjälper inte
+One access point per classroom, with lower power ¦ En accesspunkt per klassrum, med lägre effekt = 1
+Turn up the power to the maximum everywhere ¦ Vrida upp effekten till max överallt = 2
+Cable to the projector and the teacher's desk ¦ Kabel till projektorn och lärarens bord = 1
+Move devices from 2.4 to 5 GHz ¦ Flytta enheter från 2,4 till 5 GHz = 1
+Buy faster internet without measuring first ¦ Köpa snabbare internet utan att mäta först = 2
+~~~
+? Why does it get worse if all access points shout as loud as they can? ¦ Varför blir det sämre om alla accesspunkter ropar så högt de kan?
+- They use too much electricity ¦ De drar för mycket ström
++ They are heard in more rooms and have to wait for each other, and computers stay with one that is too far away ¦ De hörs i fler rum och måste vänta på varandra, och datorer hänger kvar vid en som är för långt bort
+- It does not get worse ¦ Det blir inte sämre
+= In a school, many quiet ones are better than a few loud ones. ¦ I en skola är många tysta bättre än några få högljudda.
++++ Take care of the people ¦ Ta hand om människorna
+: Passwords, false e-mails and broken screens. Most of support is about people. ¦ Lösenord, falska mejl och trasiga skärmar. Det mesta i support handlar om människor.
+## school-passwords | 31 forgotten passwords ¦ 31 glömda lösenord | 20
+After every holiday, the queue is full of passwords. The quickest thing is to say a new one over the phone. But who is it that is calling? The person who can talk you into a password owns the account. ¦ Efter varje lov är kön full av lösenord. Det snabbaste är att säga ett nytt i telefon. Men vem är det som ringer? Den som kan prata till sig ett lösenord äger kontot.
+~~~sort Safe way | Unsafe way ¦ Säkert sätt | Osäkert sätt
+The mentor, who knows the pupil's face, resets it in class ¦ Mentorn, som känner igen eleven, återställer i klassrummet = 1
+Send the new password by e-mail to the locked account ¦ Mejla det nya lösenordet till det låsta kontot = 2
+The teacher resets it with the phone, with a second factor ¦ Läraren återställer själv med telefonen, med andra faktor = 1
+"I'm the headteacher, I'm in a hurry, just say it" ¦ "Jag är rektorn, jag har bråttom, säg det bara" = 2
+Everyone gets "Autumn2026" ¦ Alla får "Host2026" = 2
+~~~
+~~~sh An account that keeps getting locked, three times today. Do not just unlock it. Find out why. ¦ Ett konto som låses om och om igen, tre gånger i dag. Lås inte bara upp det. Ta reda på varför.
+@cmd Get-ADUser s\.berg -Properties LockedOut.*
+Name       : Sara Berg
+LockedOut  : True
+PasswordLastSet : 2026-09-21 07:55
+@cmd Get-LockoutSource s\.berg
+08:01  s.berg  from KAS-IPAD-014   wrong password
+08:31  s.berg  from KAS-IPAD-014   wrong password
+09:01  s.berg  from KAS-IPAD-014   wrong password
+@cmd Unlock-ADAccount s\.berg
+@cmd Get-ADUser s\.berg -Properties LockedOut.* | after Unlock-ADAccount
+Name       : Sara Berg
+LockedOut  : False
+PasswordLastSet : 2026-09-21 07:55
+@goal Is it locked, and when was the password changed? `Get-ADUser s.berg -Properties LockedOut,PasswordLastSet` ¦ Är det låst, och när byttes lösenordet? `Get-ADUser s.berg -Properties LockedOut,PasswordLastSet` :: out 07:55
+@goal Where do the wrong attempts come from? The school's own script: `Get-LockoutSource s.berg` ¦ Varifrån kommer de felaktiga försöken? Skolans eget skript: `Get-LockoutSource s.berg` :: out KAS-IPAD-014
+@goal Unlock when you know: `Unlock-ADAccount s.berg` ¦ Lås upp när du vet: `Unlock-ADAccount s.berg` :: ran Unlock-ADAccount
+@solution
+Get-ADUser s.berg -Properties LockedOut,PasswordLastSet
+Get-LockoutSource s.berg
+Unlock-ADAccount s.berg
+~~~
+? Every thirty minutes, exactly, from an iPad. What is it? ¦ Var trettionde minut, på pricken, från en iPad. Vad är det?
+- Someone is trying to guess the password ¦ Någon försöker gissa lösenordet
++ The iPad still has the old password and fetches e-mail by itself ¦ iPaden har kvar det gamla lösenordet och hämtar mejl av sig själv
+- Sara types badly ¦ Sara skriver fel
+= People are uneven. Machines are punctual. If the attempts had come from an unknown address abroad, it would have been a completely different matter. ¦ Människor är ojämna. Maskiner är punktliga. Hade försöken kommit från en okänd adress utomlands hade det varit en helt annan sak.
+## school-phishing | "I think I've done something stupid" ¦ "Jag tror att jag har gjort något dumt" | 25
+At 10:20 a teacher is standing in the doorway. An e-mail said that the storage was full. The teacher clicked, logged in, and the page went white. That the teacher came to you at once is the best thing that has happened all week. Begin by saying so. ¦ Klockan 10:20 står en lärare i dörren. Ett mejl sa att lagringen var full. Läraren klickade, loggade in, och sidan blev vit. Att läraren kom direkt är det bästa som har hänt på hela veckan. Börja med att säga det.
+~~~order What do you do, in which order? ¦ Vad gör du, i vilken ordning?
+Say thank you for coming so quickly ¦ Säg tack för att du kom så fort
+Change the password, from another computer ¦ Byt lösenordet, från en annan dator
+Log out the account everywhere ¦ Logga ut kontot överallt
+Look for new rules in the mailbox and unknown logins ¦ Leta efter nya regler i brevlådan och okända inloggningar
+Find out who else got the same e-mail, and remove it there ¦ Ta reda på vilka fler som fick samma mejl, och ta bort det där
+Write down times and tell the headteacher ¦ Skriv upp klockslag och berätta för rektorn
+~~~
+~~~py Which senders only pretend to be from the school? Write `false_ones(senders)` that gives those whose domain looks like `kastanjeangsskolan.example` but is not it: at most 2 characters differ, or the right name is only part of a longer one. ¦ Vilka avsändare låtsas bara komma från skolan? Skriv `false_ones(senders)` som ger dem vars domän liknar `kastanjeangsskolan.example` men inte är den: högst 2 tecken skiljer, eller rätt namn är bara en del av ett längre.
+from difflib import SequenceMatcher
+OURS = "kastanjeangsskolan.example"
+SENDERS = ["it at kastanjeangsskolan.example", "it at kastanjeangssko1an.example", "info at library.example",
+           "admin at kastanjeangsskolan.example.login.test", "news at kastanjeangsskolen.example"]
+
+def false_ones(senders):
+    return []
+
+print(false_ones(SENDERS))
+--- check
+EQ('false_ones(SENDERS)', [SENDERS[1], SENDERS[3], SENDERS[4]])
+EQ('false_ones(["a at kastanjeangsskolan.example", "b at school.example"])', [])
+--- solution
+from difflib import SequenceMatcher
+OURS = "kastanjeangsskolan.example"
+SENDERS = ["it at kastanjeangsskolan.example", "it at kastanjeangssko1an.example", "info at library.example",
+           "admin at kastanjeangsskolan.example.login.test", "news at kastanjeangsskolen.example"]
+
+def false_ones(senders):
+    found = []
+    for s in senders:
+        domain = s.split(" at ")[1]
+        alike = SequenceMatcher(None, domain, OURS).ratio() > 0.9
+        if domain != OURS and (alike or OURS in domain):
+            found.append(s)
+    return found
+
+print(false_ones(SENDERS))
+~~~
+? The mailbox contained messages about pupils with special needs. Someone unknown was logged in for eleven minutes. What applies? ¦ I brevlådan fanns meddelanden om elever med särskilt stöd. Någon okänd var inloggad i elva minuter. Vad gäller?
+- Nothing, the password has been changed ¦ Inget, lösenordet är bytt
++ It may be a personal data breach. The school's data protection officer must know today, since there may be 72 hours to report it ¦ Det kan vara en personuppgiftsincident. Skolans dataskyddsombud ska veta i dag, eftersom det kan gälla 72 timmar för anmälan
+- The teacher must report it to the police alone ¦ Läraren ska polisanmäla själv
+= You do not decide whether it should be reported. You make sure that whoever decides knows in time, with times and facts. ¦ Du avgör inte om det ska anmälas. Du ser till att den som avgör får veta i tid, med klockslag och fakta.
+> Never tell this as a funny story in the staff room. The next person who clicks will then keep quiet, and that is when it becomes expensive. ¦ Berätta aldrig det här som en rolig historia i lärarrummet. Då tiger nästa person som klickar, och det är då det blir dyrt.
+## school-the-printer | The printer that nobody understands ¦ Skrivaren som ingen förstår | 20
+18 tickets about the printer in the library. "It prints rubbish." "It doesn't print." "It printed yesterday." Test one thing at a time, and change only **one** thing between the tests. Otherwise you never know what helped. ¦ 18 ärenden om skrivaren i biblioteket. "Den skriver skräp." "Den skriver inte." "Den skrev i går." Prova en sak i taget, och ändra bara **en** sak mellan proven. Annars vet du aldrig vad som hjälpte.
+| {{Test¦Prov}} | {{Result¦Resultat}} | {{Tells us¦Berättar}} |
+| {{Test page from the printer's own menu¦Provsida från skrivarens egen meny}} | {{perfect¦perfekt}} | {{the machine is healthy¦maskinen är frisk}} |
+| {{Print from a computer with cable¦Skriv ut från en dator med kabel}} | {{perfect¦perfekt}} | {{the network to it works¦nätet dit fungerar}} |
+| {{From a pupil's computer¦Från en elevdator}} | {{rubbish¦skräp}} | {{something in the pupils' computers¦något i elevernas datorer}} |
+| {{From the same one, with another driver¦Från samma, med annan drivrutin}} | {{perfect¦perfekt}} | {{the wrong driver¦fel drivrutin}} |
+? Which test saved the most time? ¦ Vilket prov sparade mest tid?
++ The first one. It removed half of all possible causes in a minute ¦ Det första. Det tog bort hälften av alla möjliga orsaker på en minut
+- The last one ¦ Det sista
+- All the same ¦ Alla lika
+= Choose tests that split the problem in the middle. It is called half-splitting and works on everything from printers to lamps. ¦ Välj prov som delar problemet på mitten. Det kallas halvering och fungerar på allt från skrivare till lampor.
+~~~fill The driver is sent out to 620 computers. How do you do it calmly? ¦ Drivrutinen ska ut till 620 datorer. Hur gör du det lugnt?
+First to how many computers, if you take one class of 28? ¦ Först till hur många datorer, om du tar en klass på 28? = 28
+Then a whole building with 6 classes of 28? ¦ Sedan ett helt hus med 6 klasser på 28? = 168
+How many are left for the last round? ¦ Hur många är kvar till sista omgången? = 424
+~~~
++++ Make it last ¦ Få det att hålla
+: New computers without chaos, guides that are read, and figures the headteacher understands. ¦ Nya datorer utan kaos, guider som läses, och siffror som rektorn förstår.
+## school-new-computers | 210 new computers in one week ¦ 210 nya datorer på en vecka | 25
+Year 7 is getting new computers. Last time, the technician sat for three weekends and installed them one by one. This time the computers set themselves up. You register the serial numbers, and the pupils open the box and log in. ¦ Årskurs 7 får nya datorer. Förra gången satt teknikern tre helger och installerade en i taget. Den här gången ställer datorerna in sig själva. Du registrerar serienumren, och eleverna öppnar kartongen och loggar in.
+~~~calc Compare. ¦ Jämför.
+By hand: 210 computers, 35 minutes each. Hours? ¦ För hand: 210 datorer, 35 minuter var. Timmar? = 122.5 ± 0.1 h
+With automatic setup: 6 hours of preparation and 3 minutes each. Hours? ¦ Med automatik: 6 timmars förberedelse och 3 minuter var. Timmar? = 16.5 ± 0.05 h
+All 210 download 4 GB at the same time on a 1,000 Mbit/s line. How many hours at best? ¦ Alla 210 hämtar 4 GB samtidigt på en lina med 1 000 Mbit/s. Hur många timmar som bäst? = 1.87 ± 0.02 h
+~~~
+? What does the third calculation tell you? ¦ Vad säger den tredje uträkningen?
+- That the computers are bad ¦ Att datorerna är dåliga
++ That you should hand them out class by class, otherwise the lesson is over before anyone has started ¦ Att du ska dela ut klass för klass, annars är lektionen slut innan någon har kommit igång
+- That automatic setup is slower ¦ Att automatik är långsammare
+= The plan breaks at the network, not at the computers. Always ask what everyone is going to do **at the same time**. ¦ Planen spricker på nätet, inte på datorerna. Fråga alltid vad alla kommer att göra **samtidigt**.
+~~~order One class, one lesson. ¦ En klass, en lektion.
+The day before: check the list with names and serial numbers ¦ Dagen innan: kontrollera listan med namn och serienummer
+The mentor says the rules: what applies if it breaks? ¦ Mentorn berättar reglerna: vad gäller om den går sönder?
+Hand out, sign off against the list ¦ Dela ut, pricka av mot listan
+Log in and let it work ¦ Logga in och låt den arbeta
+Everyone opens the learning platform and prints nothing ¦ Alla öppnar lärplattformen och skriver inte ut något
+Collect those that failed, give a spare at once ¦ Samla in dem som inte gick, ge en reserv direkt
+~~~
+@@file computers.csv | {{List for handing out computers¦Lista för utdelning av datorer}}
+{{Class;Pupil;Serial number;Handed out;Works;Note¦Klass;Elev;Serienummer;Utdelad;Fungerar;Anteckning}}
+7A;{{Pupil 1¦Elev 1}};KA-26-0001;;;
+7A;{{Pupil 2¦Elev 2}};KA-26-0002;;;
+7A;{{Pupil 3¦Elev 3}};KA-26-0003;;;
+{{Spare¦Reserv}};;KA-26-0901;;;
+{{Spare¦Reserv}};;KA-26-0902;;;
+@@end
+~~~sort Before the old computers leave the school | Not needed ¦ Innan de gamla datorerna lämnar skolan | Behövs inte
+Erase the disk in a way that can be shown afterwards ¦ Radera disken på ett sätt som går att visa efteråt = 1
+Remove the device from the management system ¦ Ta bort enheten ur hanteringssystemet = 1
+Polish the screen ¦ Polera skärmen = 2
+Tick it off in the register with date and receiver ¦ Pricka av i registret med datum och mottagare = 1
+~~~
+## school-guides | The guide that people read ¦ Guiden som folk läser | 20
+There is a folder with 74 instructions. None has been opened since 2023. A good guide answers **one** question, in the words the teacher uses, and fits on a phone. ¦ Det finns en mapp med 74 instruktioner. Ingen har öppnats sedan 2023. En bra guide svarar på **en** fråga, med de ord läraren använder, och får plats i en telefon.
+| {{Before¦Före}} | {{After¦Efter}} |
+| {{"Configuration of external display unit"¦"Konfiguration av extern bildskärmsenhet"}} | {{"The projector shows nothing"¦"Projektorn visar inget"}} |
+| {{Two pages of background¦Två sidor bakgrund}} | {{1. Press Windows + P. 2. Choose Duplicate¦1. Tryck Windows + P. 2. Välj Duplicera}} |
+| {{"Contact the administrator"¦"Kontakta administratören"}} | {{"Still black? Call 1234, I'll be there in 5 minutes"¦"Fortfarande svart? Ring 1234, jag kommer på 5 minuter"}} |
+~~~do Write a guide of your own ¦ Skriv en egen guide
+- Choose something you have explained at least three times ¦ Välj något du har förklarat minst tre gånger
+- The heading is what the person says when it goes wrong ¦ Rubriken är det personen säger när det går fel
+- At most seven steps, one action in each ¦ Högst sju steg, en handling i varje
+- After the last step: how do you see that it has worked? ¦ Efter sista steget: hur ser man att det har fungerat?
+- Let someone who has never done it try, while you keep quiet ¦ Låt någon som aldrig har gjort det prova, medan du är tyst
+- Date and name at the bottom, and throw away the old one ¦ Datum och namn längst ner, och släng den gamla
+~~~
+? Where should the guide for the projector be? ¦ Var ska guiden för projektorn finnas?
+- In the folder "IT/Documents/Guides/2026" ¦ I mappen "IT/Dokument/Guider/2026"
++ On a sticker beside the projector, with a code to scan ¦ På en klisterlapp bredvid projektorn, med en kod att skanna
+- In the newsletter ¦ I nyhetsbrevet
+= Help must be where the fault is. When the network is down, nobody can open a guide that is on the network. ¦ Hjälpen måste finnas där felet är. När nätet är nere kan ingen öppna en guide som ligger på nätet.
+## school-handover | The technician comes back ¦ Teknikern kommer tillbaka | 30
+In December the regular technician is coming back, half time. If everything is as it was, it will soon be as it was again. You must show the headteacher, in figures, what has got better and what it takes for it to last. ¦ I december kommer den ordinarie teknikern tillbaka, på halvtid. Är allt som förut blir det snart som förut igen. Du måste visa rektorn, i siffror, vad som har blivit bättre och vad som krävs för att det ska hålla.
+~~~py Write `report(tickets)`. Each ticket is (category, hours until solved). Give back a dictionary: the number, the **median** in hours, and how many percent were solved within 24 hours, rounded to whole numbers. ¦ Skriv `report(tickets)`. Varje ärende är (kategori, timmar tills det var löst). Ge tillbaka en ordbok: antalet, **medianen** i timmar, och hur många procent som löstes inom 24 timmar, avrundat till hela tal.
+from statistics import median
+SEP = [("network", 300), ("password", 2), ("network", 280), ("printer", 90), ("password", 30)]
+NOV = [("password", 1), ("screen", 5), ("password", 1), ("printer", 20), ("new computer", 60), ("password", 2)]
+
+def report(tickets):
+    return {"number": 0, "median": 0, "in a day": 0}
+
+print("September", report(SEP))
+print("November ", report(NOV))
+--- check
+EQ('report(SEP)', {"number": 5, "median": 90, "in a day": 20})
+EQ('report(NOV)', {"number": 6, "median": 3.5, "in a day": 83})
+EQ('report([("a", 24)])', {"number": 1, "median": 24, "in a day": 100})
+--- solution
+from statistics import median
+SEP = [("network", 300), ("password", 2), ("network", 280), ("printer", 90), ("password", 30)]
+NOV = [("password", 1), ("screen", 5), ("password", 1), ("printer", 20), ("new computer", 60), ("password", 2)]
+
+def report(tickets):
+    hours = [h for _, h in tickets]
+    return {"number": len(hours), "median": median(hours),
+            "in a day": round(100 * sum(h <= 24 for h in hours) / len(hours))}
+
+print("September", report(SEP))
+print("November ", report(NOV))
+~~~
+? Why the median and not the average? ¦ Varför medianen och inte medelvärdet?
+- It sounds better ¦ Det låter bättre
++ One ticket that waited for a spare part for two months would otherwise hide that the rest went fast ¦ Ett ärende som väntade på en reservdel i två månader skulle annars dölja att resten gick fort
+- It is easier to calculate ¦ Den är lättare att räkna ut
+= Show both the median and the worst one. Behind the worst one there is a person who has been waiting. ¦ Visa både medianen och det värsta. Bakom det värsta finns en människa som har väntat.
+~~~sort Must be there for it to last | Would be nice ¦ Måste finnas för att det ska hålla | Vore trevligt
+A second person who can do the ten most common things ¦ En andra person som kan de tio vanligaste sakerna = 1
+Time without tickets, two mornings a week ¦ Tid utan ärenden, två förmiddagar i veckan = 1
+A new sofa in the IT room ¦ En ny soffa i it-rummet = 2
+A phone number for when the technician is ill ¦ Ett telefonnummer för när teknikern är sjuk = 1
+~~~
+@@form handover | {{Form: IT support, handover¦Blankett: it-support, överlämning}}
+### {{The network¦Nätet}}
+| {{Network¦Nät}} | {{Addresses¦Adresser}} | {{For whom¦För vem}} | {{In use at most¦Används som mest}} |
+| {{Pupils¦Elever}} | 10.20.0.0/21 | . | . |
+| {{Staff¦Personal}} | . | . | . |
+| {{Phones and guests¦Telefoner och gäster}} | . | . | . |
+### {{The ten most common tickets¦De tio vanligaste ärendena}}
+| {{What¦Vad}} | {{Guide¦Guide}} | {{Who else can do it?¦Vem mer kan det?}} |
+| . | . | . |
+| . | . | . |
+| . | . | . |
+### {{Every term¦Varje termin}}
+| {{Week¦Vecka}} | {{What¦Vad}} | {{Who¦Vem}} |
+| {{Week before the start of term¦Veckan före terminsstart}} | {{Test with 100 devices at once in building A¦Prova med 100 enheter samtidigt i hus A}} | . |
+| . | . | . |
+| . | . | . |
+@@end
+> On your last day, you stand in A12 at 08:10. Nothing happens. The teacher starts the lesson. It is the finest applause an IT technician can get. ¦ Din sista dag står du i A12 klockan 08:10. Inget händer. Läraren börjar lektionen. Det är den finaste applåd en it-tekniker kan få.

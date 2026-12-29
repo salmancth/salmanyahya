@@ -1,0 +1,494 @@
+slug: dairy-project
+name: The dairy with the clicking cabinet ¦ Mejeriet med det klickande skåpet
+tag: Dairy project ¦ Mejeriprojektet
+title: PLC project: replace a dairy's relay cabinet without losing a day's milk ¦ PLC-projekt: byt ett mejeris reläskåp utan att förlora en dags mjölk
+desc: A real-life PLC project in 12 steps: read the old cabinet, program pasteurising, valves, cleaning, recipes and alarms, and switch over on a Sunday. ¦ Ett PLC-projekt som på riktigt i 12 steg: läs det gamla skåpet, programmera pastörisering, ventiler, disk, recept och larm, och byt en söndag.
+lead: At Kullängens Mejeri, 11,000 litres of milk come in every day. A relay cabinet from 1987 decides whether it has been heated enough. It clicks, it is warm to the touch, and the only person who understands it is called Bertil and retires at midsummer. You are going to replace it with a PLC. The cows will not wait. ¦ Till Kullängens Mejeri kommer 11 000 liter mjölk varje dag. Ett reläskåp från 1987 avgör om den har värmts tillräckligt. Det klickar, det är varmt att ta på, och den enda som förstår det heter Bertil och går i pension till midsommar. Du ska byta ut det mot en PLC. Korna väntar inte.
+short: 11,000 litres a day, a relay cabinet from 1987 and one person who understands it. In 12 steps you program the new control system in the browser and switch over on a Sunday. ¦ 11 000 liter om dagen, ett reläskåp från 1987 och en person som förstår det. I 12 steg programmerar du det nya styrsystemet i webbläsaren och byter en söndag.
+tile: Replace a relay cabinet from 1987: pasteurising, cleaning, recipes and alarms in a PLC. ¦ Byt ett reläskåp från 1987: pastörisering, disk, recept och larm i en PLC.
+can: Find out what an old relay cabinet really does; Translate relays into Structured Text; Choose between two sensors that disagree; Calculate a holding tube; Program a valve that never lets through milk that is too cold; Tune a controller for heat; Keep milk and cleaning fluid apart; Build a cleaning sequence that checks itself; Follow a carton back to the farm; Plan a switchover with a way back ¦ Ta reda på vad ett gammalt reläskåp egentligen gör; Översätta reläer till strukturerad text; Välja mellan två givare som inte är överens; Räkna på en hållarcell; Programmera en ventil som aldrig släpper fram för kall mjölk; Trimma en regulator för värme; Hålla mjölk och diskmedel isär; Bygga en disksekvens som kontrollerar sig själv; Följa en förpackning tillbaka till gården; Planera ett byte med en väg tillbaka
+need: timers, CASE and the simplest function blocks in Structured Text. The levels Start and Foundation are enough. ¦ timers, CASE och de enklaste funktionsblocken i strukturerad text. Nivåerna Start och Grund räcker.
+note: Kullängens Mejeri is made up. The times are shortened in the tasks so that you do not have to wait. A real dairy has a food safety plan of its own, approved equipment and authorities that check it: never use these programs for real food. ¦ Kullängens Mejeri är påhittat. Tiderna är förkortade i uppgifterna så att du slipper vänta. Ett riktigt mejeri har en egen plan för säkra livsmedel, godkänd utrustning och myndigheter som kontrollerar: använd aldrig de här programmen till riktig mat.
+art: A milk tank with pipes and a valve, beside a control cabinet with a PLC ¦ En mjölktank med rör och en ventil, bredvid ett apparatskåp med en PLC
+fact: {{11,000 l¦11 000 l}} | {{milk every day¦mjölk varje dag}}
+fact: 1987 | {{when the cabinet was built¦då skåpet byggdes}}
+fact: 72 °C | {{for at least 15 seconds¦i minst 15 sekunder}}
+fact: 1 | {{person who understands it¦person som förstår det}}
+ref: https://eur-lex.europa.eu/eli/reg/2004/853/oj | {{Regulation¦Förordning}} (EC) 853/2004 | {{The EU rules on food of animal origin, with the demands on pasteurising.¦EU-reglerna om livsmedel av animaliskt ursprung, med kraven på pastörisering.}}
+ref: https://codex.fao.org/ | Codex Alimentarius | {{International codes of hygienic practice, also for milk.¦Internationella regler för god hygien, även för mjölk.}}
+ref: https://dairyprocessinghandbook.tetrapak.com/ | Dairy Processing Handbook | {{How a dairy works, with pictures. Free to read.¦Hur ett mejeri fungerar, med bilder. Gratis att läsa.}}
+ref: https://www.plcopen.org/standards/logic/ | PLCopen | {{About the languages of IEC 61131-3.¦Om språken i IEC 61131-3.}}
+@@hero
+<path class="gr" d="M0 288h520v32H0z"/><path class="bx" d="M34 92q0-34 62-34t62 34v150q0 26-62 26t-62-26z"/><path class="ln" d="M54 262v26M138 262v26M34 92q62 26 124 0"/><path class="ln th" d="M48 150h34M48 174h24M48 198h34M48 222h24"/><path class="oo" d="M104 134h38v66h-38z"/><path class="ln wl th" d="M112 146h22M112 160h22M112 174h14"/>
+<path class="ln" d="M158 226h60M242 226h66M230 214v-62h-46V108"/><path class="oo" d="M212 208l18 18-18 18zM248 208l-18 18 18 18z"/><path class="ln" d="M230 226v-22"/><path class="dk" d="M216 190h28v14h-28z"/><path class="ln or" d="M176 108h16M184 108V82M176 92l8-12 8 12"/>
+<path class="bx" d="M308 40h180v248H308z"/><path class="dk" d="M326 62h144v64H326z"/><path class="oo" d="M336 72h18v44h-18z"/><path class="ln wl th" d="M366 80h12M384 80h12M402 80h12M420 80h12M438 80h12M366 96h12M384 96h12M402 96h12M420 96h12M438 96h12"/><path class="ln th" d="M326 144h144M326 206h144"/><path class="bx" d="M330 156h20v38h-20zM356 156h20v38h-20zM382 156h20v38h-20zM408 156h20v38h-20zM434 156h20v38h-20z"/><circle class="oo" cx="346" cy="240" r="13"/><circle class="dk" cx="398" cy="240" r="13"/><circle class="bx" cx="450" cy="240" r="13"/>
+@@end
+
++++ Understand the old one ¦ Förstå det gamla
+: The cabinet has been right for almost forty years. Find out why. ¦ Skåpet har haft rätt i nästan fyrtio år. Ta reda på varför.
+## dairy-the-cabinet | Bertil and the 42 relays ¦ Bertil och de 42 reläerna | 20
+Bertil opens the door. 42 relays, 11 timers and a drawing with corrections in pencil. "That one," says Bertil and points, "sticks when it's damp. Then you tap it." You film, photograph every label and ask about every pencil mark. In two months all of that is gone. ¦ Bertil öppnar dörren. 42 reläer, 11 tidreläer och en ritning med ändringar i blyerts. "Den där", säger Bertil och pekar, "hänger sig när det är fuktigt. Då knackar man på den." Du filmar, fotograferar varje märkning och frågar om varje blyertsstreck. Om två månader är allt det borta.
+~~~sort Must be known before you program | Can wait ¦ Måste vara känt innan du programmerar | Kan vänta
+What happens to the milk if the power goes? ¦ Vad händer med mjölken om strömmen går? = 1
+Which relays have been bypassed with a wire? ¦ Vilka reläer är förbikopplade med en tråd? = 1
+What colour should the screen have? ¦ Vilken färg ska skärmen ha? = 2
+What does Bertil do by hand that is not in the drawing? ¦ Vad gör Bertil för hand som inte står på ritningen? = 1
+What is the new cabinet to be called? ¦ Vad ska det nya skåpet heta? = 2
+~~~
+~~~calc What is at stake? ¦ Vad står på spel?
+11,000 litres at 2,000 litres an hour. How long does the pasteuriser run? ¦ 11 000 liter med 2 000 liter i timmen. Hur länge går pastöriseringen? = 5.5 ± 0 h
+The milk tank holds 14,000 litres. How many more fit if 3,000 are left from yesterday? ¦ Mjölktanken rymmer 14 000 liter. Hur många liter till får plats om 3 000 är kvar från i går? = 11000 ± 0 l
+A day's milk at 9 kr a litre ¦ En dags mjölk à 9 kr per liter = 99000 ± 0 kr
+~~~
+? You find a wire that bypasses the level switch in the tank. Bertil: "It's been there since 2003, it stopped for nothing." What do you do? ¦ Du hittar en tråd som kopplar förbi nivåvakten i tanken. Bertil: "Den har suttit där sedan 2003, den stoppade i onödan." Vad gör du?
+- Do the same in the new program ¦ Gör likadant i det nya programmet
++ Find out why it stopped for nothing, correct the cause, and let the switch work again ¦ Tar reda på varför den stoppade i onödan, rättar orsaken och låter vakten fungera igen
+- Say nothing ¦ Säger inget
+= It turned out that foam fooled the switch. A delay of two seconds would have solved it in 2003. ¦ Det visade sig att skum lurade vakten. Två sekunders fördröjning hade löst det 2003.
+@@form cabinet | {{Form: what does the old cabinet do?¦Blankett: vad gör det gamla skåpet?}}
+| {{Relay¦Relä}} | {{On the drawing¦På ritningen}} | {{In reality¦I verkligheten}} | {{Why?¦Varför?}} | {{In the new program¦I nya programmet}} |
+| K1 | . | . | . | . |
+| K2 | . | . | . | . |
+| K3 | . | . | . | . |
+| . | . | . | . | . |
+### {{What people do by hand¦Vad folk gör för hand}}
+| {{When¦När}} | {{What¦Vad}} | {{Why¦Varför}} |
+| . | . | . |
+| . | . | . |
+@@end
+> Ask Bertil: "What would you never dare to change?" The answer was the most important sentence of the project: "The valve. If the power goes, it must fall back by itself." ¦ Fråga Bertil: "Vad skulle du aldrig våga ändra?" Svaret var projektets viktigaste mening: "Ventilen. Går strömmen ska den falla tillbaka av sig själv."
+## dairy-relay-to-text | Three relays become four lines ¦ Tre reläer blir fyra rader | 25
+You begin with the milk pump. In the cabinet, a relay holds itself: the start button pulls it, and its own contact keeps it there until someone presses stop. The stop button is **normally closed**: it gives 1 when nobody touches it. If the wire breaks, it becomes 0, and the pump stops. That is on purpose. ¦ Du börjar med mjölkpumpen. I skåpet håller ett relä sig självt: startknappen drar det, och dess egen kontakt håller kvar det tills någon trycker på stopp. Stoppknappen är **normalt sluten**: den ger 1 när ingen rör den. Går tråden av blir det 0, och pumpen stannar. Det är meningen.
+~~~st Program the milk pump with self-holding. `xStop` and `xMotorOk` are 1 when all is well. ¦ Programmera mjölkpumpen med självhållning. `xStop` och `xMotorOk` är 1 när allt är bra.
+@in xStart BOOL | start button ¦ startknapp
+@in xStop BOOL 1 | stop button, 1 = not pressed ¦ stoppknapp, 1 = inte tryckt
+@in xMotorOk BOOL 1 | motor protection, 1 = well ¦ motorskydd, 1 = bra
+@out xPump BOOL | milk pump ¦ mjölkpump
+@goal Keeps running when the start button is released ¦ Fortsätter gå när startknappen släpps :: xStart:=1 100ms xStart:=0 200ms xPump=1
+@goal Stops, and stays stopped ¦ Stannar, och förblir stannad :: xStart:=1 100ms xStart:=0 100ms xStop:=0 50ms xPump=0 xStop:=1 200ms xPump=0
+@goal The motor protection stops it, and it does not start again by itself ¦ Motorskyddet stoppar den, och den startar inte igen av sig själv :: xStart:=1 100ms xStart:=0 100ms xMotorOk:=0 50ms xPump=0 xMotorOk:=1 200ms xPump=0
+@goal Stop wins over start ¦ Stopp vinner över start :: xStart:=1 xStop:=0 200ms xPump=0
+xPump := xStart;
+--- solution
+xPump := (xStart OR xPump) AND xStop AND xMotorOk;
+~~~
+? Someone suggests a normally open stop button instead, "it's easier to understand". What is lost? ¦ Någon föreslår en normalt öppen stoppknapp i stället, "det är lättare att förstå". Vad går förlorat?
+- Nothing ¦ Inget
++ If the wire breaks, nobody notices until the day the button is needed ¦ Går tråden av märker ingen det förrän den dag knappen behövs
+- The pump becomes slower ¦ Pumpen blir långsammare
+= And an emergency stop is something else again: it goes through a safety relay or a safety PLC, not through this program. ¦ Och ett nödstopp är något helt annat: det går genom ett säkerhetsrelä eller en säkerhets-PLC, inte genom det här programmet.
+@@file signals.csv | {{Signal list to start from¦Signallista att börja med}}
+{{Tag;Type;Description;Range;If the wire breaks¦Tagg;Typ;Beskrivning;Område;Om tråden går av}}
+TT101;AI;{{Milk temperature after holding tube, sensor A¦Mjölktemperatur efter hållarcell, givare A}};0-100 °C;{{return the milk¦led tillbaka mjölken}}
+TT102;AI;{{Milk temperature after holding tube, sensor B¦Mjölktemperatur efter hållarcell, givare B}};0-100 °C;{{return the milk¦led tillbaka mjölken}}
+FT101;AI;{{Milk flow¦Mjölkflöde}};0-3000 l/h;{{stop¦stopp}}
+LS101;DI;{{High level in the milk tank¦Hög nivå i mjölktanken}};;{{as if full¦som om full}}
+YV101;DO;{{Flow diversion valve, 1 = forward¦Omställningsventil, 1 = framåt}};;{{spring: back¦fjäder: tillbaka}}
+CV101;AO;{{Hot water valve¦Varmvattenventil}};0-100 %;{{closes¦stänger}}
+P101;DO;{{Milk pump¦Mjölkpump}};;{{stops¦stannar}}
+@@end
++++ The fifteen seconds ¦ De femton sekunderna
+: The heart of the dairy. Everything else can be repaired tomorrow. ¦ Mejeriets hjärta. Allt annat går att laga i morgon.
+## dairy-the-tube | A pipe that is a clock ¦ Ett rör som är en klocka | 20
+The milk is to be at least 72 °C for at least 15 seconds. How do you keep time on something that flows? With a pipe. If it is long enough, it takes 15 seconds to get through it. The temperature is measured **at the end** of the pipe. So the pump is part of the food safety: if it runs too fast, the time gets too short. ¦ Mjölken ska vara minst 72 °C i minst 15 sekunder. Hur tar man tid på något som rinner? Med ett rör. Är det tillräckligt långt tar det 15 sekunder att ta sig igenom. Temperaturen mäts **i slutet** av röret. Därför är pumpen en del av livsmedelssäkerheten: går den för fort blir tiden för kort.
+@@draw 860 250 | {{The milk's way¦Mjölkens väg}} | {{The valve decides at the end of the tube. Milk that is too cold goes round once more.¦Ventilen avgör i slutet av röret. För kall mjölk får gå ett varv till.}}
+b 10 50 140 70 | {{Milk tank¦Mjölktank}} | 4 °C
+b 190 50 140 70 | {{Heater¦Värmare}} | 73.5 °C
+b 370 50 170 70 dk | {{Holding tube¦Hållarcell}} | {{15 seconds¦15 sekunder}}
+b 580 50 110 70 dk | {{Valve¦Ventil}} | YV101
+b 730 50 120 70 | {{Cooler¦Kylare}} | 4 °C
+l | M150 85H190
+l | M330 85H370
+l | M540 85H580
+l | M690 85H730
+l or ds | M635 120V200H80V120
+t 250 190 s | {{too cold: back again¦för kall: tillbaka igen}}
+@@end
+~~~calc The pipe has an inner diameter of 38 mm, which holds 1.134 litres per metre. ¦ Röret har innerdiametern 38 mm, vilket rymmer 1,134 liter per meter.
+2,000 litres an hour is how many litres per second? ¦ 2 000 liter i timmen är hur många liter per sekund? = 0.556 ± 0.001 l/s
+How many litres pass in 15 seconds? ¦ Hur många liter passerar på 15 sekunder? = 8.33 ± 0.01 l
+How long must the pipe be? ¦ Hur långt måste röret vara? = 7.35 ± 0.02 m
+The pipe is 8.0 m. How long does the milk take at 2,300 litres an hour? ¦ Röret är 8,0 m. Hur lång tid tar mjölken vid 2 300 liter i timmen? = 14.2 ± 0.05 s
+~~~
+? What does the last figure mean? ¦ Vad betyder den sista siffran?
+- Nothing, 14.2 is nearly 15 ¦ Inget, 14,2 är nästan 15
++ That the flow must have an upper limit in the program, and be measured ¦ Att flödet måste ha en övre gräns i programmet, och mätas
+- That the pipe must be replaced ¦ Att röret måste bytas
+= Milk in the middle of the pipe also runs faster than along the wall. That is why a real dairy tests the time with salt or dye, and has a margin. ¦ Mjölk i mitten av röret rinner dessutom fortare än längs väggen. Därför provar ett riktigt mejeri tiden med salt eller färg, och har en marginal.
+## dairy-two-sensors | Two sensors that disagree ¦ Två givare som inte är överens | 25
+Bertil has one thermometer. You put in two, at the same place. Not in order to have a spare, but because one sensor alone can **lie** without anyone noticing. Two that show different things tell you that something is wrong. Until you know which one, you believe the **lower**. ¦ Bertil har en termometer. Du sätter dit två, på samma ställe. Inte för att ha en i reserv, utan för att en ensam givare kan **ljuga** utan att någon märker det. Två som visar olika talar om att något är fel. Tills du vet vilken tror du på den **lägre**.
+~~~st `rUse` is the lower of the two. If they differ by more than 1.0 °C for 5 seconds, `xAlarm` comes. When they agree again, it goes off. ¦ `rUse` är den lägre av de två. Skiljer de mer än 1,0 °C i 5 sekunder kommer `xAlarm`. När de är överens igen slocknar det.
+@in rA REAL 72 | sensor A, °C ¦ givare A, °C
+@in rB REAL 72 | sensor B, °C ¦ givare B, °C
+@out rUse REAL | the value that is used ¦ värdet som används
+@out xAlarm BOOL | the sensors disagree ¦ givarna är oense
+@goal The lower one is used ¦ Den lägre används :: rA:=73.0 rB:=72.5 100ms rUse=72.5 rB:=74.0 100ms rUse=73
+@goal A short difference is no alarm ¦ En kort skillnad är inget larm :: rA:=75.0 3s xAlarm=0 rA:=72.0 1s rA:=75.0 3s xAlarm=0
+@goal Five seconds is ¦ Fem sekunder är det :: rA:=75.0 5.2s xAlarm=1
+@goal Also when B is the higher one ¦ Även när B är den högre :: rB:=80.0 5.2s xAlarm=1
+@goal Goes off when they agree ¦ Slocknar när de är överens :: rA:=75.0 6s rA:=72.0 100ms xAlarm=0
+VAR
+  fbWait : TON;
+END_VAR
+rUse := rA;
+--- solution
+VAR
+  fbWait : TON;
+END_VAR
+rUse := MIN(rA, rB);
+fbWait(IN := ABS(rA - rB) > 1.0, PT := T#5s);
+xAlarm := fbWait.Q;
+~~~
+~~~sort Two sensors discover it | They do not ¦ Två givare upptäcker det | Det gör de inte
+One of them has a loose wire ¦ Den ena har en lös tråd = 1
+One drifts by half a degree a year ¦ Den ena driver en halv grad per år = 1
+Both were bought together and calibrated wrongly in the same way ¦ Båda köptes ihop och kalibrerades fel på samma sätt = 2
+Both sit in a pocket without contact with the milk ¦ Båda sitter i en ficka utan kontakt med mjölken = 2
+~~~
+? How is the fault found that hits both at the same time? ¦ Hur hittas felet som drabbar båda samtidigt?
+- With a third of the same kind ¦ Med en tredje av samma sort
++ With a calibrated thermometer from outside, a few times a year, and a note in the log ¦ Med en kalibrerad termometer utifrån, några gånger om året, och en anteckning i loggen
+- It cannot be found ¦ Det går inte att hitta
+= Common causes are the weakness of all doubling. That is why the milk is also tested in the laboratory: an enzyme that dies at just the right temperature must be gone. ¦ Gemensamma orsaker är all dubblerings svaghet. Därför provas mjölken också i laboratoriet: ett enzym som dör vid precis rätt temperatur ska vara borta.
+## dairy-the-valve | The valve that says no ¦ Ventilen som säger nej | 30
+Now the most important program of the project. The valve lets milk **forward** only when the program is certain. In every other case, a spring pushes it **back**: if it is cold, if a sensor breaks, if the power goes. A thermometer with a broken wire often shows a very **high** temperature, so "higher than 72" is not enough. ¦ Nu projektets viktigaste program. Ventilen släpper mjölken **framåt** bara när programmet är säkert. I alla andra fall trycker en fjäder **tillbaka** den: om det är kallt, om en givare går sönder, om strömmen går. En termometer med trådbrott visar ofta en väldigt **hög** temperatur, så "högre än 72" räcker inte.
+~~~st Forward first after 3 s at 72.5 °C or more. Back **at once** below 72.0. In between, it stays as it is. 100 °C or more means a broken sensor: back. ¦ Framåt först efter 3 s på 72,5 °C eller mer. Tillbaka **genast** under 72,0. Däremellan blir den som den är. 100 °C eller mer betyder trasig givare: tillbaka.
+@in rTemp REAL 20 | temperature after the holding tube, °C ¦ temperatur efter hållarcellen, °C
+@out xForward BOOL | the valve lets the milk forward ¦ ventilen släpper mjölken framåt
+@goal Hot for three seconds: forward ¦ Varm i tre sekunder: framåt :: rTemp:=73.5 2.5s xForward=0 1s xForward=1
+@goal Too cold: back at once ¦ För kall: tillbaka genast :: rTemp:=73.5 4s rTemp:=71.9 20ms xForward=0
+@goal 72.2 on the way down is still approved ¦ 72,2 på väg ner är fortfarande godkänt :: rTemp:=73.5 4s rTemp:=72.2 5s xForward=1
+@goal 72.2 on the way up is not enough ¦ 72,2 på väg upp räcker inte :: rTemp:=72.2 10s xForward=0
+@goal A broken sensor gives back ¦ En trasig givare ger tillbaka :: rTemp:=73.5 4s rTemp:=850.0 20ms xForward=0
+@goal And never forward from the start ¦ Och aldrig framåt från början :: rTemp:=850.0 10s xForward=0
+VAR
+  fbHot : TON;
+END_VAR
+xForward := rTemp > 72.0;
+--- solution
+VAR
+  fbHot : TON;
+END_VAR
+fbHot(IN := rTemp >= 72.5 AND rTemp < 100.0, PT := T#3s);
+IF rTemp < 72.0 OR rTemp >= 100.0 THEN
+  xForward := FALSE;
+ELSIF fbHot.Q THEN
+  xForward := TRUE;
+END_IF
+~~~
+? The temperature falls to 71.8 for one second. Milk goes back. The operator is annoyed: "One second!" What do you answer? ¦ Temperaturen sjunker till 71,8 i en sekund. Mjölken går tillbaka. Operatören är irriterad: "En sekund!" Vad svarar du?
+- "I'll put in a delay" ¦ "Jag lägger in en fördröjning"
++ "In one second, half a litre passes. It would have been in someone's glass tomorrow" ¦ "På en sekund passerar en halv liter. Den hade stått i någons glas i morgon"
+- "It's the fault of the PLC" ¦ "Det är PLC:ns fel"
+= If it happens often, the heating should be calmer, not the valve. That is the next step. ¦ Händer det ofta är det värmen som ska bli lugnare, inte ventilen. Det är nästa steg.
+> When the program was ready, Bertil pulled out the sensor's plug without warning. The valve fell back with a bang. Bertil nodded. It was the real approval. ¦ När programmet var klart drog Bertil ut givarens kontakt utan förvarning. Ventilen föll tillbaka med en smäll. Bertil nickade. Det var det riktiga godkännandet.
+## dairy-calm-heat | Half a degree from the edge ¦ En halv grad från kanten | 25
+The old thermostat turned the hot water fully on or fully off. The temperature swung between 71 and 78, and at 78 the milk tastes boiled. A controller opens the valve just enough. The setpoint is 73.5 °C: well above the limit, well below boiled. ¦ Den gamla termostaten slog på varmvattnet helt eller stängde av det helt. Temperaturen pendlade mellan 71 och 78, och vid 78 smakar mjölken kokt. En regulator öppnar ventilen lagom. Börvärdet är 73,5 °C: gott och väl över gränsen, gott och väl under kokt.
+~~~st The program has only a P part and stops at just over 70 °C. Add an I part, and limit both it and the valve to 0–100 %. The cycle is 10 ms. ¦ Programmet har bara en P-del och stannar vid drygt 70 °C. Lägg till en I-del, och begränsa både den och ventilen till 0–100 %. Cykeln är 10 ms.
+@in rTemp REAL 65 | milk temperature, °C ¦ mjölkens temperatur, °C
+@out rValve REAL | hot water valve, 0–100 % ¦ varmvattenventil, 0–100 %
+@sim rMilk REAL 65 | temperature into the heater ¦ temperatur in i värmaren
+@sim xBroken BOOL | the sensor breaks ¦ givaren går sönder
+@plant VAR rReal : REAL := 65.0; END_VAR
+@plant rReal := rReal + (rMilk + 0.16 * rValve - rReal) * 0.002;
+@plant rTemp := SEL(xBroken, rReal, 850.0);
+@goal Within half a degree after a minute ¦ Inom en halv grad efter en minut :: 60s rTemp>73.0 rTemp<74.0
+@goal Also when colder milk arrives ¦ Även när kallare mjölk kommer :: 60s rMilk:=62.0 60s rTemp>73.0 rTemp<74.0
+@goal The valve never goes above 100 ¦ Ventilen går aldrig över 100 :: rMilk:=40.0 30s rValve=100
+@goal Recovers after a cold spell ¦ Återhämtar sig efter en köldknäpp :: rMilk:=40.0 60s rMilk:=65.0 60s rTemp>73.0 rTemp<74.0
+@goal A broken sensor closes the hot water ¦ En trasig givare stänger varmvattnet :: 60s xBroken:=1 200ms rValve=0
+VAR
+  rErr, rI : REAL;
+END_VAR
+rErr := 73.5 - rTemp;
+rValve := 10.0 * rErr;
+--- solution
+VAR
+  rErr, rI : REAL;
+END_VAR
+rErr := 73.5 - rTemp;
+rI := LIMIT(0.0, rI + rErr * 0.016, 100.0);
+rValve := LIMIT(0.0, 8.0 * rErr + rI, 100.0);
+~~~
+~~~calc Heat is money. The milk is heated from 4 to 73.5 °C, but the outgoing hot milk heats the incoming in a heat exchanger that gives back 90 %. ¦ Värme är pengar. Mjölken värms från 4 till 73,5 °C, men den utgående varma mjölken värmer den inkommande i en värmeväxlare som ger tillbaka 90 %.
+How many degrees are there to heat in all? ¦ Hur många grader ska värmas totalt? = 69.5 ± 0
+How many must the hot water provide? ¦ Hur många måste varmvattnet stå för? = 6.95 ± 0.01
+Energy for 11,000 kg at 3.9 kJ per kg and degree, in kWh (divide by 3,600) ¦ Energi för 11 000 kg med 3,9 kJ per kg och grad, i kWh (dela med 3 600) = 82.8 ± 0.3 kWh
+~~~
+? In the heat exchanger, raw and finished milk run on either side of a thin plate. The plate gets a small crack. How do you make sure that raw milk never leaks into the finished? ¦ I värmeväxlaren rinner rå och färdig mjölk på var sin sida om en tunn plåt. Plåten får en liten spricka. Hur ser du till att rå mjölk aldrig läcker in i den färdiga?
+- Thicker plates ¦ Tjockare plåtar
++ Keep a higher pressure on the finished side, and stop if it falls ¦ Hålla högre tryck på den färdiga sidan, och stoppa om det sjunker
+- Nothing can be done ¦ Det går inte att göra något
+= Then the leak always goes the harmless way. A pressure difference is thus one more signal that decides about the valve. ¦ Då går läckan alltid åt det ofarliga hållet. En tryckskillnad är alltså en signal till som bestämmer över ventilen.
++++ Everything around it ¦ Allt runt omkring
+: Valves, cleaning, products and alarms. This is where most of the hours go. ¦ Ventiler, disk, produkter och larm. Det är här de flesta timmarna går åt.
+## dairy-never-mix | Milk and lye in the same pipe ¦ Mjölk och lut i samma rör | 25
+The same pipes that carry milk are washed with lye every evening. There are two valves, and they must **never** be open at the same time, not even for the half second while one closes and the other opens. So you do not trust your own command. You wait until the valve itself has said that it is closed. ¦ Samma rör som för mjölk diskas med lut varje kväll. Det finns två ventiler, och de får **aldrig** vara öppna samtidigt, inte ens under den halva sekund då den ena stänger och den andra öppnar. Därför litar du inte på ditt eget kommando. Du väntar tills ventilen själv har sagt att den är stängd.
+~~~st `xMilkOpen` and `xCleanOpen` come from the valves and are 1 until they are **completely** closed. If both are requested, both stay closed. ¦ `xMilkOpen` och `xCleanOpen` kommer från ventilerna och är 1 tills de är **helt** stängda. Begärs båda är båda stängda.
+@in xWantMilk BOOL | milk is requested ¦ mjölk begärs
+@in xWantClean BOOL | cleaning is requested ¦ disk begärs
+@in xMilkOpen BOOL | the milk valve is not closed ¦ mjölkventilen är inte stängd
+@in xCleanOpen BOOL | the lye valve is not closed ¦ lutventilen är inte stängd
+@out xMilk BOOL | open the milk valve ¦ öppna mjölkventilen
+@out xClean BOOL | open the lye valve ¦ öppna lutventilen
+@plant VAR rM, rC : REAL; END_VAR
+@plant rM := LIMIT(0.0, rM + SEL(xMilk, -0.02, 0.02), 1.0);
+@plant rC := LIMIT(0.0, rC + SEL(xClean, -0.02, 0.02), 1.0);
+@plant xMilkOpen := rM > 0.001;
+@plant xCleanOpen := rC > 0.001;
+@goal Milk can be requested ¦ Mjölk går att begära :: xWantMilk:=1 2s xMilk=1 xClean=0
+@goal From milk to cleaning, never both open ¦ Från mjölk till disk, aldrig båda öppna :: xWantMilk:=1 2s xWantMilk:=0 xWantClean:=1 3s xClean=1 xMilk=0 never:xMilkOpen&xCleanOpen
+@goal And back again ¦ Och tillbaka igen :: xWantClean:=1 2s xWantClean:=0 xWantMilk:=1 3s xMilk=1 never:xMilkOpen&xCleanOpen
+@goal Both requested: both closed ¦ Båda begärda: båda stängda :: xWantMilk:=1 xWantClean:=1 2s xMilk=0 xClean=0
+xMilk := xWantMilk;
+xClean := xWantClean;
+--- solution
+xMilk := xWantMilk AND NOT xWantClean AND NOT xCleanOpen;
+xClean := xWantClean AND NOT xWantMilk AND NOT xMilkOpen;
+~~~
+? The lye valve says that it is open although it has been told to close. What should the program do? ¦ Lutventilen säger att den är öppen trots att den har fått order om att stänga. Vad ska programmet göra?
+- Open for milk anyway after ten seconds ¦ Öppna för mjölk ändå efter tio sekunder
++ Keep the milk closed, raise the alarm and say which valve ¦ Hålla mjölken stängd, larma och säga vilken ventil
+- Restart ¦ Starta om
+= The difference between command and answer is a fault message for free. Give every valve such a check: 3 seconds, then an alarm. ¦ Skillnaden mellan order och svar är ett gratis felmeddelande. Ge varje ventil en sådan kontroll: 3 sekunder, sedan larm.
+> In real dairies there are special valves with double seats and a drain between them. If one leaks, it is seen on the floor instead of being tasted in the milk. Program and mechanics help each other. ¦ I riktiga mejerier finns särskilda ventiler med dubbla säten och ett utlopp emellan. Läcker den ena syns det på golvet i stället för att smakas i mjölken. Program och mekanik hjälps åt.
+## dairy-the-cleaning | A sequence that checks itself ¦ En sekvens som kontrollerar sig själv | 30
+Every evening everything is washed without being taken apart: rinse, hot lye, rinse. In the old cabinet only time counted. If the lye was cold, it was "clean" anyway. In yours, a step does not end until it is **true**: the lye has been hot long enough, and the rinsing water really has no lye left in it. ¦ Varje kväll diskas allt utan att plockas isär: skölj, varm lut, skölj. I det gamla skåpet räknades bara tid. Var luten kall blev det "rent" ändå. I ditt tar ett steg inte slut förrän det är **sant**: luten har varit varm tillräckligt länge, och sköljvattnet har verkligen ingen lut kvar.
+~~~st Step 1: water 5 s. Step 2: lye until it has been 75 °C or more for 10 s **in a row**. Step 3: water until the conductivity has been below 0.5 for 3 s. Then step 0 and `xDone`. A new start clears `xDone`. ¦ Steg 1: vatten 5 s. Steg 2: lut tills den har varit 75 °C eller mer i 10 s **i rad**. Steg 3: vatten tills ledningsförmågan har varit under 0,5 i 3 s. Sedan steg 0 och `xDone`. En ny start nollar `xDone`.
+@in xStart BOOL | start cleaning ¦ starta disk
+@in rTemp REAL 78 | temperature of the lye, °C ¦ lutens temperatur, °C
+@in rCond REAL 0.3 | conductivity in the return, high = lye ¦ ledningsförmåga i returen, hög = lut
+@out nStep INT | step ¦ steg
+@out xWater BOOL | water valve ¦ vattenventil
+@out xLye BOOL | lye valve ¦ lutventil
+@out xDone BOOL | clean ¦ rent
+@goal Begins with water ¦ Börjar med vatten :: xStart:=1 100ms xStart:=0 100ms nStep=1 xWater=1 xLye=0
+@goal Then lye ¦ Sedan lut :: xStart:=1 100ms xStart:=0 5.2s nStep=2 xLye=1 xWater=0
+@goal Cold lye does not count ¦ Kall lut räknas inte :: rTemp:=60.0 xStart:=1 100ms xStart:=0 30s nStep=2 rTemp:=78.0 9s nStep=2 1.5s nStep=3
+@goal The rinse goes on as long as there is lye left ¦ Sköljningen fortsätter så länge det finns lut kvar :: rCond:=8.0 xStart:=1 100ms xStart:=0 40s nStep=3 xDone=0 rCond:=0.3 3.3s nStep=0 xDone=1
+@goal A new start clears "clean" ¦ En ny start nollar "rent" :: xStart:=1 100ms xStart:=0 25s xDone=1 xStart:=1 100ms xDone=0 nStep=1
+@goal Water and lye never at the same time ¦ Vatten och lut aldrig samtidigt :: xStart:=1 100ms xStart:=0 25s nStep=0 never:xWater&xLye
+VAR
+  fbEdge : R_TRIG;
+  fbRinse, fbLye, fbLast : TON;
+END_VAR
+fbEdge(CLK := xStart);
+fbRinse(IN := nStep = 1, PT := T#5s);
+fbLye(IN := nStep = 2, PT := T#10s);
+CASE nStep OF
+  0: IF fbEdge.Q THEN nStep := 1; END_IF
+  1: IF fbRinse.Q THEN nStep := 2; END_IF
+  2: IF fbLye.Q THEN nStep := 0; xDone := TRUE; END_IF
+END_CASE
+xWater := nStep = 1;
+xLye := nStep = 2;
+--- solution
+VAR
+  fbEdge : R_TRIG;
+  fbRinse, fbLye, fbLast : TON;
+END_VAR
+fbEdge(CLK := xStart);
+fbRinse(IN := nStep = 1, PT := T#5s);
+fbLye(IN := nStep = 2 AND rTemp >= 75.0, PT := T#10s);
+fbLast(IN := nStep = 3 AND rCond < 0.5, PT := T#3s);
+CASE nStep OF
+  0: IF fbEdge.Q THEN nStep := 1; xDone := FALSE; END_IF
+  1: IF fbRinse.Q THEN nStep := 2; END_IF
+  2: IF fbLye.Q THEN nStep := 3; END_IF
+  3: IF fbLast.Q THEN nStep := 0; xDone := TRUE; END_IF
+END_CASE
+xWater := nStep = 1 OR nStep = 3;
+xLye := nStep = 2;
+~~~
+~~~sort Time is enough | Must be measured ¦ Tid räcker | Måste mätas
+First rinse, to get rid of the milk ¦ Första sköljningen, för att få bort mjölken = 1
+That the lye has been hot enough ¦ Att luten har varit tillräckligt varm = 2
+That no lye is left in the pipes ¦ Att ingen lut är kvar i rören = 2
+That the fluid moves fast enough to scrub ¦ Att vätskan rör sig fort nog för att skura = 2
+The lamp test in the morning ¦ Lampprovet på morgonen = 1
+~~~
+? The rinsing never ends: the conductivity stops at 0.7. What do you do in the program? ¦ Sköljningen tar aldrig slut: ledningsförmågan stannar på 0,7. Vad gör du i programmet?
+- Raise the limit to 1.0 ¦ Höjer gränsen till 1,0
++ Add a longest time: after 10 minutes an alarm, and a person finds out why ¦ Lägger till en längsta tid: efter 10 minuter ett larm, och en människa tar reda på varför
+- Skip the check ¦ Hoppar över kontrollen
+= In Kullängen it was the lye valve, which leaked a little. The old cabinet had called it clean for years. ¦ I Kullängen var det lutventilen som läckte lite. Det gamla skåpet hade kallat det rent i åratal.
+## dairy-three-products | Milk, cream and yoghurt ¦ Mjölk, grädde och yoghurt | 25
+Every product has its own temperature. In the past, Bertil turned a knob. Now the operator chooses from a list, and the program takes care of the numbers. Two rules: the product must not be changed **while** it is running, and an unknown number must not change anything. ¦ Varje produkt har sin egen temperatur. Förr vred Bertil på en ratt. Nu väljer operatören i en lista, och programmet håller reda på siffrorna. Två regler: produkten får inte bytas **medan** det körs, och ett okänt nummer får inte ändra något.
+~~~st 1 = milk 73.5, 2 = cream 82, 3 = yoghurt 90. Change only when `xRunning` is 0. Another number gives `xBad` and keeps the old setpoint. ¦ 1 = mjölk 73,5, 2 = grädde 82, 3 = yoghurt 90. Byt bara när `xRunning` är 0. Ett annat nummer ger `xBad` och behåller det gamla börvärdet.
+@in nProduct INT 1 | chosen product ¦ vald produkt
+@in xRunning BOOL | production is running ¦ produktion pågår
+@out rSet REAL | setpoint, °C ¦ börvärde, °C
+@out xBad BOOL | unknown product ¦ okänd produkt
+@goal Milk is 73.5 ¦ Mjölk är 73,5 :: 100ms rSet=73.5 xBad=0
+@goal Cream and yoghurt ¦ Grädde och yoghurt :: nProduct:=2 100ms rSet=82 nProduct:=3 100ms rSet=90
+@goal No change while it is running ¦ Inget byte medan det körs :: 100ms xRunning:=1 100ms nProduct:=3 1s rSet=73.5 xRunning:=0 100ms rSet=90
+@goal An unknown number changes nothing ¦ Ett okänt nummer ändrar inget :: nProduct:=2 100ms nProduct:=7 100ms rSet=82 xBad=1
+@goal The fault goes away with a right number ¦ Felet försvinner med rätt nummer :: nProduct:=7 100ms nProduct:=1 100ms xBad=0 rSet=73.5
+CASE nProduct OF
+  1: rSet := 73.5;
+  2: rSet := 82.0;
+END_CASE
+--- solution
+IF NOT xRunning THEN
+  xBad := FALSE;
+  CASE nProduct OF
+    1: rSet := 73.5;
+    2: rSet := 82.0;
+    3: rSet := 90.0;
+  ELSE
+    xBad := TRUE;
+  END_CASE
+END_IF
+~~~
+? The operator wants to be able to change the temperature freely. What is a good compromise? ¦ Operatören vill kunna ändra temperaturen fritt. Vad är en bra kompromiss?
+- Yes, between 0 and 100 ¦ Ja, mellan 0 och 100
++ Yes, within narrow limits per product, and every change is logged with name and time ¦ Ja, inom snäva gränser per produkt, och varje ändring loggas med namn och tid
+- Never ¦ Aldrig
+= And the 72.0 of the valve is not in the recipe. That limit is changed in the program, by two people, with a new test. ¦ Och ventilens 72,0 finns inte i receptet. Den gränsen ändras i programmet, av två personer, med ett nytt prov.
+## dairy-the-carton | Which farm did this carton come from? ¦ Vilken gård kom den här förpackningen från? | 25
+A customer calls: the milk tastes strange, stamped 14:32. Which tank, which farms, which other shops? It used to take Bertil a day with folders. When every movement is written down with time and batch, it is a question for a table. ¦ En kund ringer: mjölken smakar konstigt, stämplad 14:32. Vilken tank, vilka gårdar, vilka andra butiker? Förr tog det Bertil en dag med pärmar. När varje flytt skrivs ner med tid och parti är det en fråga till en tabell.
+~~~py Write `trace(minute)`. Find the batch that was filled that minute (from ≤ minute < to), and give back a tuple: the batch, the farms, the shops, both lists sorted. ¦ Skriv `trace(minute)`. Hitta partiet som fylldes den minuten (from ≤ minut < to), och ge tillbaka en tupel: partiet, gårdarna, butikerna, båda listorna sorterade.
+FILLED = [{"batch": "M-101", "from": 780, "to": 860}, {"batch": "M-102", "from": 860, "to": 930}]
+FARMS = {"M-101": ["Åsen", "Lid"], "M-102": ["Vik", "Lid", "Berga"]}
+SENT = [("M-101", "Torget"), ("M-102", "Hamnen"), ("M-102", "Byn"), ("M-102", "Hamnen")]
+
+def trace(minute):
+    return None
+
+print(trace(14 * 60 + 32))
+--- check
+EQ('trace(872)', ("M-102", ["Berga", "Lid", "Vik"], ["Byn", "Hamnen"]))
+EQ('trace(780)[0]', "M-101")
+EQ('trace(860)[0]', "M-102")
+EQ('trace(100)', None)
+--- solution
+FILLED = [{"batch": "M-101", "from": 780, "to": 860}, {"batch": "M-102", "from": 860, "to": 930}]
+FARMS = {"M-101": ["Åsen", "Lid"], "M-102": ["Vik", "Lid", "Berga"]}
+SENT = [("M-101", "Torget"), ("M-102", "Hamnen"), ("M-102", "Byn"), ("M-102", "Hamnen")]
+
+def trace(minute):
+    for f in FILLED:
+        if f["from"] <= minute < f["to"]:
+            b = f["batch"]
+            return b, sorted(FARMS[b]), sorted({shop for batch, shop in SENT if batch == b})
+    return None
+
+print(trace(14 * 60 + 32))
+~~~
+### An alarm that does not disappear ¦ Ett larm som inte försvinner
+At 03:10 the pressure fell for four seconds. At 06:00 nobody knows. An alarm must therefore remain until someone has **seen** it, even if the fault has gone away by itself. ¦ Klockan 03:10 sjönk trycket i fyra sekunder. Klockan 06:00 vet ingen om det. Ett larm måste därför stå kvar tills någon har **sett** det, även om felet har gått över av sig självt.
+~~~st A new fault starts the horn and the lamp. `xAck` silences the horn. The lamp is lit as long as the fault is there **or** has not been acknowledged. ¦ Ett nytt fel startar signalhornet och lampan. `xAck` tystar hornet. Lampan lyser så länge felet finns **eller** inte är kvitterat.
+@in xFault BOOL | the fault is there ¦ felet finns
+@in xAck BOOL | acknowledge ¦ kvittera
+@out xHorn BOOL | horn ¦ signalhorn
+@out xLamp BOOL | lamp ¦ lampa
+@goal A fault gives horn and lamp ¦ Ett fel ger horn och lampa :: xFault:=1 100ms xHorn=1 xLamp=1
+@goal It remains even if the fault goes away ¦ Det står kvar även om felet går över :: xFault:=1 100ms xFault:=0 1s xHorn=1 xLamp=1
+@goal Acknowledge: silent, but lit while the fault is there ¦ Kvittera: tyst, men tänd så länge felet finns :: xFault:=1 100ms xAck:=1 100ms xAck:=0 100ms xHorn=0 xLamp=1 xFault:=0 100ms xLamp=0
+@goal A new fault is heard again ¦ Ett nytt fel hörs igen :: xFault:=1 100ms xAck:=1 100ms xAck:=0 xFault:=0 100ms xFault:=1 100ms xHorn=1
+VAR
+  fbEdge : R_TRIG;
+  xNew : BOOL;
+END_VAR
+xHorn := xFault;
+xLamp := xFault;
+--- solution
+VAR
+  fbEdge : R_TRIG;
+  xNew : BOOL;
+END_VAR
+fbEdge(CLK := xFault);
+IF fbEdge.Q THEN
+  xNew := TRUE;
+END_IF
+IF xAck THEN
+  xNew := FALSE;
+END_IF
+xHorn := xNew;
+xLamp := xFault OR xNew;
+~~~
+~~~sort Alarm: act now | Notice: look today | Only the log ¦ Larm: gör något nu | Notis: titta i dag | Bara loggen
+Milk has been going back for 5 minutes ¦ Mjölken har gått tillbaka i 5 minuter = 1
+The sensors differ by 0.6 degrees ¦ Givarna skiljer 0,6 grader = 2
+The cleaning has started ¦ Disken har startat = 3
+The lye valve does not close ¦ Lutventilen stänger inte = 1
+The pump has run for 4,000 hours, time for service ¦ Pumpen har gått 4 000 timmar, dags för service = 2
+~~~
++++ The switchover ¦ Bytet
+: You have one Sunday. And a way back if it goes wrong. ¦ Du har en söndag. Och en väg tillbaka om det går fel.
+## dairy-one-sunday | Fourteen hours without milk ¦ Fjorton timmar utan mjölk | 25
+Between Sunday's last milk at 06:00 and the next delivery at 20:00, there are 14 hours. The old cabinet is not thrown away. It is rolled to the side with its cables marked, and at **15:00** you decide: go on, or put it back. The time is decided in advance, while everyone is calm. ¦ Mellan söndagens sista mjölk klockan 06:00 och nästa leverans klockan 20:00 är det 14 timmar. Det gamla skåpet slängs inte. Det rullas åt sidan med märkta kablar, och klockan **15:00** beslutar ni: fortsätta, eller sätta tillbaka det. Tiden bestäms i förväg, medan alla är lugna.
+~~~order Before the Sunday comes. ¦ Innan söndagen kommer.
+The program is tested against a simulated dairy at your desk ¦ Programmet provas mot ett simulerat mejeri vid ditt skrivbord
+Bertil goes through every step and tries to fool it ¦ Bertil går igenom varje steg och försöker lura det
+The new cabinet is tested in the workshop with real buttons and lamps ¦ Det nya skåpet provas i verkstaden med riktiga knappar och lampor
+Every cable in the old one is marked and photographed ¦ Varje kabel i det gamla märks och fotograferas
+Everyone knows the time when the decision is made ¦ Alla känner till klockslaget då beslutet tas
+~~~
+~~~calc The plan in hours: disconnect 2, move in 1, connect 4, test signals 2, water 1.5, cleaning 1. ¦ Planen i timmar: koppla ur 2, ställa in 1, koppla in 4, prova signaler 2, vatten 1,5, disk 1.
+How many hours in all? ¦ Hur många timmar totalt? = 11.5 ± 0 h
+How many hours are left of the 14? ¦ Hur många timmar är kvar av de 14? = 2.5 ± 0 h
+Going back takes 4 hours, and one hour of cleaning. At what hour must you decide at the latest, if milk comes at 20? ¦ Att gå tillbaka tar 4 timmar, och en timmes disk. Vilken timme måste ni senast besluta, om mjölken kommer 20? = 15 ± 0
+~~~
+~~~order Testing on site, in this order. ¦ Prov på plats, i den här ordningen.
+Without power: is every cable in the right place? ¦ Utan ström: sitter varje kabel rätt?
+Emergency stop and safety circuits ¦ Nödstopp och säkerhetskretsar
+Every signal, one at a time, with someone at the other end ¦ Varje signal, en i taget, med någon i andra änden
+Motors: the right direction? ¦ Motorer: rätt håll?
+Water through the entire plant, also with faults on purpose ¦ Vatten genom hela anläggningen, även med fel med flit
+Cleaning, all steps ¦ Disk, alla steg
+The first milk, with the laboratory on site ¦ Första mjölken, med laboratoriet på plats
+~~~
+@@form test | {{Form: test of the diversion valve¦Blankett: prov av omställningsventilen}}
+| {{What we do¦Vad vi gör}} | {{What must happen¦Vad som ska hända}} | {{Happened¦Hände}} | {{Signature¦Signatur}} |
+| {{Lower the temperature slowly from 73.5¦Sänk temperaturen sakta från 73,5}} | {{back at 72.0¦tillbaka vid 72,0}} | . | . |
+| {{Raise it slowly from 70¦Höj den sakta från 70}} | {{forward after 3 s at 72.5¦framåt efter 3 s på 72,5}} | . | . |
+| {{Pull out sensor A¦Dra ut givare A}} | {{back at once, alarm¦tillbaka genast, larm}} | . | . |
+| {{Pull out sensor B¦Dra ut givare B}} | {{back at once, alarm¦tillbaka genast, larm}} | . | . |
+| {{Switch off the power to the PLC¦Slå av strömmen till PLC:n}} | {{back by spring¦tillbaka med fjädern}} | . | . |
+| {{Air pressure off¦Lufttrycket av}} | {{back by spring¦tillbaka med fjädern}} | . | . |
+| {{Flow above the limit¦Flöde över gränsen}} | {{back, alarm¦tillbaka, larm}} | . | . |
+@@end
+? It is 15:00. Everything works except the screen in the office. What do you decide? ¦ Klockan är 15:00. Allt fungerar utom skärmen på kontoret. Vad beslutar ni?
+- Put the old one back ¦ Sätter tillbaka det gamla
++ Go on. The screen in the office stops no milk, and it can be written on a list ¦ Fortsätter. Skärmen på kontoret stoppar ingen mjölk, och den kan stå på en lista
+- Wait until 19 ¦ Väntar till 19
+= Before the Sunday you wrote down what **must** work. The office screen was not on that list. ¦ Före söndagen skrev ni ner vad som **måste** fungera. Kontorsskärmen fanns inte på den listan.
+> At 13:40 the lye pump ran backwards. Two wires had changed places. It took four minutes to correct, since it was found with water and not with lye. ¦ Klockan 13:40 gick lutpumpen baklänges. Två trådar hade bytt plats. Det tog fyra minuter att rätta, eftersom det upptäcktes med vatten och inte med lut.
+## dairy-handover | Bertil's last day ¦ Bertils sista dag | 30
+At midsummer Bertil takes a relay home in a coat pocket. The new cabinet is silent. Three people can now do what one could do before. But a PLC also gets old: in twenty years, someone will open the door and wonder what you were thinking. Write to them. ¦ Till midsommar tar Bertil med sig ett relä hem i fickan. Det nya skåpet är tyst. Tre personer kan nu det som en kunde förut. Men en PLC blir också gammal: om tjugo år öppnar någon dörren och undrar hur du tänkte. Skriv till den personen.
+~~~calc The first three months. ¦ De tre första månaderna.
+Milk that went back: 4.1 % before, 0.6 % now, of 11,000 litres. How many litres less per day? ¦ Mjölk som gick tillbaka: 4,1 % förut, 0,6 % nu, av 11 000 liter. Hur många liter mindre per dag? = 385 ± 0.5 l
+The cleaning became 25 minutes shorter each evening. Hours per year (365 days)? ¦ Disken blev 25 minuter kortare varje kväll. Timmar per år (365 dagar)? = 152 ± 0.2 h
+Unplanned stops: from 14 hours to 1.5 hours a month. Hours saved per year? ¦ Oplanerade stopp: från 14 timmar till 1,5 timmar i månaden. Timmar sparade per år? = 150 ± 0 h
+~~~
+~~~do In the door of the cabinet ¦ I skåpets dörr
+- The right drawing, with today's date, and none of the old ones ¦ Rätt ritning, med dagens datum, och ingen av de gamla
+- The program is saved in two places, and someone has tried loading it into a spare PLC ¦ Programmet är sparat på två ställen, och någon har provat att läsa in det i en reserv-PLC
+- Comments that say **why**, not only what ¦ Kommentarer som säger **varför**, inte bara vad
+- The list of spare parts with article numbers and delivery times ¦ Listan över reservdelar med artikelnummer och leveranstider
+- The passwords are in the dairy's safe, not in your head ¦ Lösenorden finns i mejeriets kassaskåp, inte i ditt huvud
+- The PLC cannot be reached from the internet ¦ PLC:n går inte att nå från internet
+- A test of the diversion valve is booked every quarter ¦ Ett prov av omställningsventilen är bokat varje kvartal
+~~~
+@@form handover | {{Form: handover of a control system¦Blankett: överlämning av styrsystem}}
+| {{Who can now do what?¦Vem kan nu vad?}} | {{Start and stop¦Start och stopp}} | {{Find faults¦Felsöka}} | {{Change the program¦Ändra programmet}} |
+| . | . | . | . |
+| . | . | . | . |
+| . | . | . | . |
+### {{Limits that must never be changed by one person alone¦Gränser som aldrig får ändras av en person ensam}}
+| {{Limit¦Gräns}} | {{Value¦Värde}} | {{Why¦Varför}} | {{Changed, date and two names¦Ändrad, datum och två namn}} |
+| {{Diversion valve, back¦Omställningsventil, tillbaka}} | 72.0 °C | . | . |
+| {{Highest flow¦Högsta flöde}} | . | {{15 seconds in the tube¦15 sekunder i röret}} | . |
+| {{Lye, lowest temperature¦Lut, lägsta temperatur}} | 75 °C | . | . |
+### {{Every quarter¦Varje kvartal}}
+| {{Date¦Datum}} | {{Valve test¦Ventilprov}} | {{Sensors against a calibrated thermometer¦Givare mot kalibrerad termometer}} | {{Name¦Namn}} |
+| . | . | . | . |
+| . | . | . | . |
+@@end
+? A comment in the program: `// 72.0, do not change!` What is missing? ¦ En kommentar i programmet: `// 72.0, ändra inte!` Vad saknas?
+- An exclamation mark ¦ Ett utropstecken
++ The reason: the law's limit for pasteurised milk, together with 15 seconds in the holding tube ¦ Skälet: lagens gräns för pastöriserad mjölk, tillsammans med 15 sekunder i hållarcellen
+- Nothing ¦ Inget
+= Whoever knows why can judge whether it still applies. Whoever only reads "do not" ties a wire past it one day. ¦ Den som vet varför kan bedöma om det fortfarande gäller. Den som bara läser "inte" drar en dag en tråd förbi.
+> In August a postcard arrives from Bertil: "Is the valve still falling back?" You send a film as an answer. Six seconds, with sound. ¦ I augusti kommer ett vykort från Bertil: "Faller ventilen fortfarande tillbaka?" Du skickar en film som svar. Sex sekunder, med ljud.

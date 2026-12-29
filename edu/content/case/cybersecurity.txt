@@ -10,7 +10,7 @@ can: Lead the first hour without making it worse; Read logs and build a timeline
 need: basic networks, logins and logs. The levels Start and Foundation are enough. ¦ grunderna om nät, inloggning och loggar. Nivåerna Start och Grund räcker.
 note: Gransjö Vatten is made up, and so are all addresses, times and logs. This is defence only: only examine systems that you have been given permission to examine. In a real incident, laws and deadlines at the authority apply, not this page. ¦ Gransjö Vatten är påhittat, och det är alla adresser, tider och loggar också. Det här är bara försvar: undersök bara system som du har fått tillstånd att undersöka. Vid en riktig incident gäller lagen och myndighetens tidsgränser, inte den här sidan.
 art: A water tower with a shield, and a locked screen beside it ¦ Ett vattentorn med en sköld, och en låst skärm bredvid
-fact: 21 000 | {{people drink the water¦människor dricker vattnet}}
+fact: {{21,000¦21 000}} | {{people drink the water¦människor dricker vattnet}}
 fact: 06:40 | {{when the phone rings¦då telefonen ringer}}
 fact: 43 | {{locked computers¦låsta datorer}}
 fact: 24 {{h¦tim}} | {{until the first notice must be sent¦tills första varningen ska vara skickad}}

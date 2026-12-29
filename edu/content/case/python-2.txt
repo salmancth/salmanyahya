@@ -1,0 +1,554 @@
+slug: bakery-project
+name: The bakery that throws away 900 loaves ¦ Bageriet som slänger 900 bröd
+tag: Bakery project ¦ Bageriprojektet
+title: Python project: a forecast that halves the bakery's waste ¦ Pythonprojekt: en prognos som halverar bageriets svinn
+desc: A real-life Python project in 11 steps: clean the till data, find patterns, make a forecast, test it on the past, choose how much to bake and hand it over. ¦ Ett Pythonprojekt som på riktigt i 11 steg: städa kassadata, hitta mönster, göra en prognos, prova den bakåt, välja hur mycket som ska bakas och lämna över.
+lead: Vetekransens Bageri has six shops. Every week, 900 loaves are thrown away, and still the shelves are empty by two o'clock on Saturdays. The master baker, Tove, decides how much to bake at three in the morning, by feeling. You have a year of till receipts and a promise: nobody will be replaced by a computer. ¦ Vetekransens Bageri har sex butiker. Varje vecka slängs 900 bröd, och ändå är hyllorna tomma klockan två på lördagar. Bagarmästaren Tove bestämmer klockan tre på natten hur mycket som ska bakas, på känsla. Du har ett års kassakvitton och ett löfte: ingen ska bytas ut mot en dator.
+short: 900 loaves in the bin every week, and empty shelves on Saturdays. In 11 steps you turn a year of receipts into a suggestion that the baker trusts. ¦ 900 bröd i soporna varje vecka, och tomma hyllor på lördagar. I 11 steg gör du ett års kvitton till ett förslag som bagaren litar på.
+tile: From a year of receipts to tonight's baking list: a forecast the baker trusts. ¦ Från ett års kvitton till nattens baklista: en prognos som bagaren litar på.
+can: Ask what a program should be used for before you write it; Clean messy sales data and explain what you removed; Find patterns over weekdays and seasons; Build a simple forecast and beat it with a better one; Test a forecast honestly on the past; Choose how much to bake from cost, not from feeling; Make a list that can be read with flour on your hands; Introduce a tool that people want to use ¦ Fråga vad ett program ska användas till innan du skriver det; Städa rörig försäljningsdata och förklara vad du tog bort; Hitta mönster över veckodagar och årstider; Bygga en enkel prognos och slå den med en bättre; Prova en prognos ärligt på det förflutna; Välja hur mycket som ska bakas efter kostnad, inte känsla; Göra en lista som går att läsa med mjöl på händerna; Införa ett verktyg som folk vill använda
+need: functions, lists and dictionaries. The levels Start and Foundation are enough. ¦ funktioner, listor och ordböcker. Nivåerna Start och Grund räcker.
+note: Vetekransens Bageri is made up, and all sales figures are chosen for teaching. ¦ Vetekransens Bageri är påhittat, och alla försäljningssiffror är valda för undervisning.
+art: A curve over a week above a row of loaves, some of them only outlined ¦ En kurva över en vecka ovanför en rad bröd, där några bara är konturer
+fact: 900 | {{loaves thrown away every week¦bröd slängs varje vecka}}
+fact: 6 | {{shops¦butiker}}
+fact: 03:00 | {{when the decision is made¦då beslutet tas}}
+fact: 365 | {{days of receipts¦dagar med kvitton}}
+ref: https://docs.python.org/3/library/csv.html | Python: csv | {{Read and write files with columns.¦Läsa och skriva filer med kolumner.}}
+ref: https://docs.python.org/3/library/datetime.html | Python: datetime | {{Dates, weekdays and weeks.¦Datum, veckodagar och veckor.}}
+ref: https://docs.python.org/3/library/statistics.html | Python: statistics | {{Average, median and spread.¦Medelvärde, median och spridning.}}
+ref: https://otexts.com/fpp3/ | Forecasting: Principles and Practice | {{A free textbook about forecasts, by Hyndman and Athanasopoulos.¦En gratis lärobok om prognoser, av Hyndman och Athanasopoulos.}}
+ref: https://docs.python.org/3/library/unittest.html | Python: unittest | {{Tests that come with Python.¦Tester som följer med Python.}}
+@@hero
+<path class="gr" d="M0 268h520v52H0z"/><path class="bx" d="M40 28h440v138H40z"/><path class="ln th" d="M60 146h400M60 112h400M60 78h400"/><path class="ln" d="M70 128L136 122L202 124L268 112L334 86L400 52L450 118"/><path class="ln or ds" d="M70 120L136 118L202 118L268 106L334 80L400 58L450 110"/><circle class="oo" cx="400" cy="52" r="8"/>
+<path class="dk" d="M24 262h472v10H24z"/><path class="oo" d="M44 262v-30q0-34 38-34t38 34v30zM134 262v-30q0-34 38-34t38 34v30zM224 262v-30q0-34 38-34t38 34v30z"/><path class="ln wl th" d="M66 218l12 14M84 214l12 14M156 218l12 14M174 214l12 14M246 218l12 14M264 214l12 14"/><path class="ln ds" d="M316 262v-30q0-34 38-34t38 34v30zM406 262v-30q0-34 38-34t38 34v30z"/>
+@@end
+
++++ Understand the bread ¦ Förstå brödet
+: One night in the bakery is worth more than a week with the data. ¦ En natt i bageriet är värd mer än en vecka med datan.
+## bakery-night | Three in the morning ¦ Klockan tre på natten | 20
+You are standing in the bakery in borrowed clogs. Tove writes numbers on a board: "Rye 140, Linda's shop 30, no, 25, there is a match on TV." Ask about every number. In Tove's head there is a forecast already, and your program has to be at least as good. ¦ Du står i bageriet i lånade träskor. Tove skriver siffror på en tavla: "Råg 140, Lindas butik 30, nej, 25, det är match på tv." Fråga om varje siffra. I Toves huvud finns redan en prognos, och ditt program måste vara minst lika bra.
+~~~sort Question that helps | Question that can wait ¦ Fråga som hjälper | Fråga som kan vänta
+"What happens to bread that is left at closing time?" ¦ "Vad händer med bröd som är kvar vid stängning?" = 1
+"What is worse: throwing away ten or sending ten customers home?" ¦ "Vad är värst: att slänga tio eller att skicka hem tio kunder?" = 1
+"Should the program have a dark theme?" ¦ "Ska programmet ha mörkt tema?" = 2
+"How late can you change your mind?" ¦ "Hur sent kan du ändra dig?" = 1
+"When was the last time you guessed wrong, and why?" ¦ "När gissade du fel senast, och varför?" = 1
+"Shall we use artificial intelligence?" ¦ "Ska vi använda artificiell intelligens?" = 2
+~~~
+~~~calc What is it about in money? ¦ Vad handlar det om i pengar?
+900 loaves a week, 11 kr in ingredients and power each. Per year (52 weeks)? ¦ 900 bröd i veckan, 11 kr i råvaror och el var. Per år (52 veckor)? = 514800 ± 0 kr
+On Saturdays about 120 customers leave without bread, 39 kr each. Per year? ¦ På lördagar går ungefär 120 kunder utan bröd, 39 kr var. Per år? = 243360 ± 0 kr
+~~~
+? Tove says: "I don't want a computer that decides." What do you build? ¦ Tove säger: "Jag vill inte ha en dator som bestämmer." Vad bygger du?
+- Nothing ¦ Inget
++ A suggestion that Tove can change, and that learns from the changes ¦ Ett förslag som Tove kan ändra, och som lär sig av ändringarna
+- One that decides anyway ¦ En som bestämmer ändå
+= The program knows 365 days by heart. Tove knows that there is a match tonight. Together they beat both. ¦ Programmet kan 365 dagar utantill. Tove vet att det är match i kväll. Tillsammans slår de båda två.
+@@form order | {{Form: before you build a tool¦Blankett: innan du bygger ett verktyg}}
+| {{Which decision will it help with?¦Vilket beslut ska det hjälpa till med?}} | . |
+| {{Who makes the decision, when and where?¦Vem tar beslutet, när och var?}} | . |
+| {{How is it done today?¦Hur görs det i dag?}} | . |
+| {{What does it cost to guess too high?¦Vad kostar det att gissa för högt?}} | . |
+| {{What does it cost to guess too low?¦Vad kostar det att gissa för lågt?}} | . |
+| {{How do we see that it has got better?¦Hur ser vi att det har blivit bättre?}} | . |
+| {{What happens if the tool is down?¦Vad händer om verktyget ligger nere?}} | . |
+@@end
+## bakery-clean | A year of receipts ¦ Ett års kvitton | 25
+The file from the till has a row per day, shop and bread. But the shop in the harbour was rebuilt in March and has 0 for three weeks. Someone rang up 4,000 cinnamon buns by mistake. And the till writes returned goods as minus. ¦ Filen från kassan har en rad per dag, butik och bröd. Men hamnbutiken byggdes om i mars och har 0 i tre veckor. Någon slog in 4 000 kanelbullar av misstag. Och kassan skriver returer som minus.
+@@file sales.csv | {{Two weeks of sales from one shop¦Två veckors försäljning från en butik}}
+date;shop;bread;sold;baked;sold_out_at
+2026-08-03;harbour;rye;38;50;
+2026-08-04;harbour;rye;36;50;
+2026-08-05;harbour;rye;39;50;
+2026-08-06;harbour;rye;44;50;
+2026-08-07;harbour;rye;61;70;
+2026-08-08;harbour;rye;90;90;13:40
+2026-08-09;harbour;rye;52;60;
+2026-08-10;harbour;rye;35;50;
+2026-08-11;harbour;rye;41;50;
+2026-08-12;harbour;rye;37;50;
+2026-08-13;harbour;rye;46;50;
+2026-08-14;harbour;rye;66;70;
+2026-08-15;harbour;rye;90;90;14:05
+2026-08-16;harbour;rye;49;60;
+@@end
+~~~py Write `clean(rows)`. Remove rows where the shop was closed (baked is 0) and where more was sold than baked. Give back both lists: the good ones, and the rejected ones with a reason, `"closed"` or `"impossible"`. ¦ Skriv `clean(rows)`. Ta bort rader där butiken var stängd (baked är 0) och där mer såldes än som bakades. Ge tillbaka båda listorna: de bra, och de avvisade med en orsak, `"closed"` eller `"impossible"`.
+ROWS = [
+    {"date": "2026-03-02", "shop": "harbour", "sold": 0, "baked": 0},
+    {"date": "2026-03-02", "shop": "square", "sold": 41, "baked": 50},
+    {"date": "2026-03-03", "shop": "square", "sold": 4000, "baked": 60},
+    {"date": "2026-03-04", "shop": "square", "sold": 50, "baked": 50},
+]
+
+def clean(rows):
+    return rows, []
+
+good, bad = clean(ROWS)
+print(len(good), "good")
+for row, why in bad:
+    print(row["date"], row["shop"], why)
+--- check
+g, b = clean(ROWS)
+EQ('clean(ROWS)[0]', [ROWS[1], ROWS[3]])
+EQ('clean(ROWS)[1]', [(ROWS[0], "closed"), (ROWS[2], "impossible")])
+EQ('clean([])', ([], []))
+--- solution
+ROWS = [
+    {"date": "2026-03-02", "shop": "harbour", "sold": 0, "baked": 0},
+    {"date": "2026-03-02", "shop": "square", "sold": 41, "baked": 50},
+    {"date": "2026-03-03", "shop": "square", "sold": 4000, "baked": 60},
+    {"date": "2026-03-04", "shop": "square", "sold": 50, "baked": 50},
+]
+
+def clean(rows):
+    good, bad = [], []
+    for row in rows:
+        if row["baked"] == 0:
+            bad.append((row, "closed"))
+        elif row["sold"] > row["baked"]:
+            bad.append((row, "impossible"))
+        else:
+            good.append(row)
+    return good, bad
+
+good, bad = clean(ROWS)
+print(len(good), "good")
+for row, why in bad:
+    print(row["date"], row["shop"], why)
+~~~
+? Why must the three weeks of zeros be removed? ¦ Varför måste de tre veckorna med nollor bort?
+- Zeros cannot be calculated with ¦ Det går inte att räkna med nollor
++ They do not say that nobody wanted bread, only that the shop was closed. They would pull the average down ¦ De säger inte att ingen ville ha bröd, bara att butiken var stängd. De skulle dra ner medelvärdet
+- To make the file smaller ¦ För att filen ska bli mindre
+= Data never says why. That is something you have to ask people about. ¦ Data säger aldrig varför. Det får du fråga människor om.
+## bakery-hidden-demand | The customers who are not in the data ¦ Kunderna som inte finns i datan | 25
+On Saturday 90 loaves were baked and 90 sold. So 90 were wanted? No. They ran out at 13:40, and the shop is open until 17. The data shows what was **sold**, not what was **wanted**. If you do not think about this, the program will suggest 90 for ever. ¦ På lördagen bakades 90 bröd och 90 såldes. Alltså ville folk ha 90? Nej. De tog slut 13:40, och butiken har öppet till 17. Datan visar vad som **såldes**, inte vad som **behövdes**. Tänker du inte på det kommer programmet att föreslå 90 för alltid.
+~~~py Write `wanted(sold, out_at)`. The shop is open from 9 to 17. If the bread ran out, assume that it would have continued to sell at the same pace. `out_at` is a text such as `"13:00"` or empty. Round to whole loaves. ¦ Skriv `wanted(sold, out_at)`. Butiken har öppet 9 till 17. Om brödet tog slut, anta att det hade fortsatt sälja i samma takt. `out_at` är en text som `"13:00"` eller tom. Avrunda till hela bröd.
+def wanted(sold, out_at):
+    return sold
+
+print(wanted(44, ""))
+print(wanted(90, "13:00"))
+print(wanted(90, "13:40"))
+--- check
+EQ('wanted(44, "")', 44)
+EQ('wanted(90, "13:00")', 180)
+EQ('wanted(90, "13:40")', 154)
+EQ('wanted(60, "17:00")', 60)
+--- solution
+def wanted(sold, out_at):
+    if not out_at:
+        return sold
+    hour, minute = map(int, out_at.split(":"))
+    open_hours = hour + minute / 60 - 9
+    return round(sold / open_hours * 8)
+
+print(wanted(44, ""))
+print(wanted(90, "13:00"))
+print(wanted(90, "13:40"))
+~~~
+? Is 154 the truth? ¦ Är 154 sanningen?
+- Yes, it has been calculated ¦ Ja, det är uträknat
++ No, probably too high. Most people buy bread in the morning, so the pace falls. But it is closer than 90 ¦ Nej, troligen för högt. De flesta köper bröd på förmiddagen, så takten sjunker. Men det är närmare än 90
+- No, 90 is right ¦ Nej, 90 är rätt
+= Write such assumptions in the code and in the handover. Later you can replace it with how the sales are spread over a day. ¦ Skriv sådana antaganden i koden och i överlämningen. Senare kan du byta det mot hur försäljningen fördelar sig över en dag.
+> Ask the staff in the shop: "How many ask for bread after it has run out?" Linda has kept a tally on a piece of paper since Easter. Nobody had asked for it. ¦ Fråga personalen i butiken: "Hur många frågar efter bröd när det är slut?" Linda har dragit streck på en lapp sedan i påskas. Ingen hade frågat efter den.
++++ Learn from the past ¦ Lär av det förflutna
+: Begin with the simplest forecast that exists. Everything else has to beat it. ¦ Börja med den enklaste prognos som finns. Allt annat måste slå den.
+## bakery-weekdays | A week has a shape ¦ En vecka har en form | 25
+Plot the sales and you see it at once: low on Monday, a mountain on Saturday. A forecast that does not know what day it is can never be right. ¦ Rita upp försäljningen så ser du det direkt: lågt på måndag, ett berg på lördag. En prognos som inte vet vilken dag det är kan aldrig stämma.
+@@draw 860 300 | {{Rye bread in the harbour shop, average per weekday¦Rågbröd i hamnbutiken, medel per veckodag}} | {{The line is the average for the whole week, 59. It is right on no day at all.¦Linjen är medelvärdet för hela veckan, 59. Det stämmer inte en enda dag.}}
+b 40 206 90 44 | 37 | {{Mon¦mån}}
+b 155 202 90 48 | 39 | {{Tue¦tis}}
+b 270 203 90 47 | 38 | {{Wed¦ons}}
+b 385 194 90 56 | 45 | {{Thu¦tor}}
+b 500 170 90 80 | 64 | {{Fri¦fre}}
+b 615 75 90 175 dk
+b 615 75 90 90 dk | 140 | {{Sat¦lör}}
+b 730 187 90 63 | 50 | {{Sun¦sön}}
+l or ds | M30 178H830
+l | M20 250H840
+@@end
+~~~py Write `by_weekday(sales)`. `sales` is a dictionary from date to number. Give back a list of seven averages, Monday first, with one decimal. A weekday without data becomes `None`. ¦ Skriv `by_weekday(sales)`. `sales` är en ordbok från datum till antal. Ge tillbaka en lista med sju medelvärden, måndag först, med en decimal. En veckodag utan data blir `None`.
+from datetime import date
+
+SALES = {date(2026, 8, 3): 38, date(2026, 8, 4): 36, date(2026, 8, 8): 150,
+         date(2026, 8, 10): 35, date(2026, 8, 11): 41, date(2026, 8, 15): 141}
+
+def by_weekday(sales):
+    return [None] * 7
+
+print(by_weekday(SALES))
+--- check
+EQ('by_weekday(SALES)', [36.5, 38.5, None, None, None, 145.5, None])
+EQ('by_weekday({})', [None] * 7)
+--- solution
+from datetime import date
+
+SALES = {date(2026, 8, 3): 38, date(2026, 8, 4): 36, date(2026, 8, 8): 150,
+         date(2026, 8, 10): 35, date(2026, 8, 11): 41, date(2026, 8, 15): 141}
+
+def by_weekday(sales):
+    days = [[] for _ in range(7)]
+    for day, number in sales.items():
+        days[day.weekday()].append(number)
+    return [round(sum(d) / len(d), 1) if d else None for d in days]
+
+print(by_weekday(SALES))
+~~~
+? Midsummer's Eve is a Friday. What does the average for Fridays say about it? ¦ Midsommarafton är en fredag. Vad säger medelvärdet för fredagar om den?
+- Everything ¦ Allt
++ Almost nothing. Public holidays need a list of their own, and Tove's memory ¦ Nästan inget. Helgdagar behöver en egen lista, och Toves minne
+- That it is a normal Friday ¦ Att den är en vanlig fredag
+= Take the holidays out of the averages too, otherwise one Midsummer's Eve makes all Fridays wrong. ¦ Ta också bort helgdagarna ur medelvärdena, annars gör en midsommarafton alla fredagar fel.
+## bakery-first-forecast | The simplest thing that works ¦ Det enklaste som fungerar | 25
+The first forecast: "the same as last Saturday". It is called **naive**, and it is surprisingly good. The next one: the average of the last four Saturdays. It is calmer, but slower to notice that autumn has come. ¦ Första prognosen: "samma som förra lördagen". Den kallas **naiv** och är förvånansvärt bra. Nästa: medelvärdet av de fyra senaste lördagarna. Den är lugnare, men långsammare på att märka att det blivit höst.
+~~~py Write `forecast(history, weeks)`. `history` is the sales day by day, the oldest first, and tomorrow follows directly after the last one. Take the average of the same weekday in the last `weeks` weeks. Use fewer if there is not enough history. ¦ Skriv `forecast(history, weeks)`. `history` är försäljningen dag för dag, äldst först, och i morgon kommer direkt efter den sista. Ta medelvärdet av samma veckodag de senaste `weeks` veckorna. Använd färre om historiken inte räcker.
+HISTORY = [38, 36, 39, 44, 61, 150, 52,
+           35, 41, 37, 46, 66, 141, 49,
+           40, 39, 41, 45, 62]        # tomorrow is Saturday ¦ i morgon är det lördag
+
+def forecast(history, weeks):
+    return history[-1]
+
+print("naive:  ", forecast(HISTORY, 1))
+print("average:", forecast(HISTORY, 4))
+--- check
+EQ('forecast(HISTORY, 1)', 141)
+EQ('forecast(HISTORY, 2)', 145.5)
+EQ('forecast(HISTORY, 4)', 145.5)
+EQ('forecast(list(range(28)), 3)', 14)
+--- solution
+HISTORY = [38, 36, 39, 44, 61, 150, 52,
+           35, 41, 37, 46, 66, 141, 49,
+           40, 39, 41, 45, 62]        # tomorrow is Saturday ¦ i morgon är det lördag
+
+def forecast(history, weeks):
+    same = history[-7::-7][:weeks]
+    return sum(same) / len(same)
+
+print("naive:  ", forecast(HISTORY, 1))
+print("average:", forecast(HISTORY, 4))
+~~~
+~~~sort Reacts quickly | Is calm ¦ Reagerar fort | Är lugn
+Same as last week ¦ Samma som förra veckan = 1
+Average of eight weeks ¦ Medelvärde av åtta veckor = 2
+Average of two weeks ¦ Medelvärde av två veckor = 1
+Average of the whole year ¦ Medelvärde av hela året = 2
+~~~
+? Which number of weeks is best? ¦ Vilket antal veckor är bäst?
+- Four, it is standard ¦ Fyra, det är standard
++ You do not know that until you have tested on days that have already been ¦ Det vet du inte förrän du har provat på dagar som redan har varit
+- As many as possible ¦ Så många som möjligt
+= And that is exactly the next step. ¦ Och det är precis nästa steg.
+## bakery-backtest | Go back in time without cheating ¦ Res bakåt i tiden utan att fuska | 25
+Pretend that it is March 1. Make a forecast for March 2 with **only** what was known on March 1. Then look at the answer. Move one day on, and do it again. It is called a **backtest**. The commonest mistake in all forecasting is that a little of tomorrow slips into the calculation. ¦ Låtsas att det är 1 mars. Gör en prognos för 2 mars med **bara** det som var känt den 1 mars. Titta sedan på svaret. Gå en dag framåt och gör om det. Det kallas **backtest**. Det vanligaste felet i allt prognosarbete är att lite av morgondagen slinker med i uträkningen.
+~~~py Write `backtest(history, weeks, start)`. For every day from place `start` on: make a forecast from what lies **before**, and compare. Give back the average error in loaves (without sign), with one decimal. ¦ Skriv `backtest(history, weeks, start)`. För varje dag från plats `start`: gör en prognos av det som ligger **före**, och jämför. Ge tillbaka det genomsnittliga felet i bröd (utan tecken), med en decimal.
+WEEK = [37, 39, 38, 45, 64, 140, 50]
+DATA = [round(v * k) for k in (1, 1.1, 0.9, 1, 1.2, 1.1, 1.3, 1.2) for v in WEEK]
+
+def forecast(history, weeks):
+    same = history[-7::-7][:weeks]
+    return sum(same) / len(same)
+
+def backtest(history, weeks, start=28):
+    return 0
+
+for w in (1, 2, 4):
+    print(w, "weeks:", backtest(DATA, w))
+--- check
+EQ('backtest([10] * 60, 4)', 0)
+EQ('backtest([0] * 28 + [7], 4, 28)', 7)
+EQ('backtest([10] * 28 + [17], 4, 28)', 7)
+EQ('backtest([10] * 28 + [17, 3], 1, 28)', 7)
+assert abs(backtest(DATA, 1) - backtest(DATA, 4)) > 0.01
+--- solution
+WEEK = [37, 39, 38, 45, 64, 140, 50]
+DATA = [round(v * k) for k in (1, 1.1, 0.9, 1, 1.2, 1.1, 1.3, 1.2) for v in WEEK]
+
+def forecast(history, weeks):
+    same = history[-7::-7][:weeks]
+    return sum(same) / len(same)
+
+def backtest(history, weeks, start=28):
+    errors = [abs(forecast(history[:i], weeks) - history[i]) for i in range(start, len(history))]
+    return round(sum(errors) / len(errors), 1)
+
+for w in (1, 2, 4):
+    print(w, "weeks:", backtest(DATA, w))
+~~~
+? A program is wrong by 0.3 loaves on average. What do you do? ¦ Ett program har fel med 0,3 bröd i snitt. Vad gör du?
+- Celebrate ¦ Firar
++ Get suspicious and look for tomorrow in the calculation ¦ Blir misstänksam och letar efter morgondagen i uträkningen
+- Sell it to other bakeries ¦ Säljer det till andra bagerier
+= People are not that predictable. A result that is too good is nearly always a fault. ¦ Så förutsägbara är inte människor. Ett för bra resultat är nästan alltid ett fel.
+> Compare with Tove as well. What was written on the board is in the column `baked`. Tove was wrong by 14 loaves on average, your first version by 11, and on holidays Tove was the best by far. ¦ Jämför med Tove också. Det som stod på tavlan finns i kolumnen `baked`. Tove hade fel med 14 bröd i snitt, din första version med 11, och på helgdagar var Tove överlägsen.
+## bakery-weather | Rain on Saturday ¦ Regn på lördag | 25
+Tove says that people do not go to the harbour when it rains. Is it true, or does it only feel like that? Compare rainy days with dry ones, but fairly: a rainy Tuesday with a dry **Tuesday**. ¦ Tove säger att folk inte går till hamnen när det regnar. Är det sant, eller känns det bara så? Jämför regndagar med torra, men rättvist: en regnig tisdag med en torr **tisdag**.
+~~~py Write `effect(days)`. Each day is (weekday, rain, sold). For every weekday that has both, calculate rain divided by dry (averages). Give back the average of these quotients, with two decimals. 0.80 means 20 % less. ¦ Skriv `effect(days)`. Varje dag är (veckodag, regn, sålda). Räkna för varje veckodag som har båda ut regn delat med torrt (medelvärden). Ge tillbaka medelvärdet av de kvoterna, med två decimaler. 0.80 betyder 20 % mindre.
+DAYS = [(1, False, 40), (1, True, 32), (1, False, 44), (5, False, 150), (5, True, 105),
+        (5, True, 105), (6, False, 50)]
+
+def effect(days):
+    rain = [s for _, r, s in days if r]
+    dry = [s for _, r, s in days if not r]
+    return round((sum(rain) / len(rain)) / (sum(dry) / len(dry)), 2)
+
+print(effect(DAYS))
+--- check
+EQ('effect(DAYS)', 0.73)
+EQ('effect([(0, True, 50), (0, False, 100), (3, True, 90)])', 0.5)
+--- solution
+from statistics import mean
+DAYS = [(1, False, 40), (1, True, 32), (1, False, 44), (5, False, 150), (5, True, 105),
+        (5, True, 105), (6, False, 50)]
+
+def effect(days):
+    parts = []
+    for w in range(7):
+        rain = [s for d, r, s in days if d == w and r]
+        dry = [s for d, r, s in days if d == w and not r]
+        if rain and dry:
+            parts.append(mean(rain) / mean(dry))
+    return round(mean(parts), 2)
+
+print(effect(DAYS))
+~~~
+? The first attempt mixed all days together and got the answer that rain **increases** sales. How is that possible? ¦ Första försöket blandade alla dagar och fick svaret att regn **ökar** försäljningen. Hur är det möjligt?
+- It is true ¦ Det är sant
++ It happened to rain on many Saturdays, and Saturdays always sell more ¦ Det råkade regna på många lördagar, och lördagar säljer alltid mer
+- Python calculates wrongly ¦ Python räknar fel
+= Always compare like with like. This trap has fooled researchers, newspapers and governments. ¦ Jämför alltid lika med lika. Den här fällan har lurat forskare, tidningar och regeringar.
+? The effect is 0.73 in the harbour, but 0.98 in the shop in the shopping centre. What do you do? ¦ Effekten är 0,73 i hamnen men 0,98 i butiken i köpcentret. Vad gör du?
+- Use the average, 0.86, everywhere ¦ Använder snittet, 0,86, överallt
++ Use rain only in the harbour ¦ Använder regnet bara i hamnen
+- Skip the weather ¦ Hoppar över vädret
+= Every extra factor must earn its place in the backtest. Otherwise it is only one more thing that can break. ¦ Varje extra faktor måste förtjäna sin plats i backtestet. Annars är den bara en sak till som kan gå sönder.
++++ Turn it into bread ¦ Gör bröd av det
+: A forecast is a number. A baking list is a decision. ¦ En prognos är en siffra. En baklista är ett beslut.
+## bakery-how-many | How many should be baked? ¦ Hur många ska bakas? | 25
+The forecast says 145. Should 145 be baked? If you do, you run out every other Saturday. A thrown-away loaf costs 11 kr. A customer who goes home costs 28 kr in lost profit. So it is worth baking a **little** more than you think. Exactly how much can be calculated. ¦ Prognosen säger 145. Ska det bakas 145? Gör du det tar det slut varannan lördag. Ett slängt bröd kostar 11 kr. En kund som går hem kostar 28 kr i förlorad vinst. Därför lönar det sig att baka **lite** mer än du tror. Exakt hur mycket går att räkna ut.
+~~~calc First by hand. ¦ Först för hand.
+Baked 150, wanted 145. What did it cost in thrown-away bread? ¦ Bakade 150, behov 145. Vad kostade det i slängt bröd? = 55 ± 0 kr
+Baked 140, wanted 145. What did it cost in lost profit? ¦ Bakade 140, behov 145. Vad kostade det i förlorad vinst? = 140 ± 0 kr
+~~~
+~~~py Write `best(demands, waste, lost)`. `demands` is what was wanted on similar days. Try every number of loaves from the smallest to the largest and choose the one with the lowest total cost. If two are equal: the smaller one. ¦ Skriv `best(demands, waste, lost)`. `demands` är vad som behövdes liknande dagar. Prova varje antal bröd från det minsta till det största och välj det med lägst total kostnad. Om två är lika: det mindre.
+SATURDAYS = [128, 135, 139, 142, 145, 147, 150, 156, 163]
+
+def best(demands, waste, lost):
+    return round(sum(demands) / len(demands))
+
+print("bake", best(SATURDAYS, 11, 28))
+print("if waste were free:", best(SATURDAYS, 0, 28))
+--- check
+EQ('best(SATURDAYS, 11, 28)', 150)
+EQ('best(SATURDAYS, 0, 28)', 163)
+EQ('best(SATURDAYS, 28, 0)', 128)
+EQ('best([10, 20, 30], 5, 5)', 20)
+--- solution
+SATURDAYS = [128, 135, 139, 142, 145, 147, 150, 156, 163]
+
+def best(demands, waste, lost):
+    def cost(n):
+        return sum(waste * max(0, n - d) + lost * max(0, d - n) for d in demands)
+    return min(range(min(demands), max(demands) + 1), key=cost)
+
+print("bake", best(SATURDAYS, 11, 28))
+print("if waste were free:", best(SATURDAYS, 0, 28))
+~~~
+? With the right number, there is still a little bread left on most days. Has the program failed? ¦ Med rätt antal blir det ändå lite bröd kvar de flesta dagar. Har programmet misslyckats?
+- Yes, zero waste is the goal ¦ Ja, noll svinn är målet
++ No. No waste at all would mean empty shelves every other day. But what is left can be given away ¦ Nej. Inget svinn alls skulle betyda tomma hyllor varannan dag. Men det som blir över går att skänka
+- Yes, bake less ¦ Ja, baka mindre
+= The numbers are about money. The rest is about values: Vetekransen decided that everything left goes to the town mission at 18:00. ¦ Siffrorna handlar om pengar. Resten handlar om värderingar: Vetekransen bestämde att allt som blir över går till stadsmissionen klockan 18.
+## bakery-list | A list for floury hands ¦ En lista för mjöliga händer | 25
+Tove does not want a dashboard. Tove wants **one** sheet of paper on the wall at 02:45, in large letters, with whole trays. Rye goes on trays of 12, buns on trays of 20. ¦ Tove vill inte ha någon instrumentpanel. Tove vill ha **ett** papper på väggen klockan 02:45, med stora bokstäver och hela plåtar. Råg får plats med 12 på plåten, bullar med 20.
+~~~py Write `baking_list(wishes, tray)`. `wishes` is {bread: {shop: number}}. Add up the shops, round **up** to whole trays and give back rows such as `RYE       8 trays   96`, sorted with the most trays first. Name 8 characters, trays 3, number 5. ¦ Skriv `baking_list(wishes, tray)`. `wishes` är {bröd: {butik: antal}}. Lägg ihop butikerna, avrunda **uppåt** till hela plåtar och ge tillbaka rader som `RYE       8 trays   96`, sorterade med flest plåtar först. Namn 8 tecken, plåtar 3, antal 5.
+WISHES = {"rye": {"harbour": 38, "square": 51}, "bun": {"harbour": 90, "square": 130}, "levain": {"square": 12}}
+TRAY = {"rye": 12, "bun": 20, "levain": 12}
+
+def baking_list(wishes, tray):
+    return []
+
+print("\n".join(baking_list(WISHES, TRAY)))
+--- check
+EQ('baking_list(WISHES, TRAY)', ["BUN      11 trays  220", "RYE       8 trays   96", "LEVAIN    1 trays   12"])
+EQ('baking_list({}, {})', [])
+--- solution
+from math import ceil
+WISHES = {"rye": {"harbour": 38, "square": 51}, "bun": {"harbour": 90, "square": 130}, "levain": {"square": 12}}
+TRAY = {"rye": 12, "bun": 20, "levain": 12}
+
+def baking_list(wishes, tray):
+    rows = [(ceil(sum(shops.values()) / tray[b]), b) for b, shops in wishes.items()]
+    return [f"{b.upper():<8}{n:>3} trays{n * tray[b]:>5}" for n, b in sorted(rows, reverse=True)]
+
+print("\n".join(baking_list(WISHES, TRAY)))
+~~~
+~~~sort Belongs on the paper | Belongs in the log ¦ Hör till papperet | Hör till loggen
+Number of trays per bread ¦ Antal plåtar per bröd = 1
+"Public holiday tomorrow: check this yourself" ¦ "Helgdag i morgon: kolla själv" = 1
+Average error over the past 28 days ¦ Medelfel de senaste 28 dagarna = 2
+Which version of the program made the list ¦ Vilken version av programmet som gjorde listan = 2
+"The harbour's till has not sent anything since Tuesday" ¦ "Hamnens kassa har inte skickat något sedan i tisdags" = 1
+~~~
+? The harbour's till has been silent for two days. What should the list say? ¦ Hamnens kassa har varit tyst i två dagar. Vad ska stå på listan?
+- 0 loaves for the harbour ¦ 0 bröd till hamnen
++ A suggestion from older days, and clearly that it is based on old data ¦ Ett förslag från äldre dagar, och tydligt att det bygger på gammal data
+- Nothing, stop the program ¦ Inget, stoppa programmet
+= The bakery starts at three whether the till works or not. A program for a decision must always leave something that can be used. ¦ Bageriet börjar klockan tre vare sig kassan fungerar eller inte. Ett program för ett beslut måste alltid lämna något som går att använda.
+## bakery-pilot | Two shops, four weeks ¦ Två butiker, fyra veckor | 25
+You do not introduce it everywhere. The harbour gets the list. The square carries on as before. After four weeks you compare. Decide **before** you start what counts as better, otherwise everybody finds a figure they like. ¦ Du inför det inte överallt. Hamnen får listan. Torget fortsätter som förut. Efter fyra veckor jämför ni. Bestäm **innan** ni börjar vad som räknas som bättre, annars hittar alla en siffra de tycker om.
+~~~py Write `change(before, after)`, the change in percent as a whole number, and `verdict(test, control)` that gives how many percentage points better the test shop did than the other one. Each shop is (waste before, waste after). ¦ Skriv `change(before, after)`, förändringen i procent som heltal, och `verdict(test, control)` som ger hur många procentenheter bättre testbutiken gick än den andra. Varje butik är (svinn före, svinn efter).
+def change(before, after):
+    return 0
+
+def verdict(test, control):
+    return 0
+
+HARBOUR = (160, 88)
+SQUARE = (150, 135)
+print("harbour", change(*HARBOUR), "%")
+print("square ", change(*SQUARE), "%")
+print("due to the list:", verdict(HARBOUR, SQUARE), "points")
+--- check
+EQ('change(160, 88)', -45)
+EQ('change(150, 135)', -10)
+EQ('change(100, 120)', 20)
+EQ('verdict((160, 88), (150, 135))', 35)
+EQ('verdict((100, 100), (100, 80))', -20)
+--- solution
+def change(before, after):
+    return round(100 * (after - before) / before)
+
+def verdict(test, control):
+    return change(*control) - change(*test)
+
+HARBOUR = (160, 88)
+SQUARE = (150, 135)
+print("harbour", change(*HARBOUR), "%")
+print("square ", change(*SQUARE), "%")
+print("due to the list:", verdict(HARBOUR, SQUARE), "points")
+~~~
+? The waste fell by 10 % in the square too, without a list. Why is that important? ¦ Svinnet sjönk med 10 % på torget också, utan lista. Varför är det viktigt?
+- It shows that the list does not work ¦ Det visar att listan inte fungerar
++ Something else also helped, such as the season. Without the square you would have taken the credit for it ¦ Något annat hjälpte också, till exempel årstiden. Utan torget hade du tagit åt dig äran för det
+- It is a miscalculation ¦ Det är ett räknefel
+= The shop that changes nothing is as important as the one that does. ¦ Butiken som inte ändrar något är lika viktig som den som gör det.
+~~~py Tove changes the suggestion sometimes. Save that, it is worth its weight in gold. Write `who_was_right(days)`: each day is (suggestion, Tove, wanted). Count how many times the program, Tove or neither was closest. ¦ Tove ändrar förslaget ibland. Spara det, det är guld värt. Skriv `who_was_right(days)`: varje dag är (förslag, Tove, behov). Räkna hur många gånger programmet, Tove eller ingen var närmast.
+DAYS = [(140, 120, 118), (60, 60, 55), (45, 60, 46), (150, 200, 210)]
+
+def who_was_right(days):
+    return {"program": 0, "tove": 0, "equal": 0}
+
+print(who_was_right(DAYS))
+--- check
+EQ('who_was_right(DAYS)', {"program": 1, "tove": 2, "equal": 1})
+EQ('who_was_right([])', {"program": 0, "tove": 0, "equal": 0})
+--- solution
+DAYS = [(140, 120, 118), (60, 60, 55), (45, 60, 46), (150, 200, 210)]
+
+def who_was_right(days):
+    result = {"program": 0, "tove": 0, "equal": 0}
+    for suggestion, tove, wanted in days:
+        a, b = abs(suggestion - wanted), abs(tove - wanted)
+        result["program" if a < b else "tove" if b < a else "equal"] += 1
+    return result
+
+print(who_was_right(DAYS))
+~~~
+> On the days when Tove was right and the program wrong, there was nearly always a reason that could be put in words: a match, a market, a school holiday. Three of them became columns in the next version. ¦ De dagar Tove hade rätt och programmet fel fanns nästan alltid ett skäl som gick att säga: en match, en marknad, ett lov. Tre av dem blev kolumner i nästa version.
+## bakery-handover | Let go of it ¦ Släpp taget | 30
+All six shops have the list. In a year, tastes have changed, a shop has moved, and someone else looks after the program. What do they need, and who notices if the forecast slowly gets worse? ¦ Alla sex butiker har listan. Om ett år har smaken ändrats, en butik har flyttat, och någon annan sköter programmet. Vad behöver de, och vem märker om prognosen sakta blir sämre?
+~~~py Write `getting_worse(errors)`. `errors` is the average error per week, the oldest first. Give back `True` if the average for the last 4 weeks is more than 25 % higher than for the 8 weeks before. With fewer than 12 weeks: `False`. ¦ Skriv `getting_worse(errors)`. `errors` är medelfelet per vecka, äldst först. Ge tillbaka `True` om snittet för de 4 senaste veckorna är mer än 25 % högre än för de 8 veckorna innan. Med färre än 12 veckor: `False`.
+def getting_worse(errors):
+    return False
+
+print(getting_worse([8, 9, 8, 7, 8, 9, 8, 7, 8, 9, 8, 8]))
+print(getting_worse([8, 9, 8, 7, 8, 9, 8, 7, 11, 12, 11, 13]))
+--- check
+EQ('getting_worse([8] * 12)', False)
+EQ('getting_worse([8] * 8 + [11, 12, 11, 13])', True)
+EQ('getting_worse([8] * 8 + [10] * 4)', False)
+EQ('getting_worse([99] * 5 + [8] * 8 + [11] * 4)', True)
+EQ('getting_worse([1, 50, 50, 50, 50])', False)
+--- solution
+def getting_worse(errors):
+    if len(errors) < 12:
+        return False
+    now, before = errors[-4:], errors[-12:-4]
+    return sum(now) / 4 > 1.25 * sum(before) / 8
+
+print(getting_worse([8, 9, 8, 7, 8, 9, 8, 7, 8, 9, 8, 8]))
+print(getting_worse([8, 9, 8, 7, 8, 9, 8, 7, 11, 12, 11, 13]))
+~~~
+### A program you can run ¦ Ett program du kan köra
+Here is a small version of all of it. It reads `sales.csv` from step 2 and writes a suggestion for tomorrow. Put both files in the same folder and rename the sales file to `sales.csv`. ¦ Här är en liten version av alltihop. Den läser `sales.csv` från steg 2 och skriver ett förslag för i morgon. Lägg båda filerna i samma mapp och döp försäljningsfilen till `sales.csv`.
+@@file bakery.py show | {{The program, ready to run¦Programmet, klart att köra}}
+"""Suggests how much to bake tomorrow.  python bakery.py sales.csv"""
+import csv, math, sys
+from collections import defaultdict
+from datetime import date, timedelta
+
+WASTE, LOST, OPEN, CLOSE, TRAY = 11, 28, 9, 17, 12
+
+def wanted(row):
+    """What the customers wanted: more than was sold if the bread ran out."""
+    sold, out = int(row["sold"]), row["sold_out_at"]
+    if not out:
+        return sold
+    hour, minute = map(int, out.split(":"))
+    return round(sold / (hour + minute / 60 - OPEN) * (CLOSE - OPEN))
+
+def best(demands):
+    """The number with the lowest cost for waste and lost customers."""
+    def cost(n):
+        return sum(WASTE * max(0, n - d) + LOST * max(0, d - n) for d in demands)
+    return min(range(min(demands), max(demands) + 1), key=cost)
+
+def main(path):
+    history = defaultdict(dict)
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f, delimiter=";"):
+            if int(row["baked"]) > 0 and int(row["sold"]) <= int(row["baked"]):
+                history[row["shop"], row["bread"]][date.fromisoformat(row["date"])] = wanted(row)
+    if not history:
+        sys.exit("No usable rows in " + path)
+    tomorrow = max(d for days in history.values() for d in days) + timedelta(days=1)
+    print("Baking list for", tomorrow.strftime("%A"), tomorrow)
+    for (shop, bread), days in sorted(history.items()):
+        same = [days[d] for n in range(1, 9) if (d := tomorrow - timedelta(weeks=n)) in days]
+        if not same:
+            print(f"{shop:<10}{bread:<10}no history, ask the baker")
+            continue
+        number = best(same)
+        print(f"{shop:<10}{bread:<10}{number:>4} loaves, {math.ceil(number / TRAY)} trays")
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "sales.csv")
+@@end
+~~~do Before you let go ¦ Innan du släpper taget
+- Someone other than you has started it from the instructions ¦ Någon annan än du har startat det efter instruktionen
+- If the list is missing at 02:45, there is a paper with normal numbers per weekday ¦ Om listan saknas 02:45 finns ett papper med normala tal per veckodag
+- The assumptions are written down: open hours, 11 kr, 28 kr, the pace when it runs out ¦ Antagandena är nerskrivna: öppettider, 11 kr, 28 kr, takten när det tar slut
+- Someone gets a message when the forecast gets worse ¦ Någon får ett meddelande när prognosen blir sämre
+- The holidays for next year are entered in November ¦ Helgdagarna för nästa år skrivs in i november
+~~~
+@@form handover | {{Form: hand over a forecast¦Blankett: lämna över en prognos}}
+| {{What does it suggest, and for whom?¦Vad föreslår den, och för vem?}} | . |
+| {{Where does the data come from?¦Varifrån kommer datan?}} | . |
+| {{How large is the error normally?¦Hur stort är felet normalt?}} | . |
+| {{When should you not trust it?¦När ska man inte lita på den?}} | . |
+### {{Assumptions¦Antaganden}}
+| {{What we assume¦Vad vi antar}} | {{Value¦Värde}} | {{Who can change it¦Vem får ändra}} | {{Checked¦Kontrollerat}} |
+| {{Cost of a thrown-away loaf¦Kostnad för ett slängt bröd}} | 11 kr | . | . |
+| {{Lost profit per customer¦Förlorad vinst per kund}} | 28 kr | . | . |
+| . | . | . | . |
+@@end
+? The waste has fallen from 900 to 430 loaves a week. Who did it? ¦ Svinnet har sjunkit från 900 till 430 bröd i veckan. Vem gjorde det?
+- The program ¦ Programmet
+- You ¦ Du
++ Tove, Linda and the others, with a better tool ¦ Tove, Linda och de andra, med ett bättre verktyg
+= Say it that way when the local paper calls. Then they will also call you next time something needs to be built. ¦ Säg det så när lokaltidningen ringer. Då ringer de dig också nästa gång något behöver byggas.
+> Tove still stands at the board at three in the morning. But nowadays there is a question mark after only one of the numbers, and time for a cup of coffee before the first dough. ¦ Tove står fortfarande vid tavlan klockan tre på natten. Men numera finns det ett frågetecken efter bara en av siffrorna, och tid för en kopp kaffe före första degen.
