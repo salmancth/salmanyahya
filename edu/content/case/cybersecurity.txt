@@ -1,0 +1,662 @@
+slug: water-project
+name: The waterworks locked by ransomware ¦ Vattenverket som låstes av utpressare
+tag: Water project ¦ Vattenprojektet
+title: Security project: ransomware at a waterworks ¦ Säkerhetsprojekt: utpressningsattack mot ett vattenverk
+desc: A real-life security project in 13 steps: the first hour, logs, containment, reporting, restore, root cause, risks, network zones, logins and exercise. ¦ Ett säkerhetsprojekt som på riktigt i 13 steg: första timmen, loggar, avgränsning, anmälan, återläsning, grundorsak, risker, nätzoner, inloggningar och övning.
+lead: Monday, 06:40. All the office computers at Gransjö Vatten show the same red text: "Your files are encrypted." The pumps are still running, and 21,000 people are turning on their taps. Nobody knows how long that will last. You are the one who gets the call. ¦ Måndag, 06:40. Alla kontorsdatorer på Gransjö Vatten visar samma röda text: "Your files are encrypted." Pumparna går fortfarande, och 21 000 människor vrider på kranen. Ingen vet hur länge det håller. Det är du som får samtalet.
+short: The office is locked, the pumps are still running and 21,000 people need water. In 13 steps you go from the first hour to a company that can take the next blow. ¦ Kontoret är låst, pumparna går ännu och 21 000 människor behöver vatten. I 13 steg går du från första timmen till ett företag som tål nästa smäll.
+tile: Monday 06:40: everything is locked and 21,000 people need water. Lead the way back. ¦ Måndag 06:40: allt är låst och 21 000 behöver vatten. Led vägen tillbaka.
+can: Lead the first hour without making it worse; Read logs and build a timeline; Contain an attack and still keep the operation going; Report in time and to the right place; Restore from backup without letting the attacker back in; Put risks in order and choose measures that pay off; Separate office and process and prove that it holds; Practise, and explain it all to a board ¦ Leda första timmen utan att göra det värre; Läsa loggar och bygga en tidslinje; Avgränsa ett angrepp och ändå hålla driften igång; Anmäla i tid och på rätt ställe; Återläsa från backup utan att släppa in angriparen igen; Sätta risker i ordning och välja åtgärder som lönar sig; Skilja kontor och process åt och bevisa att det håller; Öva, och förklara alltihop för en styrelse
+need: basic networks, logins and logs. The levels Start and Foundation are enough. ¦ grunderna om nät, inloggning och loggar. Nivåerna Start och Grund räcker.
+note: Gransjö Vatten is made up, and so are all addresses, times and logs. This is defence only: only examine systems that you have been given permission to examine. In a real incident, laws and deadlines at the authority apply, not this page. ¦ Gransjö Vatten är påhittat, och det är alla adresser, tider och loggar också. Det här är bara försvar: undersök bara system som du har fått tillstånd att undersöka. Vid en riktig incident gäller lagen och myndighetens tidsgränser, inte den här sidan.
+art: A water tower with a shield, and a locked screen beside it ¦ Ett vattentorn med en sköld, och en låst skärm bredvid
+fact: 21 000 | {{people drink the water¦människor dricker vattnet}}
+fact: 06:40 | {{when the phone rings¦då telefonen ringer}}
+fact: 43 | {{locked computers¦låsta datorer}}
+fact: 24 {{h¦tim}} | {{until the first notice must be sent¦tills första varningen ska vara skickad}}
+ref: https://csrc.nist.gov/pubs/sp/800/61/r3/final | NIST SP 800-61r3 | {{How to prepare for incidents and handle them.¦Hur man förbereder sig för incidenter och hanterar dem.}}
+ref: https://csrc.nist.gov/pubs/sp/800/82/r3/final | NIST SP 800-82r3 | {{Security for control systems, such as pumps and PLCs.¦Säkerhet för styrsystem, som pumpar och PLC:er.}}
+ref: https://www.cert.se/ | CERT-SE | {{Sweden's team for IT incidents: warnings and support.¦Sveriges funktion för it-incidenter: varningar och stöd.}}
+ref: https://www.nomoreransom.org/ | No More Ransom | {{Free keys for some kinds of ransomware, from the police and security companies.¦Gratis nycklar till en del utpressningsprogram, från polis och säkerhetsföretag.}}
+ref: https://www.cisa.gov/stopransomware/ransomware-guide | CISA: #StopRansomware Guide | {{Checklists for before and during an attack.¦Checklistor för före och under ett angrepp.}}
+ref: https://eur-lex.europa.eu/eli/dir/2022/2555/oj | NIS2, {{Directive¦direktiv}} (EU) 2022/2555 | {{The EU rules that waterworks and others must follow.¦EU-reglerna som vattenverk och andra ska följa.}}
+@@hero
+<path class="gr" d="M0 284h520v36H0z"/><path class="dk" d="M108 150h12v134h-12zM200 150h12v134h-12zM152 150h16v134h-16z"/><path class="ln th" d="M114 190l92 60M206 190l-92 60"/><path class="bx" d="M74 60h172v74q0 24-24 24H98q-24 0-24-24z"/><path class="dk" d="M66 60L160 20l94 40z"/><path class="oo" d="M160 74l34 12v22q0 24-34 38-34-14-34-38V86z"/><path class="ln wl" d="M144 108l12 12 22-24"/>
+<path class="bx" d="M314 96h176v120H314z"/><path class="dk" d="M326 108h152v96H326z"/><path class="oo" d="M382 148h40v32h-40z"/><path class="ln or" d="M390 148v-10a12 12 0 0 1 24 0v10"/><path class="ln wl th" d="M350 192h104"/><path class="dk" d="M392 216h20v26h-20zM360 242h84v10h-84z"/><path class="gr" d="M296 252h212v32H296z"/><path class="ln ds" d="M262 236V60M286 236V60"/>
+@@end
+
++++ The first day ¦ Första dygnet
+: Keep the water running, stop the spread and find out what has happened. ¦ Håll vattnet igång, stoppa spridningen och ta reda på vad som har hänt.
+## water-first-hour | 06:40: the first hour ¦ 06:40: första timmen | 25
+Someone is shouting that all computers must be switched off. Someone else has already begun to reinstall theirs. The most important thing you can do in the first minute is to speak calmly and give everybody **one** task. Life first, then the spread, then the evidence. The files come last. ¦ Någon ropar att alla datorer måste stängas av. Någon annan har redan börjat installera om sin. Det viktigaste du kan göra första minuten är att prata lugnt och ge var och en **en** uppgift. Liv först, sedan spridningen, sedan bevisen. Filerna kommer sist.
+~~~order In which order? ¦ I vilken ordning?
+Is the water safe? Call the operator at the plant and ask what they see with their own eyes ¦ Är vattnet säkert? Ring drifttekniker på verket och fråga vad de ser med egna ögon
+Disconnect the office from the plant and from the internet ¦ Koppla bort kontoret från verket och från internet
+Check that the backup is disconnected ¦ Kolla att backupen är bortkopplad
+Gather a small group, on phones and paper, and start a log ¦ Samla en liten grupp, på telefon och papper, och börja en logg
+Save evidence: memory, logs, a picture of the message ¦ Säkra bevis: minne, loggar, en bild av meddelandet
+Start examining what has happened ¦ Börja undersöka vad som har hänt
+~~~
+~~~sort Do it | Don't do it ¦ Gör | Gör inte
+Pull out the network cable of a locked computer ¦ Dra ut nätverkskabeln ur en låst dator = 1
+Reinstall the first computer straight away ¦ Installera om första datorn direkt = 2
+Log in with the administrator account on a locked computer to look ¦ Logga in med administratörskontot på en låst dator för att titta = 2
+Agree on a phone group outside the company's e-mail ¦ Bestäm en telefongrupp utanför företagets e-post = 1
+Write to the attackers from your own address ¦ Skriv till angriparna från din egen adress = 2
+Write down the time of every decision ¦ Skriv ner klockslag för varje beslut = 1
+~~~
+? Why disconnect the network but leave the computer switched on? ¦ Varför koppla bort nätet men låta datorn vara på?
+- It saves time ¦ Det sparar tid
++ Traces, and sometimes even the key, are found in the memory and disappear when the power goes ¦ Spår, och ibland till och med nyckeln, finns i minnet och försvinner när strömmen bryts
+- A computer that is switched off cannot be repaired ¦ En avstängd dator går inte att laga
+= If you cannot disconnect the network, switch it off after all. Stopping the spread comes before saving evidence. ¦ Går det inte att koppla bort nätet, stäng av ändå. Att stoppa spridningen går före att säkra bevis.
+? Why not use the company's e-mail during the work? ¦ Varför inte använda företagets e-post under arbetet?
+- It is slow ¦ Den är långsam
++ The attacker may be reading it ¦ Angriparen kanske läser den
+- It is full ¦ Den är full
+= Assume that everything in the network is being read until the opposite has been shown. Have the phone numbers on paper **before** Monday comes. ¦ Räkna med att allt i nätet läses tills motsatsen är visad. Ha telefonnumren på papper **innan** måndagen kommer.
+@@form log | {{Form: log for an incident¦Blankett: logg för en incident}}
+| {{Leads¦Leder}} | . |
+| {{Keeps the log¦För loggen}} | . |
+| {{Responsible for water and operation¦Ansvarar för vatten och drift}} | . |
+| {{Speaks to the outside¦Talar utåt}} | . |
+| {{Next meeting¦Nästa möte}} | . |
+### {{Events and decisions¦Händelser och beslut}}
+| {{Time¦Tid}} | {{What we know, what we decided¦Vad vi vet, vad vi beslutade}} | {{Who¦Vem}} |
+| 06:40 | {{Red message on office computers¦Röd text på kontorsdatorer}} | . |
+| . | . | . |
+| . | . | . |
+| . | . | . |
+| . | . | . |
+### {{What we do not know yet¦Det vi inte vet än}}
+| {{Question¦Fråga}} | {{Who finds out¦Vem tar reda på det}} | {{When¦När}} |
+| . | . | . |
+| . | . | . |
+@@end
+## water-how-far | How far has it come? ¦ Hur långt har det kommit? | 25
+You have been given a copy of the logs from the file server. Never work on the original. Look for three things: which computer was first, which account was used, and whether anything has reached the plant's network, 10.20. ¦ Du har fått en kopia av loggarna från filservern. Arbeta aldrig på originalet. Leta efter tre saker: vilken dator som var först, vilket konto som användes, och om något har nått verkets nät, 10.20.
+~~~sh First take a fingerprint of the file, then find the first computer, the account and the plant. ¦ Ta först ett fingeravtryck av filen, hitta sedan första datorn, kontot och verket.
+@file files.log
+2026-11-09T02:51:07 10.10.4.17 k.berg RENAME plan.xlsx plan.xlsx.locked
+2026-11-09T02:51:07 10.10.4.17 k.berg RENAME water.docx water.docx.locked
+2026-11-09T02:58:40 10.10.4.22 k.berg RENAME bills.xlsx bills.xlsx.locked
+2026-11-09T03:02:11 10.10.4.31 svc-backup RENAME map.dwg map.dwg.locked
+2026-11-09T03:05:19 10.10.4.31 svc-backup DELETE old-copy.bak
+2026-11-09T06:12:44 10.10.4.9 a.lind OPEN rota.xlsx
+@file connections.log
+2026-11-09T02:44:10 10.10.4.17 10.10.4.31 445 ALLOW
+2026-11-09T02:49:55 10.10.4.17 10.20.1.5 3389 DENY
+2026-11-09T02:50:02 10.10.4.17 10.20.1.5 3389 DENY
+2026-11-09T02:50:31 10.10.4.31 10.20.1.8 443 ALLOW
+@cmd sha256sum files\.log(?: connections\.log)?
+9b1f6c0e…41d7  files.log
+@goal Fingerprint: `sha256sum files.log` ¦ Fingeravtryck: `sha256sum files.log` :: ran sha256sum
+@goal The first row with `locked` ¦ Första raden med `locked` :: ran (head|grep).*
+@goal Only the accounts that have locked files, each once ¦ Bara kontona som har låst filer, var och en en gång :: only k.berg|svc-backup
+@goal Which connections went to 10.20? ¦ Vilka anslutningar gick till 10.20? :: out 10.20.1.8 443 ALLOW
+@solution
+sha256sum files.log
+grep locked files.log | head -1
+grep locked files.log | awk '{print $3}' | sort -u
+grep ' 10.20' connections.log
+~~~
+? Two attempts against the plant were stopped, but one got through at 02:50:31. What do you do? ¦ Två försök mot verket stoppades, men ett kom igenom 02:50:31. Vad gör du?
+- Nothing, it was only one ¦ Inget, det var bara en
++ Treat 10.20.1.8 as possibly affected, call the operator and let them run by hand while it is examined ¦ Behandlar 10.20.1.8 som möjligt drabbad, ringer driftteknikern och låter dem köra för hand medan den undersöks
+- Switch off the whole plant ¦ Stänger av hela verket
+= One connection is not proof of a break-in, but nor is it proof that all is well. Until you know, the water is run by people who look at real gauges. ¦ En anslutning är inget bevis på intrång, men inte heller på att allt är bra. Tills du vet körs vattnet av människor som tittar på riktiga mätare.
+? Why the fingerprint? ¦ Varför fingeravtrycket?
+- To make the file smaller ¦ För att göra filen mindre
++ To be able to show afterwards that nobody has changed the log ¦ För att efteråt kunna visa att ingen har ändrat i loggen
+- To unlock files ¦ För att låsa upp filer
+= The police, the insurance company and you yourself in two months will ask. ¦ Polisen, försäkringsbolaget och du själv om två månader kommer att fråga.
+## water-way-in | How did they get in? ¦ Hur kom de in? | 25
+The locking was at 02:51 on Monday, but that is the end of the attack, not the beginning. If you restore everything without knowing the way in, they will be back on Wednesday. Karin Berg's account was used first. Karin was asleep. ¦ Låsningen skedde 02:51 på måndagen, men det är slutet på angreppet, inte början. Återläser du allt utan att veta vägen in är de tillbaka på onsdag. Karin Bergs konto användes först. Karin låg och sov.
+~~~py The log from the remote login. Write `suspicious(rows)` that gives the accounts where at least 5 failed attempts from the **same address** were followed by a successful one from that address. ¦ Loggen från fjärrinloggningen. Skriv `suspicious(rows)` som ger kontona där minst 5 misslyckade försök från **samma adress** följdes av ett lyckat från den adressen.
+LOG = """11-04T23:10 a.lind 198.51.100.7 FAIL
+11-04T23:11 a.lind 198.51.100.7 OK
+11-05T01:02 k.berg 203.0.113.66 FAIL
+11-05T01:02 k.berg 203.0.113.66 FAIL
+11-05T01:03 k.berg 203.0.113.66 FAIL
+11-05T01:03 k.berg 203.0.113.66 FAIL
+11-05T01:04 k.berg 203.0.113.66 FAIL
+11-05T01:04 k.berg 203.0.113.66 OK
+11-05T07:30 k.berg 192.0.2.10 OK"""
+
+def suspicious(rows):
+    return []
+
+print(suspicious(LOG.splitlines()))
+--- check
+EQ('suspicious(LOG.splitlines())', ["k.berg"])
+EQ('suspicious(["1 x 1.1.1.1 FAIL"] * 4 + ["2 x 1.1.1.1 OK"])', [])
+EQ('suspicious(["1 x 1.1.1.1 FAIL"] * 6 + ["2 x 2.2.2.2 OK"])', [])
+EQ('suspicious(["1 x 1.1.1.1 FAIL"] * 3 + ["2 x 1.1.1.1 OK"] + ["3 x 1.1.1.1 FAIL"] * 3 + ["4 x 1.1.1.1 OK"])', [])
+--- solution
+LOG = """11-04T23:10 a.lind 198.51.100.7 FAIL
+11-04T23:11 a.lind 198.51.100.7 OK
+11-05T01:02 k.berg 203.0.113.66 FAIL
+11-05T01:02 k.berg 203.0.113.66 FAIL
+11-05T01:03 k.berg 203.0.113.66 FAIL
+11-05T01:03 k.berg 203.0.113.66 FAIL
+11-05T01:04 k.berg 203.0.113.66 FAIL
+11-05T01:04 k.berg 203.0.113.66 OK
+11-05T07:30 k.berg 192.0.2.10 OK"""
+
+def suspicious(rows):
+    failed, found = {}, []
+    for row in rows:
+        _, who, address, result = row.split()
+        key = who, address
+        if result == "FAIL":
+            failed[key] = failed.get(key, 0) + 1
+        else:
+            if failed.get(key, 0) >= 5 and who not in found:
+                found.append(who)
+            failed[key] = 0
+    return found
+
+print(suspicious(LOG.splitlines()))
+~~~
+~~~order Now the timeline is clear. Put it in order. ¦ Nu klarnar tidslinjen. Sätt den i ordning.
+Thursday 01:04: Karin's password is guessed, and there is no second factor ¦ Torsdag 01:04: Karins lösenord gissas, och ingen andra faktor finns
+Thursday to Sunday: the attacker looks around, slowly and quietly ¦ Torsdag till söndag: angriparen ser sig om, sakta och tyst
+Sunday 22:15: the password for `svc-backup` is found in a script ¦ Söndag 22:15: lösenordet till `svc-backup` hittas i ett skript
+Monday 02:50: attempts against the plant ¦ Måndag 02:50: försök mot verket
+Monday 02:51: the locking begins ¦ Måndag 02:51: låsningen börjar
+Monday 06:40: the first person comes to work ¦ Måndag 06:40: första personen kommer till jobbet
+~~~
+~~~calc How long were they inside? ¦ Hur länge var de inne?
+From Thursday 01:04 to Monday 02:51, in whole hours ¦ Från torsdag 01:04 till måndag 02:51, i hela timmar = 97 ± 1 h
+From the first locked file to discovery at 06:40 ¦ Från första låsta filen till upptäckten 06:40 = 229 ± 1 min
+~~~
+> Karin will ask whether it was her fault. It was not. A company where one guessed password is enough to lock everything has built it that way. Say it on the first day, in front of others. ¦ Karin kommer att fråga om det var hennes fel. Det var det inte. Ett företag där ett gissat lösenord räcker för att låsa allt har byggt det så. Säg det första dagen, så att andra hör.
+## water-contain | Cut the right cables ¦ Klipp rätt sladdar | 25
+Containing is choosing what to sacrifice. If you cut everything, the plant loses its alarms. If you cut nothing, they carry on. Draw what is connected with what, and cut so that the water keeps running. ¦ Att avgränsa är att välja vad du offrar. Klipper du allt förlorar verket sina larm. Klipper du inget fortsätter de. Rita vad som hänger ihop med vad, och klipp så att vattnet fortsätter rinna.
+@@draw 860 340 | {{The network at Gransjö Vatten on Monday morning¦Nätet på Gransjö Vatten på måndagsmorgonen}} | {{The dashed lines are cut at once. The plant can then run by itself, with people on site.¦De streckade linjerna klipps direkt. Verket kan då köra själv, med folk på plats.}}
+b 20 130 150 60 | Internet
+r 230 20 260 300 | {{Office¦Kontor}} 10.10
+r 590 20 260 300 | {{Plant¦Verket}} 10.20
+b 260 60 200 56 | {{Computers¦Datorer}} | {{43 are locked¦43 är låsta}}
+b 260 140 200 56 | {{File server¦Filserver}} | {{locked¦låst}}
+b 260 230 200 56 dk | {{Backup¦Backup}} | {{is it untouched?¦är den orörd?}}
+b 620 60 200 56 | {{Operator screen¦Driftskärm}} | 10.20.1.5
+b 620 140 200 56 | {{Historian¦Historik}} | 10.20.1.8
+b 620 230 200 56 dk | PLC | {{pumps, chlorine¦pumpar, klor}}
+l ds or | M170 160H230
+l ds or | M490 168H590
+l ds or | M360 196V230
+l | M720 196V230
+@@end
+~~~sh Block between the office and the plant in the firewall, and check that it holds. Put the rule **first**, because the first one that matches applies. ¦ Spärra mellan kontoret och verket i brandväggen, och kolla att det håller. Lägg regeln **först**, för den första som passar gäller.
+@rootcmd iptables -L FORWARD(?: -n)?(?: --line-numbers)?(?: -n)?
+num  target  source         destination
+1    ACCEPT  10.10.4.31     10.20.1.8   tcp dpt:443
+2    DROP    10.10.0.0/16   10.20.0.0/16
+@rootcmd iptables -A FORWARD .*
+Added last, as rule 3. Rule 1 still lets 10.10.4.31 through.
+@rootcmd iptables -I FORWARD(?: 1)? -s 10\.10\.0\.0/16 -d 10\.20\.0\.0/16 -j DROP
+@rootcmd iptables -L FORWARD(?: -n)?(?: --line-numbers)?(?: -n)? | after iptables -I FORWARD
+num  target  source         destination
+1    DROP    10.10.0.0/16   10.20.0.0/16
+2    ACCEPT  10.10.4.31     10.20.1.8   tcp dpt:443
+3    DROP    10.10.0.0/16   10.20.0.0/16
+@cmd (?:sudo )?nc -zv(?: -w ?\d+)? 10\.20\.1\.8 443
+Connection to 10.20.1.8 443 port [tcp/https] succeeded!
+@cmd (?:sudo )?nc -zv(?: -w ?\d+)? 10\.20\.1\.8 443 | after iptables -I FORWARD
+nc: connect to 10.20.1.8 port 443 (tcp) timed out
+@goal See the rules: `sudo iptables -L FORWARD -n --line-numbers` ¦ Se reglerna: `sudo iptables -L FORWARD -n --line-numbers` :: out 10.20.1.8   tcp dpt:443
+@goal Put in a stop first: `sudo iptables -I FORWARD 1 -s 10.10.0.0/16 -d 10.20.0.0/16 -j DROP` ¦ Lägg in ett stopp först: `sudo iptables -I FORWARD 1 -s 10.10.0.0/16 -d 10.20.0.0/16 -j DROP` :: ran iptables -I FORWARD
+@goal Test from the office: `nc -zv 10.20.1.8 443` ¦ Prova från kontoret: `nc -zv 10.20.1.8 443` :: out timed out
+@solution
+sudo iptables -L FORWARD -n --line-numbers
+sudo iptables -I FORWARD 1 -s 10.10.0.0/16 -d 10.20.0.0/16 -j DROP
+sudo iptables -L FORWARD -n --line-numbers
+nc -zv 10.20.1.8 443
+~~~
+? The rule applies to new traffic. What about connections that are already open? ¦ Regeln gäller ny trafik. Hur är det med anslutningar som redan är öppna?
+- They are closed by themselves ¦ De stängs av sig själva
++ They may live on if an earlier rule lets established traffic through. Clear them, or pull out the cable ¦ De kan leva vidare om en tidigare regel släpper igenom etablerad trafik. Rensa dem, eller dra ut kabeln
+- They do not matter ¦ De spelar ingen roll
+= That is why many plants have a cable with a red label: "Pull this one". Nobody has to remember a command at seven in the morning. ¦ Därför har många verk en kabel med röd etikett: "Dra ur den här". Ingen behöver minnas ett kommando klockan sju på morgonen.
+~~~sort Change now | Can wait ¦ Byt nu | Kan vänta
+Karin's password ¦ Karins lösenord = 1
+The password for `svc-backup` ¦ Lösenordet till `svc-backup` = 1
+All administrator accounts ¦ Alla administratörskonton = 1
+The code for the coffee machine ¦ Koden till kaffemaskinen = 2
+Open sessions on the remote login ¦ Öppna sessioner på fjärrinloggningen = 1
+~~~
++++ Report and come back ¦ Anmäl och kom tillbaka
+: The clock is ticking at the authority too. And a restore done too quickly is the attacker's best friend. ¦ Klockan tickar hos myndigheten också. Och en återläsning som går för fort är angriparens bästa vän.
+## water-report | The clock started at 06:40 ¦ Klockan började gå 06:40 | 25
+Water supply is covered by **NIS2**, in Sweden through the Cybersecurity Act. A serious incident is reported in three steps, and the first one is short: "something has happened, we think it is an attack". You do not have to know everything. You have to say it in time. ¦ Vattenförsörjning omfattas av **NIS2**, i Sverige genom cybersäkerhetslagen. En betydande incident rapporteras i tre steg, och det första är kort: "något har hänt, vi tror att det är ett angrepp". Du behöver inte veta allt. Du behöver säga det i tid.
+| {{What¦Vad}} | {{Within¦Inom}} | {{Content¦Innehåll}} |
+| {{Early warning¦Tidig varning}} | {{24 hours¦24 timmar}} | {{Is it an attack? Can it affect others?¦Är det ett angrepp? Kan andra drabbas?}} |
+| {{Incident report¦Incidentanmälan}} | {{72 hours¦72 timmar}} | {{How serious, what is affected, traces¦Hur allvarligt, vad är drabbat, spår}} |
+| {{Final report¦Slutrapport}} | {{one month after the report¦en månad efter anmälan}} | {{Cause, measures, consequences¦Orsak, åtgärder, följder}} |
+| {{Personal data breach (GDPR)¦Personuppgiftsincident (GDPR)}} | {{72 hours¦72 timmar}} | {{Whose data, what risk for them¦Vems uppgifter, vilken risk för dem}} |
+The first three go to the authority for cyber incidents, in Sweden via CERT-SE. The last goes to the data protection authority, in Sweden IMY. They are two different reports, and one does not replace the other. Write down the addresses and check the rules once a year, because they change. ¦ De tre första går till myndigheten för cyberincidenter, i Sverige via CERT-SE. Den sista går till dataskyddsmyndigheten, i Sverige IMY. Det är två olika anmälningar, och den ena ersätter inte den andra. Skriv upp adresserna och kontrollera reglerna en gång om året, för de ändras.
+~~~py Write `deadlines(known)` that gives the last time for the warning and for the report, as text `2026-11-10 06:40`. `known` is when the company found out. ¦ Skriv `deadlines(known)` som ger sista tiden för varningen och för anmälan, som text `2026-11-10 06:40`. `known` är när företaget fick veta.
+from datetime import datetime, timedelta
+
+def deadlines(known):
+    return known, known
+
+print(deadlines("2026-11-09 06:40"))
+--- check
+EQ('deadlines("2026-11-09 06:40")', ("2026-11-10 06:40", "2026-11-12 06:40"))
+EQ('deadlines("2026-12-30 22:05")', ("2026-12-31 22:05", "2027-01-02 22:05"))
+--- solution
+from datetime import datetime, timedelta
+
+def deadlines(known):
+    t = datetime.strptime(known, "%Y-%m-%d %H:%M")
+    return tuple((t + timedelta(hours=h)).strftime("%Y-%m-%d %H:%M") for h in (24, 72))
+
+print(deadlines("2026-11-09 06:40"))
+~~~
+? The customers' names, addresses and invoices were on the file server. You do not know whether they were copied. Must it be reported? ¦ Kundernas namn, adresser och fakturor låg på filservern. Du vet inte om de har kopierats. Måste det anmälas?
+- No, not until it has been proved ¦ Nej, inte förrän det är bevisat
++ Normally yes. That they are locked and out of reach is also a breach, and you can add more later ¦ Normalt ja. Att de är låsta och inte går att nå är också en incident, och du kan komplettera senare
+- Only if somebody complains ¦ Bara om någon klagar
+= Three things count as a breach: that the wrong person sees, that data is changed, and that data cannot be reached. ¦ Tre saker räknas som incident: att fel person ser, att uppgifter ändras, och att uppgifter inte går att nå.
+### Tell people ¦ Berätta för folk
+~~~sort Say it | Not yet | Never ¦ Säg | Inte än | Aldrig
+"The water is safe to drink. We are checking it by hand every other hour" ¦ "Vattnet är säkert att dricka. Vi kontrollerar det för hand varannan timme" = 1
+"No customer data has leaked" ¦ "Inga kunduppgifter har läckt" = 2
+"Karin in accounts was careless" ¦ "Karin på ekonomi var slarvig" = 3
+"Our computers have been attacked. Next message at 12:00" ¦ "Våra datorer har utsatts för ett angrepp. Nästa besked klockan 12:00" = 1
+"It was a hacker group from a certain country" ¦ "Det var en hackargrupp från ett visst land" = 2
+~~~
+? A customer asks: "Can I drink the water?" Who can answer? ¦ En kund frågar: "Kan jag dricka vattnet?" Vem kan svara?
+- You, since the computers are your job ¦ Du, eftersom datorerna är ditt jobb
++ The person responsible for the water, on the basis of samples and gauges ¦ Den som ansvarar för vattnet, utifrån prover och mätare
+- Nobody ¦ Ingen
+= Never say anything about the water because a screen looks normal. Screens can lie, samples do so less often. ¦ Säg aldrig något om vattnet för att en skärm ser normal ut. Skärmar kan ljuga, prover gör det mer sällan.
+## water-pay-or-not | They want 14 bitcoin ¦ De vill ha 14 bitcoin | 20
+The message gives you 72 hours. After that the price doubles. The managing director asks you: "What does it cost us not to pay?" It is a decision for the management, together with the police, a lawyer and the insurance company. Your job is to give them facts without hiding anything. ¦ Meddelandet ger er 72 timmar. Sedan fördubblas priset. Vd:n frågar dig: "Vad kostar det oss att inte betala?" Det är ett beslut för ledningen, tillsammans med polis, jurist och försäkringsbolag. Ditt jobb är att ge dem fakta utan att gömma något.
+~~~sort Speaks against paying | A question we must find out ¦ Talar emot att betala | En fråga vi måste ta reda på
+No one guarantees that the key works ¦ Ingen garanterar att nyckeln fungerar = 1
+Is the backup clean? ¦ Är backupen ren? = 2
+The money pays for the next attack ¦ Pengarna betalar nästa angrepp = 1
+It can be illegal if the group is on a sanctions list ¦ Det kan vara olagligt om gruppen står på en sanktionslista = 1
+Is there already a free key? ¦ Finns redan en gratis nyckel? = 2
+They still have the copied data ¦ De har ändå kvar de kopierade uppgifterna = 1
+~~~
+~~~calc What does it cost to do it ourselves? ¦ Vad kostar det att göra det själva?
+9 days without the office systems, 38 people at half speed, 4,200 kr per person and day ¦ 9 dagar utan kontorssystemen, 38 personer på halv fart, 4 200 kr per person och dag = 718200 ± 1 kr
+External help: 5 people for 6 days at 14,000 kr ¦ Extern hjälp: 5 personer i 6 dagar à 14 000 kr = 420000 ± 0 kr
+Total ¦ Totalt = 1138200 ± 1 kr
+~~~
+? A key turns up on No More Ransom. What do you do first? ¦ En nyckel dyker upp hos No More Ransom. Vad gör du först?
+- Run it on all the servers ¦ Kör den på alla servrar
++ Copy a few locked files to a separate computer and test there ¦ Kopierar några låsta filer till en separat dator och provar där
+- Pay anyway ¦ Betalar ändå
+= Always keep the locked files too. Even if there is no key today, one may be found in a year. ¦ Spara alltid de låsta filerna också. Även om ingen nyckel finns i dag kan en dyka upp om ett år.
+> Gransjö did not pay. Not because it was a matter of course, but because on Monday afternoon someone found a hard disk in a safe. That story comes in the next step. ¦ Gransjö betalade inte. Inte för att det var självklart, utan för att någon på måndagseftermiddagen hittade en hårddisk i ett kassaskåp. Den historien kommer i nästa steg.
+## water-restore | Back without bringing them along ¦ Tillbaka utan att ta med dem | 25
+The backup on the network is locked as well. But once a week, Lennart in operations takes a disk home to the safe, "because we did that in 1994". Which copy do you choose? The latest is not always the best: they were inside from Thursday 01:04. ¦ Backupen på nätet är också låst. Men en gång i veckan lägger Lennart på driften en disk i kassaskåpet, "för så gjorde vi 1994". Vilken kopia väljer du? Den senaste är inte alltid bäst: de var inne från torsdag 01:04.
+~~~py Write `choose(copies, break_in)` that gives the name of the newest copy that is readable and was taken **before** the break-in. If there is none: `None`. The times are text and can be compared as they are. ¦ Skriv `choose(copies, break_in)` som ger namnet på den nyaste kopian som går att läsa och är tagen **före** intrånget. Finns ingen: `None`. Tiderna är text och går att jämföra som de är.
+COPIES = [
+    {"name": "network-1108", "time": "2026-11-08 23:00", "readable": False},
+    {"name": "network-1104", "time": "2026-11-04 23:00", "readable": False},
+    {"name": "safe-1106",    "time": "2026-11-06 15:00", "readable": True},
+    {"name": "safe-1030",    "time": "2026-10-30 15:00", "readable": True},
+    {"name": "safe-1023",    "time": "2026-10-23 15:00", "readable": True},
+]
+
+def choose(copies, break_in):
+    return copies[0]["name"]
+
+print(choose(COPIES, "2026-11-05 01:04"))
+--- check
+EQ('choose(COPIES, "2026-11-05 01:04")', "safe-1030")
+EQ('choose(COPIES, "2026-11-07 00:00")', "safe-1106")
+EQ('choose(COPIES, "2026-10-01 00:00")', None)
+EQ('choose(COPIES[::-1], "2026-11-05 01:04")', "safe-1030")
+--- solution
+COPIES = [
+    {"name": "network-1108", "time": "2026-11-08 23:00", "readable": False},
+    {"name": "network-1104", "time": "2026-11-04 23:00", "readable": False},
+    {"name": "safe-1106",    "time": "2026-11-06 15:00", "readable": True},
+    {"name": "safe-1030",    "time": "2026-10-30 15:00", "readable": True},
+    {"name": "safe-1023",    "time": "2026-10-23 15:00", "readable": True},
+]
+
+def choose(copies, break_in):
+    good = [c for c in copies if c["readable"] and c["time"] < break_in]
+    return max(good, key=lambda c: c["time"])["name"] if good else None
+
+print(choose(COPIES, "2026-11-05 01:04"))
+~~~
+? You are missing the days from October 30. The copy from November 6 has them. Can it be used at all? ¦ Du saknar dagarna från 30 oktober. Kopian från 6 november har dem. Går den att använda alls?
+- No, throw it away ¦ Nej, släng den
++ Yes: programs and systems from October 30, and then only documents and data from November 6, after checking ¦ Ja: program och system från 30 oktober, och sedan bara dokument och data från 6 november, efter kontroll
+- Yes, restore all of it ¦ Ja, återläs alltihop
+= The danger is in programs, scripts, accounts and scheduled jobs, less often in a table of meter readings. ¦ Faran finns i program, skript, konton och schemalagda jobb, mer sällan i en tabell med mätarställningar.
+~~~order In which order do you build it up? ¦ I vilken ordning bygger du upp det?
+A new, clean network that the old one cannot reach ¦ Ett nytt, rent nät som det gamla inte når
+Login system from a clean copy, with new passwords for everyone ¦ Inloggningssystemet från en ren kopia, med nya lösenord till alla
+Protection and logging on every machine before it gets to work ¦ Skydd och loggning på varje maskin innan den får börja arbeta
+Customer service and on-call rota ¦ Kundtjänst och jourlistor
+Invoices ¦ Fakturor
+Archive from 2009 ¦ Arkivet från 2009
+~~~
+~~~calc How long does it take? ¦ Hur lång tid tar det?
+Read back 3.2 TB (3,200 GB) at 400 GB per hour ¦ Läsa tillbaka 3,2 TB (3 200 GB) med 400 GB i timmen = 8 ± 0 h
+Reinstall 43 computers, 4 at a time, 90 minutes per round. How many hours? ¦ Installera om 43 datorer, 4 åt gången, 90 minuter per omgång. Hur många timmar? = 16.5 ± 0 h
+~~~
+> Lennart got a cake. The week after, a proper solution was ordered: a copy that cannot be changed or deleted for 30 days, even by an administrator. The disk in the safe was also kept. ¦ Lennart fick tårta. Veckan därpå beställdes en riktig lösning: en kopia som inte kan ändras eller raderas på 30 dagar, inte ens av en administratör. Disken i kassaskåpet fick också vara kvar.
++++ Build it stronger ¦ Bygg det starkare
+: Now, while everybody remembers, there is money and willingness. Use it for the right things. ¦ Nu, medan alla minns, finns pengar och vilja. Använd dem till rätt saker.
+## water-root-cause | Why was it possible? ¦ Varför var det möjligt? | 20
+"Someone guessed a password" is not a root cause. Ask why until you get to something that the company can change. ¦ "Någon gissade ett lösenord" är ingen grundorsak. Fråga varför tills du kommer till något som företaget kan ändra.
+~~~order From the event down to the root. ¦ Från händelsen ner till roten.
+43 computers were locked ¦ 43 datorer låstes
+Why? One account could write everywhere on all machines ¦ Varför? Ett konto kunde skriva överallt på alla maskiner
+Why? The backup used an administrator account, with the password in a script ¦ Varför? Backupen använde ett administratörskonto, med lösenordet i ett skript
+Why? It was the quickest way in 2017, and nobody looked at it again ¦ Varför? Det gick fortast 2017, och ingen tittade på det igen
+Why? No one is responsible for going through accounts and rights ¦ Varför? Ingen har ansvar för att gå igenom konton och rättigheter
+~~~
+Every step of the attack could have been stopped by something simple. That is the good news. One lock too few is a mistake, but here six in a row were missing. ¦ Varje steg i angreppet hade kunnat stoppas av något enkelt. Det är den goda nyheten. Ett lås för lite är ett misstag, men här saknades sex i rad.
+| {{The attacker's step¦Angriparens steg}} | {{Would have stopped it¦Hade stoppat det}} |
+| {{Guessed the password¦Gissade lösenordet}} | {{second factor, lockout after some attempts¦andra faktor, spärr efter några försök}} |
+| {{Looked around for four days¦Såg sig om i fyra dagar}} | {{an alarm for login at 01:04 from a new country¦larm för inloggning 01:04 från ett nytt land}} |
+| {{Found a password in a script¦Hittade lösenord i ett skript}} | {{password store¦lösenordsvalv}} |
+| {{Became administrator everywhere¦Blev administratör överallt}} | {{separate accounts with few rights¦skilda konton med få rättigheter}} |
+| {{Tried to get to the plant¦Försökte nå verket}} | {{the firewall did stop two of three¦brandväggen stoppade två av tre}} |
+| {{Locked the backup¦Låste backupen}} | {{a copy that cannot be changed¦en kopia som inte går att ändra}} |
+~~~sh How many more passwords are lying around? Look in the scripts, but do not write the passwords themselves in the report. ¦ Hur många fler lösenord ligger framme? Leta i skripten, men skriv inte själva lösenorden i rapporten.
+@file scripts/backup.ps1
+$user = "svc-backup"
+$password = "Vatten2017!"
+@file scripts/report.py
+db = connect("db1", password=os.environ["DB_PASSWORD"])
+@file scripts/copy.sh
+sshpass -p 'gransjo1' scp map.dwg plant:/in/
+@file scripts/readme.txt
+Ask Lennart about the maps.
+@goal Which files contain the word `password` or `sshpass`? Only the names: `grep -lE` ¦ Vilka filer innehåller ordet `password` eller `sshpass`? Bara namnen: `grep -lE` :: out scripts/copy.sh
+@goal No password on the screen while you look ¦ Inget lösenord på skärmen medan du letar :: ran grep -[a-zA-Z]*l
+@goal Write the two that really contain a password, `backup.ps1` and `copy.sh`, in `found.txt` ¦ Skriv de två som verkligen innehåller ett lösenord, `backup.ps1` och `copy.sh`, i `found.txt` :: has found.txt copy.sh
+@goal `report.py` fetches it from elsewhere and should not be there ¦ `report.py` hämtar det från annat håll och ska inte vara med :: lacks found.txt report.py
+@goal `found.txt` must only be readable by you: `chmod 600` ¦ `found.txt` får bara läsas av dig: `chmod 600` :: mode found.txt 600
+@solution
+grep -lE 'password|sshpass' scripts/*
+grep -lE 'password = "|sshpass -p' scripts/* > found.txt
+chmod 600 found.txt
+cat found.txt
+~~~
+? The password is removed from the script. Is the matter closed? ¦ Lösenordet tas bort ur skriptet. Är saken klar?
+- Yes ¦ Ja
++ No, it must also be changed. It is left in old copies, in Git and perhaps with the attacker ¦ Nej, det måste också bytas. Det finns kvar i gamla kopior, i Git och kanske hos angriparen
+- Yes, if the script is deleted ¦ Ja, om skriptet raderas
+= A password that has once been in the open is used up. ¦ Ett lösenord som en gång legat öppet är förbrukat.
+## water-risks | Fourteen ideas and money for five ¦ Fjorton idéer och pengar till fem | 25
+Everybody has suggestions now. A salesperson has called three times. Put them in order according to **risk**: how likely it is times how bad it gets. Then see how much each krona takes away. ¦ Alla har förslag nu. En säljare har ringt tre gånger. Sätt dem i ordning efter **risk**: hur troligt det är gånger hur illa det blir. Se sedan hur mycket varje krona tar bort.
+~~~py Write `plan(measures, budget)`. `measures` is a list of (name, risk before, risk after, cost). Take the ones with the most risk removed per krona first, as long as the money lasts. If one does not fit, try the next. Give back the names. ¦ Skriv `plan(measures, budget)`. `measures` är en lista med (namn, risk före, risk efter, kostnad). Ta dem med mest borttagen risk per krona först, så länge pengarna räcker. Får en inte plats, prova nästa. Ge tillbaka namnen.
+M = [
+    ("second factor",       20,  5,  60000),
+    ("separate networks",   20,  8, 180000),
+    ("locked backup",       15,  3,  90000),
+    ("AI box from seller",  10,  9, 400000),
+    ("exercise",            12,  8,  25000),
+    ("password store",      16,  6,  50000),
+]
+
+def plan(measures, budget):
+    return []
+
+print(plan(M, 420000))
+--- check
+EQ('plan(M, 420000)', ["second factor", "password store", "exercise", "locked backup", "separate networks"])
+EQ('plan(M, 100000)', ["second factor", "exercise"])
+EQ('plan(M, 10000)', [])
+--- solution
+M = [
+    ("second factor",       20,  5,  60000),
+    ("separate networks",   20,  8, 180000),
+    ("locked backup",       15,  3,  90000),
+    ("AI box from seller",  10,  9, 400000),
+    ("exercise",            12,  8,  25000),
+    ("password store",      16,  6,  50000),
+]
+
+def plan(measures, budget):
+    chosen = []
+    for name, before, after, cost in sorted(measures, key=lambda m: (m[1] - m[2]) / m[3], reverse=True):
+        if cost <= budget:
+            chosen.append(name)
+            budget -= cost
+    return chosen
+
+print(plan(M, 420000))
+~~~
+? What is the weakness in this kind of calculation? ¦ Vad är svagheten i en sådan här kalkyl?
+- It is too complicated ¦ Den är för krånglig
++ The numbers are guesses. It is a way of talking about the order, not a truth ¦ Siffrorna är gissningar. Det är ett sätt att prata om ordningen, inte en sanning
+- There is none ¦ Det finns ingen
+= If two people give 20 and 6 for the same risk, you have found the most useful conversation of the day. ¦ Om två personer sätter 20 och 6 på samma risk har du hittat dagens mest användbara samtal.
+~~~sort Reduce | Accept | Hand over | Avoid ¦ Minska | Acceptera | Lämna över | Undvik
+Introduce a second factor ¦ Införa andra faktor = 1
+Insurance that pays for specialists ¦ Försäkring som betalar specialister = 3
+Stop storing personal identity numbers that nobody needs ¦ Sluta spara personnummer som ingen behöver = 4
+The lunch menu may be down for a day ¦ Lunchmenyn får ligga nere en dag = 2
+~~~
+@@form risks | {{Form: risk register¦Blankett: risklista}}
+{{Likelihood and consequence from 1 to 5. Risk = the two multiplied.¦Sannolikhet och följd från 1 till 5. Risk = de två gånger varandra.}}
+| {{What can happen?¦Vad kan hända?}} | {{Likely¦Troligt}} | {{Bad¦Illa}} | {{Risk¦Risk}} | {{What we do¦Vad vi gör}} | {{Owner¦Ägare}} | {{Ready when¦Klart när}} |
+| {{Stolen password gives access to everything¦Stulet lösenord ger tillgång till allt}} | 4 | 5 | 20 | . | . | . |
+| {{Backup is locked too¦Backupen låses också}} | 3 | 5 | 15 | . | . | . |
+| {{Attack reaches the pumps¦Angrepp når pumparna}} | . | . | . | . | . | . |
+| {{Supplier with remote access is hacked¦Leverantör med fjärråtkomst hackas}} | . | . | . | . | . | . |
+| . | . | . | . | . | . | . |
+| . | . | . | . | . | . | . |
+@@end
+## water-zones | A wall with one door ¦ En mur med en enda dörr | 25
+The office needs figures from the plant. The plant needs nothing from the office. So the traffic can go in **one** direction, through a place in between, a **DMZ**. If the office burns again, the wall stands and the pumps notice nothing. ¦ Kontoret behöver siffror från verket. Verket behöver inget från kontoret. Då kan trafiken gå åt **ett** håll, genom en plats emellan, en **DMZ**. Brinner kontoret igen står muren kvar, och pumparna märker inget.
+@@draw 860 250 | {{Three zones and two locks¦Tre zoner och två lås}} | {{The plant sends its figures out to the middle. The office fetches them there. Nobody connects inwards to the plant.¦Verket skickar ut sina siffror till mitten. Kontoret hämtar dem där. Ingen ansluter inåt till verket.}}
+r 10 20 250 210 | {{Office¦Kontor}} 10.10
+r 305 20 250 210 | DMZ 10.15
+r 600 20 250 210 | {{Plant¦Verket}} 10.20
+b 40 90 190 60 | {{Reports¦Rapporter}}
+b 335 60 190 60 dk | {{Copy of values¦Kopia av värden}}
+b 335 150 190 60 | {{Jump server¦Hoppserver}} | {{second factor¦andra faktor}}
+b 630 90 190 60 dk | {{Historian¦Historik}} | {{pumps, PLC¦pumpar, PLC}}
+l or | M230 110H335
+l or | M630 100H525
+l ds | M525 180H580V135H630
+@@end
+~~~py Test the wall before you buy it. Write `allowed(source, target, port)`. The first rule that matches applies, and if none does, the answer is no. ¦ Prova muren innan du köper den. Skriv `allowed(source, target, port)`. Den första regeln som passar gäller, och passar ingen är svaret nej.
+RULES = [
+    # from, to, port, yes or no ¦ från, till, port, ja eller nej
+    ("10.20.", "10.15.", 443,  True),
+    ("10.10.", "10.15.", 443,  True),
+    ("10.10.", "10.15.", 3389, True),
+    ("10.15.9.2", "10.20.", 3389, True),
+    ("10.15.", "10.20.", 0,    False),   # 0 = all ports ¦ alla portar
+]
+
+def allowed(source, target, port):
+    return True
+
+for t in (("10.10.4.17", "10.20.1.5", 3389), ("10.20.1.8", "10.15.1.1", 443), ("10.15.9.2", "10.20.1.5", 3389)):
+    print(t, allowed(*t))
+--- check
+EQ('allowed("10.10.4.17", "10.20.1.5", 3389)', False)
+EQ('allowed("10.10.4.31", "10.20.1.8", 443)', False)
+EQ('allowed("10.20.1.8", "10.15.1.1", 443)', True)
+EQ('allowed("10.15.9.2", "10.20.1.5", 3389)', True)
+EQ('allowed("10.15.1.1", "10.20.1.5", 3389)', False)
+EQ('allowed("10.10.4.17", "10.15.1.1", 445)', False)
+--- solution
+RULES = [
+    # from, to, port, yes or no ¦ från, till, port, ja eller nej
+    ("10.20.", "10.15.", 443,  True),
+    ("10.10.", "10.15.", 443,  True),
+    ("10.10.", "10.15.", 3389, True),
+    ("10.15.9.2", "10.20.", 3389, True),
+    ("10.15.", "10.20.", 0,    False),   # 0 = all ports ¦ alla portar
+]
+
+def allowed(source, target, port):
+    for a, b, p, answer in RULES:
+        if source.startswith(a) and target.startswith(b) and p in (0, port):
+            return answer
+    return False
+
+for t in (("10.10.4.17", "10.20.1.5", 3389), ("10.20.1.8", "10.15.1.1", 443), ("10.15.9.2", "10.20.1.5", 3389)):
+    print(t, allowed(*t))
+~~~
+? The pump supplier wants to "be able to connect directly, as we have always done". What do you offer? ¦ Pumpleverantören vill "kunna koppla upp sig direkt, som vi alltid har gjort". Vad erbjuder du?
+- A password of their own ¦ Ett eget lösenord
++ The jump server: personal login, second factor, opened by the operator for a limited time and recorded ¦ Hoppservern: personlig inloggning, andra faktor, öppnas av driften en begränsad tid och spelas in
+- Nothing at all ¦ Ingenting alls
+= They must be able to help at three in the morning. But the plant opens the door, and closes it afterwards. ¦ De måste kunna hjälpa till klockan tre på natten. Men verket öppnar dörren, och stänger den efteråt.
+? May you run a port scan in the plant's network to find all the devices? ¦ Får du köra en portskanning i verkets nät för att hitta alla enheter?
+- Yes, it is quickest ¦ Ja, det går fortast
++ Not just like that. Old PLCs can stop from it. Listen to the traffic instead, and test on spare equipment ¦ Inte utan vidare. Gamla PLC:er kan stanna av det. Lyssna på trafiken i stället, och prova på reservutrustning
+- No, never ¦ Nej, aldrig
+= In the office a disturbance costs time. In the plant it can cost water. ¦ På kontoret kostar en störning tid. På verket kan den kosta vatten.
+## water-logins | One password is not enough ¦ Ett lösenord räcker inte | 25
+You introduce a **second factor** for everybody, on everything that can be reached from outside. The best kind is a security key or passkey, since it does not work on a false page. An app with a number to type in is good. A text message is better than nothing. ¦ Du inför **andra faktor** för alla, på allt som går att nå utifrån. Bäst är en säkerhetsnyckel eller passkey, för den fungerar inte på en falsk sida. En app med en siffra att skriva in är bra. Ett sms är bättre än inget.
+~~~sh Go through the accounts: name, last login, administrator, second factor. ¦ Gå igenom kontona: namn, senaste inloggning, administratör, andra faktor.
+@file accounts.csv
+name,last,admin,factor
+k.berg,2026-11-08,no,no
+a.lind,2026-11-20,no,yes
+l.holm,2026-11-20,yes,yes
+svc-backup,2026-11-09,yes,no
+consult1,2023-02-11,yes,no
+p.sund,2024-06-30,no,no
+j.ek,2026-11-19,yes,no
+@goal Administrators without a second factor, only the names, sorted ¦ Administratörer utan andra faktor, bara namnen, sorterade :: only consult1|j.ek|svc-backup
+@goal Accounts that have not logged in since 2026 began, only the names ¦ Konton som inte har loggat in sedan 2026 började, bara namnen :: only consult1|p.sund
+@goal How many accounts altogether lack a second factor? Only the number ¦ Hur många konton saknar andra faktor totalt? Bara talet :: only 5
+@solution
+awk -F, '$3=="yes" && $4=="no" {print $1}' accounts.csv | sort
+awk -F, 'NR>1 && $2<"2026-01-01" {print $1}' accounts.csv
+awk -F, '$4=="no"' accounts.csv | wc -l
+~~~
+? The consultant's account has not been used since 2023, and it is an administrator. What do you do? ¦ Konsultens konto har inte använts sedan 2023 och är administratör. Vad gör du?
+- Leave it, it does no harm ¦ Låter det vara, det gör ingen skada
++ Disable it today, wait a few weeks to see if anything breaks, then delete it ¦ Stänger av det i dag, väntar några veckor och ser om något går sönder, raderar det sedan
+- Delete it at once ¦ Raderar det direkt
+= Disabling can be undone in a second. Forgotten administrator accounts are what attackers look for first. ¦ Att stänga av går att ångra på en sekund. Bortglömda administratörskonton är det angripare letar efter först.
+? At 23:40 Karin gets a question on the phone: "Approve login?" Karin has not logged in. What is right? ¦ Klockan 23:40 får Karin en fråga i telefonen: "Godkänn inloggning?" Karin har inte loggat in. Vad är rätt?
+- Approve, so that it stops ¦ Godkänna, så att det slutar
++ Say no and report it at once: somebody has the password ¦ Neka och rapportera direkt: någon har lösenordet
+- Ignore it ¦ Strunta i det
+= That is why it should ask for a number shown on the login screen. Then nobody can approve by mistake. ¦ Därför ska den fråga efter en siffra som visas på inloggningssidan. Då kan ingen godkänna av misstag.
+~~~sort Ordinary account | Administrator account | Service account ¦ Vanligt konto | Administratörskonto | Tjänstekonto
+Read e-mail ¦ Läsa e-post = 1
+Install a server ¦ Installera en server = 2
+Run the backup at night, only with the right to read ¦ Köra backupen på natten, bara med rätt att läsa = 3
+Surf ¦ Surfa = 1
+Change someone else's rights ¦ Ändra någon annans rättigheter = 2
+~~~
+## water-notice | See them on Thursday, not on Monday ¦ Se dem på torsdagen, inte på måndagen | 25
+They were inside for four days. All the traces were there, but no one looked. You cannot look at everything, so choose a few alarms that are almost always real. Ten good ones beat a thousand that nobody reads. ¦ De var inne i fyra dagar. Alla spår fanns, men ingen tittade. Du kan inte titta på allt, så välj några få larm som nästan alltid är på riktigt. Tio bra slår tusen som ingen läser.
+~~~sort Alarm at once | Look every week | Not worth it ¦ Larma direkt | Titta varje vecka | Inte värt det
+100 files renamed in a minute ¦ 100 filer byter namn på en minut = 1
+A new administrator is created ¦ En ny administratör skapas = 1
+The office tries to reach the plant ¦ Kontoret försöker nå verket = 1
+Someone wrote the wrong password once ¦ Någon skrev fel lösenord en gång = 3
+Accounts that have not been used for 90 days ¦ Konton som inte använts på 90 dagar = 2
+~~~
+~~~py Write the alarm that would have rung at 02:51. `alarm(rows, limit)` gives the first `(minute, computer)` where a computer renames at least `limit` files in one minute, otherwise `None`. ¦ Skriv larmet som skulle ha ringt 02:51. `alarm(rows, limit)` ger första `(minut, dator)` där en dator byter namn på minst `limit` filer under en minut, annars `None`.
+ROWS = (["02:40:%02d 10.10.4.9 RENAME" % s for s in (5, 40)]
+        + ["02:51:%02d 10.10.4.17 RENAME" % s for s in range(60)]
+        + ["02:51:%02d 10.10.4.9 OPEN" % s for s in range(60)])
+
+def alarm(rows, limit=20):
+    return None
+
+print(alarm(ROWS))
+--- check
+EQ('alarm(ROWS)', ("02:51", "10.10.4.17"))
+EQ('alarm(ROWS, 100)', None)
+EQ('alarm(["03:00:01 a OPEN"] * 50)', None)
+EQ('alarm(["03:00:01 a RENAME"] * 12 + ["03:01:01 a RENAME"] * 12)', None)
+--- solution
+ROWS = (["02:40:%02d 10.10.4.9 RENAME" % s for s in (5, 40)]
+        + ["02:51:%02d 10.10.4.17 RENAME" % s for s in range(60)]
+        + ["02:51:%02d 10.10.4.9 OPEN" % s for s in range(60)])
+
+def alarm(rows, limit=20):
+    count = {}
+    for row in rows:
+        time, computer, what = row.split()
+        if what != "RENAME":
+            continue
+        key = time[:5], computer
+        count[key] = count.get(key, 0) + 1
+        if count[key] >= limit:
+            return key
+    return None
+
+print(alarm(ROWS))
+~~~
+~~~calc Is it possible to live with the alarms? ¦ Går det att leva med larmen?
+12 alarms a day, 15 minutes each. How many hours a week, 7 days? ¦ 12 larm om dagen, 15 minuter vardera. Hur många timmar i veckan, 7 dagar? = 21 ± 0 h
+Only 1 of 40 is real. How many real ones in 12 a day during 30 days? ¦ Bara 1 av 40 är på riktigt. Hur många riktiga på 12 om dagen i 30 dagar? = 9 ± 0
+~~~
+? Who gets the alarm at 02:51 on a Monday? ¦ Vem får larmet 02:51 en måndag?
+- An e-mail to IT, read at 08:00 ¦ Ett mejl till it, som läses 08:00
++ Someone who is paid to wake up and may pull the red cable: own on-call staff or a company that watches round the clock ¦ Någon som har betalt för att vakna och får dra den röda kabeln: egen jour eller ett företag som vakar dygnet runt
+- The managing director ¦ Vd:n
+= An alarm without a recipient is only a diary. And whoever gets it must have been given permission to act, in writing, in advance. ¦ Ett larm utan mottagare är bara en dagbok. Och den som får det måste ha fått rätt att handla, skriftligt, i förväg.
+## water-exercise | Do it again, on purpose ¦ Gör om det, med flit | 30
+In March you gather the same people around a table. "It is Friday, 16:20. The operator screen at the plant is black. What do you do?" Nothing real is touched. You read out what happens, they say what they do, and somebody writes down everything that nobody knew. ¦ I mars samlar du samma personer runt ett bord. "Det är fredag, 16:20. Driftskärmen på verket är svart. Vad gör ni?" Inget på riktigt rörs. Du läser upp vad som händer, de säger vad de gör, och någon skriver ner allt som ingen visste.
+~~~order The exercise, minute by minute. ¦ Övningen, minut för minut.
+Say that it is an exercise, and how it is stopped if something real happens ¦ Säg att det är en övning, och hur den avbryts om något händer på riktigt
+16:20: the screen is black. Who is called? ¦ 16:20: skärmen är svart. Vem ringer man?
+16:35: the level in the water tower cannot be seen. How do you run by hand? ¦ 16:35: nivån i vattentornet syns inte. Hur kör ni för hand?
+17:00: a journalist calls ¦ 17:00: en journalist ringer
+17:30: the authority must be told. Who writes, and what? ¦ 17:30: myndigheten ska få veta. Vem skriver, och vad?
+18:00: stop. What surprised us? ¦ 18:00: stopp. Vad förvånade oss?
+~~~
+~~~do Three things that Gransjö discovered ¦ Tre saker som Gransjö upptäckte
+- The key to the pump room was with someone on parental leave ¦ Nyckeln till pumprummet låg hos någon som var föräldraledig
+- The phone list was on the file server ¦ Telefonlistan låg på filservern
+- Only Lennart could run the chlorine by hand, and Lennart retires in June ¦ Bara Lennart kunde köra kloret för hand, och Lennart går i pension i juni
+~~~
+### Before the board ¦ Inför styrelsen
+You get ten minutes. They do not want to hear about ports. Under NIS2 the management itself is responsible for approving and following up the security work, so give them something they can decide on. ¦ Du får tio minuter. De vill inte höra om portar. Enligt NIS2 är det ledningen själv som ansvarar för att godkänna och följa upp säkerhetsarbetet, så ge dem något de kan besluta om.
+~~~sort Belongs in the ten minutes | Belongs in the appendix ¦ Hör till de tio minuterna | Hör till bilagan
+What happened, in three sentences ¦ Vad som hände, på tre meningar = 1
+List of all 43 computers ¦ Lista på alla 43 datorer = 2
+What it cost, and what it could have cost ¦ Vad det kostade, och vad det kunde ha kostat = 1
+Which decision we need today, and what we choose not to do ¦ Vilket beslut vi behöver i dag, och vad vi väljer bort = 1
+Firewall rules ¦ Brandväggsregler = 2
+~~~
+~~~calc How do we show that it has got better? ¦ Hur visar vi att det har blivit bättre?
+41 of 46 accounts now have a second factor ¦ 41 av 46 konton har nu andra faktor = 89.1 ± 0.1 %
+Restore of the customer system: 9 days (216 h) in November, 6 hours in the test in March. How many times faster? ¦ Återläsning av kundsystemet: 9 dagar (216 h) i november, 6 timmar i provet i mars. Hur många gånger snabbare? = 36 ± 0
+~~~
+? A board member asks: "So now we are secure?" What do you answer? ¦ En ledamot frågar: "Så nu är vi säkra?" Vad svarar du?
+- "Yes" ¦ "Ja"
++ "No, but now we see them sooner, they do not get as far, and we are on our feet the same day. And we test it every year" ¦ "Nej, men nu ser vi dem tidigare, de kommer inte lika långt, och vi är på benen samma dag. Och vi provar det varje år"
+- "No, it is impossible" ¦ "Nej, det är omöjligt"
+= Whoever promises security has to lie sooner or later. Promise readiness instead. ¦ Den som lovar säkerhet måste ljuga förr eller senare. Lova beredskap i stället.
+@@form board | {{Form: one page for the board¦Blankett: en sida till styrelsen}}
+### {{What happened¦Vad som hände}}
+| {{In three sentences¦På tre meningar}} | . |
+| {{Effect on the customers and the water¦Följder för kunderna och vattnet}} | . |
+| {{Cost¦Kostnad}} | . |
+### {{The three largest risks now¦De tre största riskerna nu}}
+| {{Risk¦Risk}} | {{What we do¦Vad vi gör}} | {{Ready when¦Klart när}} |
+| . | . | . |
+| . | . | . |
+| . | . | . |
+### {{Decisions we need¦Beslut vi behöver}}
+| {{Decision¦Beslut}} | {{Cost¦Kostnad}} | {{If we do not¦Om vi låter bli}} |
+| . | . | . |
+| . | . | . |
+### {{How we measure it¦Så mäter vi}}
+| {{Measure¦Mått}} | {{Now¦Nu}} | {{Goal¦Mål}} |
+| {{Accounts with second factor¦Konton med andra faktor}} | . | 100 % |
+| {{Time to restore the most important system¦Tid att återläsa viktigaste systemet}} | . | . |
+| {{Last exercise¦Senaste övning}} | . | . |
+@@end
+> In June Lennart taught three people to run the chlorine by hand. The last thing Lennart did before retiring was to put a disk in the safe. ¦ I juni lärde Lennart tre personer att köra kloret för hand. Det sista Lennart gjorde före pensionen var att lägga en disk i kassaskåpet.

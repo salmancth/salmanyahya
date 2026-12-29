@@ -1,0 +1,525 @@
+slug: mill-project
+name: The mill that lifts nine tonnes by hand ¦ Kvarnen som lyfter nio ton för hand
+tag: Mill project ¦ Kvarnprojektet
+title: Robot project: a palletising cell for an oat mill ¦ Robotprojekt: en palleteringscell till en havrekvarn
+desc: A real-life robot project in 12 steps: site visit, economy, gripper, layout, safety, RAPID program, fault handling, cycle time, FAT, SAT and handover. ¦ Ett robotprojekt som på riktigt i 12 steg: platsbesök, ekonomi, gripdon, layout, säkerhet, RAPID-program, felhantering, cykeltid, FAT, SAT och överlämning.
+lead: At Havreåsens Kvarn, two people stand at the end of the line and lift cartons of oatmeal onto pallets, 768 times per shift. One of them has been off sick with a bad back since August. You are going to build the robot cell that takes over the lifting. ¦ På Havreåsens Kvarn står två personer i slutet av linjen och lyfter kartonger med havregryn till pallar, 768 gånger per skift. En av dem är sjukskriven med ont i ryggen sedan i augusti. Du ska bygga robotcellen som tar över lyften.
+short: 768 cartons per shift, two aching backs and a corner of 5 by 6 metres. In 12 steps you take the robot cell from the first visit to approved operation, and program it in the browser. ¦ 768 kartonger per skift, två onda ryggar och ett hörn på 5 gånger 6 meter. I 12 steg tar du robotcellen från första besöket till godkänd drift, och programmerar den i webbläsaren.
+tile: From aching backs to an approved robot cell: gripper, safety, RAPID and cycle time. ¦ Från onda ryggar till en godkänd robotcell: gripdon, säkerhet, RAPID och cykeltid.
+can: Measure a manual job and judge whether a robot fits; Calculate gripper, load and reach; Make a first risk assessment and choose protection in the right order; Program a pallet pattern with RAPID; Handle a missing carton without stopping the factory; Shorten a cycle where it matters; Test and hand over a cell with FAT and SAT ¦ Mäta ett manuellt jobb och bedöma om en robot passar; Räkna på gripdon, last och räckvidd; Göra en första riskbedömning och välja skydd i rätt ordning; Programmera ett pallmönster med RAPID; Hantera en saknad kartong utan att stoppa fabriken; Korta en cykel där det spelar roll; Prova och lämna över en cell med FAT och SAT
+need: the first lessons about movements and points in RAPID. The levels Start and Foundation are enough. ¦ de första lektionerna om rörelser och punkter i RAPID. Nivåerna Start och Grund räcker.
+note: Havreåsens Kvarn is made up, and all numbers are chosen for teaching. A real cell requires a complete risk assessment, the standards in full and people with the right training. Never enter a robot cell without the site's safety training. ¦ Havreåsens Kvarn är påhittad, och alla siffror är valda för undervisning. En riktig cell kräver en fullständig riskbedömning, hela standarderna och personer med rätt utbildning. Gå aldrig in i en robotcell utan platsens säkerhetsutbildning.
+art: A robot arm lifts a carton from a conveyor to a pallet ¦ En robotarm lyfter en kartong från en bana till en pall
+fact: 768 | {{cartons per shift¦kartonger per skift}}
+fact: 12 kg | {{per carton¦per kartong}}
+fact: 5 × 6 m | {{is all the space there is¦är allt utrymme som finns}}
+fact: 7.5 s | {{between two cartons¦mellan två kartonger}}
+ref: https://www.iso.org/standard/73934.html | ISO 10218-2:2025 | {{Safety requirements for robot cells and robot applications.¦Säkerhetskrav för robotceller och robottillämpningar.}}
+ref: https://www.iso.org/standard/73933.html | ISO 10218-1:2025 | {{Safety requirements for the robot itself.¦Säkerhetskrav för själva roboten.}}
+ref: https://eur-lex.europa.eu/eli/reg/2023/1230/oj | {{EU Machinery Regulation¦EU:s maskinförordning}} 2023/1230 | {{Applies from January 20, 2027, and replaces the Machinery Directive.¦Gäller från den 20 januari 2027 och ersätter maskindirektivet.}}
+ref: https://www.av.se/en/ | {{Swedish Work Environment Authority¦Arbetsmiljöverket}} | {{Rules on machines, lifting and risk assessment at work.¦Regler om maskiner, lyft och riskbedömning på jobbet.}}
+ref: https://www.abb.com/global/en/areas/robotics/products/software/application-templates/palletizing-template | ABB: Palletizing Template | {{A ready-made template for pallet patterns in RobotStudio.¦En färdig mall för pallmönster i RobotStudio.}}
+@@hero
+<path class="gr" d="M0 284h520v36H0z"/><path class="bx" d="M20 208h150v16H20z"/><path class="ln" d="M36 224v60M154 224v60"/><circle class="dk" cx="40" cy="216" r="5"/><circle class="dk" cx="70" cy="216" r="5"/><circle class="dk" cx="100" cy="216" r="5"/><circle class="dk" cx="130" cy="216" r="5"/><path class="bx" d="M28 164h56v44H28z"/><path class="ln th" d="M56 164v44"/>
+<path class="dk" d="M214 252h72v32h-72zM230 218h40v34h-40z"/><path d="M250 214L222 104L352 72" fill="none" stroke="#0b2530" stroke-width="24" stroke-linejoin="round" stroke-linecap="round"/><circle class="oo" cx="250" cy="214" r="13"/><circle class="oo" cx="222" cy="104" r="13"/><circle class="oo" cx="352" cy="72" r="11"/><path class="ln" d="M352 82v24M330 106h44"/><path class="bx" d="M324 110h56v44h-56z"/><path class="ln th" d="M352 110v44"/>
+<path class="dk" d="M336 274h160v10H336z"/><path class="bx" d="M340 230h50v44h-50zM392 230h50v44h-50zM444 230h50v44h-50zM392 184h50v44h-50zM444 184h50v44h-50z"/><path class="ln ds" d="M304 176C310 150 316 140 320 130"/><path class="ln th" d="M508 40v244M508 60h-14M508 100h-14M508 140h-14"/>
+@@end
+
++++ Is it a job for a robot? ¦ Är det ett jobb för en robot?
+: Stand beside the line with a stopwatch before you open a catalogue. ¦ Ställ dig vid linjen med ett tidtagarur innan du öppnar en katalog.
+## mill-the-visit | Stand beside and count ¦ Ställ dig bredvid och räkna | 20
+You stand for two hours at the end of the line. A carton comes every 7.5 seconds. Every time, someone bends down, turns and puts it on the pallet. When a carton is dented, Amina puts it aside without thinking. When the tape machine jams, Erik bangs on it. None of that is in the instructions, and the robot will do neither. ¦ Du står i två timmar i slutet av linjen. En kartong kommer var 7,5:e sekund. Varje gång böjer sig någon ner, vrider sig och ställer den på pallen. När en kartong är bucklig lägger Amina den åt sidan utan att tänka. När tejpmaskinen kärvar bankar Erik på den. Inget av det står i instruktionen, och roboten kommer inte att göra någotdera.
+~~~calc What do the two people do in a shift? ¦ Vad gör de två under ett skift?
+768 cartons at 12 kg. How many tonnes are lifted? ¦ 768 kartonger à 12 kg. Hur många ton lyfts? = 9.2 ± 0.05 ton
+One carton every 7.5 seconds: how many per hour? ¦ En kartong var 7,5:e sekund: hur många per timme? = 480 ± 0
+How many hours does the line need for 768? ¦ Hur många timmar behöver linjen för 768? = 1.6 ± 0.01 h
+~~~
+Wait: 1.6 hours? The shift is 8. You ask. The line stands still most of the time: the mill changes sort five times per shift, and the tape machine jams. A faster robot would not give one single extra carton. **It is the back, not the speed, that is the problem.** ¦ Vänta: 1,6 timmar? Skiftet är 8. Du frågar. Linjen står still större delen av tiden: kvarnen byter sort fem gånger per skift, och tejpmaskinen kärvar. En snabbare robot skulle inte ge en enda kartong till. **Det är ryggen, inte farten, som är problemet.**
+~~~sort Must be measured on site | Can be read in a document ¦ Måste mätas på plats | Går att läsa i ett dokument
+How crooked the cartons lie on the belt ¦ Hur snett kartongerna ligger på bandet = 1
+The size of a EUR pallet ¦ Måtten på en EU-pall = 2
+How often a carton is damaged ¦ Hur ofta en kartong är skadad = 1
+How strong the floor is ¦ Hur mycket golvet bär = 2
+What people do when something goes wrong ¦ Vad folk gör när något går fel = 1
+~~~
+? What is the first question to Amina and Erik? ¦ Vilken är den första frågan till Amina och Erik?
+- "Are you afraid of losing your jobs?" ¦ "Är ni rädda för att förlora jobbet?"
++ "What is the most difficult thing here, and what do you do when it goes wrong?" ¦ "Vad är svårast här, och vad gör ni när det går fel?"
+- "Can you work faster?" ¦ "Kan ni jobba fortare?"
+= They know the process better than anyone. They are also the ones who will run the cell. But the boss must tell them, before you come, what happens to their jobs. ¦ De kan processen bättre än någon. Det är också de som ska köra cellen. Men chefen måste ha berättat vad som händer med deras jobb innan du kommer.
+@@form survey | {{Form: site visit before a robot cell¦Blankett: platsbesök inför en robotcell}}
+### {{The product¦Produkten}}
+| {{Question¦Fråga}} | {{Answer¦Svar}} |
+| {{Size, weight, smallest and largest¦Mått, vikt, minsta och största}} | . |
+| {{Surface: can a suction cup hold it?¦Yta: kan en sugkopp hålla den?}} | . |
+| {{How does it arrive: crooked, dented, wet?¦Hur kommer den: sned, bucklig, våt?}} | . |
+| {{Number per hour, at most and on average¦Antal per timme, som mest och i snitt}} | . |
+| {{Pattern on the pallet, height, layer sheets¦Mönster på pallen, höjd, mellanlägg}} | . |
+### {{The place¦Platsen}}
+| {{Question¦Fråga}} | {{Answer¦Svar}} |
+| {{Width, length, free height, pillars¦Bredd, längd, fri höjd, pelare}} | . |
+| {{What does the floor carry?¦Vad bär golvet?}} | . |
+| {{Power, air, network¦El, luft, nät}} | . |
+| {{Where do people and trucks pass?¦Var går människor och truckar?}} | . |
+| {{Dust, heat, washing¦Damm, värme, rengöring}} | . |
+### {{What goes wrong today?¦Vad går fel i dag?}}
+| {{Event¦Händelse}} | {{How often¦Hur ofta}} | {{What do people do?¦Vad gör man?}} |
+| . | . | . |
+| . | . | . |
+| . | . | . |
+@@end
+## mill-the-money | Will it pay? ¦ Lönar det sig? | 20
+The owner is not against robots, but wants to see figures. Be honest with them. The robot itself is less than a third of the cost. The rest is gripper, fences, belts, installation, programming and training. ¦ Ägaren är inte emot robotar men vill se siffror. Var ärlig med dem. Själva roboten är mindre än en tredjedel av kostnaden. Resten är gripdon, staket, banor, installation, programmering och utbildning.
+| {{Item¦Post}} | kr |
+| {{Robot with controller¦Robot med styrsystem}} | 390 000 |
+| {{Gripper and vacuum¦Gripdon och vakuum}} | 95 000 |
+| {{Fences, light curtain, safety PLC¦Staket, ljusbom, säkerhets-PLC}} | 180 000 |
+| {{Belts and pallet positions¦Banor och pallplatser}} | 210 000 |
+| {{Design, programming, installation, risk assessment¦Konstruktion, program, installation, riskbedömning}} | 385 000 |
+~~~calc Count together with the owner. ¦ Räkna tillsammans med ägaren.
+What does the whole cell cost? ¦ Vad kostar hela cellen? = 1260000 ± 0 kr
+How many percent is the robot? ¦ Hur många procent är roboten? = 31 ± 0.5 %
+It frees 0.8 of a person: 440,000 kr. Service and power cost 60,000. Gain per year? ¦ Den frigör 0,8 tjänst: 440 000 kr. Service och el kostar 60 000. Vinst per år? = 380000 ± 0 kr
+How many years until it is paid for? ¦ Hur många år tills den är betald? = 3.3 ± 0.05
+~~~
+? What is missing from that calculation? ¦ Vad saknas i den kalkylen?
+- Nothing, 3.3 years is what it is ¦ Inget, 3,3 år är vad det är
++ The cost of an injured back, and that the line does not have to stop when someone is ill ¦ Kostnaden för en skadad rygg, och att linjen inte behöver stå när någon är sjuk
+- The colour of the robot ¦ Robotens färg
+= Write it beside the calculation without inventing a number. The owner knows what last year cost. ¦ Skriv det bredvid kalkylen utan att hitta på en siffra. Ägaren vet vad förra året kostade.
+? The owner has seen a video with a robot without a fence. "Can't we have one like that? It's cheaper." What do you answer? ¦ Ägaren har sett en film med en robot utan staket. "Kan vi inte ha en sådan? Den är billigare." Vad svarar du?
+- Yes, cobots are always safe ¦ Ja, cobotar är alltid säkra
++ Perhaps, but the whole application is assessed, not the arm. 12 kg in a corner between people must move slowly, and we would have to count and see whether it keeps up ¦ Kanske, men det är hela tillämpningen som bedöms, inte armen. 12 kg i ett hörn bland människor måste röra sig långsamt, och vi får räkna på om den hinner
+- No, that is illegal ¦ Nej, det är olagligt
+= It is a fair question. Here there is time enough, 7.5 seconds, but the risk assessment has to give the answer, not the video. ¦ Det är en rimlig fråga. Här finns tid, 7,5 sekunder, men det är riskbedömningen som ska ge svaret, inte filmen.
++++ Design it ¦ Konstruera den
+: Gripper, places and protection. On paper everything is still cheap to change. ¦ Gripdon, platser och skydd. På papper är allt fortfarande billigt att ändra.
+## mill-the-gripper | Hold twelve kilos of oatmeal ¦ Hålla tolv kilo havregryn | 25
+The carton is taped at the top and weak at the sides. You take it from above with **vacuum**. A suction cup is held by the air around it: the area times the difference in pressure. But cardboard leaks, and the robot does not stand still. When it brakes, the carton wants to go on. ¦ Kartongen är tejpad på ovansidan och svag i sidorna. Du tar den uppifrån med **vakuum**. En sugkopp hålls fast av luften runt omkring: ytan gånger tryckskillnaden. Men wellpapp läcker, och roboten står inte still. När den bromsar vill kartongen fortsätta.
+```
+needed force = mass * (9.81 + acceleration) * safety      # newton
+force of cup = area in m² * pressure difference in Pa     # newton
+```
+~~~calc 12 kg, acceleration 5 m/s², safety factor 2. Cups with a diameter of 80 mm (area 0.00503 m²) at 60,000 Pa. ¦ 12 kg, acceleration 5 m/s², säkerhetsfaktor 2. Koppar med 80 mm diameter (yta 0,00503 m²) vid 60 000 Pa.
+Needed force ¦ Kraft som behövs = 355 ± 2 N
+Force of one cup ¦ Kraft från en kopp = 302 ± 2 N
+How many cups are needed at least? ¦ Hur många koppar behövs minst? = 2 ± 0
+With four cups, one loses its grip. What is left? ¦ Med fyra koppar tappar en greppet. Vad är kvar? = 906 ± 6 N
+~~~
+You choose four cups in **two separate circuits**. If one leaks over the tape, the other still holds. And you put in a sensor that says how good the vacuum is, not only whether the pump is running. ¦ Du väljer fyra koppar i **två skilda kretsar**. Läcker den ena över tejpen håller den andra ändå. Och du sätter dit en givare som säger hur bra vakuumet är, inte bara om pumpen går.
+? The calculation says that two cups are enough. Why does everybody still choose more? ¦ Kalkylen säger att två koppar räcker. Varför väljer alla ändå fler?
+- Cups are cheap ¦ Koppar är billiga
++ The formula assumes a tight, flat, clean surface. A dusty carton in a mill is none of those ¦ Formeln räknar med en tät, plan och ren yta. En dammig kartong i en kvarn är inget av det
+- For looks ¦ För utseendet
+= Ask the supplier for sample cups and try with real cartons, on a dusty day. Two hours of testing beat a week of counting. ¦ Be leverantören om provkoppar och prova med riktiga kartonger, en dammig dag. Två timmars prov slår en veckas räknande.
+~~~calc What does the robot have to carry? ¦ Vad måste roboten orka bära?
+Carton 12 kg, gripper 14 kg, hoses and flange 3 kg ¦ Kartong 12 kg, gripdon 14 kg, slangar och fläns 3 kg = 29 ± 0 kg
+With 25 % margin ¦ Med 25 % marginal = 36.3 ± 0.2 kg
+~~~
+> The flour dust makes the cups slippery and wears out the pump. A filter for 300 kr with an entry in the maintenance list saves a pump for 9,000. ¦ Mjöldammet gör kopparna hala och sliter ut pumpen. Ett filter för 300 kr med en rad i underhållslistan räddar en pump för 9 000.
+## mill-the-layout | Five by six metres ¦ Fem gånger sex meter | 25
+The corner has a pillar, and the truck needs 2.5 metres to turn. Draw the robot in the middle and put everything it must reach around it. A robot does not reach a circle but a **ring**: too far away it is too short, too close it cannot fold itself. ¦ Hörnet har en pelare, och trucken behöver 2,5 meter för att svänga. Rita roboten i mitten och lägg allt den måste nå runt omkring. En robot når inte en cirkel utan en **ring**: för långt bort är den för kort, för nära kan den inte vika ihop sig.
+@@draw 860 420 | {{The cell from above¦Cellen uppifrån}} | {{Two pallet positions: while one is being changed, the robot works at the other. The orange lines are the only openings.¦Två pallplatser: medan den ena byts jobbar roboten vid den andra. De orange linjerna är de enda öppningarna.}}
+r 180 20 500 380 | {{Fence¦Staket}}
+b 20 180 150 56 | {{Belt¦Bana}}
+l ds | M190 208H380
+b 380 175 90 66 dk | {{Robot¦Robot}}
+b 330 50 190 80 | {{Pallet 1¦Pall 1}} | 1200 × 800
+b 330 290 190 80 | {{Pallet 2¦Pall 2}} | 1200 × 800
+b 560 180 100 60 | {{Rejects¦Kasserat}}
+b 710 60 140 60 | {{Truck¦Truck}}
+b 710 310 140 60 | {{Truck¦Truck}}
+l or | M680 60V130
+l or | M680 290V370
+l or | M180 176V240
+l ds | M520 90H710
+l ds | M520 330H710
+t 694 214 s | {{Light curtain and¦Ljusbom och}}
+t 694 236 s | {{fence between¦staket emellan}}
+@@end
+~~~py Before you order the robot: check that it reaches. Write `outside(points, rmin, rmax)` that gives the names of the points outside the ring. The robot stands in (0, 0). For the pallets, all four corners must be checked. ¦ Innan du beställer roboten: kolla att den når. Skriv `outside(points, rmin, rmax)` som ger namnen på de punkter som är utanför ringen. Roboten står i (0, 0). För pallarna måste alla fyra hörnen kontrolleras.
+import math
+
+def corners(name, x, y, length=1200, width=800):
+    """The four corners of a pallet with its middle in x, y."""
+    return []
+
+def outside(points, rmin=600, rmax=2300):
+    return []
+
+P = [("belt", 1500, 0), ("rejects", -500, 0)] + corners("pallet 1", 300, 1450) + corners("pallet 2", 900, -1500)
+print(outside(P))
+--- check
+EQ('sorted(corners("p", 0, 0))', [("p", -600, -400), ("p", -600, 400), ("p", 600, -400), ("p", 600, 400)])
+EQ('outside([("belt", 1500, 0), ("rejects", -500, 0)])', ["rejects"])
+EQ('outside(corners("pallet 1", 300, 1450))', [])
+EQ('outside(corners("pallet 2", 900, -1500))', ["pallet 2"])
+--- solution
+import math
+
+def corners(name, x, y, length=1200, width=800):
+    """The four corners of a pallet with its middle in x, y."""
+    return [(name, x + a * length / 2, y + b * width / 2) for a in (-1, 1) for b in (-1, 1)]
+
+def outside(points, rmin=600, rmax=2300):
+    return [n for n, x, y in points if not rmin <= math.hypot(x, y) <= rmax]
+
+P = [("belt", 1500, 0), ("rejects", -500, 0)] + corners("pallet 1", 300, 1450) + corners("pallet 2", 900, -1500)
+print(outside(P))
+~~~
+? The reach is enough on the floor, but not for the top layer. Why? ¦ Räckvidden räcker på golvet men inte till översta lagret. Varför?
+- The robot gets tired ¦ Roboten blir trött
++ The reach is a ball, not a cylinder. High up and far out, the arm ends sooner ¦ Räckvidden är ett klot, inte en cylinder. Högt upp och långt ut tar armen slut tidigare
+- The pallet moves ¦ Pallen flyttar sig
+= Check the worst corner of the highest layer, with the gripper pointing straight down. Do it in a simulation before the foundation is cast. ¦ Kontrollera värsta hörnet i översta lagret, med gripdonet rakt nedåt. Gör det i en simulering innan fundamentet gjuts.
+## mill-the-risks | What can hurt someone? ¦ Vad kan skada någon? | 25
+A robot arm with a carton weighs more than you and does not see you. A **risk assessment** goes through everything that people will do: run, change pallets, clean, repair, and climb in when they are not supposed to. For every danger you judge how bad it can be, how often someone is there and whether it can be avoided. ¦ En robotarm med kartong väger mer än du och ser dig inte. En **riskbedömning** går igenom allt som människor kommer att göra: köra, byta pall, städa, laga och klättra in när de inte ska. För varje fara bedömer du hur illa det kan gå, hur ofta någon är där och om det går att undvika.
+~~~order Protection is chosen in this order. ¦ Skydd väljs i den här ordningen.
+Take away the danger: can the task be done in another way? ¦ Ta bort faran: går det att göra på ett annat sätt?
+Keep people out: fence with locked gate ¦ Håll människor ute: staket med låst grind
+Stop the movement when someone comes: light curtain, scanner ¦ Stoppa rörelsen när någon kommer: ljusbom, skanner
+Warn with lamps and signs ¦ Varna med lampor och skyltar
+Train people and give them protective equipment ¦ Utbilda människor och ge dem skyddsutrustning
+~~~
+~~~sort Fence and gate | Light curtain | Needs something more ¦ Staket och grind | Ljusbom | Behöver något mer
+Keep visitors away from the arm ¦ Hålla besökare borta från armen = 1
+A pallet must go out with a truck several times an hour ¦ En pall ska ut med truck flera gånger i timmen = 2
+A fitter must be inside with the robot moving slowly ¦ En montör måste vara inne medan roboten rör sig långsamt = 3
+A dropped carton flies out ¦ En tappad kartong flyger ut = 1
+Someone is standing inside when the gate is closed and it is started ¦ Någon står därinne när grinden stängs och den startas = 3
+~~~
+### How far away must the light curtain be? ¦ Hur långt bort måste ljusbommen sitta?
+A light curtain does not stop the arm. It says "stop", and then the arm needs time to brake. During that time a hand moves on. A simplified calculation is: distance = speed of the hand × total stopping time. The whole formula, with additions for what the curtain can see, is in the standard ISO 13855. ¦ En ljusbom stoppar inte armen. Den säger "stopp", och sedan behöver armen tid att bromsa. Under den tiden rör sig en hand vidare. En förenklad beräkning är: avstånd = handens fart × total stopptid. Hela formeln, med tillägg för vad bommen kan se, finns i standarden ISO 13855.
+~~~calc The hand is counted as 2,000 mm per second. ¦ Handen räknas som 2 000 mm per sekund.
+Stopping time 0.25 s ¦ Stopptid 0,25 s = 500 ± 0 mm
+In reality the time was measured at 0.41 s with a carton in the gripper ¦ I verkligheten mättes tiden till 0,41 s med kartong i gripdonet = 820 ± 0 mm
+~~~
+? Why must the stopping time be measured on the finished cell? ¦ Varför måste stopptiden mätas på den färdiga cellen?
+- It is a formality ¦ Det är en formalitet
++ It depends on load, speed and position, and on delays in relays and PLC. The data sheet knows none of that ¦ Den beror på last, fart och läge, och på fördröjningar i reläer och PLC. Databladet vet inget om det
+- To make the documents thicker ¦ För att papperen ska bli tjockare
+= If the curtain sits at 500 mm and 820 is needed, it looks safe and is not. That is the worst kind of protection. ¦ Sitter bommen på 500 mm och 820 behövs ser det säkert ut men är det inte. Det är den värsta sortens skydd.
+@@form risk | {{Form: risk assessment, first round¦Blankett: riskbedömning, första varvet}}
+{{Give points from 1 to 4. A real assessment is made by several people together and follows ISO 12100.¦Ge poäng från 1 till 4. En riktig bedömning görs av flera personer tillsammans och följer ISO 12100.}}
+| {{Task and danger¦Arbete och fara}} | {{How bad¦Hur illa}} | {{How often¦Hur ofta}} | {{Protection¦Skydd}} | {{Risk left¦Risk kvar}} |
+| {{Change pallet: hit by the arm¦Byta pall: träffas av armen}} | 4 | 3 | . | . |
+| {{Clean inside the cell: unexpected start¦Städa i cellen: oväntad start}} | 4 | 2 | . | . |
+| {{Fetch a dropped carton¦Hämta en tappad kartong}} | . | . | . | . |
+| {{Teach points with the arm in motion¦Lära in punkter med armen i rörelse}} | . | . | . | . |
+| {{Change suction cups: squeezed¦Byta sugkoppar: klämmas}} | . | . | . | . |
+| . | . | . | . | . |
+{{Taken part, date, next review:¦Deltagare, datum, nästa genomgång:}}
+@@end
++++ Program it ¦ Programmera den
+: The robot in these steps runs your RAPID code for real, in the browser. ¦ Roboten i de här stegen kör din RAPID-kod på riktigt, i webbläsaren.
+## mill-first-carton | The first carton ¦ Den första kartongen | 25
+Begin with one carton and low speed. The pattern is always the same: above, down, grip, **wait for the vacuum**, up, across, down, let go, up. If you skip the "above" points, the robot takes the shortest way, straight through the neighbour. ¦ Börja med en kartong och låg fart. Mönstret är alltid detsamma: ovanför, ner, grip, **vänta på vakuumet**, upp, över, ner, släpp, upp. Hoppar du över punkterna ovanför tar roboten kortaste vägen, rakt genom grannen.
+~~~rap Move the carton from the belt to the pallet and finish at home. ¦ Flytta kartongen från banan till pallen och sluta hemma.
+@point pBelt 1700 -700 200
+@point pPallet 1300 700 200
+@box A 1700 -700
+@goal The carton is on the pallet ¦ Kartongen står på pallen :: at A 1300 700 0
+@goal The robot has let go ¦ Roboten har släppt :: vac 0
+@goal Finishes at home ¦ Slutar hemma :: tcp 1400 0 900
+@goal Waits for the vacuum with `WaitDI` or `WaitTime` ¦ Väntar på vakuumet med `WaitDI` eller `WaitTime` :: code Wait(DI|Time|Until)
+MoveJ Offs(pBelt,0,0,300), v1000, z50, tVacuum;
+MoveL pBelt, v200, fine, tVacuum;
+Set doVacuum;
+! wait, up, across, down, let go, up, home ¦ vänta, upp, över, ner, släpp, upp, hem
+--- solution
+MoveJ Offs(pBelt,0,0,300), v1000, z50, tVacuum;
+MoveL pBelt, v200, fine, tVacuum;
+Set doVacuum;
+WaitDI diVacuumOK, 1;
+MoveL Offs(pBelt,0,0,300), v500, z50, tVacuum;
+MoveJ Offs(pPallet,0,0,300), v1000, z50, tVacuum;
+MoveL pPallet, v200, fine, tVacuum;
+Reset doVacuum;
+WaitTime 0.3;
+MoveL Offs(pPallet,0,0,300), v500, z50, tVacuum;
+MoveJ pHome, v1000, fine, tVacuum;
+~~~
+? Why `fine` at the points where it grips and lets go, but `z50` above? ¦ Varför `fine` där den griper och släpper, men `z50` ovanför?
++ Where something happens the robot must stand still in the exact place. In the other points it may cut the corner and save time ¦ Där något händer måste roboten stå still på exakt rätt ställe. I de andra punkterna får den gena och spara tid
+- `fine` is faster ¦ `fine` är snabbare
+- It is only habit ¦ Det är bara en vana
+= With `z50` at the grip, the vacuum would be turned on while the arm is still moving. ¦ Med `z50` vid greppet skulle vakuumet slås på medan armen fortfarande rör sig.
+? What does `WaitDI diVacuumOK, 1` do if there is no carton? ¦ Vad gör `WaitDI diVacuumOK, 1` om det inte finns någon kartong?
+- Carries on ¦ Fortsätter
++ Waits for ever, and the whole line stops without saying why ¦ Väntar för alltid, och hela linjen stannar utan att säga varför
+- Sounds the horn ¦ Tutar
+= In step 9 you give it a time limit and a message. ¦ I steg 9 ger du den en tidsgräns och ett meddelande.
+## mill-the-pattern | A layer on the pallet ¦ Ett lager på pallen | 25
+You do not teach the robot forty positions. You teach it **one corner** and calculate the rest. The cartons are 400 × 300 mm. Leave 5 mm between them, because cardboard bulges. ¦ Du lär inte in fyrtio positioner. Du lär in **ett hörn** och räknar ut resten. Kartongerna är 400 × 300 mm. Lämna 5 mm mellan dem, för wellpapp buktar.
+~~~calc A EUR pallet is 1200 × 800 mm. The cartons lie with the 400 side along the 800 side of the pallet. ¦ En EU-pall är 1200 × 800 mm. Kartongerna ligger med 400-sidan längs pallens 800-sida.
+How many cartons per layer? ¦ Hur många kartonger per lager? = 8 ± 0
+Five layers. How many per pallet? ¦ Fem lager. Hur många per pall? = 40 ± 0
+What does the pallet weigh, with 25 kg for the pallet itself? ¦ Vad väger pallen, med 25 kg för själva pallen? = 505 ± 0 kg
+~~~
+~~~rap Put the four cartons in a square of 2 × 2. They stand in a row by the belt with 350 mm between them. A at the corner, B beside it in x, C beside A in y, and D in the last corner. Distances: 405 in x and 305 in y. ¦ Ställ de fyra kartongerna i en fyrkant på 2 × 2. De står på rad vid banan med 350 mm mellan sig. A i hörnet, B bredvid i x, C bredvid A i y, och D i sista hörnet. Avstånd: 405 i x och 305 i y.
+@point pBelt 1700 -1050 200
+@point pCorner 1200 500 200
+@box A 1700 -1050
+@box B 1700 -700
+@box C 1700 -350
+@box D 1700 0
+@goal A in the corner ¦ A i hörnet :: at A 1200 500 0
+@goal B beside it in x ¦ B bredvid i x :: at B 1605 500 0
+@goal C beside it in y ¦ C bredvid i y :: at C 1200 805 0
+@goal D in the last corner ¦ D i sista hörnet :: at D 1605 805 0
+@goal One loop, not four copies ¦ En slinga, inte fyra kopior :: code FOR\s+\w+\s+FROM
+PROC main()
+  Move1 pBelt, pCorner;
+  MoveJ pHome, v1500, fine, tVacuum;
+ENDPROC
+
+PROC Move1(robtarget a, robtarget b)
+  MoveJ Offs(a,0,0,300), v2000, z50, tVacuum;
+  MoveL a, v500, fine, tVacuum;
+  Set doVacuum;
+  WaitDI diVacuumOK, 1;
+  MoveL Offs(a,0,0,300), v1000, z50, tVacuum;
+  MoveJ Offs(b,0,0,300), v1500, z50, tVacuum;
+  MoveL b, v500, fine, tVacuum;
+  Reset doVacuum;
+  WaitTime 0.2;
+  MoveL Offs(b,0,0,300), v1000, z50, tVacuum;
+ENDPROC
+--- solution
+PROC main()
+  FOR i FROM 0 TO 3 DO
+    Move1 Offs(pBelt,0,i*350,0), Offs(pCorner,(i MOD 2)*405,(i DIV 2)*305,0);
+  ENDFOR
+  MoveJ pHome, v1500, fine, tVacuum;
+ENDPROC
+
+PROC Move1(robtarget a, robtarget b)
+  MoveJ Offs(a,0,0,300), v2000, z50, tVacuum;
+  MoveL a, v500, fine, tVacuum;
+  Set doVacuum;
+  WaitDI diVacuumOK, 1;
+  MoveL Offs(a,0,0,300), v1000, z50, tVacuum;
+  MoveJ Offs(b,0,0,300), v1500, z50, tVacuum;
+  MoveL b, v500, fine, tVacuum;
+  Reset doVacuum;
+  WaitTime 0.2;
+  MoveL Offs(b,0,0,300), v1000, z50, tVacuum;
+ENDPROC
+~~~
+? In which order should the cartons on a layer be placed? ¦ I vilken ordning ska kartongerna i ett lager ställas?
+- Any ¦ Vilken som helst
++ Farthest away first, so that the arm never has to reach over those already standing ¦ Längst bort först, så att armen aldrig behöver sträcka sig över dem som redan står
+- The heaviest first ¦ Tyngst först
+= And come down a little from the side, not straight down, so that the carton does not catch on its neighbour's edge. ¦ Och kom ner lite från sidan, inte rakt ner, så att kartongen inte hakar i grannens kant.
+## mill-forty-cartons | Forty places from one number ¦ Fyrtio platser ur ett tal | 20
+The robot must be able to say "I am on number 23", even after a power cut. So the whole pallet is described by **one number**, 0 to 39, and everything else is calculated: which layer, which row, which place. It is division with remainder, the same as in third grade. ¦ Roboten måste kunna säga "jag är på nummer 23", även efter ett strömavbrott. Därför beskrivs hela pallen av **ett tal**, 0 till 39, och allt annat räknas ut: vilket lager, vilken rad, vilken plats. Det är division med rest, samma som i trean.
+~~~py Write `place(n)` that gives (x, y, z) from the corner. 2 cartons in x (405 mm apart), 4 in y (305 mm), then the next layer (200 mm). ¦ Skriv `place(n)` som ger (x, y, z) från hörnet. 2 kartonger i x (405 mm mellan), 4 i y (305 mm), sedan nästa lager (200 mm).
+def place(n):
+    return (0, 0, 0)
+
+for n in (0, 1, 2, 7, 8, 39):
+    print(n, place(n))
+--- check
+EQ('[place(n) for n in (0, 1, 2, 7)]', [(0, 0, 0), (405, 0, 0), (0, 305, 0), (405, 915, 0)])
+EQ('place(8)', (0, 0, 200))
+EQ('place(39)', (405, 915, 800))
+EQ('len({place(n) for n in range(40)})', 40)
+--- solution
+def place(n):
+    layer, rest = divmod(n, 8)
+    row, column = divmod(rest, 2)
+    return (column * 405, row * 305, layer * 200)
+
+for n in (0, 1, 2, 7, 8, 39):
+    print(n, place(n))
+~~~
+~~~fill Without running any code: carton number 23. ¦ Utan att köra någon kod: kartong nummer 23.
+Which layer, counted from 0? ¦ Vilket lager, räknat från 0? = 2
+Which place in the layer, from 0 to 7? ¦ Vilken plats i lagret, från 0 till 7? = 7
+Which height z? ¦ Vilken höjd z? = 400|400 mm
+~~~
+? All layers have the same pattern. The pallet falls apart in the truck. What do you do? ¦ Alla lager har samma mönster. Pallen rasar i lastbilen. Vad gör du?
+- Drive slower ¦ Kör långsammare
++ Turn every other layer, so that the cartons lock each other like bricks, or use sheets between ¦ Vrider vartannat lager, så att kartongerna låser varandra som tegel, eller lägger ark emellan
+- Use more tape ¦ Mer tejp
+= But ask first how strong the cartons are. Stacks straight above each other carry more weight, since the corners stand on corners. ¦ Men fråga först hur starka kartongerna är. Raka staplar bär mer vikt, eftersom hörn står på hörn.
+? The number is stored in `PERS num nNext`. Why not an ordinary variable? ¦ Talet sparas i `PERS num nNext`. Varför inte en vanlig variabel?
++ `PERS` keeps its value after a restart, so that the robot does not press a carton into a full place ¦ `PERS` behåller sitt värde efter en omstart, så att roboten inte trycker en kartong in i en full plats
+- It is shorter to write ¦ Det är kortare att skriva
+- Variables cannot be numbers ¦ Variabler kan inte vara tal
+= And there must be a button for "the pallet is new, start from 0". Someone will always take away half a pallet. ¦ Och det måste finnas en knapp för "pallen är ny, börja från 0". Någon tar alltid bort en halv pall.
+## mill-when-it-goes-wrong | When the carton is missing ¦ När kartongen saknas | 25
+The movement took a day to program. Everything that can go wrong takes the rest of the week. For every wait and every grip, ask: what if it never happens? The cell should solve small things itself, call for help with large ones and always say **what** is wrong. ¦ Rörelsen tog en dag att programmera. Allt som kan gå fel tar resten av veckan. Fråga vid varje väntan och varje grepp: tänk om det aldrig händer? Cellen ska lösa små saker själv, ropa på hjälp vid stora och alltid säga **vad** som är fel.
+~~~rap There are two places on the belt, and the first one is empty. Notice it, turn off the vacuum, write `No carton at 1`, and still take the carton on place 2 to the pallet. Write `Placed: 1` at the end and go home. ¦ Det finns två platser på banan, och den första är tom. Märk det, slå av vakuumet, skriv `No carton at 1`, och ta ändå kartongen på plats 2 till pallen. Skriv `Placed: 1` i slutet och gå hem.
+@point pBelt 1700 -700 200
+@point pPallet 1300 700 200
+@box B 1700 -350
+@goal The carton comes to the first place on the pallet ¦ Kartongen kommer till första platsen på pallen :: at B 1300 700 0
+@goal Tells what is missing ¦ Berättar vad som saknas :: say No carton at 1
+@goal Counts right ¦ Räknar rätt :: say Placed: 1
+@goal Finishes at home without vacuum ¦ Slutar hemma utan vakuum :: tcp 1400 0 900
+VAR num nPlaced:=0;
+FOR i FROM 1 TO 2 DO
+  MoveJ Offs(pBelt,0,(i-1)*350,300), v2000, z50, tVacuum;
+  MoveL Offs(pBelt,0,(i-1)*350,0), v500, fine, tVacuum;
+  Set doVacuum;
+  WaitTime 0.4;
+  ! is there a carton? ¦ finns det en kartong?
+  MoveL Offs(pBelt,0,(i-1)*350,300), v1000, z50, tVacuum;
+ENDFOR
+--- solution
+VAR num nPlaced:=0;
+FOR i FROM 1 TO 2 DO
+  MoveJ Offs(pBelt,0,(i-1)*350,300), v2000, z50, tVacuum;
+  MoveL Offs(pBelt,0,(i-1)*350,0), v500, fine, tVacuum;
+  Set doVacuum;
+  WaitTime 0.4;
+  IF diVacuumOK = 1 THEN
+    MoveL Offs(pBelt,0,(i-1)*350,300), v1000, z50, tVacuum;
+    MoveJ Offs(pPallet,0,nPlaced*305,300), v1500, z50, tVacuum;
+    MoveL Offs(pPallet,0,nPlaced*305,0), v500, fine, tVacuum;
+    Reset doVacuum;
+    WaitTime 0.2;
+    nPlaced := nPlaced + 1;
+    MoveL Offs(pPallet,0,(nPlaced-1)*305,300), v1000, z50, tVacuum;
+  ELSE
+    Reset doVacuum;
+    TPWrite "No carton at " \Num:=i;
+    MoveL Offs(pBelt,0,(i-1)*350,300), v1000, z50, tVacuum;
+  ENDIF
+ENDFOR
+TPWrite "Placed: " \Num:=nPlaced;
+MoveJ pHome, v1500, fine, tVacuum;
+~~~
+~~~sort The cell solves it itself | Stop and call someone ¦ Cellen löser det själv | Stanna och ropa på någon
+One carton did not stick, try once more ¦ En kartong fastnade inte, prova en gång till = 1
+The third one in a row does not stick ¦ Den tredje i rad fastnar inte = 2
+The carton was lost on the way ¦ Kartongen tappades på vägen = 2
+Pallet 1 is full, pallet 2 is empty ¦ Pall 1 är full, pall 2 är tom = 1
+Both pallets are full ¦ Båda pallarna är fulla = 2
+~~~
+~~~order The carton was lost halfway. What should the program do? ¦ Kartongen tappades halvvägs. Vad ska programmet göra?
+Notice that the vacuum has disappeared, and stop the movement ¦ Märka att vakuumet har försvunnit, och stoppa rörelsen
+Say it on the screen: "Lost carton number 23" ¦ Säga det på skärmen: "Tappad kartong nummer 23"
+Lift straight up to a safe height and go to the waiting position ¦ Lyfta rakt upp till säker höjd och gå till vänteläget
+Wait until someone has cleared up, closed the gate and acknowledged ¦ Vänta tills någon har plockat undan, stängt grinden och kvitterat
+Ask: is place 23 empty? Then continue there ¦ Fråga: är plats 23 tom? Fortsätt sedan där
+~~~
+? Who writes the text in the alarm messages? ¦ Vem skriver texten i larmen?
+- You alone, in English ¦ Du ensam, på engelska
++ You, together with Amina and Erik, in their words: what is wrong and what do I do? ¦ Du, tillsammans med Amina och Erik, med deras ord: vad är fel och vad gör jag?
+- Nobody, a code is enough ¦ Ingen, en kod räcker
+= "Error 4021" means a phone call to you at two in the morning. "Belt sensor dirty: wipe it with a cloth" does not. ¦ "Fel 4021" betyder ett samtal till dig klockan två på natten. "Smutsig givare på banan: torka med en trasa" gör det inte.
+## mill-the-cycle | From eleven seconds to seven ¦ Från elva sekunder till sju | 25
+In the first test a cycle took 11 seconds, and the cartons come every 7.5. The belt fills up. Do not begin by raising all the speeds. Measure first where the time goes. ¦ I första provet tog en cykel 11 sekunder, och kartongerna kommer var 7,5:e. Banan fylls. Börja inte med att höja alla farter. Mät först vart tiden tar vägen.
+| {{Part¦Del}} | {{Before¦Före}} | {{Idea¦Idé}} | {{After¦Efter}} |
+| {{Down to the carton¦Ner till kartongen}} | 1.6 s | {{fast down to 100 mm, then slowly¦snabbt ner till 100 mm, sedan sakta}} | 0.9 s |
+| {{Wait for vacuum¦Vänta på vakuum}} | 0.8 s | {{turn it on on the way down¦slå på det på vägen ner}} | 0.2 s |
+| {{Across with carton¦Över med kartong}} | 3.4 s | {{lower height, rounder corners¦lägre höjd, rundare hörn}} | 2.4 s |
+| {{Down, let go¦Ner, släpp}} | 2.2 s | {{blow off the carton¦blås av kartongen}} | 1.4 s |
+| {{Back empty¦Tillbaka tom}} | 3.0 s | {{full speed, nothing to drop¦full fart, inget att tappa}} | 1.9 s |
+~~~calc Read the table. ¦ Läs tabellen.
+Total before ¦ Totalt före = 11 ± 0.01 s
+Total after ¦ Totalt efter = 6.8 ± 0.01 s
+Margin to the belt's 7.5 seconds ¦ Marginal till banans 7,5 sekunder = 0.7 ± 0.01 s
+~~~
+~~~rap The program works but takes over 8 seconds. Get it down to **6.0** or less without going faster than `v1500` with the carton. Try zones, lower heights and full speed when the gripper is empty. ¦ Programmet fungerar men tar över 8 sekunder. Få ner det till **6,0** eller mindre utan att gå fortare än `v1500` med kartongen. Prova zoner, lägre höjder och full fart när gripdonet är tomt.
+@point pBelt 1700 -700 200
+@point pPallet 1300 700 200
+@box A 1700 -700
+@goal The carton is on the pallet ¦ Kartongen står på pallen :: at A 1300 700 0
+@goal Finishes at home ¦ Slutar hemma :: tcp 1400 0 900
+@goal At most 6.0 seconds ¦ Högst 6,0 sekunder :: time 6.0
+@goal The carton is carried with `v1500` at most ¦ Kartongen bärs med högst `v1500` :: code Set\s+doVacuum.*v(1000|1500)\s*,\s*z\d+.*Reset
+MoveJ Offs(pBelt,0,0,500), v1000, fine, tVacuum;
+MoveL pBelt, v300, fine, tVacuum;
+Set doVacuum;
+WaitTime 0.5;
+MoveL Offs(pBelt,0,0,500), v500, fine, tVacuum;
+MoveJ Offs(pPallet,0,0,500), v1000, fine, tVacuum;
+MoveL pPallet, v300, fine, tVacuum;
+Reset doVacuum;
+WaitTime 0.5;
+MoveL Offs(pPallet,0,0,500), v500, fine, tVacuum;
+MoveJ pHome, v1000, fine, tVacuum;
+--- solution
+MoveJ Offs(pBelt,0,0,100), v3000, z50, tVacuum;
+MoveL pBelt, v500, fine, tVacuum;
+Set doVacuum;
+WaitTime 0.2;
+MoveL Offs(pBelt,0,0,150), v1500, z50, tVacuum;
+MoveJ Offs(pPallet,0,0,150), v1500, z50, tVacuum;
+MoveL pPallet, v500, fine, tVacuum;
+Reset doVacuum;
+WaitTime 0.1;
+MoveL Offs(pPallet,0,0,150), v1500, z50, tVacuum;
+MoveJ pHome, v3000, fine, tVacuum;
+~~~
+? Everything works at 6.8 seconds. The owner asks for 5. What do you say? ¦ Allt fungerar på 6,8 sekunder. Ägaren ber om 5. Vad säger du?
+- "No problem" ¦ "Inga problem"
++ "The belt gives a carton every 7.5 seconds. Faster only means more wear and more dropped cartons" ¦ "Banan ger en kartong var 7,5:e sekund. Fortare ger bara mer slitage och fler tappade kartonger"
+- "Then you must buy a new robot" ¦ "Då får ni köpa en ny robot"
+= The slowest part of the line decides. Spend your time on the tape machine instead: that is what stops the mill. ¦ Det långsammaste i linjen bestämmer. Lägg tiden på tejpmaskinen i stället: det är den som stoppar kvarnen.
++++ Prove it and hand it over ¦ Bevisa och lämna över
+: First at your place, then at the mill, and finally without you. ¦ Först hos dig, sedan på kvarnen, och till sist utan dig.
+## mill-fat-sat | FAT at your place, SAT at theirs ¦ FAT hos dig, SAT hos dem | 25
+The **FAT** is the test in your workshop, before anything is transported. The customer brings 200 real cartons, some of them dented. The **SAT** is the same test on site, with their belt, their dust and their staff. Both follow a written list, where every line can be answered by yes or no. ¦ **FAT** är provet i din verkstad, innan något transporteras. Kunden har med sig 200 riktiga kartonger, några av dem buckliga. **SAT** är samma prov på plats, med deras bana, deras damm och deras personal. Båda följer en skriven lista, där varje rad går att svara ja eller nej på.
+~~~sort FAT, in the workshop | SAT, at the mill | Both ¦ FAT, i verkstan | SAT, på kvarnen | Båda
+The right pattern on the pallet ¦ Rätt mönster på pallen = 3
+Works together with the mill's belt ¦ Fungerar ihop med kvarnens bana = 2
+Emergency stop and light curtain ¦ Nödstopp och ljusbom = 3
+Three hours without a stop in ordinary production ¦ Tre timmar utan stopp i vanlig produktion = 2
+Every alarm text comes at the right fault ¦ Varje larmtext kommer vid rätt fel = 1
+~~~
+~~~calc During the SAT the cell ran for 180 minutes, and stood still for 9 because of its own faults. 1,440 cartons came, 6 were placed wrongly. ¦ Under SAT kördes cellen i 180 minuter och stod stilla i 9 av egna fel. 1 440 kartonger kom, 6 ställdes fel.
+Availability ¦ Tillgänglighet = 95 ± 0.05 %
+Correctly placed ¦ Rätt placerade = 99.6 ± 0.03 %
+The agreement says at least 97 % availability. How many minutes may it stand still in 180? ¦ Avtalet säger minst 97 % tillgänglighet. Hur många minuter får den stå still på 180? = 5.4 ± 0.01 min
+~~~
+? 95 % and the agreement says 97. The customer is satisfied and wants to sign anyway. What do you do? ¦ 95 % och avtalet säger 97. Kunden är nöjd och vill skriva under ändå. Vad gör du?
+- Sign quickly before they change their mind ¦ Skriver under fort innan de ändrar sig
++ Write down the fault, the cause and the date when it is to be fixed, and run the test again ¦ Skriver upp felet, orsaken och datumet när det ska vara rättat, och kör provet igen
+- Change the figure in the agreement ¦ Ändrar siffran i avtalet
+= The 9 minutes were a dirty sensor three times. A small air nozzle solved it. In the second test it was 99.1 %. ¦ De 9 minuterna var en smutsig givare tre gånger. Ett litet blåsmunstycke löste det. I andra provet blev det 99,1 %.
+### Before it may start for real ¦ Innan den får starta på riktigt
+Whoever puts a cell together becomes the **manufacturer** in the eyes of the law. In the EU that means: risk assessment, instructions in the users' language, technical documentation, a declaration of conformity and a CE mark on the whole cell. That the robot itself came with papers is not enough. ¦ Den som sätter ihop en cell blir **tillverkare** i lagens ögon. I EU betyder det: riskbedömning, bruksanvisning på användarnas språk, teknisk dokumentation, en försäkran om överensstämmelse och CE-märkning av hela cellen. Att roboten själv kom med papper räcker inte.
+@@form tests | {{Form: list for FAT and SAT¦Blankett: provlista för FAT och SAT}}
+### {{Safety, first of all¦Säkerhet, först av allt}}
+| {{No.¦Nr}} | {{Test¦Prov}} | {{Should give¦Ska ge}} | FAT | SAT |
+| 1 | {{Press each emergency stop during movement¦Tryck på varje nödstopp under rörelse}} | {{Stops, does not start by itself afterwards¦Stannar, startar inte själv efteråt}} | . | . |
+| 2 | {{Open the gate¦Öppna grinden}} | {{Stops¦Stannar}} | . | . |
+| 3 | {{Break the light curtain with a test rod¦Bryt ljusbommen med provstav}} | {{Stops within the measured time¦Stannar inom uppmätt tid}} | . | . |
+| 4 | {{Switch off the power during a lift¦Bryt strömmen under ett lyft}} | {{The carton does not fall on anyone¦Kartongen faller inte på någon}} | . | . |
+### {{Function¦Funktion}}
+| {{No.¦Nr}} | {{Test¦Prov}} | {{Should give¦Ska ge}} | FAT | SAT |
+| 5 | {{A full pallet¦En full pall}} | {{40 cartons, no more than 10 mm wrong¦40 kartonger, högst 10 mm fel}} | . | . |
+| 6 | {{Take away a carton from the belt¦Ta bort en kartong från banan}} | {{Message, continues with the next¦Meddelande, fortsätter med nästa}} | . | . |
+| 7 | {{Switch off the vacuum during a lift¦Stäng av vakuumet under ett lyft}} | {{Alarm, safe position, right number afterwards¦Larm, säkert läge, rätt nummer efteråt}} | . | . |
+| 8 | {{100 cartons in a row¦100 kartonger i rad}} | {{At most 7.5 s per carton¦Högst 7,5 s per kartong}} | . | . |
+### {{Faults to fix¦Fel att rätta}}
+| {{Fault¦Fel}} | {{Who¦Vem}} | {{Ready when¦Klart när}} |
+| . | . | . |
+| . | . | . |
+@@end
+## mill-handover | Amina runs the robot ¦ Amina kör roboten | 25
+The last test has nothing to do with the robot. You sit on a chair with your hands in your pockets while Amina starts the cell, changes pallets, clears a dropped carton, changes suction cups and starts again. Every time you want to jump up, you have found something to improve in the instructions. ¦ Det sista provet har inget med roboten att göra. Du sitter på en stol med händerna i fickorna medan Amina startar cellen, byter pall, tar hand om en tappad kartong, byter sugkoppar och startar igen. Varje gång du vill resa dig har du hittat något att förbättra i instruktionen.
+~~~do Hand over the cell ¦ Lämna över cellen
+- Instructions with pictures, one page per task: start, change pallet, fault, clean, stop ¦ Instruktion med bilder, en sida per uppgift: starta, byt pall, fel, städa, stoppa
+- Everyone who runs it has been trained and signed, with date ¦ Alla som kör den är utbildade och har skrivit under, med datum
+- Backup of the robot program in two places, tested by reading it back ¦ Backup av robotprogrammet på två ställen, provad genom att läsa tillbaka den
+- Spare parts on the shelf: cups, filter, a sensor, a hose ¦ Reservdelar på hyllan: koppar, filter, en givare, en slang
+- Maintenance: weekly, monthly, yearly, with a name ¦ Underhåll: varje vecka, månad, år, med ett namn
+- Declaration of conformity, CE mark and risk assessment in the folder ¦ Försäkran om överensstämmelse, CE-märke och riskbedömning i pärmen
+- A meeting after four weeks: what annoys you? ¦ Ett möte efter fyra veckor: vad irriterar er?
+~~~
+? After four weeks the gate switch has been bypassed with a magnet, "because it goes faster". What do you do? ¦ Efter fyra veckor är grindens brytare förbikopplad med en magnet, "för det går fortare". Vad gör du?
+- Pretend not to see it ¦ Låtsas inte se den
++ Stop the cell, remove the magnet, tell the manager, and find out why they have to go in so often ¦ Stoppar cellen, tar bort magneten, berättar för chefen, och tar reda på varför de behöver gå in så ofta
+- Scold Erik ¦ Skäller på Erik
+= Behind almost every bypassed protection there is something annoying in the daily work. Here, dust fell on a sensor inside. When it could be cleaned from outside, nobody wanted the magnet. ¦ Bakom nästan varje förbikopplat skydd finns något som stör i vardagen. Här föll damm på en givare därinne. När den gick att rengöra utifrån ville ingen ha magneten.
+? What does Amina do now that the robot lifts? ¦ Vad gör Amina nu när roboten lyfter?
+- Nothing, the job is gone ¦ Inget, jobbet är borta
++ Runs the cell, checks the quality and looks after the tape machine, which now stops half as often ¦ Kör cellen, kollar kvaliteten och sköter tejpmaskinen, som nu stannar hälften så ofta
+- Counts the robot's cartons ¦ Räknar robotens kartonger
+= Nine tonnes per shift have moved from two backs to a machine. The knowledge about how it should be done stayed where it was. ¦ Nio ton per skift har flyttat från två ryggar till en maskin. Kunskapen om hur det ska göras blev kvar där den var.
+> Six months later you get a picture: the robot has been given a name tag, "Havregrynet". When a machine gets a nickname it has been approved for real. ¦ Ett halvår senare får du en bild: roboten har fått en namnskylt, "Havregrynet". När en maskin får ett smeknamn är den godkänd på riktigt.

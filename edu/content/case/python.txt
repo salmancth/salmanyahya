@@ -1,0 +1,776 @@
+slug: heat-project
+name: The heating bills that took three days ¦ Värmeräkningarna som tog tre dagar
+tag: Heat project ¦ Värmeprojektet
+title: Python project: meter data, database and heating bills ¦ Pythonprojekt: mätdata, databas och värmeräkningar
+desc: A real-life Python project in 12 steps: read messy meter files, find errors, store them in SQLite, find waste, make the bills and run it every night. ¦ Ett Pythonprojekt som på riktigt i 12 steg: läs röriga mätfiler, hitta fel, spara i SQLite, hitta slöseri, gör räkningarna och kör varje natt.
+lead: Björkudda Heat sells district heating to 1,240 buildings. Every month one person copies meter readings between spreadsheets for three days. You build the program that does it in a minute, and that people dare to trust. ¦ Björkudda Värme säljer fjärrvärme till 1 240 byggnader. Varje månad sitter en person i tre dagar och kopierar mätvärden mellan kalkylblad. Du bygger programmet som gör det på en minut, och som folk vågar lita på.
+short: 1,240 buildings, three kinds of meters and a spreadsheet that nobody dares to touch. In 12 steps you build the program that reads the files, finds the errors and makes the bills. ¦ 1 240 byggnader, tre sorters mätare och ett kalkylblad som ingen vågar röra. I 12 steg bygger du programmet som läser filerna, hittar felen och gör räkningarna.
+tile: Messy meter files become correct bills, every night, without anyone copying numbers. ¦ Röriga mätfiler blir rätta räkningar, varje natt, utan att någon kopierar siffror.
+can: Turn a vague wish into requirements that can be tested; Read files in different formats and reject bad rows with a reason; Store data so that nothing is counted twice; Calculate with money without rounding errors; Run a program every night and know when it has failed; Replace an old way of working without a single wrong bill ¦ Göra en vag önskan till krav som går att prova; Läsa filer i olika format och avvisa dåliga rader med en orsak; Spara data så att inget räknas två gånger; Räkna med pengar utan avrundningsfel; Köra ett program varje natt och veta när det har misslyckats; Byta ut ett gammalt arbetssätt utan en enda felaktig räkning
+need: functions, lists and dictionaries. The levels Start and Foundation are enough. ¦ funktioner, listor och ordlistor. Nivåerna Start och Grund räcker.
+note: Björkudda Heat is made up, and all prices and numbers are chosen for teaching. A real energy company also follows the rules for metering, billing and personal data. ¦ Björkudda Värme är påhittat, och alla priser och siffror är valda för undervisning. Ett riktigt energibolag följer också reglerna för mätning, fakturering och personuppgifter.
+art: A heating plant with pipes to four houses ¦ Ett värmeverk med ledningar till fyra hus
+fact: 1 240 | {{buildings¦byggnader}}
+fact: 3 | {{kinds of meters¦sorters mätare}}
+fact: 3 {{days¦dagar}} | {{of copying every month¦av kopiering varje månad}}
+fact: 41 | {{wrong bills last year¦felaktiga räkningar förra året}}
+ref: https://docs.python.org/3/library/csv.html | Python: csv | {{Reading and writing files with columns, with all the settings.¦Läsa och skriva filer med kolumner, med alla inställningar.}}
+ref: https://docs.python.org/3/library/sqlite3.html | Python: sqlite3 | {{The database that comes with Python.¦Databasen som följer med Python.}}
+ref: https://docs.python.org/3/library/decimal.html | Python: decimal | {{Exact numbers for money.¦Exakta tal för pengar.}}
+ref: https://docs.python.org/3/library/logging.html | Python: logging | {{How a program that runs at night tells what happened.¦Hur ett program som kör på natten berättar vad som hände.}}
+ref: https://www.sqlite.org/lang_upsert.html | SQLite: UPSERT | {{Insert, or update if the row is already there.¦Lägg in, eller uppdatera om raden redan finns.}}
+@@hero
+<path class="gr" d="M0 262h520v58H0z"/><path class="ln or" d="M150 286H470M222 286V250M302 286V250M382 286V250M462 286V250"/><path class="ln ds" d="M150 304H480"/>
+<path class="bx" d="M30 262V150l45-30v30l45-30v142z"/><path class="dk" d="M34 126V46h20v67z"/><path class="ln th" d="M44 34c-8-12 10-14 2-26M64 40c-7-9 9-12 2-22"/><path class="oo" d="M62 262v-52h28v52z"/>
+<g><path class="bx" d="M194 250v-60l28-26 28 26v60z"/><path class="bx" d="M274 250v-60l28-26 28 26v60z"/><path class="bx" d="M354 250v-60l28-26 28 26v60z"/><path class="bx" d="M434 250v-60l28-26 28 26v60z"/></g>
+<path class="dk" d="M208 204h28v24h-28zM288 204h28v24h-28zM448 204h28v24h-28z"/><path class="oo" d="M368 204h28v24h-28z"/>
+<path class="bx" d="M190 26h300v100H190z"/><path class="ln th" d="M206 106h268"/><path class="ln" d="M206 88l40-10 40 6 40-22 40 8 40-32 40 14 28-10"/>
+@@end
+
++++ Understand the job ¦ Förstå jobbet
+: Before the first line of code: what is really wrong, and how will everybody see that it has become right? ¦ Före första kodraden: vad är egentligen fel, och hur ska alla se att det har blivit rätt?
+## heat-first-meeting | The first meeting ¦ Första mötet | 20
+Three people sit at the table. The bookkeeper says "I need the numbers on the second, not the fifth". The operations manager says "I want to see which houses waste heat". The boss says "it must not be wrong, we had 41 wrong bills last year". Nobody has said what they want you to build. That is your job to find out. ¦ Tre personer sitter vid bordet. Ekonomen säger "jag behöver siffrorna den andra, inte den femte". Driftchefen säger "jag vill se vilka hus som slösar värme". Chefen säger "det får inte bli fel, vi hade 41 felaktiga räkningar förra året". Ingen har sagt vad de vill att du ska bygga. Det är din sak att ta reda på.
+@@draw 860 250 | {{From meter to bill¦Från mätare till räkning}} | {{Today a person does everything in the middle by hand. That is what the program takes over.¦I dag gör en person allt i mitten för hand. Det är det programmet tar över.}}
+b 10 20 180 60 | {{Meters type A¦Mätare typ A}} | 820 {{buildings¦byggnader}}
+b 10 95 180 60 | {{Meters type B¦Mätare typ B}} | 310 {{buildings¦byggnader}}
+b 10 170 180 60 | {{Meters type C¦Mätare typ C}} | 110 {{buildings¦byggnader}}
+b 260 80 180 90 dk | {{Your program¦Ditt program}} | {{read, check, count¦läs, kolla, räkna}}
+b 510 80 130 90 | {{Database¦Databas}} | {{every day¦varje dag}}
+b 700 20 150 60 | {{Bills¦Räkningar}} | {{bookkeeper¦ekonomen}}
+b 700 95 150 60 | {{Waste list¦Slöserilista}} | {{operations¦driften}}
+b 700 170 150 60 | {{Error list¦Fellista}} | {{both¦båda}}
+l | M190 50H225V125H260M190 125H260M190 200H225V125
+l | M440 125H510
+l | M640 125H700M670 125V50H700M670 125V200H700
+@@end
+### Ask until you can test the answer ¦ Fråga tills svaret går att prova
+"It must not be wrong" cannot be tested. Ask what was wrong the 41 times. The bookkeeper takes out the folder: 22 were numbers copied to the wrong row, 11 were meters that had been changed, 8 were readings that were missing and had been guessed. Now you have three requirements instead of a wish. ¦ "Det får inte bli fel" går inte att prova. Fråga vad som var fel de 41 gångerna. Ekonomen tar fram pärmen: 22 var siffror som hamnat på fel rad, 11 var mätare som hade bytts, 8 var värden som saknades och hade gissats. Nu har du tre krav i stället för en önskan.
+~~~sort Can be tested | Too vague ¦ Går att prova | För vagt
+The bills are ready before 08:00 on the 2nd ¦ Räkningarna är klara före 08:00 den 2:a = 1
+The program should be user-friendly ¦ Programmet ska vara användarvänligt = 2
+The same file read twice gives the same result ¦ Samma fil läst två gånger ger samma resultat = 1
+An estimated value is always marked as estimated ¦ Ett uppskattat värde är alltid märkt som uppskattat = 1
+It should be fast ¦ Det ska gå snabbt = 2
+It must not be wrong ¦ Det får inte bli fel = 2
+~~~
+~~~calc What is it worth? Count before you promise anything. ¦ Vad är det värt? Räkna innan du lovar något.
+3 days of 8 hours, 12 months a year ¦ 3 dagar à 8 timmar, 12 månader om året = 288 ± 0.5 h
+At 520 kr per hour, what does the copying cost per year? ¦ Vad kostar kopieringen per år med 520 kr per timme? = 149760 ± 5 kr
+41 wrong bills, 1.5 hours each to sort out ¦ 41 felaktiga räkningar, 1,5 timmar var att reda ut = 61.5 ± 0.1 h
+~~~
+? The boss asks for an app for the customers as well. What do you answer? ¦ Chefen vill ha en app till kunderna också. Vad svarar du?
+- Yes, it can be in the first version ¦ Ja, den kan vara med i första versionen
++ Write it down for later, and first get the bills right ¦ Skriv upp den till senare, och få räkningarna rätt först
+- No, it is a bad idea ¦ Nej, det är en dålig idé
+= An app that shows wrong numbers is worse than no app. The first version should solve the problem that hurts. ¦ En app som visar fel siffror är värre än ingen app. Första versionen ska lösa det som gör ont.
+> Write down the requirements the same evening and send them to everyone at the meeting: "This is how I understood it, is anything wrong?" It takes ten minutes and saves weeks. ¦ Skriv ner kraven samma kväll och skicka dem till alla på mötet: "Så här uppfattade jag det, är något fel?" Det tar tio minuter och sparar veckor.
+@@form requirements | {{Form: requirements and how they are tested¦Blankett: krav och hur de provas}}
+{{Project, date, who was at the meeting:¦Projekt, datum, vilka som var med på mötet:}}
+### {{Requirements¦Krav}}
+| {{No.¦Nr}} | {{Requirement¦Krav}} | {{Who asked for it¦Vem bad om det}} | {{How is it tested?¦Hur provas det?}} | {{Passed, date¦Godkänt, datum}} |
+| 1 | {{Bills ready before 08:00 on the 2nd¦Räkningarna klara före 08:00 den 2:a}} | {{Bookkeeper¦Ekonomen}} | {{Look at the time of the file three months in a row¦Titta på filens tid tre månader i rad}} | . |
+| 2 | . | . | . | . |
+| 3 | . | . | . | . |
+| 4 | . | . | . | . |
+### {{Not in this version¦Inte med i den här versionen}}
+| {{Wish¦Önskan}} | {{Why it has to wait¦Varför det får vänta}} |
+| . | . |
+| . | . |
+@@end
++++ Get the data in ¦ Få in datan
+: Three makers, three ways of writing the same thing. After these steps they all look alike, and nothing bad has slipped through. ¦ Tre tillverkare, tre sätt att skriva samma sak. Efter de här stegen ser allt likadant ut, och inget dåligt har slunkit med.
+## heat-three-files | Three files that do not agree ¦ Tre filer som inte är överens | 25
+You get the files from November. All three say how much heat has gone through a meter, but they do not say it in the same way. Read them with your own eyes before you write any code. ¦ Du får filerna från november. Alla tre säger hur mycket värme som har gått genom en mätare, men de säger det inte på samma sätt. Läs dem med egna ögon innan du skriver någon kod.
+@@file type-a.csv show | {{Readings from meters of type A¦Mätvärden från mätare av typ A}}
+meter;time;kwh;m3
+A-1001;2026-11-01 00:00;45210,4;812,35
+A-1001;2026-11-02 00:00;45318,9;814,40
+A-1001;2026-11-03 00:00;45425,1;816,42
+A-1002;2026-11-01 00:00;8120,0;160,10
+A-1002;2026-11-02 00:00;;
+A-1002;2026-11-03 00:00;8204,6;163,80
+@@end
+@@file type-b.csv show | {{Readings from meters of type B¦Mätvärden från mätare av typ B}}
+serial,date,energy_mwh,volume_m3
+B-2001,01/11/2026,38.2107,640.02
+B-2001,02/11/2026,38.3012,642.30
+B-2001,03/11/2026,38.2950,642.31
+B-2002,01/11/2026,12.0400,201.90
+B-2002,02/11/2026,12.0795,202.66
+B-2002,03/11/2026,12.1188,203.41
+@@end
+| {{What¦Vad}} | {{Type A¦Typ A}} | {{Type B¦Typ B}} |
+| {{Between columns¦Mellan kolumner}} | {{semicolon¦semikolon}} | {{comma¦komma}} |
+| {{Decimals¦Decimaler}} | {{comma¦komma}} | {{point¦punkt}} |
+| {{Date¦Datum}} | 2026-11-01 | 01/11/2026 |
+| {{Energy¦Energi}} | kWh | MWh |
+? In type B it says 01/11/2026. How do you know that it is not January 11? ¦ I typ B står det 01/11/2026. Hur vet du att det inte är 11 januari?
+- It is obvious ¦ Det är självklart
++ Look for a day over 12 in the file, or ask the maker, and write the answer in the code ¦ Leta efter en dag över 12 i filen, eller fråga tillverkaren, och skriv svaret i koden
+- Python works it out by itself ¦ Python räknar ut det själv
+= 01/11 can be read in both ways without an error. The wrong guess does not show until the bill comes. ¦ 01/11 går att läsa på båda sätten utan fel. Fel gissning syns inte förrän räkningen kommer.
+### One shape for everything ¦ En form för allt
+Decide on one shape: `(meter, "2026-11-01", kwh, m3)`. Every maker gets its own small function that gives that shape. The rest of the program never needs to know where the data came from. ¦ Bestäm en enda form: `(mätare, "2026-11-01", kwh, m3)`. Varje tillverkare får en egen liten funktion som ger den formen. Resten av programmet behöver aldrig veta var datan kom ifrån.
+~~~py `read_a` is ready. Write `read_b` so that it gives the same shape: the date as `2026-11-01` and the energy in kWh with one decimal. ¦ `read_a` är klar. Skriv `read_b` så att den ger samma form: datumet som `2026-11-01` och energin i kWh med en decimal.
+import csv, io
+from datetime import datetime
+
+A = """meter;time;kwh;m3
+A-1001;2026-11-01 00:00;45210,4;812,35
+"""
+B = """serial,date,energy_mwh,volume_m3
+B-2001,01/11/2026,38.2107,640.02
+B-2002,03/11/2026,12.1188,203.41
+"""
+
+def read_a(text):
+    rows = []
+    for r in csv.DictReader(io.StringIO(text), delimiter=";"):
+        rows.append((r["meter"], r["time"][:10], float(r["kwh"].replace(",", ".")), float(r["m3"].replace(",", "."))))
+    return rows
+
+def read_b(text):
+    rows = []
+    # your code ¦ din kod
+    return rows
+
+print(read_a(A))
+print(read_b(B))
+--- check
+EQ('read_b(B)', [("B-2001", "2026-11-01", 38210.7, 640.02), ("B-2002", "2026-11-03", 12118.8, 203.41)])
+EQ('read_b("serial,date,energy_mwh,volume_m3\\nB-9,24/12/2026,1.5,30\\n")', [("B-9", "2026-12-24", 1500.0, 30.0)])
+--- solution
+import csv, io
+from datetime import datetime
+
+A = """meter;time;kwh;m3
+A-1001;2026-11-01 00:00;45210,4;812,35
+"""
+B = """serial,date,energy_mwh,volume_m3
+B-2001,01/11/2026,38.2107,640.02
+B-2002,03/11/2026,12.1188,203.41
+"""
+
+def read_a(text):
+    rows = []
+    for r in csv.DictReader(io.StringIO(text), delimiter=";"):
+        rows.append((r["meter"], r["time"][:10], float(r["kwh"].replace(",", ".")), float(r["m3"].replace(",", "."))))
+    return rows
+
+def read_b(text):
+    rows = []
+    for r in csv.DictReader(io.StringIO(text)):
+        day = datetime.strptime(r["date"], "%d/%m/%Y").date().isoformat()
+        rows.append((r["serial"], day, round(float(r["energy_mwh"]) * 1000, 1), float(r["volume_m3"])))
+    return rows
+
+print(read_a(A))
+print(read_b(B))
+~~~
+> The unit is the most expensive mistake of all. kWh and MWh differ by a thousand, and both look like ordinary numbers. Put the unit in the name of the variable: `kwh`, not `value`. ¦ Enheten är det dyraste misstaget av alla. kWh och MWh skiljer tusen gånger, och båda ser ut som vanliga tal. Skriv enheten i variabelns namn: `kwh`, inte `value`.
+## heat-reject-bad-rows | Say no with a reason ¦ Säg nej med en orsak | 25
+Look at the files again. A-1002 has an empty reading on the 2nd. B-2001 goes backwards on the 3rd, and a heat meter never does that. If the program stops at every such row, nobody gets a bill. If it skips them in silence, nobody finds out. ¦ Titta på filerna igen. A-1002 har ett tomt värde den 2:a. B-2001 går baklänges den 3:e, och det gör en värmemätare aldrig. Om programmet stannar vid varje sådan rad får ingen någon räkning. Om det hoppar över dem i tysthet får ingen veta det.
+So do a third thing: put the good rows in one pile, the bad ones in another, and write **why** on each bad row. ¦ Gör alltså en tredje sak: lägg de bra raderna i en hög, de dåliga i en annan, och skriv **varför** på varje dålig rad.
+~~~py Write `reason(row, last)`. `row` is (meter, day, kwh), `last` is the latest approved value for that meter, or `None`. Give back `"missing"` if kwh is `None`, `"backwards"` if it is lower than the last, `"too big"` if it has risen more than 5000, otherwise `None`. ¦ Skriv `reason(row, last)`. `row` är (mätare, dag, kwh), `last` är senaste godkända värdet för mätaren, eller `None`. Ge tillbaka `"missing"` om kwh är `None`, `"backwards"` om det är lägre än det förra, `"too big"` om det har ökat mer än 5000, annars `None`.
+def reason(row, last):
+    meter, day, kwh = row
+    return None
+
+def split(rows):
+    good, bad, last = [], [], {}
+    for row in rows:
+        why = reason(row, last.get(row[0]))
+        if why:
+            bad.append((*row, why))
+        else:
+            good.append(row)
+            last[row[0]] = row[2]
+    return good, bad
+
+ROWS = [("A-1002", "2026-11-01", 8120.0), ("A-1002", "2026-11-02", None), ("A-1002", "2026-11-03", 8204.6),
+        ("B-2001", "2026-11-01", 38210.7), ("B-2001", "2026-11-02", 38301.2), ("B-2001", "2026-11-03", 38295.0),
+        ("B-2002", "2026-11-01", 12040.0), ("B-2002", "2026-11-02", 120795.0)]
+good, bad = split(ROWS)
+print(len(good), "good")
+for b in bad:
+    print(b)
+--- check
+EQ('[b[3] for b in split(ROWS)[1]]', ["missing", "backwards", "too big"])
+EQ('len(split(ROWS)[0])', 5)
+EQ('reason(("X", "2026-11-01", 90000.0), None)', None)
+EQ('reason(("X", "2026-11-01", 100.0), 100.0)', None)
+EQ('reason(("X", "2026-11-01", 5.0), 0)', None)
+--- solution
+def reason(row, last):
+    meter, day, kwh = row
+    if kwh is None:
+        return "missing"
+    if last is None:
+        return None
+    if kwh < last:
+        return "backwards"
+    if kwh - last > 5000:
+        return "too big"
+    return None
+
+def split(rows):
+    good, bad, last = [], [], {}
+    for row in rows:
+        why = reason(row, last.get(row[0]))
+        if why:
+            bad.append((*row, why))
+        else:
+            good.append(row)
+            last[row[0]] = row[2]
+    return good, bad
+
+ROWS = [("A-1002", "2026-11-01", 8120.0), ("A-1002", "2026-11-02", None), ("A-1002", "2026-11-03", 8204.6),
+        ("B-2001", "2026-11-01", 38210.7), ("B-2001", "2026-11-02", 38301.2), ("B-2001", "2026-11-03", 38295.0),
+        ("B-2002", "2026-11-01", 12040.0), ("B-2002", "2026-11-02", 120795.0)]
+good, bad = split(ROWS)
+print(len(good), "good")
+for b in bad:
+    print(b)
+~~~
+? A meter shows 0 kWh used for a whole week in January. Is that an error? ¦ En mätare visar 0 kWh använt under en hel vecka i januari. Är det ett fel?
+- Yes, throw the rows away ¦ Ja, kasta raderna
++ Perhaps. Keep them, but put the building on the list for someone to look at ¦ Kanske. Behåll dem, men sätt huset på listan så att någon tittar
+- No, zero is a normal number ¦ Nej, noll är ett vanligt tal
+= The house can be empty, the meter can be broken or the heating can have stopped. The program cannot know, but it can ask a person. ¦ Huset kan vara tomt, mätaren trasig eller värmen avstängd. Programmet kan inte veta, men det kan fråga en människa.
+~~~sort The program decides | A person decides ¦ Programmet avgör | En människa avgör
+The value is empty ¦ Värdet är tomt = 1
+The date is in the future ¦ Datumet ligger i framtiden = 1
+Uses twice as much as last year ¦ Använder dubbelt så mycket som i fjol = 2
+The meter number does not exist in the register ¦ Mätarnumret finns inte i registret = 2
+The same row is there twice ¦ Samma rad finns två gånger = 1
+~~~
+> Show the error list to the people who will use it before you decide how it should look. The operations manager wanted the address first, not the meter number. ¦ Visa fellistan för dem som ska använda den innan du bestämmer hur den ska se ut. Driftchefen ville ha adressen först, inte mätarnumret.
+## heat-store-readings | Store it so that nothing is counted twice ¦ Spara så att inget räknas två gånger | 25
+On the second day someone will read the same file twice. It always happens. In a list, all readings would then be there twice. In a database you can forbid it: **one meter, one day, one row**. ¦ Redan andra dagen läser någon in samma fil två gånger. Det händer alltid. I en lista skulle alla värden då finnas dubbelt. I en databas kan du förbjuda det: **en mätare, en dag, en rad**.
+```
+CREATE TABLE reading (
+    meter TEXT NOT NULL,
+    day   TEXT NOT NULL,
+    kwh   REAL NOT NULL,
+    source TEXT NOT NULL,
+    PRIMARY KEY (meter, day)
+);
+```
+Sometimes the maker sends a corrected file. Then the new value should replace the old one. That is called an **upsert**: insert, or update if the row is already there. ¦ Ibland skickar tillverkaren en rättad fil. Då ska det nya värdet ersätta det gamla. Det kallas **upsert**: lägg in, eller uppdatera om raden redan finns.
+~~~py Change `save` so that the same file can be read any number of times, and so that a corrected value replaces the old one. ¦ Ändra `save` så att samma fil kan läsas hur många gånger som helst, och så att ett rättat värde ersätter det gamla.
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("""CREATE TABLE reading (meter TEXT, day TEXT, kwh REAL, source TEXT,
+              PRIMARY KEY (meter, day))""")
+
+def save(rows, source):
+    with db:   # all rows or none ¦ alla rader eller inga
+        for meter, day, kwh in rows:
+            db.execute("INSERT INTO reading VALUES (?, ?, ?, ?)", (meter, day, kwh, source))
+
+NOV = [("A-1001", "2026-11-01", 45210.4), ("A-1001", "2026-11-02", 45318.9)]
+save(NOV, "nov.csv")
+print(db.execute("SELECT * FROM reading").fetchall())
+--- check
+save(NOV, "nov.csv")
+EQ('db.execute("SELECT count(*) FROM reading").fetchone()[0]', 2)
+save([("A-1001", "2026-11-02", 45319.5)], "nov-corrected.csv")
+EQ('db.execute("SELECT kwh, source FROM reading WHERE day = \'2026-11-02\'").fetchone()', (45319.5, "nov-corrected.csv"))
+save([("A-1001", "2026-11-03", 45425.1)], "nov.csv")
+EQ('db.execute("SELECT count(*) FROM reading").fetchone()[0]', 3)
+--- solution
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("""CREATE TABLE reading (meter TEXT, day TEXT, kwh REAL, source TEXT,
+              PRIMARY KEY (meter, day))""")
+
+def save(rows, source):
+    with db:   # all rows or none ¦ alla rader eller inga
+        for meter, day, kwh in rows:
+            db.execute("""INSERT INTO reading VALUES (?, ?, ?, ?)
+                          ON CONFLICT (meter, day) DO UPDATE SET kwh = excluded.kwh, source = excluded.source""",
+                       (meter, day, kwh, source))
+
+NOV = [("A-1001", "2026-11-01", 45210.4), ("A-1001", "2026-11-02", 45318.9)]
+save(NOV, "nov.csv")
+print(db.execute("SELECT * FROM reading").fetchall())
+~~~
+? Why is the name of the file saved on every row? ¦ Varför sparas filens namn på varje rad?
++ When a number is questioned in March, you can show where it came from ¦ När en siffra ifrågasätts i mars kan du visa var den kom ifrån
+- The database needs it ¦ Databasen behöver det
+- It makes the search faster ¦ Det gör sökningen snabbare
+= Being able to follow a number back to its source is called **traceability**. For everything that becomes an invoice, someone will ask. ¦ Att kunna följa ett tal tillbaka till källan kallas **spårbarhet**. För allt som blir en faktura kommer någon att fråga.
+? The program is stopped by a power cut halfway through a file. What is in the database, thanks to `with db:`? ¦ Programmet stoppas av ett strömavbrott mitt i en fil. Vad finns i databasen, tack vare `with db:`?
+- Half the file ¦ Halva filen
++ Nothing from that file, so it can be read again ¦ Inget från den filen, så den kan läsas igen
+- A broken database ¦ En trasig databas
+= It is a **transaction**: everything or nothing. ¦ Det är en **transaktion**: allt eller inget.
++++ Make the numbers right ¦ Gör siffrorna rätt
+: Meters are changed, readings go missing and money has to be exact. This is where the 41 wrong bills came from. ¦ Mätare byts, värden saknas och pengar måste stämma på öret. Det var härifrån de 41 felaktiga räkningarna kom.
+## heat-consumption | How much has the house used? ¦ Hur mycket har huset använt? | 25
+A heat meter works like the odometer of a car: it only counts upwards. What the house has used in November is the reading on December 1 minus the reading on November 1. Easy, until the meter is changed on the 14th and the new one starts at 0. ¦ En värmemätare fungerar som en bils vägmätare: den räknar bara uppåt. Det huset har använt i november är värdet den 1 december minus värdet den 1 november. Enkelt, tills mätaren byts den 14:e och den nya börjar på 0.
+@@draw 860 270 | {{A meter change in the middle of the month¦Ett mätarbyte mitt i månaden}} | {{Count each meter for itself and add. Last minus first would give a large negative number.¦Räkna varje mätare för sig och lägg ihop. Sista minus första skulle ge ett stort negativt tal.}}
+l | M60 20V220H820
+l or | M60 90L420 40
+l | M420 205L800 150
+l ds | M420 30V220
+t 70 120 | 45 210
+t 330 70 end | 47 390
+t 440 192 | 0
+t 800 140 end | 2 610
+t 60 246 s | 1 {{November¦november}}
+t 420 246 s middle | {{the 14th, new meter¦den 14:e, ny mätare}}
+t 820 246 s end | 1 {{December¦december}}
+@@end
+~~~calc Use the numbers in the drawing. ¦ Använd siffrorna i bilden.
+The old meter counted ¦ Den gamla mätaren räknade = 2180 ± 0.5 kWh
+The new meter counted ¦ Den nya mätaren räknade = 2610 ± 0.5 kWh
+The house used in November ¦ Huset använde i november = 4790 ± 0.5 kWh
+~~~
+~~~py Write `used(readings)`. The readings are (day, meter, kwh) for **one** building, in any order, and may come from several meters. ¦ Skriv `used(readings)`. Värdena är (dag, mätare, kwh) för **ett** hus, i vilken ordning som helst, och kan komma från flera mätare.
+def used(readings):
+    readings = sorted(readings)
+    return readings[-1][2] - readings[0][2]
+
+HOUSE = [("2026-11-01", "A-1001", 45210.0), ("2026-11-14", "A-1001", 47390.0),
+         ("2026-11-14", "A-7001", 0.0), ("2026-12-01", "A-7001", 2610.0)]
+print(used(HOUSE))
+--- check
+EQ('used(HOUSE)', 4790.0)
+EQ('used(list(reversed(HOUSE)))', 4790.0)
+EQ('used([("2026-11-01", "B-1", 100.0), ("2026-12-01", "B-1", 350.0)])', 250.0)
+EQ('used([])', 0)
+--- solution
+def used(readings):
+    meters = {}
+    for day, meter, kwh in readings:
+        meters.setdefault(meter, []).append(kwh)
+    return sum(max(v) - min(v) for v in meters.values())
+
+HOUSE = [("2026-11-01", "A-1001", 45210.0), ("2026-11-14", "A-1001", 47390.0),
+         ("2026-11-14", "A-7001", 0.0), ("2026-12-01", "A-7001", 2610.0)]
+print(used(HOUSE))
+~~~
+? The new meter has no reading from the day it was put in, only from the day after. What happens? ¦ Den nya mätaren har inget värde från dagen den sattes in, bara från dagen efter. Vad händer?
+- Nothing, the sum is the same ¦ Inget, summan blir densamma
++ One day of heat is never billed ¦ En dags värme faktureras aldrig
+- The customer pays twice ¦ Kunden betalar dubbelt
+= That is why the fitter must write down both readings at the change: the last one on the old meter and the first one on the new. The code cannot save data that nobody collected. ¦ Därför måste montören skriva upp båda värdena vid bytet: det sista på den gamla och det första på den nya. Koden kan inte rädda data som ingen samlade in.
+> Eleven of the 41 wrong bills were meter changes. The cure was half code and half a new line on the fitter's form. A good programmer looks at the whole chain. ¦ Elva av de 41 felaktiga räkningarna var mätarbyten. Botemedlet var till hälften kod och till hälften en ny rad på montörens blankett. En bra programmerare ser hela kedjan.
+## heat-fill-gaps | When readings are missing ¦ När värden saknas | 20
+The radio in A-1002 was silent on the 2nd. The meter counted all the same, so the monthly sum is right, but the curve for the day has a hole. Between two known values you can draw a straight line. It is called **interpolation**, and it is an honest guess as long as you write that it is a guess. ¦ Radion i A-1002 var tyst den 2:a. Mätaren räknade ändå, så månadens summa är rätt, men dygnskurvan har ett hål. Mellan två kända värden kan du dra en rak linje. Det kallas **interpolation**, och det är en ärlig gissning så länge du skriver att det är en gissning.
+~~~py Write `fill(values)`. Give back a list of `(value, estimated)`. Holes between two known values are filled in a straight line and marked `True`. Holes at the beginning or the end stay `(None, True)`: there is nothing to draw the line to. ¦ Skriv `fill(values)`. Ge tillbaka en lista med `(värde, uppskattat)`. Hål mellan två kända värden fylls med en rak linje och märks `True`. Hål i början eller slutet förblir `(None, True)`: det finns inget att dra linjen till.
+def fill(values):
+    return [(v, v is None) for v in values]
+
+print(fill([8120.0, None, 8204.0]))
+--- check
+EQ('fill([8120.0, None, 8204.0])', [(8120.0, False), (8162.0, True), (8204.0, False)])
+EQ('fill([100, None, None, 130, None])', [(100, False), (110.0, True), (120.0, True), (130, False), (None, True)])
+EQ('fill([None, 5, 6])', [(None, True), (5, False), (6, False)])
+EQ('fill([])', [])
+--- solution
+def fill(values):
+    out = [(v, v is None) for v in values]
+    known = [i for i, v in enumerate(values) if v is not None]
+    for a, b in zip(known, known[1:]):
+        step = (values[b] - values[a]) / (b - a)
+        for i in range(a + 1, b):
+            out[i] = (values[a] + step * (i - a), True)
+    return out
+
+print(fill([8120.0, None, 8204.0]))
+~~~
+? The reading from December 1 is missing, and the bill has to go out on the 2nd. What is right? ¦ Värdet från 1 december saknas, och räkningen ska ut den 2:a. Vad är rätt?
+- Use the same number as last month without saying anything ¦ Använd samma siffra som förra månaden utan att säga något
++ Estimate according to a rule that everyone has approved, write "estimated" on the bill, and correct it next month ¦ Uppskatta enligt en regel som alla har godkänt, skriv "uppskattat" på räkningen, och rätta nästa månad
+- Do not send any bills at all ¦ Skicka inga räkningar alls
+= The eight wrong guesses last year were not wrong because they were guesses, but because nobody could see it. ¦ De åtta felgissningarna förra året var inte fel för att de var gissningar, utan för att ingen kunde se det.
+## heat-find-waste | Which houses waste heat? ¦ Vilka hus slösar värme? | 25
+Now something that the spreadsheet never could. Hot water comes in, gives off its heat and goes back. A house in good order sends the water back cold. If it comes back warm, the pipes carry a lot of water for little use, and the plant has to work harder for everybody. ¦ Nu något som kalkylbladet aldrig kunde. Hett vatten kommer in, lämnar ifrån sig värme och går tillbaka. Ett hus i gott skick skickar tillbaka vattnet kallt. Kommer det tillbaka varmt bär ledningarna mycket vatten till liten nytta, och verket får jobba hårdare för alla.
+How many degrees the water has cooled can be worked out from two numbers that you already have. One cubic metre of water that cools by one degree gives about 1.16 kWh. ¦ Hur många grader vattnet har kylts går att räkna ut från två tal som du redan har. En kubikmeter vatten som kyls en grad ger ungefär 1,16 kWh.
+```
+cooling = kwh / (1.16 * m3)
+```
+~~~calc How much has the water cooled? ¦ Hur mycket har vattnet kylts?
+5,800 kWh from 100 m³ ¦ 5 800 kWh från 100 m³ = 50 ± 0.5 °C
+2,320 kWh from 100 m³ ¦ 2 320 kWh från 100 m³ = 20 ± 0.5 °C
+How many m³ would the second house need with 50 °C cooling? ¦ Hur många m³ hade det andra huset behövt med 50 °C avkylning? = 40 ± 0.5 m³
+~~~
+~~~py Write `waste(houses, limit)`. The houses are (address, kwh, m3). Give back (address, cooling) for those that cool **less** than the limit, worst first, rounded to whole degrees. Skip houses without flow. ¦ Skriv `waste(houses, limit)`. Husen är (adress, kwh, m3). Ge tillbaka (adress, avkylning) för dem som kyler **mindre** än gränsen, sämst först, avrundat till hela grader. Hoppa över hus utan flöde.
+def waste(houses, limit=30):
+    return []
+
+HOUSES = [("Björkvägen 2", 5800, 100), ("Skolgatan 7", 2320, 100), ("Torget 1", 9100, 280),
+          ("Ladan", 0, 0), ("Kvarnvägen 9", 4060, 140)]
+for address, degrees in waste(HOUSES):
+    print(address, degrees)
+--- check
+EQ('waste(HOUSES)', [("Skolgatan 7", 20), ("Kvarnvägen 9", 25), ("Torget 1", 28)])
+EQ('waste(HOUSES, 22)', [("Skolgatan 7", 20)])
+EQ('waste([("Ladan", 0, 0)])', [])
+--- solution
+def waste(houses, limit=30):
+    out = []
+    for address, kwh, m3 in houses:
+        if m3 > 0:
+            cooling = kwh / (1.16 * m3)
+            if cooling < limit:
+                out.append((address, round(cooling)))
+    return sorted(out, key=lambda r: r[1])
+
+HOUSES = [("Björkvägen 2", 5800, 100), ("Skolgatan 7", 2320, 100), ("Torget 1", 9100, 280),
+          ("Ladan", 0, 0), ("Kvarnvägen 9", 4060, 140)]
+for address, degrees in waste(HOUSES):
+    print(address, degrees)
+~~~
+? The operations manager has one fitter and can visit two houses a week. How should the list be sorted? ¦ Driftchefen har en montör och hinner med två hus i veckan. Hur ska listan sorteras?
+- By address, so that it is easy to find ¦ Efter adress, så att det är lätt att hitta
+- By lowest cooling ¦ Efter lägst avkylning
++ By how much water could be saved, since a large house with fair cooling can matter more than a small one with bad ¦ Efter hur mycket vatten som kan sparas, eftersom ett stort hus med halvbra avkylning kan betyda mer än ett litet med dålig
+= Ask what the list is for. Then the order follows by itself. ¦ Fråga vad listan ska användas till. Då ger sig ordningen av sig själv.
+> In the first week the list found a house where a valve had been stuck open since spring. The tenants had not noticed. That story sold the project to the rest of the company, more than any number of saved hours. ¦ Första veckan hittade listan ett hus där en ventil hade fastnat öppen sedan i våras. Hyresgästerna hade inte märkt något. Den berättelsen sålde in projektet hos resten av företaget, mer än alla sparade timmar.
+## heat-make-the-bill | Money must be exact ¦ Pengar måste stämma | 25
+Try `0.1 + 0.2` in Python. You get 0.30000000000000004. For temperatures it does not matter. For 1,240 bills a month it means öre that do not add up, and a bookkeeper who stops trusting you. Use `Decimal` for money. ¦ Prova `0.1 + 0.2` i Python. Du får 0.30000000000000004. För temperaturer spelar det ingen roll. För 1 240 räkningar i månaden betyder det ören som inte går ihop, och en ekonom som slutar lita på dig. Använd `Decimal` till pengar.
+| {{Line¦Rad}} | {{Rule¦Regel}} |
+| {{Energy¦Energi}} | 0.89 kr/kWh |
+| {{Fixed fee¦Fast avgift}} | {{350.00 kr per month¦350.00 kr per månad}} |
+| {{VAT¦Moms}} | {{25 % of the sum¦25 % av summan}} |
+| {{Rounding¦Avrundning}} | {{each line to whole öre, half an öre goes up¦varje rad till hela ören, ett halvt öre går uppåt}} |
+~~~py Write `bill(kwh)` that gives back a dictionary with `energy`, `fixed`, `vat` and `total`. Round each line with `ore`. ¦ Skriv `bill(kwh)` som ger tillbaka en ordlista med `energy`, `fixed`, `vat` och `total`. Avrunda varje rad med `ore`.
+from decimal import Decimal, ROUND_HALF_UP
+PRICE, FIXED, VAT = Decimal("0.89"), Decimal("350.00"), Decimal("0.25")
+
+def ore(x):
+    return x.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+def bill(kwh):
+    kwh = Decimal(str(kwh))
+    return {"energy": Decimal(0), "fixed": FIXED, "vat": Decimal(0), "total": Decimal(0)}
+
+for line, kr in bill(1234.5).items():
+    print(f"{line:8} {kr:>10}")
+--- check
+EQ('str(bill(1234.5)["energy"])', '1098.71')
+EQ('str(bill(1234.5)["vat"])', '362.18')
+EQ('str(bill(1234.5)["total"])', '1810.89')
+EQ('str(bill(0)["total"])', '437.50')
+EQ('str(bill(0.5)["energy"])', '0.45')
+EQ('all(b["energy"] + b["fixed"] + b["vat"] == b["total"] for b in map(bill, range(0, 5000, 7)))', True)
+--- solution
+from decimal import Decimal, ROUND_HALF_UP
+PRICE, FIXED, VAT = Decimal("0.89"), Decimal("350.00"), Decimal("0.25")
+
+def ore(x):
+    return x.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+def bill(kwh):
+    kwh = Decimal(str(kwh))
+    energy = ore(kwh * PRICE)
+    vat = ore((energy + FIXED) * VAT)
+    return {"energy": energy, "fixed": FIXED, "vat": vat, "total": energy + FIXED + vat}
+
+for line, kr in bill(1234.5).items():
+    print(f"{line:8} {kr:>10}")
+~~~
+? The price goes up on January 1. Where should it be? ¦ Priset höjs 1 januari. Var ska det stå?
+- In the code, and you change it at New Year ¦ I koden, och du ändrar den vid nyår
++ In a table with "valid from", so that old bills can always be calculated again ¦ I en tabell med "gäller från", så att gamla räkningar alltid kan räknas om
+- On a note at the bookkeeper's desk ¦ På en lapp hos ekonomen
+= Everything that changes over time needs a date. Otherwise the November bill gets the January price when someone runs it again. ¦ Allt som ändras över tid behöver ett datum. Annars får novemberräkningen januaripris när någon kör den igen.
++++ Make it run by itself ¦ Få det att gå av sig självt
+: A program that works on your computer is half finished. The other half is that it works when you are asleep. ¦ Ett program som fungerar på din dator är halvfärdigt. Den andra halvan är att det fungerar när du sover.
+## heat-tests | The test that saved New Year ¦ Testet som räddade nyår | 20
+A colleague has written a small function that finds the previous month. It has been running since March without problems. You are to approve it, and it is December. ¦ En kollega har skrivit en liten funktion som hittar föregående månad. Den har fungerat sedan i mars. Du ska godkänna den, och det är december.
+~~~py Write test cases in `CASES`, at least four, so that the fault shows. Then fix the function. ¦ Skriv testfall i `CASES`, minst fyra, så att felet syns. Rätta sedan funktionen.
+def previous(month):
+    year, m = month.split("-")
+    return f"{year}-{int(m) - 1:02}"
+
+CASES = [("2026-03", "2026-02")]   # (month, expected) ¦ (månad, förväntat)
+
+for month, want in CASES:
+    got = previous(month)
+    print("ok  " if got == want else "FAIL", month, got, want)
+--- check
+assert len(CASES) >= 4, "len(CASES) < 4"
+assert any(m.endswith("-01") for m, w in CASES), "…-01 ?"
+EQ('[previous(m) == w for m, w in CASES].count(False)', 0)
+EQ('previous("2027-01")', '2026-12')
+EQ('previous("2026-10")', '2026-09')
+EQ('previous("2026-12")', '2026-11')
+--- solution
+def previous(month):
+    year, m = map(int, month.split("-"))
+    return f"{year - 1}-12" if m == 1 else f"{year}-{m - 1:02}"
+
+CASES = [("2026-03", "2026-02"), ("2027-01", "2026-12"), ("2026-10", "2026-09"), ("2026-12", "2026-11")]
+
+for month, want in CASES:
+    got = previous(month)
+    print("ok  " if got == want else "FAIL", month, got, want)
+~~~
+### Where do the faults live? ¦ Var bor felen?
+Test the edges, not the middle: the first and the last, zero and one, empty, New Year, leap day, the change to summer time. Then add every fault that has really happened. The three kinds of wrong bills from last year are your three first test files. ¦ Testa kanterna, inte mitten: första och sista, noll och ett, tomt, nyår, skottdagen, bytet till sommartid. Lägg sedan till varje fel som har hänt på riktigt. Förra årets tre sorters felaktiga räkningar är dina tre första testfiler.
+~~~sort Worth a test | Not worth it ¦ Värt ett test | Inte värt det
+A meter change in the middle of the month ¦ Ett mätarbyte mitt i månaden = 1
+That Python can add 1 and 1 ¦ Att Python kan lägga ihop 1 och 1 = 2
+An empty file ¦ En tom fil = 1
+A file that is read twice ¦ En fil som läses två gånger = 1
+That `csv` can read a comma ¦ Att `csv` kan läsa ett komma = 2
+~~~
+? You find a fault in the program. What do you do first? ¦ Du hittar ett fel i programmet. Vad gör du först?
+- Fix it at once ¦ Rättar det direkt
++ Write a test that shows the fault, then fix it ¦ Skriver ett test som visar felet, sedan rättar du
+- Write to everybody ¦ Skriver till alla
+= Then you know that you have fixed the right thing, and that it never comes back unseen. ¦ Då vet du att du har rättat rätt sak, och att felet aldrig smyger tillbaka.
+## heat-night-run | The program that runs while you sleep ¦ Programmet som kör medan du sover | 25
+The job runs at 04:00. It has four steps: read, check, calculate, write bills. If the reading fails, no bills must be written, because they would be built on half the data. And someone must find out **before** the bookkeeper does. ¦ Jobbet kör klockan 04:00. Det har fyra steg: läs, kolla, räkna, skriv räkningar. Om läsningen misslyckas får inga räkningar skrivas, för de skulle bygga på halva datan. Och någon måste få veta det **före** ekonomen.
+~~~order Put a safe nightly run in order. ¦ Sätt en säker nattkörning i rätt ordning.
+Check that no other run is already going ¦ Kolla att ingen annan körning redan pågår
+Back up the database ¦ Ta backup av databasen
+Read the new files ¦ Läs de nya filerna
+Move the read files to the archive ¦ Flytta lästa filer till arkivet
+Calculate and write the bills to a temporary folder ¦ Räkna och skriv räkningarna till en tillfällig mapp
+Move the finished folder to where the bookkeeper looks ¦ Flytta den färdiga mappen dit ekonomen tittar
+Send "done" with the number of files, bills and errors ¦ Skicka "klart" med antal filer, räkningar och fel
+~~~
+~~~py Write `run(steps, log)`. The steps are (name, function). Run them in order, and add `"name: ok"` or `"name: FAILED, <the error>"` to the log. Stop at the first fault. Give back 0 if everything worked, otherwise 1. ¦ Skriv `run(steps, log)`. Stegen är (namn, funktion). Kör dem i ordning, och lägg till `"namn: ok"` eller `"namn: FAILED, <felet>"` i loggen. Stanna vid första felet. Ge tillbaka 0 om allt gick bra, annars 1.
+def run(steps, log):
+    for name, step in steps:
+        step()
+    return 0
+
+def read(): pass
+def check(): raise ValueError("no files from type B")
+def bills(): print("THIS MUST NOT HAPPEN")
+
+log = []
+code = run([("read", read), ("check", check), ("bills", bills)], log)
+print(code, *log, sep="\n")
+--- check
+done = []
+l = []
+def ok(): done.append(1)
+def bad(): raise OSError("disk full")
+EQ('run([("a", ok), ("b", ok)], l)', 0)
+EQ('l', ["a: ok", "b: ok"])
+l.clear(); done.clear()
+EQ('run([("a", ok), ("b", bad), ("c", ok)], l)', 1)
+EQ('l', ["a: ok", "b: FAILED, disk full"])
+EQ('len(done)', 1)
+--- solution
+def run(steps, log):
+    for name, step in steps:
+        try:
+            step()
+        except Exception as error:
+            log.append(f"{name}: FAILED, {error}")
+            return 1
+        log.append(f"{name}: ok")
+    return 0
+
+def read(): pass
+def check(): raise ValueError("no files from type B")
+def bills(): print("THIS MUST NOT HAPPEN")
+
+log = []
+code = run([("read", read), ("check", check), ("bills", bills)], log)
+print(code, *log, sep="\n")
+~~~
+### The morning after ¦ Morgonen efter
+~~~sh It is 07:30 and the bookkeeper has no bills. Find out why. ¦ Klockan är 07:30 och ekonomen har inga räkningar. Ta reda på varför.
+@file /var/log/heat/run.log
+2026-12-01 04:00:02 start
+2026-12-01 04:00:09 read: ok, 3 files, 3720 rows
+2026-12-01 04:00:11 check: ok, 4 rejected
+2026-12-01 04:00:31 bills: ok, 1240 written
+2026-12-02 04:00:02 start
+2026-12-02 04:00:05 read: FAILED, no such file: type-b.csv
+@dir /srv/heat/in
+@file /srv/heat/in/type-a.csv
+meter;time;kwh;m3
+@file /srv/heat/in/type-c.csv
+meter;time;kwh;m3
+@file /srv/heat/in/Type-B (1).csv
+serial,date,energy_mwh,volume_m3
+@goal Look at the end of the log ¦ Titta på slutet av loggen :: out FAILED, no such file
+@goal See which files have come: `ls /srv/heat/in` ¦ Se vilka filer som har kommit: `ls /srv/heat/in` :: ran ^ls.*heat/in
+@goal Count how many times it has failed: `grep -c` ¦ Räkna hur många gånger det har misslyckats: `grep -c` :: only 1
+@solution
+tail -2 /var/log/heat/run.log
+ls /srv/heat/in
+grep -c FAILED /var/log/heat/run.log
+~~~
+? The maker had begun to send the file by hand, and the browser called it `Type-B (1).csv`. What is the best cure? ¦ Tillverkaren hade börjat skicka filen för hand, och webbläsaren döpte den till `Type-B (1).csv`. Vad är bästa botemedlet?
+- Rename the file every morning ¦ Byt namn på filen varje morgon
++ Let the program recognise the file by its first line, and tell clearly when one is missing ¦ Låt programmet känna igen filen på första raden, och säga tydligt när en saknas
+- Shout at the maker ¦ Skäll på tillverkaren
+= Names are chosen by people and change. The columns are what the program really depends on. ¦ Namn väljs av människor och ändras. Kolumnerna är det som programmet egentligen är beroende av.
+> The most dangerous message is none at all. If the computer is switched off at 04:00, nobody gets a "FAILED". So let another system expect a "done" every morning and raise the alarm when it does **not** come. ¦ Det farligaste meddelandet är inget alls. Om datorn är avstängd klockan 04:00 får ingen något "FAILED". Låt därför ett annat system vänta på ett "klart" varje morgon och larma när det **inte** kommer.
++++ Dare to switch ¦ Våga byta
+: The old way and the new run side by side until the numbers speak for themselves. ¦ Det gamla och det nya får gå sida vid sida tills siffrorna talar för sig själva.
+## heat-compare | Old and new side by side ¦ Gammalt och nytt sida vid sida | 20
+Nobody should have to believe you. For two months the bookkeeper makes the bills the old way, your program makes them too, and you compare every one. Each difference has a cause, and you have to find it. Sometimes it is the old one that is wrong. ¦ Ingen ska behöva tro på dig. I två månader gör ekonomen räkningarna på det gamla sättet, ditt program gör dem också, och ni jämför varenda en. Varje skillnad har en orsak, och du måste hitta den. Ibland är det den gamla som har fel.
+~~~py Write `differences(old, new)`. Both are dictionaries from customer to kronor. Give back (customer, old, new) where they differ by more than 1 krona or where one is missing, sorted by customer. ¦ Skriv `differences(old, new)`. Båda är ordlistor från kund till kronor. Ge tillbaka (kund, gammalt, nytt) där de skiljer mer än 1 krona eller där en saknas, sorterat efter kund.
+def differences(old, new):
+    return [(k, old[k], new[k]) for k in old if old[k] != new[k]]
+
+OLD = {"101": 1810.89, "102": 2204.00, "103": 990.10, "105": 1450.00}
+NEW = {"101": 1810.89, "102": 2204.40, "103": 1390.10, "104": 875.25, "105": 1450.00}
+for d in differences(OLD, NEW):
+    print(d)
+--- check
+EQ('differences(OLD, NEW)', [("103", 990.1, 1390.1), ("104", None, 875.25)])
+EQ('differences(NEW, OLD)', [("103", 1390.1, 990.1), ("104", 875.25, None)])
+EQ('differences({}, {})', [])
+--- solution
+def differences(old, new):
+    out = []
+    for k in sorted(old.keys() | new.keys()):
+        a, b = old.get(k), new.get(k)
+        if a is None or b is None or abs(a - b) > 1:
+            out.append((k, a, b))
+    return out
+
+OLD = {"101": 1810.89, "102": 2204.00, "103": 990.10, "105": 1450.00}
+NEW = {"101": 1810.89, "102": 2204.40, "103": 1390.10, "104": 875.25, "105": 1450.00}
+for d in differences(OLD, NEW):
+    print(d)
+~~~
+? Customer 104 has never had a bill, but your program makes one. What is most likely? ¦ Kund 104 har aldrig fått någon räkning, men ditt program gör en. Vad är troligast?
+- Your program makes up customers ¦ Ditt program hittar på kunder
++ The customer was forgotten in the old spreadsheet. Ask before you send anything ¦ Kunden glömdes i det gamla kalkylbladet. Fråga innan du skickar något
+- The customer has moved ¦ Kunden har flyttat
+= It happens in almost every project like this. How it is handled towards the customer is not your decision, but you must be the one who tells. ¦ Det händer i nästan varje sådant här projekt. Hur det hanteras mot kunden är inte ditt beslut, men det är du som måste berätta.
+~~~order Switch over without risk. ¦ Byt utan risk.
+Run both ways in November and explain every difference ¦ Kör båda sätten i november och förklara varje skillnad
+Run both in December, with zero unexplained differences ¦ Kör båda i december, med noll oförklarade skillnader
+The bookkeeper signs that the requirements are met ¦ Ekonomen skriver under att kraven är uppfyllda
+Send the January bills from the new program, the old spreadsheet stands ready ¦ Skicka januariräkningarna från nya programmet, det gamla kalkylbladet står redo
+Lock the old spreadsheet and save it in the archive ¦ Lås det gamla kalkylbladet och spara det i arkivet
+~~~
+## heat-handover | Hand it over so that it lives on ¦ Lämna över så att det lever vidare | 30
+A program that only you understand is a new problem of the same kind as the old spreadsheet. The project is finished when someone else can run it, find a fault and start it again without calling you. ¦ Ett program som bara du förstår är ett nytt problem av samma sort som det gamla kalkylbladet. Projektet är klart när någon annan kan köra det, hitta ett fel och starta om det utan att ringa dig.
+### The whole program ¦ Hela programmet
+Here are the parts from the steps put together: it reads the two files, rejects bad rows, stores in SQLite and writes the bills. Put it in the same folder as the two files from step 2, call it `heat.py` and run `python heat.py`. Read it, run it, and make it yours. ¦ Här är delarna från stegen ihopsatta: det läser de två filerna, avvisar dåliga rader, sparar i SQLite och skriver räkningarna. Lägg det i samma mapp som de två filerna från steg 2, döp det till `heat.py` och kör `python heat.py`. Läs det, kör det, och gör det till ditt.
+@@file heat.py show | {{The program, ready to run¦Programmet, klart att köra}}
+"""Björkudda Heat: reads meter files, stores the readings and writes the bills. python heat.py"""
+import csv, pathlib, sqlite3, sys
+from datetime import datetime
+from decimal import Decimal, ROUND_HALF_UP
+
+FOLDER = pathlib.Path(__file__).parent
+PRICE, FIXED, VAT = Decimal("0.89"), Decimal("350.00"), Decimal("0.25")
+
+
+def number(text):
+    return float(text.replace(",", ".")) if text.strip() else None
+
+
+def read_a(rows):
+    for r in rows:
+        yield r["meter"], r["time"][:10], number(r["kwh"])
+
+
+def read_b(rows):
+    for r in rows:
+        mwh = number(r["energy_mwh"])
+        yield r["serial"], datetime.strptime(r["date"], "%d/%m/%Y").date().isoformat(), None if mwh is None else round(mwh * 1000, 1)
+
+
+def read(path):
+    """Recognises the file by its first line, not by its name."""
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        first = f.readline().strip()
+        f.seek(0)
+        if first.startswith("meter;time;kwh"):
+            return list(read_a(csv.DictReader(f, delimiter=";")))
+        if first.startswith("serial,date,energy_mwh"):
+            return list(read_b(csv.DictReader(f)))
+    raise ValueError(f"unknown kind of file: {path.name}")
+
+
+def reason(kwh, last):
+    if kwh is None:
+        return "missing"
+    if last is not None and kwh < last:
+        return "backwards"
+    if last is not None and kwh - last > 5000:
+        return "too big"
+
+
+def ore(x):
+    return x.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+def bill(kwh):
+    energy = ore(Decimal(str(kwh)) * PRICE)
+    vat = ore((energy + FIXED) * VAT)
+    return energy, FIXED, vat, energy + FIXED + vat
+
+
+def main():
+    db = sqlite3.connect(FOLDER / "heat.db")
+    db.execute("CREATE TABLE IF NOT EXISTS reading (meter TEXT, day TEXT, kwh REAL, source TEXT, PRIMARY KEY (meter, day))")
+    files = [f for f in sorted(FOLDER.glob("*.csv")) if f.name not in ("bills.csv", "rejected.csv")]
+    if not files:
+        print("no files to read", file=sys.stderr)
+        return 1
+    bad = []
+    for path in files:
+        last = {}
+        with db:
+            for meter, day, kwh in sorted(read(path), key=lambda r: (r[0], r[1])):
+                why = reason(kwh, last.get(meter))
+                if why:
+                    bad.append((path.name, meter, day, kwh, why))
+                    continue
+                last[meter] = kwh
+                db.execute("INSERT INTO reading VALUES (?, ?, ?, ?) ON CONFLICT (meter, day) DO UPDATE SET kwh = excluded.kwh, source = excluded.source", (meter, day, kwh, path.name))
+    with (FOLDER / "rejected.csv").open("w", encoding="utf-8-sig", newline="") as f:
+        csv.writer(f, delimiter=";").writerows([("file", "meter", "day", "kwh", "reason"), *bad])
+    with (FOLDER / "bills.csv").open("w", encoding="utf-8-sig", newline="") as f:
+        out = csv.writer(f, delimiter=";")
+        out.writerow(("meter", "kwh", "energy", "fixed", "vat", "total"))
+        for meter, kwh in db.execute("SELECT meter, max(kwh) - min(kwh) FROM reading GROUP BY meter ORDER BY meter"):
+            out.writerow((meter, round(kwh, 1), *bill(round(kwh, 1))))
+    print(f"{len(files)} files, {len(bad)} rows rejected, bills in bills.csv")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+@@end
+? The program above still lacks something from the project. What is most important before it is used for real? ¦ Programmet ovan saknar fortfarande något från projektet. Vad är viktigast innan det används på riktigt?
+- Nicer colours ¦ Finare färger
++ That meter changes are joined to the right building, that prices have a date, and tests ¦ Att mätarbyten kopplas till rätt hus, att priser har ett datum, och tester
+- That it is written in another language ¦ Att det skrivs i ett annat språk
+= It makes one bill per meter. In step 5 you saw why that is wrong when a meter has been changed. That is your next task. ¦ Det gör en räkning per mätare. I steg 5 såg du varför det blir fel när en mätare har bytts. Det är din nästa uppgift.
+~~~do Finish the project ¦ Gör klart projektet
+- Run the program with the two files. Which rows end up in `rejected.csv`? ¦ Kör programmet med de två filerna. Vilka rader hamnar i `rejected.csv`?
+- Run it once more. Are the bills the same? ¦ Kör det en gång till. Är räkningarna desamma?
+- Add a table that says which meter sits in which building, from which day ¦ Lägg till en tabell som säger vilken mätare som sitter i vilket hus, från vilken dag
+- Make one bill per building and test it with a meter change ¦ Gör en räkning per hus och prova med ett mätarbyte
+- Write the instructions on one page and let someone else follow them while you sit quietly beside ¦ Skriv instruktionen på en sida och låt någon annan följa den medan du sitter tyst bredvid
+~~~
+@@form handover | {{Form: handover of a program¦Blankett: överlämning av ett program}}
+### {{What it does¦Vad det gör}}
+{{In three sentences, for someone who has never seen it:¦På tre meningar, för någon som aldrig har sett det:}}
+### {{In daily use¦I vardagen}}
+| {{Question¦Fråga}} | {{Answer¦Svar}} |
+| {{When does it run, and on which computer?¦När kör det, och på vilken dator?}} | . |
+| {{Where are the log and the results?¦Var finns loggen och resultaten?}} | . |
+| {{How do you see that it has worked?¦Hur ser man att det har fungerat?}} | . |
+| {{Who gets the alarm if it does not?¦Vem får larmet om det inte gör det?}} | . |
+| {{How is it run again by hand?¦Hur körs det om för hand?}} | . |
+| {{Where is the backup, and when was it last tested?¦Var finns backupen, och när provades den senast?}} | . |
+| {{Who owns the program from now on?¦Vem äger programmet från och med nu?}} | . |
+### {{Known limits¦Kända begränsningar}}
+| {{What it cannot do¦Vad det inte klarar}} | {{What you do instead¦Vad man gör i stället}} |
+| . | . |
+| . | . |
+{{Handed over by, received by, date:¦Lämnat av, mottaget av, datum:}}
+@@end
+> Three months later: the bills are ready at 04:01 on the 2nd. No wrong ones so far. The bookkeeper uses the three days to call customers with high consumption. Nobody talks about the program any more, and that is the best grade it can get. ¦ Tre månader senare: räkningarna är klara 04:01 den 2:a. Inga felaktiga än så länge. Ekonomen använder de tre dagarna till att ringa kunder med hög förbrukning. Ingen pratar om programmet längre, och det är det bästa betyg det kan få.

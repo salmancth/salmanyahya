@@ -1,0 +1,622 @@
+slug: bus-project
+name: The ticket release that crashed every autumn ¦ Biljettsläppet som kraschade varje höst
+tag: Bus project ¦ Bussprojektet
+title: Cloud project: move a booking system before the ticket release ¦ Molnprojekt: flytta ett bokningssystem före biljettsläppet
+desc: A real-life cloud project in 12 steps: demand, choice of services, budget, network as code, waiting room, load test, recovery and the release day itself. ¦ Ett molnprojekt som på riktigt i 12 steg: behov, val av tjänster, budget, nät som kod, väntrum, lasttest, återställning och själva släppdagen.
+lead: Vidderbuss drives skiers to the mountains. All seats for the winter are released on October 15 at 09:00, and every year the site is down at 09:02. The server stands in a cupboard beside the coffee machine. You have five months, and the date cannot be moved. ¦ Vidderbuss kör skidåkare till fjällen. Alla platser för vintern släpps den 15 oktober klockan 09:00, och varje år ligger sajten nere klockan 09:02. Servern står i ett skåp bredvid kaffemaskinen. Du har fem månader, och datumet går inte att flytta.
+short: 18,000 people press "buy" at the same minute, and the server stands in a cupboard. In 12 steps you move the booking to the cloud, with a budget, a waiting room and a way back. ¦ 18 000 personer trycker på "köp" samma minut, och servern står i ett skåp. I 12 steg flyttar du bokningen till molnet, med budget, väntrum och en väg tillbaka.
+tile: 18,000 buyers in one minute: move the booking to the cloud before the date that cannot be moved. ¦ 18 000 köpare på en minut: flytta bokningen till molnet före datumet som inte kan flyttas.
+can: Translate a business problem into numbers that can be built for; Choose between moving, rebuilding and buying; Keep the bill under control from the first day; Describe a network and a database as code; Let traffic wait in line without selling a seat twice; Show with a load test that it holds; Switch over with a way back ¦ Översätta ett affärsproblem till siffror som går att bygga för; Välja mellan att flytta, bygga om och köpa; Ha kontroll på räkningen från första dagen; Beskriva ett nät och en databas som kod; Låta trafik köa utan att sälja en plats två gånger; Visa med ett lasttest att det håller; Byta över med en väg tillbaka
+need: what a server and a network are, about the levels Start and Foundation. ¦ vad en server och ett nätverk är, ungefär nivåerna Start och Grund.
+note: Vidderbuss is made up, and all prices and numbers are chosen for teaching. The principles are the same with all the large cloud providers. Check their price lists before you promise a sum. ¦ Vidderbuss är påhittat, och alla priser och siffror är valda för undervisning. Principerna är desamma hos alla stora molnleverantörer. Kolla deras prislistor innan du lovar en summa.
+art: A bus on a mountain road under a cloud with servers ¦ En buss på en fjällväg under ett moln med servrar
+fact: 18 000 | {{want to buy in the first minute¦vill köpa första minuten}}
+fact: 6 200 | {{seats¦platser}}
+fact: 09:02 | {{when it crashed last year¦då det kraschade i fjol}}
+fact: 5 {{months¦månader}} | {{until the next release¦till nästa släpp}}
+ref: https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html | AWS Well-Architected | {{Questions to ask about every system in a cloud, whichever provider.¦Frågor att ställa om varje system i ett moln, oavsett leverantör.}}
+ref: https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling | Microsoft: Queue-Based Load Leveling | {{Why a queue saves a system from a rush.¦Varför en kö räddar ett system från en rusning.}}
+ref: https://developer.hashicorp.com/terraform/docs | Terraform | {{Infrastructure as code.¦Infrastruktur som kod.}}
+ref: https://grafana.com/docs/k6/latest/ | k6 | {{The tool for the load test.¦Verktyget till lasttestet.}}
+ref: https://sre.google/workbook/implementing-slos/ | Google SRE: Implementing SLOs | {{How to promise the right level of reliability.¦Hur man lovar lagom pålitlighet.}}
+@@hero
+<path class="gr" d="M0 320V236l90-92 70 66 78-104 96 118 62-58 124 92v62z"/><path class="bx" d="M196 118a34 34 0 0 1 4-68 52 52 0 0 1 98-14 42 42 0 0 1 62 34 26 26 0 0 1-4 48z"/><path class="dk" d="M222 62h40v14h-40zM222 82h40v14h-40zM276 62h40v14h-40zM276 82h40v14h-40z"/><circle class="oo" cx="230" cy="69" r="3"/><circle class="oo" cx="284" cy="89" r="3"/>
+<path class="dk" d="M0 284h520v36H0z"/><path class="ln wl ds" d="M10 303H510"/>
+<path class="oo" d="M96 196h280a24 24 0 0 1 24 24v58H96z"/><path class="bx" d="M112 210h48v34h-48zM170 210h48v34h-48zM228 210h48v34h-48zM286 210h48v34h-48zM344 210h40l8 34h-48z"/><circle class="dk" cx="150" cy="280" r="20"/><circle class="bx" cx="150" cy="280" r="8"/><circle class="dk" cx="340" cy="280" r="20"/><circle class="bx" cx="340" cy="280" r="8"/><path class="ln th" d="M124 188l110-8M130 180l110-8"/><path class="ln or" d="M266 118V160"/>
+@@end
+
++++ Understand the rush ¦ Förstå rusningen
+: Turn "it crashes every year" into numbers, a choice and a sum of money. ¦ Gör om "det kraschar varje år" till siffror, ett val och en summa pengar.
+## bus-the-crash | What happened at 09:02? ¦ Vad hände 09:02? | 25
+The boss says: "We need a bigger server." Perhaps. First you ask for last year's log. The site has 40 visitors a minute on an ordinary day. On October 15 it had 18,000 in one minute. That is 450 times more, during eleven minutes a year. ¦ Chefen säger: "Vi behöver en större server." Kanske. Först ber du att få se förra årets logg. Sajten har 40 besökare i minuten en vanlig dag. Den 15 oktober hade den 18 000 på en minut. Det är 450 gånger mer, under elva minuter om året.
+~~~sh Look at the log from last year, minute by minute: time, requests, errors, seconds per page. ¦ Titta på loggen från i fjol, minut för minut: tid, förfrågningar, fel, sekunder per sida.
+@file release.txt
+08:58 310 0 0.4
+08:59 2900 0 0.9
+09:00 18200 12 6.1
+09:01 17600 4100 28.0
+09:02 16900 16900 60.0
+09:03 15100 15100 60.0
+09:11 9100 9100 60.0
+09:13 240 0 0.5
+@goal Show the file ¦ Visa filen :: out 09:02 16900
+@goal Which minutes had errors? Print only the time, where column 3 is over 0 ¦ Vilka minuter hade fel? Skriv bara tiden, där kolumn 3 är över 0 :: only 09:00|09:01|09:02|09:03|09:11
+@goal What is the highest number of requests in one minute? ¦ Vad är det högsta antalet förfrågningar på en minut? :: only 18200
+@solution
+cat release.txt
+awk '$3>0 {print $1}' release.txt
+awk '{print $2}' release.txt | sort -n | tail -1
+~~~
+~~~calc Turn the rush into something you can build for. ¦ Gör rusningen till något du kan bygga för.
+18,200 requests in a minute, per second? ¦ 18 200 förfrågningar på en minut, per sekund? = 303 ± 1
+Every person loads 5 pages to buy. How many page views in total for 18,000 people? ¦ Varje person laddar 5 sidor för att köpa. Hur många sidvisningar totalt för 18 000 personer? = 90000 ± 0
+6,200 seats and 18,000 who want one. How many percent can be satisfied? ¦ 6 200 platser och 18 000 som vill ha. Hur många procent kan bli nöjda? = 34.4 ± 0.2 %
+~~~
+? Two thirds will not get a seat even if everything works. What does that mean for you? ¦ Två tredjedelar får ingen plats även om allt fungerar. Vad betyder det för dig?
+- Nothing, it is not a technical question ¦ Inget, det är ingen teknisk fråga
++ They must quickly get a clear and fair "sold out", otherwise they keep on reloading the page ¦ De måste snabbt få ett tydligt och rättvist "slutsålt", annars fortsätter de att ladda om sidan
+- Buy more buses ¦ Köp fler bussar
+= Those who do not get an answer press again. A large part of the rush is people who do not know what is happening. ¦ De som inte får svar trycker igen. En stor del av rusningen är människor som inte vet vad som händer.
+### Write what "good" means ¦ Skriv vad "bra" betyder
+~~~sort Something to build for | Just a wish ¦ Något att bygga för | Bara en önskan
+19 of 20 pages within 2 seconds, at 300 a second ¦ 19 av 20 sidor inom 2 sekunder, vid 300 i sekunden = 1
+No seat is sold twice ¦ Ingen plats säljs två gånger = 1
+It must never go down ¦ Det får aldrig gå ner = 2
+At most 15 minutes of bookings are lost in a disaster ¦ Högst 15 minuters bokningar går förlorade vid en katastrof = 1
+The cost is at most 9,000 kr a month on average ¦ Kostnaden är högst 9 000 kr i månaden i snitt = 1
+A modern solution ¦ En modern lösning = 2
+~~~
+@@form goals | {{Form: goals and limits for the move¦Blankett: mål och gränser för flytten}}
+### {{What it has to manage¦Vad den måste klara}}
+| {{Question¦Fråga}} | {{Today¦I dag}} | {{Goal¦Mål}} | {{How do we measure?¦Hur mäter vi?}} |
+| {{Requests per second at the peak¦Förfrågningar per sekund på toppen}} | . | . | . |
+| {{Time per page for 19 of 20¦Tid per sida för 19 av 20}} | . | . | . |
+| {{Longest time down¦Längsta tid nere}} | . | . | . |
+| {{How much data may be lost?¦Hur mycket data får gå förlorad?}} | . | . | . |
+| {{Cost per month¦Kostnad per månad}} | . | . | . |
+### {{What may not change¦Vad som inte får ändras}}
+| {{Date, agreement, law¦Datum, avtal, lag}} | {{Why¦Varför}} |
+| {{The release is on October 15 at 09:00¦Släppet är 15 oktober klockan 09:00}} | . |
+| . | . |
+@@end
+## bus-choose-path | Move, rebuild or buy? ¦ Flytta, bygga om eller köpa? | 20
+The program is seven years old and works well for 364 days. You have five months. If you rebuild everything you will not be ready. If you only lift the same machine to a cloud, it will crash there instead, for more money. ¦ Programmet är sju år gammalt och fungerar bra i 364 dagar. Du har fem månader. Bygger du om allt blir du inte klar. Lyfter du bara samma maskin till ett moln kraschar den där i stället, för mer pengar.
+| {{Way¦Väg}} | {{Time¦Tid}} | {{Manages the rush?¦Klarar rusningen?}} | {{Risk¦Risk}} |
+| {{Same machine in the cloud¦Samma maskin i molnet}} | {{3 weeks¦3 veckor}} | {{no¦nej}} | {{the same crash¦samma krasch}} |
+| {{Small changes, use ready-made services¦Små ändringar, använd färdiga tjänster}} | {{3–4 months¦3–4 månader}} | {{yes¦ja}} | {{moderate¦lagom}} |
+| {{Write everything anew¦Skriv allt på nytt}} | {{a year¦ett år}} | {{perhaps¦kanske}} | {{misses the date¦missar datumet}} |
+| {{Buy a ready-made ticket system¦Köp ett färdigt biljettsystem}} | {{4–6 months¦4–6 månader}} | {{yes¦ja}} | {{fee per ticket, less control¦avgift per biljett, mindre kontroll}} |
+You choose number two. The program is packed in containers and changed in two places only: it must not store anything on its own disk, and the purchase goes through a queue. The database, the queue and the storage are bought as services. ¦ Du väljer nummer två. Programmet packas i containrar och ändras på bara två ställen: det får inte spara något på sin egen disk, och köpet går genom en kö. Databasen, kön och lagringen köps som tjänster.
+~~~sort We do it | The cloud provider does it ¦ Det gör vi | Det gör molnleverantören
+Replace a broken disk in the database ¦ Byta en trasig disk i databasen = 2
+Decide who may read the customers' names ¦ Bestämma vem som får läsa kundernas namn = 1
+Update our own program when a hole is found ¦ Uppdatera vårt eget program när ett hål hittas = 1
+Lock the doors of the data hall ¦ Låsa dörrarna till datahallen = 2
+Test that a backup can be restored ¦ Prova att en backup går att återläsa = 1
+~~~
+? Why must the containers not store anything on their own disk? ¦ Varför får containrarna inte spara något på sin egen disk?
+- The disk is too small ¦ Disken är för liten
++ There will be between 2 and 20 of them, they come and go, and the next page may be served by another one ¦ De blir mellan 2 och 20 stycken, de kommer och går, och nästa sida kan komma från en annan
+- It is forbidden in the cloud ¦ Det är förbjudet i molnet
+= Uploaded pictures go in object storage, logins in a shared cache and bookings in the database. Then any container at all can be thrown away. ¦ Uppladdade bilder ligger i objektlagring, inloggningar i en delad cache och bokningar i databasen. Då går vilken container som helst att kasta.
+? In which region should the data be? ¦ I vilken region ska datan ligga?
+- The cheapest one in the world ¦ Den billigaste i världen
++ In the EU, close to the customers, and where all the services you need exist ¦ I EU, nära kunderna, och där alla tjänster du behöver finns
+- It does not matter ¦ Det spelar ingen roll
+= The customers' names and phone numbers are personal data. Write down the choice and the reason, someone will ask. ¦ Kundernas namn och telefonnummer är personuppgifter. Skriv ner valet och skälet, någon kommer att fråga.
+> Write important choices on half a page each: what you chose, what you rejected and why. In a year somebody will ask "why didn't you just …?", and that somebody may be you. ¦ Skriv viktiga val på en halv sida var: vad ni valde, vad ni valde bort och varför. Om ett år frågar någon "varför gjorde ni inte bara …?", och det kan vara du själv.
+## bus-the-budget | What will it cost? ¦ Vad kommer det att kosta? | 25
+In the cupboard, the server cost nothing "extra". In the cloud a bill comes every month, and it depends on what you do. The boss wants one figure. Give two: an ordinary month, and October. ¦ I skåpet kostade servern inget "extra". I molnet kommer en räkning varje månad, och den beror på vad du gör. Chefen vill ha en siffra. Ge två: en vanlig månad, och oktober.
+@@file prices.csv | {{Prices to calculate with, made up¦Priser att räkna med, påhittade}}
+{{Service;Unit;Price kr¦Tjänst;Enhet;Pris kr}}
+{{Container;per hour;0.62¦Container;per timme;0.62}}
+{{Database with standby;per month;2450¦Databas med reserv;per månad;2450}}
+{{Load balancer;per month;260¦Lastbalanserare;per månad;260}}
+{{Traffic out;per GB;0.95¦Trafik ut;per GB;0.95}}
+{{Storage;per GB and month;0.25¦Lagring;per GB och månad;0.25}}
+{{Queue;per million messages;4.50¦Kö;per miljon meddelanden;4.50}}
+@@end
+~~~calc An ordinary month has 730 hours. ¦ En vanlig månad har 730 timmar.
+2 containers all month at 0.62 kr per hour ¦ 2 containrar hela månaden à 0,62 kr per timme = 905 ± 1 kr
+Database 2,450, load balancer 260, 400 GB traffic at 0.95 ¦ Databas 2 450, lastbalanserare 260, 400 GB trafik à 0,95 = 3090 ± 1 kr
+20 containers during 3 hours on the release day ¦ 20 containrar i 3 timmar på släppdagen = 37.2 ± 0.1 kr
+20 containers all year round instead, per month ¦ 20 containrar året runt i stället, per månad = 9052 ± 1 kr
+~~~
+There is the whole idea of the cloud in four lines: the rush costs 37 kronor if you only pay for it while it lasts. ¦ Där är hela idén med molnet på fyra rader: rusningen kostar 37 kronor om du bara betalar för den medan den pågår.
+~~~py Write `month(containers, gb, extra)` that gives the cost for a month in whole kronor. `containers` run all month, `extra` is a list of (number, hours) for more containers. ¦ Skriv `month(containers, gb, extra)` som ger kostnaden för en månad i hela kronor. `containers` kör hela månaden, `extra` är en lista med (antal, timmar) för fler containrar.
+HOUR, DATABASE, BALANCER, GB = 0.62, 2450, 260, 0.95
+
+def month(containers, gb, extra=()):
+    return 0
+
+print("ordinary:", month(2, 400))
+print("October: ", month(2, 1500, [(18, 3), (4, 48)]))
+--- check
+EQ('month(2, 400)', 3995)
+EQ('month(2, 1500, [(18, 3), (4, 48)])', 5193)
+EQ('month(20, 400)', 12142)
+--- solution
+HOUR, DATABASE, BALANCER, GB = 0.62, 2450, 260, 0.95
+
+def month(containers, gb, extra=()):
+    hours = containers * 730 + sum(n * h for n, h in extra)
+    return round(hours * HOUR + DATABASE + BALANCER + gb * GB)
+
+print("ordinary:", month(2, 400))
+print("October: ", month(2, 1500, [(18, 3), (4, 48)]))
+~~~
+? What is the first thing you do in the new cloud account, before you create a single server? ¦ Vad är det första du gör i det nya molnkontot, innan du skapar en enda server?
+- Choose a nice name ¦ Väljer ett fint namn
++ Second factor on the owner's account, and a budget that sends an alarm at 50, 80 and 100 % ¦ Andra faktor på ägarkontot, och en budget som larmar vid 50, 80 och 100 %
+- Order the largest database ¦ Beställer den största databasen
+= The two most expensive mistakes are a stolen account and something forgotten that is still running. Both are stopped on the first day, or not at all. ¦ De två dyraste misstagen är ett stulet konto och något bortglömt som fortfarande kör. Båda stoppas första dagen, eller inte alls.
++++ Build it as code ¦ Bygg det som kod
+: Everything is written in files, so that you can read it, review it and build it again. ¦ Allt skrivs i filer, så att du kan läsa det, granska det och bygga det igen.
+## bus-the-drawing | The drawing ¦ Ritningen | 20
+Draw before you build. Two rules decide almost everything: only the load balancer can be reached from the internet, and everything exists in two **zones**, so that a fire in one data hall does not stop the buses. ¦ Rita innan du bygger. Två regler avgör nästan allt: bara lastbalanseraren kan nås från internet, och allt finns i två **zoner**, så att en brand i en datahall inte stoppar bussarna.
+@@draw 860 420 | {{Drawing of the booking system in the cloud¦Ritning över bokningssystemet i molnet}} | {{Follow a purchase: in at the top, through the queue (the orange lines from web to seller), down in the database. The dashed line is the copy that takes over if zone A disappears.¦Följ ett köp: in överst, genom kön (de orange linjerna från webb till säljare), ner i databasen. Den streckade linjen är kopian som tar över om zon A försvinner.}}
+b 330 10 200 50 | {{Buyers¦Köpare}}
+b 330 90 200 56 dk | {{Load balancer¦Lastbalanserare}} | {{the only way in¦enda vägen in}}
+r 20 170 400 240 | {{Zone A¦Zon A}}
+r 440 170 400 240 | {{Zone B¦Zon B}}
+b 50 220 150 60 | {{Web¦Webb}} | 1–10
+b 240 220 150 60 | {{Seller¦Säljare}} | {{takes from queue¦tar ur kön}}
+b 660 220 150 60 | {{Web¦Webb}} | 1–10
+b 470 220 150 60 | {{Seller¦Säljare}} | {{takes from queue¦tar ur kön}}
+b 240 330 150 60 dk | {{Database¦Databas}}
+b 470 330 150 60 | {{Database¦Databas}} | {{standby¦reserv}}
+l or | M430 60V90
+l or | M200 250H240
+l or | M660 250H620
+l | M330 118H125V220
+l | M530 118H735V220
+l | M315 280V330
+l | M545 280V310H350V330
+l ds | M390 360H470
+@@end
+~~~sort Reached from the internet | Only from inside ¦ Nås från internet | Bara inifrån
+Load balancer ¦ Lastbalanserare = 1
+Database ¦ Databas = 2
+The containers with the web program ¦ Containrarna med webbprogrammet = 2
+The queue ¦ Kön = 2
+~~~
+~~~calc How likely is it that everything is up? ¦ Hur troligt är det att allt är uppe?
+One zone is up 99.5 % of the time. How often are both down at once, in percent, if they fail independently? ¦ En zon är uppe 99,5 % av tiden. Hur ofta är båda nere samtidigt, i procent, om de går ner oberoende av varandra? = 0.0025 ± 0.0001 %
+Balancer 99.99 %, web 99.99 %, database 99.95 %, one after another. Altogether? ¦ Lastbalanserare 99,99 %, webb 99,99 %, databas 99,95 %, efter varandra. Tillsammans? = 99.93 ± 0.005 %
+~~~
+? The two containers in zone A and B are both started from the same faulty version. What do the zones help? ¦ De två containrarna i zon A och B startas från samma felaktiga version. Vad hjälper zonerna?
+- Everything ¦ Allt
++ Nothing. Zones protect against broken halls, not against your own mistakes ¦ Inget. Zoner skyddar mot trasiga hallar, inte mot egna misstag
+- Half ¦ Hälften
+= Against your own mistakes you need something else: tests, small steps and a quick way back. ¦ Mot egna misstag behövs annat: tester, små steg och en snabb väg tillbaka.
+## bus-as-code | Read the plan before you say yes ¦ Läs planen innan du säger ja | 25
+The drawing becomes files. Terraform compares the files with what exists and shows a **plan**: what will be created, changed and destroyed. Reading that plan is the most important habit in the whole project. ¦ Ritningen blir filer. Terraform jämför filerna med det som finns och visar en **plan**: vad som skapas, ändras och förstörs. Att läsa den planen är den viktigaste vanan i hela projektet.
+@@file main.tf show | {{Part of the drawing as code¦En del av ritningen som kod}}
+variable "db_password" {
+  type      = string
+  sensitive = true
+}
+
+resource "aws_db_instance" "booking" {
+  identifier                = "booking"
+  engine                    = "postgres"
+  instance_class            = "db.t4g.medium"
+  allocated_storage         = 50
+  multi_az                  = true
+  storage_encrypted         = true
+  backup_retention_period   = 14
+  deletion_protection       = true
+  skip_final_snapshot       = false
+  final_snapshot_identifier = "booking-last"
+  username                  = "booking"
+  password                  = var.db_password
+  publicly_accessible       = false
+}
+
+resource "aws_sqs_queue" "purchase" {
+  name                       = "purchase.fifo"
+  fifo_queue                 = true
+  visibility_timeout_seconds = 30
+  message_retention_seconds  = 86400
+}
+
+resource "aws_budgets_budget" "month" {
+  name         = "booking-month"
+  budget_type  = "COST"
+  limit_amount = "900"
+  limit_unit   = "USD"
+  time_unit    = "MONTHLY"
+}
+@@end
+~~~fill Read the file. ¦ Läs filen.
+Which line places a standby copy in the other zone? ¦ Vilken rad lägger en reservkopia i den andra zonen? = multi_az|multi_az = true|multi_az=true
+How many days are the backups kept? ¦ Hur många dagar sparas backuperna? = 14
+Which line stops someone from deleting the database by mistake? ¦ Vilken rad hindrar någon från att radera databasen av misstag? = deletion_protection|deletion_protection = true|deletion_protection=true
+~~~
+~~~sh A colleague wanted to give the database user a nicer name. Read the plan before you approve it. ¦ En kollega ville ge databasens användare ett finare namn. Läs planen innan du godkänner den.
+@file change.txt
+-  username = "booking"
++  username = "vidderbuss"
+@cmd terraform plan
+aws_db_instance.booking must be replaced
+-/+ resource "aws_db_instance" "booking" {
+      ~ username = "booking" -> "vidderbuss"   # forces replacement
+    }
+Plan: 1 to add, 0 to change, 1 to destroy.
+@fail terraform apply.*
+Stopped by the reviewer: read the last line of the plan once more.
+@cmd git checkout main\.tf
+Updated 1 path from the index
+@cmd terraform plan | after git checkout
+No changes. Your infrastructure matches the configuration.
+@goal See what has been changed: `cat change.txt` ¦ Se vad som har ändrats: `cat change.txt` :: ran change.txt
+@goal Run `terraform plan` ¦ Kör `terraform plan` :: out 1 to destroy
+@goal Take back the change with `git checkout main.tf` ¦ Ta tillbaka ändringen med `git checkout main.tf` :: ran git checkout
+@goal The plan should be empty ¦ Planen ska vara tom :: out No changes
+@solution
+cat change.txt
+terraform plan
+git checkout main.tf
+terraform plan
+~~~
+? "Plan: 1 to add, 0 to change, 1 to destroy." What does it mean for a database? ¦ "Plan: 1 to add, 0 to change, 1 to destroy." Vad betyder det för en databas?
+- The user gets a new name ¦ Användaren får ett nytt namn
++ The old one is deleted with all bookings, and an empty one is created ¦ Den gamla raderas med alla bokningar, och en tom skapas
+- Nothing will happen ¦ Inget händer
+= The word "destroy" on something that stores data means: stop, wake a colleague. ¦ Ordet "destroy" på något som sparar data betyder: stanna, väck en kollega.
+## bus-the-seat | The same seat, two buyers ¦ Samma plats, två köpare | 25
+Last year, seat 14B on the Friday bus was sold twice. Two containers looked at the same time: "is 14B free?" Both got the answer yes. Both sold. To look first and then write is always wrong when more than one does it. Let the database do both in **one** step. ¦ I fjol såldes plats 14B på fredagsbussen två gånger. Två containrar tittade samtidigt: "är 14B ledig?" Båda fick svaret ja. Båda sålde. Att först titta och sedan skriva är alltid fel när flera gör det. Låt databasen göra båda i **ett** steg.
+~~~py Write `buy(seat, who)` so that it gives back `True` for the one who got the seat and `False` for everyone else. Use **one** `UPDATE` with a condition, and look at `rowcount`. ¦ Skriv `buy(seat, who)` så att den ger tillbaka `True` för den som fick platsen och `False` för alla andra. Använd **en** `UPDATE` med villkor, och titta på `rowcount`.
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE seat (name TEXT PRIMARY KEY, buyer TEXT)")
+db.executemany("INSERT INTO seat VALUES (?, NULL)", [("14A",), ("14B",), ("15A",)])
+
+def buy(seat, who):
+    free = db.execute("SELECT buyer FROM seat WHERE name = ?", (seat,)).fetchone()
+    # another container can come in between here ¦ en annan container kan hinna emellan här
+    db.execute("UPDATE seat SET buyer = ? WHERE name = ?", (who, seat))
+    return True
+
+print(buy("14B", "Mira"), buy("14B", "Jon"))
+print(db.execute("SELECT * FROM seat").fetchall())
+--- check
+db.execute("UPDATE seat SET buyer = NULL")
+EQ('buy("14B", "Mira")', True)
+EQ('buy("14B", "Jon")', False)
+EQ('db.execute("SELECT buyer FROM seat WHERE name = \'14B\'").fetchone()[0]', "Mira")
+EQ('buy("99Z", "Jon")', False)
+assert "SELECT buyer" not in src.split("def buy")[1].split("print(")[0], "SELECT + UPDATE = 2"
+--- solution
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE seat (name TEXT PRIMARY KEY, buyer TEXT)")
+db.executemany("INSERT INTO seat VALUES (?, NULL)", [("14A",), ("14B",), ("15A",)])
+
+def buy(seat, who):
+    done = db.execute("UPDATE seat SET buyer = ? WHERE name = ? AND buyer IS NULL", (who, seat))
+    return done.rowcount == 1
+
+print(buy("14B", "Mira"), buy("14B", "Jon"))
+print(db.execute("SELECT * FROM seat").fetchall())
+~~~
+### Pressing twice ¦ Att trycka två gånger
+The page is slow, so Mira presses "pay" three times. The queue may also deliver the same message twice, that is how many queues work. The purchase therefore gets a number of its own when the page is opened. The same number once more gives the same answer, not a new purchase. It is called being **idempotent**. ¦ Sidan är seg, så Mira trycker "betala" tre gånger. Kön kan också leverera samma meddelande två gånger, så fungerar många köer. Köpet får därför ett eget nummer redan när sidan öppnas. Samma nummer en gång till ger samma svar, inte ett nytt köp. Det kallas att vara **idempotent**.
+~~~py Write `pay(number, kr)`. The first time, the card is charged and the receipt is saved. If the same number comes again, the saved receipt is given back without charging. ¦ Skriv `pay(number, kr)`. Första gången dras pengarna och kvittot sparas. Kommer samma nummer igen ges det sparade kvittot tillbaka utan att något dras.
+charged = []
+receipts = {}
+
+def pay(number, kr):
+    charged.append(kr)
+    return f"receipt {len(charged)}: {kr} kr"
+
+for i in range(3):
+    print(pay("k-771", 849))
+print("charged", sum(charged), "kr")
+--- check
+charged.clear(); receipts.clear()
+EQ('[pay("k-1", 849), pay("k-1", 849), pay("k-2", 499), pay("k-1", 849)]', ["receipt 1: 849 kr", "receipt 1: 849 kr", "receipt 2: 499 kr", "receipt 1: 849 kr"])
+EQ('sum(charged)', 1348)
+--- solution
+charged = []
+receipts = {}
+
+def pay(number, kr):
+    if number not in receipts:
+        charged.append(kr)
+        receipts[number] = f"receipt {len(charged)}: {kr} kr"
+    return receipts[number]
+
+for i in range(3):
+    print(pay("k-771", 849))
+print("charged", sum(charged), "kr")
+~~~
+? The money has been charged but the container dies before the receipt is saved. What protects the customer? ¦ Pengarna är dragna men containern dör innan kvittot sparats. Vad skyddar kunden?
+- Luck ¦ Tur
++ The payment company gets the same purchase number, so a new attempt is recognised there too ¦ Betalföretaget får samma köpnummer, så ett nytt försök känns igen där också
+- The customer has to call ¦ Kunden får ringa
+= The number must follow the purchase all the way. That is why it is made at the beginning and not at the end. ¦ Numret måste följa köpet hela vägen. Därför skapas det i början och inte i slutet.
++++ Handle the rush ¦ Klara rusningen
+: A line, more hands and a dress rehearsal with 18,000 pretend people. ¦ En kö, fler händer och ett genrep med 18 000 låtsasmänniskor.
+## bus-the-waiting-room | A line is better than a crash ¦ En kö är bättre än en krasch | 25
+A shop with a queue ticket never collapses. It just takes longer. You do the same: whoever comes gets a number and a page that says "you are number 4,112, about 7 minutes". The page is so light that it can be shown to a million people. Behind it, the sellers work at an even pace. ¦ En butik med nummerlapp kollapsar aldrig. Det tar bara längre tid. Du gör likadant: den som kommer får ett nummer och en sida som säger "du är nummer 4 112, ungefär 7 minuter". Sidan är så lätt att den kan visas för en miljon människor. Bakom den arbetar säljarna i jämn takt.
+~~~calc How long is the line? ¦ Hur lång blir kön?
+One seller handles 2 purchases per second. How many per minute with 5 sellers? ¦ En säljare klarar 2 köp i sekunden. Hur många per minut med 5 säljare? = 600 ± 0
+18,000 come at once. How long does the last one wait? ¦ 18 000 kommer på en gång. Hur länge väntar den sista? = 30 ± 0 min
+But the 6,200 seats are gone after how many minutes? ¦ Men de 6 200 platserna är slut efter hur många minuter? = 10.3 ± 0.1 min
+~~~
+~~~py Simulate the line. Every minute `arrivals[i]` people come and at most `speed` are served. Give back the longest line and the number of minutes until it is empty. ¦ Simulera kön. Varje minut kommer `arrivals[i]` personer och högst `speed` blir betjänade. Ge tillbaka den längsta kön och antalet minuter tills den är tom.
+def queue(arrivals, speed):
+    longest = minutes = 0
+    return longest, minutes
+
+print(queue([18000, 2000, 500], 600))
+print(queue([18000, 2000, 500], 2400))
+--- check
+EQ('queue([100], 50)', (50, 2))
+EQ('queue([18000, 2000, 500], 600)', (18800, 35))
+EQ('queue([18000, 2000, 500], 2400)', (15600, 9))
+EQ('queue([10, 10, 10], 20)', (0, 3))
+--- solution
+def queue(arrivals, speed):
+    line = longest = minutes = 0
+    while minutes < len(arrivals) or line > 0:
+        if minutes < len(arrivals):
+            line += arrivals[minutes]
+        line = max(0, line - speed)
+        longest = max(longest, line)
+        minutes += 1
+    return longest, minutes
+
+print(queue([18000, 2000, 500], 600))
+print(queue([18000, 2000, 500], 2400))
+~~~
+? Should number 6,500 in the line be told straight away that the seats will probably run out? ¦ Ska nummer 6 500 i kön få veta direkt att platserna troligen tar slut?
+- No, it makes people angry ¦ Nej, det gör folk arga
++ Yes. An honest message after ten seconds is better than a no after ten minutes ¦ Ja. Ett ärligt besked efter tio sekunder är bättre än ett nej efter tio minuter
+- It is not a question for us ¦ Det är inte vår fråga
+= And they can put themselves on a waiting list. Then the boss knows how many buses to add, which is worth more than the whole server. ¦ Och de kan ställa sig på en väntelista. Då vet chefen hur många bussar som behövs till, vilket är värt mer än hela servern.
+> To let people in at 09:00 in the order they came from 08:00 rewards those who sit up at night. Vidderbuss chose to draw lots among all who were in place at 09:00. It is a question of fairness, and it was the company's to answer. ¦ Att släppa in folk 09:00 i den ordning de kom från 08:00 gynnar dem som sitter uppe. Vidderbuss valde att lotta mellan alla som var på plats 09:00. Det är en rättvisefråga, och det var företagets att svara på.
+## bus-more-hands | More hands when it is needed ¦ Fler händer när det behövs | 20
+**Autoscaling** adds containers when the load rises and removes them afterwards. But it takes about two minutes before a new one is ready: discover, start, warm up. The rush at 09:00 takes one second. So you use both: a schedule for what you know, and automatic for what you do not. ¦ **Autoskalning** lägger till containrar när belastningen stiger och tar bort dem efteråt. Men det tar ungefär två minuter innan en ny är redo: upptäck, starta, värm upp. Rusningen klockan 09:00 tar en sekund. Därför använder du båda: ett schema för det du vet, och automatik för det du inte vet.
+~~~py Write `wanted(now, load)`: how many containers should there be, if each should be at about 60 % load? `load` is the average now, in percent. Round up, never fewer than 2 and never more than 20. ¦ Skriv `wanted(now, load)`: hur många containrar ska det vara, om var och en ska ligga på ungefär 60 % belastning? `load` är snittet nu, i procent. Avrunda uppåt, aldrig färre än 2 och aldrig fler än 20.
+import math
+
+def wanted(now, load):
+    return now
+
+for now, load in ((2, 20), (4, 90), (10, 95), (20, 100)):
+    print(now, load, "->", wanted(now, load))
+--- check
+EQ('wanted(4, 90)', 6)
+EQ('wanted(2, 20)', 2)
+EQ('wanted(10, 95)', 16)
+EQ('wanted(20, 100)', 20)
+EQ('wanted(10, 12)', 2)
+EQ('wanted(6, 60)', 6)
+--- solution
+import math
+
+def wanted(now, load):
+    return min(20, max(2, math.ceil(now * load / 60)))
+
+for now, load in ((2, 20), (4, 90), (10, 95), (20, 100)):
+    print(now, load, "->", wanted(now, load))
+~~~
+~~~order The morning of October 15. ¦ Morgonen den 15 oktober.
+07:00 No more changes, everybody knows their role ¦ 07:00 Inga fler ändringar, alla vet sin roll
+08:00 Schedule: go up to 20 containers ¦ 08:00 Schema: gå upp till 20 containrar
+08:30 The waiting room opens ¦ 08:30 Väntrummet öppnar
+09:00 The sale begins, 600 a minute are let in ¦ 09:00 Försäljningen börjar, 600 i minuten släpps in
+09:15 Look at errors, line and sold seats, then raise the pace ¦ 09:15 Titta på fel, kö och sålda platser, höj sedan takten
+12:00 Automatic again, down towards 2 ¦ 12:00 Automatik igen, ner mot 2
+~~~
+? You increase from 5 to 20 sellers, and everything becomes **slower**. Why? ¦ Du ökar från 5 till 20 säljare, och allt blir **långsammare**. Varför?
+- The cloud is full ¦ Molnet är fullt
++ They all press on the same database, which now is the bottleneck ¦ Alla trycker på samma databas, som nu är flaskhalsen
+- The sellers disturb the buyers ¦ Säljarna stör köparna
+= Scaling moves the bottleneck, it does not remove it. Where it has moved, the load test will show. ¦ Skalning flyttar flaskhalsen, den tar inte bort den. Vart den har flyttat visar lasttestet.
+## bus-load-test | Eighteen thousand pretend people ¦ Arton tusen låtsasmänniskor | 25
+It is August. You let a program play 18,000 buyers against a copy of the system. It is supposed to break. Every fault you find now is one less on October 15. ¦ Det är augusti. Du låter ett program spela 18 000 köpare mot en kopia av systemet. Det är meningen att det ska gå sönder. Varje fel du hittar nu är ett mindre den 15 oktober.
+@@file load.js show | {{The load test, for k6¦Lasttestet, till k6}}
+import http from 'k6/http';
+import { check, sleep } from 'k6';
+
+export const options = {
+  scenarios: {
+    release: {
+      executor: 'ramping-arrival-rate',
+      startRate: 5, timeUnit: '1s',
+      preAllocatedVUs: 2000, maxVUs: 6000,
+      stages: [
+        { target: 5, duration: '1m' },
+        { target: 300, duration: '10s' },
+        { target: 300, duration: '10m' },
+        { target: 5, duration: '1m' },
+      ],
+    },
+  },
+  thresholds: {
+    http_req_duration: ['p(95)<2000'],
+    http_req_failed: ['rate<0.01'],
+  },
+};
+
+export default function () {
+  const r = http.get(`${__ENV.SITE}/trip/fri-0900`);
+  check(r, { 'status 200': (x) => x.status === 200 });
+  sleep(1);
+}
+@@end
+~~~sh Run the test against the copy, find the bottleneck and run again. ¦ Kör provet mot kopian, hitta flaskhalsen och kör igen.
+@cmd k6 run load\.js
+http_req_duration  p(95)=11.4s   threshold p(95)<2000 FAILED
+http_req_failed    rate=7.20%    threshold rate<0.01  FAILED
+@cmd kubectl top pods?
+NAME      CPU    MEMORY
+web-1     22%    310Mi
+web-2     24%    305Mi
+seller-1  11%    180Mi
+@cmd psql -c ["']select state, count\(\*\) from pg_stat_activity group by state["']
+ state   | count
+ active  | 100
+FATAL: sorry, too many clients already (max_connections = 100)
+@cmd kubectl apply -f pooler\.yaml
+deployment/pooler created
+@cmd k6 run load\.js | after apply -f pooler
+http_req_duration  p(95)=1.1s    threshold p(95)<2000 ok
+http_req_failed    rate=0.02%    threshold rate<0.01  ok
+@goal Run the test: `k6 run load.js` ¦ Kör provet: `k6 run load.js` :: out FAILED
+@goal Are the containers tired? `kubectl top pods` ¦ Är containrarna trötta? `kubectl top pods` :: out web-1
+@goal Is the database? `psql -c "select state, count(*) from pg_stat_activity group by state"` ¦ Är databasen det? `psql -c "select state, count(*) from pg_stat_activity group by state"` :: out too many clients
+@goal Put in a connection pooler: `kubectl apply -f pooler.yaml` ¦ Sätt in en anslutningspool: `kubectl apply -f pooler.yaml` :: ran pooler
+@goal Run again ¦ Kör igen :: out p(95)=1.1s
+@solution
+k6 run load.js
+kubectl top pods
+psql -c "select state, count(*) from pg_stat_activity group by state"
+kubectl apply -f pooler.yaml
+k6 run load.js
+~~~
+? The containers were at 24 % when the site was as slow as treacle. What does that teach? ¦ Containrarna låg på 24 % när sajten gick som sirap. Vad lär det?
+- That they are too large ¦ Att de är för stora
++ That low load does not mean all is well: they were waiting for something else ¦ Att låg belastning inte betyder att allt är bra: de väntade på något annat
+- That the test is wrong ¦ Att provet är fel
+= Automatic scaling on processor load would not have started a single container here. Scale on the length of the line instead. ¦ Automatisk skalning på processorn hade inte startat en enda container här. Skala på köns längd i stället.
+? Whom must you ask before you run a test with 300 requests a second? ¦ Vem måste du fråga innan du kör ett prov med 300 förfrågningar i sekunden?
+- Nobody, it is our system ¦ Ingen, det är vårt system
++ The payment company, so that their system is replaced by a pretend one, and check the cloud provider's rules ¦ Betalföretaget, så att deras system ersätts med ett låtsassystem, och kolla molnleverantörens regler
+- The customers ¦ Kunderna
+= Otherwise it is not a test but an attack, on someone who has not agreed. ¦ Annars är det inget prov utan ett angrepp, på någon som inte har sagt ja.
++++ Switch and live with it ¦ Byt och lev med det
+: Rehearse the disaster, move over a little at a time, and look at the first bill. ¦ Öva katastrofen, flytta över lite i taget och titta på första räkningen.
+## bus-recovery | The day someone deletes the wrong table ¦ Dagen då någon raderar fel tabell | 20
+The standby in zone B does not help if someone writes `DELETE FROM booking` without a condition. It copies the mistake in a tenth of a second. For that you need the backup, and you need to have practised. ¦ Reserven i zon B hjälper inte om någon skriver `DELETE FROM booking` utan villkor. Den kopierar misstaget på en tiondels sekund. Då behövs backupen, och att du har övat.
+| {{Accident¦Olycka}} | {{Saved by¦Räddas av}} | {{Time down¦Tid nere}} | {{Lost¦Förlorat}} |
+| {{A container dies¦En container dör}} | {{another one takes over¦en annan tar över}} | 0 | {{nothing¦inget}} |
+| {{Zone A disappears¦Zon A försvinner}} | {{standby in zone B¦reserv i zon B}} | {{1–2 minutes¦1–2 minuter}} | {{nothing¦inget}} |
+| {{Someone deletes the bookings¦Någon raderar bokningarna}} | {{point-in-time restore¦återläsning till en tidpunkt}} | {{about 35 minutes¦ungefär 35 minuter}} | {{up to 5 minutes¦upp till 5 minuter}} |
+| {{The whole account is locked¦Hela kontot låses}} | {{copy in another account, the code in Git¦kopia i ett annat konto, koden i Git}} | {{hours¦timmar}} | {{up to a day¦upp till ett dygn}} |
+~~~calc At 14:07 someone deletes the bookings. At 14:16 it is noticed. ¦ Klockan 14:07 raderar någon bokningarna. Klockan 14:16 märks det.
+You decide at 14:20 and the restore takes 31 minutes. How many minutes after the mistake does it work? ¦ Du bestämmer dig 14:20 och återläsningen tar 31 minuter. Hur många minuter efter misstaget fungerar det? = 44 ± 0 min
+You restore to 14:06. Bookings made between 14:06 and 14:16 have to be found elsewhere. How many minutes is that? ¦ Du återläser till 14:06. Bokningar som gjorts mellan 14:06 och 14:16 måste hittas på annat sätt. Hur många minuter är det? = 10 ± 0 min
+~~~
+? Where can those ten minutes be found? ¦ Var kan de tio minuterna hittas?
+- Nowhere ¦ Ingenstans
++ In the queue and with the payment company, where every purchase has the same number ¦ I kön och hos betalföretaget, där varje köp har samma nummer
+- In the customers' memory ¦ I kundernas minne
+= The purchase number from step 6 pays off here as well. That is how good designs feel. ¦ Köpnumret från steg 6 lönar sig här också. Så känns bra konstruktioner.
+~~~order Practise it for real, on an ordinary Tuesday. ¦ Öva på riktigt, en vanlig tisdag.
+Say what you are going to do, and who may stop the exercise ¦ Säg vad ni ska göra, och vem som får avbryta övningen
+Restore to a **new** database, never on top of the old one ¦ Återläs till en **ny** databas, aldrig ovanpå den gamla
+Count the bookings and look at five of them ¦ Räkna bokningarna och titta på fem av dem
+Point the copy of the program to the new database ¦ Peka kopian av programmet mot den nya databasen
+Write down the time and everything that went wrong ¦ Skriv upp tiden och allt som gick snett
+Remove what you created, otherwise it costs money ¦ Ta bort det ni skapade, annars kostar det pengar
+~~~
+## bus-the-switch | Five percent first ¦ Fem procent först | 25
+It is September. Nobody moves everything at once. First 5 % of the visitors are sent to the new system, then 25, 50 and 100. If the number of errors rises, you send everyone back in one second. That is the point of doing it in small steps. ¦ Det är september. Ingen flyttar allt på en gång. Först skickas 5 % av besökarna till det nya systemet, sedan 25, 50 och 100. Om felen ökar skickar du tillbaka alla på en sekund. Det är hela poängen med små steg.
+~~~py Write `next_step(share, errors_new, errors_old)`. Errors are in percent. If the new one has more than 0.5 percentage points more errors than the old one: 0. Otherwise the next step in 5, 25, 50, 100. ¦ Skriv `next_step(share, errors_new, errors_old)`. Felen är i procent. Om det nya har mer än 0,5 procentenheter fler fel än det gamla: 0. Annars nästa steg i 5, 25, 50, 100.
+STEPS = [5, 25, 50, 100]
+
+def next_step(share, errors_new, errors_old):
+    return 100
+
+for case in ((5, 0.2, 0.3), (25, 1.4, 0.3), (50, 0.4, 0.3), (100, 0.1, 0.3)):
+    print(case, "->", next_step(*case))
+--- check
+EQ('next_step(0, 0, 0)', 5)
+EQ('next_step(5, 0.2, 0.3)', 25)
+EQ('next_step(25, 1.4, 0.3)', 0)
+EQ('next_step(50, 0.4, 0.3)', 100)
+EQ('next_step(100, 0.1, 0.3)', 100)
+EQ('next_step(100, 5.0, 0.3)', 0)
+--- solution
+STEPS = [5, 25, 50, 100]
+
+def next_step(share, errors_new, errors_old):
+    if errors_new - errors_old > 0.5:
+        return 0
+    return next((s for s in STEPS if s > share), 100)
+
+for case in ((5, 0.2, 0.3), (25, 1.4, 0.3), (50, 0.4, 0.3), (100, 0.1, 0.3)):
+    print(case, "->", next_step(*case))
+~~~
+? Both systems sell seats on the same buses during the switch. What must be true? ¦ Båda systemen säljer platser på samma bussar under bytet. Vad måste gälla?
+- They have a database each ¦ De har var sin databas
++ They use the same database, otherwise 14B is sold twice again ¦ De använder samma databas, annars säljs 14B två gånger igen
+- Only one sells on Fridays ¦ Bara ett säljer på fredagar
+= That is why the database is moved first, on a quiet night, and the traffic afterwards. ¦ Därför flyttas databasen först, en lugn natt, och trafiken efteråt.
+~~~sort Turn back | Continue and fix later ¦ Vänd | Fortsätt och rätta senare
+Payments fail for the new ones ¦ Betalningar misslyckas för de nya = 1
+A picture is missing on the contact page ¦ En bild saknas på kontaktsidan = 2
+Confirmations come 20 seconds later than before ¦ Bekräftelser kommer 20 sekunder senare än förut = 2
+A customer sees somebody else's name ¦ En kund ser någon annans namn = 1
+~~~
+## bus-release-day | October 15, 09:00 ¦ 15 oktober klockan 09:00 | 30
+08:59 there are 21,300 in the waiting room. Nobody says anything. At 09:00 the line begins to move. At 09:01 the first tickets are sold. At 09:02 the boss, out of old habit, looks at the cupboard beside the coffee machine. It is switched off. ¦ 08:59 står det 21 300 i väntrummet. Ingen säger något. 09:00 börjar kön röra sig. 09:01 säljs de första biljetterna. 09:02 tittar chefen av gammal vana på skåpet bredvid kaffemaskinen. Det är avstängt.
+~~~sort Watch on the big screen | Look at it later ¦ Följ på storskärmen | Titta på det senare
+Sold seats per minute ¦ Sålda platser per minut = 1
+Percentage of failed purchases ¦ Andel misslyckade köp = 1
+Length of the line ¦ Köns längd = 1
+Memory in container 7 ¦ Minnet i container 7 = 2
+Cost so far this month ¦ Kostnaden hittills i månaden = 2
+~~~
+### The promise ¦ Löftet
+Now you know what the system can do, so now you can promise something: "99.9 % of the purchases succeed, counted per month." The rest is a **budget for errors**. While there is some left you may change things. When it is used up, you repair. ¦ Nu vet du vad systemet klarar, och först nu kan du lova något: "99,9 % av köpen lyckas, räknat per månad." Resten är en **felbudget**. Så länge det finns något kvar får du ändra saker. När den är slut lagar du.
+~~~calc Is the promise kept? ¦ Hålls löftet?
+40,000 purchases in October and the promise is 99.9 %. How many may fail? ¦ 40 000 köp i oktober och löftet är 99,9 %. Hur många får misslyckas? = 40 ± 0
+14 failed on the release day. How many percent of the budget is left? ¦ 14 misslyckades på släppdagen. Hur många procent av budgeten är kvar? = 65 ± 0.5 %
+99.9 % of a month of 30 days: how many minutes may it be down? ¦ 99,9 % av en månad med 30 dagar: hur många minuter får det vara nere? = 43.2 ± 0.1 min
+~~~
+### The first bill ¦ Första räkningen
+The bill for October is 11,300 kr. You had said about 5,200. Look for the difference before the boss does. ¦ Räkningen för oktober är 11 300 kr. Du hade sagt ungefär 5 200. Leta efter skillnaden före chefen.
+~~~sh Find what is expensive. ¦ Hitta det som är dyrt.
+@file bill.csv
+service,tag,kr
+containers,booking,1060
+database,booking,2450
+balancer,booking,260
+traffic,booking,1430
+containers,load-test,3650
+database,load-test,2450
+@goal Which rows are over 2,000 kr? ¦ Vilka rader är över 2 000 kr? :: out load-test
+@goal Add up column 3 for `load-test`: only the number ¦ Summera kolumn 3 för `load-test`: bara talet :: only 6100
+@goal And for `booking` ¦ Och för `booking` :: only 5200
+@solution
+awk -F, 'NR>1 && $3>2000' bill.csv
+awk -F, '$2=="load-test" {s+=$3} END {print s}' bill.csv
+awk -F, '$2=="booking" {s+=$3} END {print s}' bill.csv
+~~~
+? The copy from the load test in August was still running. What is the lasting cure? ¦ Kopian från lasttestet i augusti kördes fortfarande. Vad är det hållbara botemedlet?
+- To remember better ¦ Att minnas bättre
++ Everything gets a tag with owner and last date, and what has passed its date is removed automatically ¦ Allt får en etikett med ägare och slutdatum, och det som gått ut tas bort automatiskt
+- Never test again ¦ Att aldrig testa igen
+= Without the tag you would not have found it so quickly either. Tag everything from the first day. ¦ Utan etiketten hade du inte heller hittat det så fort. Märk allt från första dagen.
+~~~do Hand over to Vidderbuss ¦ Lämna över till Vidderbuss
+- The drawing, one page, that agrees with the code ¦ Ritningen, en sida, som stämmer med koden
+- The code in Git, with two people who can approve changes ¦ Koden i Git, med två personer som kan godkänna ändringar
+- List for the release day, with times and names ¦ Lista för släppdagen, med klockslag och namn
+- "If this happens, do this": the four accidents from step 10 ¦ "Om det här händer, gör så här": de fyra olyckorna från steg 10
+- Date for the next recovery exercise and the next load test ¦ Datum för nästa återställningsövning och nästa lasttest
+- Who gets the bill, and at which sum somebody calls ¦ Vem som får räkningen, och vid vilken summa någon ringer
+~~~
+@@form release-day | {{Form: list for a release day¦Blankett: körlista för en släppdag}}
+### {{Roles¦Roller}}
+| {{Role¦Roll}} | {{Name¦Namn}} | {{Phone¦Telefon}} |
+| {{Leads and decides¦Leder och bestämmer}} | . | . |
+| {{Does the technical work¦Gör det tekniska}} | . | . |
+| {{Writes to the customers¦Skriver till kunderna}} | . | . |
+| {{Keeps the diary¦För dagboken}} | . | . |
+### {{Times¦Tider}}
+| {{Time¦Tid}} | {{What¦Vad}} | {{Done¦Klart}} |
+| . | . | . |
+| . | . | . |
+| . | . | . |
+### {{When do we turn back?¦När vänder vi?}}
+| {{What we see¦Det vi ser}} | {{Limit¦Gräns}} | {{What we do¦Det vi gör}} |
+| {{Failed purchases¦Misslyckade köp}} | . | . |
+| {{Time per page¦Tid per sida}} | . | . |
+| . | . | . |
+@@end
+> The boss kept the server from the cupboard. It holds up the coffee machine now, and that is a job it handles without problems. ¦ Chefen behöll servern från skåpet. Nu står kaffemaskinen på den, och det är ett jobb den klarar utan problem.

@@ -6,7 +6,7 @@ files = list(D.rglob('*.html'))
 with concurrent.futures.ThreadPoolExecutor(8) as pool: texts = list(pool.map(lambda f: f.read_text(encoding='utf-8'), files))
 for f, t in zip(files, texts):
     q = f.relative_to(D).parts; P[(q[0], '/' + '/'.join(q[1:-1] + ('' if f.stem == 'index' else f.stem,)))] = t
-SRC = {l.split(' | ')[0].strip() for l in open(pathlib.Path(__file__).parent / 'content/ship/references.txt', encoding='utf-8')} | {f'https://www.youtube.com/watch?v={i}' for i in __import__('ship').YT}   # sources of the ship project
+SRC = {l.split(' | ')[0].strip() for l in open(pathlib.Path(__file__).parent / 'content/ship/references.txt', encoding='utf-8')} | {f'https://www.youtube.com/watch?v={i}' for i in __import__('ship').YT} | __import__('case').refs()   # sources of the ship project and the case projects
 def other(p): return (p[3:] if p.startswith('/sv/') else '/sv' + p)
 def say(*a):
     global bad; bad += 1; print(*a)

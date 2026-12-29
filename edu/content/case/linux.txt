@@ -1,0 +1,623 @@
+slug: newspaper-project
+name: The newspaper whose server nobody knows ¦ Tidningen vars server ingen känner till
+tag: Newspaper project ¦ Tidningsprojektet
+title: Linux project: take over and rescue a newspaper's web server ¦ Linuxprojekt: ta över och rädda en tidnings webbserver
+desc: A real-life Linux project in 11 steps: take over an unknown server, close holes, fix nginx and certificates, test the backup, survive a rush and move. ¦ Ett Linuxprojekt som på riktigt i 11 steg: ta över en okänd server, stäng hål, rätta nginx och certifikat, prova backupen, klara en rusning och flytta.
+lead: Näsuddsposten has 40,000 readers a day and one server. Pelle, who built it, quit in the spring and does not answer the phone. All you get is a note with an IP address, a user name and the words "don't touch anything". Now it is yours. ¦ Näsuddsposten har 40 000 läsare om dagen och en enda server. Pelle, som byggde den, slutade i våras och svarar inte i telefon. Det enda du får är en lapp med en ip-adress, ett användarnamn och orden "rör inget". Nu är den din.
+short: One server, 40,000 readers a day and the only person who understood it has left. In 11 steps you find out what it does, make it safe and move it, without the paper going dark. ¦ En server, 40 000 läsare om dagen, och den enda som förstod den har slutat. I 11 steg tar du reda på vad den gör, gör den säker och flyttar den, utan att tidningen släcks ner.
+tile: Take over an unknown server, make it safe and move it while 40,000 people read. ¦ Ta över en okänd server, gör den säker och flytta den medan 40 000 läser.
+can: Map an unknown server without breaking it; Find and close logins and ports that should not be there; Read and correct nginx, certificates and services; Prove that a backup can be restored; Work through a night alarm calmly; Move a busy site to a new server in minutes ¦ Kartlägga en okänd server utan att förstöra den; Hitta och stänga inloggningar och portar som inte ska finnas; Läsa och rätta nginx, certifikat och tjänster; Bevisa att en backup går att återläsa; Ta ett nattlarm med lugn; Flytta en välbesökt sajt till en ny server på minuter
+need: the terminal, files and permissions. The levels Start and Foundation are enough. ¦ terminalen, filer och rättigheter. Nivåerna Start och Grund räcker.
+note: Näsuddsposten is made up, and all addresses and numbers are chosen for teaching. Only work on servers that you have been given permission to work on. ¦ Näsuddsposten är påhittad, och alla adresser och siffror är valda för undervisning. Arbeta bara på servrar som du har fått tillstånd att arbeta på.
+art: A newspaper page beside a rack with a single server ¦ En tidningssida bredvid ett rack med en enda server
+fact: 40 000 | {{readers a day¦läsare om dagen}}
+fact: 1 | {{server, no spare¦server, ingen reserv}}
+fact: 1 187 {{days¦dagar}} | {{since the last restart¦sedan senaste omstarten}}
+fact: 0 | {{pages of documentation¦sidor dokumentation}}
+ref: https://documentation.ubuntu.com/server/ | Ubuntu Server | {{The official guide to Ubuntu as a server.¦Den officiella guiden till Ubuntu som server.}}
+ref: https://nginx.org/en/docs/http/ngx_http_proxy_module.html | nginx: proxy | {{Every setting for passing on traffic and for caching.¦Alla inställningar för att skicka vidare trafik och för cache.}}
+ref: https://letsencrypt.org/docs/ | Let's Encrypt | {{How free certificates work and are renewed.¦Hur gratis certifikat fungerar och förnyas.}}
+ref: https://www.postgresql.org/docs/current/backup-dump.html | PostgreSQL: pg_dump | {{Backup of a database, and how it is read back.¦Backup av en databas, och hur den läses tillbaka.}}
+ref: https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html | systemd.service | {{What can be written in a service file.¦Vad som kan stå i en tjänstefil.}}
+@@hero
+<path class="gr" d="M0 290h520v30H0z"/><path class="bx" d="M40 24h200v266H40z"/><path class="dk" d="M58 44h164v26H58z"/><path class="gr" d="M58 84h96v72H58z"/><path class="ln th" d="M166 90h56M166 106h56M166 122h56M166 138h44M58 176h72M58 192h72M58 208h72M58 224h72M58 240h50M150 176h72M150 192h72M150 208h72M150 224h60"/><path class="oo" d="M58 256h164v16H58z"/>
+<path class="bx" d="M310 24h170v266H310z"/><path class="ln th" d="M326 24v266M464 24v266M326 62h138M326 100h138M326 188h138M326 226h138M326 264h138"/><path class="dk" d="M326 110h138v68H326z"/><circle class="oo" cx="346" cy="144" r="7"/><path class="ln wl th" d="M368 128h80M368 144h80M368 160h56"/><path class="ln or" d="M326 144H276V200H240"/>
+@@end
+
++++ Get to know it ¦ Lär känna den
+: Look, write down, change nothing. The first day you are a guest. ¦ Titta, skriv ner, ändra inget. Första dagen är du gäst.
+## paper-first-login | The first login ¦ Första inloggningen | 20
+The note says 203.0.113.40 and the user name `student`. Before you do anything at all, you want to know three things: what is this for a machine, what is it doing, and how close is it to falling over? All the commands in this step only read. ¦ På lappen står 203.0.113.40 och användarnamnet `student`. Innan du gör något alls vill du veta tre saker: vad är det för maskin, vad gör den, och hur nära är den att falla? Alla kommandon i det här steget läser bara.
+~~~sh Look around. How old is the system, how full is the disk, and which services listen? ¦ Se dig om. Hur gammalt är systemet, hur full är disken, och vilka tjänster lyssnar?
+@file /etc/os-release
+PRETTY_NAME="Ubuntu 20.04.6 LTS"
+VERSION_ID="20.04"
+@cmd uptime
+ 09:14:02 up 1187 days,  3:41,  1 user,  load average: 1.82, 1.64, 1.71
+@cmd df -h(?: /)?
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1        78G   71G  3.1G  96% /
+@cmd (?:sudo )?ss -tlnp?
+State   Local Address:Port   Process
+LISTEN  0.0.0.0:22           sshd
+LISTEN  0.0.0.0:80           nginx
+LISTEN  0.0.0.0:443          nginx
+LISTEN  0.0.0.0:5432         postgres
+LISTEN  127.0.0.1:8000       gunicorn
+LISTEN  0.0.0.0:8081         python3
+@goal Which version? `cat /etc/os-release` ¦ Vilken version? `cat /etc/os-release` :: out 20.04.6
+@goal How long since it was restarted? ¦ Hur länge sedan den startades om? :: ran ^uptime
+@goal How full is the disk? `df -h` ¦ Hur full är disken? `df -h` :: out 96%
+@goal Who listens? `ss -tlnp` ¦ Vilka lyssnar? `ss -tlnp` :: out 8081
+@solution
+cat /etc/os-release
+uptime
+df -h
+ss -tlnp
+~~~
+~~~sort Worrying today | Worrying this month ¦ Oroande i dag | Oroande den här månaden
+The disk is 96 % full ¦ Disken är full till 96 % = 1
+The database can be reached from the whole internet ¦ Databasen kan nås från hela internet = 1
+Not restarted for 1,187 days ¦ Inte omstartad på 1 187 dagar = 2
+The free support for Ubuntu 20.04 has ended ¦ Det fria stödet för Ubuntu 20.04 har upphört = 2
+Something unknown on port 8081 ¦ Något okänt på port 8081 = 1
+~~~
+? 1,187 days without a restart. Why is that not something to be proud of? ¦ 1 187 dagar utan omstart. Varför är det inget att vara stolt över?
+- The computer gets tired ¦ Datorn blir trött
++ Updates of the kernel have never started to apply, and nobody knows whether everything comes back after a restart ¦ Uppdateringar av kärnan har aldrig börjat gälla, och ingen vet om allt kommer tillbaka efter en omstart
+- The clock goes wrong ¦ Klockan går fel
+= A server that nobody dares to restart is already half broken. You will restart it, but at a time you choose. ¦ En server som ingen vågar starta om är redan halvt trasig. Du ska starta om den, men vid en tid du väljer.
+> Start a diary at once: time, command, what you saw. Not in your head and not on the server. If something goes wrong tomorrow, the first question will be "what have you done?" ¦ Börja en dagbok direkt: tid, kommando, vad du såg. Inte i huvudet och inte på servern. Om något går fel i morgon blir första frågan "vad har du gjort?"
+@@form inventory | {{Form: survey of an unknown server¦Blankett: inventering av en okänd server}}
+### {{The machine¦Maskinen}}
+| {{Question¦Fråga}} | {{Answer¦Svar}} |
+| {{Where is it, and who pays for it?¦Var står den, och vem betalar den?}} | . |
+| {{System, version, last restart¦System, version, senaste omstart}} | . |
+| {{Disk, memory, load¦Disk, minne, last}} | . |
+| {{Who can log in?¦Vilka kan logga in?}} | . |
+| {{Backup: where, how often, tested when?¦Backup: var, hur ofta, provad när?}} | . |
+### {{Services¦Tjänster}}
+| {{Port¦Port}} | {{Program¦Program}} | {{What is it for?¦Vad är det till för?}} | {{Reached from¦Nås från}} | {{Owner¦Ägare}} |
+| . | . | . | . | . |
+| . | . | . | . | . |
+| . | . | . | . | . |
+### {{Diary¦Dagbok}}
+| {{Time¦Tid}} | {{What I did¦Vad jag gjorde}} | {{What I saw¦Vad jag såg}} |
+| . | . | . |
+| . | . | . |
+| . | . | . |
+@@end
+## paper-who-has-keys | Who has the keys? ¦ Vem har nycklarna? | 25
+Pelle quit in the spring. Can Pelle still log in? You do not suspect anything, but the paper must know who has access. A login on Linux needs an account with a shell and a password or a key. Go through both. ¦ Pelle slutade i våras. Kan Pelle fortfarande logga in? Du misstänker inget, men tidningen måste veta vem som har åtkomst. En inloggning i Linux behöver ett konto med ett skal och ett lösenord eller en nyckel. Gå igenom båda.
+~~~sh Find who can log in, and remove the keys of those who have left. The editorial office says: only Maja and the backup should be there. ¦ Hitta vilka som kan logga in, och ta bort nycklarna för dem som har slutat. Redaktionen säger: bara Maja och backupen ska vara kvar.
+@file /etc/passwd
+root:x:0:0:root:/root:/bin/bash
+www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin
+postgres:x:113:120:PostgreSQL:/var/lib/postgresql:/bin/bash
+deploy:x:1000:1000:Deploy:/home/deploy:/bin/bash
+student:x:1001:1001:Student:/home/student:/bin/bash
+@file /home/deploy/.ssh/authorized_keys 600 deploy
+ssh-ed25519 AAAAC3maja maja@newsroom
+ssh-rsa AAAAB3pelle pelle@laptop
+ssh-rsa AAAAB3pelle2 pelle@home
+ssh-ed25519 AAAAC3backup backup@vault
+ssh-rsa AAAAB3unknown root@old-test
+@goal List the accounts that have `bash` ¦ Lista konton som har `bash` :: out deploy:x:1000
+@goal Look at the keys (they belong to `deploy`, so use `sudo`) ¦ Titta på nycklarna (de tillhör `deploy`, så använd `sudo`) :: out pelle@laptop
+@goal Take a copy first: `/home/deploy/.ssh/authorized_keys.bak` ¦ Ta en kopia först: `/home/deploy/.ssh/authorized_keys.bak` :: has /home/deploy/.ssh/authorized_keys.bak pelle@home
+@goal Both of Pelle's keys are gone ¦ Båda Pelles nycklar är borta :: lacks /home/deploy/.ssh/authorized_keys pelle
+@goal The unknown one is gone ¦ Den okända är borta :: lacks /home/deploy/.ssh/authorized_keys old-test
+@goal Maja can still log in ¦ Maja kan fortfarande logga in :: ran sudo.*(sed|cat|grep).*authorized_keys
+@solution
+grep bash /etc/passwd
+sudo cat /home/deploy/.ssh/authorized_keys
+sudo cp /home/deploy/.ssh/authorized_keys /home/deploy/.ssh/authorized_keys.bak
+sudo sed -i '/pelle/d' /home/deploy/.ssh/authorized_keys
+sudo sed -i '/old-test/d' /home/deploy/.ssh/authorized_keys
+sudo cat /home/deploy/.ssh/authorized_keys
+~~~
+? You are going to change the settings of SSH. How do you avoid locking yourself out? ¦ Du ska ändra inställningarna för SSH. Hur undviker du att låsa ute dig själv?
+- Be quick ¦ Vara snabb
++ Keep the first login open, test a new one in another window, and close the first only when that works ¦ Behålla första inloggningen öppen, prova en ny i ett annat fönster, och stänga den första först när det fungerar
+- Restart the server afterwards ¦ Starta om servern efteråt
+= The login that is already open survives a change in SSH. It is your rope back up. ¦ Inloggningen som redan är öppen överlever en ändring i SSH. Den är ditt rep tillbaka upp.
+? What more did Pelle have access to, except the server? ¦ Vad mer hade Pelle åtkomst till, förutom servern?
+- Nothing ¦ Inget
++ The domain name, the web hotel, the certificate account, the e-mail, perhaps on a private card and address ¦ Domännamnet, leverantörens konto, certifikatkontot, e-posten, kanske på privat kort och adress
+- The coffee machine ¦ Kaffemaskinen
+= Companies have lost their domain because it was registered to a person who left. Check that first of all, it is the only thing that cannot be rebuilt. ¦ Företag har förlorat sin domän för att den stod på en person som slutade. Kolla det först av allt, det är det enda som inte går att bygga om.
+## paper-what-is-running | The mystery on port 8081 ¦ Mysteriet på port 8081 | 20
+Something called `python3` listens on port 8081, open to the whole world. Do not kill it. Find out first what it is, who started it and whether anyone uses it. ¦ Något som heter `python3` lyssnar på port 8081, öppet för hela världen. Döda det inte. Ta först reda på vad det är, vem som startade det och om någon använder det.
+~~~sh Follow the trail from the port to the file. ¦ Följ spåret från porten till filen.
+@cmd (?:sudo )?ss -tlnp
+State   Local Address:Port   Process
+LISTEN  0.0.0.0:5432         users:(("postgres",pid=911))
+LISTEN  0.0.0.0:8081         users:(("python3",pid=2204))
+@cmd ps (?:-fp|-p|-f -p) 2204.*
+UID      PID   STIME  CMD
+deploy   2204  2023   python3 -m http.server 8081 --directory /srv/old-export
+@dir /srv/old-export
+@file /srv/old-export/subscribers-2023.csv 644 deploy
+name;address;phone
+Anna Ek;Strandvägen 4;070-000 00 01
+Bo Alm;Hamngatan 9;070-000 00 02
+@file /srv/old-export/README.txt 644 deploy
+Temporary! For the printing house, remove on Friday. /Pelle
+@rootcmd kill 2204
+@cmd (?:sudo )?ss -tlnp | after kill 2204
+State   Local Address:Port   Process
+LISTEN  0.0.0.0:5432         users:(("postgres",pid=911))
+@goal Which process? `sudo ss -tlnp` ¦ Vilken process? `sudo ss -tlnp` :: out pid=2204
+@goal How was it started? `ps -fp 2204` ¦ Hur startades den? `ps -fp 2204` :: out old-export
+@goal What is in the folder? ¦ Vad finns i mappen? :: ran (ls|cat|head).*old-export
+@goal Read the message that Pelle left ¦ Läs meddelandet som Pelle lämnade :: out remove on Friday
+@goal Stop it and check that the port is closed ¦ Stoppa den och kontrollera att porten är stängd :: ran kill 2204
+@solution
+sudo ss -tlnp
+ps -fp 2204
+ls -l /srv/old-export
+cat /srv/old-export/README.txt
+sudo kill 2204
+sudo ss -tlnp
+~~~
+? The subscribers' addresses have been open to the internet since 2023. What do you do now? ¦ Prenumeranternas adresser har legat öppna mot internet sedan 2023. Vad gör du nu?
+- Delete the file and say nothing ¦ Raderar filen och säger inget
++ Save the logs, write down the time, and tell the publisher at once: they may have 72 hours to report it ¦ Sparar loggarna, skriver ner klockslaget, och berättar för ansvarig utgivare direkt: de kan ha 72 timmar på sig att anmäla
+- Write to all the subscribers yourself ¦ Skriver själv till alla prenumeranter
+= It is a **personal data breach**. In the EU it must normally be reported within 72 hours from when the company found out, and that is now. The logs show whether anyone has fetched the file. ¦ Det är en **personuppgiftsincident**. I EU ska den normalt anmälas inom 72 timmar från att företaget fick veta det, och det är nu. Loggarna visar om någon har hämtat filen.
+> "Temporary" is the most lasting word in the trade. Always look for things called old, test, tmp, new2 and backup-final. ¦ "Tillfälligt" är branschens mest varaktiga ord. Leta alltid efter saker som heter old, test, tmp, new2 och backup-final.
++++ Make it safe ¦ Gör den säker
+: Close what should not be open, and make sure that you can come back if something breaks. ¦ Stäng det som inte ska vara öppet, och se till att du kan komma tillbaka om något går sönder.
+## paper-backup | First of all: a backup you have tested ¦ Först av allt: en backup du har provat | 25
+You are about to change things. So the backup comes before the updates and the firewall. There is a script that runs every night and writes "ok" in a log. Do you believe it? ¦ Du ska snart ändra saker. Därför kommer backupen före uppdateringarna och brandväggen. Det finns ett skript som kör varje natt och skriver "ok" i en logg. Tror du på det?
+~~~sh The log says ok. Look at the files. ¦ Loggen säger ok. Titta på filerna.
+@file /var/log/backup.log
+2026-12-26 02:00 ok
+2026-12-27 02:00 ok
+2026-12-28 02:00 ok
+@cmd ls -lh /backup
+-rw-r--r-- 1 root root  412M Mar 14  2026 db-2026-03-14.dump
+-rw-r--r-- 1 root root     0 Dec 26 02:00 db-2026-12-26.dump
+-rw-r--r-- 1 root root     0 Dec 27 02:00 db-2026-12-27.dump
+-rw-r--r-- 1 root root     0 Dec 28 02:00 db-2026-12-28.dump
+@file /usr/local/bin/backup.sh 755 root
+#!/bin/bash
+pg_dump paper > /backup/db-$(date +%F).dump 2>/dev/null
+echo "$(date '+%F %H:%M') ok" >> /var/log/backup.log
+@goal Read the log ¦ Läs loggen :: ran backup.log
+@goal Look at the size of the files: `ls -lh /backup` ¦ Titta på filernas storlek: `ls -lh /backup` :: out 412M
+@goal Read the script and find the reason why it always says ok ¦ Läs skriptet och hitta orsaken till att det alltid säger ok :: out 2>/dev/null
+@solution
+cat /var/log/backup.log
+ls -lh /backup
+cat /usr/local/bin/backup.sh
+~~~
+? Why has the log said "ok" for nine months? ¦ Varför har loggen sagt "ok" i nio månader?
+- The disk is slow ¦ Disken är långsam
++ The script hides the error message and writes "ok" whatever happened ¦ Skriptet gömmer felmeddelandet och skriver "ok" vad som än hände
+- The database is empty ¦ Databasen är tom
+= The last real copy is from March 14. If the server had died yesterday, nine months of articles would have been gone. ¦ Den senaste riktiga kopian är från 14 mars. Hade servern dött i går hade nio månaders artiklar varit borta.
+### A script that tells the truth ¦ Ett skript som talar sanning
+```
+#!/bin/bash
+set -euo pipefail                                   # stop at the first error ¦ stanna vid första felet
+f=/backup/db-$(date +%F).dump
+pg_dump --format=custom paper > "$f.part"           # not the final name yet ¦ inte det riktiga namnet än
+[ "$(stat -c %s "$f.part")" -gt 100000000 ]         # at least 100 MB, otherwise stop ¦ minst 100 MB, annars stopp
+pg_restore --list "$f.part" > /dev/null             # can it be read? ¦ går den att läsa?
+mv "$f.part" "$f"
+rsync -a "$f" vault:/paper/                         # a copy in another place ¦ en kopia på en annan plats
+date +%F > /var/log/backup.last-ok
+```
+~~~order The real test is to restore. In which order? ¦ Det riktiga provet är att återläsa. I vilken ordning?
+Fetch last night's copy from the other place ¦ Hämta nattens kopia från den andra platsen
+Create an empty database on a test machine ¦ Skapa en tom databas på en provmaskin
+Read the copy into it and take the time ¦ Läs in kopian och ta tid
+Count the articles and compare with the real one ¦ Räkna artiklarna och jämför med den riktiga
+Open three articles, one of them from yesterday ¦ Öppna tre artiklar, en av dem från i går
+Write the time and the result in the diary ¦ Skriv tiden och resultatet i dagboken
+~~~
+~~~calc What does it mean for the paper? ¦ Vad betyder det för tidningen?
+The copy is taken once a day. At worst, how many hours of articles are lost? ¦ Kopian tas en gång per dygn. Hur många timmars artiklar går som mest förlorade? = 24 ± 0 h
+The restore took 18 minutes, a new server 40, and the DNS 5. How long is the paper down? ¦ Återläsningen tog 18 minuter, en ny server 40 och DNS 5. Hur länge är tidningen nere? = 63 ± 0 min
+~~~
+## paper-close-the-doors | Close the doors ¦ Stäng dörrarna | 25
+The database listens on `0.0.0.0:5432`, which means everybody. Only the program on the same machine needs it. You close it in two places: in the database, so that it only listens inwards, and in the firewall, so that the next mistake does not become a hole either. ¦ Databasen lyssnar på `0.0.0.0:5432`, alltså mot alla. Bara programmet på samma maskin behöver den. Du stänger på två ställen: i databasen, så att den bara lyssnar inåt, och i brandväggen, så att nästa misstag inte heller blir ett hål.
+~~~sh Turn on the firewall. Allow SSH **before** you turn it on. ¦ Slå på brandväggen. Tillåt SSH **innan** du slår på den.
+@rootcmd ufw allow (?:OpenSSH|22|22/tcp|ssh)
+Rules updated
+@rootcmd ufw allow (?:80|80/tcp|http)
+Rules updated
+@rootcmd ufw allow (?:443|443/tcp|https)
+Rules updated
+@rootcmd ufw allow ["']?Nginx Full["']?
+Rules updated
+@fail (?:sudo )?ufw(?: --force)? enable
+Stop! SSH is not allowed yet. You would have locked yourself out.
+@rootcmd ufw(?: --force)? enable | after ufw allow (OpenSSH|22|ssh)
+Firewall is active and enabled on system startup
+@rootcmd ufw status(?: verbose)?
+Status: inactive
+@rootcmd ufw status(?: verbose)? | after ufw.* enable
+Status: active
+Default: deny (incoming), allow (outgoing)
+22/tcp    ALLOW IN  Anywhere
+80/tcp    ALLOW IN  Anywhere
+443/tcp   ALLOW IN  Anywhere
+@goal Allow SSH ¦ Tillåt SSH :: ran ufw allow (OpenSSH|22|ssh)
+@goal Allow the web, ports 80 and 443 ¦ Tillåt webben, port 80 och 443 :: ran ufw allow (443|https|.*Nginx)
+@goal Turn it on ¦ Slå på den :: ran ufw.* enable
+@goal Check ¦ Kontrollera :: out Status: active
+@solution
+sudo ufw allow OpenSSH
+sudo ufw allow 80
+sudo ufw allow 443
+sudo ufw enable
+sudo ufw status verbose
+~~~
+? From where should you test that port 5432 is closed? ¦ Varifrån ska du prova att port 5432 är stängd?
+- From the server itself ¦ Från servern själv
++ From a computer outside, for example with your phone's connection ¦ Från en dator utanför, till exempel med mobilens uppkoppling
+- It is not needed, the rules say so ¦ Det behövs inte, reglerna säger det
+= From the inside the port looks open however well the firewall works. You must stand where the attacker stands. ¦ Inifrån ser porten öppen ut hur bra brandväggen än fungerar. Du måste stå där angriparen står.
+### Then the updates ¦ Sedan uppdateringarna
+~~~order 214 packages are waiting. How do you do it on a server that is in use? ¦ 214 paket väntar. Hur gör du på en server som används?
+Check that last night's backup is good ¦ Kolla att nattens backup är bra
+Tell the editorial office: Tuesday 05:00, ten minutes ¦ Berätta för redaktionen: tisdag 05:00, tio minuter
+Do it first on a copy of the server ¦ Gör det först på en kopia av servern
+Update the real one ¦ Uppdatera den riktiga
+Restart ¦ Starta om
+Check the site, the login and that all services have come back ¦ Kolla sajten, inloggningen och att alla tjänster har kommit tillbaka
+~~~
+? After the restart, everything has come back except the comments. Why? ¦ Efter omstarten har allt kommit tillbaka utom kommentarerna. Varför?
+- The update removed them ¦ Uppdateringen tog bort dem
++ Someone started them by hand 1,187 days ago, and they were never made a service that starts by itself ¦ Någon startade dem för hand för 1 187 dagar sedan, och de gjordes aldrig till en tjänst som startar själv
+- The readers are tired ¦ Läsarna är trötta
+= `systemctl enable` is what makes a service come back. Things like this are why you restart on purpose, with coffee and a colleague at hand. ¦ `systemctl enable` är det som får en tjänst att komma tillbaka. Sådant här är skälet till att du startar om med flit, med kaffe och en kollega till hands.
+## paper-certificate | Nine days to a red warning ¦ Nio dagar till en röd varning | 20
+The lock in the browser is a certificate with a last date. It should be renewed by itself every other month. You check it, just in case. ¦ Hänglåset i webbläsaren är ett certifikat med ett sista datum. Det ska förnyas av sig självt varannan månad. Du kollar det, för säkerhets skull.
+~~~sh When does the certificate expire, and why has it not been renewed? ¦ När går certifikatet ut, och varför har det inte förnyats?
+@cmd (?:sudo )?certbot certificates
+Certificate Name: nasuddsposten.example
+  Domains: nasuddsposten.example www.nasuddsposten.example
+  Expiry Date: 2027-01-07 (VALID: 9 days)
+@rootcmd certbot renew --dry-run
+Challenge failed for domain www.nasuddsposten.example
+  Fetching http://www.nasuddsposten.example/.well-known/acme-challenge/x1: 404 Not Found
+@file /etc/nginx/sites-enabled/paper.conf
+server {
+    listen 80;
+    server_name nasuddsposten.example www.nasuddsposten.example;
+    location /.well-known/acme-challenge/ { root /var/www/old; }
+    location / { return 301 https://$host$request_uri; }
+}
+@cmd (?:sudo )?nginx -t
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+@rootcmd systemctl reload nginx
+@rootcmd certbot renew --dry-run | after systemctl reload nginx
+Congratulations, all simulated renewals succeeded
+@goal When does it expire? `sudo certbot certificates` ¦ När går det ut? `sudo certbot certificates` :: out 9 days
+@goal Test the renewal: `sudo certbot renew --dry-run` ¦ Prova förnyelsen: `sudo certbot renew --dry-run` :: out 404 Not Found
+@goal Look in `/etc/nginx/sites-enabled/paper.conf` and change `/var/www/old` to `/var/www/html` ¦ Titta i `/etc/nginx/sites-enabled/paper.conf` och ändra `/var/www/old` till `/var/www/html` :: has /etc/nginx/sites-enabled/paper.conf root /var/www/html;
+@goal Check the file with `nginx -t`, then reload ¦ Kontrollera filen med `nginx -t`, läs sedan in på nytt :: ran nginx -t
+@goal The renewal test goes through ¦ Provförnyelsen går igenom :: out all simulated renewals succeeded
+@solution
+sudo certbot certificates
+sudo certbot renew --dry-run
+cat /etc/nginx/sites-enabled/paper.conf
+sudo sed -i 's|/var/www/old|/var/www/html|' /etc/nginx/sites-enabled/paper.conf
+sudo nginx -t
+sudo systemctl reload nginx
+sudo certbot renew --dry-run
+~~~
+? Why `nginx -t` before `reload`? ¦ Varför `nginx -t` före `reload`?
++ To find a typing error before it affects the readers ¦ För att hitta ett skrivfel innan det drabbar läsarna
+- To make it faster ¦ För att det ska gå fortare
+- It is only a habit ¦ Det är bara en vana
+= A missing semicolon in one file can take down all the sites on the server at the next restart, perhaps at night a month later. ¦ Ett saknat semikolon i en fil kan ta ner alla sajter på servern vid nästa omstart, kanske en natt en månad senare.
+? What gives you a warning in time the next time? ¦ Vad varnar dig i tid nästa gång?
+- A note in your own calendar ¦ En anteckning i din egen kalender
+- Trusting that it renews by itself ¦ Att lita på att det förnyas av sig självt
++ A check from the outside that raises the alarm when less than 21 days remain ¦ En kontroll utifrån som larmar när mindre än 21 dagar återstår
+= The renewal is tried when 30 days are left. If 21 are left, it has failed for nine days, and you still have three weeks. ¦ Förnyelsen provas när 30 dagar är kvar. Är 21 kvar har den misslyckats i nio dagar, och du har ändå tre veckor på dig.
++++ When it burns ¦ När det brinner
+: A full disk at night and a big piece of news in the morning. Now you find out whether the work was good. ¦ En full disk på natten och en stor nyhet på morgonen. Nu märks det om arbetet var bra.
+## paper-night-alarm | 02:40: the disk is full ¦ 02:40: disken är full | 25
+The telephone vibrates. "The site gives error 500, nobody can publish." You are half asleep. That is why there is an order to work in: look, understand, do the smallest thing that helps, and leave the rest until morning. ¦ Telefonen surrar. "Sajten ger fel 500, ingen kan publicera." Du är halvt sovande. Därför finns det en ordning att arbeta i: titta, förstå, gör det minsta som hjälper, och låt resten vänta till morgonen.
+~~~sh Find what is filling the disk, and free space without deleting anything that is needed. ¦ Hitta det som fyller disken, och frigör plats utan att radera något som behövs.
+@cmd df -h(?: /)?
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1        78G   78G     0 100% /
+@cmd (?:sudo )?du -xh(?: -d1| -d 1| --max-depth=1) /var(?: \| sort -h)?
+1.2G    /var/lib
+4.0G    /var/www
+41G     /var/log
+46G     /var
+@cmd (?:sudo )?ls -lhS? /var/log(?:/nginx)?
+-rw-r----- 1 www-data adm  39G Dec 29 02:41 debug.log
+-rw-r----- 1 www-data adm 1.4G Dec 29 02:41 access.log
+-rw-r----- 1 www-data adm  61M Dec 29 02:41 error.log
+@fail (?:sudo )?rm .*debug\.log
+Removed, but nginx still has the file open. df still shows 100%. Start over and empty the file instead.
+@rootcmd truncate -s ?0 /var/log/(?:nginx/)?debug\.log
+@cmd df -h(?: /)? | after truncate
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1        78G   39G   36G  53% /
+@cmd curl -sI (?:https://)?nasuddsposten\.example
+HTTP/1.1 500 Internal Server Error
+@cmd curl -sI (?:https://)?nasuddsposten\.example | after truncate
+HTTP/1.1 200 OK
+@goal Confirm: `df -h` ¦ Bekräfta: `df -h` :: out 100%
+@goal Which folder? `sudo du -xh -d1 /var` ¦ Vilken mapp? `sudo du -xh -d1 /var` :: out 41G
+@goal Which file? `ls -lhS /var/log` ¦ Vilken fil? `ls -lhS /var/log` :: out 39G
+@goal Empty it without removing it: `sudo truncate -s 0 …` ¦ Töm den utan att ta bort den: `sudo truncate -s 0 …` :: ran truncate
+@goal Does the site answer? `curl -sI https://nasuddsposten.example` ¦ Svarar sajten? `curl -sI https://nasuddsposten.example` :: out 200 OK
+@solution
+df -h
+sudo du -xh -d1 /var
+ls -lhS /var/log
+sudo truncate -s 0 /var/log/debug.log
+df -h
+curl -sI https://nasuddsposten.example
+~~~
+? Why does deleting the file not help? ¦ Varför hjälper det inte att radera filen?
+- Linux deletes slowly ¦ Linux raderar långsamt
++ The program still has it open, so the space is not given back until the program is restarted ¦ Programmet har den fortfarande öppen, så platsen ges inte tillbaka förrän programmet startas om
+- There is a copy in the bin ¦ Det finns en kopia i papperskorgen
+= `truncate` empties the file while it is open. That is the smallest action that helps. ¦ `truncate` tömmer filen medan den är öppen. Det är den minsta åtgärden som hjälper.
+~~~sort At 02:55 | At 09:00 ¦ Klockan 02:55 | Klockan 09:00
+Write "solved, more tomorrow" to the editorial office ¦ Skriva "löst, mer i morgon" till redaktionen = 1
+Find out who turned on the debug log ¦ Ta reda på vem som slog på felsökningsloggen = 2
+Set up log rotation ¦ Ställa in rotation av loggar = 2
+Rebuild the whole logging ¦ Bygga om hela loggningen = 2
+Check that it does not grow again by a gigabyte a minute ¦ Kolla att den inte växer med en gigabyte i minuten igen = 1
+~~~
+> In the morning you write half a page: what happened, why, what we do so that it does not happen again. Never "who". It was you yourself who turned on the debug log on Friday, and because you can write it without fear, everybody learns something. ¦ På morgonen skriver du en halv sida: vad hände, varför, vad gör vi för att det inte ska hända igen. Aldrig "vem". Det var du själv som slog på felsökningsloggen i fredags, och eftersom du kan skriva det utan rädsla lär sig alla något.
+## paper-big-news | The day everybody wants to read ¦ Dagen då alla vill läsa | 25
+At 08:12 the paper publishes news about the ferry. By 08:20 there are 60 times as many readers as usual, and the site takes 14 seconds. All of them want to read **the same article**. The program makes the same page 900 times a minute, from the database, for people who all get the same thing. ¦ Klockan 08:12 publicerar tidningen en nyhet om färjan. Klockan 08:20 är läsarna 60 gånger fler än vanligt, och sajten tar 14 sekunder. Alla vill läsa **samma artikel**. Programmet gör samma sida 900 gånger i minuten, ur databasen, åt människor som alla får samma sak.
+~~~sh Look in the log. Which address is it about? ¦ Titta i loggen. Vilken adress handlar det om?
+@file access.log
+10.0.0.1 GET /news/ferry 200 13.9
+10.0.0.2 GET /news/ferry 200 14.1
+10.0.0.3 GET / 200 6.2
+10.0.0.4 GET /news/ferry 200 14.0
+10.0.0.5 GET /css/site.css 200 0.01
+10.0.0.6 GET /news/ferry 200 13.7
+10.0.0.7 GET / 200 6.0
+10.0.0.8 GET /news/ferry 200 14.3
+10.0.0.9 GET /sport/hockey 200 5.1
+@goal Count the number per address, the largest first ¦ Räkna antalet per adress, störst först :: out 5 /news/ferry
+@goal The average time for `/news/ferry` (column 5) is 14 seconds ¦ Medeltiden för `/news/ferry` (kolumn 5) är 14 sekunder :: only 14
+@solution
+awk '{print $3}' access.log | sort | uniq -c | sort -rn
+grep /news/ferry access.log | awk '{s+=$5} END {print s/NR}'
+~~~
+### Make the page once, hand it out a thousand times ¦ Gör sidan en gång, dela ut den tusen gånger
+A **cache** in nginx keeps the finished page for a few seconds. Even 10 seconds is enough to go from 900 pages a minute to 6. ¦ En **cache** i nginx sparar den färdiga sidan i några sekunder. Redan 10 sekunder räcker för att gå från 900 sidor i minuten till 6.
+```
+proxy_cache_path /var/cache/nginx keys_zone=paper:20m max_size=1g inactive=10m;
+
+location / {
+    proxy_pass http://127.0.0.1:8000;
+    proxy_cache paper;
+    proxy_cache_valid 200 10s;
+    proxy_cache_use_stale updating error timeout;   # old page rather than error ¦ hellre gammal sida än fel
+    proxy_cache_lock on;                            # only one asks, the rest wait ¦ bara en frågar, resten väntar
+    proxy_cache_bypass $cookie_session;             # logged in: never from the cache ¦ inloggad: aldrig ur cachen
+    proxy_no_cache $cookie_session;
+}
+```
+~~~calc What does the cache do? ¦ Vad gör cachen?
+900 requests a minute, one page per 10 seconds is made. How many per minute reach the program? ¦ 900 förfrågningar i minuten, en sida per 10 sekunder görs. Hur många per minut når programmet? = 6 ± 0
+How many percent of the requests are answered from the cache? ¦ Hur många procent av förfrågningarna besvaras ur cachen? = 99.3 ± 0.1 %
+~~~
+? What happens if you forget the two lines about `$cookie_session`? ¦ Vad händer om du glömmer de två raderna om `$cookie_session`?
+- The site becomes slower ¦ Sajten blir långsammare
++ A subscriber's own page may be shown to somebody else ¦ En prenumerants egen sida kan visas för någon annan
+- Nothing ¦ Inget
+= It is the classic mistake with caches. Always test with two different logins before you turn it on. ¦ Det är det klassiska felet med cacher. Prova alltid med två olika inloggningar innan du slår på den.
+? The editor corrects a wrong name in the article. How long can the old one remain? ¦ Redaktören rättar ett felaktigt namn i artikeln. Hur länge kan den gamla sidan finnas kvar?
++ About 10 seconds, and that is something the editorial office must know about ¦ Ungefär 10 sekunder, och det är något redaktionen måste känna till
+- Until the server is restarted ¦ Tills servern startas om
+- It changes at once ¦ Den ändras direkt
+= Every cache is a deal between speed and freshness. Let those who own the content decide the number. ¦ Varje cache är en byteshandel mellan fart och färskhet. Låt dem som äger innehållet bestämma siffran.
++++ A new home ¦ Ett nytt hem
+: The old machine has done its duty. Move without the readers noticing. ¦ Den gamla maskinen har gjort sitt. Flytta utan att läsarna märker det.
+## paper-new-server | A server from a recipe ¦ En server från ett recept | 25
+The new server is not to be built by hand. Everything you have learned is written in files: packages, users, firewall, nginx, services. Then you can throw it away and get an identical one in twenty minutes. That is also the documentation, and it cannot become outdated without anyone noticing. ¦ Den nya servern ska inte byggas för hand. Allt du har lärt dig skrivs i filer: paket, användare, brandvägg, nginx, tjänster. Då kan du kasta den och få en likadan på tjugo minuter. Det är också dokumentationen, och den kan inte bli gammal utan att någon märker det.
+@@file server.yml show | {{Recipe for the server, for Ansible¦Recept för servern, till Ansible}}
+- name: Web server for Näsuddsposten
+  hosts: web
+  become: true
+  tasks:
+    - name: Packages
+      ansible.builtin.apt:
+        name: [nginx, postgresql, certbot, ufw, unattended-upgrades]
+        update_cache: true
+    - name: The program has its own user, without login
+      ansible.builtin.user:
+        name: paper
+        shell: /usr/sbin/nologin
+        system: true
+    - name: Service that starts by itself
+      ansible.builtin.copy:
+        src: paper.service
+        dest: /etc/systemd/system/paper.service
+        mode: "0644"
+      notify: Restart paper
+    - name: Allow SSH and the web
+      community.general.ufw:
+        rule: allow
+        port: "{{ item }}"
+        proto: tcp
+      loop: ["22", "80", "443"]
+    - name: Stop everything else
+      community.general.ufw:
+        state: enabled
+        policy: deny
+  handlers:
+    - name: Restart paper
+      ansible.builtin.systemd_service:
+        name: paper
+        state: restarted
+        enabled: true
+        daemon_reload: true
+@@end
+@@file paper.service show | {{The service file¦Tjänstefilen}}
+[Unit]
+Description=Näsuddsposten web program
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=paper
+WorkingDirectory=/srv/paper
+ExecStart=/srv/paper/venv/bin/gunicorn --workers 4 --bind 127.0.0.1:8000 paper.wsgi
+Restart=on-failure
+RestartSec=2
+ProtectSystem=strict
+ReadWritePaths=/srv/paper/media
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
+@@end
+~~~fill Read the service file. ¦ Läs tjänstefilen.
+Which user does the program run as? ¦ Vilken användare kör programmet som? = paper
+How many seconds does it wait before it starts again after a crash? ¦ Hur många sekunder väntar den innan den startar igen efter en krasch? = 2
+Which is the only folder it may write to, besides temporary files? ¦ Vilken är den enda mappen den får skriva i, förutom tillfälliga filer? = /srv/paper/media|/srv/paper/media/
+~~~
+~~~sh Run the recipe twice. The second time, nothing should change. ¦ Kör receptet två gånger. Andra gången ska inget ändras.
+@cmd ansible-playbook (?:-i \S+ )?server\.yml --check
+web1 : ok=2  changed=5  unreachable=0  failed=0
+@cmd ansible-playbook (?:-i \S+ )?server\.yml
+web1 : ok=7  changed=5  unreachable=0  failed=0
+@cmd ansible-playbook (?:-i \S+ )?server\.yml | after ansible-playbook (?:-i \S+ )?server\.yml$
+web1 : ok=6  changed=0  unreachable=0  failed=0
+@goal See what would happen: `ansible-playbook server.yml --check` ¦ Se vad som skulle hända: `ansible-playbook server.yml --check` :: ran --check
+@goal Run it for real ¦ Kör på riktigt :: out ok=7
+@goal Run again and see `changed=0` ¦ Kör igen och se `changed=0` :: out changed=0
+@solution
+ansible-playbook server.yml --check
+ansible-playbook server.yml
+ansible-playbook server.yml
+~~~
+? The recipe is in Git. May the password for the database be there too? ¦ Receptet ligger i Git. Får lösenordet till databasen också ligga där?
+- Yes, the project is private ¦ Ja, projektet är privat
++ No, it is encrypted separately or fetched from a password store ¦ Nej, det krypteras för sig eller hämtas från ett lösenordsvalv
+- Yes, if it is long ¦ Ja, om det är långt
+= Git remembers everything for ever, and private projects are copied to many computers. ¦ Git minns allt för alltid, och privata projekt kopieras till många datorer.
+## paper-the-move | Move in four minutes ¦ Flytta på fyra minuter | 25
+The address of the site is in DNS, and computers all over the world remember it for a while. How long is decided by the **TTL**. If it is 86,400 seconds, some readers will go to the old server for a whole day after the switch. So you lower it several days before. ¦ Sajtens adress finns i DNS, och datorer över hela världen minns den en stund. Hur länge bestäms av **TTL**. Är den 86 400 sekunder går en del läsare till den gamla servern ett helt dygn efter bytet. Därför sänker du den flera dagar innan.
+@@draw 860 280 | {{The move in three stages¦Flytten i tre steg}} | {{During the switch, the old server passes the traffic on to the new one. Then it does not matter that some still go to the old address.¦Under bytet skickar den gamla servern vidare trafiken till den nya. Då gör det inget att en del fortfarande går till den gamla adressen.}}
+r 10 10 270 260 | 1. {{Before¦Före}}
+r 295 10 270 260 | 2. {{The switch¦Bytet}}
+r 580 10 270 260 | 3. {{After¦Efter}}
+b 60 60 170 46 | {{Readers¦Läsare}}
+b 60 150 170 46 dk | {{Old¦Gamla}}
+t 145 236 s middle | {{copy the files at night¦kopiera filerna på natten}}
+l | M145 106V150
+b 345 60 170 46 | {{Readers¦Läsare}}
+b 310 150 105 46 | {{Old¦Gamla}}
+b 445 150 105 46 dk | {{New¦Nya}}
+l ds | M400 106L370 150
+l | M460 106L490 150
+l or | M415 173H445
+t 430 236 s middle | {{the old one passes on¦den gamla skickar vidare}}
+b 630 60 170 46 | {{Readers¦Läsare}}
+b 630 150 170 46 dk | {{New¦Nya}}
+l | M715 106V150
+t 715 236 s middle | {{old one off after 2 weeks¦gamla av efter 2 veckor}}
+@@end
+~~~order Put the move in order. ¦ Sätt flytten i ordning.
+Lower the TTL to 300 seconds, a week before ¦ Sänk TTL till 300 sekunder, en vecka innan
+Copy all files with rsync while the old one is in use ¦ Kopiera alla filer med rsync medan den gamla används
+Test the new one with your own computer, by writing its address in `/etc/hosts` ¦ Prova den nya med din egen dator, genom att skriva dess adress i `/etc/hosts`
+Stop publishing for a moment ¦ Stoppa publiceringen en stund
+Copy the last changes and the database ¦ Kopiera de sista ändringarna och databasen
+Let the old one pass everything on to the new one ¦ Låt den gamla skicka allt vidare till den nya
+Change the DNS ¦ Ändra DNS
+Open for publishing and watch the logs on both ¦ Öppna för publicering och följ loggarna på båda
+~~~
+~~~sh The last copying, with publishing stopped. ¦ Den sista kopieringen, med publiceringen stoppad.
+@cmd (?:sudo )?rsync -a[a-z]* --delete --dry-run /srv/paper/media/ new:/srv/paper/media/
+sending incremental file list
+2026/12/ferry-1.jpg
+2026/12/ferry-2.jpg
+@cmd (?:sudo )?rsync -a[a-z]* --delete /srv/paper/media/ new:/srv/paper/media/
+sending incremental file list
+2026/12/ferry-1.jpg
+2026/12/ferry-2.jpg
+sent 3.1M bytes  total size is 61.2G
+@cmd psql -tc ["']select count\(\*\) from article;?["'](?: paper)?
+ 88412
+@cmd ssh new ["']?psql -tc \\?["']select count\(\*\) from article;?\\?["'](?: paper)?["']?
+ 88412
+@goal First see what would be copied, with `--dry-run` ¦ Se först vad som skulle kopieras, med `--dry-run` :: ran rsync.*--dry-run
+@goal Copy for real: `rsync -a --delete /srv/paper/media/ new:/srv/paper/media/` ¦ Kopiera på riktigt: `rsync -a --delete /srv/paper/media/ new:/srv/paper/media/` :: out total size is 61.2G
+@goal Count the articles: `psql -tc "select count(*) from article" paper` ¦ Räkna artiklarna: `psql -tc "select count(*) from article" paper` :: out 88412
+@solution
+rsync -a --delete --dry-run /srv/paper/media/ new:/srv/paper/media/
+rsync -a --delete /srv/paper/media/ new:/srv/paper/media/
+psql -tc "select count(*) from article" paper
+~~~
+? Why does every path end with `/` in the rsync command? ¦ Varför slutar varje sökväg med `/` i rsync-kommandot?
+- It looks nicer ¦ Det ser snyggare ut
++ With `/`, the contents are copied. Without it on the source, you get a folder `media` inside `media` ¦ Med `/` kopieras innehållet. Utan det på källan får du en mapp `media` inuti `media`
+- Otherwise it goes slower ¦ Annars går det långsammare
+= Together with `--delete`, the wrong slash is one of the most expensive characters there is. That is why you always run `--dry-run` first. ¦ Tillsammans med `--delete` är fel snedstreck ett av de dyraste tecken som finns. Därför kör du alltid `--dry-run` först.
+## paper-handover | Watch, write down, hand over ¦ Vaka, skriv ner, lämna över | 30
+You were given a note with an IP address. The next person shall get something better. And before that, the server must be able to say by itself that it is ill. ¦ Du fick en lapp med en ip-adress. Nästa person ska få något bättre. Och innan dess måste servern själv kunna säga till när den är sjuk.
+~~~sort Wake me at night | Look at it in the morning | Never an alarm ¦ Väck mig på natten | Titta på morgonen | Aldrig ett larm
+The front page does not answer from the outside ¦ Förstasidan svarar inte utifrån = 1
+The disk is 80 % full ¦ Disken är full till 80 % = 2
+The certificate has 20 days left ¦ Certifikatet har 20 dagar kvar = 2
+The processor was at 95 % for one minute ¦ Processorn låg på 95 % i en minut = 3
+Last night's backup has not reported ¦ Nattens backup har inte hört av sig = 2
+~~~
+~~~sh Write `check.sh` that tells whether the disk and the backup are all right. ¦ Skriv `check.sh` som berättar om disken och backupen är i ordning.
+@file disk.txt
+/dev/vda1 86
+@file last-ok.txt
+2026-12-28
+@goal The file `check.sh` exists ¦ Filen `check.sh` finns :: exists check.sh
+@goal It can be run ¦ Den går att köra :: mode check.sh 755
+@goal It writes `WARNING disk 86` when the number in `disk.txt` is over 80 ¦ Den skriver `WARNING disk 86` när talet i `disk.txt` är över 80 :: out WARNING disk 86
+@goal It writes the date of the last backup ¦ Den skriver datumet för senaste backup :: out backup 2026-12-28
+@solution
+echo "awk '\$2>80 {print \"WARNING disk\", \$2}' disk.txt" > check.sh
+echo 'echo backup $(cat last-ok.txt)' >> check.sh
+chmod 755 check.sh
+./check.sh
+~~~
+~~~do The folder for the next person ¦ Pärmen till nästa person
+- One page: what does the server do, where is it, who pays, who do you call? ¦ En sida: vad gör servern, var står den, vem betalar, vem ringer man?
+- The recipe in Git, and the time it takes to build a new server from it ¦ Receptet i Git, och tiden det tar att bygga en ny server från det
+- "If the site is down": five commands in order ¦ "Om sajten är nere": fem kommandon i ordning
+- How the backup is restored, with the date of the last test ¦ Hur backupen återläses, med datum för senaste provet
+- The domain, the certificates and all accounts are owned by the paper, not by a person ¦ Domänen, certifikaten och alla konton ägs av tidningen, inte av en person
+- Two people can log in. Always two ¦ Två personer kan logga in. Alltid två
+~~~
+? The publisher asks: "How do we know that this doesn't happen again when you leave?" What is the best answer? ¦ Utgivaren frågar: "Hur vet vi att det inte händer igen när du slutar?" Vad är bästa svaret?
+- "I'm not leaving" ¦ "Jag slutar inte"
++ "Next month Maja builds a new server from the folder while I sit beside and keep quiet" ¦ "Nästa månad bygger Maja en ny server efter pärmen medan jag sitter bredvid och är tyst"
+- "It's all in the wiki" ¦ "Allt står i wikin"
+= Documentation that nobody has used is a guess. When someone else has succeeded with it, it is true. ¦ Dokumentation som ingen har använt är en gissning. När någon annan har lyckats med den är den sann.
+@@form incident | {{Form: after a fault¦Blankett: efter ett fel}}
+{{What happened, in two sentences that everyone understands:¦Vad hände, på två meningar som alla förstår:}}
+### {{Timeline¦Tidslinje}}
+| {{Time¦Tid}} | {{What happened¦Vad hände}} | {{How did we know?¦Hur visste vi det?}} |
+| . | . | . |
+| . | . | . |
+| . | . | . |
+### {{Why?¦Varför?}}
+| {{Why did it happen?¦Varför hände det?}} | . |
+| {{Why was it not noticed earlier?¦Varför märktes det inte tidigare?}} | . |
+| {{What went well?¦Vad gick bra?}} | . |
+### {{What do we do so that it does not happen again?¦Vad gör vi för att det inte ska hända igen?}}
+| {{Action¦Åtgärd}} | {{Who¦Vem}} | {{Ready when¦Klart när}} |
+| . | . | . |
+| . | . | . |
+@@end
+> The paper's next big piece of news comes in February. 70 times the usual number of readers, 0.2 seconds per page. You read about it in the paper, over breakfast. ¦ Tidningens nästa stora nyhet kommer i februari. 70 gånger fler läsare än vanligt, 0,2 sekunder per sida. Du läser om den i tidningen, vid frukosten.

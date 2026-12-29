@@ -1,0 +1,492 @@
+slug: clinic-project
+name: The clinic that moves in six weeks ¦ Kliniken som flyttar på sex veckor
+tag: Clinic project ¦ Klinikprojektet
+title: IT project: move a dental clinic without closing it ¦ IT-projekt: flytta en tandklinik utan att stänga
+desc: A real-life IT project in 12 steps: survey, network plan, Wi-Fi, firewall, accounts, computers, backup, moving weekend and the first Monday. ¦ Ett IT-projekt som på riktigt i 12 steg: inventering, nätplan, wifi, brandvägg, konton, datorer, backup, flytthelg och den första måndagen.
+lead: Tandhuset Lindvik has 24 employees and moves to an empty floor across town. The last patient leaves on Friday at 16:00, the first one comes on Monday at 08:00. Everything between the wall socket and the patient record is your responsibility. ¦ Tandhuset Lindvik har 24 anställda och flyttar till en tom våning på andra sidan stan. Sista patienten går på fredagen klockan 16:00, den första kommer på måndagen klockan 08:00. Allt mellan vägguttaget och journalen är ditt ansvar.
+short: An empty floor, 24 people, an X-ray machine with old Windows and one weekend to move. In 12 steps you plan and build the whole IT environment, up to the first Monday. ¦ En tom våning, 24 personer, en röntgen med gammalt Windows och en helg att flytta på. I 12 steg planerar och bygger du hela IT-miljön, fram till den första måndagen.
+tile: An empty floor becomes a working clinic: network, accounts, computers, backup and moving weekend. ¦ En tom våning blir en fungerande klinik: nät, konton, datorer, backup och flytthelg.
+can: Survey a workplace and find what nobody mentions; Plan addresses, Wi-Fi and power for a whole office; Separate patients, guests and old machines; Create accounts and access rights by role; Prove that the backup can be restored; Lead a moving weekend with a way back ¦ Inventera en arbetsplats och hitta det ingen nämner; Planera adresser, wifi och ström för ett helt kontor; Skilja på patienter, gäster och gamla maskiner; Skapa konton och rättigheter efter roll; Bevisa att backupen går att återläsa; Leda en flytthelg med en väg tillbaka
+need: how networks and Windows work, about the levels Start and Foundation. ¦ hur nätverk och Windows fungerar, ungefär nivåerna Start och Grund.
+note: Tandhuset Lindvik is made up, and all addresses and numbers are chosen for teaching. A real clinic also follows the law on patient data, the X-ray supplier's instructions and its own routines. ¦ Tandhuset Lindvik är påhittat, och alla adresser och siffror är valda för undervisning. En riktig klinik följer också lagen om patientdata, röntgenleverantörens anvisningar och sina egna rutiner.
+art: The floor plan of a clinic with nine treatment rooms and three wireless access points ¦ Planritning av en klinik med nio behandlingsrum och tre accesspunkter
+fact: 24 | {{employees¦anställda}}
+fact: 9 | {{treatment rooms¦behandlingsrum}}
+fact: 6 {{weeks¦veckor}} | {{from empty floor to first patient¦från tom våning till första patienten}}
+fact: 64 h | {{from the last patient to the first¦från sista patienten till den första}}
+ref: https://www.rfc-editor.org/info/rfc1918/ | RFC 1918 | {{Which addresses you may use freely inside a company.¦Vilka adresser du får använda fritt inne i ett företag.}}
+ref: https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top | Microsoft: DHCP | {{How computers get their addresses.¦Hur datorer får sina adresser.}}
+ref: https://learn.microsoft.com/en-us/autopilot/ | Microsoft: Windows Autopilot | {{Computers that set themselves up at first start.¦Datorer som ställer in sig själva vid första starten.}}
+ref: https://learn.microsoft.com/en-us/windows-server/storage/file-server/ntfs-overview | Microsoft: NTFS | {{The file system and its access rights.¦Filsystemet och dess rättigheter.}}
+ref: https://www.imy.se/verksamhet/dataskydd/det-har-galler-enligt-gdpr/personuppgiftsincidenter/ | IMY: Personuppgiftsincidenter | {{What to do when personal data has gone astray.¦Vad man gör när personuppgifter har kommit på avvägar.}}
+@@hero
+<path class="bx" d="M20 20h480v280H20z"/><path class="ln th" d="M20 120H380M20 200H380M100 20v100M180 20v100M260 20v100M340 20v100M100 200v100M180 200v100M260 200v100M340 200v100M380 20v100M380 200v100"/>
+<path class="dk" d="M392 34h94v72h-94z"/><path class="ln wl th" d="M404 50h70M404 66h70M404 82h70"/><path class="gr" d="M396 214h90v70h-90z"/>
+<g class="ln th"><path d="M44 52h30v36H44zM124 52h30v36h-30zM204 52h30v36h-30zM284 52h30v36h-30zM44 232h30v36H44zM124 232h30v36h-30zM204 232h30v36h-30zM284 232h30v36h-30z"/></g>
+<path class="ln or" d="M439 106V160H80M240 160h0"/><circle class="oo" cx="80" cy="160" r="9"/><circle class="oo" cx="240" cy="160" r="9"/><circle class="oo" cx="400" cy="160" r="9"/>
+<path class="ln ds" d="M80 130a30 30 0 0 1 0 60a30 30 0 0 1 0-60M240 130a30 30 0 0 1 0 60a30 30 0 0 1 0-60"/><path class="ln" d="M500 230v44"/>
+@@end
+
++++ Find out what is needed ¦ Ta reda på vad som behövs
+: Walk through the old clinic and the new floor before you order a single cable. ¦ Gå igenom den gamla kliniken och den nya våningen innan du beställer en enda kabel.
+## clinic-walk-through | Walk through with your eyes open ¦ Gå runt med öppna ögon | 20
+The clinic manager says: "It's just 24 computers." You ask to walk through the rooms, and write down everything that has a cable or a lamp. After two hours the list has 61 rows. The X-ray machine is run by a computer with a Windows that no longer gets updates. The card terminal has its own box. The door lock is on the network. The compressor in the basement sends a text message when it breaks. ¦ Klinikchefen säger: "Det är bara 24 datorer." Du ber att få gå runt i rummen och skriver upp allt som har en sladd eller en lampa. Efter två timmar har listan 61 rader. Röntgen körs av en dator med ett Windows som inte längre får uppdateringar. Kortterminalen har en egen dosa. Dörrlåset sitter på nätet. Kompressorn i källaren skickar sms när den går sönder.
+| {{Thing¦Sak}} | {{Number¦Antal}} | {{What nobody told you¦Det ingen berättade}} |
+| {{Computers¦Datorer}} | 24 | {{Seven are older than six years¦Sju är äldre än sex år}} |
+| {{X-ray with its own computer¦Röntgen med egen dator}} | 2 | {{Old Windows, may only be changed by the supplier¦Gammalt Windows, får bara ändras av leverantören}} |
+| {{Printers¦Skrivare}} | 5 | {{One prints labels for the sterilisation¦En skriver etiketter till sterilen}} |
+| {{Phones¦Telefoner}} | 10 | {{The number must follow along¦Numret måste följa med}} |
+| {{Card terminals¦Kortterminaler}} | 2 | {{Belong to the payment company¦Tillhör betalföretaget}} |
+| {{Server under the reception desk¦Server under receptionsdisken}} | 1 | {{Images and documents, 1.8 TB¦Bilder och dokument, 1,8 TB}} |
+| {{Door lock, compressor, alarm¦Dörrlås, kompressor, larm}} | 3 | {{Nobody knows the passwords¦Ingen vet lösenorden}} |
+~~~sort Ask before you order | Can wait until later ¦ Fråga innan du beställer | Kan vänta till senare
+Who may touch the X-ray computer? ¦ Vem får röra röntgendatorn? = 1
+How long does it take to get fibre to the new address? ¦ Hur lång tid tar det att få fiber till nya adressen? = 1
+Which picture should be on the desktop? ¦ Vilken bild ska vara på skrivbordet? = 2
+What must work for a patient to be treated? ¦ Vad måste fungera för att en patient ska kunna behandlas? = 1
+Should the printers have new names? ¦ Ska skrivarna få nya namn? = 2
+~~~
+### What must never stop? ¦ Vad får aldrig stanna?
+Ask the dentist, not the manager: "If only three things work on Monday, which ones?" The answer was: the patient record, the X-ray and the label printer. Without labels no instruments may be used. You would never have guessed that. ¦ Fråga tandläkaren, inte chefen: "Om bara tre saker fungerar på måndag, vilka?" Svaret blev: journalen, röntgen och etikettskrivaren. Utan etiketter får inga instrument användas. Det hade du aldrig gissat.
+~~~calc How many network sockets does the new floor need? ¦ Hur många nätverksuttag behöver den nya våningen?
+9 treatment rooms with 4 sockets each ¦ 9 behandlingsrum med 4 uttag var = 36 ± 0
+Reception, office, sterile, staff room and X-ray: 28. Altogether? ¦ Reception, kontor, steril, personalrum och röntgen: 28. Totalt? = 64 ± 0
+With 25 % spare, how many? ¦ Med 25 % i reserv, hur många? = 80 ± 0
+How many switches with 48 ports? ¦ Hur många switchar med 48 portar? = 2 ± 0
+~~~
+? The list has 61 rows and the clinic manager said 24. What do you do with it? ¦ Listan har 61 rader och klinikchefen sa 24. Vad gör du med den?
+- Keep it to yourself, it only causes worry ¦ Behåller den för dig själv, den skapar bara oro
++ Go through it with the manager, row by row: moves along, is thrown away or is replaced? And who pays? ¦ Går igenom den med chefen, rad för rad: flyttar med, kastas eller byts? Och vem betalar?
+- Send a bill for 61 things ¦ Skickar en räkning på 61 saker
+= The list is the first agreement in the project. Anything that is not on it will turn up on the Sunday evening. ¦ Listan är projektets första överenskommelse. Allt som inte står på den dyker upp på söndagskvällen.
+@@form survey | {{Form: survey before a move¦Blankett: inventering inför en flytt}}
+### {{What must work for a patient to be treated?¦Vad måste fungera för att en patient ska kunna behandlas?}}
+| {{Thing¦Sak}} | {{Longest time without¦Längsta tid utan}} | {{What do we do meanwhile?¦Vad gör vi under tiden?}} |
+| . | . | . |
+| . | . | . |
+| . | . | . |
+### {{Everything with a cable or a lamp¦Allt med sladd eller lampa}}
+| {{Room¦Rum}} | {{Thing¦Sak}} | {{Owner¦Ägare}} | {{Moves, thrown or replaced¦Flyttas, kastas, byts}} | {{Cable, power, address¦Uttag, ström, adress}} |
+| . | . | . | . | . |
+| . | . | . | . | . |
+| . | . | . | . | . |
+| . | . | . | . | . |
+| . | . | . | . | . |
+### {{Contracts and passwords that are missing¦Avtal och lösenord som saknas}}
+| {{What¦Vad}} | {{Who to ask¦Vem att fråga}} | {{Done¦Klart}} |
+| . | . | . |
+| . | . | . |
+@@end
+## clinic-time-plan | Six weeks, counted backwards ¦ Sex veckor, räknade baklänges | 15
+Do not start with today. Start with Monday at 08:00 and count backwards. Then you see at once what decides everything: the fibre takes four weeks to deliver, and nobody can test anything without it. ¦ Börja inte med i dag. Börja med måndag klockan 08:00 och räkna baklänges. Då ser du direkt vad som avgör allt: fibern tar fyra veckor att leverera, och ingen kan testa något utan den.
+@@draw 860 300 | {{Time plan for six weeks¦Tidplan för sex veckor}} | {{The orange line is the critical path. If the fibre is a week late, everything is a week late, whatever else you do.¦Den orange linjen är den kritiska linjen. Blir fibern en vecka sen blir allt en vecka sent, vad du än gör i övrigt.}}
+t 300 24 s | 1
+t 390 24 s | 2
+t 480 24 s | 3
+t 570 24 s | 4
+t 660 24 s | 5
+t 750 24 s | 6
+t 10 24 s | {{Week¦Vecka}}
+t 10 62 | {{Order fibre and wait¦Beställ fiber och vänta}}
+t 10 104 | {{Cables in the walls¦Kablar i väggarna}}
+t 10 146 | {{Order and prepare computers¦Beställ och förbered datorer}}
+t 10 188 | {{Switches, Wi-Fi, firewall¦Switchar, wifi, brandvägg}}
+t 10 230 | {{Test with one room¦Prova med ett rum}}
+t 10 272 | {{Moving weekend¦Flytthelg}}
+l or | M290 56H650V182
+l | M290 98H500
+l | M290 140H700
+l or | M650 182H700V224
+l or | M700 224H770V266
+l or | M770 266H800
+@@end
+~~~order What has to be started first? ¦ Vad måste startas först?
+Order the fibre, delivery time four weeks ¦ Beställ fibern, leveranstid fyra veckor
+Draw where the sockets go, before the painter comes ¦ Rita var uttagen ska sitta, innan målaren kommer
+Pull the cables and measure every one ¦ Dra kablarna och mät varenda en
+Install the switches and the wireless ¦ Installera switchar och trådlöst
+Let the staff try one finished treatment room ¦ Låt personalen prova ett färdigt behandlingsrum
+Move ¦ Flytta
+~~~
+? The fibre is delayed by ten days. What have you already prepared? ¦ Fibern blir tio dagar försenad. Vad har du redan förberett?
+- Nothing, it is the supplier's fault ¦ Inget, det är leverantörens fel
++ A 5G router that is tested with the patient record, and a date when you decide to use it ¦ En 5G-router som är provad med journalen, och ett datum då ni bestämmer er för att använda den
+- An apology ¦ En ursäkt
+= Whoever waits for one single thing needs a plan B with a date. The date matters most: after that you stop hoping. ¦ Den som väntar på en enda sak behöver en plan B med ett datum. Datumet är viktigast: efter det slutar man hoppas.
+> Book the electrician, the X-ray supplier and the phone company the same day you get the job. Their calendars are longer than yours. ¦ Boka elektrikern, röntgenleverantören och telefonbolaget samma dag som du får jobbet. Deras kalendrar är längre än din.
++++ Build the network ¦ Bygg nätet
+: Addresses, cables, Wi-Fi and a firewall that keeps the waiting room away from the X-ray. ¦ Adresser, kablar, wifi och en brandvägg som håller väntrummet borta från röntgen.
+## clinic-address-plan | A plan for every address ¦ En plan för varje adress | 25
+In the old clinic everything was on the same network: patients' phones, the X-ray and the bookkeeping. In the new one you divide it into six, each with its own number (VLAN) and its own addresses. Let the number be visible in the address, so that you see at a glance where something belongs. ¦ I den gamla kliniken låg allt på samma nät: patienternas telefoner, röntgen och bokföringen. I den nya delar du upp det i sex, vart och ett med eget nummer (VLAN) och egna adresser. Låt numret synas i adressen, så ser du direkt var något hör hemma.
+@@file address-plan.csv | {{Address plan for the clinic¦Adressplan för kliniken}}
+{{VLAN;Name;Network;Gateway;Automatic addresses;Used for¦VLAN;Namn;Nät;Gateway;Automatiska adresser;Används till}}
+10;STAFF;10.40.10.0/24;10.40.10.1;10.40.10.50-10.40.10.200;{{Staff computers¦Personalens datorer}}
+20;CLINICAL;10.40.20.0/26;10.40.20.1;-;{{X-ray, fixed addresses¦Röntgen, fasta adresser}}
+30;VOICE;10.40.30.0/26;10.40.30.1;10.40.30.10-10.40.30.60;{{Phones¦Telefoner}}
+40;PRINT;10.40.40.0/27;10.40.40.1;-;{{Printers, fixed addresses¦Skrivare, fasta adresser}}
+50;GUEST;10.40.50.0/24;10.40.50.1;10.40.50.100-10.40.50.150;{{Patients' own phones¦Patienternas egna telefoner}}
+99;MGMT;10.40.99.0/27;10.40.99.1;-;{{Switches, access points, firewall¦Switchar, accesspunkter, brandvägg}}
+@@end
+| VLAN | {{Name¦Namn}} | {{Network¦Nät}} | {{Who is there¦Vem är där}} |
+| 10 | STAFF | 10.40.10.0/24 | {{Staff computers¦Personalens datorer}} |
+| 20 | CLINICAL | 10.40.20.0/26 | {{X-ray¦Röntgen}} |
+| 30 | VOICE | 10.40.30.0/26 | {{Phones¦Telefoner}} |
+| 40 | PRINT | 10.40.40.0/27 | {{Printers¦Skrivare}} |
+| 50 | GUEST | 10.40.50.0/24 | {{Patients' phones¦Patienternas telefoner}} |
+| 99 | MGMT | 10.40.99.0/27 | {{Switches and access points¦Switchar och accesspunkter}} |
+~~~calc How many devices have room? The network address and the last address may not be used. ¦ Hur många enheter får plats? Nätadressen och den sista adressen får inte användas.
+/24 ¦ /24 = 254 ± 0
+/26 ¦ /26 = 62 ± 0
+/27 ¦ /27 = 30 ± 0
+~~~
+~~~fill Read the plan. ¦ Läs planen.
+Which VLAN does 10.40.30.17 belong to? ¦ Vilket VLAN hör 10.40.30.17 till? = 30|voice|vlan 30
+Which gateway does a printer have? ¦ Vilken gateway har en skrivare? = 10.40.40.1
+Which is the last usable address in the X-ray network? ¦ Vilken är den sista användbara adressen i röntgennätet? = 10.40.20.62
+~~~
+~~~py Before you type in the plan, let a program look for mistakes. Write `problems(plan)`: give back the pairs of names whose networks **overlap**. ¦ Innan du matar in planen, låt ett program leta efter misstag. Skriv `problems(plan)`: ge tillbaka de par av namn vars nät **överlappar**.
+from ipaddress import ip_network
+PLAN = {"STAFF": "10.40.10.0/24", "CLINICAL": "10.40.20.0/26", "VOICE": "10.40.30.0/26",
+        "PRINT": "10.40.20.32/27", "GUEST": "10.40.50.0/24"}
+
+def problems(plan):
+    return []
+
+print(problems(PLAN))
+--- check
+EQ('problems(PLAN)', [("CLINICAL", "PRINT")])
+EQ('problems({"A": "10.0.0.0/8", "B": "10.40.0.0/16", "C": "192.168.1.0/24"})', [("A", "B")])
+EQ('problems({"A": "10.40.40.0/27", "B": "10.40.40.32/27"})', [])
+--- solution
+from ipaddress import ip_network
+PLAN = {"STAFF": "10.40.10.0/24", "CLINICAL": "10.40.20.0/26", "VOICE": "10.40.30.0/26",
+        "PRINT": "10.40.20.32/27", "GUEST": "10.40.50.0/24"}
+
+def problems(plan):
+    names = list(plan)
+    return [(a, b) for i, a in enumerate(names) for b in names[i + 1:]
+            if ip_network(plan[a]).overlaps(ip_network(plan[b]))]
+
+print(problems(PLAN))
+~~~
+? Why not 192.168.1.0/24, which was there from the beginning? ¦ Varför inte 192.168.1.0/24, som fanns från början?
+- It is slower ¦ Det är långsammare
++ The dentists work from home through VPN, and half of all home routers use that very network ¦ Tandläkarna jobbar hemifrån via VPN, och hälften av alla hemroutrar använder just det nätet
+- It is forbidden for companies ¦ Det är förbjudet för företag
+= If home and clinic have the same addresses, the computer does not know which way to go. The fault then looks like "VPN is broken for some". ¦ Om hemmet och kliniken har samma adresser vet datorn inte åt vilket håll den ska. Felet ser då ut som "VPN är trasigt för vissa".
+## clinic-cables-wifi | Cables, power and Wi-Fi through lead walls ¦ Kablar, ström och wifi genom blyväggar | 20
+The access points, the phones and the cameras get their power through the network cable (**PoE**). A switch can only supply a certain amount altogether. If you go over it, the last things you plugged in go out, and often at random after a power cut. ¦ Accesspunkterna, telefonerna och kamerorna får ström genom nätverkskabeln (**PoE**). En switch orkar bara ge en viss mängd totalt. Går du över den slocknar det du satte i sist, och ofta slumpvis efter ett strömavbrott.
+~~~calc Add up the power. The switch can supply 370 W. ¦ Räkna ihop strömmen. Switchen klarar 370 W.
+6 access points at 20 W ¦ 6 accesspunkter à 20 W = 120 ± 0 W
+10 phones at 7 W and 4 cameras at 12 W ¦ 10 telefoner à 7 W och 4 kameror à 12 W = 118 ± 0 W
+How many percent of the switch is used? ¦ Hur många procent av switchen används? = 64.3 ± 0.5 %
+~~~
+### The X-ray room ¦ Röntgenrummet
+The walls round the X-ray are lined with lead. It stops radiation, and radio waves too. An access point in the corridor will never reach in there, however strong it is. Either you put one inside, or you use a cable. For the X-ray you always choose the cable. ¦ Väggarna runt röntgen är klädda med bly. Det stoppar strålning, och radiovågor också. En accesspunkt i korridoren når aldrig in dit, hur stark den än är. Antingen sätter du en därinne, eller så använder du kabel. Till röntgen väljer du alltid kabel.
+~~~sort Cable | Wi-Fi ¦ Kabel | Wifi
+X-ray computer ¦ Röntgendator = 1
+A dentist's tablet that is carried between rooms ¦ Tandläkarens platta som bärs mellan rum = 2
+Reception computer ¦ Receptionens dator = 1
+The patient's phone in the waiting room ¦ Patientens telefon i väntrummet = 2
+Label printer ¦ Etikettskrivare = 1
+~~~
+? In the new staff room the Wi-Fi shows full strength but is slow. What do you suspect first? ¦ I nya personalrummet visar wifi full styrka men är segt. Vad misstänker du först?
+- Too few access points ¦ För få accesspunkter
++ Several access points on the same channel that disturb each other ¦ Flera accesspunkter på samma kanal som stör varandra
+- The wrong password ¦ Fel lösenord
+= Strength says how loudly you hear, not how many are talking at the same time. ¦ Styrkan säger hur högt du hör, inte hur många som pratar samtidigt.
+> Measure every cable with a tester, and get the results on paper from the electrician. A cable that "almost works" costs a day of searching half a year later. Mark both ends with the same number: room, wall, socket. ¦ Mät varenda kabel med ett testinstrument, och få resultaten på papper av elektrikern. En kabel som "nästan fungerar" kostar en dags letande ett halvår senare. Märk båda ändarna med samma nummer: rum, vägg, uttag.
+## clinic-firewall | Who may talk to whom? ¦ Vem får prata med vem? | 25
+Six networks are of no use if everything is let through between them. Now you decide the traffic, one line at a time. The last line is always the same: **everything else is stopped**. ¦ Sex nät är till ingen nytta om allt släpps igenom mellan dem. Nu bestämmer du trafiken, en rad i taget. Sista raden är alltid densamma: **allt annat stoppas**.
+@@draw 860 320 | {{Six networks round a firewall¦Sex nät runt en brandvägg}} | {{Solid lines are allowed for certain purposes. Dashed ones never go further than to the internet.¦Heldragna linjer är tillåtna för vissa ändamål. Streckade går aldrig längre än till internet.}}
+b 330 130 200 64 dk | {{Firewall¦Brandvägg}} | {{stops everything else¦stoppar allt annat}}
+b 20 20 210 60 | STAFF 10 | {{staff¦personal}}
+b 20 130 210 60 | CLINICAL 20 | {{X-ray¦röntgen}}
+b 20 240 210 60 | PRINT 40 | {{printers¦skrivare}}
+b 630 20 210 60 | {{Internet¦Internet}} | {{patient record¦journalen}}
+b 630 130 210 60 | VOICE 30 | {{phones¦telefoner}}
+b 630 240 210 60 | GUEST 50 | {{waiting room¦väntrummet}}
+l | M230 50H290V150H330M230 160H330M230 270H290V176H330
+l | M530 150H580V50H630M530 160H630
+l ds | M530 176H580V270H630
+@@end
+| {{No.¦Nr}} | {{From¦Från}} | {{To¦Till}} | {{What¦Vad}} | {{Answer¦Svar}} |
+| 1 | STAFF | CLINICAL | {{X-ray images, port 104¦Röntgenbilder, port 104}} | {{allow¦tillåt}} |
+| 2 | STAFF | PRINT | {{printing, port 9100¦utskrift, port 9100}} | {{allow¦tillåt}} |
+| 3 | STAFF | Internet | {{web, port 443¦webb, port 443}} | {{allow¦tillåt}} |
+| 4 | GUEST | Internet | {{web, port 443¦webb, port 443}} | {{allow¦tillåt}} |
+| 5 | {{all¦alla}} | {{all¦alla}} | {{all¦allt}} | {{stop¦stoppa}} |
+~~~py Write `answer(source, target, port)`. Go through the rules from the top. The first one that fits decides. `"*"` fits everything. ¦ Skriv `answer(source, target, port)`. Gå igenom reglerna uppifrån. Den första som passar avgör. `"*"` passar allt.
+RULES = [("STAFF", "CLINICAL", 104, "allow"), ("STAFF", "PRINT", 9100, "allow"),
+         ("STAFF", "INTERNET", 443, "allow"), ("GUEST", "INTERNET", 443, "allow"),
+         ("*", "*", "*", "stop")]
+
+def answer(source, target, port):
+    return "allow"
+
+print(answer("GUEST", "CLINICAL", 104))
+--- check
+EQ('answer("STAFF", "CLINICAL", 104)', "allow")
+EQ('answer("GUEST", "CLINICAL", 104)', "stop")
+EQ('answer("CLINICAL", "INTERNET", 443)', "stop")
+EQ('answer("STAFF", "PRINT", 445)', "stop")
+EQ('answer("GUEST", "INTERNET", 443)', "allow")
+RULES.insert(0, ("GUEST", "*", "*", "stop"))
+EQ('answer("GUEST", "INTERNET", 443)', "stop")
+--- solution
+RULES = [("STAFF", "CLINICAL", 104, "allow"), ("STAFF", "PRINT", 9100, "allow"),
+         ("STAFF", "INTERNET", 443, "allow"), ("GUEST", "INTERNET", 443, "allow"),
+         ("*", "*", "*", "stop")]
+
+def answer(source, target, port):
+    for *want, action in RULES:
+        if all(w in ("*", have) for w, have in zip(want, (source, target, port))):
+            return action
+
+print(answer("GUEST", "CLINICAL", 104))
+~~~
+? The X-ray computer has an old Windows and must not be updated. What do you do? ¦ Röntgendatorn har ett gammalt Windows och får inte uppdateras. Vad gör du?
+- Update it anyway one evening ¦ Uppdaterar den ändå en kväll
+- Leave it on the same network as everything else ¦ Låter den ligga på samma nät som allt annat
++ Its own network, no internet, only the port that the images need, and ask the supplier for a date for replacement ¦ Eget nät, inget internet, bara den port som bilderna behöver, och be leverantören om ett datum för byte
+= A machine that cannot be protected from within has to be protected from outside. This is the most common situation in healthcare and industry. ¦ En maskin som inte kan skyddas inifrån måste skyddas utifrån. Det är det vanligaste läget i vård och industri.
+? The supplier wants to be able to log in to the X-ray whenever they like. What is a good answer? ¦ Leverantören vill kunna logga in på röntgen när de vill. Vad är ett bra svar?
++ Yes, through a login with a second factor that we open when you call, and that is logged ¦ Ja, genom en inloggning med en andra faktor som vi öppnar när ni ringer, och som loggas
+- Yes, here is the password for the firewall ¦ Ja, här är lösenordet till brandväggen
+- No, never ¦ Nej, aldrig
+= They must be able to help when the X-ray stops, but not come and go unseen. ¦ De måste kunna hjälpa när röntgen stannar, men inte komma och gå osedda.
++++ People and computers ¦ Människor och datorer
+: Who may see what, and how do 24 computers become alike without 24 days of work? ¦ Vem får se vad, och hur blir 24 datorer likadana utan 24 dagars arbete?
+## clinic-accounts | Accounts by role, not by person ¦ Konton efter roll, inte efter person | 25
+In the old clinic everybody logged in as "reception" with the same password. Then nobody can tell who opened a patient record, and by law you have to be able to. Now everyone gets an account of their own, and the rights are given to **groups**, one for each role. ¦ I den gamla kliniken loggade alla in som "reception" med samma lösenord. Då kan ingen säga vem som öppnade en journal, och det måste man kunna enligt lag. Nu får alla ett eget konto, och rättigheterna ges till **grupper**, en för varje roll.
+@@file staff.csv | {{Staff list for the new accounts¦Personallista till de nya kontona}}
+name;account;role
+Elin Berg;elin.berg;Dentists
+Omar Lind;omar.lind;Dentists
+Sara Nyman;sara.nyman;Nurses
+Ali Holm;ali.holm;Nurses
+Kim Ek;kim.ek;Reception
+@@end
+~~~sh Create the group for the dentists and put in the two who should be there. ¦ Skapa gruppen för tandläkarna och lägg in de två som ska vara med.
+@file staff.csv
+name;account;role
+Elin Berg;elin.berg;Dentists
+Omar Lind;omar.lind;Dentists
+Sara Nyman;sara.nyman;Nurses
+@cmd Import-Csv (?:\.\\)?staff\.csv(?: -Delimiter ["']?;["']?)
+name        account     role
+----        -------     ----
+Elin Berg   elin.berg   Dentists
+Omar Lind   omar.lind   Dentists
+Sara Nyman  sara.nyman  Nurses
+@fail Add-ADGroupMember .*Clinic-Dentists.*
+Add-ADGroupMember : Cannot find an object with identity: 'Clinic-Dentists'
+@cmd New-ADGroup (?:-Name )?["']?Clinic-Dentists["']? (?:-GroupScope )?Global
+@cmd Add-ADGroupMember (?:-Identity )?["']?Clinic-Dentists["']? (?:-Members )?elin\.berg,omar\.lind | after New-ADGroup
+@cmd Get-ADGroupMember (?:-Identity )?["']?Clinic-Dentists["']? | after New-ADGroup
+@cmd Get-ADGroupMember (?:-Identity )?["']?Clinic-Dentists["']? | after Add-ADGroupMember
+name       SamAccountName
+----       --------------
+Elin Berg  elin.berg
+Omar Lind  omar.lind
+@goal Read the list: `Import-Csv staff.csv -Delimiter ";"` ¦ Läs listan: `Import-Csv staff.csv -Delimiter ";"` :: ran ^Import-Csv
+@goal Make the group: `New-ADGroup Clinic-Dentists -GroupScope Global` ¦ Skapa gruppen: `New-ADGroup Clinic-Dentists -GroupScope Global` :: ran ^New-ADGroup
+@goal Put in both: `Add-ADGroupMember Clinic-Dentists -Members elin.berg,omar.lind` ¦ Lägg in båda: `Add-ADGroupMember Clinic-Dentists -Members elin.berg,omar.lind` :: ran ^Add-ADGroupMember
+@goal Check who is in it ¦ Kontrollera vilka som är med :: out omar.lind\n
+@solution
+Import-Csv staff.csv -Delimiter ";"
+New-ADGroup Clinic-Dentists -GroupScope Global
+Add-ADGroupMember Clinic-Dentists -Members elin.berg,omar.lind
+Get-ADGroupMember Clinic-Dentists
+~~~
+~~~sort Dentists | Reception | Nobody ¦ Tandläkare | Reception | Ingen
+Write in a patient's record ¦ Skriva i en patients journal = 1
+Change a booking ¦ Ändra en bokning = 2
+Log in with a colleague's account "just quickly" ¦ Logga in med en kollegas konto "bara lite snabbt" = 3
+Install programs with their everyday account ¦ Installera program med sitt vanliga konto = 3
+See today's X-ray images ¦ Se dagens röntgenbilder = 1
+~~~
+? In the treatment rooms people want to change user in ten seconds, with gloves on. If you forbid shared accounts without solving that, what happens? ¦ I behandlingsrummen vill man byta användare på tio sekunder, med handskar på. Om du förbjuder delade konton utan att lösa det, vad händer?
+- Everybody follows the rule ¦ Alla följer regeln
++ They leave one person logged in all day ¦ De låter en person vara inloggad hela dagen
+- They change jobs ¦ De byter jobb
+= A security rule that is in the way will be bypassed. Cards that are held against the reader cost 300 kr per person and solve both problems. ¦ En säkerhetsregel som är i vägen blir kringgången. Kort som hålls mot läsaren kostar 300 kr per person och löser båda problemen.
+## clinic-computers | Twenty-four computers, one recipe ¦ Tjugofyra datorer, ett recept | 20
+You could set up every computer by hand. It takes two hours each, and you would have 24 computers with small differences. Instead you write one **recipe**: which programs, which settings, which name. The computer fetches the recipe itself when it is started for the first time. ¦ Du skulle kunna ställa in varje dator för hand. Det tar två timmar styck, och du får 24 datorer med små skillnader. I stället skriver du ett **recept**: vilka program, vilka inställningar, vilket namn. Datorn hämtar själv receptet när den startas första gången.
+~~~calc By hand or with a recipe? ¦ För hand eller med recept?
+24 computers, 2 hours each by hand ¦ 24 datorer, 2 timmar var för hand = 48 ± 0 h
+The recipe takes 12 hours to write, then 15 minutes per computer ¦ Receptet tar 12 timmar att skriva, sedan 15 minuter per dator = 18 ± 0 h
+A new computer in two years: how many hours are saved? ¦ En ny dator om två år: hur många timmar sparas? = 1.75 ± 0 h
+~~~
+~~~order Set up the first computer, so that the rest go by themselves. ¦ Ställ in första datorn, så att resten går av sig självt.
+Write down what each role needs ¦ Skriv ner vad varje roll behöver
+Make the recipe and try it on one computer ¦ Gör receptet och prova det på en dator
+Let a nurse work a whole day with it ¦ Låt en tandsköterska jobba en hel dag med den
+Correct the recipe, wipe the computer and run it again ¦ Rätta receptet, töm datorn och kör igen
+Run the recipe on the other 23 ¦ Kör receptet på de andra 23
+~~~
+| {{Setting¦Inställning}} | {{Value¦Värde}} | {{Why¦Varför}} |
+| {{Disk encryption¦Diskkryptering}} | {{on, key saved centrally¦på, nyckeln sparas centralt}} | {{A stolen computer must not become a leak¦En stulen dator får inte bli ett läckage}} |
+| {{Screen lock¦Skärmlås}} | {{after 5 minutes¦efter 5 minuter}} | {{Patients walk past¦Patienter går förbi}} |
+| {{Updates¦Uppdateringar}} | {{evenings, two groups¦kvällar, två grupper}} | {{Half the clinic always works¦Halva kliniken fungerar alltid}} |
+| {{Administrator¦Administratör}} | {{own account, not the everyday one¦eget konto, inte det vanliga}} | {{A bad attachment gets less power¦En farlig bilaga får mindre makt}} |
+? The label printer only works with a program from 2014, and it requires administrator rights. What do you do first? ¦ Etikettskrivaren fungerar bara med ett program från 2014, och det kräver administratörsrättigheter. Vad gör du först?
+- Make everybody an administrator ¦ Gör alla till administratörer
++ Find out which file or folder it wants to write to, and give rights to that one only ¦ Tar reda på vilken fil eller mapp det vill skriva till, och ger rättighet till just den
+- Throw out the printer ¦ Kastar ut skrivaren
+= Old programs often only want to write in their own folder. Then a small opening is enough. ¦ Gamla program vill ofta bara skriva i sin egen mapp. Då räcker en liten öppning.
+## clinic-files | Folders without surprises ¦ Mappar utan överraskningar | 25
+The old server had 340 folders with rights given to single people, several of whom had left years ago. Do not copy that disorder. In the new one there are five folders, and only groups have rights. ¦ Den gamla servern hade 340 mappar med rättigheter till enskilda personer, flera av dem slutade för åratal sedan. Kopiera inte den oredan. I den nya finns fem mappar, och bara grupper har rättigheter.
+| {{Folder¦Mapp}} | {{May write¦Får skriva}} | {{May read¦Får läsa}} |
+| Images | Clinic-Dentists | Clinic-Nurses |
+| Booking | Clinic-Reception | {{everyone¦alla}} |
+| Economy | Clinic-Management | {{nobody else¦ingen annan}} |
+| Routines | Clinic-Management | {{everyone¦alla}} |
+| Common | {{everyone¦alla}} | {{everyone¦alla}} |
+~~~sh The bookkeeper calls: "Kim in reception could read the salaries!" Find out why and fix it. ¦ Ekonomen ringer: "Kim i receptionen kunde läsa lönerna!" Ta reda på varför och rätta det.
+@cmd Get-SmbShareAccess (?:-Name )?["']?Economy["']?
+Name     AccountName        AccessControlType  AccessRight
+----     -----------        -----------------  -----------
+Economy  Everyone           Allow              Read
+Economy  Clinic-Management  Allow              Change
+@cmd Revoke-SmbShareAccess (?:-Name )?["']?Economy["']? (?:-AccountName )?["']?Everyone["']?(?: -Force)?
+@cmd Get-SmbShareAccess (?:-Name )?["']?Economy["']? | after Revoke-SmbShareAccess
+Name     AccountName        AccessControlType  AccessRight
+----     -----------        -----------------  -----------
+Economy  Clinic-Management  Allow              Change
+@goal Who has access? `Get-SmbShareAccess Economy` ¦ Vilka har åtkomst? `Get-SmbShareAccess Economy` :: out Everyone
+@goal Take away the wrong line with `Revoke-SmbShareAccess Economy -AccountName Everyone -Force` ¦ Ta bort den felaktiga raden med `Revoke-SmbShareAccess Economy -AccountName Everyone -Force` :: ran ^Revoke
+@goal Check afterwards ¦ Kontrollera efteråt :: only Name AccountName AccessControlType AccessRight|---- ----------- ----------------- -----------|Economy Clinic-Management Allow Change
+@solution
+Get-SmbShareAccess Economy
+Revoke-SmbShareAccess Economy -AccountName Everyone -Force
+Get-SmbShareAccess Economy
+~~~
+? What do you do after the fix? ¦ Vad gör du efter rättningen?
+- Nothing, it is solved ¦ Inget, det är löst
++ Look in the log to see who has opened the folder, and tell the manager, who decides what has to be reported ¦ Tittar i loggen vilka som har öppnat mappen, och berättar för chefen, som avgör vad som måste rapporteras
+- Ask Kim not to tell anyone ¦ Ber Kim att inte berätta för någon
+= Salaries are personal data. Whether it must be reported is judged by the person responsible, but they can only do that if you tell them. ¦ Löner är personuppgifter. Om det måste rapporteras bedöms av den ansvarige, men det går bara om du berättar.
+> Before you copy the old files, ask who needs what. In this project 1.1 of the 1.8 TB turned out to be old copies of copies. ¦ Fråga vem som behöver vad innan du kopierar de gamla filerna. I det här projektet visade sig 1,1 av de 1,8 TB vara gamla kopior av kopior.
++++ The weekend ¦ Helgen
+: Sixty-four hours, a list with times, and a point where you can still turn back. ¦ Sextiofyra timmar, en lista med klockslag och en punkt där du fortfarande kan vända.
+## clinic-backup | Prove that the backup works ¦ Bevisa att backupen fungerar | 20
+On Friday evening the server will be carried down the stairs. If it is dropped, the backup is all that is left. "We have a backup" is not an answer. "I restored 40 images yesterday and opened them" is. ¦ På fredagskvällen ska servern bäras ner för trappan. Tappas den är backupen allt som finns kvar. "Vi har backup" är inget svar. "Jag återläste 40 bilder i går och öppnade dem" är det.
+~~~calc How long does it take to get everything back? ¦ Hur lång tid tar det att få tillbaka allt?
+1.8 TB at 110 MB per second. How many hours? (1 TB = 1,000,000 MB) ¦ 1,8 TB i 110 MB per sekund. Hur många timmar? (1 TB = 1 000 000 MB) = 4.5 ± 0.1 h
+Over the internet at 25 MB per second? ¦ Över internet i 25 MB per sekund? = 20 ± 0.1 h
+After the cleaning only 0.7 TB is left, at 110 MB per second ¦ Efter städningen är bara 0,7 TB kvar, i 110 MB per sekund = 1.8 ± 0.1 h
+~~~
+~~~sort Protects against a dropped server | Does not ¦ Skyddar mot en tappad server | Gör det inte
+A copy on another disk in the same server ¦ En kopia på en annan disk i samma server = 2
+A copy in another building ¦ En kopia i en annan byggnad = 1
+Mirrored disks ¦ Speglade diskar = 2
+A copy in the cloud, with a locked history ¦ En kopia i molnet, med låst historik = 1
+A backup that has been running "green" for three years but never been tested ¦ En backup som lyst "grönt" i tre år men aldrig har provats = 2
+~~~
+? The test shows that images from the last three weeks are missing in the backup. It is Thursday. What do you do? ¦ Provet visar att bilder från de senaste tre veckorna saknas i backupen. Det är torsdag. Vad gör du?
+- Move anyway, it will probably be fine ¦ Flyttar ändå, det går nog bra
++ Find the cause, make a new full copy and test it. If it is not ready by Friday at 14:00, the server stays where it is ¦ Hittar orsaken, gör en ny full kopia och provar den. Är den inte klar fredag klockan 14:00 står servern kvar
+- Say nothing until Monday ¦ Säger inget förrän på måndag
+= That is what a condition for go is: decided beforehand, when everybody is calm. ¦ Det är det som är ett startvillkor: bestämt i förväg, när alla är lugna.
+## clinic-moving-weekend | Friday 16:00 to Monday 08:00 ¦ Fredag 16:00 till måndag 08:00 | 25
+You write a list with a time and a name on every line. Not to control people, but because nobody thinks clearly at two in the morning. In the middle there is a line in bold: **the point of no return**. Before it, you can carry everything back. After it, you can only go forward. ¦ Du skriver en lista med klockslag och namn på varje rad. Inte för att kontrollera folk, utan för att ingen tänker klart klockan två på natten. I mitten finns en rad i fetstil: **sista punkten att vända**. Före den kan ni bära tillbaka allt. Efter den går det bara framåt.
+| {{Time¦Tid}} | {{What¦Vad}} | {{How do we know that it is done?¦Hur vet vi att det är klart?}} |
+| {{Fri 16:00¦Fre 16:00}} | {{Last patient, stop writing on the old server¦Sista patienten, sluta skriva på gamla servern}} | {{Nobody logged in¦Ingen inloggad}} |
+| {{Fri 16:30¦Fre 16:30}} | {{Last backup and test restore¦Sista backup och provåterläsning}} | {{Ten images opened¦Tio bilder öppnade}} |
+| {{Fri 19:00¦Fre 19:00}} | {{Carry the server and the computers¦Bär servern och datorerna}} | {{Counted twice¦Räknat två gånger}} |
+| {{Sat 09:00¦Lör 09:00}} | {{Server, network, printers¦Server, nät, skrivare}} | {{Test list, page 1¦Provlista, sida 1}} |
+| **{{Sat 15:00¦Lör 15:00}}** | **{{Go on or turn back?¦Fortsätta eller vända?}}** | **{{Record, X-ray and labels work¦Journal, röntgen och etiketter fungerar}}** |
+| {{Sat 16:00¦Lör 16:00}} | {{The rest of the rooms¦Resten av rummen}} | {{Test list, page 2¦Provlista, sida 2}} |
+| {{Sun 13:00¦Sön 13:00}} | {{Rehearsal with staff and a pretend patient¦Generalrepetition med personal och låtsaspatient}} | {{Booked, X-rayed, paid¦Bokad, röntgad, betald}} |
+~~~order The rehearsal on Sunday: follow the patient. ¦ Generalrepetitionen på söndagen: följ patienten.
+The patient checks in at the reception ¦ Patienten anmäler sig i receptionen
+The nurse opens the record in room 3 ¦ Sköterskan öppnar journalen i rum 3
+The X-ray takes a picture and it appears on the screen ¦ Röntgen tar en bild och den syns på skärmen
+The instruments get a label ¦ Instrumenten får en etikett
+The patient pays with a card ¦ Patienten betalar med kort
+The next visit is booked and a text message arrives ¦ Nästa besök bokas och ett sms kommer fram
+~~~
+? It is Saturday at 15:00. Everything works except the X-ray, and the supplier can come on Sunday at 10. Who decides? ¦ Klockan är 15:00 på lördagen. Allt fungerar utom röntgen, och leverantören kan komma på söndag klockan 10. Vem bestämmer?
+- You, since you know the technology ¦ Du, eftersom du kan tekniken
++ The clinic manager, with your facts: what is missing, how sure are you, what does it cost to turn back? ¦ Klinikchefen, med dina fakta: vad saknas, hur säker är du, vad kostar det att vända?
+- The one who shouts the loudest ¦ Den som skriker högst
+= You own the technology, the manager owns the patients. Agree on that before the weekend, and have the phone number written on the list. ¦ Du äger tekniken, chefen äger patienterna. Bestäm det före helgen, och ha telefonnumret på listan.
+@@form runbook | {{Form: list for the moving weekend¦Blankett: körlista för flytthelgen}}
+### {{Conditions for go, Friday 14:00¦Startvillkor, fredag 14:00}}
+| {{Condition¦Villkor}} | {{Yes or no¦Ja eller nej}} | {{Who has checked¦Vem har kollat}} |
+| {{Backup restored and opened¦Backup återläst och öppnad}} | . | . |
+| {{The internet works at the new address¦Internet fungerar på nya adressen}} | . | . |
+| {{The test room has been in use for a full day¦Provrummet har använts en hel dag}} | . | . |
+### {{The list¦Listan}}
+| {{Time¦Tid}} | {{What¦Vad}} | {{Who¦Vem}} | {{Done when¦Klart när}} | {{Really done¦Klart på riktigt}} |
+| . | . | . | . | . |
+| . | . | . | . | . |
+| . | . | . | . | . |
+| . | . | . | . | . |
+### {{The point of no return¦Sista punkten att vända}}
+{{Time, conditions, who decides, and how do we go back:¦Klockslag, villkor, vem som bestämmer, och hur vi går tillbaka:}}
+@@end
+## clinic-first-monday | Monday 07:40: the phone rings ¦ Måndag 07:40: telefonen ringer | 25
+You are on site with coffee and tape. Between 07:40 and 08:20 eleven people say that something does not work. All eleven are important to the one who says it. You take them in the order that the patients need. ¦ Du är på plats med kaffe och tejp. Mellan 07:40 och 08:20 säger elva personer att något inte fungerar. Alla elva är viktiga för den som säger det. Du tar dem i den ordning patienterna behöver.
+~~~sort Now | This morning | This week ¦ Nu | I förmiddag | I veckan
+No labels come out, instruments are waiting ¦ Inga etiketter kommer ut, instrument väntar = 1
+The background picture is wrong ¦ Bakgrundsbilden är fel = 3
+Room 4 cannot log in, a patient is in the chair ¦ Rum 4 kan inte logga in, en patient sitter i stolen = 1
+The manager's printer prints on the wrong tray ¦ Chefens skrivare tar från fel fack = 3
+One of two reception computers is slow ¦ En av två receptionsdatorer är seg = 2
+~~~
+### Guests without internet ¦ Gäster utan internet
+At 10:15 the waiting room is full, and new patients cannot get onto the guest Wi-Fi. It worked at 08:00. ¦ Klockan 10:15 är väntrummet fullt, och nya patienter kommer inte ut på gästnätet. Det fungerade klockan 08:00.
+~~~sh Find the cause and fix it. The guest network is 10.40.50.0. ¦ Hitta orsaken och rätta. Gästnätet är 10.40.50.0.
+@cmd Get-DhcpServerv4ScopeStatistics(?: (?:-ScopeId )?10\.40\.50\.0)?
+ScopeId     Free  InUse  PercentageInUse
+-------     ----  -----  ---------------
+10.40.50.0  0     51     100
+@cmd Get-DhcpServerv4Scope(?: (?:-ScopeId )?10\.40\.50\.0)?
+ScopeId     Name   StartRange    EndRange      LeaseDuration
+-------     ----   ----------    --------      -------------
+10.40.50.0  GUEST  10.40.50.100  10.40.50.150  8.00:00:00
+@cmd Set-DhcpServerv4Scope -ScopeId 10\.40\.50\.0 -StartRange 10\.40\.50\.20 -EndRange 10\.40\.50\.250 -LeaseDuration 0?2:00:00
+@cmd Get-DhcpServerv4ScopeStatistics(?: (?:-ScopeId )?10\.40\.50\.0)? | after Set-DhcpServerv4Scope
+ScopeId     Free  InUse  PercentageInUse
+-------     ----  -----  ---------------
+10.40.50.0  177   54     23.37662
+@goal How many addresses are left? `Get-DhcpServerv4ScopeStatistics` ¦ Hur många adresser är kvar? `Get-DhcpServerv4ScopeStatistics` :: out 100\n
+@goal What are the limits, and for how long is an address lent? `Get-DhcpServerv4Scope` ¦ Vilka är gränserna, och hur länge lånas en adress ut? `Get-DhcpServerv4Scope` :: out 8.00:00:00
+@goal Extend to .20–.250 and lend for 2 hours: `Set-DhcpServerv4Scope -ScopeId … -StartRange … -EndRange … -LeaseDuration 02:00:00` ¦ Utöka till .20–.250 och låna ut i 2 timmar: `Set-DhcpServerv4Scope -ScopeId … -StartRange … -EndRange … -LeaseDuration 02:00:00` :: ran ^Set-Dhcp
+@goal Check ¦ Kontrollera :: out 177
+@solution
+Get-DhcpServerv4ScopeStatistics
+Get-DhcpServerv4Scope
+Set-DhcpServerv4Scope -ScopeId 10.40.50.0 -StartRange 10.40.50.20 -EndRange 10.40.50.250 -LeaseDuration 02:00:00
+Get-DhcpServerv4ScopeStatistics
+~~~
+? Why was the lending time of 8 days a problem precisely here? ¦ Varför var lånetiden på 8 dagar ett problem just här?
+- It is too short ¦ Den är för kort
++ A patient is there for an hour, but occupies the address for a week ¦ En patient är där en timme men upptar adressen i en vecka
+- DHCP does not work with phones ¦ DHCP fungerar inte med telefoner
+= 8 days is good for staff who come every day. For a waiting room a couple of hours is right. ¦ 8 dagar är bra för personal som kommer varje dag. För ett väntrum är ett par timmar lagom.
+> Write down every fault, even those that took one minute. On Friday you see the pattern: seven of thirty were the same badly described button. One page with a picture on the wall solved them all. ¦ Skriv upp varje fel, även de som tog en minut. På fredagen ser du mönstret: sju av trettio var samma dåligt förklarade knapp. En sida med en bild på väggen löste alla.
+## clinic-handover | The folder that you leave behind ¦ Pärmen du lämnar efter dig | 30
+Four weeks later your phone is silent. Now the clinic should be able to manage without you, or with someone else. What you leave is a short folder that is true. ¦ Fyra veckor senare är din telefon tyst. Nu ska kliniken klara sig utan dig, eller med någon annan. Det du lämnar är en kort pärm som stämmer.
+~~~do Hand over the clinic ¦ Lämna över kliniken
+- Network drawing on one page: internet, firewall, switches, access points ¦ Nätritning på en sida: internet, brandvägg, switchar, accesspunkter
+- The address plan with every fixed address ¦ Adressplanen med varje fast adress
+- List of everything with a cable, with owner, contract and phone number ¦ Lista på allt med sladd, med ägare, avtal och telefonnummer
+- Passwords in a password manager that two people can open, never in the folder ¦ Lösenord i en lösenordshanterare som två personer kan öppna, aldrig i pärmen
+- "New employee" and "someone leaves": five lines each ¦ "Ny anställd" och "någon slutar": fem rader var
+- The date of the next test of the backup, with a name ¦ Datum för nästa prov av backupen, med ett namn
+- The old server: wiped or destroyed, with a certificate ¦ Den gamla servern: tömd eller förstörd, med intyg
+~~~
+? The old server is still standing in the storeroom with 1.8 TB of patient images. What is right? ¦ Den gamla servern står kvar i förrådet med 1,8 TB patientbilder. Vad är rätt?
+- Sell it, the files are deleted ¦ Sälja den, filerna är raderade
++ Keep it locked up until the new backup has been tested for a decided time, then have the disks destroyed and get it in writing ¦ Behålla den inlåst tills den nya backupen är provad en bestämd tid, sedan låta förstöra diskarna och få det skriftligt
+- Leave it there, it may come in handy ¦ Låta den stå, den kan komma till nytta
+= Deleted files can be brought back. A forgotten server in a storeroom is one of the most common ways for patient data to leak. ¦ Raderade filer går att få tillbaka. En bortglömd server i ett förråd är ett av de vanligaste sätten för patientdata att läcka.
+~~~calc What did the project cost? ¦ Vad kostade projektet?
+Cables 96,000, network 74,000, computers 24 × 11,500 ¦ Kablar 96 000, nät 74 000, datorer 24 × 11 500 = 446000 ± 1 kr
+Your work: 130 hours at 950 kr ¦ Ditt arbete: 130 timmar à 950 kr = 123500 ± 1 kr
+Closed for one day would have cost 85,000. How many days does the work correspond to? ¦ En stängd dag hade kostat 85 000. Hur många dagar motsvarar arbetet? = 1.45 ± 0.05
+~~~
+> At the last meeting the dentist says: "I noticed nothing on Monday." That is what you write on the reference. ¦ På sista mötet säger tandläkaren: "Jag märkte inget på måndagen." Det är vad du skriver i referensen.

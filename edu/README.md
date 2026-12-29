@@ -51,6 +51,15 @@ A made-up ferry, M/S Nordvik, gets a new control system: ten PLCs, AVEVA SCADA, 
 - `content/ship/media/` holds the films and pictures, recorded from the simulator. If you change a screen, they must be recorded again.
 - `python -X utf8 test.py ship` and `python -X utf8 test.py sv ship` test the exercises.
 
+## Case projects: one in every other course
+
+Six made-up companies, one per course: `/clinic-project` (it), `/heat-project` (python), `/newspaper-project` (linux), `/mill-project` (robotics), `/bus-project` (cloud) and `/water-project` (cybersecurity). Keep them made up: no real names, logos or data.
+
+- All of a project is in `content/case/<course>.txt`, both languages in one file. A new file there makes a new project; `case.py` builds the pages, the box on the course page and the tiles on the home page.
+- The top of the file holds name, texts, four facts (`fact:`), sources (`ref:`) and the picture (`@@hero` to `@@end`, SVG 520 x 320). The steps are written like other lessons.
+- Extra blocks in a step, each ended by `@@end`: `@@draw W H | label | caption` (lines `b` box, `r` frame, `t` text, `l` line), `@@file name [show] | label` (a file to download) and `@@form name | label` (a Word form, `.` is an empty cell).
+- `python -X utf8 test.py case` and `python -X utf8 test.py sv case` test all of them; `case:linux` only one.
+
 ## Files
 
 - `content/<course>.md` the material. `build.py` reads it, and also brings in the older lessons from `../courses.py` where a line says `@old <course> <number> <address>`.
