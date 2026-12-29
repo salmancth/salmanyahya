@@ -1,0 +1,61 @@
+Training project with a made-up ship. Adapt the forms before you use them for real work, and follow the class society and the owner. ¦ Övningsprojekt med ett påhittat fartyg. Anpassa blanketterna innan du använder dem i riktigt arbete, och följ klassen och rederiet.
+### 1. Survey of a cabinet ¦ 1. Inventering av ett skåp
+Cabinet: ________  Place: ________  Date: ________  Name: ________ ¦ Skåp: ________  Plats: ________  Datum: ________  Namn: ________
+| No. | Terminal and signal | Measured, and what is normal | In drawing? | Photo | ¦ | Nr | Plint och signal | Uppmätt, och vad som är normalt | I ritning? | Foto |
+| 1 | . | . | . | . |
+| 2 | . | . | . | . |
+| 3 | . | . | . | . |
+| 4 | . | . | . | . |
+| 5 | . | . | . | . |
+| 6 | . | . | . | . |
+| 7 | . | . | . | . |
+| 8 | . | . | . | . |
+### 2. Risk assessment ¦ 2. Riskbedömning
+System: ________  Category (I, II, III): ____  Present: ________ ¦ System: ________  Kategori (I, II, III): ____  Närvarande: ________
+| Fault | What happens on the ship | What we do about it | Tested in | ¦ | Fel | Vad som händer på fartyget | Vad vi gör åt det | Provas i |
+| {{Power to the cabinet is lost¦Kraften till skåpet försvinner}} | . | . | . |
+| {{PLC stops¦PLC stannar}} | . | . | . |
+| {{Network is lost¦Nätverket försvinner}} | . | . | . |
+| {{Sensor breaks¦Givare går sönder}} | . | . | . |
+| {{Wrong order from the operator¦Fel order från operatören}} | . | . | . |
+| . | . | . | . |
+### 3. FAT, test ashore ¦ 3. FAT, prov i land
+Version of the PLC programs: ________  Version of the Galaxy: ________  Witnesses: ________ ¦ Version av PLC-programmen: ________  Version av Galaxy: ________  Vittnen: ________
+| No. | Do | Expected | Result, time and value | OK? | Sign. | ¦ | Nr | Gör | Förväntat | Resultat, tid och värde | OK? | Sign. |
+| 1 | Raise the load above 1,020 kW with one generator | The next generator starts after 3 s and closes when in phase | . | . | . | ¦ | 1 | Höj lasten över 1 020 kW med en generator | Nästa generator startar efter 3 s och kopplas in när den är i fas | . | . | . |
+| 2 | Trip one of two generators | Galley and air conditioning are disconnected at overload, no blackout | . | . | . | ¦ | 2 | Lös ut en av två generatorer | Kök och luftkonditionering kopplas bort vid överlast, inte strömlöst | . | . | . |
+| 3 | Trip both generators | A healthy one starts, the board is live again. Write the time | . | . | . | ¦ | 3 | Lös ut båda generatorerna | En frisk startar, tavlan får spänning igen. Skriv tiden | . | . | . |
+| 4 | Lower the oil pressure below 2 bar with the engine running | Trip after 2 s, the engine stops, alarm | . | . | . | ¦ | 4 | Sänk oljetrycket under 2 bar med motorn igång | Utlösning efter 2 s, motorn stannar, larm | . | . | . |
+| 5 | Stop sea water pump 1 | Pump 2 takes over, alarm. Write the time and the lowest pressure | . | . | . | ¦ | 5 | Stoppa sjövattenpump 1 | Pump 2 tar över, larm. Skriv tiden och lägsta trycket | . | . | . |
+| 6 | Loosen the wire to the temperature sensor | Valve at 100 percent, alarm for the sensor | . | . | . | ¦ | 6 | Lossa tråden till temperaturgivaren | Ventil på 100 procent, larm för givaren | . | . | . |
+| 7 | Order the ramp open without moorings | Nothing moves | . | . | . | ¦ | 7 | Ge order att öppna rampen utan förtöjning | Inget rör sig | . | . | . |
+| 8 | One detector, then the second | Pre-alarm, then fire. Fans stop, dampers close | . | . | . | ¦ | 8 | En detektor, sedan den andra | Förlarm, sedan brand. Fläktar stannar, spjäll stänger | . | . | . |
+| 9 | Remove one cable from the ring | All PLCs keep contact, alarm | . | . | . | ¦ | 9 | Ta bort en kabel ur ringen | Alla PLC:er har kontakt, larm | . | . | . |
+| 10 | Switch off server A | Server B takes over within the agreed time | . | . | . | ¦ | 10 | Stäng av server A | Server B tar över inom överenskommen tid | . | . | . |
+| 11 | . | . | . | . | . |
+| 12 | . | . | . | . | . |
+### 4. SAT, test on board ¦ 4. SAT, prov ombord
+| No. | Signal | At the sensor | On the screen | OK? | Sign. | ¦ | Nr | Signal | Vid givaren | På skärmen | OK? | Sign. |
+| 1 | PLC05.rLtTemp | . | . | . | . |
+| 2 | PLC05.rSwBar | . | . | . | . |
+| 3 | PLC05.xRun1 | . | . | . | . |
+| 4 | PLC05.yPump1 | . | . | . | . |
+| 5 | . | . | . | . | . |
+| 6 | . | . | . | . | . |
+### 5. Sea trial ¦ 5. Sjöprov
+Place: ________  Weather: ________  Captain: ________  Surveyor: ________ ¦ Plats: ________  Väder: ________  Befälhavare: ________  Besiktningsman: ________
+| Test | Requirement | Measured | Approved? | ¦ | Prov | Krav | Uppmätt | Godkänt? |
+| {{Blackout: emergency power¦Strömlöst: nödkraft}} | . | . | . |
+| {{Blackout: main power back¦Strömlöst: huvudkraft tillbaka}} | . | . | . |
+| {{Change of control, bridge and control room¦Byte av styrplats, brygga och kontrollrum}} | . | . | . |
+| {{One PLC lost, run by hand¦En PLC borta, kör för hand}} | . | . | . |
+| {{Engineer call¦Maskinistkallelse}} | . | . | . |
+### 6. Change record ¦ 6. Ändringsprotokoll
+| Question | Answer | ¦ | Fråga | Svar |
+| {{What is changed, and why?¦Vad ändras, och varför?}} | . |
+| {{System, old version, new version¦System, gammal version, ny version}} | . |
+| {{Which documents and tests are affected?¦Vilka dokument och prov berörs?}} | . |
+| {{Who must know or approve? The class?¦Vem måste veta eller godkänna? Klassen?}} | . |
+| {{How do we go back?¦Hur går vi tillbaka?}} | . |
+| {{Tests: the new, and what must not have changed¦Prov: det nya, och det som inte ska ha ändrats}} | . |
+| {{Date, name, signature¦Datum, namn, signatur}} | . |

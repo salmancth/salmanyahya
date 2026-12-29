@@ -226,7 +226,7 @@ def course_page(c):
         rows += f'<li><a class="tst" href="/{L["test"]}" data-done="{k}:{L["tid"]}"><span class="tick" aria-hidden="true"></span><span class="nm">{_("Test for this level", "Prov på nivån")}</span><span class="mn">{_("12 questions", "12 frågor")}</span><span class="sr"></span></a></li>'
         lv += f'<section class="lvl" id="level-{L["n"]}"><div class="lvl-h"><span class="coil" aria-hidden="true">{"".join("<i class=on></i>" if j < L["n"] else "<i></i>" for j in range(4))}</span><h2>{L["name"]}</h2><p class="who">{WHO[L["n"] - 1]}</p><p>{inline(L["goal"])}</p></div><div><ol class="rows">{rows}</ol>{''.join(f'<details class="mods" id="m-{L["n"]}-{i}"><summary><span class="nm">{soft(m)}</span><span class="mn" data-part="{k}:{".".join(x["id"] for x in xs)}">{len(xs)} {_("lessons", "lektioner")}</span></summary><ol class="rows">{"".join(map(row, xs))}</ol></details>' for i, (m, xs) in enumerate(mods) if i) if deep else ''}</div></section>'
     others = ''.join(f'<a href="{host(o)}/">{icon(o)}{E(C[o]["title"])}</a>' for o in ORDER if o != k)
-    body = f'''<header class="wrap chead"><div><h1>{E(c['title'])}</h1><p class="lead">{inline(c['intro'])}</p><div class="acts"><a class="btn" href="{first['url']}" data-resume="{k}" data-list="{A(lst)}">{_("Start with lesson one", "Börja med lektion ett")}</a><a class="go" href="#level-2">{_("I know the basics", "Jag kan grunderna")}</a></div>{bar(c)}</div><div class="can"><h2>{_("After the course you can", "Efter kursen kan du")}</h2><ul class="li">{''.join(f'<li>{inline(o)}</li>' for o in out)}</ul><p><b>{_("You need:", "Du behöver:")}</b> {inline(c['need'])}</p></div></header>
+    body = f'''<header class="wrap chead"><div><h1>{E(c['title'])}</h1><p class="lead">{inline(c['intro'])}</p><div class="acts"><a class="btn" href="{first['url']}" data-resume="{k}" data-list="{A(lst)}">{_("Start with lesson one", "Börja med lektion ett")}</a><a class="go" href="#level-2">{_("I know the basics", "Jag kan grunderna")}</a></div>{bar(c)}</div><div class="can"><h2>{_("After the course you can", "Efter kursen kan du")}</h2><ul class="li">{''.join(f'<li>{inline(o)}</li>' for o in out)}</ul><p><b>{_("You need:", "Du behöver:")}</b> {inline(c['need'])}</p></div></header>{__import__('ship').teaser(sys.modules[__name__]) if k == 'automation' else ''}
 <div class="wrap lvls">{lv}</div>
 <section class="sec wrap more"><h2 class="sub">{_("Other courses", "Andra kurser")}</h2><div class="olist">{others}</div></section>'''
     ld = f'<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "Course", "name": c["title"], "description": c["short"], "url": host(k) + P("/"), "inLanguage": LG, "isAccessibleForFree": True, "provider": {"@type": "Person", "name": "Salman Yahya", "url": MAIN}})}</script>'
@@ -287,7 +287,7 @@ AddType text/javascript .js
   <FilesMatch "\\.(html|json)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
-  <FilesMatch "\\.(js|css|svg)$">
+  <FilesMatch "\\.(js|css|svg|mp4|webp)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
   Header set X-Content-Type-Options "nosniff"
@@ -304,6 +304,7 @@ assert 'i labbet' in RAPID; RAPID = RAPID.replace(' i labbet', ' här').replace(
 def write(key, pages):   # pages: {'/sv/loops': html}
     d = DIST / ('edu' if key == 'hub' else key); d.mkdir(parents=True, exist_ok=True); base = HUB if key == 'hub' else host(key)
     for f in ('edu.css', 'edu.js', 'shell.js', 'drill.js', *(('cell.js',) if key == 'robotics' else ('plc.js',) if key == 'automation' else ())): shutil.copy(HERE / 'static' / f, d / f)
+    if key == 'automation': import ship; ship.write(d)
     if key == 'robotics': (d / 'rapid.js').write_text(RAPID, encoding='utf-8', newline='\n')
     shutil.copy(ROOT / 'site/css/site.css', d / 'site.css'); (d / 'learn.js').write_text(LEARN, encoding='utf-8', newline='\n'); shutil.copy(ROOT / 'site/images/mark.svg', d / 'mark.svg')
     (d / 'py.js').write_text((HERE / 'static/py.js').read_text(encoding='utf-8').replace("let ready;", f"const HARNESS = {json.dumps((HERE / 'harness.py').read_text(encoding='utf-8'))};\nlet ready;"), encoding='utf-8', newline='\n')
@@ -323,14 +324,14 @@ ALL = {'en': {}, 'sv': {}}; set_lang('en')
 def build(only=None):
     for d in DIST.glob("*/"):
         if d.name not in [*ORDER, 'edu']: shutil.rmtree(d)
-    import hub; out = {k: {} for k in [*ORDER, 'hub']}; found = {}; count = {}
+    import hub, ship; out = {k: {} for k in [*ORDER, 'hub']}; found = {}; count = {}
     for l in ALL:
         set_lang(l)
         for k in ORDER: C[k] = load(k)
         for k, c in C.items():
             for x in ({'/': course_page(c)}, {x['url']: lesson_page(c, x) for x in c['lessons']}, {'/' + L['test']: test_page(c, L) for L in c['levels']}): out[k].update({P(re.sub('^/sv(?=/)', '', p)): h for p, h in x.items()})
-        count[l] = (len(Lab.py), len(Lab.sh), len(Lab.rap), len(Lab.st)); out['hub'].update({P(p): h for p, h in hub.pages(sys.modules[__name__]).items()})
-        found[l] = json.dumps([[x['title'], f'{c["title"]}, {LEVELS[x["level"] - 1]}', host(k) + x['url'], ' '.join(sorted(set(re.findall(r'[^\W\d_][\w-]{3,}', re.sub(r'~~~.*?~~~', ' ', x['text'], flags=re.S).lower()))))[:900 if len(x['mod']) == 0 or x in c['levels'][x['level'] - 1]['core'] else 260]] for k, c in C.items() for x in c['lessons']], ensure_ascii=False)
+        out['hub'].update({P(p): h for p, h in hub.pages(sys.modules[__name__]).items()}); out['automation'].update(ship.pages(sys.modules[__name__])); ship.gather(); count[l] = (len(Lab.py), len(Lab.sh), len(Lab.rap), len(Lab.st))
+        found[l] = json.dumps([[x['title'], f'{c["title"]}, {LEVELS[x["level"] - 1]}', host(k) + x['url'], ' '.join(sorted(set(re.findall(r'[^\W\d_][\w-]{3,}', re.sub(r'~~~.*?~~~', ' ', x['text'], flags=re.S).lower()))))[:900 if len(x['mod']) == 0 or x in c['levels'][x['level'] - 1]['core'] else 260]] for k, c in C.items() for x in c['lessons']] + ship.search(), ensure_ascii=False)
     en, sv = ALL['en'], ALL['sv']
     for k in ORDER:   # the two languages must have the same lessons, so that progress and the language link work
         a, b = ([(x['slug'], x['min'], x['kind'], [(len(q['o']), q['r']) for q in x['qs']]) for x in c[k]['lessons']] for c in (en, sv)); assert a == b, (k, [x[0] for x, y in zip(a, b) if x != y])

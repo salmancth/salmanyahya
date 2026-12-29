@@ -6,6 +6,7 @@ files = list(D.rglob('*.html'))
 with concurrent.futures.ThreadPoolExecutor(8) as pool: texts = list(pool.map(lambda f: f.read_text(encoding='utf-8'), files))
 for f, t in zip(files, texts):
     q = f.relative_to(D).parts; P[(q[0], '/' + '/'.join(q[1:-1] + ('' if f.stem == 'index' else f.stem,)))] = t
+SRC = {l.split(' | ')[0].strip() for l in open(pathlib.Path(__file__).parent / 'content/ship/references.txt', encoding='utf-8')} | {f'https://www.youtube.com/watch?v={i}' for i in __import__('ship').YT}   # sources of the ship project
 def other(p): return (p[3:] if p.startswith('/sv/') else '/sv' + p)
 def say(*a):
     global bad; bad += 1; print(*a)
@@ -19,7 +20,7 @@ def look(h, u):
         if (hh, pp) not in P: return 'broken link'
         return 'missing anchor' if m[3] and f'id="{m[3]}"' not in P[(hh, pp)] else ''
     if u.startswith('https://salmanyahya.com'): main.add(u.split('#')[0]); return ''
-    return '' if re.match(r'#|https://fonts', u) else 'other link'
+    return '' if re.match(r'#|https://fonts', u) or u in SRC else 'other link'
 for (h, p), t in P.items():
     body = re.sub(r'<script.*?</script>', '', t, flags=re.S); ids = re.findall(r'\sid="([^"]+)"', body); d = [i for i, n in collections.Counter(ids).items() if n > 1]
     if d: say(h, p, 'double id', d)

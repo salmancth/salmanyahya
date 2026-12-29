@@ -1,0 +1,162 @@
++++ 7. Test and switch over ¦ 7. Prova och koppla om
+## ship-fat | FAT: test ashore ¦ FAT: prova i land | 35
+At the factory acceptance test (FAT) the whole system stands on the floor of a workshop. PLCs, servers, network and screens are the real ones. Only the ship is simulated. A fault that is found here takes an hour. At sea it takes a week. ¦ Vid fabriksprovet (FAT) står hela systemet på golvet i en verkstad. PLC:er, servrar, nätverk och skärmar är de riktiga. Bara fartyget är simulerat. Ett fel som hittas här tar en timme. Till sjöss tar det en vecka.
+@@draw v
+### Before the guests arrive ¦ Innan gästerna kommer
+E22 wants the supplier to have tested the system itself before the FAT, and the class society must have approved the test program for categories II and III. The class surveyor and the owner are there to see, not to find your bugs. ¦ E22 vill att leverantören själv har provat systemet före FAT, och klassen ska ha godkänt provprogrammet för kategori II och III. Klassens besiktningsman och rederiet är där för att se, inte för att hitta dina fel.
+### A good test line ¦ En bra provrad
+| Part | Bad | Good | ¦ | Del | Dålig | Bra |
+| Do | Test the pump | Stop pump 1 at its breaker while the system is in automatic | ¦ | Gör | Prova pumpen | Stoppa pump 1 med dess brytare när systemet står i automatik |
+| Expect | It works | Pump 2 runs within 3 s, alarm “reserve pump has taken over”, pressure back above 2 bar within 6 s | ¦ | Vänta dig | Det fungerar | Pump 2 går inom 3 s, larm “reservpumpen har tagit över”, trycket åter över 2 bar inom 6 s |
+| Result | OK | 2.4 s, alarm at 10:42:07, 2.3 bar | ¦ | Resultat | OK | 2,4 s, larm 10:42:07, 2,3 bar |
+Write what is expected **before** you test. Otherwise everything that happens becomes right. ¦ Skriv vad som förväntas **innan** du provar. Annars blir allt som händer rätt.
+### Four kinds of tests ¦ Fyra sorters prov
+- Normal use, from start to stop ¦ Normal användning, från start till stopp
+- Faults: broken wire, stopped pump, lost network, lost power ¦ Fel: trådbrott, stannad pump, förlorat nätverk, förlorad kraft
+- Things that must not happen: open the ramp at sea ¦ Sådant som inte får hända: öppna rampen till sjöss
+- Load: all alarms at once, everything running for two days ¦ Belastning: alla larm på en gång, allt igång i två dygn
+~~~st At the FAT the reserve pump for sea water did not behave. Find the three faults in the program and correct them. ¦ Vid FAT betedde sig inte reservpumpen för sjövatten. Hitta de tre felen i programmet och rätta dem.
+@in xAuto BOOL 1 | automatic ¦ automatik
+@in xPower BOOL 1 | there is power ¦ det finns kraft
+@in rBar REAL 2.4 | pressure, bar ¦ tryck, bar
+@out yPump1 BOOL | pump 1 ¦ pump 1
+@out yPump2 BOOL | pump 2 ¦ pump 2
+@out xStandby BOOL | the reserve has taken over ¦ reserven har tagit över
+@goal Pump 1 runs normally ¦ Pump 1 går normalt :: 1s yPump1=1 yPump2=0
+@goal Low pressure for 2 s: the reserve takes over ¦ Lågt tryck i 2 s: reserven tar över :: 1s rBar:=0.3 1.8s yPump2=0 300ms yPump2=1 yPump1=0 xStandby=1
+@goal It stays when the pressure is back ¦ Den står kvar när trycket är tillbaka :: 1s rBar:=0.3 2.5s rBar:=2.4 5s xStandby=1 yPump2=1
+@goal A blackout is not a pump fault ¦ Strömlöst är inget pumpfel :: 1s xPower:=0 rBar:=0 10s xStandby=0
+@goal Manual resets and stops both ¦ Manuellt nollställer och stoppar båda :: 1s rBar:=0.3 2.5s xAuto:=0 100ms xStandby=0 yPump1=0 yPump2=0
+VAR
+  fbWeak : TON;
+END_VAR
+fbWeak(IN := xAuto AND rBar < 1.0, PT := T#200ms);
+xStandby := fbWeak.Q;
+yPump1 := xAuto AND NOT xStandby;
+yPump2 := xAuto AND xStandby;
+--- solution
+VAR
+  fbWeak : TON;
+END_VAR
+fbWeak(IN := xAuto AND xPower AND rBar < 1.0, PT := T#2s);
+IF fbWeak.Q THEN xStandby := TRUE; END_IF
+IF NOT xAuto THEN xStandby := FALSE; END_IF
+yPump1 := xAuto AND NOT xStandby;
+yPump2 := xAuto AND xStandby;
+~~~
+@@dl protocols
+~~~do Run your own FAT in the simulator ¦ Kör din egen FAT i simulatorn
+- Download the forms and choose five lines from the part FAT ¦ Ladda ner blanketterna och välj fem rader ur delen FAT
+- Write the expected result first ¦ Skriv först det förväntade resultatet
+- Run them in the simulator and fill in time and value ¦ Kör dem i simulatorn och fyll i tid och värde
+- Find at least one thing that you would not approve, and write why ¦ Hitta minst en sak du inte skulle godkänna, och skriv varför
+~~~
+? You correct a fault during the FAT. What happens to the tests already passed? ¦ Du rättar ett fel under FAT. Vad händer med de prov som redan är godkända?
+- Nothing, they are passed ¦ Inget, de är godkända
++ Decide which ones the change can have affected, and run them again ¦ Bestäm vilka som kan ha påverkats av ändringen, och kör dem igen
+- All programs must be written again ¦ Alla program måste skrivas om
+= It is called regression test. After the FAT every change is also written in a change record. ¦ Det kallas regressionstest. Efter FAT skrivs dessutom varje ändring i ett ändringsprotokoll.
+
+## ship-cutover | Three weeks in dock ¦ Tre veckor i docka | 30
+Now the old system goes out and the new one comes in. Everything has been prepared for a year. The most important document is not the one that says how to switch over, but the one that says how to go back. ¦ Nu åker det gamla systemet ut och det nya in. Allt har förberetts i ett år. Det viktigaste dokumentet är inte det som säger hur man kopplar om, utan det som säger hur man går tillbaka.
+### Before the dock, while the ship is in service ¦ Före dockan, medan fartyget är i trafik
+- Pull new cables and mount new cabinets beside the old ones ¦ Dra nya kablar och montera nya skåp bredvid de gamla
+- Start the servers and the network, and let them run for weeks ¦ Starta servrar och nätverk, och låt dem gå i veckor
+- Let the new PLCs listen: signals are read in parallel, with isolating splitters, and compared with the old system. The outputs are not connected ¦ Låt de nya PLC:erna lyssna: signaler läses parallellt, med isolerade delare, och jämförs med det gamla systemet. Utgångarna är inte anslutna
+- Train the crew in the simulator ¦ Träna besättningen i simulatorn
+### Which order? ¦ Vilken ordning?
+| Day | Part | Why then | ¦ | Dag | Del | Varför då |
+| 1–4 | PLC10, PLC07 | Least dangerous, teaches the team | ¦ | 1–4 | PLC10, PLC07 | Minst farligt, tränar laget |
+| 3–8 | PLC04, PLC05, PLC06 | Needed before the engines | ¦ | 3–8 | PLC04, PLC05, PLC06 | Behövs före motorerna |
+| 6–12 | PLC01 | One generator at a time. Shore power takes the ship | ¦ | 6–12 | PLC01 | En generator i taget. Landström tar fartyget |
+| 10–15 | PLC02, PLC03 | One engine at a time | ¦ | 10–15 | PLC02, PLC03 | En motor i taget |
+| 12–16 | PLC08, PLC09 | When people have left the vehicle deck | ¦ | 12–16 | PLC08, PLC09 | När folk lämnat bildäck |
+| 16–21 | Everything together | Tests, class, time for surprises | ¦ | 16–21 | Allt tillsammans | Prov, klass, tid för överraskningar |
+The bilge and the fire alarm must work every hour, also in the dock. A ship under repair burns and floods more easily than one at sea. Agree in writing on what replaces them while you work. ¦ Länsning och brandlarm måste fungera varje timme, även i dockan. Ett fartyg på varv brinner och läcker lättare än ett till sjöss. Kom skriftligt överens om vad som ersätter dem medan ni arbetar.
+~~~order Switch over one pump ¦ Koppla om en pump
+Get a work permit, lock the breaker and measure that it is dead ¦ Få arbetstillstånd, lås brytaren och mät att den är spänningslös
+Mark and photograph the old wires ¦ Märk och fotografera de gamla trådarna
+Move the wires to the new terminals ¦ Flytta trådarna till de nya plintarna
+Check the signal from the terminal to the screen, with the motor still locked ¦ Kontrollera signalen från plinten till skärmen, med motorn fortfarande låst
+Unlock and start in manual, with someone at the pump ¦ Lås upp och starta i manuellt, med någon vid pumpen
+Test automatic, reserve and alarm, and sign the protocol ¦ Prova automatik, reserv och larm, och signera protokollet
+~~~
+### The point of no return ¦ Punkten utan återvändo
+For each part there is a last hour when it is still possible to go back in time for departure. Write it in the plan with date, time and the name of the one who decides. It is much easier to say “we go back” if it was decided in advance when. ¦ För varje del finns en sista timme då det fortfarande går att gå tillbaka i tid till avgång. Skriv den i planen med datum, klockslag och namnet på den som bestämmer. Det är mycket lättare att säga “vi går tillbaka” om det var bestämt i förväg när.
+~~~calc Is there time? PLC06 has 60 signals. Two teams test 6 signals an hour each and work 8 hours a day ¦ Finns det tid? PLC06 har 60 signaler. Två lag provar 6 signaler i timmen vardera och arbetar 8 timmar om dagen
+Hours to test all of them ¦ Timmar för att prova alla = 5 ± 0 h
+4,000 signals on the whole ship: working days, rounded upwards ¦ 4 000 signaler på hela fartyget: arbetsdagar, avrundat uppåt = 42 ± 0 {{days¦dagar}}
+~~~
+The second answer is why signals must be tested before the dock, and why more than two teams are needed. ¦ Det andra svaret är skälet till att signaler måste provas före dockan, och till att det behövs fler än två lag.
+? A new cabinet does not work and the ship leaves in 30 hours. The plan says that going back takes 20 hours. What do you do? ¦ Ett nytt skåp fungerar inte och fartyget avgår om 30 timmar. Planen säger att det tar 20 timmar att gå tillbaka. Vad gör du?
+- Go on for 25 hours and hope ¦ Fortsätt i 25 timmar och hoppas
++ Tell the person who decides now, with ten hours left to try, and get the way back ready at the same time ¦ Säg till den som bestämmer nu, med tio timmar kvar att försöka på, och förbered återgången samtidigt
+- Leave the ship and go home ¦ Lämna fartyget och åk hem
+= Bad news early is a decision. Bad news late is an accident. ¦ Dåliga nyheter tidigt är ett beslut. Dåliga nyheter sent är en olycka.
+
+## ship-commissioning | SAT: test on board ¦ SAT: prova ombord | 30
+SAT is the system acceptance test on board. The programs were right at the FAT. Now you check that they are connected to the right things: each sensor, each valve, each motor. ¦ SAT är provet av systemet ombord. Programmen var rätt vid FAT. Nu kontrollerar du att de är kopplade till rätt saker: varje givare, varje ventil, varje motor.
+### Loop check ¦ Slingprov
+Two people with radios. One is at the sensor, one at the screen. ¦ Två personer med radio. En är vid givaren, en vid skärmen.
+| Signal | At the sensor | At the screen | ¦ | Signal | Vid givaren | Vid skärmen |
+| Pressure | Close the valve, feed with a pump and a reference gauge | Same value within one percent | ¦ | Tryck | Stäng ventilen, mata med pump och referensmätare | Samma värde inom en procent |
+| Temperature | Put the sensor in warm water with a thermometer | Same value, right name | ¦ | Temperatur | Sätt givaren i varmt vatten med termometer | Samma värde, rätt namn |
+| Limit switch | Move the valve by hand | Open and closed, not the other way round | ¦ | Gränsläge | Rör ventilen för hand | Öppen och stängd, inte tvärtom |
+| Motor | Stand beside it | The right pump starts, in the right direction | ¦ | Motor | Stå bredvid | Rätt pump startar, åt rätt håll |
+| Wire break | Loosen the wire | Alarm and bad quality, not zero | ¦ | Trådbrott | Lossa tråden | Larm och dålig kvalitet, inte noll |
+~~~calc A sensor 0–10 bar gives 4–20 mA. You feed 7.5 bar ¦ En givare 0–10 bar ger 4–20 mA. Du matar 7,5 bar
+Current that you should measure ¦ Ström du ska mäta = 16 ± 0.01 mA
+The screen shows 7.4 bar. Error in percent of the range ¦ Skärmen visar 7,4 bar. Fel i procent av mätområdet = 1 ± 0.01 %
+~~~
+### Then the functions ¦ Sedan funktionerna
+When all signals are right you run the same functions as at the FAT, but with real pumps. Take the tests that hurt last, and tell everyone on board in advance. ¦ När alla signaler är rätt kör du samma funktioner som vid FAT, men med riktiga pumpar. Ta de prov som gör ont sist, och säg till alla ombord i förväg.
+~~~sort Loop check | Function test | Do not do it like that ¦ Slingprov | Funktionsprov | Gör inte så
+Press the float in the bilge well and look at the screen ¦ Tryck på flottören i länsbrunnen och titta på skärmen = 1
+Stop pump 1 and see that pump 2 takes over ¦ Stoppa pump 1 och se att pump 2 tar över = 2
+Change the program during the test and go on without writing it down ¦ Ändra programmet under provet och fortsätt utan att skriva ner det = 3
+Force an output in the PLC with nobody at the motor ¦ Tvinga en utgång i PLC:n utan någon vid motorn = 3
+Trip a generator and time the recovery ¦ Lös ut en generator och ta tid på återstarten = 2
+~~~
+~~~do Do SAT for one PLC in the simulator ¦ Gör SAT för en PLC i simulatorn
+- Choose PLC05 and the form SAT ¦ Välj PLC05 och blanketten SAT
+- Use the faults “Sea water pump 1 stops”, “Sea water strainer blocked” and “Temperature sensor breaks” ¦ Använd felen “Sjövattenpump 1 stannar”, “Sjövattenfilter igensatt” och “Temperaturgivare går sönder”
+- Read alarm, time and value from the event log ¦ Läs larm, tid och värde ur händelseloggen
+- Sign it as if someone’s safety depended on it ¦ Signera som om någons säkerhet hängde på det
+~~~
+? At the loop check the screen shows the right value, but for the wrong pump. What is that? ¦ Vid slingprovet visar skärmen rätt värde, men för fel pump. Vad är det?
+- A small thing, the value is right ¦ En småsak, värdet är ju rätt
++ A serious fault: someone will stop the wrong pump one day ¦ Ett allvarligt fel: någon kommer att stoppa fel pump en dag
+- A fault in the sensor ¦ Ett fel i givaren
+= Two swapped cables are among the most common faults, and only this test finds them. ¦ Två förväxlade kablar hör till de vanligaste felen, och bara det här provet hittar dem.
+
+## ship-sea-trial | Everything together, at sea ¦ Allt tillsammans, till sjöss | 30
+Each system works. Now you check that they work together, on a moving ship. E22 calls it SOST, system of systems test. The crew runs the ship and the class looks on. ¦ Varje system fungerar. Nu kontrollerar du att de fungerar tillsammans, på ett fartyg som rör sig. E22 kallar det SOST, system of systems test. Besättningen kör fartyget och klassen ser på.
+### The test everybody waits for ¦ Provet alla väntar på
+At a safe place, with tugs or plenty of water around, the running generators are tripped on purpose. The ship goes dark. ¦ På en säker plats, med bogserbåtar eller gott om vatten omkring, löses de generatorer som går ut med avsikt. Fartyget blir mörkt.
+| Second | What should happen | ¦ | Sekund | Vad som ska hända |
+| 0 | The switchboard is dead. PLCs and servers go on, on batteries | ¦ | 0 | Tavlan är död. PLC:er och servrar fortsätter, på batterier |
+| 0–45 | The emergency generator has started and feeds lights and safety | ¦ | 0–45 | Nödgeneratorn har startat och matar belysning och säkerhet |
+| About 30 | A main generator is on the board | ¦ | Omkring 30 | En huvudgenerator är inne på tavlan |
+| 30–90 | Pumps start in order | ¦ | 30–90 | Pumpar startar i tur och ordning |
+| Afterwards | The engineer starts the main engines | ¦ | Därefter | Maskinisten startar huvudmotorerna |
+The times above, apart from the 45 seconds, are examples. The right ones are in the approved test program. ¦ Tiderna ovan, utom de 45 sekunderna, är exempel. De rätta står i det godkända provprogrammet.
+@@yt o16Q4GtHdcU byUu31hsQ88 UfrKFJbHuk8
+### Other tests at sea ¦ Andra prov till sjöss
+- Change control between bridge and control room without a jump ¦ Byt styrplats mellan brygga och kontrollrum utan ryck
+- Stop server A while the ship manoeuvres ¦ Stoppa server A medan fartyget manövrerar
+- Break the ring in one place ¦ Bryt ringen på ett ställe
+- Run with the engine room unattended for some hours, and test the engineer call ¦ Kör med obemannat maskinrum i några timmar, och prova maskinistkallelsen
+- Lose one PLC and run its part by hand ¦ Tappa en PLC och kör dess del för hand
+~~~order Your sea trial in the simulator ¦ Ditt sjöprov i simulatorn
+Task 1: get ready and leave port ¦ Uppgift 1: gör klart och lämna hamnen
+Task 2: a pump stops ¦ Uppgift 2: en pump stannar
+Task 7: network and server faults ¦ Uppgift 7: fel i nätverk och servrar
+Task 3: blackout ¦ Uppgift 3: strömlöst
+Write the report ¦ Skriv rapporten
+~~~
+We start with the harmless and end with what makes the ship go dark. In that way each test rests on those before. ¦ Vi börjar med det ofarliga och slutar med det som släcker fartyget. På så sätt vilar varje prov på de tidigare.
+? The recovery after the blackout took 80 seconds instead of the approved 60. The captain says it is good enough. What do you write? ¦ Återstarten efter strömlöst tog 80 sekunder i stället för godkända 60. Befälhavaren säger att det duger. Vad skriver du?
+- 60 seconds ¦ 60 sekunder
++ 80 seconds, not approved, and then those responsible decide together with the class ¦ 80 sekunder, inte godkänt, och sedan beslutar de ansvariga tillsammans med klassen
+- Nothing, it will be better next time ¦ Inget, det blir bättre nästa gång
+= The protocol says what happened. What to do about it is another question, for others. ¦ Protokollet säger vad som hände. Vad man gör åt det är en annan fråga, för andra.

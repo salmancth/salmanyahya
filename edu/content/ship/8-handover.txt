@@ -1,0 +1,100 @@
++++ 8. Handover ¦ 8. Överlämning
+## ship-handover | Hand over so that others can go on ¦ Lämna över så att andra kan fortsätta | 30
+The project is finished when the crew can run, repair and change the system without calling you. ¦ Projektet är klart när besättningen kan köra, laga och ändra systemet utan att ringa dig.
+### What you leave behind ¦ Vad du lämnar efter dig
+| Folder | Contents | ¦ | Mapp | Innehåll |
+| 1 Drawings | As it was built, not as it was planned | ¦ | 1 Ritningar | Som det byggdes, inte som det var tänkt |
+| 2 Lists | I/O, alarms, addresses, cables | ¦ | 2 Listor | I/O, larm, adresser, kablar |
+| 3 Programs | Source code for PLC and Galaxy with version numbers | ¦ | 3 Program | Källkod till PLC och Galaxy med versionsnummer |
+| 4 Tests | FAT, SAT and sea trial, signed, with remarks | ¦ | 4 Prov | FAT, SAT och sjöprov, signerade, med anmärkningar |
+| 5 Service | Backup, restore, spare parts, contacts | ¦ | 5 Service | Backup, återställning, reservdelar, kontakter |
+| 6 Accounts | Who has which role. Passwords in the owner’s safe place, never in the folder | ¦ | 6 Konton | Vem som har vilken roll. Lösenord på rederiets säkra plats, aldrig i mappen |
+### Training ¦ Utbildning
+Half a day on each watch, in small groups, with the simulator. Let them make faults themselves. Whoever has caused ten blackouts in the training is calm at the eleventh. ¦ En halv dag per vaktlag, i små grupper, med simulatorn. Låt dem göra fel själva. Den som orsakat tio strömlösa lägen i övning är lugn vid det elfte.
+### The first change after you have left ¦ Den första ändringen efter att du gått
+After three months somebody wants to move a limit from 45 to 47 °C. It is a small change, and it is made in the same way as a large one. E22 describes it like this. ¦ Efter tre månader vill någon flytta en gräns från 45 till 47 °C. Det är en liten ändring, och den görs på samma sätt som en stor. E22 beskriver det så här.
+~~~order Management of change ¦ Ändringshantering
+Someone writes what should be changed and why ¦ Någon skriver vad som ska ändras och varför
+The consequences are examined: which documents, tests and people are affected ¦ Följderna undersöks: vilka dokument, prov och personer berörs
+Those who must approve do so, for some changes also the class ¦ De som måste godkänna gör det, för vissa ändringar även klassen
+The change is tested before it goes on board, as far as possible ¦ Ändringen provas innan den går ombord, så långt det går
+It is installed, with a ready way back to the old version ¦ Den installeras, med en färdig väg tillbaka till den gamla versionen
+It is tested on board, both the new and what must not have changed ¦ Den provas ombord, både det nya och det som inte ska ha ändrats
+The record is saved with version, date and results ¦ Protokollet sparas med version, datum och resultat
+~~~
+@@dl protocols plc-programs io-list alarms
+~~~do Your handover ¦ Din överlämning
+- Change a limit in one of the programs in the simulator, for example the bilge pump ¦ Ändra en gräns i ett av programmen i simulatorn, till exempel länspumpen
+- Fill in the form for changes ¦ Fyll i blanketten för ändringar
+- Test the new, and two things that must not have changed ¦ Prova det nya, och två saker som inte ska ha ändrats
+- Let someone else go back to the old version with only your paper ¦ Låt någon annan gå tillbaka till den gamla versionen med bara ditt papper
+~~~
+? Why is a change of one limit treated as seriously as a new program? ¦ Varför behandlas en ändrad gräns lika allvarligt som ett nytt program?
+- It is a rule without reason ¦ Det är en regel utan mening
++ The size of the change says nothing about the size of the consequence ¦ Ändringens storlek säger inget om följdens storlek
+- Limits are difficult to type ¦ Gränser är svåra att skriva in
+= How much work it becomes is decided by the consequences, but the questions are always asked. ¦ Hur mycket arbete det blir avgörs av följderna, men frågorna ställs alltid.
+
+## ship-final | Your own ship ¦ Ditt eget fartyg | 60
+Now you do it once more, without help. When you are finished you have a folder to show at a job interview, and you can explain every page in it. ¦ Nu gör du det en gång till, utan hjälp. När du är klar har du en mapp att visa på en anställningsintervju, och du kan förklara varje sida i den.
+### Part 1: run the ship ¦ Del 1: kör fartyget
+~~~do All eight tasks in the simulator ¦ Alla åtta uppgifterna i simulatorn
+- 1 Get the ship ready and leave port ¦ 1 Gör fartyget klart och lämna hamnen
+- 2 A sea water pump stops ¦ 2 En sjövattenpump stannar
+- 3 Blackout at sea ¦ 3 Strömlöst till sjöss
+- 4 Water in the engine room ¦ 4 Vatten i maskinrummet
+- 5 Smoke on the vehicle deck ¦ 5 Rök på bildäck
+- 6 A sensor breaks ¦ 6 En givare går sönder
+- 7 Network and server faults ¦ 7 Fel i nätverk och servrar
+- 8 Night watch ¦ 8 Nattvakt
+~~~
+### Part 2: extend the system ¦ Del 2: bygg ut systemet
+The owner has bought a battery so that the ship can lie in port without noise and smoke. It needs an eleventh PLC. ¦ Rederiet har köpt ett batteri så att fartyget kan ligga i hamn utan buller och rök. Det behöver en elfte PLC.
+~~~st PLC11. In port the battery takes the load from 30 percent charge and up. Below 20 percent it is disconnected and a generator is asked for. Between 20 and 30 it stays as it is. Hotter than 45 °C or a lost temperature signal (below −20) always disconnects, and that stays until `xReset`. ¦ PLC11. I hamn tar batteriet lasten från 30 procents laddning och uppåt. Under 20 procent kopplas det bort och en generator begärs. Mellan 20 och 30 står det kvar som det är. Varmare än 45 °C eller förlorad temperatursignal (under −20) kopplar alltid bort, och det står kvar till `xReset`.
+@in xInPort BOOL | in port ¦ i hamn
+@in rCharge REAL 80 | charge, % ¦ laddning, %
+@in rTemp REAL 25 | battery temperature, °C ¦ batteritemperatur, °C
+@in xReset BOOL | reset ¦ återställ
+@out yBattery BOOL | battery connected ¦ batteri inkopplat
+@out yAskGen BOOL | ask for a generator ¦ begär en generator
+@out xFault BOOL | fault ¦ fel
+@goal In port with charge: battery ¦ I hamn med laddning: batteri :: xInPort:=1 200ms yBattery=1 yAskGen=0
+@goal At sea: no battery, generator ¦ Till sjöss: inget batteri, generator :: 200ms yBattery=0 yAskGen=1
+@goal Down to 20 percent and not back until 30 ¦ Ner till 20 procent och inte tillbaka förrän 30 :: xInPort:=1 200ms rCharge:=25 200ms yBattery=1 rCharge:=19 200ms yBattery=0 yAskGen=1 rCharge:=25 200ms yBattery=0 rCharge:=31 200ms yBattery=1
+@goal Too hot: off, and it stays off ¦ För varmt: bort, och det förblir bortkopplat :: xInPort:=1 200ms rTemp:=46 200ms yBattery=0 xFault=1 rTemp:=25 1s yBattery=0 xReset:=1 200ms xFault=0 yBattery=1
+@goal Lost temperature signal: off ¦ Förlorad temperatursignal: bort :: xInPort:=1 200ms rTemp:=-50 200ms yBattery=0 xFault=1
+@goal Cannot be reset while hot ¦ Går inte att återställa medan det är varmt :: xInPort:=1 rTemp:=50 200ms xReset:=1 200ms xFault=1 yBattery=0
+VAR
+  xEnough : BOOL := TRUE;
+END_VAR
+yBattery := xInPort AND rCharge > 20.0;
+--- solution
+VAR
+  xEnough : BOOL := TRUE;
+  xBadTemp : BOOL;
+END_VAR
+xBadTemp := rTemp > 45.0 OR rTemp < -20.0;
+IF xReset AND NOT xBadTemp THEN xFault := FALSE; END_IF
+IF xBadTemp THEN xFault := TRUE; END_IF
+IF rCharge > 30.0 THEN xEnough := TRUE; END_IF
+IF rCharge < 20.0 THEN xEnough := FALSE; END_IF
+yBattery := xInPort AND xEnough AND NOT xFault;
+yAskGen := NOT yBattery;
+~~~
+~~~do Everything around the program ¦ Allt runt programmet
+- Risk: three faults, what happens, what you do about it ¦ Risk: tre fel, vad som händer, vad du gör åt det
+- Category according to E22, with a reason ¦ Kategori enligt E22, med motivering
+- I/O list with channel and unit ¦ I/O-lista med kanal och enhet
+- Address in the plan, and where in the ring it is connected ¦ Adress i planen, och var i ringen den ansluts
+- A screen on paper, and four alarms with what to do ¦ En bild på papper, och fyra larm med vad man ska göra
+- Five test lines for the FAT ¦ Fem provrader till FAT
+- How is it connected while the ship is in service? ¦ Hur kopplas den in medan fartyget är i trafik?
+~~~
+### Part 3: explain it ¦ Del 3: förklara det
+Record five minutes, or tell a friend: what the ship needed, what you chose, and what you would do differently. If they understand, you do too. ¦ Spela in fem minuter, eller berätta för en vän: vad fartyget behövde, vad du valde, och vad du skulle göra annorlunda. Om de förstår gör du det också.
+> Write “training project with a made-up ship” on the first page of the folder. Honest training is worth a lot. A made-up assignment is worth less than nothing. ¦ Skriv “övningsprojekt med ett påhittat fartyg” på mappens första sida. Ärlig övning är värd mycket. Ett påhittat uppdrag är värt mindre än inget.
+? What shows best that you can do the job? ¦ Vad visar bäst att du klarar jobbet?
+- That you have used the most expensive PLC ¦ Att du använt den dyraste PLC:n
++ That you can explain what happens when something breaks ¦ Att du kan förklara vad som händer när något går sönder
+- That the program is long ¦ Att programmet är långt
+= Anyone can make a pump start. The job is everything that comes after. ¦ Vem som helst kan få en pump att starta. Jobbet är allt som kommer sedan.

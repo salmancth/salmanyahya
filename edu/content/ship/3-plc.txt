@@ -1,0 +1,570 @@
++++ 3. Ten PLC programs ¦ 3. Tio PLC-program
+## ship-plc-standard | One standard for all programs ¦ En standard för alla program | 30
+Ten PLCs, one way of writing. Whoever can read one program can read them all. That matters at three in the morning, when someone who did not write the program has to understand it. ¦ Tio PLC:er, ett sätt att skriva. Den som kan läsa ett program kan läsa alla. Det spelar roll klockan tre på natten, när någon som inte skrev programmet måste förstå det.
+### The order in every program ¦ Ordningen i varje program
+1. Read the inputs and check that they are reasonable ¦ Läs ingångarna och kontrollera att de är rimliga
+2. Protection: what must always stop ¦ Skydd: det som alltid ska stoppa
+3. Control: automatic and manual ¦ Styrning: automatik och manuellt
+4. Write each output in exactly one place ¦ Skriv varje utgång på exakt ett ställe
+5. Status and alarms to SCADA ¦ Status och larm till SCADA
+### Rules we agree on ¦ Regler vi kommer överens om
+- The PLC decides, SCADA asks. An order from the screen is a wish that the program examines. ¦ PLC:n bestämmer, SCADA ber. En order från skärmen är en önskan som programmet prövar.
+- The ship must be controllable without SCADA. ¦ Fartyget ska gå att styra utan SCADA.
+- A lost signal from another PLC goes to the safe side. ¦ En förlorad signal från en annan PLC går till den säkra sidan.
+- Every timer has a comment that says why it is exactly that long. ¦ Varje timer har en kommentar som säger varför den är just så lång.
+### A block that everybody uses: analog input ¦ Ett block som alla använder: analog ingång
+All ten PLCs measure something with 4–20 mA. Write the block once, test it well, and use it a hundred times. ¦ Alla tio PLC:er mäter något med 4–20 mA. Skriv blocket en gång, prova det ordentligt och använd det hundra gånger.
+~~~st Write `FB_Analog`. It scales 4–20 mA to `rMin`–`rMax`. Below 3.6 mA or above 21 mA for 200 ms, `xBad` comes and `rOut` keeps the last good value. ¦ Skriv `FB_Analog`. Det skalar 4–20 mA till `rMin`–`rMax`. Under 3,6 mA eller över 21 mA i 200 ms kommer `xBad` och `rOut` behåller senaste goda värdet.
+@in rMilli REAL 12 | current from the sensor, mA ¦ ström från givaren, mA
+@out rBar REAL | pressure, 0–10 bar ¦ tryck, 0–10 bar
+@out xBad BOOL | the signal is bad ¦ signalen är dålig
+@goal 12 mA is 5 bar ¦ 12 mA är 5 bar :: rMilli:=12 500ms rBar=5 xBad=0
+@goal 4 mA is 0 and 20 mA is 10 bar ¦ 4 mA är 0 och 20 mA är 10 bar :: rMilli:=4 100ms rBar=0 rMilli:=20 100ms rBar=10 xBad=0
+@goal A broken wire gives `xBad` after 200 ms ¦ Trådbrott ger `xBad` efter 200 ms :: rMilli:=12 500ms rMilli:=0 100ms xBad=0 200ms xBad=1
+@goal The last good value stays ¦ Senaste goda värdet står kvar :: rMilli:=12 500ms rMilli:=0 1s rBar=5
+@goal It recovers by itself ¦ Det återhämtar sig självt :: rMilli:=0 1s rMilli:=8 300ms xBad=0 rBar=2.5
+FUNCTION_BLOCK FB_Analog
+VAR_INPUT
+  rIn, rMin, rMax : REAL;
+END_VAR
+VAR_OUTPUT
+  rOut : REAL;
+  xBad : BOOL;
+END_VAR
+// your code ¦ din kod
+END_FUNCTION_BLOCK
+
+VAR
+  fbPressure : FB_Analog;
+END_VAR
+fbPressure(rIn := rMilli, rMin := 0.0, rMax := 10.0);
+rBar := fbPressure.rOut;
+xBad := fbPressure.xBad;
+--- solution
+FUNCTION_BLOCK FB_Analog
+VAR_INPUT
+  rIn, rMin, rMax : REAL;
+END_VAR
+VAR_OUTPUT
+  rOut : REAL;
+  xBad : BOOL;
+END_VAR
+VAR
+  xOutside : BOOL;
+  fbWait : TON;
+END_VAR
+xOutside := rIn < 3.6 OR rIn > 21.0;
+fbWait(IN := xOutside, PT := T#200ms);
+xBad := fbWait.Q;
+IF NOT xOutside THEN
+  rOut := rMin + (rIn - 4.0) / 16.0 * (rMax - rMin);
+END_IF
+END_FUNCTION_BLOCK
+
+VAR
+  fbPressure : FB_Analog;
+END_VAR
+fbPressure(rIn := rMilli, rMin := 0.0, rMax := 10.0);
+rBar := fbPressure.rOut;
+xBad := fbPressure.xBad;
+~~~
+@@dl plc-programs
+? An output is written in two places in the program. What happens? ¦ En utgång skrivs på två ställen i programmet. Vad händer?
++ The last line wins, and the fault is hard to find ¦ Sista raden vinner, och felet är svårt att hitta
+- The PLC adds them together ¦ PLC:n lägger ihop dem
+- The output becomes redundant ¦ Utgången blir redundant
+= The PLC goes through the lines from top to bottom and sends the result at the end. ¦ PLC:n går igenom raderna uppifrån och ner och skickar resultatet på slutet.
+
+## ship-plc01 | PLC01: power management ¦ PLC01: kraftstyrning | 40
+Three generators share the load of the ship. PLC01 starts one more when it is needed, stops one when it is not, and brings the power back after a blackout. ¦ Tre generatorer delar på fartygets last. PLC01 startar en till när det behövs, stoppar en när det inte behövs, och tar tillbaka kraften när det blivit strömlöst.
+@@shot power The switchboard in the simulator: two generators on the board ¦ Kraftbilden i simulatorn: två generatorer på tavlan
+@@plc PLC01
+### How it thinks ¦ Så tänker den
+- **Start one more** when the load has been above 85 percent for 3 seconds. ¦ **Starta en till** när lasten legat över 85 procent i 3 sekunder.
+- **Stop one** when the remaining ones would manage with less than 70 percent, for 20 seconds. ¦ **Stoppa en** när de som blir kvar klarar sig med mindre än 70 procent, i 20 sekunder.
+- **Connect** a generator only when it is in phase with the board, or when the board is dead. One at a time. ¦ **Koppla in** en generator bara när den är i fas med tavlan, eller när tavlan är död. En i taget.
+- **Protect** the generators that are left: galley and air conditioning are disconnected at overload. ¦ **Skydda** de generatorer som är kvar: kök och luftkonditionering kopplas bort vid överlast.
+Why 70 and not 85 when stopping? If the limits were the same, a load right at the limit would start and stop a diesel engine all night. The gap is called hysteresis. ¦ Varför 70 och inte 85 vid stopp? Om gränserna var lika skulle en last precis på gränsen starta och stoppa en dieselmotor hela natten. Mellanrummet kallas hysteres.
+~~~calc Each generator gives 1,200 kW ¦ Varje generator ger 1 200 kW
+One is running. Load at which the second one starts ¦ En går. Last då den andra startar = 1020 ± 0 kW
+Two are running. Load at which one stops ¦ Två går. Last då en stoppas = 840 ± 0 kW
+~~~
+~~~st Write the part that asks for one generator more or one less. ¦ Skriv delen som begär en generator till eller en mindre.
+@in rLoad REAL | load, kW ¦ last, kW
+@in nOnline INT 1 | generators on the board ¦ generatorer på tavlan
+@out xStartNext BOOL | start one more ¦ starta en till
+@out xStopOne BOOL | stop one ¦ stoppa en
+@goal A short peak does not start a generator ¦ En kort topp startar ingen generator :: rLoad:=1100 2s xStartNext=0 rLoad:=500 2s xStartNext=0
+@goal Above 85 percent for 3 s: start ¦ Över 85 procent i 3 s: starta :: rLoad:=1100 3.1s xStartNext=1
+@goal The last generator is never stopped ¦ Den sista generatorn stoppas aldrig :: rLoad:=100 nOnline:=1 25s xStopOne=0
+@goal Two on, 800 kW: stop one after 20 s ¦ Två inne, 800 kW: stoppa en efter 20 s :: nOnline:=2 rLoad:=800 19s xStopOne=0 1.5s xStopOne=1
+@goal Two on, 900 kW: keep both ¦ Två inne, 900 kW: behåll båda :: nOnline:=2 rLoad:=900 25s xStopOne=0 xStartNext=0
+VAR
+  fbHigh, fbLow : TON;
+  rCap : REAL;
+END_VAR
+rCap := INT_TO_REAL(nOnline) * 1200.0;
+xStartNext := rLoad > rCap;
+xStopOne := rLoad < rCap;
+--- solution
+VAR
+  fbHigh, fbLow : TON;
+  rCap : REAL;
+END_VAR
+rCap := INT_TO_REAL(nOnline) * 1200.0;
+fbHigh(IN := rLoad > 0.85 * rCap, PT := T#3s);
+fbLow(IN := nOnline > 1 AND rLoad < 0.7 * (rCap - 1200.0), PT := T#20s);
+xStartNext := fbHigh.Q;
+xStopOne := fbLow.Q;
+~~~
+### Blackout ¦ Strömlöst
+When the board is dead, two chains run side by side. The emergency generator starts on its own and feeds lights, radio and safety systems. The international limit in SOLAS is 45 seconds. At the same time PLC01 starts a healthy main generator. ¦ När tavlan är död går två kedjor sida vid sida. Nödgeneratorn startar på egen hand och matar belysning, radio och säkerhetssystem. Den internationella gränsen i SOLAS är 45 sekunder. Samtidigt startar PLC01 en frisk huvudgenerator.
+@@film blackout
+~~~order After a blackout ¦ Efter strömlöst
+The board is dead for more than half a second ¦ Tavlan är död i mer än en halv sekund
+A generator without a fault starts ¦ En generator utan fel startar
+Its breaker closes on the dead board ¦ Dess brytare slår till på den döda tavlan
+Pumps start one after the other ¦ Pumpar startar en efter en
+The engineer sets the levers to zero ¦ Maskinisten ställer spakarna på noll
+The main engines are started again ¦ Huvudmotorerna startas igen
+~~~
+@@code PLC01
+@@yt o16Q4GtHdcU s3ZS6CWzCZk UfrKFJbHuk8
+> A real power management system also shares the load between the generators and controls their speed. That is often done by special equipment that the PLC talks to. Ask where the border goes before you write a line. ¦ En riktig kraftstyrning fördelar också lasten mellan generatorerna och styr deras varvtal. Det görs ofta av särskild utrustning som PLC:n pratar med. Fråga var gränsen går innan du skriver en rad.
+? Why do the pumps not start all at once after a blackout? ¦ Varför startar inte alla pumpar på en gång efter strömlöst?
+- They need time to cool ¦ De behöver svalna
++ The start currents together could trip the only generator ¦ Startströmmarna tillsammans kan lösa ut den enda generatorn
+- The PLC can only start one a minute ¦ PLC:n kan bara starta en i minuten
+= A motor takes several times its normal current when it starts. ¦ En motor tar flera gånger sin normala ström när den startar.
+
+## ship-plc02 | PLC02: main engine, port ¦ PLC02: huvudmotor, babord | 35
+PLC02 starts and stops the port main engine, turns the propeller blades and reduces the power when the engine gets too hot. ¦ PLC02 startar och stoppar babords huvudmotor, vrider propellerbladen och sänker effekten när motorn blir för varm.
+@@plc PLC02
+### Three levels when something is wrong ¦ Tre nivåer när något är fel
+| Level | When | What happens | ¦ | Nivå | När | Vad händer |
+| Alarm | Something is unusual | Someone looks | ¦ | Larm | Något är ovanligt | Någon tittar |
+| Slowdown | Cooling water above 95 °C | Pitch is limited to 40 percent | ¦ | Effektsänkning | Kylvatten över 95 °C | Stigningen begränsas till 40 procent |
+| Shutdown | Oil pressure below 2 bar | The engine stops | ¦ | Stopp | Oljetryck under 2 bar | Motorn stannar |
+A shutdown in a narrow channel is dangerous in itself. That is why only a few faults may stop the engine, and why the bridge must see it at once. ¦ Ett stopp i en trång farled är farligt i sig. Därför får bara några få fel stoppa motorn, och därför måste bryggan se det direkt.
+~~~st Write start, stop and trip. Below 2 bar for 2 seconds while the engine is running gives `xTrip`. It stays until `xReset`, and only goes away if the pressure is back. ¦ Skriv start, stopp och utlösning. Under 2 bar i 2 sekunder medan motorn går ger `xTrip`. Den står kvar till `xReset`, och går bara bort om trycket är tillbaka.
+@in xStart BOOL | start order ¦ startorder
+@in xStop BOOL | stop order ¦ stopporder
+@in xReset BOOL | reset ¦ återställ
+@in xRunning BOOL | the engine is running ¦ motorn går
+@in rLubBar REAL 4 | oil pressure, bar ¦ oljetryck, bar
+@out yRun BOOL | run the engine ¦ kör motorn
+@out xTrip BOOL | tripped ¦ utlöst
+@goal Starts, keeps running, stops ¦ Startar, fortsätter gå, stannar :: xStart:=1 100ms xStart:=0 1s yRun=1 xStop:=1 100ms yRun=0
+@goal Does not start without oil pressure ¦ Startar inte utan oljetryck :: rLubBar:=1 xStart:=1 200ms yRun=0
+@goal A dip of one second does not stop it ¦ En svacka på en sekund stoppar inte :: xStart:=1 50ms xStart:=0 xRunning:=1 rLubBar:=1 1s yRun=1 rLubBar:=4 3s xTrip=0
+@goal Low pressure for 2 s: trip and stop ¦ Lågt tryck i 2 s: utlösning och stopp :: xStart:=1 50ms xStart:=0 xRunning:=1 rLubBar:=1 2.1s xTrip=1 yRun=0
+@goal The trip stays when the pressure returns ¦ Utlösningen står kvar när trycket kommer tillbaka :: xStart:=1 50ms xStart:=0 xRunning:=1 rLubBar:=1 2.1s rLubBar:=4 xRunning:=0 1s xTrip=1 xReset:=1 50ms xTrip=0
+@goal Reset does not start the engine ¦ Återställning startar inte motorn :: xStart:=1 50ms xStart:=0 xRunning:=1 rLubBar:=1 2.1s rLubBar:=4 xRunning:=0 xReset:=1 1s yRun=0
+VAR
+  fbLub : TON;
+END_VAR
+IF xStart THEN yRun := TRUE; END_IF
+IF xStop THEN yRun := FALSE; END_IF
+--- solution
+VAR
+  fbLub : TON;
+END_VAR
+fbLub(IN := xRunning AND rLubBar < 2.0, PT := T#2s);
+IF xReset AND rLubBar >= 2.0 THEN xTrip := FALSE; END_IF
+IF fbLub.Q THEN xTrip := TRUE; END_IF
+IF xStart AND rLubBar >= 2.0 AND NOT xTrip THEN yRun := TRUE; END_IF
+IF xStop OR xTrip THEN yRun := FALSE; END_IF
+~~~
+@@code PLC02
+@@yt byUu31hsQ88
+> The engine has its own approved safety system with its own sensors. The shutdown in your PLC is an extra layer and a picture for the operator. Never let the engine’s protection depend on your program. ¦ Motorn har ett eget godkänt säkerhetssystem med egna givare. Stoppet i din PLC är ett extra lager och en bild för operatören. Låt aldrig motorns skydd bero på ditt program.
+? Why is the low oil pressure only checked while the engine is running? ¦ Varför kontrolleras lågt oljetryck bara när motorn går?
++ Standing still, the pressure may be low without any fault ¦ Stillastående kan trycket vara lågt utan att något är fel
+- The sensor is switched off then ¦ Givaren är avstängd då
+- To save memory in the PLC ¦ För att spara minne i PLC:n
+= Otherwise you would have a trip every time the engine is stopped. ¦ Annars skulle du få en utlösning varje gång motorn stoppas.
+
+## ship-plc03 | PLC03: main engine, starboard ¦ PLC03: huvudmotor, styrbord | 30
+The starboard engine is like the port one, and so is the program. The task here is to write once and use twice, without mixing up the two sides. ¦ Styrbords motor är likadan som babords, och programmet också. Uppgiften här är att skriva en gång och använda två gånger, utan att blanda ihop sidorna.
+@@io PLC03
+### Same program, two PLCs ¦ Samma program, två PLC:er
+There is one master file. It is loaded into both PLCs, and only the name and the address differ. When you change it, you change both, and test both. ¦ Det finns en originalfil. Den laddas i båda PLC:erna, och bara namn och adress skiljer. När du ändrar den ändrar du båda, och provar båda.
+Think about the reverse side: a bug in the program is then in both engines. That is why the change is loaded into one engine first, in port, and into the other on another day. ¦ Tänk på baksidan: ett fel i programmet finns då i båda motorerna. Därför laddas ändringen först i den ena motorn, i hamn, och i den andra en annan dag.
+### Control from two places ¦ Styrning från två platser
+The lever is on the bridge and in the control room. Only one of them may decide at a time. At a change the new lever must first be set to the same value. Otherwise the ship jumps. ¦ Spaken finns på bryggan och i kontrollrummet. Bara en av dem får bestämma åt gången. Vid byte måste den nya spaken först ställas på samma värde. Annars rycker fartyget till.
+~~~st Write `FB_Pitch` and use it for both engines. The pitch moves at most 0.1 percent per cycle towards the lever. If the engine is not running, the target is 0. ¦ Skriv `FB_Pitch` och använd det för båda motorerna. Stigningen rör sig högst 0,1 procent per cykel mot spaken. Om motorn inte går är målet 0.
+@in rLeverP REAL | lever, port, % ¦ spak, babord, %
+@in rLeverS REAL | lever, starboard, % ¦ spak, styrbord, %
+@in xRunP BOOL 1 | port engine running ¦ babords motor går
+@in xRunS BOOL 1 | starboard engine running ¦ styrbords motor går
+@out rPitchP REAL | pitch, port, % ¦ stigning, babord, %
+@out rPitchS REAL | pitch, starboard, % ¦ stigning, styrbord, %
+@goal Moves slowly: 10 percent after 1 s ¦ Rör sig långsamt: 10 procent efter 1 s :: rLeverP:=80 1s rPitchP=10
+@goal Reaches the lever and stays ¦ Når spaken och stannar där :: rLeverP:=30 5s rPitchP=30
+@goal Port and starboard are independent ¦ Babord och styrbord är oberoende :: rLeverP:=20 rLeverS:=-20 5s rPitchP=20 rPitchS=-20
+@goal An engine that stops goes to zero pitch, the other goes on ¦ En motor som stannar går till noll stigning, den andra fortsätter :: rLeverP:=20 rLeverS:=20 5s xRunP:=0 5s rPitchP=0 rPitchS=20
+@goal The block is written once and used twice ¦ Blocket är skrivet en gång och används två gånger :: code:FUNCTION_BLOCK\s+FB_Pitch.*END_FUNCTION_BLOCK.*FB_Pitch
+FUNCTION_BLOCK FB_Pitch
+VAR_INPUT
+  rLever : REAL;
+  xRunning : BOOL;
+END_VAR
+VAR_OUTPUT
+  rPitch : REAL;
+END_VAR
+VAR
+  rWant : REAL;
+END_VAR
+// your code ¦ din kod
+END_FUNCTION_BLOCK
+
+rPitchP := rLeverP;
+rPitchS := rLeverS;
+--- solution
+FUNCTION_BLOCK FB_Pitch
+VAR_INPUT
+  rLever : REAL;
+  xRunning : BOOL;
+END_VAR
+VAR_OUTPUT
+  rPitch : REAL;
+END_VAR
+VAR
+  rWant : REAL;
+END_VAR
+rWant := rLever;
+IF NOT xRunning THEN rWant := 0.0; END_IF
+rPitch := rPitch + LIMIT(-0.1, rWant - rPitch, 0.1);
+END_FUNCTION_BLOCK
+
+VAR
+  fbPort, fbStarboard : FB_Pitch;
+END_VAR
+fbPort(rLever := rLeverP, xRunning := xRunP);
+fbStarboard(rLever := rLeverS, xRunning := xRunS);
+rPitchP := fbPort.rPitch;
+rPitchS := fbStarboard.rPitch;
+~~~
+~~~do Compare the two sides in the simulator ¦ Jämför de två sidorna i simulatorn
+- Choose free play at sea and open the picture Propulsion ¦ Välj fritt till sjöss och öppna bilden Framdrift
+- Set port to 80 and starboard to 0. What happens to the speed? ¦ Ställ babord på 80 och styrbord på 0. Vad händer med farten?
+- Make the fault “Oil leak, port engine” and time how long it takes until the engine stops ¦ Gör felet “Oljeläcka, babords motor” och ta tid tills motorn stannar
+- Write down what the bridge needs to know, in one sentence ¦ Skriv ner vad bryggan behöver veta, i en mening
+~~~
+? A bug is found in the pitch program. How do you load the correction? ¦ Ett fel hittas i stigningsprogrammet. Hur laddar du rättelsen?
+- In both engines at the same time, at sea ¦ I båda motorerna samtidigt, till sjöss
++ In one engine in port, test, then the other on another day ¦ I en motor i hamn, prova, sedan den andra en annan dag
+- Only in the engine where it was seen ¦ Bara i motorn där det syntes
+= One engine always runs a program that you know. ¦ En motor kör alltid ett program som du känner till.
+
+## ship-plc04 | PLC04: fuel oil ¦ PLC04: bränsleolja | 30
+PLC04 keeps the day tank filled and the pressure to the engines steady. If the running pump gives up, the reserve starts by itself. ¦ PLC04 håller dagtanken fylld och trycket till motorerna jämnt. Om pumpen som går ger upp startar reserven av sig själv.
+@@plc PLC04
+The engines take fuel from the day tank. It is filled from the large tanks, through a separator that removes water and dirt. The tank also gives time: if filling stops, the engines still run for hours. ¦ Motorerna tar bränsle från dagtanken. Den fylls från de stora tankarna, genom en separator som tar bort vatten och smuts. Tanken ger också tid: om fyllningen stannar går motorerna ändå i timmar.
+### Reserve pump, step by step ¦ Reservpump, steg för steg
+- The pressure is below 5 bar for 2 seconds and pump 1 is not running: pump 2 starts. ¦ Trycket är under 5 bar i 2 sekunder och pump 1 går inte: pump 2 startar.
+- `xStandby` stays on. Pump 1 must not start again by itself, since something is wrong with it. ¦ `xStandby` står kvar. Pump 1 får inte starta igen av sig själv, eftersom något är fel med den.
+- The engineer repairs pump 1 and goes to manual and back to automatic. That resets it. ¦ Maskinisten lagar pump 1 och går till manuellt och tillbaka till automatik. Det nollställer.
+~~~st Fill the day tank between 60 and 90 percent. If the level sensor breaks (below −2) the pump must stop. ¦ Fyll dagtanken mellan 60 och 90 procent. Om nivågivaren går sönder (under −2) ska pumpen stanna.
+@in xAuto BOOL 1 | automatic ¦ automatik
+@in rLevel REAL 75 | level, % ¦ nivå, %
+@out yTransfer BOOL | transfer pump ¦ överföringspump
+@out xSensorBad BOOL | the sensor is broken ¦ givaren är trasig
+@goal Starts below 60 ¦ Startar under 60 :: rLevel:=75 100ms yTransfer=0 rLevel:=59 100ms yTransfer=1
+@goal Goes on between 60 and 90 ¦ Fortsätter mellan 60 och 90 :: rLevel:=59 100ms rLevel:=80 100ms yTransfer=1
+@goal Stops above 90 and does not start at 80 ¦ Stannar över 90 och startar inte vid 80 :: rLevel:=59 100ms rLevel:=91 100ms yTransfer=0 rLevel:=80 100ms yTransfer=0
+@goal A broken sensor stops the pump and is reported ¦ En trasig givare stoppar pumpen och meddelas :: rLevel:=59 100ms rLevel:=-10 100ms yTransfer=0 xSensorBad=1
+@goal Manual stops it ¦ Manuellt stoppar den :: rLevel:=59 100ms xAuto:=0 100ms yTransfer=0
+yTransfer := rLevel < 60.0;
+--- solution
+xSensorBad := rLevel < -2.0;
+IF rLevel < 60.0 THEN yTransfer := TRUE; END_IF
+IF rLevel > 90.0 OR xSensorBad OR NOT xAuto THEN yTransfer := FALSE; END_IF
+~~~
+@@code PLC04
+? What would happen without the check of the broken sensor? ¦ Vad skulle hända utan kontrollen av trasig givare?
++ The PLC believes that the tank is empty and fills until it runs over ¦ PLC:n tror att tanken är tom och fyller tills den svämmar över
+- The pump would run backwards ¦ Pumpen skulle gå baklänges
+- Nothing, the level is always right ¦ Inget, nivån stämmer alltid
+= Fuel on a hot engine is one of the most common causes of fire on board. There is also an independent high level switch in the tank. ¦ Bränsle på en het motor är en av de vanligaste brandorsakerna ombord. Det finns också en oberoende högnivåvakt i tanken.
+
+## ship-plc05 | PLC05: cooling water ¦ PLC05: kylvatten | 40
+Sea water cools a closed fresh water circuit, and that cools everything else. PLC05 keeps the circuit at 36 °C whether the ship is in port or runs at full speed. ¦ Sjövatten kyler en sluten färskvattenkrets, och den kyler allt annat. PLC05 håller kretsen på 36 °C oavsett om fartyget ligger i hamn eller går för fullt.
+@@shot fluid Fuel and cooling in the simulator ¦ Bränsle och kylning i simulatorn
+@@plc PLC05
+### A controller with two parts ¦ En regulator med två delar
+| Part | What it does | Too much of it | ¦ | Del | Vad den gör | För mycket av den |
+| P | Reacts to the error right now | The valve swings back and forth | ¦ | P | Reagerar på felet just nu | Ventilen pendlar fram och tillbaka |
+| I | Takes away the error that is left, over time | Slow, large swings | ¦ | I | Tar bort felet som blir kvar, med tiden | Långsamma, stora svängningar |
+The I part must be limited. If the valve is already fully open and the error remains, the I part would otherwise grow for an hour and need just as long to come back. It is called windup. ¦ I-delen måste begränsas. Om ventilen redan är helt öppen och felet finns kvar skulle I-delen annars växa i en timme och behöva lika lång tid för att komma tillbaka. Det kallas integratoruppvridning.
+~~~st Write a PI controller for the valve. The simulated circuit gets warmer from the engines and colder from the valve. Below −5 °C the sensor is broken: open fully. ¦ Skriv en PI-regulator för ventilen. Den simulerade kretsen värms av motorerna och kyls av ventilen. Under −5 °C är givaren trasig: öppna helt.
+@in rTemp REAL 40 | temperature, °C ¦ temperatur, °C
+@in rSet REAL 36 | setpoint, °C ¦ börvärde, °C
+@out rValve REAL | valve, 0–100 % ¦ ventil, 0–100 %
+@sim rHeat REAL 1 | heat from the engines ¦ värme från motorerna
+@sim xBroken BOOL | the sensor breaks ¦ givaren går sönder
+@plant VAR rReal : REAL := 40.0; END_VAR
+@plant rReal := rReal + (rHeat - rValve * 0.02 * (rReal - 12.0) / 24.0) * 0.01;
+@plant rTemp := SEL(xBroken, rReal, -50.0);
+@goal Within half a degree after 2 minutes ¦ Inom en halv grad efter 2 minuter :: 120s rTemp>35.5 rTemp<36.5
+@goal Also when the engines give more heat ¦ Även när motorerna ger mer värme :: 120s rHeat:=1.6 120s rTemp>35.5 rTemp<36.5
+@goal A broken sensor gives full cooling ¦ Trasig givare ger full kylning :: 60s xBroken:=1 200ms rValve=100
+@goal The valve stays between 0 and 100 ¦ Ventilen håller sig mellan 0 och 100 :: rSet:=80 20s rValve=0 rSet:=20 60s rValve=100
+VAR
+  rErr, rI : REAL;
+END_VAR
+rErr := rTemp - rSet;
+rValve := 10.0 * rErr;
+--- solution
+VAR
+  rErr, rI : REAL;
+END_VAR
+IF rTemp < -5.0 THEN
+  rValve := 100.0;
+ELSE
+  rErr := rTemp - rSet;
+  rI := LIMIT(0.0, rI + rErr * 0.006, 100.0);
+  rValve := LIMIT(0.0, 6.0 * rErr + rI, 100.0);
+END_IF
+~~~
+@@code PLC05
+~~~do Tune it in the simulator ¦ Trimma den i simulatorn
+- Choose free play at sea and open Fuel and cooling ¦ Välj fritt till sjöss och öppna Bränsle och kylning
+- Change the setpoint by one degree and watch the curve for three minutes at 5× speed ¦ Ändra börvärdet en grad och titta på kurvan i tre minuter med 5× fart
+- Open PLC programs, PLC05, and make the factor 6.0 five times larger. What does the valve do? ¦ Öppna PLC-program, PLC05, och gör faktorn 6.0 fem gånger större. Vad gör ventilen?
+- Go back to the original program ¦ Gå tillbaka till originalprogrammet
+~~~
+? There is always half a degree of error left. What is missing? ¦ Det finns alltid en halv grads fel kvar. Vad saknas?
+- More P ¦ Mer P
++ An I part ¦ En I-del
+- A larger sensor ¦ En större givare
+= With P alone, the valve needs an error in order to be open at all. ¦ Med bara P behöver ventilen ett fel för att vara öppen över huvud taget.
+
+## ship-plc06 | PLC06: bilge and heeling ¦ PLC06: länsning och krängning | 30
+At the bottom of every ship there is some water: leaks from seals, condensation, washing. PLC06 pumps it to a holding tank and tells you when there is more than normal. ¦ I botten på varje fartyg finns lite vatten: läckage från tätningar, kondens, tvätt. PLC06 pumpar det till en uppsamlingstank och säger till när det är mer än normalt.
+@@plc PLC06
+### Water with oil in it ¦ Vatten med olja i
+Bilge water from the engine room must not go straight into the sea. It goes to the holding tank and then ashore, or through an approved separator that measures the oil content. That is why the program has no output for pumping overboard. ¦ Länsvatten från maskinrummet får inte gå rakt ut i havet. Det går till uppsamlingstanken och sedan i land, eller genom en godkänd separator som mäter oljehalten. Därför finns ingen utgång i programmet för att pumpa överbord.
+### Waves ¦ Vågor
+The ship rolls and the water in the well moves. Without a delay the alarm would come and go all night, and after a week nobody would care. Three seconds is enough here. ¦ Fartyget rullar och vattnet i brunnen rör sig. Utan fördröjning skulle larmet komma och gå hela natten, och efter en vecka skulle ingen bry sig. Tre sekunder räcker här.
+### The alarm that says more than the level ¦ Larmet som säger mer än nivån
+If the pump keeps up with a leak, the level never gets high. But the pump runs unusually long. That is the first sign, and it is worth its own alarm. ¦ Om pumpen hinner med en läcka blir nivån aldrig hög. Men pumpen går ovanligt länge. Det är det första tecknet, och det är värt ett eget larm.
+~~~st Pump from 30 cm down to 8 cm, but not to a full tank. High level needs 3 seconds. Longer than 40 seconds of running gives `xLongRun`. ¦ Pumpa från 30 cm ner till 8 cm, men inte till en full tank. Hög nivå kräver 3 sekunder. Mer än 40 sekunders gång ger `xLongRun`.
+@in rBilge REAL 15 | level, cm ¦ nivå, cm
+@in rHolding REAL 40 | holding tank, % ¦ uppsamlingstank, %
+@out yPump BOOL | bilge pump ¦ länspump
+@out xHigh BOOL | high level, above 40 cm ¦ hög nivå, över 40 cm
+@out xLongRun BOOL | runs unusually long ¦ går ovanligt länge
+@goal Starts above 30 and runs down to 8 ¦ Startar över 30 och går ner till 8 :: rBilge:=31 100ms yPump=1 rBilge:=12 100ms yPump=1 rBilge:=7 100ms yPump=0
+@goal A wave does not give an alarm ¦ En våg ger inget larm :: rBilge:=45 2s xHigh=0 rBilge:=25 2s xHigh=0
+@goal High level for 3 s gives an alarm ¦ Hög nivå i 3 s ger larm :: rBilge:=45 3.1s xHigh=1
+@goal The holding tank is full: stop ¦ Uppsamlingstanken är full: stopp :: rBilge:=31 100ms rHolding:=96 100ms yPump=0
+@goal More than 40 s gives `xLongRun` ¦ Mer än 40 s ger `xLongRun` :: rBilge:=31 39s xLongRun=0 2s xLongRun=1
+VAR
+  xWant : BOOL;
+  fbHigh, fbLong : TON;
+END_VAR
+yPump := rBilge > 30.0;
+xHigh := rBilge > 40.0;
+--- solution
+VAR
+  xWant : BOOL;
+  fbHigh, fbLong : TON;
+END_VAR
+IF rBilge > 30.0 THEN xWant := TRUE; END_IF
+IF rBilge < 8.0 THEN xWant := FALSE; END_IF
+yPump := xWant AND rHolding < 95.0;
+fbHigh(IN := rBilge > 40.0, PT := T#3s);
+xHigh := fbHigh.Q;
+fbLong(IN := yPump, PT := T#40s);
+xLongRun := fbLong.Q;
+~~~
+### Heeling ¦ Krängning
+When a row of trucks drives in on one side, the ship leans. Two tanks and a pump move water to the other side so that the ramp stays level. At sea it is switched off. ¦ När en rad lastbilar kör in på ena sidan lutar fartyget. Två tankar och en pump flyttar vatten till andra sidan så att rampen hålls plan. Till sjöss är den avstängd.
+@@code PLC06
+? The pump runs far longer than usual but the level is normal. What do you do? ¦ Pumpen går mycket längre än vanligt men nivån är normal. Vad gör du?
+- Nothing, the level is fine ¦ Inget, nivån är bra
++ Go and look for a leak ¦ Gå och leta efter en läcka
+- Raise the limit of the alarm ¦ Höj larmgränsen
+= The pump is just keeping up. If it stops, the water rises quickly. ¦ Pumpen hinner precis med. Om den stannar stiger vattnet snabbt.
+
+## ship-plc07 | PLC07: ventilation of the vehicle deck ¦ PLC07: ventilation av bildäck | 25
+Hundreds of engines run on a closed deck during loading. PLC07 takes out the exhaust gases, and closes everything if there is a fire. ¦ Hundratals motorer går på ett stängt däck under lastningen. PLC07 tar ut avgaserna, och stänger allt om det brinner.
+@@plc PLC07
+### Two tasks that want opposite things ¦ Två uppgifter som vill motsatta saker
+Exhaust gases need as much air as possible. A fire must have no air at all. The program must therefore make it completely clear who wins: fire always goes first. ¦ Avgaser kräver så mycket luft som möjligt. En brand ska inte ha någon luft alls. Programmet måste därför göra helt klart vem som vinner: brand går alltid först.
+A little more air goes out than in. The slight negative pressure means that gases do not leak up to the passengers. ¦ Lite mer luft går ut än in. Det svaga undertrycket gör att gaserna inte läcker upp till passagerarna.
+~~~st Choose the speed of the exhaust fans: 30 percent normally, 80 at loading, 100 above 25 ppm. The supply is 10 lower. A fire stops everything and closes the dampers. ¦ Välj fart på frånluftsfläktarna: 30 procent normalt, 80 vid lastning, 100 över 25 ppm. Tilluften är 10 lägre. En brand stoppar allt och stänger spjällen.
+@in xLoading BOOL | loading ¦ lastning
+@in rCo REAL 5 | carbon monoxide, ppm ¦ kolmonoxid, ppm
+@in xFire BOOL | confirmed fire ¦ bekräftad brand
+@out rExhaust REAL | exhaust fans, % ¦ frånluftsfläktar, %
+@out rSupply REAL | supply fans, % ¦ tilluftsfläktar, %
+@out yDampers BOOL | dampers open ¦ spjäll öppna
+@goal At sea: 30 and 20 percent ¦ Till sjöss: 30 och 20 procent :: 100ms rExhaust=30 rSupply=20 yDampers=1
+@goal Loading: 80 and 70 percent ¦ Lastning: 80 och 70 procent :: xLoading:=1 100ms rExhaust=80 rSupply=70
+@goal High carbon monoxide: full speed, also at sea ¦ Hög kolmonoxid: full fart, även till sjöss :: rCo:=30 100ms rExhaust=100 rSupply=90
+@goal Fire stops everything, even with exhaust gases ¦ Brand stoppar allt, även med avgaser :: xLoading:=1 rCo:=60 xFire:=1 100ms rExhaust=0 rSupply=0 yDampers=0
+IF xLoading THEN
+  rExhaust := 80.0;
+END_IF
+rSupply := rExhaust;
+yDampers := TRUE;
+--- solution
+rExhaust := 30.0;
+IF xLoading THEN rExhaust := 80.0; END_IF
+IF rCo > 25.0 THEN rExhaust := 100.0; END_IF
+rSupply := rExhaust - 10.0;
+yDampers := NOT xFire;
+IF xFire THEN
+  rExhaust := 0.0;
+  rSupply := 0.0;
+END_IF
+~~~
+@@code PLC07
+? The signal “fire” comes over the network from PLC08. The network fails during a fire. What is a good design? ¦ Signalen “brand” kommer via nätverket från PLC08. Nätverket går ner under en brand. Vad är en bra lösning?
+- Hope that it does not happen ¦ Hoppas att det inte händer
++ A hard-wired stop of the fans as well, straight from the fire system ¦ Även ett trådat stopp av fläktarna, direkt från brandlarmet
+- A faster network ¦ Ett snabbare nätverk
+= Functions that save lives must not depend on the network alone. The simulator only shows the signal over the network. ¦ Funktioner som räddar liv får inte bero på nätverket ensamt. Simulatorn visar bara signalen via nätverket.
+
+## ship-plc08 | PLC08: fire and watertight doors ¦ PLC08: brand och vattentäta dörrar | 30
+The ship has an approved fire detection system and separate control of the watertight doors. PLC08 collects their signals, shows them to the crew and tells the other PLCs what they must do. ¦ Fartyget har ett godkänt branddetekteringssystem och separat manövrering av de vattentäta dörrarna. PLC08 samlar deras signaler, visar dem för besättningen och talar om för de andra PLC:erna vad de ska göra.
+@@film fire
+@@plc PLC08
+### Do not stop a ship because of a dirty detector ¦ Stoppa inte ett fartyg för en smutsig detektor
+One detector gives a pre-alarm: someone goes and looks. Two detectors at the same time, or a person who confirms, gives a fire. If nobody answers within 60 seconds, it is treated as a fire too. ¦ En detektor ger förlarm: någon går och tittar. Två detektorer samtidigt, eller en människa som bekräftar, ger brand. Om ingen svarar inom 60 sekunder behandlas det också som brand.
+~~~sort Nothing | Pre-alarm | Fire ¦ Inget | Förlarm | Brand
+Detector A only, for 10 seconds ¦ Bara detektor A, i 10 sekunder = 2
+Detectors A and B together ¦ Detektor A och B tillsammans = 3
+Detector B, and the officer confirms ¦ Detektor B, och befälet bekräftar = 3
+The officer presses Confirm by mistake, no detector ¦ Befälet trycker Bekräfta av misstag, ingen detektor = 1
+Detector A for 61 seconds without an answer ¦ Detektor A i 61 sekunder utan svar = 3
+~~~
+~~~st Write the fire logic. `xFire` stays until `xReset`, and can only be reset when both detectors are quiet. ¦ Skriv brandlogiken. `xFire` står kvar till `xReset`, och går bara att återställa när båda detektorerna är tysta.
+@in xDet1 BOOL | detector A ¦ detektor A
+@in xDet2 BOOL | detector B ¦ detektor B
+@in xConfirm BOOL | the officer confirms ¦ befälet bekräftar
+@in xReset BOOL | reset ¦ återställ
+@out xPre BOOL | pre-alarm ¦ förlarm
+@out xFire BOOL | fire ¦ brand
+@goal One detector: pre-alarm, not fire ¦ En detektor: förlarm, inte brand :: xDet1:=1 10s xPre=1 xFire=0
+@goal Two detectors: fire ¦ Två detektorer: brand :: xDet1:=1 1s xDet2:=1 100ms xFire=1
+@goal One detector and Confirm: fire ¦ En detektor och Bekräfta: brand :: xDet2:=1 1s xConfirm:=1 100ms xFire=1
+@goal Confirm alone does nothing ¦ Bara Bekräfta gör inget :: xConfirm:=1 1s xFire=0
+@goal No answer for 60 s: fire ¦ Inget svar på 60 s: brand :: xDet1:=1 59s xFire=0 2s xFire=1
+@goal Stays, and cannot be reset while there is smoke ¦ Står kvar, och går inte att återställa medan det är rök :: xDet1:=1 xDet2:=1 1s xReset:=1 100ms xFire=1 xReset:=0 xDet1:=0 xDet2:=0 1s xFire=1 xReset:=1 100ms xFire=0
+VAR
+  fbLate : TON;
+END_VAR
+xPre := xDet1 OR xDet2;
+xFire := xDet1 AND xDet2;
+--- solution
+VAR
+  fbLate : TON;
+END_VAR
+xPre := (xDet1 OR xDet2) AND NOT xFire;
+fbLate(IN := xPre, PT := T#60s);
+IF xReset AND NOT xDet1 AND NOT xDet2 THEN xFire := FALSE; END_IF
+IF (xDet1 AND xDet2) OR (xPre AND xConfirm) OR fbLate.Q THEN xFire := TRUE; END_IF
+~~~
+@@code PLC08
+? Why may PLC08 not replace the approved fire alarm system? ¦ Varför får PLC08 inte ersätta det godkända brandlarmet?
++ The rules demand a system with its own approval, its own power and its own supervision ¦ Reglerna kräver ett system med eget godkännande, egen kraft och egen övervakning
+- PLCs cannot read detectors ¦ PLC:er kan inte läsa detektorer
+- It would become too cheap ¦ Det skulle bli för billigt
+= Your system may listen and react, but people’s lives hang on the approved one. ¦ Ditt system får lyssna och reagera, men människors liv hänger på det godkända.
+
+## ship-plc09 | PLC09: bow door and stern ramp ¦ PLC09: bogport och akterramp | 35
+Open doors have sunk ferries. PLC09 only lets the ramp move when the ship is moored and still, and it shouts if the ship moves with anything open. ¦ Öppna portar har sänkt färjor. PLC09 låter bara rampen röra sig när fartyget är förtöjt och stilla, och larmar om fartyget rör sig med något öppet.
+@@plc PLC09
+In March 1987 the ferry Herald of Free Enterprise left Zeebrugge with her bow doors open and capsized a few minutes later. 193 people died. The crew on the bridge had no indicator that showed the position of the doors. Since then the rules demand such indicators. ¦ I mars 1987 lämnade färjan Herald of Free Enterprise Zeebrugge med öppna bogportar och kantrade några minuter senare. 193 människor dog. Besättningen på bryggan hade ingen indikering som visade portarnas läge. Sedan dess kräver reglerna sådan indikering.
+### The sequence ¦ Sekvensen
+~~~order Open the stern ramp ¦ Öppna akterrampen
+The ship is moored and stands still ¦ Fartyget är förtöjt och står stilla
+The order comes from the panel ¦ Ordern kommer från panelen
+The locking pins go out ¦ Låskolvarna går ut
+The sensors confirm that the pins are out ¦ Givarna bekräftar att kolvarna är ute
+The ramp is lowered ¦ Rampen sänks
+The ramp has reached the quay and the pump stops ¦ Rampen har nått kajen och pumpen stannar
+~~~
+“Closed” is not enough. The indicator on the bridge must say closed **and** locked, and get it from separate sensors at the door and at the pins. If a wire breaks, the lamp must go out and not on. ¦ “Stängd” räcker inte. Indikeringen på bryggan måste säga stängd **och** låst, och få det från skilda givare på porten och på kolvarna. Om en tråd går av ska lampan slockna och inte tändas.
+~~~st Write the interlock and the alarm. If the ship starts to move while the ramp is on its way down, it must stop. ¦ Skriv förreglingen och larmet. Om fartyget börjar röra sig medan rampen är på väg ner ska den stanna.
+@in xOpen BOOL | open, held in ¦ öppna, hålls inne
+@in xMoored BOOL 1 | moored ¦ förtöjd
+@in rSpeed REAL | speed, knots ¦ fart, knop
+@in xClosed BOOL 1 | the ramp is up ¦ rampen är uppe
+@in xLocked BOOL 1 | the pins are in ¦ kolvarna är inne
+@out yLower BOOL | lower the ramp ¦ sänk rampen
+@out xSeaReady BOOL | closed and locked ¦ stängd och låst
+@out xDoorAlarm BOOL | alarm ¦ larm
+@goal Lowers when moored, still and unlocked ¦ Sänker när förtöjd, stilla och olåst :: xLocked:=0 xOpen:=1 100ms yLower=1
+@goal Not with the pins in ¦ Inte med kolvarna inne :: xOpen:=1 1s yLower=0
+@goal Not when the moorings are off ¦ Inte när vi lagt loss :: xLocked:=0 xMoored:=0 xOpen:=1 1s yLower=0
+@goal Stops if the ship starts to move ¦ Stannar om fartyget börjar röra sig :: xLocked:=0 xOpen:=1 1s rSpeed:=0.8 100ms yLower=0
+@goal Ready for sea needs closed and locked ¦ Klar för sjön kräver stängd och låst :: 100ms xSeaReady=1 xLocked:=0 100ms xSeaReady=0 xLocked:=1 xClosed:=0 100ms xSeaReady=0
+@goal Moving with something open for 1 s: alarm ¦ Rör sig med något öppet i 1 s: larm :: xMoored:=0 rSpeed:=2 2s xDoorAlarm=0 xLocked:=0 500ms xDoorAlarm=0 700ms xDoorAlarm=1
+VAR
+  fbAlarm : TON;
+END_VAR
+yLower := xOpen;
+xSeaReady := xClosed;
+--- solution
+VAR
+  fbAlarm : TON;
+END_VAR
+yLower := xOpen AND xMoored AND rSpeed < 0.5 AND NOT xLocked;
+xSeaReady := xClosed AND xLocked;
+fbAlarm(IN := rSpeed > 0.5 AND NOT xSeaReady, PT := T#1s);
+xDoorAlarm := fbAlarm.Q;
+~~~
+@@code PLC09
+> In the simulator PLC09 gets the speed over the network. If the contact is lost it receives 99 knots and refuses to open. That is what “the safe side” means for a value. ¦ I simulatorn får PLC09 farten via nätverket. Om kontakten försvinner får den 99 knop och vägrar öppna. Det är vad “den säkra sidan” betyder för ett värde.
+@@yt -cm5i-3B5dk
+? A wire to the sensor “locked” breaks. What should the lamp on the bridge show? ¦ En tråd till givaren “låst” går av. Vad ska lampan på bryggan visa?
+- Locked, since it was locked before ¦ Låst, eftersom det var låst innan
++ Not locked, with an alarm ¦ Inte låst, med larm
+- Nothing at all, without an alarm ¦ Inget alls, utan larm
+= A fault must never look like safety. ¦ Ett fel får aldrig se ut som säkerhet.
+
+## ship-plc10 | PLC10: air, fresh water, engineer call ¦ PLC10: luft, färskvatten, maskinistkallelse | 30
+At night nobody is in the engine room. PLC10 fills the starting air, holds the water pressure, and wakes the engineer if something happens. ¦ På natten är ingen i maskinrummet. PLC10 fyller startluften, håller vattentrycket och väcker maskinisten om något händer.
+@@plc PLC10
+### Starting air ¦ Startluft
+The main engines are started with compressed air. Without air there is no start, and after a blackout that is exactly what you need. One compressor starts at 24 bar. Below 20 bar the second one helps. ¦ Huvudmotorerna startas med tryckluft. Utan luft blir det ingen start, och efter strömlöst är det precis vad du behöver. En kompressor startar vid 24 bar. Under 20 bar hjälper den andra till.
+### Unattended engine room ¦ Obemannat maskinrum
+Many ships have the engine room unattended at night. The rules then demand that an alarm reaches the engineer on duty in the cabin, and that others are called if there is no answer. In the simulator the wait is 20 seconds so that you do not have to sit there for minutes. ¦ Många fartyg har maskinrummet obemannat på natten. Reglerna kräver då att ett larm når vakthavande maskinist i hytten, och att andra kallas om svaret uteblir. I simulatorn är väntan 20 sekunder så att du slipper sitta där i minuter.
+~~~st Write the engineer call. A new alarm calls the cabin. No answer in 20 seconds calls everybody. `xAck` stops both. In an attended engine room nobody is called. ¦ Skriv maskinistkallelsen. Ett nytt larm kallar i hytten. Inget svar på 20 sekunder kallar alla. `xAck` stoppar båda. I ett bemannat maskinrum kallas ingen.
+@in xAlarm BOOL | there is an unacknowledged alarm ¦ det finns ett okvitterat larm
+@in xUnmanned BOOL 1 | unattended ¦ obemannat
+@in xAck BOOL | the engineer answers ¦ maskinisten svarar
+@out yCabin BOOL | call the engineer on duty ¦ kalla vakthavande
+@out yAll BOOL | call all engineers ¦ kalla alla maskinister
+@goal A new alarm calls the cabin ¦ Ett nytt larm kallar i hytten :: xAlarm:=1 100ms yCabin=1 yAll=0
+@goal Everybody after 20 s ¦ Alla efter 20 s :: xAlarm:=1 19s yAll=0 2s yAll=1
+@goal An answer stops it, and it does not start again for the same alarm ¦ Ett svar stoppar, och det startar inte igen för samma larm :: xAlarm:=1 5s xAck:=1 100ms xAck:=0 yCabin=0 30s yCabin=0 yAll=0
+@goal The next alarm calls again ¦ Nästa larm kallar igen :: xAlarm:=1 5s xAck:=1 100ms xAck:=0 xAlarm:=0 1s xAlarm:=1 100ms yCabin=1
+@goal The call stays even if the alarm goes away ¦ Kallelsen står kvar även om larmet försvinner :: xAlarm:=1 1s xAlarm:=0 1s yCabin=1
+@goal Attended: no call ¦ Bemannat: ingen kallelse :: xUnmanned:=0 xAlarm:=1 30s yCabin=0 yAll=0
+VAR
+  fbNew : R_TRIG;
+  fbLate : TON;
+END_VAR
+yCabin := xAlarm;
+--- solution
+VAR
+  fbNew : R_TRIG;
+  fbLate : TON;
+END_VAR
+fbNew(CLK := xAlarm);
+IF fbNew.Q AND xUnmanned THEN yCabin := TRUE; END_IF
+IF xAck THEN yCabin := FALSE; yAll := FALSE; END_IF
+fbLate(IN := yCabin, PT := T#20s);
+IF fbLate.Q THEN yAll := TRUE; END_IF
+~~~
+@@code PLC10
+? Why must the call not stop by itself when the alarm goes away? ¦ Varför får kallelsen inte sluta av sig själv när larmet försvinner?
++ Something happened, and a person must have seen it ¦ Något hände, och en människa måste ha sett det
+- The PLC forgets otherwise ¦ PLC:n glömmer annars
+- It saves energy ¦ Det sparar energi
+= A pressure that dips and returns may be the first sign of a larger fault. ¦ Ett tryck som svackar och kommer tillbaka kan vara det första tecknet på ett större fel.

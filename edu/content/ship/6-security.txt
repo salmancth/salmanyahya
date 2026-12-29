@@ -1,0 +1,42 @@
++++ 6. Security ¦ 6. Säkerhet
+## ship-security | Protect the ship ¦ Skydda fartyget | 35
+The old system had no network to the outside. The new one has, and that gives both possibilities and enemies. The aim is simple: whatever happens to the computers, the ship must be able to go on safely. ¦ Det gamla systemet hade inget nätverk utåt. Det nya har det, och det ger både möjligheter och fiender. Målet är enkelt: vad som än händer med datorerna ska fartyget kunna fortsätta säkert.
+@@draw layers
+The IMO requires shipowners to handle cyber risks in their safety management (MSC.428(98) together with the ISM Code). IACS UR E26 describes five goals for a ship. We use them as a table of contents. ¦ IMO kräver att rederier hanterar cyberrisker i sin säkerhetsledning (MSC.428(98) tillsammans med ISM-koden). IACS UR E26 beskriver fem mål för ett fartyg. Vi använder dem som innehållsförteckning.
+| Goal | What we do on Nordvik | ¦ | Mål | Vad vi gör på Nordvik |
+| Identify | A list of every computer, PLC, switch and program version | ¦ | Identifiera | En lista över varje dator, PLC, switch och programversion |
+| Protect | Zones, firewall, few rights, locked cabinets, no USB | ¦ | Skydda | Zoner, brandvägg, få rättigheter, låsta skåp, ingen USB |
+| Detect | Logs in one place, alarm at a new device on the network | ¦ | Upptäcka | Loggar på ett ställe, larm vid ny enhet på nätet |
+| Respond | A page on the wall: who pulls which cable, who calls whom | ¦ | Agera | En sida på väggen: vem drar vilken kabel, vem ringer vem |
+| Recover | Tested backups and spare parts on board | ¦ | Återställa | Provade backuper och reservdelar ombord |
+### Supplier access from shore ¦ Leverantörens anslutning från land
+~~~order A supplier needs to look at PLC05 from shore ¦ En leverantör behöver titta på PLC05 från land
+The supplier calls and says why and for how long ¦ Leverantören ringer och säger varför och hur länge
+The chief engineer approves and turns the key for remote access ¦ Tekniske chefen godkänner och vrider om nyckeln för fjärranslutning
+The supplier logs in to the jump server with two factors ¦ Leverantören loggar in på hoppservern med två faktorer
+The work is done while someone on board watches ¦ Arbetet görs medan någon ombord ser på
+The key is turned back and the connection is dead ¦ Nyckeln vrids tillbaka och anslutningen är död
+The log is saved with the change record ¦ Loggen sparas med ändringsprotokollet
+~~~
+### USB sticks and laptops ¦ USB-minnen och bärbara datorer
+The most common way in is not a hacker at the other end of the world. It is a service technician with a laptop that was on another ship last week. Have one computer on board for service work, and one for scanning USB sticks. ¦ Den vanligaste vägen in är inte en hackare på andra sidan jorden. Det är en servicetekniker med en dator som var på ett annat fartyg förra veckan. Ha en dator ombord för servicearbete, och en för att skanna USB-minnen.
+@@ps 7-firewall-and-usb.ps1
+~~~sort Protects | Weakens ¦ Skyddar | Försvagar
+Each person has an account of their own ¦ Varje person har ett eget konto = 1
+“admin” with the same password on all PLCs ¦ “admin” med samma lösenord på alla PLC:er = 2
+Unused ports in the switches are switched off ¦ Oanvända portar i switcharna är avstängda = 1
+A modem that nobody dares to remove ¦ Ett modem som ingen vågar ta bort = 2
+The mode switch on the PLC stands at RUN and the cabinet is locked ¦ PLC:ns lägesomkopplare står på RUN och skåpet är låst = 1
+~~~
+~~~do Write the page for the wall ¦ Skriv sidan till väggen
+- How does it show that something is wrong with the computers? Three signs ¦ Hur märks det att något är fel med datorerna? Tre tecken
+- Which cable separates the ship’s systems from everything else? ¦ Vilken kabel skiljer fartygets system från allt annat?
+- How are the engines and the rudder run by hand? ¦ Hur körs motorerna och rodret för hand?
+- Who is called, and in what order? ¦ Vem ringer man, och i vilken ordning?
+- What must nobody do? For example restart everything and lose the traces ¦ Vad får ingen göra? Till exempel starta om allt och förlora spåren
+~~~
+? Ransomware locks all operator stations while the ship is at sea. What is the first thing? ¦ Utpressningsprogram låser alla operatörsstationer medan fartyget är till sjöss. Vad är det första?
+- Pay ¦ Betala
+- Restart all the servers ¦ Starta om alla servrar
++ Make sure that the ship is run safely by hand and locally, and separate the networks ¦ Se till att fartyget körs säkert för hand och lokalt, och skilj näten åt
+= People and ship first. The PLCs go on without the screens, and that is something you have practised. ¦ Människor och fartyg först. PLC:erna fortsätter utan skärmarna, och det har ni övat på.

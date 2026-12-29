@@ -41,6 +41,16 @@ Automation has 544 lessons and the other courses about 250 each. Apart from the 
 - In a `sh` exercise, `@cmd` is a command with a fixed answer, `@fail` one that goes wrong, and `@rootcmd` one that needs sudo. `| after ...` makes the answer depend on an earlier command.
 - `bash edu/check.sh linux` tests one course in both languages at the same time. Do not change the address of a lesson that is online: the learner's progress is stored under it.
 
+## The ship project: `/ship` on the Automation address
+
+A made-up ferry, M/S Nordvik, gets a new control system: ten PLCs, AVEVA SCADA, Windows servers and a network ring. 33 lessons in `content/ship/`, in both languages in the same file, and a simulator at `/ship-simulator`. It is not connected to any shipping company; keep it that way (no real names, logos or data).
+
+- `ship.py` builds the pages, the drawings and the files to download. `phases.txt` holds the line under each phase, `references.txt` the sources, `protocols.txt` the forms and `windows/` the PowerShell scripts. The scripts have not been run on a real server.
+- In a lesson, a line that starts with `@@` puts in something ready-made: `@@film`, `@@shot`, `@@draw`, `@@plc`, `@@io`, `@@ip`, `@@alarms`, `@@ps`, `@@dl`, `@@yt`, `@@code`, `@@refs`. Look in `special()` in `ship.py`.
+- `static/ship-plc.js` holds the ten PLC programs, their signals and the alarms. `static/ship.js` is the ship itself (engines, tanks, network) and `static/ship-ui.js` the screens and the eight tasks. The I/O list, the alarm list and the programs in the lessons all come from `ship-plc.js`, so change them there.
+- `content/ship/media/` holds the films and pictures, recorded from the simulator. If you change a screen, they must be recorded again.
+- `python -X utf8 test.py ship` and `python -X utf8 test.py sv ship` test the exercises.
+
 ## Files
 
 - `content/<course>.md` the material. `build.py` reads it, and also brings in the older lessons from `../courses.py` where a line says `@old <course> <number> <address>`.

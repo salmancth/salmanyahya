@@ -1,0 +1,170 @@
++++ 5. AVEVA SCADA ¦ 5. AVEVA SCADA
+## ship-galaxy | The Galaxy: build with templates ¦ Galaxy: bygg med mallar | 35
+In AVEVA System Platform you do not draw a list of tags. You build a model of the ship: areas, equipment and signals. Everything lies in a database called the Galaxy. ¦ I AVEVA System Platform ritar du inte en lista med taggar. Du bygger en modell av fartyget: areor, utrustning och signaler. Allt ligger i en databas som heter Galaxy.
+@@draw galaxy
+| Word | Meaning | On our ship | ¦ | Ord | Betydelse | På vårt fartyg |
+| Galaxy | The whole project in one database | Nordvik | ¦ | Galaxy | Hela projektet i en databas | Nordvik |
+| Template | A pattern, its name begins with $ | `$Pump` | ¦ | Mall (template) | Ett mönster, namnet börjar med $ | `$Pump` |
+| Instance | A real thing made from the pattern | `SeaPump_1` | ¦ | Instans | En riktig sak gjord från mönstret | `SeaPump_1` |
+| Attribute | A value in the object | `SeaPump_1.Auto` | ¦ | Attribut | Ett värde i objektet | `SeaPump_1.Auto` |
+| Area | A part of the plant, also for alarms | Cooling | ¦ | Area | En del av anläggningen, även för larm | Kylning |
+| Platform and engine | The computer, and the process that runs the objects | SP-A, AppEngine | ¦ | Platform och engine | Datorn, och processen som kör objekten | SP-A, AppEngine |
+| Deploy | Send the objects to the computer where they will run | After every change | ¦ | Deploy | Skicka objekten till datorn där de ska köra | Efter varje ändring |
+### The tool ¦ Verktyget
+You work in the IDE. The same objects are shown in three ways: from which template they come, in which area they belong, and on which computer they run. You check an object out, change it, check it in and deploy it. ¦ Du arbetar i IDE:t. Samma objekt visas på tre sätt: vilken mall de kommer från, vilken area de hör till, och vilken dator de kör på. Du checkar ut ett objekt, ändrar det, checkar in det och deployar.
+### The template for a pump ¦ Mallen för en pump
+| Attribute | Type | From the PLC | ¦ | Attribut | Typ | Från PLC:n |
+| `Cmd` | Boolean | `yPump1` | ¦ | `Cmd` | Boolean | `yPump1` |
+| `Running` | Boolean | `xRun1` | ¦ | `Running` | Boolean | `xRun1` |
+| `Auto` | Boolean, may be written | `xAuto` | ¦ | `Auto` | Boolean, går att skriva | `xAuto` |
+| `Mismatch` | Boolean with alarm | Ordered but not running for 3 s | ¦ | `Mismatch` | Boolean med larm | Beordrad men går inte på 3 s |
+| `Hours` | Float with history | Counted in the PLC | ¦ | `Hours` | Float med historik | Räknas i PLC:n |
+The graphic symbol is in the template too. When you have made one pump well, the other eleven take minutes. ¦ Även den grafiska symbolen finns i mallen. När du gjort en pump ordentligt tar de andra elva några minuter.
+~~~sort Change the template | Change the instance ¦ Ändra mallen | Ändra instansen
+All pumps shall show running hours ¦ Alla pumpar ska visa drifttimmar = 1
+Sea water pump 2 has its own address in the PLC ¦ Sjövattenpump 2 har en egen adress i PLC:n = 2
+The alarm text for all pumps gets a new wording ¦ Larmtexten för alla pumpar får en ny formulering = 1
+The text “Port side” on one pump ¦ Texten “Babords sida” på en pump = 2
+~~~
+~~~order Make the first pump ¦ Gör den första pumpen
+Create the Galaxy on ENG ¦ Skapa Galaxy på ENG
+Make areas that follow the ship ¦ Gör areor som följer fartyget
+Derive `$Pump` from a base template and add attributes ¦ Härled `$Pump` från en grundmall och lägg till attribut
+Create the instance `SeaPump_1` in the area Cooling ¦ Skapa instansen `SeaPump_1` i arean Kylning
+Connect the attributes to PLC05 ¦ Koppla attributen till PLC05
+Deploy and look at the values live ¦ Deploya och titta på värdena live
+~~~
+### Learn without paying ¦ Lär dig utan att betala
+AVEVA has a free trial of InTouch HMI on its website. It is enough for drawing screens and alarms. System Platform itself is sold through distributors, who often give courses and can lend licences for training. ¦ AVEVA har en gratis provversion av InTouch HMI på sin webbplats. Den räcker för att rita bilder och larm. System Platform säljs genom distributörer, som ofta håller kurser och kan låna ut licenser för utbildning.
+@@yt pGtB7E4jBRc 9oX1I4Rj3w4 bvntIFicIlI
+? You have 40 valves from the same template and all need a new alarm. What do you do? ¦ Du har 40 ventiler från samma mall och alla behöver ett nytt larm. Vad gör du?
++ Change the template, check in and deploy ¦ Ändra mallen, checka in och deploya
+- Change 40 instances ¦ Ändra 40 instanser
+- Make a new Galaxy ¦ Gör en ny Galaxy
+= The instances inherit from the template. That is the reason for the whole model. ¦ Instanserna ärver från mallen. Det är skälet till hela modellen.
+
+## ship-communication | From the PLC to the screen ¦ Från PLC:n till skärmen | 30
+The PLC knows that the pressure is 2.4 bar. The screen must show the same thing within a second, and it must show when it does **not** know. ¦ PLC:n vet att trycket är 2,4 bar. Skärmen ska visa samma sak inom en sekund, och den ska visa när den **inte** vet.
+@@film signal
+### The chain ¦ Kedjan
+1. The PLC puts everything that SCADA needs in one data block ¦ PLC:n lägger allt som SCADA behöver i ett datablock
+2. A communication driver (OI Server) on SP-A and SP-B reads the block ¦ En kommunikationsdrivrutin (OI Server) på SP-A och SP-B läser blocket
+3. A device integration object in the Galaxy gets the values and keeps an eye on the connection ¦ Ett device integration-objekt i Galaxy tar emot värdena och bevakar anslutningen
+4. The attributes of the pump point at the values ¦ Pumpens attribut pekar på värdena
+5. The screen shows the attribute, with its quality ¦ Bilden visar attributet, med dess kvalitet
+### One block for SCADA ¦ Ett block för SCADA
+Do not let SCADA read anywhere in the PLC. One block for reading and one for orders makes the traffic fast and the border clear. ¦ Låt inte SCADA läsa var som helst i PLC:n. Ett block för läsning och ett för order gör trafiken snabb och gränsen tydlig.
+### Quality ¦ Kvalitet
+Every value has a quality: good, uncertain or bad. If the connection to PLC05 is lost, the last temperature is still in the computer. If it is shown as if nothing had happened, someone will trust it. ¦ Varje värde har en kvalitet: bra, osäker eller dålig. Om kontakten med PLC05 försvinner finns den senaste temperaturen kvar i datorn. Om den visas som om inget hänt kommer någon att lita på den.
+@@shot net Two cuts: four PLCs have no contact, but they go on controlling ¦ Två avbrott: fyra PLC:er saknar kontakt, men de fortsätter att styra
+### Life signal ¦ Livstecken
+~~~st The PLC counts `nAlive` up once a second. SCADA sends back `nEcho`. If the echo has not changed for 5 seconds, `xScadaLost` comes in the PLC. The PLC goes on, but now knows that nobody sees its alarms. ¦ PLC:n räknar upp `nAlive` en gång i sekunden. SCADA skickar tillbaka `nEcho`. Om ekot inte ändrats på 5 sekunder kommer `xScadaLost` i PLC:n. PLC:n fortsätter, men vet nu att ingen ser dess larm.
+@in nEcho INT | echo from SCADA ¦ eko från SCADA
+@out nAlive INT | counter, 0–99 ¦ räknare, 0–99
+@out xScadaLost BOOL | SCADA does not answer ¦ SCADA svarar inte
+@sim xLink BOOL 1 | the network works ¦ nätverket fungerar
+@plant IF xLink THEN nEcho := nAlive; END_IF
+@goal Counts one step a second ¦ Räknar ett steg i sekunden :: 5.5s nAlive=5
+@goal Starts over after 99 ¦ Börjar om efter 99 :: 103s nAlive<10
+@goal Everything works: no alarm ¦ Allt fungerar: inget larm :: 20s xScadaLost=0
+@goal No answer for 5 s: alarm ¦ Inget svar på 5 s: larm :: 10s xLink:=0 4s xScadaLost=0 2.5s xScadaLost=1
+@goal The contact comes back: the alarm goes away ¦ Kontakten kommer tillbaka: larmet försvinner :: 10s xLink:=0 8s xLink:=1 1.5s xScadaLost=0
+VAR
+  fbSecond, fbQuiet : TON;
+  nLast : INT;
+END_VAR
+nAlive := nAlive + 1;
+--- solution
+VAR
+  fbSecond, fbQuiet : TON;
+  nLast : INT;
+END_VAR
+fbSecond(IN := NOT fbSecond.Q, PT := T#980ms);
+IF fbSecond.Q THEN
+  nAlive := nAlive + 1;
+  IF nAlive > 99 THEN nAlive := 0; END_IF
+END_IF
+fbQuiet(IN := nEcho = nLast, PT := T#5s);
+nLast := nEcho;
+xScadaLost := fbQuiet.Q;
+~~~
+### Two servers that share the job ¦ Två servrar som delar på jobbet
+The objects run on an AppEngine on SP-A. You switch on redundancy, and System Platform creates a reserve on SP-B. The two keep each other informed over their own cable. If SP-A stops, SP-B goes on with the same values. ¦ Objekten kör på en AppEngine på SP-A. Du slår på redundans, och System Platform skapar en reserv på SP-B. De två håller varandra informerade över en egen kabel. Om SP-A stannar fortsätter SP-B med samma värden.
+How long this may take is a requirement that you write down and measure at the FAT. AVEVA’s setting for how long an engine may be silent before it is counted as dead is 30 seconds from the start, and it is adjusted to the application. ¦ Hur lång tid det får ta är ett krav som du skriver ner och mäter vid FAT. AVEVA:s inställning för hur länge en engine får vara tyst innan den räknas som död är 30 sekunder från början, och den anpassas efter tillämpningen.
+@@yt lNED_Om2F-0
+? The screen shows 36.0 °C, but the cable to PLC05 has been broken for an hour. What is wrong with the screen? ¦ Bilden visar 36,0 °C, men kabeln till PLC05 har varit av i en timme. Vad är fel med bilden?
+- The colour ¦ Färgen
++ It does not show that the value is old ¦ Den visar inte att värdet är gammalt
+- The number of decimals ¦ Antalet decimaler
+= A wrong value with good quality is worse than no value. ¦ Ett fel värde med bra kvalitet är värre än inget värde.
+
+## ship-hmi | Screens for a tired engineer ¦ Bilder för en trött maskinist | 30
+A good screen looks boring. Everything is grey as long as everything is normal, and the only thing with colour is what needs you. ¦ En bra bild ser tråkig ut. Allt är grått så länge allt är normalt, och det enda som har färg är det som behöver dig.
+@@shot over The overview in the simulator. Nothing needs attention, so nothing has colour ¦ Översikten i simulatorn. Inget behöver uppmärksamhet, så inget har färg
+### Four levels ¦ Fyra nivåer
+| Level | Shows | On our ship | ¦ | Nivå | Visar | På vårt fartyg |
+| 1 | Is everything all right? | The whole ship on one picture | ¦ | 1 | Är allt bra? | Hela fartyget på en bild |
+| 2 | One area to work in | Power, propulsion, cooling | ¦ | 2 | Ett område att arbeta i | Kraft, framdrift, kylning |
+| 3 | One piece of equipment | Sea water pump 1 with all its values | ¦ | 3 | En utrustning | Sjövattenpump 1 med alla värden |
+| 4 | Diagnosis | Cards, network, versions | ¦ | 4 | Diagnos | Kort, nätverk, versioner |
+### Seven rules ¦ Sju regler
+- Grey background, dark text, no gradients and no turning pumps ¦ Grå bakgrund, mörk text, inga toningar och inga snurrande pumpar
+- Red and yellow only for alarms, and never colour alone: also a shape or a word ¦ Rött och gult bara för larm, och aldrig bara färg: även en form eller ett ord
+- A number with a unit, and a curve when the direction matters ¦ Ett tal med enhet, och en kurva när riktningen spelar roll
+- The same thing in the same place on every picture ¦ Samma sak på samma plats på varje bild
+- Show both what was ordered and what happened ¦ Visa både vad som beordrades och vad som hände
+- An order that can do harm needs two steps ¦ En order som kan göra skada kräver två steg
+- Old values must look old ¦ Gamla värden ska se gamla ut
+~~~sort Good | Bad ¦ Bra | Dåligt
+A running pump is filled, a stopped one is empty ¦ En pump som går är fylld, en stoppad är tom = 1
+A running pump is green and spins ¦ En pump som går är grön och snurrar = 2
+“Oil pressure 1.6 bar, limit 2.0” ¦ “Oljetryck 1,6 bar, gräns 2,0” = 1
+“ERROR 4711” = 2
+The alarm line is on all pictures ¦ Larmraden finns på alla bilder = 1
+~~~
+On a ship there is one more thing: at night the bridge is dark. The screens there need a night mode, or they blind the person who has to look out. ¦ På ett fartyg finns en sak till: på natten är bryggan mörk. Skärmarna där behöver ett nattläge, annars bländar de den som ska hålla utkik.
+~~~do Draw a picture for PLC05 on paper ¦ Rita en bild för PLC05 på papper
+- Choose the five values that matter most ¦ Välj de fem värden som är viktigast
+- Draw the way of the water from left to right ¦ Rita vattnets väg från vänster till höger
+- Show it to someone for five seconds. What do they remember? ¦ Visa den för någon i fem sekunder. Vad minns de?
+- Compare with the picture in the simulator. What would you do better? ¦ Jämför med bilden i simulatorn. Vad skulle du göra bättre?
+~~~
+? Why should a running pump not be green and a stopped one red? ¦ Varför ska inte en pump som går vara grön och en stoppad röd?
++ A stopped pump is often completely normal, and red would then mean two things ¦ En stoppad pump är ofta helt normal, och rött skulle då betyda två saker
+- Green is expensive to print ¦ Grönt är dyrt att skriva ut
+- The class society forbids green ¦ Klassningssällskapet förbjuder grönt
+= If ten things are red on a normal day, nobody sees the eleventh. ¦ Om tio saker är röda en vanlig dag ser ingen den elfte.
+
+## ship-alarms | Alarms and history ¦ Larm och historik | 30
+An alarm means: something is wrong **and** you have to do something. If there is nothing to do, it is not an alarm. ¦ Ett larm betyder: något är fel **och** du måste göra något. Om det inte finns något att göra är det inget larm.
+@@shot alarm Alarms in the simulator, with what to do ¦ Larm i simulatorn, med vad man ska göra
+### Three priorities ¦ Tre prioriteter
+| Priority | Do something | Share, as a guide | ¦ | Prioritet | Gör något | Andel, som riktmärke |
+| 1 | At once | About 5 percent | ¦ | 1 | Direkt | Omkring 5 procent |
+| 2 | Within a quarter of an hour | About 15 percent | ¦ | 2 | Inom en kvart | Omkring 15 procent |
+| 3 | During the watch | The rest | ¦ | 3 | Under vakten | Resten |
+On our small list many have priority 1, because we have chosen the most serious ones for the training. On a real ship you must be harder. ¦ På vår lilla lista har många prioritet 1, eftersom vi valt de allvarligaste för övningen. På ett riktigt fartyg måste du vara hårdare.
+### Some rows from the alarm list ¦ Några rader ur larmlistan
+@@alarms
+@@dl alarms
+### When everything comes at once ¦ När allt kommer på en gång
+At a blackout all pumps stop, all pressures fall and everything wants to raise an alarm. The engineer needs one: **Blackout**. The others are consequences and are held back for a while. In the simulator the alarm for low sea water pressure waits until the power has been back for 12 seconds. ¦ Vid strömlöst stannar alla pumpar, alla tryck faller och allt vill larma. Maskinisten behöver ett: **Strömlöst**. De andra är följder och hålls tillbaka en stund. I simulatorn väntar larmet för lågt sjövattentryck tills kraften varit tillbaka i 12 sekunder.
+~~~sort Alarm | Event in the log | Nothing ¦ Larm | Händelse i loggen | Inget
+The reserve pump has taken over ¦ Reservpumpen har tagit över = 1
+An operator changed a setpoint ¦ En operatör ändrade ett börvärde = 2
+A pump started as it should ¦ En pump startade som den skulle = 2
+The temperature moved from 36.0 to 36.1 ¦ Temperaturen gick från 36,0 till 36,1 = 3
+Water rises in a bilge well ¦ Vatten stiger i en länsbrunn = 1
+~~~
+### History ¦ Historik
+The Historian saves values with time. Choose for each value how often and how exactly. A temperature that moves slowly does not need a value every tenth of a second. If the Historian is away for a while, the application server stores locally and sends it later. This is called store and forward. ¦ Historian sparar värden med tid. Välj för varje värde hur ofta och hur noga. En temperatur som rör sig långsamt behöver inte ett värde varje tiondels sekund. Om Historian är borta en stund lagrar applikationsservern lokalt och skickar senare. Det kallas store and forward.
+~~~calc 4,000 signals, on average one saved value every 10 seconds, 8 bytes each ¦ 4 000 signaler, i snitt ett sparat värde var 10:e sekund, 8 byte vardera
+Values per second ¦ Värden per sekund = 400 ± 0 {{values/s¦värden/s}}
+Megabytes per day (1 MB = 1,000,000 bytes) ¦ Megabyte per dygn (1 MB = 1 000 000 byte) = 276.48 ± 1 MB
+Gigabytes per year, about ¦ Gigabyte per år, ungefär = 101 ± 1 GB
+~~~
+? An alarm comes thirty times a day and is always acknowledged without anyone doing anything. What do you do? ¦ Ett larm kommer trettio gånger om dagen och kvitteras alltid utan att någon gör något. Vad gör du?
+- Make it louder ¦ Gör det högre
++ Find out why. Then correct the cause, the limit or the delay, or remove it, with a decision in writing ¦ Ta reda på varför. Rätta sedan orsaken, gränsen eller fördröjningen, eller ta bort det, med ett skriftligt beslut
+- Let it be, it is only an alarm ¦ Låt det vara, det är bara ett larm
+= It teaches the crew to press without reading. One day it is the right alarm. ¦ Det lär besättningen att trycka utan att läsa. En dag är det rätt larm.

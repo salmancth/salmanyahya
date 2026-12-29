@@ -1,0 +1,110 @@
++++ 4. Windows Server ¦ 4. Windows Server
+## ship-servers | Plan the servers ¦ Planera servrarna | 30
+The SCADA system lives on Windows servers. On board there is no IT department and often no internet, so everything that is needed must be there from the beginning. ¦ SCADA-systemet bor på Windows-servrar. Ombord finns ingen IT-avdelning och ofta inget internet, så allt som behövs måste finnas där från början.
+@@draw servers
+| Machine | Task | ¦ | Maskin | Uppgift |
+| DC1, DC2 | Domain: who may log in, names, time | ¦ | DC1, DC2 | Domän: vem som får logga in, namn, tid |
+| SP-A, SP-B | AVEVA Application Server, a redundant pair | ¦ | SP-A, SP-B | AVEVA Application Server, ett redundant par |
+| HIST | AVEVA Historian with SQL Server: all curves and events | ¦ | HIST | AVEVA Historian med SQL Server: alla kurvor och händelser |
+| ENG | Galaxy Repository, tools and the PLC software | ¦ | ENG | Galaxy Repository, verktyg och PLC-program |
+| OWS1–4 | Operator stations in the control room and on the bridge | ¦ | OWS1–4 | Operatörsstationer i kontrollrummet och på bryggan |
+### Rules from AVEVA that decide the plan ¦ Regler från AVEVA som avgör planen
+- System Platform may not be installed on a domain controller. That is why DC1 and DC2 are machines of their own. ¦ System Platform får inte installeras på en domänkontrollant. Därför är DC1 och DC2 egna maskiner.
+- Only 64-bit Windows. The release notes for 2023 R2 SP1 list, among others, Windows Server 2019, 2022 and 2025. ¦ Bara 64-bitars Windows. Versionsinformationen för 2023 R2 SP1 räknar bland annat upp Windows Server 2019, 2022 och 2025.
+- The Galaxy Repository and the Historian need SQL Server. Install it first. ¦ Galaxy Repository och Historian behöver SQL Server. Installera det först.
+- Automatic Windows updates can stop SCADA services. Switch them off and update when you have decided to. ¦ Automatiska Windows-uppdateringar kan stoppa SCADA-tjänster. Stäng av dem och uppdatera när du har bestämt det.
+- The two servers in a pair need two network cards each, one of them for the traffic between them. ¦ De två servrarna i ett par behöver två nätverkskort var, ett av dem för trafiken mellan dem.
+Always check the list for exactly your version before you order. It changes with every release. ¦ Kontrollera alltid listan för exakt din version innan du beställer. Den ändras med varje utgåva.
+### Why virtual machines? ¦ Varför virtuella maskiner?
+A virtual machine is a file. It can be copied, tested ashore and started on another host. On the other hand one broken host now takes three machines. That is why the pairs are split: DC1 and SP-A on one host, DC2 and SP-B on the other. ¦ En virtuell maskin är en fil. Den går att kopiera, prova i land och starta på en annan värd. Å andra sidan tar en trasig värd nu tre maskiner. Därför är paren delade: DC1 och SP-A på den ena värden, DC2 och SP-B på den andra.
+~~~sort Host A | Host B | Never on the same host as its partner ¦ Värd A | Värd B | Aldrig på samma värd som sin partner
+The pair SP-A and SP-B ¦ Paret SP-A och SP-B = 3
+HIST, according to the drawing ¦ HIST, enligt ritningen = 1
+ENG, according to the drawing ¦ ENG, enligt ritningen = 2
+The pair DC1 and DC2 ¦ Paret DC1 och DC2 = 3
+~~~
+~~~calc Memory for host B. DC2 has 8 GB, SP-B 32 GB, ENG 32 GB, the host itself 8 GB ¦ Minne till värd B. DC2 har 8 GB, SP-B 32 GB, ENG 32 GB, värden själv 8 GB
+Memory in use ¦ Minne som används = 80 ± 0 GB
+If the host must also be able to run HIST (32 GB) when host A is gone ¦ Om värden också ska klara HIST (32 GB) när värd A är borta = 112 ± 0 GB
+~~~
+The sizes are examples. AVEVA’s hardware guide gives figures for the number of signals in your system. ¦ Storlekarna är exempel. AVEVA:s hårdvaruguide ger siffror för antalet signaler i ditt system.
+? Which arrangement is wrong? ¦ Vilken placering är fel?
++ AVEVA Application Server on DC1, to save a machine ¦ AVEVA Application Server på DC1, för att spara en maskin
+- SQL Server on HIST ¦ SQL Server på HIST
+- DC2 in the forward server room ¦ DC2 i det förliga serverrummet
+= AVEVA does not support that, and a fault or an update would hit the login of the whole ship too. ¦ AVEVA stöder inte det, och ett fel eller en uppdatering skulle också slå mot inloggningen på hela fartyget.
+
+## ship-domain | Domain, accounts and time ¦ Domän, konton och tid | 40
+A domain keeps users, computers and rules in one place. When an engineer leaves the ship, you close one account instead of ten. ¦ En domän håller användare, datorer och regler på ett ställe. När en maskinist lämnar fartyget stänger du ett konto i stället för tio.
+Practise this on a computer at home: Windows Server can be downloaded from Microsoft for evaluation and run in Hyper-V. Do not practise in a network that other people use. ¦ Öva på en dator hemma: Windows Server går att ladda ner från Microsoft för utvärdering och köra i Hyper-V. Öva inte i ett nätverk som andra använder.
+### Step 1: name and address ¦ Steg 1: namn och adress
+@@ps 1-name-and-address.ps1
+### Step 2: the first domain controller ¦ Steg 2: den första domänkontrollanten
+@@ps 2-first-domain-controller.ps1
+### Step 3: the second one, in the other room ¦ Steg 3: den andra, i det andra rummet
+@@ps 3-second-domain-controller.ps1
+### Step 4: groups and accounts ¦ Steg 4: grupper och konton
+People belong to a role, and the role has rights. Never give rights to a single person. ¦ Människor hör till en roll, och rollen har rättigheter. Ge aldrig rättigheter till en enskild person.
+| Group | May | ¦ | Grupp | Får |
+| NV-View | Look at everything | ¦ | NV-View | Titta på allt |
+| NV-Operate | Give orders, acknowledge alarms | ¦ | NV-Operate | Ge order, kvittera larm |
+| NV-Chief | Change setpoints and alarm limits | ¦ | NV-Chief | Ändra börvärden och larmgränser |
+| NV-Engineer | Change programs and screens | ¦ | NV-Engineer | Ändra program och bilder |
+@@ps 4-groups-and-users.ps1
+### Step 5: the same time everywhere ¦ Steg 5: samma tid överallt
+After an incident you put the events in order. That only works if all clocks agree. DC1 gets the time from the ship’s clock (GPS), the computers get it from the domain, and the PLCs from the same source. ¦ Efter en händelse lägger du allt i ordning. Det går bara om alla klockor stämmer överens. DC1 får tiden från fartygets klocka (GPS), datorerna får den från domänen, och PLC:erna från samma källa.
+@@ps 5-time.ps1
+~~~order Build the domain ¦ Bygg domänen
+Give DC1 its name and a fixed address ¦ Ge DC1 namn och en fast adress
+Install the role on DC1 and create the domain ¦ Installera rollen på DC1 och skapa domänen
+Install DC2 as a second controller in the same domain ¦ Installera DC2 som andra kontrollant i samma domän
+Create groups and accounts ¦ Skapa grupper och konton
+Join SP-A, SP-B, HIST, ENG and the operator stations ¦ Anslut SP-A, SP-B, HIST, ENG och operatörsstationerna
+Switch off DC1 and check that people can still log in ¦ Stäng av DC1 och kontrollera att folk ändå kan logga in
+~~~
+@@yt N0GP-S3B2W0 qN1-b-PVvfU
+@@dl windows-scripts
+~~~do Try it yourself, about two evenings ¦ Prova själv, ungefär två kvällar
+- Two virtual machines with Windows Server on an internal network ¦ Två virtuella maskiner med Windows Server på ett internt nät
+- Read each script before you run it, and explain every line aloud ¦ Läs varje skript innan du kör det, och förklara varje rad högt
+- Log in with an account in NV-View on a third machine ¦ Logga in med ett konto i NV-View på en tredje maskin
+- Stop DC1. What works, and what does not? Write it down ¦ Stoppa DC1. Vad fungerar, och vad fungerar inte? Skriv ner det
+~~~
+? Why should an operator not be a member of NV-Engineer “to be on the safe side”? ¦ Varför ska en operatör inte vara med i NV-Engineer “för säkerhets skull”?
+- The licence gets more expensive ¦ Licensen blir dyrare
++ One wrong click can then change a program, and nobody meant it ¦ Ett felklick kan då ändra ett program, utan att någon menade det
+- Windows does not allow it ¦ Windows tillåter det inte
+= Few rights protect the person too. No one can be blamed for something they could not do. ¦ Få rättigheter skyddar också personen. Ingen kan få skulden för något de inte kunde göra.
+
+## ship-backup | Backup, updates and spare parts ¦ Backup, uppdateringar och reservdelar | 25
+At sea there is no shop. What you do not have on board does not exist. ¦ Till sjöss finns ingen butik. Det du inte har ombord finns inte.
+### What has to be saved ¦ Vad som måste sparas
+| What | How | How often | ¦ | Vad | Hur | Hur ofta |
+| PLC programs | Project files with version number, compared with what runs in the PLC | At every change | ¦ | PLC-program | Projektfiler med versionsnummer, jämförda med det som kör i PLC:n | Vid varje ändring |
+| Galaxy | Backup of the Galaxy from AVEVA’s console | At every change and every week | ¦ | Galaxy | Backup av Galaxy från AVEVA:s konsol | Vid varje ändring och varje vecka |
+| Virtual machines | Whole copies to a disk in the other room | Every night | ¦ | Virtuella maskiner | Hela kopior till en disk i det andra rummet | Varje natt |
+| Domain | System state of one domain controller | Every night | ¦ | Domän | System state på en domänkontrollant | Varje natt |
+| Switches and firewall | Configuration files | At every change | ¦ | Switchar och brandvägg | Konfigurationsfiler | Vid varje ändring |
+One copy leaves the ship. A fire takes everything on board at the same time. ¦ En kopia lämnar fartyget. En brand tar allt ombord samtidigt.
+@@ps 6-backup.ps1
+### Updates ¦ Uppdateringar
+On land computers update at night. Here a restart in the middle of a harbour manoeuvre can be dangerous. Updates are therefore tested ashore, installed in port, and on one server at a time. ¦ I land uppdaterar datorer sig på natten. Här kan en omstart mitt i en hamnmanöver vara farlig. Uppdateringar provas därför i land, installeras i hamn, och på en server i taget.
+~~~order Update the server pair ¦ Uppdatera serverparet
+Test the update on a copy ashore ¦ Prova uppdateringen på en kopia i land
+Take a backup and agree on the time with the chief engineer ¦ Ta backup och kom överens om tiden med tekniske chefen
+Update SP-B, which is the reserve ¦ Uppdatera SP-B, som är reserv
+Let SP-B take over and watch it for a day ¦ Låt SP-B ta över och följ den i ett dygn
+Update SP-A ¦ Uppdatera SP-A
+Write in the log what was done ¦ Skriv i loggen vad som gjordes
+~~~
+~~~do Prove that the backup works ¦ Bevisa att backupen fungerar
+- Delete a file that you can do without, and bring it back ¦ Ta bort en fil du klarar dig utan, och hämta tillbaka den
+- Start a whole virtual machine from the copy, without network ¦ Starta en hel virtuell maskin från kopian, utan nätverk
+- Time how long it took ¦ Ta tid på hur länge det tog
+- Write a page that someone else could follow ¦ Skriv en sida som någon annan kan följa
+~~~
+? When is a backup finished? ¦ När är en backup klar?
+- When the disk stops blinking ¦ När disken slutar blinka
+- When the report says OK ¦ När rapporten säger OK
++ When you have restored something from it ¦ När du har återställt något från den
+= Before that you have a file and a hope. ¦ Innan dess har du en fil och ett hopp.

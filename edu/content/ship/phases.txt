@@ -1,0 +1,8 @@
+What does the ship need, and what is there today? ¦ Vad behöver fartyget, och vad finns där i dag?
+Decide on paper before anything is bought. ¦ Bestäm på papper innan något köps.
+Ten programs, one for each part of the ship. You program the most important part of each. ¦ Tio program, ett för varje del av fartyget. Du programmerar det viktigaste i varje.
+The computers under the SCADA system: domain, time, accounts and backup. ¦ Datorerna under SCADA-systemet: domän, tid, konton och backup.
+From a signal in a PLC to a screen that an engineer understands at night. ¦ Från en signal i en PLC till en bild som en maskinist förstår mitt i natten.
+Keep strangers out without locking the crew out. ¦ Håll obehöriga ute utan att låsa ute besättningen.
+Test ashore, switch over in dock, test at sea. ¦ Prova i land, koppla om i docka, prova till sjöss.
+The day you leave, others must be able to go on without you. ¦ Den dag du går ska andra klara sig utan dig.

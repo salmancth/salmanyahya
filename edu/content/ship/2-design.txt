@@ -1,0 +1,137 @@
++++ 2. Design ¦ 2. Konstruktion
+## ship-architecture | Ten PLCs instead of one ¦ Tio PLC:er i stället för en | 25
+One large PLC would be enough for all signals on the ship. We still choose ten. Then a fault, a repair or a new program touches one part of the ship and not the rest. ¦ En enda stor PLC skulle räcka för alla signaler på fartyget. Vi väljer ändå tio. Då berör ett fel, en reparation eller ett nytt program en del av fartyget och inte resten.
+| PLC | Task | Category | Type | ¦ | PLC | Uppgift | Kategori | Typ |
+| 01 | Power management | III | Redundant pair | ¦ | 01 | Kraftstyrning | III | Redundant par |
+| 02 | Main engine and propeller, port | III | Standard | ¦ | 02 | Huvudmotor och propeller, babord | III | Standard |
+| 03 | Main engine and propeller, starboard | III | Standard | ¦ | 03 | Huvudmotor och propeller, styrbord | III | Standard |
+| 04 | Fuel oil | II | Standard | ¦ | 04 | Bränsleolja | II | Standard |
+| 05 | Cooling water | II | Standard | ¦ | 05 | Kylvatten | II | Standard |
+| 06 | Bilge and heeling | II | Standard | ¦ | 06 | Länsning och krängning | II | Standard |
+| 07 | Ventilation of the vehicle deck | II | Standard | ¦ | 07 | Ventilation av bildäck | II | Standard |
+| 08 | Fire and watertight doors, monitoring | III | Fail-safe | ¦ | 08 | Brand och vattentäta dörrar, övervakning | III | Felsäker |
+| 09 | Bow door and stern ramp | III | Fail-safe | ¦ | 09 | Bogport och akterramp | III | Felsäker |
+| 10 | Air, fresh water, engineer call | II | Standard | ¦ | 10 | Luft, färskvatten, maskinistkallelse | II | Standard |
+### Why the engines have one each ¦ Varför motorerna har varsin
+Port and starboard are the ship’s own reserve for each other. If they shared a PLC, one fault would take both. The rule is: what is separate in steel must be separate in the control system too. ¦ Babord och styrbord är fartygets egen reserv för varandra. Om de delade PLC skulle ett fel ta båda. Regeln är: det som är åtskilt i stål ska också vara åtskilt i styrsystemet.
+### Three types of CPU ¦ Tre typer av CPU
+- **Standard** is enough where the crew can take over by hand in time. ¦ **Standard** räcker där besättningen hinner ta över för hand.
+- **Redundant pair**: two CPUs run the same program and the second takes over by itself. ¦ **Redundant par**: två CPU:er kör samma program och den andra tar över av sig själv.
+- **Fail-safe** (F-CPU) checks itself and goes to a safe state at a fault. It is made for doors, emergency stops and other things that can injure people. ¦ **Felsäker** (F-CPU) kontrollerar sig själv och går till ett säkert läge vid fel. Den är gjord för portar, nödstopp och annat som kan skada människor.
+Redundant and fail-safe are not the same thing. One keeps on running, the other stops in the right way. ¦ Redundant och felsäker är inte samma sak. Den ena fortsätter gå, den andra stannar på rätt sätt.
+### Choosing a make ¦ Att välja fabrikat
+Several manufacturers have PLCs with approvals for ships. The Siemens S7-1500 family is one example, with the R/H models for redundant pairs and the F models for safety. Ask for the certificate for the exact order number and edition. Never assume that a whole family is approved. ¦ Flera tillverkare har PLC:er med godkännande för fartyg. Siemens S7-1500 är ett exempel, med R/H-modeller för redundanta par och F-modeller för säkerhet. Begär certifikatet för exakt beställningsnummer och utgåva. Anta aldrig att en hel familj är godkänd.
+The programs in this project are written in Structured Text according to IEC 61131-3. With small changes they fit Siemens (SCL), CODESYS, Beckhoff and WAGO. ¦ Programmen i projektet är skrivna i Structured Text enligt IEC 61131-3. Med små ändringar passar de Siemens (SCL), CODESYS, Beckhoff och WAGO.
+@@yt 95Wuk914lXA
+@@draw layers
+? The PLC for the cooling water stops. What do you want to happen? ¦ PLC:n för kylvattnet stannar. Vad vill du ska hända?
+- All ten PLCs stop, to be on the safe side ¦ Alla tio PLC:er stannar, för säkerhets skull
++ The pumps can be run by hand, an alarm comes, and the engines go on ¦ Pumparna går att köra för hand, ett larm kommer och motorerna fortsätter
+- The ship turns off its generators ¦ Fartyget stänger av sina generatorer
+= A fault in one part should be seen everywhere but only felt where it is. ¦ Ett fel i en del ska synas överallt men bara kännas där det är.
+? Which CPU for the bow door? ¦ Vilken CPU till bogporten?
++ Fail-safe ¦ Felsäker
+- The cheapest standard one ¦ Billigaste standard
+- A PC with Windows ¦ En PC med Windows
+= A door that moves at the wrong time can injure people or let water in. It must stop safely at a fault. ¦ En port som rör sig vid fel tillfälle kan skada människor eller släppa in vatten. Den måste stanna säkert vid fel.
+
+## ship-io-list | The I/O list ¦ I/O-listan | 25
+The I/O list is the most important document in the project. The electrician connects from it, the programmer names from it, and the test is ticked off in it. If it is wrong, everything is wrong. ¦ I/O-listan är projektets viktigaste dokument. Elektrikern kopplar efter den, programmeraren namnger efter den, och provet bockas av i den. Är den fel blir allt fel.
+@@draw signal
+### Names that explain themselves ¦ Namn som förklarar sig själva
+We write the type first, then what it is. The whole tag is the PLC, a dot and the signal: `PLC05.rLtTemp`. ¦ Vi skriver typen först, sedan vad det är. Hela taggen är PLC, punkt och signal: `PLC05.rLtTemp`.
+| Start | Meaning | Example | ¦ | Början | Betydelse | Exempel |
+| x | True or false, from outside or inside | `xRunning` | ¦ | x | Sant eller falskt, utifrån eller inifrån | `xRunning` |
+| y | An output to the process | `yPump1` | ¦ | y | En utgång till processen | `yPump1` |
+| r | A number with decimals | `rLubBar` | ¦ | r | Ett tal med decimaler | `rLubBar` |
+| n | A whole number | `nOnline` | ¦ | n | Ett heltal | `nOnline` |
+| fb | A block with memory, for example a timer | `fbHigh` | ¦ | fb | Ett block med minne, till exempel en timer | `fbHigh` |
+### An example: cooling water ¦ Ett exempel: kylvatten
+@@io PLC05
+The columns that are often forgotten are the unit, what is normal, and what the output does when the power is lost. ¦ Kolumnerna som ofta glöms är enheten, vad som är normalt, och vad utgången gör när kraften försvinner.
+### Cards and spare channels ¦ Kort och lediga kanaler
+Count the signals of each type, divide by the number of channels on a card and round upwards. Then add a fifth as spare. On a ship there is always one more sensor. ¦ Räkna signalerna av varje typ, dela med antalet kanaler på ett kort och avrunda uppåt. Lägg sedan till en femtedel i reserv. På ett fartyg tillkommer det alltid en givare till.
+~~~calc PLC04 on a real ship has 70 digital inputs. A card has 16 channels ¦ PLC04 på ett riktigt fartyg har 70 digitala ingångar. Ett kort har 16 kanaler
+Channels with 20 percent spare ¦ Kanaler med 20 procent reserv = 84 ± 0 {{pcs¦st}}
+Number of cards ¦ Antal kort = 6 ± 0 {{cards¦kort}}
+Free channels when everything is connected ¦ Lediga kanaler när allt är inkopplat = 26 ± 0 {{pcs¦st}}
+~~~
+~~~fill Give each signal a name in our style ¦ Ge varje signal ett namn i vår stil
+Order to start booster pump 2, from the PLC ¦ Startorder till matarpump 2, från PLC:n = yPump2
+Booster pump 1 is running, true or false ¦ Matarpump 1 går, sant eller falskt = xRun1|xRunning1|xPump1Run|xPump1Running
+Number of generators on the board ¦ Antal generatorer på tavlan = nOnline|nGenerators|nGen
+~~~
+@@dl io-list
+> The finished list for this ship has 131 signals. A real ferry has several thousand. The work is the same, only longer, so use a spreadsheet or a database from the first day and never two copies. ¦ Den färdiga listan för det här fartyget har 131 signaler. En riktig färja har flera tusen. Arbetet är detsamma, bara längre, så använd kalkylark eller databas från första dagen och aldrig två kopior.
+? A level sensor gives 4 mA at 0 percent. What does 0 mA tell you? ¦ En nivågivare ger 4 mA vid 0 procent. Vad säger 0 mA?
+- The tank is empty ¦ Tanken är tom
++ The wire is broken or the sensor has no power ¦ Tråden är av eller givaren saknar spänning
+- The tank is full ¦ Tanken är full
+= That is why the signal starts at 4 and not at 0. Empty and broken must not look the same. ¦ Det är därför signalen börjar på 4 och inte 0. Tomt och trasigt får inte se likadant ut.
+
+## ship-cabinets | Cabinets, power and environment ¦ Skåp, kraft och miljö | 20
+A PLC in an engine room lives with vibration, heat, salt and oil mist, year after year. The cabinet has to protect it, and the power has to be there when everything else is dark. ¦ En PLC i ett maskinrum lever med vibrationer, värme, salt och oljedimma, år efter år. Skåpet måste skydda den, och kraften måste finnas när allt annat är mörkt.
+@@draw cabinet
+### Power in two ways ¦ Kraft på två vägar
+- Feed A from the UPS on the main switchboard ¦ Matning A från UPS på huvudtavlan
+- Feed B from the 24 V battery that the emergency switchboard charges ¦ Matning B från 24 V-batteriet som nödtavlan laddar
+- A diode module between them, so that a short circuit in A does not pull B down ¦ En diodmodul mellan dem, så att en kortslutning i A inte drar ner B
+- An alarm when one of them is lost. Otherwise you find out when the other goes ¦ Ett larm när en av dem försvinner. Annars märker du det först när den andra går
+~~~calc Battery for PLC01. The cabinet takes 6 A at 24 V and must work for 30 minutes ¦ Batteri till PLC01. Skåpet drar 6 A vid 24 V och ska fungera i 30 minuter
+Power ¦ Effekt = 144 ± 0 W
+Charge that is used ¦ Laddning som går åt = 3 ± 0 Ah
+Battery, if only 60 percent of it can be counted on after some years ¦ Batteri, om bara 60 procent går att räkna med efter några år = 5 ± 0 Ah
+~~~
+### What a ship demands of the equipment ¦ Vad ett fartyg kräver av utrustningen
+| Demand | What it means in the cabinet | ¦ | Krav | Vad det betyder i skåpet |
+| Vibration | Locked terminals, rails with end stops, cables fastened close to the card | ¦ | Vibration | Låsta plintar, skenor med ändstopp, kablar fästa nära kortet |
+| Rolling and list | Nothing loose, fans and disks approved for tilt | ¦ | Rullning och slagsida | Inget löst, fläktar och diskar godkända för lutning |
+| Heat | Work out the temperature inside, not in the room | ¦ | Värme | Räkna ut temperaturen inuti, inte i rummet |
+| Fire | Cables that do not spread fire, sealed passages through bulkheads | ¦ | Brand | Kablar som inte sprider brand, tätade genomföringar i skott |
+| Interference | Screened analog cables, kept away from motor cables | ¦ | Störningar | Skärmade analoga kablar, på avstånd från motorkablar |
+IACS UR E10 describes the tests. Ask the supplier for the test report or the type approval, and save it in the project. ¦ IACS UR E10 beskriver proven. Be leverantören om provrapport eller typgodkännande, och spara det i projektet.
+~~~order Bring a new cabinet to life for the first time ¦ Spänningssätt ett nytt skåp för första gången
+Compare the wiring with the drawing, terminal by terminal ¦ Jämför kopplingen med ritningen, plint för plint
+Measure insulation and check for short circuits, with the electronics disconnected ¦ Mät isolation och kontrollera kortslutning, med elektroniken frånkopplad
+Switch on feed A alone and measure 24 V ¦ Slå till matning A ensam och mät 24 V
+Switch over to feed B alone and measure 24 V ¦ Byt till matning B ensam och mät 24 V
+Connect the PLC and look at the lamps ¦ Anslut PLC:n och titta på lamporna
+Load the program with all outputs blocked ¦ Ladda programmet med alla utgångar spärrade
+~~~
+? Why should the loss of one of two feeds give an alarm? ¦ Varför ska förlust av en av två matningar ge larm?
++ Otherwise nobody knows that the reserve is gone ¦ Annars vet ingen att reserven är borta
+- The PLC becomes slower ¦ PLC:n blir långsammare
+- The battery needs it to charge ¦ Batteriet behöver det för att laddas
+= A hidden fault in a reserve is the most common reason why redundancy does not work the day it is needed. ¦ Ett dolt fel i en reserv är den vanligaste orsaken till att redundans inte fungerar den dag den behövs.
+
+## ship-network | Network and addresses ¦ Nätverk och adresser | 30
+Six switches stand in different parts of the ship and are connected in a ring. If a cable breaks, traffic takes the other way around within a fraction of a second. ¦ Sex switchar står i olika delar av fartyget och är kopplade i en ring. Om en kabel går av tar trafiken andra vägen inom bråkdelen av en sekund.
+@@film ring
+@@draw layers
+### Address plan ¦ Adressplan
+@@ip
+@@dl ip-plan
+The number in the third place is the VLAN. A person who sees `10.20.10.15` knows at once: control network, PLC05. ¦ Siffran på tredje plats är VLAN. Den som ser `10.20.10.15` vet direkt: styrnätet, PLC05.
+### Who may talk to whom ¦ Vem får prata med vem
+| From | To | Allowed | ¦ | Från | Till | Tillåtet |
+| Servers (20) | PLC (10) | Only the PLC protocol, only from SP-A, SP-B and ENG | ¦ | Servrar (20) | PLC (10) | Bara PLC-protokollet, bara från SP-A, SP-B och ENG |
+| Operator stations (30) | Servers (20) | SCADA and domain | ¦ | Operatörsstationer (30) | Servrar (20) | SCADA och domän |
+| Operator stations (30) | PLC (10) | Nothing | ¦ | Operatörsstationer (30) | PLC (10) | Inget |
+| Servers (20) | DMZ (40) | Copy of the history | ¦ | Servrar (20) | DMZ (40) | Kopia av historiken |
+| Shore | DMZ (40) | Only through the jump server, only when it is opened on board | ¦ | Land | DMZ (40) | Bara via hoppservern, bara när den öppnats ombord |
+| Passengers’ wi-fi | Everything here | Never. It is a separate network | ¦ | Passagerarnas wifi | Allt här | Aldrig. Det är ett eget nät |
+### Three things that matter in a ring ¦ Tre saker som är viktiga i en ring
+- The two halves of the ring go in different cable ways. Two cables in the same tray burn at the same time. ¦ Ringens två halvor går olika kabelvägar. Två kablar i samma stege brinner samtidigt.
+- The ring protocol must be on in all switches before you close the ring. Otherwise you get a loop that fills the whole network. ¦ Ringprotokollet måste vara på i alla switchar innan du sluter ringen. Annars får du en slinga som fyller hela nätet.
+- An open ring gives an alarm. It still works, but the reserve is used. ¦ En öppen ring ger larm. Den fungerar fortfarande, men reserven är förbrukad.
+~~~fill Use the address plan ¦ Använd adressplanen
+Address of PLC09 ¦ Adress till PLC09 = 10.20.10.19
+Which VLAN do the operator stations have? Number only ¦ Vilket VLAN har operatörsstationerna? Bara siffran = 30
+How many cuts does the ring survive with all PLCs in contact? ¦ Hur många avbrott klarar ringen med alla PLC:er i kontakt? = 1|one|ett
+~~~
+> Try it: open the simulator, choose task 7 and look at the network picture. Which PLCs disappear at the second cut, and why just those? ¦ Prova: öppna simulatorn, välj uppgift 7 och titta på nätverksbilden. Vilka PLC:er försvinner vid det andra avbrottet, och varför just de?
+? An operator station gets a virus. Why does it not reach the PLCs directly? ¦ En operatörsstation får ett virus. Varför når det inte PLC:erna direkt?
+- PLCs cannot get viruses ¦ PLC:er kan inte få virus
++ The firewall lets nothing through from VLAN 30 to VLAN 10 ¦ Brandväggen släpper inte igenom något från VLAN 30 till VLAN 10
+- The cable is too long ¦ Kabeln är för lång
+= It is still serious, since the servers can be reached. But the damage is limited and the ship can be run. ¦ Det är ändå allvarligt, eftersom servrarna går att nå. Men skadan är begränsad och fartyget går att köra.

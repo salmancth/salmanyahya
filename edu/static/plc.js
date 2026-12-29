@@ -129,5 +129,5 @@
     } catch (e) { if (!(e instanceof PlcError)) throw e; res.error = e.message; res.line = e.line; res.ok = res.ok.map(() => false); }
     return res;
   }
-  root.Plc = { run, compile, PlcError };
+  root.Plc = { run, compile, PlcError, type: n => BASE[n] };
 })(typeof window === 'undefined' ? globalThis : window);

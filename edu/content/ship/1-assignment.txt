@@ -1,0 +1,148 @@
++++ 1. The assignment ¦ 1. Uppdraget
+## ship-assignment | The ship and the assignment ¦ Fartyget och uppdraget | 20
+M/S Nordvik is a ferry for cars, trucks and passengers. Her automation system is from the 1990s. It still works, but nobody makes the cards any more and only two people understand the programs. ¦ M/S Nordvik är en färja för bilar, lastbilar och passagerare. Hennes automationssystem är från 1990-talet. Det fungerar fortfarande, men ingen tillverkar korten längre och bara två personer förstår programmen.
+You are the automation engineer in the project that will replace all of it. This is the kind of job where you meet everything at once: electricity, PLC, SCADA, servers, networks, rules and people. ¦ Du är automationsingenjör i projektet som ska byta ut alltihop. Det är den sortens jobb där du möter allt på en gång: el, PLC, SCADA, servrar, nätverk, regler och människor.
+@@art
+### Facts about the ship ¦ Fakta om fartyget
+| Part | On board | ¦ | Del | Ombord |
+| Type | Ro-pax: vehicles drive on and off, passengers sleep on board | ¦ | Typ | Ro-pax: fordon kör på och av, passagerare sover ombord |
+| Main engines | 2, each with a propeller whose blades can be turned | ¦ | Huvudmotorer | 2, var och en med en propeller med vridbara blad |
+| Generators | 3 of 1,200 kW, and one emergency generator | ¦ | Generatorer | 3 på 1 200 kW, och en nödgenerator |
+| Openings | Bow door forward, stern ramp aft | ¦ | Öppningar | Bogport för, akterramp akter |
+| Traffic | Every day, all year. Dry dock for three weeks | ¦ | Trafik | Varje dag, året om. Torrdocka i tre veckor |
+### What the owner has asked for ¦ Vad rederiet har beställt
+- Ten new PLCs instead of the old control cabinets ¦ Tio nya PLC:er i stället för de gamla styrskåpen
+- AVEVA System Platform as SCADA in the engine control room and on the bridge ¦ AVEVA System Platform som SCADA i maskinkontrollrummet och på bryggan
+- Windows servers in two rooms, so that one fire or one leak does not take everything ¦ Windows-servrar i två rum, så att en brand eller en läcka inte tar allt
+- A new network that survives a broken cable ¦ Ett nytt nätverk som klarar ett kabelbrott
+- No more than three weeks out of service ¦ Högst tre veckor ur trafik
+### Who does what ¦ Vem gör vad
+| Role | Decides about | ¦ | Roll | Bestämmer om |
+| Owner | Money, time, what the ship must be able to do | ¦ | Rederi | Pengar, tid, vad fartyget ska klara |
+| Class society | Whether the ship follows the technical rules | ¦ | Klassningssällskap | Om fartyget följer de tekniska reglerna |
+| Flag state | Laws and certificates of the country | ¦ | Flaggstat | Landets lagar och certifikat |
+| Systems integrator | That all systems work together | ¦ | Systemintegratör | Att alla system fungerar ihop |
+| System supplier (you) | One system: design, program, tests | ¦ | Systemleverantör (du) | Ett system: konstruktion, program, prov |
+| Crew | How it is used, and whether it is good enough | ¦ | Besättning | Hur det används, och om det är bra nog |
+@@draw plan
+> The first question on board is seldom about technology. It is: when can you work without being in the way? Write down the timetable of the ship before you draw anything. ¦ Den första frågan ombord handlar sällan om teknik. Den är: när kan ni arbeta utan att vara i vägen? Skriv ner fartygets tidtabell innan du ritar något.
+? Why is the time in dry dock what the whole plan is built around? ¦ Varför byggs hela planen runt tiden i torrdocka?
++ It is the only time when the old system can be switched off ¦ Det är enda tiden då det gamla systemet kan stängas av
+- The dock has better network ¦ Dockan har bättre nätverk
+- The PLCs have to be programmed there ¦ PLC:erna måste programmeras där
+= At sea and in port the ship needs its systems. Everything that can be done before is done before. ¦ Till sjöss och i hamn behöver fartyget sina system. Allt som går att göra innan görs innan.
+? Who decides in the end whether the new system may be used at sea? ¦ Vem avgör till slut om det nya systemet får användas till sjöss?
+- The supplier of the PLCs ¦ Leverantören av PLC:erna
++ The class society and the flag state, after tests ¦ Klassen och flaggstaten, efter prov
+- The IT department ¦ IT-avdelningen
+= They check documents and witness tests. The owner then takes the responsibility for the operation. ¦ De granskar dokument och är med vid prov. Rederiet tar sedan ansvaret för driften.
+
+## ship-survey | Survey the old system ¦ Inventera det gamla systemet | 25
+A survey answers one question: what must the new system be able to do that the old one does today? The drawings are a start, but after thirty years the truth is in the cabinets. ¦ En inventering svarar på en fråga: vad måste det nya systemet klara som det gamla gör i dag? Ritningarna är en början, men efter trettio år finns sanningen i skåpen.
+### Before you open a door ¦ Innan du öppnar en dörr
+- Permission from the chief engineer, and an escort in the engine room ¦ Tillstånd från tekniske chefen, och någon med dig i maskinrummet
+- Helmet, hearing protection, safety shoes and a lamp of your own ¦ Hjälm, hörselskydd, skyddsskor och egen lampa
+- Nothing is disconnected, not even for a moment. You only look and measure ¦ Inget kopplas ur, inte ens en kort stund. Du tittar och mäter bara
+- Know the alarm signals of the ship and the way out ¦ Känn till fartygets larmsignaler och vägen ut
+### What you write down in each cabinet ¦ Det du skriver ner i varje skåp
+| What | Example | ¦ | Vad | Exempel |
+| Name and place | Cabinet LC4, separator room, frame 62 | ¦ | Namn och plats | Skåp LC4, separatorrum, spant 62 |
+| Cards | 3 digital in, 2 digital out, 1 analog in | ¦ | Kort | 3 digitala in, 2 digitala ut, 1 analogt in |
+| Every signal | Terminal 14: day tank low, closed contact is normal | ¦ | Varje signal | Plint 14: dagtank låg, sluten kontakt är normalt |
+| Supply | 24 V DC, battery behind it? Which fuse? | ¦ | Matning | 24 V DC, batteri bakom? Vilken säkring? |
+| Connections to others | Contact to the engine maker’s own cabinet | ¦ | Kopplingar till andra | Kontakt till motortillverkarens eget skåp |
+| What is not in the drawing | A wire with tape, marked “do not remove” | ¦ | Det som inte är ritat | En tråd med tejp, märkt “ta ej bort” |
+Take a photo of the whole cabinet, then of every row, then of every label. Name the photos after the cabinet the same evening. ¦ Fotografera hela skåpet, sedan varje rad, sedan varje märkning. Döp bilderna efter skåpet samma kväll.
+### Talk to the people who use it ¦ Prata med dem som använder det
+Ask the engineers three things: what do you trust, what do you ignore, and what do you do by hand because the system does it badly? The answers are worth more than the manual. ¦ Fråga maskinisterna tre saker: vad litar ni på, vad bryr ni er inte om, och vad gör ni för hand för att systemet gör det dåligt? Svaren är värda mer än manualen.
+@@yt YOUmE56WIww RIGgiqBL0fQ oM-_4q_RkWc
+~~~sort Write it down | Ask the crew | Leave it alone ¦ Skriv ner det | Fråga besättningen | Låt det vara
+A jumper wire that is not in the drawing ¦ En bygling som inte finns på ritningen = 1
+Which fuse feeds the cabinet ¦ Vilken säkring som matar skåpet = 1
+An alarm that has been active for two years ¦ Ett larm som varit aktivt i två år = 2
+Why a pump always stands in manual ¦ Varför en pump alltid står i manuellt läge = 2
+A loose wire that you would like to tighten ¦ En lös tråd som du gärna vill dra åt = 3
+~~~
+~~~do Survey something near you ¦ Inventera något nära dig
+- Choose a machine, a ventilation unit or a charger ¦ Välj en maskin, ett ventilationsaggregat eller en laddare
+- Write down ten signals: name, type, what is normal ¦ Skriv ner tio signaler: namn, typ, vad som är normalt
+- Take three photos and name them so that someone else understands ¦ Ta tre bilder och döp dem så att någon annan förstår
+- Write one thing that you do not know, and who could answer ¦ Skriv en sak du inte vet, och vem som kan svara
+~~~
+@@dl protocols
+? The drawing says that a contact is open when all is well. In the cabinet it is closed. What applies? ¦ Ritningen säger att en kontakt är öppen när allt är bra. I skåpet är den sluten. Vad gäller?
+- The drawing ¦ Ritningen
++ What you measure, and the drawing gets a note ¦ Det du mäter, och ritningen får en anteckning
+- What is easiest to program ¦ Det som är lättast att programmera
+= Things have been changed since the drawing was made. Write down both and ask why. ¦ Saker har ändrats sedan ritningen gjordes. Skriv ner båda och fråga varför.
+
+## ship-rules | Rules, class and categories ¦ Regler, klass och kategorier | 25
+On land you often choose the level yourself. On a ship someone checks. The good news is that the rules are written down, and that they mostly ask for things you would want anyway. ¦ I land väljer du ofta nivån själv. På ett fartyg är det någon som kontrollerar. Den goda nyheten är att reglerna finns nedskrivna, och att de mest ber om sådant du ändå skulle vilja ha.
+### Four sources ¦ Fyra källor
+| Source | About | ¦ | Källa | Om |
+| SOLAS | International convention on safety at sea: doors, fire, emergency power, alarms | ¦ | SOLAS | Internationell konvention om säkerhet till sjöss: dörrar, brand, nödkraft, larm |
+| IACS UR E22 | Computer-based systems on board: categories, documents, tests, changes | ¦ | IACS UR E22 | Datorbaserade system ombord: kategorier, dokument, prov, ändringar |
+| IACS UR E26 and E27 | Cyber resilience of the ship and of each system | ¦ | IACS UR E26 och E27 | Cybermotståndskraft för fartyget och för varje system |
+| IACS UR E10 | Tests of the equipment: vibration, heat, damp, interference | ¦ | IACS UR E10 | Provning av utrustning: vibration, värme, fukt, störningar |
+The present editions of E22, E26 and E27 are compulsory for new ships contracted from 1 July 2024. For an older ship like ours they are guidance. The owner and the class agree in writing on what applies, before the design starts. ¦ De nuvarande utgåvorna av E22, E26 och E27 är tvingande för nya fartyg med kontrakt från 1 juli 2024. För ett äldre fartyg som vårt är de vägledning. Rederiet och klassen kommer skriftligt överens om vad som gäller, innan konstruktionen börjar.
+### Three categories ¦ Tre kategorier
+E22 asks what happens if the system fails. The answer decides how much you have to show. ¦ E22 frågar vad som händer om systemet slutar fungera. Svaret avgör hur mycket du måste visa upp.
+| Category | If it fails | Examples | ¦ | Kategori | Om det slutar fungera | Exempel |
+| I | No danger | Fuel statistics, camera pictures, maintenance planning | ¦ | I | Ingen fara | Bränslestatistik, kamerabilder, underhållsplanering |
+| II | Could become dangerous in time | Machinery alarms, fuel treatment, bilge | ¦ | II | Kan med tiden bli farligt | Maskinlarm, bränslebehandling, länsning |
+| III | Dangerous at once | Propulsion, steering, electric power with power management | ¦ | III | Farligt direkt | Framdrift, styrning, elkraft med kraftstyrning |
+Categories II and III get a certificate for this very ship. The class wants to see a description of the system, the program for the factory test, and the reports. It is always judged for the ship in question, not from a list. ¦ Kategori II och III får ett certifikat för just det här fartyget. Klassen vill se en systembeskrivning, programmet för fabriksprovet och rapporterna. Det bedöms alltid för det aktuella fartyget, inte från en lista.
+~~~sort I | II | III
+Power management ¦ Kraftstyrning = III
+Statistics for the office ¦ Statistik till kontoret = I
+Bilge alarms ¦ Länslarm = II
+Control of the propeller pitch ¦ Styrning av propellerstigning = III
+Fuel oil pumps and filters ¦ Bränslepumpar och filter = II
+Cameras in the engine room, only for viewing ¦ Kameror i maskinrummet, bara för att titta = I
+~~~
+### What a system description contains ¦ Vad en systembeskrivning innehåller
+- What the system does, and its category ¦ Vad systemet gör, och dess kategori
+- Pictures of the screens and a drawing of the network with every switch and firewall ¦ Bilder på skärmarna och en ritning av nätet med varje switch och brandvägg
+- The I/O list: which sensor goes to which channel ¦ I/O-listan: vilken givare som går till vilken kanal
+- The power supply ¦ Strömförsörjningen
+- What happens at each kind of failure ¦ Vad som händer vid varje sorts fel
+You make every one of these in the project. ¦ Du gör vart och ett av dem i projektet.
+? Does a certificate for the PLC model mean that your system is approved? ¦ Betyder ett certifikat för PLC-modellen att ditt system är godkänt?
+- Yes, the PLC is the system ¦ Ja, PLC:n är systemet
++ No, your program and the installation on this ship must also be examined ¦ Nej, ditt program och installationen på det här fartyget måste också granskas
+- Only if it is made in Europe ¦ Bara om den är tillverkad i Europa
+= A type approval covers the product. The functions made for this ship need their own examination. ¦ Ett typgodkännande gäller produkten. Funktionerna som görs för det här fartyget behöver egen granskning.
+? Who takes care of the overall picture when the ship is in service? ¦ Vem ansvarar för helheten när fartyget är i drift?
++ The owner, if nothing else has been agreed ¦ Rederiet, om inget annat är överenskommet
+- The PLC manufacturer ¦ PLC-tillverkaren
+- Nobody, once the tests are passed ¦ Ingen, när proven är godkända
+= E22 gives the shipyard that role during delivery and the owner during operation. ¦ E22 ger varvet den rollen under leveransen och rederiet under driften.
+
+## ship-risk | What can go wrong? ¦ Vad kan gå fel? | 25
+Before you choose equipment, you go through what can fail and what the ship does then. The method is called FMEA: failure mode and effect analysis. It is a table and a few people who know the ship. ¦ Innan du väljer utrustning går ni igenom vad som kan sluta fungera och vad fartyget gör då. Metoden heter FMEA, felmods- och feleffektanalys. Det är en tabell och några personer som kan fartyget.
+| Fault | What happens | What we do | ¦ | Fel | Vad som händer | Vad vi gör |
+| A generator trips | The rest is overloaded, perhaps blackout | Disconnect the galley first, start the next one | ¦ | En generator löser ut | Resten överlastas, kanske strömlöst | Koppla bort köket först, starta nästa |
+| A network cable breaks | The ring becomes a line | Everything goes on, one alarm | ¦ | En nätverkskabel går av | Ringen blir en linje | Allt fortsätter, ett larm |
+| PLC for the bilge stops | No pumping, no alarm | The engineer pumps by hand, separate high level alarm | ¦ | PLC för länsning stannar | Ingen pumpning, inget larm | Maskinisten pumpar för hand, separat högnivålarm |
+| Temperature sensor breaks | The valve could go the wrong way | Below the range: full cooling and an alarm | ¦ | Temperaturgivare går sönder | Ventilen kan gå åt fel håll | Under mätområdet: full kylning och larm |
+| Both servers stop | The screens go black | PLCs control on their own, local panels | ¦ | Båda servrarna stannar | Skärmarna blir svarta | PLC:erna styr på egen hand, lokala paneler |
+### The safe side ¦ Den säkra sidan
+Every output has a position it takes when the power or the program disappears. You choose it, and it is different from case to case. ¦ Varje utgång har ett läge den intar när kraften eller programmet försvinner. Du väljer det, och det är olika från fall till fall.
+~~~sort Stays as it is | Closes or stops | Opens fully ¦ Behåller läget | Stänger eller stoppar | Öppnar helt
+Propeller pitch when the PLC stops ¦ Propellerstigning när PLC:n stannar = 1
+Movement of the stern ramp ¦ Akterrampens rörelse = 2
+Cooling water valve when the sensor breaks ¦ Kylvattenventil när givaren går sönder = 3
+Fire dampers on the vehicle deck at a confirmed fire ¦ Brandspjäll på bildäck vid bekräftad brand = 2
+~~~
+### Two kinds of protection ¦ Två sorters skydd
+The control system keeps the process in order. The safety system stops it if that fails. They must not depend on each other: the main engine has its own box that stops it at low oil pressure, even if your PLC is dead. Your PLC reads the signal and shows it. ¦ Styrsystemet håller ordning på processen. Säkerhetssystemet stoppar den om det misslyckas. De får inte bero av varandra: huvudmotorn har en egen låda som stoppar den vid lågt oljetryck, även om din PLC är död. Din PLC läser signalen och visar den.
+~~~calc Two servers. Each is available 99 percent of the time and they fail independently ¦ Två servrar. Var och en är tillgänglig 99 procent av tiden och de fallerar oberoende av varandra
+Hours per year that one server is down (8,760 h) ¦ Timmar per år som en server är nere (8 760 h) = 87.6 ± 0.1 h
+Hours per year that both are down at the same time ¦ Timmar per år som båda är nere samtidigt = 0.876 ± 0.01 h
+~~~
+The calculation holds only if nothing takes both at the same time. The same room, the same fuse or the same update makes two servers into one. ¦ Räkningen stämmer bara om inget tar båda samtidigt. Samma rum, samma säkring eller samma uppdatering gör två servrar till en.
+? Two pumps get their power from the same fuse. What is wrong? ¦ Två pumpar får ström från samma säkring. Vad är fel?
+- Nothing, there are two ¦ Inget, det är ju två
++ One fault stops both, so the second pump is no reserve ¦ Ett fel stoppar båda, så den andra pumpen är ingen reserv
+- The fuse gets too cold ¦ Säkringen blir för kall
+= It is called a common cause. Look for it in power, cooling, network and software. ¦ Det kallas gemensam felorsak. Leta efter den i kraft, kylning, nätverk och program.

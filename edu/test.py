@@ -1,4 +1,4 @@
-"""Runs every exercise: the solution must pass, and the starting code must not. python edu/test.py [sv] [course ...]"""
+"""Runs every exercise: the solution must pass, and the starting code must not. python edu/test.py [sv] [ship] [course ...]"""
 import asyncio, json, pathlib, subprocess, sys, tempfile
 HERE = pathlib.Path(__file__).parent; sys.path.insert(0, str(HERE)); import build, harness; print = __import__('functools').partial(print, flush=True)
 import os; from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
@@ -19,7 +19,8 @@ rap = '''require(process.argv[2]);require(process.argv[3]);let bad=0;for(const [
 plc = '''require(process.argv[2]);let bad=0;for(const [w,s,b,x] of JSON.parse(require('fs').readFileSync(0,'utf8'))){try{const r=Plc.run(x,s);if(r.error||r.ok.includes(false)){bad++;console.log('PLC SOLUTION FAILS',w,r.line||'',r.error||'',r.ok,r.why)}const q=Plc.run(b,s);if(!q.error&&!q.ok.includes(false)){bad++;console.log('PLC START ALREADY PASSES',w)}}catch(e){bad++;console.log('PLC TASK BROKEN',w,e.message)}}process.exit(bad?1:0)'''
 def main():
     args = sys.argv[1:]; lang = 'sv' if 'sv' in args else 'en'; build.set_lang(lang)
-    for k in [a for a in args if a != 'sv'] or build.ORDER: build.C[k] = build.load(k)
+    for k in [a for a in args if a not in ('sv', 'ship')] or ([] if 'ship' in args else build.ORDER): build.C[k] = build.load(k)
+    if 'ship' in args or not [a for a in args if a != 'sv']: import ship; ship.pages(build)
     d = pathlib.Path(tempfile.mkdtemp()); st = HERE / 'static'; bad = 0
     def node(name, code, files, jobs):   # the simulators, at the same time as the Python tasks
         f = d / name; f.write_text(code, encoding='utf-8'); return subprocess.run(['node', str(f), *map(str, files)], input=json.dumps(jobs), capture_output=True, text=True, encoding='utf-8')
