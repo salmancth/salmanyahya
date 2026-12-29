@@ -108,7 +108,7 @@
 
   /* ---------- editor ---------- */
   const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
-  const KEY = /^(module|endmodule|proc|endproc|const|pers|var|local|task|if|then|else|elseif|endif|for|from|to|step|do|endfor|while|endwhile|return|not|and|or|xor|div|mod|true|false)$/i, DO = /^(move[jlc]|moveabsj|set|reset|setdo|wait\w+|tpwrite|tperase|incr|decr|add|exit|stop|confl|confj|singarea|accset)$/i;
+  const KEY = /^(module|endmodule|proc|endproc|const|pers|var|local|task|if|then|else|elseif|endif|for|from|to|step|do|endfor|while|endwhile|test|case|default|endtest|return|not|and|or|xor|div|mod|true|false)$/i, DO = /^(move[jlc]|moveabsj|set|reset|setdo|wait\w+|tpwrite|tperase|incr|decr|add|exit|stop|confl|confj|singarea|accset)$/i;
   const tint = l => l.replace(/!.*|"[^"]*"?|[A-Za-z_]\w*|\d+\.?\d*(?:[eE][+-]?\d+)?|[^A-Za-z_\d!"]+/g, x => x[0] === '!' ? `<i>${esc(x)}</i>` : x[0] === '"' ? `<q>${esc(x)}</q>` : KEY.test(x) ? `<b>${x}</b>` : DO.test(x) ? `<em>${x}</em>` : /^\d/.test(x) ? `<s>${x}</s>` : esc(x));
   let shown = '', cache = new Map(), mark = 0, kindOf = '';
   const paint = (line, kind) => {
