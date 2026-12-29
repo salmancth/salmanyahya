@@ -59,3 +59,5 @@ code{font:500 .94em ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;backgr
   .psteps a{flex-wrap:wrap}.psteps .pbar{width:100%;padding-left:3.4rem}.rows a{gap:.8rem}
 }
 @media(max-width:480px){.lv4{grid-template-columns:minmax(0,1fr)}}
+h1,h2,h3{overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:14 5 5}
+.les label,.prac label{overflow-wrap:anywhere;min-width:0}
