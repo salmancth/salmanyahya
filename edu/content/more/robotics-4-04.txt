@@ -1,0 +1,340 @@
++++ Lead robot projects ¦ Leda robotprojekt
+## robot-business-case | Does it pay? ¦ Lönar det sig?
+**Payback** = investment ÷ annual saving. **Net present value** also counts that money later is worth less than money today. ¦ **Återbetalningstid** = investering ÷ årlig besparing. **Nuvärde** räknar också med att pengar senare är värda mindre än pengar i dag.
+~~~py `npv(investment, yearly, years, rate)`: the sum of `yearly / (1 + rate)^n` for n = 1 … years, minus the investment. Round to whole kronor. ¦ `npv(investment, yearly, years, rate)`: summan av `yearly / (1 + rate)^n` för n = 1 … years, minus investeringen. Avrunda till hela kronor.
+def npv(investment, yearly, years, rate):
+    return yearly * years - investment
+
+print(npv(1_500_000, 450_000, 5, 0.08))
+print(npv(1_500_000, 300_000, 5, 0.08))
+--- check
+EQ('npv(1_500_000, 450_000, 5, 0.08)', 296720)
+EQ('npv(1000, 1100, 1, 0.1)', 0)
+assert npv(1_500_000, 300_000, 5, 0.08) < 0, 'With 300 000 a year it does not pay'
+--- solution
+def npv(investment, yearly, years, rate):
+    return round(sum(yearly / (1 + rate) ** n for n in range(1, years + 1)) - investment)
+
+print(npv(1_500_000, 450_000, 5, 0.08))
+print(npv(1_500_000, 300_000, 5, 0.08))
+~~~
+~~~sort Often forgotten costs | Often forgotten benefits ¦ Ofta glömda kostnader | Ofta glömda vinster
+Training and lower output during the start ¦ Utbildning och lägre produktion under starten = 1
+Fewer strain injuries ¦ Färre belastningsskador = 2
+Service agreements and spare parts ¦ Serviceavtal och reservdelar = 1
+More even quality ¦ Jämnare kvalitet = 2
+~~~
+? Two calculations: optimistic +2 million, pessimistic −0.5. What do you show the management? ¦ Två kalkyler: optimistisk +2 miljoner, pessimistisk −0,5. Vad visar du ledningen?
+- The optimistic one ¦ Den optimistiska
++ Both, and what decides which it becomes ¦ Båda, och vad som avgör vilken det blir
+= Then the discussion is about the real risks. ¦ Då handlar diskussionen om de verkliga riskerna.
+## write-requirements | Requirements that can be tested ¦ Krav som går att prova
+~~~sort Testable | Vague ¦ Provbart | Vagt
+At least 120 parts per hour for 4 hours with the test parts in appendix 2 ¦ Minst 120 delar per timme i 4 timmar med provdelarna i bilaga 2 = 1
+The cell should be fast ¦ Cellen ska vara snabb = 2
+A trained operator changes product in at most 10 minutes ¦ En utbildad operatör byter produkt på högst 10 minuter = 1
+User-friendly interface ¦ Användarvänligt gränssnitt = 2
+Noise at most 75 dB(A) at the operator's place ¦ Buller högst 75 dB(A) vid operatörens plats = 1
+~~~
+~~~do Rewrite three vague requirements ¦ Skriv om tre vaga krav
+- "Reliable" ¦ "Driftsäker"
+- "Easy to maintain" ¦ "Lätt att underhålla"
+- "Handles all variants" ¦ "Klarar alla varianter"
+- For each: how is it measured, by whom, and when? ¦ För varje: hur mäts det, av vem och när?
+~~~
+? The supplier asks "which variants?" after signing. What does it mean? ¦ Leverantören frågar "vilka varianter?" efter underskriften. Vad betyder det?
++ That the requirement was missing, and the answer will cost money ¦ Att kravet saknades, och att svaret kommer att kosta pengar
+- That they are careless ¦ Att de är slarviga
+= Attach drawings, weights and photographs of all variants. ¦ Bifoga ritningar, vikter och foton på alla varianter.
+## choose-integrator | Choose who builds it ¦ Välj vem som bygger
+~~~py Weighted comparison: `best(weights, offers)`. Points 1–5 per criterion. An offer with points 1 in something `must` is excluded. Return the name with the highest weighted sum, or `None`. ¦ Vägd jämförelse: `best(weights, offers, must)`. Poäng 1–5 per kriterium. Ett anbud med poäng 1 i något `must` utesluts. Returnera namnet med högst vägd summa, eller `None`.
+def best(weights, offers, must):
+    return next(iter(offers))
+
+W = {"price": 3, "experience": 4, "service": 3}
+O = {"North": {"price": 5, "experience": 4, "service": 1},
+     "South": {"price": 3, "experience": 4, "service": 4},
+     "West": {"price": 4, "experience": 2, "service": 4}}
+print(best(W, O, ["service"]))
+--- check
+EQ('best(W, O, ["service"])', 'South')
+EQ('best({"price": 1, "experience": 0, "service": 0}, O, [])', 'North')
+EQ('best(W, {"X": {"price": 5, "experience": 5, "service": 1}}, ["service"])', None)
+--- solution
+def best(weights, offers, must):
+    ok = {n: p for n, p in offers.items() if all(p[m] > 1 for m in must)}
+    if not ok:
+        return None
+    return max(ok, key=lambda n: sum(weights[k] * ok[n][k] for k in weights))
+
+W = {"price": 3, "experience": 4, "service": 3}
+O = {"North": {"price": 5, "experience": 4, "service": 1},
+     "South": {"price": 3, "experience": 4, "service": 4},
+     "West": {"price": 4, "experience": 2, "service": 4}}
+print(best(W, O, ["service"]))
+~~~
+? What says most about a supplier? ¦ Vad säger mest om en leverantör?
+- The brochure ¦ Broschyren
++ A visit to a customer whose cell is two years old ¦ Ett besök hos en kund vars cell är två år gammal
+= Ask what happened the last time it stopped, and how long the help took. ¦ Fråga vad som hände senast den stannade, och hur lång tid hjälpen tog.
+## project-plan-robot | Plan the project ¦ Planera projektet
+~~~order The phases. ¦ Faserna.
+Pilot study: is the task suitable? ¦ Förstudie: passar uppgiften?
+Requirements and risk assessment ¦ Krav och riskbedömning
+Order and design ¦ Beställning och konstruktion
+Building and FAT ¦ Bygge och FAT
+Installation and SAT ¦ Installation och SAT
+Ramp-up and handover ¦ Upprampning och överlämning
+Follow-up after three months ¦ Uppföljning efter tre månader
+~~~
+~~~py PERT: (o + 4·m + p) / 6 per activity. Return the sum of the expected weeks and the standard deviation √Σ((p−o)/6)², both with one decimal. ¦ PERT: (o + 4·m + p) / 6 per aktivitet. Returnera summan av förväntade veckor och standardavvikelsen √Σ((p−o)/6)², båda med en decimal.
+import math
+
+def pert(activities):
+    return sum(m for o, m, p in activities), 0
+
+print(pert([(2, 3, 8), (6, 8, 16), (3, 4, 11)]))
+--- check
+EQ('pert([(2, 3, 8), (6, 8, 16), (3, 4, 11)])', (17.7, 2.4))
+EQ('pert([(1, 1, 1)])', (1.0, 0.0))
+--- solution
+import math
+
+def pert(activities):
+    e = sum((o + 4 * m + p) / 6 for o, m, p in activities)
+    s = math.sqrt(sum(((p - o) / 6) ** 2 for o, m, p in activities))
+    return round(e, 1), round(s, 1)
+
+print(pert([(2, 3, 8), (6, 8, 16), (3, 4, 11)]))
+~~~
+? The most likely sum was 15 weeks, but the expected one is 17.7. Why? ¦ Den troligaste summan var 15 veckor, men den förväntade är 17,7. Varför?
++ Things can go much worse than planned, but only a little better ¦ Det kan gå mycket sämre än planerat, men bara lite bättre
+- A calculation error ¦ Ett räknefel
+= Promise the expected date plus a margin, not the best one. ¦ Lova det förväntade datumet plus marginal, inte det bästa.
+## people-and-robots | People first ¦ Människorna först
+~~~sort Creates trust | Creates resistance ¦ Skapar förtroende | Skapar motstånd
+Tell early what will happen to the jobs, even when the answer is not ready ¦ Berätta tidigt vad som händer med jobben, även när svaret inte är klart = 1
+Let the operators try the simulation ¦ Låt operatörerna prova simuleringen = 1
+Present the cell when it is ordered ¦ Presentera cellen när den är beställd = 2
+"The robot never makes mistakes" ¦ "Roboten gör aldrig fel" = 2
+Train more people than necessary ¦ Utbilda fler än nödvändigt = 1
+~~~
+~~~do Prepare the first meeting ¦ Förbered det första mötet
+- What is the problem we want to solve? ¦ Vilket problem vill vi lösa?
+- What do we know, and what do we not know yet? ¦ Vad vet vi, och vad vet vi inte än?
+- Which three questions will be asked? Write honest answers ¦ Vilka tre frågor kommer? Skriv ärliga svar
+- What can the participants influence? ¦ Vad kan deltagarna påverka?
+~~~
+? The most experienced operator says that the plan will not work. What do you do? ¦ Den mest erfarna operatören säger att planen inte kommer att fungera. Vad gör du?
+- Moves on ¦ Går vidare
++ Asks them to show why, at the machine ¦ Ber personen visa varför, vid maskinen
+= It is often the cheapest information in the whole project. ¦ Det är ofta den billigaste informationen i hela projektet.
+## law-and-ethics | Law, responsibility and ethics ¦ Lag, ansvar och etik
+~~~sort Must according to law | Wise, but not always a requirement ¦ Måste enligt lag | Klokt, men inte alltid krav
+Risk assessment and CE marking of the finished cell ¦ Riskbedömning och CE-märkning av den färdiga cellen = 1
+Consult the safety representative about changes in the work environment ¦ Samverka med skyddsombudet om ändringar i arbetsmiljön = 1
+Publish how the AI was trained internally ¦ Berätta internt hur AI:n har tränats = 2
+Instructions in the language of the country ¦ Instruktioner på landets språk = 1
+~~~
+Cameras that see employees also process **personal data**. Then the GDPR applies: a purpose, as little as possible, and a time for deletion. ¦ Kameror som ser anställda behandlar också **personuppgifter**. Då gäller GDPR: ett ändamål, så lite som möjligt och en tid för radering.
+? The robot's log can show how quickly each person works. The manager wants a ranking list. What do you answer? ¦ Robotens logg kan visa hur fort varje person arbetar. Chefen vill ha en topplista. Vad svarar du?
++ The data were gathered to run the cell. A new purpose needs a legal basis, information and a talk with the union ¦ Datan samlades för att driva cellen. Ett nytt ändamål kräver laglig grund, information och samtal med facket
+- Of course ¦ Självklart
+= That something is technically possible does not make it permitted. ¦ Att något är tekniskt möjligt gör det inte tillåtet.
+## robot-portfolio | Which project first? ¦ Vilket projekt först?
+~~~py Choose projects within the budget so that the total benefit is as large as possible. Data: name → (cost, benefit). Return the names in alphabetical order. At most 12 projects. ¦ Välj projekt inom budgeten så att den totala nyttan blir så stor som möjligt. Data: namn → (kostnad, nytta). Returnera namnen i bokstavsordning. Högst 12 projekt.
+def choose(projects, budget):
+    out = []
+    for n, (c, b) in sorted(projects.items(), key=lambda p: -p[1][1]):
+        if c <= budget:
+            out.append(n)
+            budget -= c
+    return sorted(out)
+
+P = {"palletising": (6, 9), "tending": (4, 7), "labels": (3, 5), "welding": (9, 10)}
+print(choose(P, 7))
+--- check
+EQ('choose(P, 7)', ['labels', 'tending'])
+EQ('choose(P, 10)', ['palletising', 'tending'])
+EQ('choose(P, 1)', [])
+--- solution
+from itertools import combinations
+
+def choose(projects, budget):
+    best = ()
+    for n in range(len(projects) + 1):
+        for group in combinations(sorted(projects), n):
+            if sum(projects[g][0] for g in group) <= budget and sum(projects[g][1] for g in group) > sum(projects[g][1] for g in best):
+                best = group
+    return list(best)
+
+P = {"palletising": (6, 9), "tending": (4, 7), "labels": (3, 5), "welding": (9, 10)}
+print(choose(P, 7))
+~~~
+? The company has never had a robot. Which project should be the first? ¦ Företaget har aldrig haft en robot. Vilket projekt ska vara först?
+- The most difficult, it gives most ¦ Det svåraste, det ger mest
++ A simple one with a clear benefit, where many can learn ¦ Ett enkelt med tydlig nytta, där många kan lära sig
+= The first robot mainly teaches the company how to have robots. ¦ Den första roboten lär framför allt företaget att ha robotar.
++++ Cases for experts ¦ Fall för experter
+## case-slow-cell | Case: the cell is too slow ¦ Fall: cellen är för långsam
+~~~rap The cycle takes too long. Same result, below **5.2 seconds**. Look at speeds, zones, waiting time and unnecessarily high lifts. ¦ Cykeln tar för lång tid. Samma resultat, under **5,2 sekunder**. Se på farter, zoner, väntetider och onödigt höga lyft.
+@point pPick 1700 -600 200
+@point pPlace 1700 600 200
+@box A 1700 -600
+@goal The box is moved ¦ Lådan är flyttad :: at A 1700 600 0
+@goal Under 5.2 seconds ¦ Under 5,2 sekunder :: time 5.2
+@goal Back home ¦ Tillbaka hem :: tcp 1400 0 900
+MoveJ Offs(pPick,0,0,900), v1000, fine, tVacuum;
+MoveL pPick, v200, fine, tVacuum;
+Set doVacuum;
+WaitTime 1;
+MoveL Offs(pPick,0,0,900), v500, fine, tVacuum;
+MoveJ Offs(pPlace,0,0,900), v1000, fine, tVacuum;
+MoveL pPlace, v200, fine, tVacuum;
+Reset doVacuum;
+WaitTime 1;
+MoveL Offs(pPlace,0,0,900), v500, fine, tVacuum;
+MoveJ pHome, v1000, fine, tVacuum;
+--- solution
+MoveJ Offs(pPick,0,0,300), v4000, z100, tVacuum;
+MoveL pPick, v1500, fine, tVacuum;
+Set doVacuum;
+WaitDI diVacuumOK, 1;
+MoveL Offs(pPick,0,0,300), v2000, z100, tVacuum;
+MoveJ Offs(pPlace,0,0,300), v4000, z100, tVacuum;
+MoveL pPlace, v1500, fine, tVacuum;
+Reset doVacuum;
+MoveL Offs(pPlace,0,0,300), v2000, z100, tVacuum;
+MoveJ pHome, v4000, fine, tVacuum;
+~~~
+? What gave most time, and what risk did it bring? ¦ Vad gav mest tid, och vilken risk kom med?
++ Shorter lifts and no fixed waits. Lower height requires that nothing stands in the way ¦ Kortare lyft och inga fasta väntetider. Lägre höjd kräver att inget står i vägen
+- Changing colour of the box ¦ Att byta färg på lådan
+= Every saved second should have a note about what it assumes. ¦ Varje sparad sekund bör ha en anteckning om vad den förutsätter.
+## case-drifting-position | Case: the position drifts ¦ Fall: positionen driver
+~~~sort Thermal expansion | Wear or slack | Something was moved ¦ Värmeutvidgning | Slitage eller glapp | Något flyttades
+0.3 mm error during the first hour, then steady ¦ 0,3 mm fel första timmen, sedan stabilt = 1
+All points 2 mm wrong since Tuesday 14:00 ¦ Alla punkter 2 mm fel sedan tisdag 14:00 = 3
+The error grows week by week and depends on the direction of approach ¦ Felet växer vecka för vecka och beror på riktningen man kommer från = 2
+~~~
+~~~py Find the day of the jump: return the index i where the difference between the mean before i and the mean from i on is greatest (i from 1 to n−1). ¦ Hitta dagen för hoppet: returnera det index i där skillnaden mellan medelvärdet före i och medelvärdet från och med i är störst (i från 1 till n−1).
+def jump(values):
+    return 1
+
+print(jump([0.1, 0.0, 0.1, 0.1, 2.0, 2.1, 1.9]))
+--- check
+EQ('jump([0.1, 0.0, 0.1, 0.1, 2.0, 2.1, 1.9])', 4)
+EQ('jump([5, 1, 1])', 1)
+--- solution
+def jump(values):
+    mean = lambda v: sum(v) / len(v)
+    return max(range(1, len(values)), key=lambda i: abs(mean(values[:i]) - mean(values[i:])))
+
+print(jump([0.1, 0.0, 0.1, 0.1, 2.0, 2.1, 1.9]))
+~~~
+? Somebody has "fixed" the drift by touching up the points each morning. What is wrong with that? ¦ Någon har "löst" driften genom att justera punkterna varje morgon. Vad är fel med det?
+- Nothing ¦ Inget
++ It hides the cause, and by the afternoon the points are wrong in the other direction ¦ Det döljer orsaken, och på eftermiddagen är punkterna fel åt andra hållet
+= Warm up the robot with a program instead, and look for the cause. ¦ Värm upp roboten med ett program i stället, och leta efter orsaken.
+## case-new-product | Case: a new product tomorrow ¦ Fall: en ny produkt i morgon
+~~~order A customer wants a new box size by tomorrow. ¦ En kund vill ha en ny lådstorlek till i morgon.
+Get the measurements, the weight and a real box ¦ Få mått, vikt och en riktig låda
+Check reach, gripper and maximum weight ¦ Kontrollera räckvidd, gripdon och maxvikt
+Does the change affect the risk assessment? ¦ Påverkar ändringen riskbedömningen?
+Take a backup ¦ Ta en backup
+Add a recipe and test it in simulation ¦ Lägg till ett recept och prova i simulering
+Test slowly, then ten at full speed ¦ Prova sakta, sedan tio i full fart
+Write down and tell all shifts ¦ Dokumentera och berätta för alla skift
+~~~
+~~~calc
+Gripper 12 kg, box 28 kg. The robot is rated at 40 kg at the flange. How many kg margin? ¦ Gripdon 12 kg, låda 28 kg. Roboten är märkt 40 kg vid flänsen. Hur många kg marginal? = 0 ± 0 kg
+~~~
+? There is exactly 0 kg margin. What do you answer the customer? ¦ Det finns exakt 0 kg marginal. Vad svarar du kunden?
++ Not until the load diagram has been checked: the centre of gravity can make it too much ¦ Inte förrän lastdiagrammet är kontrollerat: tyngdpunkten kan göra att det blir för mycket
+- Yes, it is enough ¦ Ja, det räcker
+= The rated load applies near the flange. Further out it is lower. ¦ Märklasten gäller nära flänsen. Längre ut är den lägre.
+## case-near-miss | Case: a near miss ¦ Fall: ett tillbud
+A technician was inside the cell when a colleague reset the gate. The robot moved half a metre. Nobody was hurt. ¦ En tekniker var inne i cellen när en kollega återställde grinden. Roboten rörde sig en halv meter. Ingen skadades.
+~~~order What do you do? ¦ Vad gör du?
+Stop the cell and take care of those involved ¦ Stoppa cellen och ta hand om dem som var med
+Secure logs and pictures ¦ Säkra loggar och bilder
+Report it according to the routine ¦ Anmäl enligt rutinen
+Find out how it was possible, without looking for a scapegoat ¦ Ta reda på hur det var möjligt, utan att leta syndabock
+Change the design: reset only where you can see the whole cell ¦ Ändra konstruktionen: återställning bara där man ser hela cellen
+Validate and share the lesson with other cells ¦ Validera och dela lärdomen med andra celler
+~~~
+? "Tell everybody to be more careful." Is that enough? ¦ "Säg åt alla att vara försiktigare." Räcker det?
+- Yes ¦ Ja
++ No, it is the weakest measure of all ¦ Nej, det är den svagaste åtgärden av alla
+= Next time a tired person stands there. The technology must hold. In Sweden serious near misses must be reported to the Work Environment Authority. ¦ Nästa gång står en trött människa där. Tekniken måste hålla. I Sverige ska allvarliga tillbud anmälas till Arbetsmiljöverket.
+## case-buy-or-build | Case: humanoid or conveyor? ¦ Fall: humanoid eller transportband?
+~~~sort Conveyor | Six-axis arm | Mobile robot | Leave it to a person ¦ Transportband | Sexaxlig arm | Mobil robot | Låt en människa göra det
+The same box 20 m, 600 per hour, for ten years ¦ Samma låda 20 m, 600 i timmen, i tio år = 1
+Three pallets an hour to changing places ¦ Tre pallar i timmen till olika platser = 3
+Twelve different spare parts a week, all special ¦ Tolv olika reservdelar i veckan, alla speciella = 4
+Lift and turn heavy castings into a machine ¦ Lyft och vänd tungt gjutgods in i en maskin = 2
+~~~
+? The management has seen a film of a humanoid robot and wants one. What is your first question? ¦ Ledningen har sett en film om en humanoid robot och vill ha en. Vad är din första fråga?
++ Which task should be solved, and what does it cost today? ¦ Vilken uppgift ska lösas, och vad kostar den i dag?
+- Which colour? ¦ Vilken färg?
+= The simplest machine that does the job is almost always the best one. ¦ Den enklaste maskinen som klarar jobbet är nästan alltid den bästa.
+## teach-others | Pass it on ¦ För det vidare
+~~~do Hold a lesson of 20 minutes ¦ Håll en lektion på 20 minuter
+- Choose one thing, for example "wait for the grip" ¦ Välj en sak, till exempel "vänta på greppet"
+- Begin with a fault they have seen ¦ Börja med ett fel de har sett
+- Let them test in the robot lab before you explain ¦ Låt dem prova i robotlabbet innan du förklarar
+- End with: what will you do differently tomorrow? ¦ Avsluta med: vad gör du annorlunda i morgon?
+~~~
+~~~sort Helps learning | Hinders ¦ Hjälper lärandet | Hindrar
+Let the learner hold the pendant ¦ Låt den som lär sig hålla handenheten = 1
+Take over when it goes slowly ¦ Ta över när det går långsamt = 2
+Ask: what do you think will happen? ¦ Fråga: vad tror du händer? = 1
+Forty slides ¦ Fyrtio bilder = 2
+~~~
+? How do you know that they have learned? ¦ Hur vet du att de har lärt sig?
+- They nod ¦ De nickar
++ They can do it alone a week later, and explain it to somebody else ¦ De kan göra det själva en vecka senare, och förklara det för någon annan
+= To teach is also the best way to find your own gaps. ¦ Att lära ut är också bästa sättet att hitta sina egna luckor.
+## expert-robot-exam | Final test: the whole cell ¦ Slutprov: hela cellen
+~~~rap Pick up to three boxes from the row at `pPick` (350 mm between them). One may be **missing**. Stack those that exist at `pStack`, without gaps, and write how many there were: `Stacked: 2`. Finish at home, within 16 seconds. ¦ Hämta upp till tre lådor från raden vid `pPick` (350 mm mellan dem). En kan **saknas**. Stapla de som finns vid `pStack`, utan luckor, och skriv hur många det blev: `Stacked: 2`. Avsluta hemma, inom 16 sekunder.
+@point pPick 1900 -700 200
+@point pStack 1500 600 200
+@box A 1900 -700
+@box C 1900 0
+@goal At the bottom ¦ Längst ner :: at A 1500 600 0
+@goal On top of it ¦ Ovanpå :: at C 1500 600 200
+@goal Says how many ¦ Säger hur många :: say Stacked: 2
+@goal At home ¦ Hemma :: tcp 1400 0 900
+@goal At most 16 seconds ¦ Högst 16 sekunder :: time 16
+VAR num n:=0;
+PROC main()
+  ! Your program ¦ Ditt program
+  MoveJ pHome, v1000, fine, tVacuum;
+ENDPROC
+--- solution
+VAR num n:=0;
+PROC main()
+  FOR i FROM 0 TO 2 DO
+    MoveJ Offs(pPick,0,i*350,300), v3000, z50, tVacuum;
+    MoveL Offs(pPick,0,i*350,0), v1000, fine, tVacuum;
+    Set doVacuum;
+    WaitTime 0.4;
+    MoveL Offs(pPick,0,i*350,300), v1500, z50, tVacuum;
+    IF diVacuumOK = 1 THEN
+      MoveJ Offs(pStack,0,0,n*200+300), v3000, z50, tVacuum;
+      MoveL Offs(pStack,0,0,n*200), v1000, fine, tVacuum;
+      Reset doVacuum;
+      MoveL Offs(pStack,0,0,n*200+300), v1500, z50, tVacuum;
+      n := n + 1;
+    ELSE
+      Reset doVacuum;
+    ENDIF
+  ENDFOR
+  TPWrite "Stacked: " \Num:=n;
+  MoveJ pHome, v3000, fine, tVacuum;
+ENDPROC
+~~~
+? What would you add before the program is used in a factory? ¦ Vad skulle du lägga till innan programmet används i en fabrik?
++ Time limits, alarm for lost parts, a safe way home, correct load data and a risk assessment ¦ Tidsgränser, larm för tappade delar, en säker väg hem, rätt lastdata och en riskbedömning
+- Nothing ¦ Inget
+= The movement is the easy part. Everything around it is the profession. ¦ Rörelsen är den lätta delen. Allt runt omkring är yrket.

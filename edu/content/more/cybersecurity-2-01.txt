@@ -1,0 +1,369 @@
++++ Networks from the defender's side ¦ Nätverk från försvararens sida
+## ports-and-exposure | What is open? ¦ Vad är öppet?
+~~~drill ports
+~~~
+~~~sh See what your own server listens on. ¦ Se vad din egen server lyssnar på.
+@cmd ss -(?:tlnp|tlpn|ltnp|lntp|tnlp|tulpn|tlnpu)
+State   Local Address:Port   Process
+LISTEN  0.0.0.0:22           sshd
+LISTEN  0.0.0.0:443          nginx
+LISTEN  0.0.0.0:6379         redis
+LISTEN  127.0.0.1:5432       postgres
+@goal List with `ss -tlnp` ¦ Lista med `ss -tlnp` :: ran ss
+@goal One of them should not be open to everybody. Write its port in `close.txt` ¦ En av dem ska inte vara öppen för alla. Skriv dess port i `close.txt` :: is close.txt 6379
+@solution
+ss -tlnp
+echo 6379 > close.txt
+~~~
+? Why is Postgres in the example less worrying? ¦ Varför är Postgres i exemplet mindre oroande?
++ It only listens on the machine itself ¦ Den lyssnar bara på själva maskinen
+- It has a password ¦ Den har lösenord
+= 127.0.0.1 cannot be reached from outside. ¦ 127.0.0.1 går inte att nå utifrån.
+## inventory-first | You cannot protect what you do not know ¦ Du kan inte skydda det du inte känner till
+~~~py `unknown(found, register)`: addresses that were found on the network but are missing from the register, and those in the register that were not found. Both sorted. ¦ `unknown(found, register)`: adresser som hittades på nätverket men saknas i registret, och de i registret som inte hittades. Båda sorterade.
+def unknown(found, register):
+    return [], []
+
+F = ["10.0.0.5", "10.0.0.9", "10.0.0.77"]
+R = {"10.0.0.5": "printer", "10.0.0.9": "server", "10.0.0.12": "camera"}
+print(unknown(F, R))
+--- check
+EQ('unknown(F, R)', (['10.0.0.77'], ['10.0.0.12']))
+EQ('unknown([], {})', ([], []))
+--- solution
+def unknown(found, register):
+    return sorted(set(found) - set(register)), sorted(set(register) - set(found))
+
+F = ["10.0.0.5", "10.0.0.9", "10.0.0.77"]
+R = {"10.0.0.5": "printer", "10.0.0.9": "server", "10.0.0.12": "camera"}
+print(unknown(F, R))
+~~~
+? What may you scan? ¦ Vad får du skanna?
+- The whole internet ¦ Hela internet
++ Networks you own or have written permission for ¦ Nätverk du äger eller har skriftligt tillstånd för
+= And be careful with old industrial equipment, which can stop from a scan. ¦ Och var försiktig med gammal industriutrustning, som kan stanna av en skanning.
+## segment-with-vlans | Rooms with doors ¦ Rum med dörrar
+~~~sort Office | Servers | Production | Guests ¦ Kontor | Servrar | Produktion | Gäster
+The finance department's computers ¦ Ekonomiavdelningens datorer = 1
+Database ¦ Databas = 2
+PLC ¦ PLC = 3
+A visitor's phone ¦ En besökares telefon = 4
+~~~
+~~~sort Allowed | Blocked ¦ Tillåtet | Stoppat
+Guests → internet ¦ Gäster → internet = 1
+Guests → servers ¦ Gäster → servrar = 2
+Office → production, directly ¦ Kontor → produktion, direkt = 2
+Office → web server on port 443 ¦ Kontor → webbserver på port 443 = 1
+~~~
+? VLANs exist, but the router allows everything between them. What protection does that give? ¦ VLAN finns, men routern tillåter allt mellan dem. Vilket skydd ger det?
++ Almost none ¦ Nästan inget
+- Full ¦ Fullt
+= The walls need locked doors: firewall rules between the zones. ¦ Väggarna behöver låsta dörrar: brandväggsregler mellan zonerna.
+## stateful-firewall | A firewall that remembers ¦ En brandvägg som minns
+~~~py Write `Firewall()` with `out(a, b)`, which notes a connection from inside, and `in_(a, b)`, which lets in from `a` to `b` only if `b` has previously called `a`. ¦ Skriv `Firewall()` med `out(a, b)`, som noterar en anslutning inifrån, och `in_(a, b)`, som släpper in från `a` till `b` bara om `b` tidigare har ringt `a`.
+class Firewall:
+    def out(self, a, b):
+        pass
+    def in_(self, a, b):
+        return True
+
+f = Firewall()
+f.out("pc", "web")
+print(f.in_("web", "pc"), f.in_("stranger", "pc"))
+--- check
+f = Firewall(); f.out('pc', 'web')
+assert f.in_('web', 'pc') is True, 'The answer should come in'
+assert f.in_('stranger', 'pc') is False
+assert f.in_('web', 'other') is False
+assert Firewall().in_('web', 'pc') is False, 'Each firewall has its own memory'
+--- solution
+class Firewall:
+    def __init__(self):
+        self.known = set()
+    def out(self, a, b):
+        self.known.add((a, b))
+    def in_(self, a, b):
+        return (b, a) in self.known
+
+f = Firewall()
+f.out("pc", "web")
+print(f.in_("web", "pc"), f.in_("stranger", "pc"))
+~~~
+? Why should outgoing traffic also be limited on servers? ¦ Varför ska även utgående trafik begränsas på servrar?
+- To save data ¦ För att spara data
++ Malware must call home, and stolen data must get out ¦ Skadlig kod måste ringa hem, och stulen data måste ut
+= A database server rarely needs the internet. ¦ En databasserver behöver sällan internet.
+## nftables-basics | Rules in Linux ¦ Regler i Linux
+```
+table inet filter {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    ct state established,related accept
+    iif lo accept
+    tcp dport 443 accept
+    ip saddr 10.0.5.0/24 tcp dport 22 accept
+  }
+}
+```
+~~~fill Read the rules. ¦ Läs reglerna.
+What happens to everything not mentioned? (one word) ¦ Vad händer med allt som inte nämns? (ett ord) = drop|dropped|kastas
+Which port is open to everybody? ¦ Vilken port är öppen för alla? = 443
+From which network may one use SSH? ¦ Från vilket nät får man använda SSH? = 10.0.5.0/24
+~~~
+? You are about to load new rules on a server far away. What do you do first? ¦ Du ska ladda nya regler på en server långt bort. Vad gör du först?
++ Schedule an automatic return in five minutes, which you cancel if you still get in ¦ Schemalägger en automatisk återgång om fem minuter, som du avbryter om du fortfarande kommer in
+- Hope ¦ Hoppas
+= Everybody locks themselves out once. ¦ Alla låser ute sig själva en gång.
+## dns-security | The address book is attacked ¦ Adressboken angrips
+~~~sort Protects against false answers | Hides the questions | Blocks bad sites ¦ Skyddar mot falska svar | Döljer frågorna | Stoppar dåliga sidor
+DNSSEC = 1
+DNS over HTTPS (DoH) = 2
+A DNS filter with a list of known malware ¦ Ett DNS-filter med en lista över känd skadlig kod = 3
+~~~
+~~~py Long, random-looking names can be a sign of data being smuggled out through DNS. Return the names where the first part is longer than 30 characters. ¦ Långa, slumpliknande namn kan vara ett tecken på att data smugglas ut via DNS. Returnera de namn där första delen är längre än 30 tecken.
+def suspicious(names):
+    return names
+
+N = ["www.shop.example", "a9f3k2l1m0q8w7e6r5t4y3u2i1o0p9a8s7.evil.example", "mail.shop.example"]
+print(suspicious(N))
+--- check
+EQ('len(suspicious(N))', 1)
+EQ('suspicious(["www.a.b"])', [])
+--- solution
+def suspicious(names):
+    return [n for n in names if len(n.split(".")[0]) > 30]
+
+N = ["www.shop.example", "a9f3k2l1m0q8w7e6r5t4y3u2i1o0p9a8s7.evil.example", "mail.shop.example"]
+print(suspicious(N))
+~~~
+? A long name was found. Is it an attack? ¦ Ett långt namn hittades. Är det ett angrepp?
+- Yes ¦ Ja
++ Perhaps. Some services also have long names: look closer ¦ Kanske. Vissa tjänster har också långa namn: titta närmare
+= An indication is the beginning of an investigation. ¦ En indikation är början på en utredning.
+## email-authentication | SPF, DKIM, DMARC
+~~~sort SPF | DKIM | DMARC
+Which servers may send for the domain ¦ Vilka servrar som får skicka för domänen = 1
+A signature on the letter ¦ En signatur på brevet = 2
+What the receiver should do when it does not agree, and where reports go ¦ Vad mottagaren ska göra när det inte stämmer, och vart rapporter går = 3
+~~~
+~~~order Introduce without losing real mail. ¦ Inför utan att tappa riktig post.
+List everything that sends mail in your name ¦ Lista allt som skickar mejl i ert namn
+Publish SPF and DKIM ¦ Publicera SPF och DKIM
+DMARC with `p=none`, and read the reports ¦ DMARC med `p=none`, och läs rapporterna
+Correct what was forgotten ¦ Rätta det som glömdes
+Raise to `p=quarantine` ¦ Höj till `p=quarantine`
+Raise to `p=reject` ¦ Höj till `p=reject`
+~~~
+? Does DMARC stop mail from "yourfirrn.example"? ¦ Stoppar DMARC mejl från "dittforetaq.example"?
++ No, that is another domain, which the fraudster owns ¦ Nej, det är en annan domän, som bedragaren äger
+- Yes ¦ Ja
+= It only protects your exact domain. ¦ Den skyddar bara er exakta domän.
++++ Cryptography in practice ¦ Kryptografi i praktiken
+## hash-vs-encrypt | Hash or encryption? ¦ Hash eller kryptering?
+~~~sort Hash | Encryption | Encoding ¦ Hash | Kryptering | Kodning
+Cannot be reversed ¦ Går inte att vända = 1
+Needs a key to be read ¦ Kräver en nyckel för att läsas = 2
+Anybody can reverse it (Base64) ¦ Vem som helst kan vända den (Base64) = 3
+Check that a file has not been changed ¦ Kontrollera att en fil inte har ändrats = 1
+~~~
+~~~py How many of the 64 hex characters differ between the sha256 sums of two texts? ¦ Hur många av de 64 hexsiffrorna skiljer sig mellan sha256-summorna av två texter?
+import hashlib
+
+def different(a, b):
+    return 0
+
+print(different("cat", "cat"), different("cat", "cAt"))
+--- check
+EQ('different("cat", "cat")', 0)
+assert different('cat', 'cAt') > 45, 'A small change should alter almost everything'
+--- solution
+import hashlib
+
+def different(a, b):
+    x, y = (hashlib.sha256(t.encode()).hexdigest() for t in (a, b))
+    return sum(p != q for p, q in zip(x, y))
+
+print(different("cat", "cat"), different("cat", "cAt"))
+~~~
+? Why does so much change? ¦ Varför ändras så mycket?
++ So that nobody can see that two texts are similar ¦ Så att ingen kan se att två texter liknar varandra
+- A fault ¦ Ett fel
+= Called the avalanche effect. ¦ Kallas lavineffekten.
+## store-passwords | Save passwords correctly ¦ Spara lösenord rätt
+~~~py Write `make(password)` and `check(password, saved)` with a random salt and `hashlib.scrypt`. Save as "salt:hash" in hex. ¦ Skriv `make(password)` och `check(password, saved)` med slumpat salt och `hashlib.scrypt`. Spara som "salt:hash" i hex.
+import hashlib, hmac, os
+
+def make(password):
+    return password
+
+def check(password, saved):
+    return password == saved
+
+s = make("correct horse")
+print(s[:20], check("correct horse", s), check("wrong", s))
+--- check
+a, b = make('correct horse'), make('correct horse')
+assert 'correct' not in a, 'The password must not be readable'
+assert a != b, 'The same password should give different results: use a random salt'
+assert check('correct horse', a) and check('correct horse', b) and not check('wrong', a)
+USES('compare_digest')
+--- solution
+import hashlib, hmac, os
+
+def digest(password, salt):
+    return hashlib.scrypt(password.encode(), salt=salt, n=2**12, r=8, p=1)
+
+def make(password):
+    salt = os.urandom(16)
+    return salt.hex() + ":" + digest(password, salt).hex()
+
+def check(password, saved):
+    salt, h = (bytes.fromhex(x) for x in saved.split(":"))
+    return hmac.compare_digest(digest(password, salt), h)
+
+s = make("correct horse")
+print(s[:20], check("correct horse", s), check("wrong", s))
+~~~
+The exercise uses a low cost (`n=2**12`) to be quick. Use higher in reality, or Argon2id from a ready library. ¦ Övningen använder låg kostnad (`n=2**12`) för att gå snabbt. Använd högre i verkligheten, eller Argon2id från ett färdigt bibliotek.
+? Why is plain sha256 bad for passwords? ¦ Varför är vanlig sha256 dåligt för lösenord?
+- It is secret ¦ Den är hemlig
++ It is too fast: billions of guesses per second ¦ Den är för snabb: miljarder gissningar per sekund
+= A password hash should be slow on purpose. ¦ En lösenordshash ska vara långsam med flit.
+## symmetric-asymmetric | One key or two ¦ En nyckel eller två
+~~~sort Symmetric | Asymmetric ¦ Symmetrisk | Asymmetrisk
+The same key locks and unlocks ¦ Samma nyckel låser och låser upp = 1
+AES = 1
+RSA and Ed25519 ¦ RSA och Ed25519 = 2
+You can give the public one to everybody ¦ Du kan ge den publika till alla = 2
+Fast, for large files ¦ Snabb, för stora filer = 1
+~~~
+~~~fill Which key of Kim's? (public/private) ¦ Vilken av Kims nycklar? (publik/privat)
+You encrypt a letter **to** Kim ¦ Du krypterar ett brev **till** Kim = {{public¦publik}}
+Kim signs a letter ¦ Kim signerar ett brev = {{private¦privat}}
+You check Kim's signature ¦ Du kontrollerar Kims signatur = {{public¦publik}}
+~~~
+? TLS uses both kinds. Why? ¦ TLS använder båda sorterna. Varför?
++ The asymmetric agrees on a key, the symmetric does the work quickly ¦ Den asymmetriska kommer överens om en nyckel, den symmetriska gör jobbet snabbt
+- For the look ¦ För syns skull
+= The best of both. ¦ Det bästa av båda.
+## diffie-hellman-colours | Agree on a secret in public ¦ Enas om en hemlighet inför publik
+~~~calc
+Public: g = 5, p = 23. You choose 6 secretly. What do you send (5⁶ mod 23)? ¦ Publikt: g = 5, p = 23. Du väljer hemligt 6. Vad skickar du (5⁶ mod 23)? = 8 ± 0
+The other one sends 19. What is the common secret (19⁶ mod 23)? ¦ Den andra skickar 19. Vad blir den gemensamma hemligheten (19⁶ mod 23)? = 2 ± 0
+~~~
+~~~py Do it with Python: `secret(received, mine, p)`, and check that both sides get the same. ¦ Gör det med Python: `secret(received, mine, p)`, och kontrollera att båda sidor får samma.
+g, p = 5, 23
+
+def secret(received, mine, p):
+    return 0
+
+a, b = 6, 15
+print(secret(pow(g, b, p), a, p), secret(pow(g, a, p), b, p))
+--- check
+EQ('secret(19, 6, 23)', 2)
+EQ('secret(8, 15, 23)', 2)
+--- solution
+g, p = 5, 23
+
+def secret(received, mine, p):
+    return pow(received, mine, p)
+
+a, b = 6, 15
+print(secret(pow(g, b, p), a, p), secret(pow(g, a, p), b, p))
+~~~
+? The listener has seen 5, 23, 8 and 19. Why does it not help with large numbers? ¦ Den som lyssnar har sett 5, 23, 8 och 19. Varför hjälper det inte med stora tal?
+- The numbers are encrypted ¦ Talen är krypterade
++ Finding the exponent backwards takes unreasonably long ¦ Att hitta exponenten baklänges tar orimligt lång tid
+= With p = 23 it is done by hand. Real numbers have thousands of bits. ¦ Med p = 23 går det för hand. Riktiga tal har tusentals bitar.
+## message-authentication | Has somebody changed it? ¦ Har någon ändrat det?
+~~~py Write `sign(key, text)` (HMAC-SHA256 in hex) and `valid(key, text, mark)`, with a safe comparison. ¦ Skriv `sign(key, text)` (HMAC-SHA256 i hex) och `valid(key, text, mark)`, med säker jämförelse.
+import hashlib, hmac
+
+def sign(key, text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+def valid(key, text, mark):
+    return sign(key, text) == mark
+
+m = sign(b"secret", "pay 100")
+print(valid(b"secret", "pay 100", m), valid(b"secret", "pay 900", m))
+--- check
+m = sign(b'secret', 'pay 100')
+EQ('sign(b"k", "a") == __import__("hmac").new(b"k", b"a", "sha256").hexdigest()', True)
+assert valid(b'secret', 'pay 100', m) and not valid(b'secret', 'pay 900', m) and not valid(b'other', 'pay 100', m)
+USES('compare_digest')
+--- solution
+import hashlib, hmac
+
+def sign(key, text):
+    return hmac.new(key, text.encode(), hashlib.sha256).hexdigest()
+
+def valid(key, text, mark):
+    return hmac.compare_digest(sign(key, text), mark)
+
+m = sign(b"secret", "pay 100")
+print(valid(b"secret", "pay 100", m), valid(b"secret", "pay 900", m))
+~~~
+? Why does an ordinary hash not suffice? ¦ Varför räcker inte en vanlig hash?
++ Whoever changes the text can calculate a new hash too ¦ Den som ändrar texten kan räkna ut en ny hash också
+- It is too short ¦ Den är för kort
+= The key is what the attacker lacks. ¦ Nyckeln är det angriparen saknar.
+## tls-and-certificates | Who vouches for whom? ¦ Vem går i god för vem?
+~~~order From the browser's point of view. ¦ Ur webbläsarens synvinkel.
+The server shows its certificate ¦ Servern visar sitt certifikat
+Does the name agree with the address? ¦ Stämmer namnet med adressen?
+Is today within the period of validity? ¦ Är dagens datum inom giltighetstiden?
+Is it signed by somebody I trust, step by step? ¦ Är det signerat av någon jag litar på, steg för steg?
+Agree on a key and encrypt ¦ Kom överens om en nyckel och kryptera
+~~~
+~~~sh What is wrong with the certificate? ¦ Vad är fel med certifikatet?
+@cmd openssl x509 -in shop\.pem -noout (?:-subject -dates|-dates -subject|-text|-enddate|-dates)
+subject=CN = shop.example
+notBefore=Sep 25 00:00:00 2026 GMT
+notAfter=Dec 24 00:00:00 2026 GMT
+@cmd date
+Tue Dec 29 10:00:00 UTC 2026
+@goal Show the dates: `openssl x509 -in shop.pem -noout -dates` ¦ Visa datumen: `openssl x509 -in shop.pem -noout -dates` :: out notAfter
+@goal Compare with today: `date` ¦ Jämför med i dag: `date` :: ran date
+@solution
+openssl x509 -in shop.pem -noout -dates
+date
+~~~
+? What is wrong, and what prevents it from happening again? ¦ Vad är fel, och vad hindrar att det händer igen?
+- Wrong name; a longer name ¦ Fel namn; längre namn
++ It has expired; automatic renewal and an alarm 20 days ahead ¦ Det har gått ut; automatisk förnyelse och larm 20 dagar före
+= The validity periods are getting shorter, so automate. ¦ Giltighetstiderna blir allt kortare, så automatisera.
+## do-not-invent-crypto | Never invent your own ¦ Uppfinn aldrig egen
+~~~py Show why: break a Caesar cipher by trying all 26 shifts and choosing the one with the most known words. ¦ Visa varför: knäck ett Caesarchiffer genom att prova alla 26 förskjutningar och välja den med flest kända ord.
+WORDS = {"the", "meet", "at", "door", "back", "we", "tonight"}
+
+def shift(text, n):
+    return "".join(chr((ord(c) - 97 + n) % 26 + 97) if c.isalpha() else c for c in text)
+
+def crack(text):
+    return text
+
+print(crack("zh phhw dw wkh edfn grru"))
+--- check
+EQ('crack("zh phhw dw wkh edfn grru")', 'we meet at the back door')
+EQ('crack(shift("meet at the door", 11))', 'meet at the door')
+--- solution
+WORDS = {"the", "meet", "at", "door", "back", "we", "tonight"}
+
+def shift(text, n):
+    return "".join(chr((ord(c) - 97 + n) % 26 + 97) if c.isalpha() else c for c in text)
+
+def crack(text):
+    return max((shift(text, n) for n in range(26)), key=lambda t: sum(w in WORDS for w in t.split()))
+
+print(crack("zh phhw dw wkh edfn grru"))
+~~~
+~~~sort Use | Avoid ¦ Använd | Undvik
+AES-GCM or ChaCha20-Poly1305 from a known library ¦ AES-GCM eller ChaCha20-Poly1305 från ett känt bibliotek = 1
+"Our own algorithm, nobody knows it" ¦ "Vår egen algoritm, ingen känner till den" = 2
+MD5 and SHA-1 for signatures ¦ MD5 och SHA-1 till signaturer = 2
+~~~
+? What should be the only secret? ¦ Vad ska vara det enda hemliga?
++ The key ¦ Nyckeln
+- The method ¦ Metoden
+= Kerckhoffs's principle, from 1883. ¦ Kerckhoffs princip, från 1883.

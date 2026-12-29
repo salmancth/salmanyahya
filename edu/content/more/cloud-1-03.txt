@@ -1,0 +1,329 @@
++++ Put something on the web ¦ Lägg upp något på webben
+## html-skeleton | HTML: the skeleton ¦ HTML: skelettet
+HTML says **what** things are: heading, paragraph, list, link. ¦ HTML säger **vad** saker är: rubrik, stycke, lista, länk.
+```
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"><title>My page</title></head>
+  <body>
+    <h1>Welcome</h1>
+    <p>Read about <a href="weather.html">the weather</a>.</p>
+  </body>
+</html>
+```
+~~~sort Heading | Link | List item | Picture ¦ Rubrik | Länk | Listpunkt | Bild
+`<h1>` = 1
+`<a href>` = 2
+`<li>` = 3
+`<img src alt>` = 4
+~~~
+~~~sh Create a page with a heading and a link. ¦ Skapa en sida med en rubrik och en länk.
+@goal `index.html` contains an `<h1>` ¦ `index.html` innehåller en `<h1>` :: has index.html <h1>
+@goal … and a link `<a href=` ¦ … och en länk `<a href=` :: has index.html <a href=
+@solution
+echo '<h1>My page</h1>' > index.html
+echo '<p><a href="about.html">About</a></p>' >> index.html
+cat index.html
+~~~
+? What is `alt` on a picture for? ¦ Vad är `alt` på en bild till för?
++ A description for those who cannot see it, and if it does not load ¦ En beskrivning för den som inte ser den, och om den inte laddas
+- Larger picture ¦ Större bild
+= Write what the picture says, not "picture". ¦ Skriv vad bilden berättar, inte "bild".
+## css-first | CSS: the clothes ¦ CSS: kläderna
+```
+h1 { color: navy; }
+.card { padding: 16px; border-radius: 12px; }
+#menu a:hover { text-decoration: underline; }
+```
+~~~sort All headings | Everything with class card | The one with id menu ¦ Alla rubriker | Allt med klassen card | Den med id menu
+`h1` = 1
+`.card` = 2
+`#menu` = 3
+~~~
+~~~fill Write the rule on one line, for example `p { color: red; }` ¦ Skriv regeln på en rad, till exempel `p { color: red; }`
+Make all paragraphs green (green) ¦ Gör alla stycken gröna (green) = p { color: green; }|p { color: green }|p {color: green;}|p{color:green;}|p{color:green}
+~~~
+? Text on a yellow background is light grey. What is the problem? ¦ Texten på gul bakgrund är ljusgrå. Vad är problemet?
+- It is modern ¦ Det är modernt
++ The contrast is too low for many people ¦ Kontrasten är för låg för många
+= Aim at 4.5:1 for ordinary text. ¦ Sikta på 4,5:1 för vanlig text.
+## a-little-javascript | JavaScript: the movement ¦ JavaScript: rörelsen
+HTML is the skeleton, CSS the clothes and JavaScript the muscles. It runs **in the visitor's browser**, so everybody can read it. ¦ HTML är skelettet, CSS kläderna och JavaScript musklerna. Det körs **i besökarens webbläsare**, så alla kan läsa det.
+~~~sort In the browser | On the server ¦ I webbläsaren | På servern
+Show and hide a menu ¦ Visa och göm en meny = 1
+Check that the password is right ¦ Kontrollera att lösenordet är rätt = 2
+Decide the price of the order ¦ Bestämma priset på beställningen = 2
+Warn at once that the email address lacks @ ¦ Varna direkt att mejladressen saknar @ = 1
+~~~
+? The price is calculated in the browser and sent to the server. What can a dishonest customer do? ¦ Priset räknas ut i webbläsaren och skickas till servern. Vad kan en oärlig kund göra?
++ Change it to 1 krona ¦ Ändra det till 1 krona
+- Nothing ¦ Inget
+= Never trust what comes from the browser. Calculate again on the server. ¦ Lita aldrig på det som kommer från webbläsaren. Räkna om på servern.
+## static-hosting | Publish a static site ¦ Publicera en statisk webbplats
+A **static** site consists of finished files. It is cheap, fast and hard to break into. ¦ En **statisk** webbplats består av färdiga filer. Den är billig, snabb och svår att bryta sig in i.
+~~~sort Static is enough | Needs a program on a server ¦ Statisk räcker | Kräver ett program på en server
+A restaurant's menu ¦ En restaurangs meny = 1
+A booking with sign-in ¦ En bokning med inloggning = 2
+Documentation ¦ Dokumentation = 1
+A shopping basket with payment ¦ En varukorg med betalning = 2
+~~~
+~~~sh Upload the folder `site` and check. ¦ Ladda upp mappen `site` och kontrollera.
+@file /home/student/site/index.html
+<h1>Café Moln</h1>
+@cmd aws s3 sync \.?/?site/? s3://cafe-moln/?
+upload: site/index.html to s3://cafe-moln/index.html
+@cmd curl -s?I https://cafe-moln\.example\.com/?
+HTTP/2 403
+@cmd curl -s?I https://cafe-moln\.example\.com/? | after s3 sync
+HTTP/2 200
+content-type: text/html
+@goal Upload: `aws s3 sync site s3://cafe-moln` ¦ Ladda upp: `aws s3 sync site s3://cafe-moln` :: ran s3 sync
+@goal Check: `curl -I https://cafe-moln.example.com` ¦ Kontrollera: `curl -I https://cafe-moln.example.com` :: out HTTP/2 200
+@solution
+aws s3 sync site s3://cafe-moln
+curl -I https://cafe-moln.example.com
+~~~
+? What is the advantage of `sync` over copying everything? ¦ Vad är fördelen med `sync` mot att kopiera allt?
+- It deletes everything first ¦ Den raderar allt först
++ Only files that have changed are sent ¦ Bara filer som har ändrats skickas
+= Faster and cheaper. ¦ Snabbare och billigare.
+## dns-records-cloud | Names on the internet ¦ Namn på internet
+| Type | Says | ¦ | Typ | Säger |
+| A / AAAA | name → IPv4 / IPv6 | ¦ | A / AAAA | namn → IPv4 / IPv6 |
+| CNAME | name → another name | ¦ | CNAME | namn → ett annat namn |
+| MX | where email should go | ¦ | MX | dit mejlen ska |
+| TXT | text, for example proof that you own the domain | ¦ | TXT | text, till exempel bevis på att du äger domänen |
+~~~sh Is the name set up? ¦ Är namnet inställt?
+@cmd (?:dig \+short|host|nslookup) www\.example\.com
+www.example.com is an alias for cafe-moln.example.net
+cafe-moln.example.net has address 203.0.113.10
+@cmd dig \+short MX example\.com
+10 mail.example.com
+@goal Look up `www.example.com` ¦ Slå upp `www.example.com` :: out 203.0.113.10
+@goal Where does the email go? `dig +short MX example.com` ¦ Vart går mejlen? `dig +short MX example.com` :: out mail.example.com
+@solution
+host www.example.com
+dig +short MX example.com
+~~~
+? You changed the address, but some still come to the old one. Why? ¦ Du bytte adress, men vissa kommer fortfarande till den gamla. Varför?
++ Their DNS remembers the old answer until the TTL runs out ¦ Deras DNS minns det gamla svaret tills TTL går ut
+- They have the wrong browser ¦ De har fel webbläsare
+= Lower the TTL the day **before** a move. ¦ Sänk TTL dagen **före** en flytt.
+## https-everywhere | The padlock ¦ Hänglåset
+~~~sort HTTPS protects | HTTPS does not protect ¦ HTTPS skyddar | HTTPS skyddar inte
+Nobody on the café's Wi-Fi can read your password ¦ Ingen på kaféets wifi kan läsa ditt lösenord = 1
+The page is honest ¦ Sidan är ärlig = 2
+The content is not changed on the way ¦ Innehållet ändras inte på vägen = 1
+The server has not been hacked ¦ Servern är inte hackad = 2
+~~~
+? A false bank page has a padlock. How is it possible? ¦ En falsk banksida har hänglås. Hur är det möjligt?
+- It is not possible ¦ Det är inte möjligt
++ Anybody can get a certificate for their **own** name. Read the address ¦ Vem som helst kan få certifikat för sitt **eget** namn. Läs adressen
+= The padlock says who you talk to, not whether they are kind. ¦ Hänglåset säger vem du pratar med, inte om de är snälla.
+## forms-and-spam | A contact form ¦ Ett kontaktformulär
+~~~order The way of a message. ¦ Meddelandets väg.
+The visitor fills in and clicks send ¦ Besökaren fyller i och klickar skicka
+The browser sends POST over HTTPS ¦ Webbläsaren skickar POST över HTTPS
+The server checks all fields and the robot protection ¦ Servern kontrollerar alla fält och robotskyddet
+The message is saved ¦ Meddelandet sparas
+An email is sent to you ¦ Ett mejl skickas till dig
+The visitor sees a thank-you ¦ Besökaren ser ett tack
+~~~
+~~~py Check a message on the server. Return a list of faults in this order: "name" if empty, "email" if there is not exactly one @ with text on both sides, "text" if it is shorter than 5 or longer than 2000 characters. Ignore spaces at the ends. ¦ Kontrollera ett meddelande på servern. Returnera en lista med fel i den här ordningen: "name" om tomt, "email" om det inte finns exakt ett @ med text på båda sidor, "text" om det är kortare än 5 eller längre än 2000 tecken. Bortse från mellanslag i ändarna.
+def faults(name, email, text):
+    return []
+
+print(faults(" ", "kim.example.com", "Hi"))
+--- check
+EQ('faults(" ", "kim.example.com", "Hi")', ['name', 'email', 'text'])
+EQ('faults("Kim", "kim@example.com", "Hello there")', [])
+EQ('faults("Kim", "@example.com", "Hello there")', ['email'])
+EQ('faults("Kim", "a@b@c", "x" * 2001)', ['email', 'text'])
+--- solution
+def faults(name, email, text):
+    out = []
+    if not name.strip():
+        out.append("name")
+    sides = email.strip().split("@")
+    if len(sides) != 2 or not all(sides):
+        out.append("email")
+    if not 5 <= len(text.strip()) <= 2000:
+        out.append("text")
+    return out
+
+print(faults(" ", "kim.example.com", "Hi"))
+~~~
+? The browser already checks the fields. Why again on the server? ¦ Webbläsaren kontrollerar redan fälten. Varför igen på servern?
++ A robot does not use your page, it posts directly ¦ En robot använder inte din sida, den postar direkt
+- To be polite ¦ För att vara artig
+= The browser's check is for the visitor, the server's for security. ¦ Webbläsarens kontroll är till för besökaren, serverns för säkerheten.
++++ Your data in the cloud ¦ Dina data i molnet
+## folders-that-work | Folders others understand ¦ Mappar andra förstår
+~~~sort Good name | Bad name ¦ Bra namn | Dåligt namn
+2026-12-29_order_north.csv = 1
+new (3) FINAL.csv ¦ ny (3) KLAR.csv = 2
+report.csv in a folder with 400 others ¦ rapport.csv i en mapp med 400 andra = 2
+customers/2026/12/invoice-1042.pdf = 1
+~~~
+~~~sh Sort the files into folders by year. ¦ Sortera filerna i mappar per år.
+@file /home/student/2025-11-02_log.txt
+a
+@file /home/student/2026-01-15_log.txt
+b
+@file /home/student/2026-03-09_log.txt
+c
+@goal The file from 2025 in the folder `2025` ¦ Filen från 2025 i mappen `2025` :: exists 2025/2025-11-02_log.txt
+@goal Both files from 2026 in the folder `2026` ¦ Båda filerna från 2026 i mappen `2026` :: exists 2026/2026-03-09_log.txt
+@goal Nothing remains outside ¦ Inget ligger kvar utanför :: gone 2026-01-15_log.txt
+@solution
+mkdir 2025 2026
+mv 2025-*.txt 2025
+mv 2026-*.txt 2026
+ls 2025 2026
+~~~
+? Why year-month-day, and not day-month-year? ¦ Varför år-månad-dag, och inte dag-månad-år?
+- It is shorter ¦ Det är kortare
++ Then alphabetical order is also time order ¦ Då är bokstavsordning också tidsordning
+= The format is called ISO 8601. ¦ Formatet heter ISO 8601.
+## csv-to-json | CSV and JSON ¦ CSV och JSON
+~~~py Convert CSV text to a list of dictionaries, where `temp` is a number. ¦ Gör om CSV-text till en lista med ordböcker, där `temp` är ett tal.
+import csv, io
+
+text = "station,temp\nBoden,-12.5\nLund,4\n"
+
+def convert(text):
+    return list(csv.DictReader(io.StringIO(text)))
+
+print(convert(text))
+--- check
+EQ('convert(text)', [{'station': 'Boden', 'temp': -12.5}, {'station': 'Lund', 'temp': 4.0}])
+EQ('convert("station,temp\\n")', [])
+--- solution
+import csv, io
+
+text = "station,temp\nBoden,-12.5\nLund,4\n"
+
+def convert(text):
+    return [{"station": r["station"], "temp": float(r["temp"])} for r in csv.DictReader(io.StringIO(text))]
+
+print(convert(text))
+~~~
+? The Swedish file says `4,5` with semicolons between the columns. What happens with the code above? ¦ Den svenska filen skriver `4,5` med semikolon mellan kolumnerna. Vad händer med koden ovan?
++ It reads wrongly: choose `delimiter=";"` and replace the comma ¦ Den läser fel: välj `delimiter=";"` och byt ut kommat
+- It works ¦ Det fungerar
+= Always ask how the file was made. ¦ Fråga alltid hur filen är gjord.
+## share-safely | Share the right amount ¦ Dela lagom mycket
+~~~sort Named person | Everyone with the link | Nobody ¦ Namngiven person | Alla med länken | Ingen
+Salary list for the payroll office ¦ Lönelista till löneavdelningen = 1
+Menu for the summer party ¦ Meny till sommarfesten = 2
+Your recovery codes ¦ Dina återställningskoder = 3
+A draft contract for a customer ¦ Avtalsutkast till en kund = 1
+~~~
+~~~do Clean up in your own cloud ¦ Städa i ditt eget moln
+- Find the list of what you have shared ¦ Hitta listan över det du har delat
+- Remove three shares that are no longer needed ¦ Ta bort tre delningar som inte längre behövs
+- Set an end date on the next one ¦ Sätt ett slutdatum på nästa
+~~~
+? "Everyone with the link" – who is it? ¦ "Alla med länken" – vilka är det?
+- Only the one you sent it to ¦ Bara den du skickade till
++ Also those who get it forwarded ¦ Även den som får den vidarebefordrad
+= A link travels easily. ¦ En länk reser lätt.
+## sync-is-not-backup | Sync is not backup ¦ Synk är inte backup
+~~~sort Sync helps | Backup is needed ¦ Synk hjälper | Backup behövs
+Your computer is stolen ¦ Datorn blir stulen = 1
+You delete the folder, and it disappears everywhere ¦ Du raderar mappen, och den försvinner överallt = 2
+Ransomware encrypts the files, and they are synced ¦ Utpressningsprogram krypterar filerna, och de synkas = 2
+You want to continue on your phone ¦ Du vill fortsätta på mobilen = 1
+~~~
+~~~calc
+3-2-1: how many copies in total? ¦ 3-2-1: hur många exemplar totalt? = 3 ± 0
+How many of them somewhere else? ¦ Hur många av dem på en annan plats? = 1 ± 0
+200 GB with 20 Mbit/s upload. How many hours does the first backup take? (1 GB = 8000 Mbit) ¦ 200 GB med 20 Mbit/s uppladdning. Hur många timmar tar första backupen? (1 GB = 8000 Mbit) = 22.2 ± 0.1 h
+~~~
+? When do you know that a backup works? ¦ När vet du att en backup fungerar?
++ When you have restored a file from it ¦ När du har återställt en fil från den
+- When the program says OK ¦ När programmet säger OK
+= Test this week, with a file you do not need. ¦ Prova den här veckan, med en fil du inte behöver.
+## compress-and-cost | Smaller files cost less ¦ Mindre filer kostar mindre
+~~~py How much smaller does text get with gzip? Return the size in percent of the original, rounded to a whole number. ¦ Hur mycket mindre blir text med gzip? Returnera storleken i procent av originalet, avrundat till heltal.
+import gzip
+
+def percent(text):
+    data = text.encode()
+    return 100
+
+log = "2026-12-29 station=17 temp=-12.5 status=ok\n" * 500
+print(percent(log))
+--- check
+import gzip
+for t in ('abc' * 1000, 'x' * 50 + 'hello'):
+    d = t.encode(); w = round(100 * len(gzip.compress(d)) / len(d))
+    assert abs(percent(t) - w) <= 1, f'{percent(t)}, should be {w}'
+--- solution
+import gzip
+
+def percent(text):
+    data = text.encode()
+    return round(100 * len(gzip.compress(data)) / len(data))
+
+log = "2026-12-29 station=17 temp=-12.5 status=ok\n" * 500
+print(percent(log))
+~~~
+? A JPEG picture is compressed with gzip. How much smaller does it become? ¦ En JPEG-bild komprimeras med gzip. Hur mycket mindre blir den?
+- Half ¦ Hälften
++ Almost not at all, it is already compressed ¦ Nästan inte alls, den är redan komprimerad
+= Choose a smaller size or a modern format such as WebP instead. ¦ Välj mindre mått eller ett modernt format som WebP i stället.
+## data-quality | Rubbish in, rubbish out ¦ Skräp in, skräp ut
+~~~py Clean the readings: remove `None`, remove values outside −50…50, and remove a repeated time (keep the first). ¦ Städa mätvärdena: ta bort `None`, ta bort värden utanför −50…50, och ta bort upprepad tid (behåll den första).
+def clean(readings):
+    return readings
+
+R = [("10:00", 4.1), ("10:01", None), ("10:02", 999), ("10:02", 4.3), ("10:02", 4.4)]
+print(clean(R))
+--- check
+EQ('clean(R)', [('10:00', 4.1), ('10:02', 4.3)])
+EQ('clean([])', [])
+EQ('clean([("1", 0)])', [('1', 0)])
+--- solution
+def clean(readings):
+    seen, out = set(), []
+    for time, value in readings:
+        if value is None or not -50 <= value <= 50 or time in seen:
+            continue
+        seen.add(time)
+        out.append((time, value))
+    return out
+
+R = [("10:00", 4.1), ("10:01", None), ("10:02", 999), ("10:02", 4.3), ("10:02", 4.4)]
+print(clean(R))
+~~~
+? Why should you count how many were removed? ¦ Varför bör du räkna hur många som togs bort?
++ If it suddenly becomes many, a sensor is broken ¦ Om det plötsligt blir många är en givare trasig
+- For the fun of it ¦ För skojs skull
+= Silent cleaning hides faults. ¦ Tyst städning döljer fel.
+## time-zones | What time is it in the cloud? ¦ Vad är klockan i molnet?
+Servers use **UTC**. Sweden is UTC+1 in winter and UTC+2 in summer. Save in UTC, show in local time. ¦ Servrar använder **UTC**. Sverige är UTC+1 på vintern och UTC+2 på sommaren. Spara i UTC, visa i lokal tid.
+~~~py Translate an ISO time in UTC to Swedish time in the form `HH:MM`, with the offset given in hours. ¦ Översätt en ISO-tid i UTC till svensk tid i formen `HH:MM`, med förskjutningen angiven i timmar.
+from datetime import datetime, timedelta
+
+def local(text, offset):
+    t = datetime.fromisoformat(text)
+    return t.strftime("%H:%M")
+
+print(local("2026-12-29T08:30:00", 1))
+--- check
+EQ('local("2026-12-29T08:30:00", 1)', '09:30')
+EQ('local("2026-07-01T23:15:00", 2)', '01:15')
+--- solution
+from datetime import datetime, timedelta
+
+def local(text, offset):
+    t = datetime.fromisoformat(text)
+    return (t + timedelta(hours=offset)).strftime("%H:%M")
+
+print(local("2026-12-29T08:30:00", 1))
+~~~
+? One night in October the hour 02–03 comes twice. What happens to logs in local time? ¦ En natt i oktober kommer timmen 02–03 två gånger. Vad händer med loggar i lokal tid?
+- Nothing ¦ Inget
++ Events end up in the wrong order. UTC avoids it ¦ Händelser hamnar i fel ordning. UTC undviker det
+= In March an hour is missing instead. ¦ I mars saknas i stället en timme.

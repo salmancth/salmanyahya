@@ -1,0 +1,398 @@
++++ Kinematics in depth ¦ Kinematik på djupet
+## rotation-matrices | Rotation matrices ¦ Rotationsmatriser
+A rotation in space is a table of 3 × 3 numbers. Each **column** shows where one axis points after the rotation. Two rotations after each other are multiplied, and the order matters. ¦ En rotation i rummet är en tabell med 3 × 3 tal. Varje **kolumn** visar vart en axel pekar efter rotationen. Två rotationer efter varandra multipliceras, och ordningen spelar roll.
+```
+Rz(a) = [cos a  -sin a  0]
+        [sin a   cos a  0]
+        [  0       0    1]
+```
+~~~py Write `matmul(A, B)` for matrices as lists of rows, and show that the order matters. ¦ Skriv `matmul(A, B)` för matriser som listor av rader, och visa att ordningen spelar roll.
+def matmul(A, B):
+    return A
+
+X90 = [[1, 0, 0], [0, 0, -1], [0, 1, 0]]
+Z90 = [[0, -1, 0], [1, 0, 0], [0, 0, 1]]
+print(matmul(X90, Z90))
+print(matmul(Z90, X90))
+--- check
+EQ('matmul([[1, 2], [3, 4]], [[5, 6], [7, 8]])', [[19, 22], [43, 50]])
+EQ('matmul(X90, Z90)', [[0, -1, 0], [0, 0, -1], [1, 0, 0]])
+EQ('matmul(Z90, X90)', [[0, 0, 1], [1, 0, 0], [0, 1, 0]])
+--- solution
+def matmul(A, B):
+    return [[sum(a * b for a, b in zip(row, col)) for col in zip(*B)] for row in A]
+
+X90 = [[1, 0, 0], [0, 0, -1], [0, 1, 0]]
+Z90 = [[0, -1, 0], [1, 0, 0], [0, 0, 1]]
+print(matmul(X90, Z90))
+print(matmul(Z90, X90))
+~~~
+? How do you undo a rotation? ¦ Hur gör du en rotation ogjord?
++ Transpose the matrix: let rows and columns change places ¦ Transponera matrisen: låt rader och kolumner byta plats
+- Multiply by −1 ¦ Multiplicera med −1
+= It works because the axes are perpendicular and have length 1. ¦ Det fungerar för att axlarna är vinkelräta och har längden 1.
+## quaternions | Quaternions ¦ Kvaternioner
+RAPID describes a rotation with four numbers. For a turn of angle `a` around a unit axis `(x, y, z)`: ¦ RAPID beskriver en rotation med fyra tal. För en vridning med vinkeln `a` runt en enhetsaxel `(x, y, z)`:
+```
+q = [cos(a/2), x*sin(a/2), y*sin(a/2), z*sin(a/2)]
+```
+~~~py Write `quat(axis, degrees)`, rounded to four decimals. The axis may have any length: make it 1 first. ¦ Skriv `quat(axis, degrees)`, avrundat till fyra decimaler. Axeln kan ha vilken längd som helst: gör den till 1 först.
+import math
+
+def quat(axis, degrees):
+    return [1, 0, 0, 0]
+
+print(quat((0, 0, 1), 90))
+print(quat((0, 1, 0), 180))   # tool straight down ¦ verktyget rakt ner
+--- check
+EQ('quat((0, 0, 1), 90)', [0.7071, 0.0, 0.0, 0.7071])
+EQ('quat((0, 1, 0), 180)', [0.0, 0.0, 1.0, 0.0])
+EQ('quat((0, 0, 5), 60)', [0.866, 0.0, 0.0, 0.5])
+--- solution
+import math
+
+def quat(axis, degrees):
+    n = math.sqrt(sum(v * v for v in axis))
+    h = math.radians(degrees) / 2
+    return [round(math.cos(h), 4)] + [round(v / n * math.sin(h), 4) for v in axis]
+
+print(quat((0, 0, 1), 90))
+print(quat((0, 1, 0), 180))   # tool straight down ¦ verktyget rakt ner
+~~~
+? You change one number in a quaternion by hand, and the robot stops with "orientation error". Why? ¦ Du ändrar ett tal i en kvaternion för hand, och roboten stannar med "orientation error". Varför?
+- The robot does not like changes ¦ Roboten gillar inte ändringar
++ The sum of the squares must be 1 ¦ Summan av kvadraterna måste vara 1
+= Use `OrientZYX` or `NOrient` instead of changing the numbers yourself. ¦ Använd `OrientZYX` eller `NOrient` i stället för att ändra talen själv.
+## euler-angles | Euler angles and their trap ¦ Eulervinklar och deras fälla
+Three angles are easy to read, but there are many orders: ZYX, XYZ, ZYZ … The same three numbers give different directions in different brands of robots. ¦ Tre vinklar är lätta att läsa, men det finns många ordningar: ZYX, XYZ, ZYZ … Samma tre tal ger olika riktningar i olika robotmärken.
+~~~py Point the tool from yaw (around z) and pitch (around y): the direction of the tool's x axis is (cos y cos p, sin y cos p, −sin p). Round to three decimals. ¦ Rikta verktyget från gir (runt z) och tipp (runt y): riktningen för verktygets x-axel är (cos y cos p, sin y cos p, −sin p). Avrunda till tre decimaler.
+import math
+
+def direction(yaw, pitch):
+    return (1, 0, 0)
+
+print(direction(90, 0))
+print(direction(0, 90), direction(45, 90))   # what happens at 90? ¦ vad händer vid 90?
+--- check
+def near(g, w): return all(abs(a - b) < 0.002 for a, b in zip(g, w))
+assert near(direction(90, 0), (0, 1, 0)), 'direction(90, 0) = (0, 1, 0)'
+assert near(direction(0, 90), (0, 0, -1)), 'direction(0, 90) = (0, 0, -1)'
+assert near(direction(30, 30), (0.75, 0.433, -0.5)), 'direction(30, 30) = (0.75, 0.433, -0.5)'
+--- solution
+import math
+
+def direction(yaw, pitch):
+    y, p = math.radians(yaw), math.radians(pitch)
+    return tuple(round(v, 3) for v in (math.cos(y) * math.cos(p), math.sin(y) * math.cos(p), -math.sin(p)))
+
+print(direction(90, 0))
+print(direction(0, 90), direction(45, 90))   # what happens at 90? ¦ vad händer vid 90?
+~~~
+? At pitch 90° the direction is the same for every yaw. What is it called? ¦ Vid tipp 90° är riktningen samma för alla girvinklar. Vad kallas det?
++ Gimbal lock: two of the angles do the same thing ¦ Gimballås: två av vinklarna gör samma sak
+- A rounding error ¦ Ett avrundningsfel
+= Quaternions do not have that problem, which is why the controller uses them. ¦ Kvaternioner har inte det problemet, därför använder styrsystemet dem.
+## homogeneous-transforms | One matrix for everything ¦ En matris för allt
+A 4 × 4 matrix holds rotation **and** position. Then a chain of frames becomes one multiplication after the other: `T_world_part = T_world_table · T_table_part`. ¦ En 4 × 4-matris rymmer rotation **och** position. Då blir en kedja av koordinatsystem en multiplikation efter en annan: `T_världen_delen = T_världen_bordet · T_bordet_delen`.
+~~~py In the plane 3 × 3 is enough. A pose is (x, y, degrees). Write `compose(a, b)`: the pose b, given in frame a, expressed in the world. Round to two decimals. ¦ I planet räcker 3 × 3. En pose är (x, y, grader). Skriv `compose(a, b)`: posen b, angiven i koordinatsystemet a, uttryckt i världen. Avrunda till två decimaler.
+import math
+
+def compose(a, b):
+    return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
+
+table = (1000, 500, 90)
+part = (100, 0, 30)
+print(compose(table, part))
+--- check
+EQ('compose((1000, 500, 90), (100, 0, 30))', (1000.0, 600.0, 120))
+EQ('compose((0, 0, 0), (5, 6, 7))', (5.0, 6.0, 7))
+EQ('compose((10, 0, 180), (10, 5, 0))', (0.0, -5.0, 180))
+--- solution
+import math
+
+def compose(a, b):
+    c, s = math.cos(math.radians(a[2])), math.sin(math.radians(a[2]))
+    return (round(a[0] + c * b[0] - s * b[1], 2), round(a[1] + s * b[0] + c * b[1], 2), a[2] + b[2])
+
+table = (1000, 500, 90)
+part = (100, 0, 30)
+print(compose(table, part))
+~~~
+? You know camera→part and base→camera. How do you get base→part? ¦ Du vet kamera→del och bas→kamera. Hur får du bas→del?
+- Add them ¦ Lägger ihop dem
++ base→camera times camera→part: the names in the middle meet ¦ bas→kamera gånger kamera→del: namnen i mitten möts
+= A good rule for checking: the inner names must be the same. ¦ En bra kontrollregel: de inre namnen måste vara samma.
+## dh-parameters | Describe an arm with a table ¦ Beskriv en arm med en tabell
+**Denavit–Hartenberg** describes every joint with four numbers: `a` (length of the link), `alpha` (twist), `d` (offset along the axis) and `theta` (angle). With that table a program can calculate any arm. ¦ **Denavit–Hartenberg** beskriver varje led med fyra tal: `a` (länkens längd), `alpha` (vridning), `d` (förskjutning längs axeln) och `theta` (vinkel). Med den tabellen kan ett program räkna på vilken arm som helst.
+~~~py Complete the matrix for one joint (standard form) and multiply through the table. Return the position of the tip rounded to one decimal. ¦ Gör klart matrisen för en led (standardform) och multiplicera genom tabellen. Returnera spetsens position avrundad till en decimal.
+import math
+
+def matmul(A, B):
+    return [[sum(a * b for a, b in zip(r, c)) for c in zip(*B)] for r in A]
+
+def joint(a, alpha, d, theta):
+    ct, st = math.cos(math.radians(theta)), math.sin(math.radians(theta))
+    ca, sa = math.cos(math.radians(alpha)), math.sin(math.radians(alpha))
+    return [[ct, -st * ca, st * sa, 0],
+            [st, ct * ca, -ct * sa, 0],
+            [0, sa, ca, 0],
+            [0, 0, 0, 1]]        # the last column is wrong ¦ sista kolumnen är fel
+
+def tip(table):
+    T = [[1 if i == j else 0 for j in range(4)] for i in range(4)]
+    for row in table:
+        T = matmul(T, joint(*row))
+    return tuple(round(T[i][3], 1) for i in range(3))
+
+print(tip([(0, 90, 400, 0), (500, 0, 0, 90), (400, 0, 0, -90)]))
+--- check
+EQ('tip([(100, 0, 0, 0)])', (100.0, 0.0, 0.0))
+EQ('tip([(0, 90, 400, 0), (500, 0, 0, 90), (400, 0, 0, -90)])', (400.0, 0.0, 900.0))
+EQ('tip([(0, 90, 400, 90), (500, 0, 0, 0), (400, 0, 0, 0)])', (0.0, 900.0, 400.0))
+--- solution
+import math
+
+def matmul(A, B):
+    return [[sum(a * b for a, b in zip(r, c)) for c in zip(*B)] for r in A]
+
+def joint(a, alpha, d, theta):
+    ct, st = math.cos(math.radians(theta)), math.sin(math.radians(theta))
+    ca, sa = math.cos(math.radians(alpha)), math.sin(math.radians(alpha))
+    return [[ct, -st * ca, st * sa, a * ct],
+            [st, ct * ca, -ct * sa, a * st],
+            [0, sa, ca, d],
+            [0, 0, 0, 1]]
+
+def tip(table):
+    T = [[1 if i == j else 0 for j in range(4)] for i in range(4)]
+    for row in table:
+        T = matmul(T, joint(*row))
+    return tuple(round(T[i][3], 1) for i in range(3))
+
+print(tip([(0, 90, 400, 0), (500, 0, 0, 90), (400, 0, 0, -90)]))
+~~~
+? Which of the four numbers changes when a rotating joint moves? ¦ Vilket av de fyra talen ändras när en roterande led rör sig?
++ theta ¦ theta
+- a ¦ a
+= For a linear joint it is d. The others are fixed by the construction. ¦ För en linjär led är det d. De andra är låsta av konstruktionen.
+## jacobian | How fast does the tool move? ¦ Hur fort rör sig verktyget?
+The **Jacobian** translates joint speeds to tool speed: `v = J · joint speed`. Its determinant tells how close to a singularity you are. For two links it is `L1 · L2 · sin(t2)`. ¦ **Jacobianen** översätter ledernas fart till verktygets fart: `v = J · ledfart`. Dess determinant visar hur nära en singularitet du är. För två länkar är den `L1 · L2 · sin(t2)`.
+~~~py Calculate the joint speeds (degrees/s, one decimal) that give the tool speed (vx, vy) for an arm with two links. Return `None` if |det| is less than 1 percent of L1·L2. ¦ Räkna ut ledfarterna (grader/s, en decimal) som ger verktygsfarten (vx, vy) för en arm med två länkar. Returnera `None` om |det| är mindre än 1 procent av L1·L2.
+import math
+
+def joint_speed(l1, l2, t1, t2, vx, vy):
+    a, b = math.radians(t1), math.radians(t1 + t2)
+    J = [[-l1 * math.sin(a) - l2 * math.sin(b), -l2 * math.sin(b)],
+         [l1 * math.cos(a) + l2 * math.cos(b), l2 * math.cos(b)]]
+    det = J[0][0] * J[1][1] - J[0][1] * J[1][0]
+    return 0, 0
+
+for t2 in (90, 30, 5, 0):
+    print(t2, joint_speed(500, 400, 0, t2, 200, 0))
+--- check
+def near(g, w): return g is not None and all(abs(a - b) < 0.11 for a, b in zip(g, w))
+assert near(joint_speed(500, 400, 0, 90, 0, 200), (22.9, -22.9)), f'0, 90, (0, 200): {joint_speed(500, 400, 0, 90, 0, 200)}, should be about (22.9, -22.9)'
+assert near(joint_speed(500, 400, 0, 90, 200, 0), (0, -28.6)), f'0, 90, (200, 0): {joint_speed(500, 400, 0, 90, 200, 0)}, should be about (0, -28.6)'
+assert joint_speed(500, 400, 0, 0, 200, 0) is None, 'A stretched-out arm is singular: None'
+--- solution
+import math
+
+def joint_speed(l1, l2, t1, t2, vx, vy):
+    a, b = math.radians(t1), math.radians(t1 + t2)
+    J = [[-l1 * math.sin(a) - l2 * math.sin(b), -l2 * math.sin(b)],
+         [l1 * math.cos(a) + l2 * math.cos(b), l2 * math.cos(b)]]
+    det = J[0][0] * J[1][1] - J[0][1] * J[1][0]
+    if abs(det) < 0.01 * l1 * l2:
+        return None
+    w1 = (J[1][1] * vx - J[0][1] * vy) / det
+    w2 = (-J[1][0] * vx + J[0][0] * vy) / det
+    return round(math.degrees(w1), 1), round(math.degrees(w2), 1)
+
+for t2 in (90, 30, 5, 0):
+    print(t2, joint_speed(500, 400, 0, t2, 200, 0))
+~~~
+? What happens to the joint speed as t2 approaches 0? ¦ Vad händer med ledfarten när t2 närmar sig 0?
+- It goes towards zero ¦ Den går mot noll
++ It grows without limit ¦ Den växer utan gräns
+= The robot slows down or stops there. Plan the path so that it stays away. ¦ Roboten bromsar eller stannar där. Planera banan så att den håller sig undan.
+## six-axis-singularities | Three places to avoid ¦ Tre ställen att undvika
+| Singularity | When | ¦ | Singularitet | När |
+| Wrist | axis 5 is near 0°, so 4 and 6 do the same thing | ¦ | Handled | axel 5 är nära 0°, så 4 och 6 gör samma sak |
+| Elbow | the arm is completely stretched out | ¦ | Armbåge | armen är helt utsträckt |
+| Shoulder | the wrist is right above axis 1 | ¦ | Axel | handleden är rakt ovanför axel 1 |
+~~~sort Wrist | Elbow | Shoulder ¦ Handled | Armbåge | Axel
+A long straight line with the tool at a constant angle; axes 4 and 6 suddenly spin ¦ En lång rak linje med verktyget i konstant vinkel; axel 4 och 6 snurrar plötsligt = 1
+Picking at the far corner of the pallet ¦ Hämta i pallens bortersta hörn = 2
+Working just above the robot's own base ¦ Arbeta precis ovanför robotens egen fot = 3
+~~~
+? How do you often solve a wrist singularity? ¦ Hur löser man ofta en handledssingularitet?
++ Mount the tool or the part at an angle, for example 10–20 degrees ¦ Montera verktyget eller delen lite snett, till exempel 10–20 grader
+- Raise the speed ¦ Höj farten
+= `SingArea \Wrist` lets the tool deviate slightly in angle instead of stopping. ¦ `SingArea \Wrist` låter verktyget avvika lite i vinkel i stället för att stanna.
++++ Movement in depth ¦ Rörelse på djupet
+## s-curve | Smooth acceleration ¦ Mjuk acceleration
+With a trapezium profile the acceleration jumps from 0 to full at once. The arm swings. An **S-curve** lets the acceleration grow and fall gradually. The change per second is called **jerk**. ¦ Med en trapetsprofil hoppar accelerationen från 0 till full direkt. Armen svänger. En **S-kurva** låter accelerationen växa och avta gradvis. Ändringen per sekund kallas **ryck**.
+~~~py A smooth movement from 0 to 1 is `10s³ − 15s⁴ + 6s⁵`, where s goes from 0 to 1. Write `position(a, b, T, t)`. Before 0 it stands in a, after T in b. Round to two decimals. ¦ En mjuk rörelse från 0 till 1 är `10s³ − 15s⁴ + 6s⁵`, där s går från 0 till 1. Skriv `position(a, b, T, t)`. Före 0 står den i a, efter T i b. Avrunda till två decimaler.
+def position(a, b, T, t):
+    return a + (b - a) * t / T
+
+for t in range(0, 11, 2):
+    print(t / 10, position(0, 100, 1, t / 10))
+--- check
+EQ('position(0, 100, 1, 0.5)', 50.0)
+EQ('position(0, 100, 1, 0.2)', 5.79)
+EQ('position(0, 100, 1, 2)', 100)
+EQ('position(10, 20, 2, -1)', 10)
+--- solution
+def position(a, b, T, t):
+    s = max(0, min(1, t / T))
+    return round(a + (b - a) * (10 * s**3 - 15 * s**4 + 6 * s**5), 2)
+
+for t in range(0, 11, 2):
+    print(t / 10, position(0, 100, 1, t / 10))
+~~~
+? What does the softer curve cost? ¦ Vad kostar den mjukare kurvan?
+- Nothing ¦ Inget
++ The movement itself takes longer, but you do not need to wait for the arm to stop shaking ¦ Själva rörelsen tar längre tid, men du slipper vänta på att armen slutar skaka
+= Often the total cycle becomes shorter. ¦ Ofta blir hela cykeln kortare.
+## joint-synchronisation | All joints arrive together ¦ Alla leder kommer fram samtidigt
+In a MoveJ the slowest joint decides the time. The others slow down so that all of them finish at the same moment. ¦ I en MoveJ bestämmer den långsammaste leden tiden. De andra saktar ner så att alla blir klara samtidigt.
+~~~py `sync(start, goal, vmax)`: return the time (constant speed) and the speed of every joint, rounded to one decimal. ¦ `sync(start, goal, vmax)`: returnera tiden (konstant fart) och varje leds fart, avrundat till en decimal.
+def sync(start, goal, vmax):
+    return 0, []
+
+print(sync([0, 0, 0], [90, 30, -45], [100, 100, 150]))
+--- check
+EQ('sync([0, 0, 0], [90, 30, -45], [100, 100, 150])', (0.9, [100.0, 33.3, -50.0]))
+EQ('sync([0, 0], [100, 10], [100, 5])', (2.0, [50.0, 5.0]))
+EQ('sync([5, 5], [5, 5], [10, 10])', (0, [0, 0]))
+--- solution
+def sync(start, goal, vmax):
+    d = [g - s for s, g in zip(start, goal)]
+    T = max(abs(x) / v for x, v in zip(d, vmax))
+    if T == 0:
+        return 0, [0] * len(d)
+    return round(T, 1), [round(x / T, 1) for x in d]
+
+print(sync([0, 0, 0], [90, 30, -45], [100, 100, 150]))
+~~~
+? How do you find out which joint limits the cycle? ¦ Hur tar du reda på vilken led som begränsar cykeln?
++ Look at the joint speeds in simulation: the one that is at 100 percent ¦ Titta på ledfarterna i simulering: den som ligger på 100 procent
+- Guess axis 1 ¦ Gissa på axel 1
+= Often it is axis 1 that turns a long way. Move the stations closer in angle. ¦ Ofta är det axel 1 som vrids långt. Flytta stationerna närmare i vinkel.
+## load-and-speed | Heavier means slower ¦ Tyngre betyder långsammare
+Torque = moment of inertia × angular acceleration. If the motor gives the same torque and the load is heavier, the acceleration is lower. ¦ Moment = tröghetsmoment × vinkelacceleration. Ger motorn samma moment och lasten är tyngre blir accelerationen lägre.
+~~~calc
+A point load of 10 kg at 1.5 m. Moment of inertia m · r²? ¦ En punktlast på 10 kg vid 1,5 m. Tröghetsmoment m · r²? = 22.5 ± 0 kg·m²
+The arm itself has 30 kg·m², and the joint gives 210 Nm. Angular acceleration with the load, in rad/s²? ¦ Armen själv har 30 kg·m² och leden ger 210 Nm. Vinkelacceleration med last, i rad/s²? = 4 ± 0 rad/s²
+And if the arm is folded so that the load is at 0.75 m (the arm unchanged)? ¦ Och om armen viks så att lasten är vid 0,75 m (armen oförändrad)? = 5.89 ± 0.02 rad/s²
+~~~
+? What gives most for a quick turn of axis 1? ¦ Vad ger mest för en snabb vridning av axel 1?
+- A longer arm ¦ En längre arm
++ Pull the load in towards the base before turning ¦ Dra in lasten mot basen före vridningen
+= A figure skater does the same. Distance counts squared. ¦ En konståkare gör likadant. Avståndet räknas i kvadrat.
+## path-accuracy | Follow the line at speed ¦ Följ linjen i hög fart
+At low speed the robot follows the path well. At high speed it rounds corners and swings after stops. **Path accuracy** is something else than repeatability in a point. ¦ I låg fart följer roboten banan bra. I hög fart rundar den hörn och svänger efter stopp. **Bannoggrannhet** är något annat än repeterbarhet i en punkt.
+~~~py Largest distance from measured points to the straight line from a to b, two decimals. ¦ Största avståndet från uppmätta punkter till den räta linjen från a till b, två decimaler.
+import math
+
+def deviation(points, a, b):
+    return 0
+
+print(deviation([(0, 0.1), (50, 0.4), (100, -0.2)], (0, 0), (100, 0)))
+--- check
+EQ('deviation([(0, 0.1), (50, 0.4), (100, -0.2)], (0, 0), (100, 0))', 0.4)
+EQ('deviation([(0, 1)], (0, 0), (1, 1))', 0.71)
+--- solution
+import math
+
+def deviation(points, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    n = math.hypot(dx, dy)
+    return round(max(abs(dx * (y - a[1]) - dy * (x - a[0])) / n for x, y in points), 2)
+
+print(deviation([(0, 0.1), (50, 0.4), (100, -0.2)], (0, 0), (100, 0)))
+~~~
+~~~sort Improves the path | Makes it worse ¦ Förbättrar banan | Försämrar den
+Correct load data ¦ Rätt lastdata = 1
+Lower acceleration with `AccSet` ¦ Lägre acceleration med `AccSet` = 1
+Many points extremely close together, taught by hand ¦ Många punkter extremt tätt, lärda för hand = 2
+Work near the edge of the reach ¦ Arbete nära räckviddens gräns = 2
+~~~
+? Laser cutting gives wavy edges after each corner. What do you try? ¦ Laserskärningen ger vågiga kanter efter varje hörn. Vad provar du?
++ Lower speed and jerk around the corner, or a run-out outside the part ¦ Lägre fart och ryck runt hörnet, eller en utlöpare utanför detaljen
+- A stronger laser ¦ En starkare laser
+= Let the arm finish swinging where it does no harm. ¦ Låt armen svänga klart där det inte gör skada.
+## conveyor-tracking | Pick from a moving conveyor ¦ Plocka från ett rörligt band
+A sensor sees the part. An encoder on the conveyor tells how far it has travelled since then. The robot adds that to the position. ¦ En givare ser delen. En pulsgivare på bandet berättar hur långt det har gått sedan dess. Roboten lägger till det till positionen.
+~~~py `meet(x0, v, robot_x, robot_v)`: the part is at x0 and moves at v. The robot stands at robot_x and can go at robot_v along the conveyor, in both directions. Give the earliest time they can meet, two decimals, or `None` if it never happens. ¦ `meet(x0, v, robot_x, robot_v)`: delen är vid x0 och rör sig med v. Roboten står vid robot_x och kan gå med robot_v längs bandet, åt båda hållen. Ange den tidigaste tiden de kan mötas, två decimaler, eller `None` om det aldrig sker.
+def meet(x0, v, robot_x, robot_v):
+    return 0
+
+print(meet(0, 200, 1000, 800))
+--- check
+EQ('meet(0, 200, 1000, 800)', 1.0)
+EQ('meet(1000, 200, 0, 700)', 2.0)
+EQ('meet(1000, 200, 0, 200)', None)
+EQ('meet(500, 100, 500, 100)', 0.0)
+--- solution
+def meet(x0, v, robot_x, robot_v):
+    gap = x0 - robot_x
+    if gap == 0:
+        return 0.0
+    if gap < 0:
+        return round(-gap / (robot_v + v), 2)
+    if robot_v <= v:
+        return None
+    return round(gap / (robot_v - v), 2)
+
+print(meet(0, 200, 1000, 800))
+~~~
+? The picks are always 12 mm behind when the conveyor runs fast, but right when it runs slowly. What is wrong? ¦ Plocken hamnar alltid 12 mm efter när bandet går fort, men rätt när det går sakta. Vad är fel?
+- The encoder is broken ¦ Pulsgivaren är trasig
++ A constant delay in time, which has not been compensated ¦ En konstant tidsfördröjning som inte är kompenserad
+= 12 mm at 400 mm/s is 30 ms. Add that time in the settings. ¦ 12 mm vid 400 mm/s är 30 ms. Lägg in den tiden i inställningarna.
+## collision-detection | Notice a collision ¦ Märk en kollision
+The controller calculates which torque each joint **should** need. If the real one differs too much it stops and backs off. ¦ Styrsystemet räknar ut vilket moment varje led **borde** behöva. Om det verkliga skiljer sig för mycket stannar den och backar.
+~~~py `collision(expected, measured, limit, n)`: return the index of the first sample where the difference has been above the limit for n samples in a row, otherwise `None`. ¦ `collision(expected, measured, limit, n)`: returnera index för det första prov där skillnaden har varit över gränsen i n prov i rad, annars `None`.
+def collision(expected, measured, limit, n):
+    return None
+
+e = [10, 10, 12, 12, 12, 12]
+m = [11, 25, 12, 30, 31, 33]
+print(collision(e, m, 8, 2))
+--- check
+EQ('collision([10, 10, 12, 12, 12, 12], [11, 25, 12, 30, 31, 33], 8, 2)', 4)
+EQ('collision([10, 10], [10, 30], 8, 2)', None)
+EQ('collision([10, 10], [10, -30], 8, 1)', 1)
+--- solution
+def collision(expected, measured, limit, n):
+    row = 0
+    for i, (e, m) in enumerate(zip(expected, measured)):
+        row = row + 1 if abs(e - m) > limit else 0
+        if row == n:
+            return i
+    return None
+
+e = [10, 10, 12, 12, 12, 12]
+m = [11, 25, 12, 30, 31, 33]
+print(collision(e, m, 8, 2))
+~~~
+? You get false alarms after changing to a heavier gripper. What do you do first? ¦ Du får falska larm efter byte till ett tyngre gripdon. Vad gör du först?
+- Turn off the supervision ¦ Stänger av övervakningen
++ Correct the load data ¦ Rättar lastdata
+= The model calculates with the wrong weight. Turning off the protection hides the fault. ¦ Modellen räknar med fel vikt. Att stänga av skyddet döljer felet.
+## off-line-calibration | From simulation to reality ¦ Från simulering till verklighet
+A program made in simulation is right in the model but some millimetres wrong in the cell. Measure and adjust the **frames**, not the points. ¦ Ett program gjort i simulering är rätt i modellen men några millimeter fel i cellen. Mät och justera **koordinatsystemen**, inte punkterna.
+~~~order From model to production. ¦ Från modell till produktion.
+Measure the real TCP and enter it ¦ Mät upp verkligt TCP och för in det
+Measure the real work object ¦ Mät upp verkligt arbetsobjekt
+Move to three check points at low speed ¦ Gå till tre kontrollpunkter i låg fart
+Run the whole path 50 mm above the part ¦ Kör hela banan 50 mm över delen
+Lower to the right height and test one part ¦ Sänk till rätt höjd och prova en del
+Fine-tune the few points that need it ¦ Finjustera de få punkter som behöver det
+~~~
+? All points are right on one side of the fixture and 3 mm wrong on the other. What is it? ¦ Alla punkter stämmer på ena sidan av fixturen och är 3 mm fel på den andra. Vad är det?
++ The work object is slightly rotated: measure it with points further apart ¦ Arbetsobjektet är lite vridet: mät det med punkter längre isär
+- The TCP ¦ TCP
+= An error that grows with distance is an angle error. ¦ Ett fel som växer med avståndet är ett vinkelfel.

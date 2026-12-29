@@ -1,0 +1,301 @@
++++ Vulnerabilities and risk ¦ Sårbarheter och risk
+## cvss-in-practice | What does 9.8 mean? ¦ Vad betyder 9,8?
+~~~sort Critical | High | Medium | Low ¦ Kritisk | Hög | Medel | Låg
+9.8 = 1
+7.5 = 2
+5.3 = 3
+2.1 = 4
+~~~
+~~~py Write `level(score)` according to CVSS: 0 "None", 0.1–3.9 "Low", 4.0–6.9 "Medium", 7.0–8.9 "High", 9.0–10 "Critical". ¦ Skriv `level(score)` enligt CVSS: 0 "None", 0,1–3,9 "Low", 4,0–6,9 "Medium", 7,0–8,9 "High", 9,0–10 "Critical".
+def level(score):
+    return "High"
+
+for s in (0, 3.9, 4.0, 8.9, 9.0): print(s, level(s))
+--- check
+EQ('[level(s) for s in (0, 0.1, 3.9, 4.0, 6.9, 7.0, 8.9, 9.0, 10)]', ['None', 'Low', 'Low', 'Medium', 'Medium', 'High', 'High', 'Critical', 'Critical'])
+--- solution
+def level(score):
+    for limit, name in ((9, "Critical"), (7, "High"), (4, "Medium"), (0.1, "Low")):
+        if score >= limit:
+            return name
+    return "None"
+
+for s in (0, 3.9, 4.0, 8.9, 9.0): print(s, level(s))
+~~~
+? 9.8 on a machine without a network, 7.5 on your open web server. Which first? ¦ 9,8 på en maskin utan nätverk, 7,5 på er öppna webbserver. Vilken först?
+- 9.8, it is higher ¦ 9,8, den är högre
++ The web server ¦ Webbservern
+= The score describes the hole, not your situation. ¦ Poängen beskriver hålet, inte ert läge.
+## prioritise-vulnerabilities | Which first? ¦ Vilken först?
+~~~py Sort: first those exploited right now (`exploited`), then those facing the internet (`open`), then highest `cvss`. Return the ids. ¦ Sortera: först de som utnyttjas just nu (`exploited`), sedan de som vetter mot internet (`open`), sedan högst `cvss`. Returnera id.
+def plan(items):
+    return [i["id"] for i in sorted(items, key=lambda i: -i["cvss"])]
+
+V = [{"id": "A", "cvss": 9.8, "open": False, "exploited": False},
+     {"id": "B", "cvss": 7.5, "open": True, "exploited": True},
+     {"id": "C", "cvss": 8.1, "open": True, "exploited": False},
+     {"id": "D", "cvss": 6.5, "open": False, "exploited": True}]
+print(plan(V))
+--- check
+EQ('plan(V)', ['B', 'D', 'C', 'A'])
+--- solution
+def plan(items):
+    return [i["id"] for i in sorted(items, key=lambda i: (-i["exploited"], -i["open"], -i["cvss"]))]
+
+V = [{"id": "A", "cvss": 9.8, "open": False, "exploited": False},
+     {"id": "B", "cvss": 7.5, "open": True, "exploited": True},
+     {"id": "C", "cvss": 8.1, "open": True, "exploited": False},
+     {"id": "D", "cvss": 6.5, "open": False, "exploited": True}]
+print(plan(V))
+~~~
+? Where can you see which holes are being exploited? ¦ Var kan man se vilka hål som utnyttjas?
++ In CISA's list of known exploited vulnerabilities (KEV), and at CERT-SE ¦ I CISA:s lista över kända utnyttjade sårbarheter (KEV), och hos CERT-SE
+- On social media ¦ På sociala medier
+= Only a small share of all holes are ever exploited. Take them first. ¦ Bara en liten del av alla hål utnyttjas någonsin. Ta dem först.
+## patch-cycle | Update as a habit ¦ Uppdatera som vana
+~~~order An ordinary month. ¦ En vanlig månad.
+The makers publish updates ¦ Tillverkarna släpper uppdateringar
+Assess and prioritise ¦ Bedöm och prioritera
+Test group: IT's own computers ¦ Testgrupp: IT:s egna datorer
+10 percent of the users ¦ 10 procent av användarna
+Everybody ¦ Alla
+Measure who is missing, and chase ¦ Mät vilka som saknas, och jaga
+~~~
+~~~calc
+400 computers. 372 are updated within 14 days. How many percent? ¦ 400 datorer. 372 är uppdaterade inom 14 dagar. Hur många procent? = 93 ± 0 %
+~~~
+? The last 7 percent are never updated. What are they often? ¦ De sista 7 procenten uppdateras aldrig. Vad är de ofta?
+- Unimportant ¦ Oviktiga
++ Forgotten machines, exactly what an attacker looks for ¦ Bortglömda maskiner, precis det en angripare letar efter
+= Average figures hide the most dangerous. ¦ Medeltal döljer de farligaste.
+## compensate-when-no-patch | When it cannot be updated ¦ När det inte går att uppdatera
+~~~sort Compensates | Does not help ¦ Kompenserar | Hjälper inte
+Put the machine in its own network with few openings ¦ Ställ maskinen i ett eget nät med få öppningar = 1
+Turn off the function that has the hole ¦ Stäng av funktionen som har hålet = 1
+Extra monitoring of just that machine ¦ Extra övervakning av just den maskinen = 1
+Put up a note: "be careful" ¦ Sätt upp en lapp: "var försiktig" = 2
+~~~
+~~~do Write an exception ¦ Skriv ett undantag
+- Which hole, which machine, why can it not be updated? ¦ Vilket hål, vilken maskin, varför går det inte att uppdatera?
+- What do you do instead? ¦ Vad gör ni i stället?
+- Who has accepted the risk? ¦ Vem har accepterat risken?
+- Until which date? ¦ Till vilket datum?
+~~~
+? Why an end date? ¦ Varför ett slutdatum?
++ Otherwise the exception becomes the rule ¦ Annars blir undantaget regeln
+- For the archive ¦ För arkivet
+= Nothing is as permanent as a temporary solution. ¦ Inget är så permanent som en tillfällig lösning.
+## annual-loss | Risk in kronor ¦ Risk i kronor
+~~~calc
+A stop costs 600 000 kr and is expected once in 5 years. Expected loss per year? ¦ Ett stopp kostar 600 000 kr och väntas en gång på 5 år. Förväntad förlust per år? = 120000 ± 0 kr
+Protection for 50 000 kr per year lowers the probability to once in 20 years. Expected loss now? ¦ Ett skydd för 50 000 kr per år sänker sannolikheten till en gång på 20 år. Förväntad förlust nu? = 30000 ± 0 kr
+What do you gain per year, after the cost of the protection? ¦ Vad tjänar ni per år, efter skyddets kostnad? = 40000 ± 0 kr
+~~~
+? The figures are uncertain. Are they useless? ¦ Siffrorna är osäkra. Är de värdelösa?
+- Yes ¦ Ja
++ No, they show the order of magnitude and make the assumptions visible ¦ Nej, de visar storleksordningen och gör antagandena synliga
+= Then somebody can say "no, a stop costs twice as much". ¦ Då kan någon säga "nej, ett stopp kostar dubbelt så mycket".
+## simulate-risk | A thousand years in a second ¦ Tusen år på en sekund
+~~~py Simulate: each year the event occurs with probability `p`, and then costs a random amount between `low` and `high`. Return the average cost and the 95th percentile, over `years` years. Use the `random.Random(1)` that is given. ¦ Simulera: varje år inträffar händelsen med sannolikheten `p`, och kostar då ett slumpat belopp mellan `low` och `high`. Returnera medelkostnaden och 95:e percentilen, över `years` år. Använd `random.Random(1)` som är given.
+import random
+
+def simulate(p, low, high, years):
+    r = random.Random(1)
+    costs = [0] * years
+    return 0, 0
+
+m, worst = simulate(0.2, 200_000, 1_000_000, 10_000)
+print("mean", round(m), "95 %", round(worst))
+--- check
+m, w = simulate(0.2, 200_000, 1_000_000, 10_000)
+assert 110_000 < m < 130_000, f'The mean should be about 120 000, now {m:.0f}'
+assert 750_000 < w < 850_000, f'The 95th percentile should be about 800 000, now {w:.0f}'
+--- solution
+import random
+
+def simulate(p, low, high, years):
+    r = random.Random(1)
+    costs = sorted(r.uniform(low, high) if r.random() < p else 0 for _ in range(years))
+    return sum(costs) / years, costs[int(0.95 * years)]
+
+m, worst = simulate(0.2, 200_000, 1_000_000, 10_000)
+print("mean", round(m), "95 %", round(worst))
+~~~
+? The mean is 120 000. Why also show the bad year? ¦ Medelvärdet är 120 000. Varför också visa det dåliga året?
++ The company must survive the bad year, not the average one ¦ Företaget måste överleva det dåliga året, inte det genomsnittliga
+- To frighten ¦ För att skrämma
+= That is the reason for insurance. ¦ Det är därför försäkringar finns.
+## treat-risk | Four ways to treat a risk ¦ Fyra sätt att hantera en risk
+~~~sort Reduce | Share | Avoid | Accept ¦ Minska | Dela | Undvik | Acceptera
+Turn on two steps ¦ Slå på två steg = 1
+Buy cyber insurance ¦ Köp cyberförsäkring = 2
+Stop saving identity numbers ¦ Sluta spara personnummer = 3
+"The cost is 500 kr, we take it" ¦ "Kostnaden är 500 kr, vi tar den" = 4
+~~~
+? May IT accept a great risk on behalf of the company? ¦ Får IT acceptera en stor risk åt företaget?
+- Yes, they understand it best ¦ Ja, de förstår den bäst
++ No, the owner of the business does, in writing ¦ Nej, det gör verksamhetens ägare, skriftligt
+= IT explains, the owner decides. ¦ IT förklarar, ägaren beslutar.
++++ Test the security ¦ Testa säkerheten
+## scope-a-test | The permission first ¦ Tillståndet först
+~~~order Before anybody presses a key. ¦ Innan någon trycker på en tangent.
+Agree on the goal ¦ Enas om målet
+Write exactly which addresses and systems are included ¦ Skriv exakt vilka adresser och system som ingår
+Write what is forbidden, for example overload ¦ Skriv vad som är förbjudet, till exempel överbelastning
+Get it signed by the owner, and by the cloud or hosting provider if needed ¦ Få det undertecknat av ägaren, och av moln- eller webbhotellet om det behövs
+Decide contact persons and a stop word ¦ Bestäm kontaktpersoner och ett stoppord
+Test ¦ Testa
+~~~
+~~~py `in_scope(ip, included, excluded)`: networks as text. Excluded always wins. ¦ `in_scope(ip, included, excluded)`: nät som text. Undantag vinner alltid.
+import ipaddress
+
+def in_scope(ip, included, excluded):
+    return True
+
+print(in_scope("10.0.5.9", ["10.0.0.0/16"], ["10.0.5.0/24"]))
+--- check
+EQ('in_scope("10.0.5.9", ["10.0.0.0/16"], ["10.0.5.0/24"])', False)
+EQ('in_scope("10.0.6.9", ["10.0.0.0/16"], ["10.0.5.0/24"])', True)
+EQ('in_scope("192.0.2.1", ["10.0.0.0/16"], [])', False)
+--- solution
+import ipaddress
+
+def in_scope(ip, included, excluded):
+    a = ipaddress.ip_address(ip)
+    def inside(nets):
+        return any(a in ipaddress.ip_network(n) for n in nets)
+    return inside(included) and not inside(excluded)
+
+print(in_scope("10.0.5.9", ["10.0.0.0/16"], ["10.0.5.0/24"]))
+~~~
+? You find a way on into a system outside the agreement. What do you do? ¦ Du hittar en väg vidare in i ett system utanför avtalet. Vad gör du?
++ Stop, and ask ¦ Stannar, och frågar
+- Continue, it is good for the customer ¦ Fortsätter, det är bra för kunden
+= Outside the agreement you have no permission. ¦ Utanför avtalet har du inget tillstånd.
+## kinds-of-tests | Scan, test or exercise ¦ Skanning, test eller övning
+~~~sort Vulnerability scan | Penetration test | Red team exercise ¦ Sårbarhetsskanning | Penetrationstest | Red team-övning
+Automatic, every week, finds known holes ¦ Automatisk, varje vecka, hittar kända hål = 1
+A person links holes together in one system during two weeks ¦ En människa kopplar ihop hål i ett system under två veckor = 2
+Tests whether the defenders notice ¦ Prövar om försvararna märker något = 3
+~~~
+? You have never updated the servers. Which should you buy first? ¦ Ni har aldrig uppdaterat servrarna. Vad ska ni köpa först?
+- Red team ¦ Red team
++ None: update, and then scan ¦ Inget: uppdatera, och skanna sedan
+= Do not pay an expert to say what you already know. ¦ Betala inte en expert för att säga det ni redan vet.
+## read-a-pentest-report | Read the report ¦ Läs rapporten
+~~~sort Fix within days | Plan | Discuss ¦ Åtgärda inom dagar | Planera | Diskutera
+Login without a password to the customer register ¦ Inloggning utan lösenord till kundregistret = 1
+Old TLS version on an internal page ¦ Gammal TLS-version på en intern sida = 2
+"The server reveals its name" ¦ "Servern avslöjar sitt namn" = 3
+~~~
+~~~do Work with a finding ¦ Arbeta med ett fynd
+- Can you repeat it yourself? ¦ Kan du upprepa det själv?
+- Is the same fault found in other places? ¦ Finns samma fel på andra ställen?
+- What is the cause behind it, and not only the symptom? ¦ Vad är orsaken bakom, och inte bara symptomet?
+- Who checks afterwards that it has gone? ¦ Vem kontrollerar efteråt att det är borta?
+~~~
+? One page had no permission check. What is the best action? ¦ En sida saknade behörighetskontroll. Vilken är den bästa åtgärden?
++ Fix it, and make the check the default for all pages ¦ Laga den, och gör kontrollen till standard för alla sidor
+- Fix just that page ¦ Laga bara den sidan
+= Repair the cause, and the class of faults disappears. ¦ Åtgärda orsaken, så försvinner hela klassen av fel.
+## check-tls-settings | Check your own TLS ¦ Kontrollera din egen TLS
+~~~sh Which old versions does your own server accept? ¦ Vilka gamla versioner godtar din egen server?
+@cmd nmap --script ssl-enum-ciphers -p 443 shop\.internal
+443/tcp open  https
+| ssl-enum-ciphers:
+|   TLSv1.0: least strength: C
+|   TLSv1.2: least strength: A
+|_  TLSv1.3: least strength: A
+@goal Run `nmap --script ssl-enum-ciphers -p 443 shop.internal` ¦ Kör `nmap --script ssl-enum-ciphers -p 443 shop.internal` :: out TLSv1.0
+@goal Write the version that should be turned off in `off.txt` ¦ Skriv versionen som ska stängas av i `off.txt` :: is off.txt TLSv1.0
+@solution
+nmap --script ssl-enum-ciphers -p 443 shop.internal
+echo TLSv1.0 > off.txt
+~~~
+? Who may be affected when TLS 1.0 is turned off? ¦ Vem kan påverkas när TLS 1.0 stängs av?
+- Nobody at all ¦ Ingen alls
++ Very old devices. See in the log if any still use it ¦ Mycket gamla enheter. Se i loggen om några fortfarande använder det
+= Measure first, then turn off. ¦ Mät först, stäng sedan av.
+## responsible-disclosure | Receive a tip ¦ Ta emot ett tips
+~~~order Somebody outside tells you about a hole. ¦ Någon utifrån berättar om ett hål.
+Thank them within a day ¦ Tacka inom ett dygn
+Repeat and assess the fault ¦ Upprepa och bedöm felet
+Tell how long it will take ¦ Berätta hur lång tid det tar
+Fix ¦ Åtgärda
+Tell that it has been fixed, and thank publicly if the person wants ¦ Berätta att det är åtgärdat, och tacka offentligt om personen vill
+~~~
+~~~sh Create `security.txt`, the standard file for contact (RFC 9116). ¦ Skapa `security.txt`, standardfilen för kontakt (RFC 9116).
+@goal Create `.well-known/security.txt` with a `Contact:` line ¦ Skapa `.well-known/security.txt` med en rad `Contact:` :: has .well-known/security.txt Contact:
+@goal … and an `Expires:` line ¦ … och en rad `Expires:` :: has .well-known/security.txt Expires:
+@solution
+mkdir -p .well-known
+echo "Contact: https://shop.example/security" > .well-known/security.txt
+echo "Expires: 2027-12-31T00:00:00Z" >> .well-known/security.txt
+~~~
+? The first reaction is to threaten with the police. What is the effect? ¦ Den första reaktionen är att hota med polis. Vad blir effekten?
+- Fewer holes ¦ Färre hål
++ The next person says nothing to you, but perhaps to others ¦ Nästa person säger inget till er, men kanske till andra
+= Honest tips are a gift. ¦ Ärliga tips är en gåva.
+## security-in-ci | Security in the pipeline ¦ Säkerhet i pipelinen
+~~~sort SAST | Dependencies | Secrets | DAST ¦ SAST | Beroenden | Hemligheter | DAST
+Reads the code and looks for dangerous patterns ¦ Läser koden och letar farliga mönster = 1
+Known holes in packages ¦ Kända hål i paket = 2
+Keys that have been left in the code ¦ Nycklar som glömts i koden = 3
+Tests the running application from outside ¦ Testar den körande applikationen utifrån = 4
+~~~
+~~~py Write a little secret finder: return line numbers (from 1) where a line has `password`, `secret`, `token` or `key`, then = or :, and then a quoted text of at least 8 characters. Not if the value begins with `${`. ¦ Skriv en liten hemlighetsletare: returnera radnummer (från 1) där en rad har `password`, `secret`, `token` eller `key`, sedan = eller :, och sedan en citerad text på minst 8 tecken. Inte om värdet börjar med `${`.
+import re
+
+def find(text):
+    return []
+
+T = 'name = "Kim"\nAPI_KEY = "demo-1234567"\npassword: "${DB_PASS_WORD}"\ntoken="short"'
+print(find(T))
+--- check
+EQ('find(T)', [2])
+EQ('find(\'secret : "abcdefgh"\')', [1])
+EQ('find("")', [])
+--- solution
+import re
+
+def find(text):
+    rule = re.compile(r"(password|secret|token|key)\w*\s*[=:]\s*[\"'](?!\$\{)[^\"']{8,}[\"']", re.I)
+    return [n for n, line in enumerate(text.splitlines(), 1) if rule.search(line)]
+
+T = 'name = "Kim"\nAPI_KEY = "demo-1234567"\npassword: "${DB_PASS_WORD}"\ntoken="short"'
+print(find(T))
+~~~
+? The tool gives 900 warnings on the first day. How do you begin? ¦ Verktyget ger 900 varningar första dagen. Hur börjar du?
++ Stop only **new** serious faults, and work off the old ones little by little ¦ Stoppa bara **nya** allvarliga fel, och beta av de gamla lite i taget
+- Stop all work ¦ Stoppa allt arbete
+= Otherwise everybody turns the tool off. ¦ Annars stänger alla av verktyget.
+## measure-security | Measure what matters ¦ Mät det som betyder något
+~~~sort Tells something | Vanity ¦ Säger något | Fåfänga
+Time from published hole to updated ¦ Tid från publicerat hål till uppdaterat = 1
+Share of accounts with two steps ¦ Andel konton med två steg = 1
+"4 million attacks stopped" ¦ "4 miljoner angrepp stoppade" = 2
+Time to restore from backup, tested ¦ Tid att återställa från backup, provad = 1
+~~~
+~~~py `days_to_fix(items)`: items are (found, fixed or None) as day numbers. Return the median for the fixed ones and the number still open. ¦ `days_to_fix(items)`: poster är (hittad, åtgärdad eller None) som dagnummer. Returnera medianen för de åtgärdade och antalet som fortfarande är öppna.
+from statistics import median
+
+def days_to_fix(items):
+    return 0, 0
+
+print(days_to_fix([(1, 5), (2, 30), (3, 9), (4, None)]))
+--- check
+EQ('days_to_fix([(1, 5), (2, 30), (3, 9), (4, None)])', (6, 1))
+EQ('days_to_fix([(1, None)])', (None, 1))
+--- solution
+from statistics import median
+
+def days_to_fix(items):
+    done = [f - s for s, f in items if f is not None]
+    return (median(done) if done else None), len(items) - len(done)
+
+print(days_to_fix([(1, 5), (2, 30), (3, 9), (4, None)]))
+~~~
+? Why must the open ones be shown too? ¦ Varför måste även de öppna visas?
++ Otherwise the figure gets better by never closing the difficult ones ¦ Annars blir siffran bättre av att aldrig stänga de svåra
+- For completeness ¦ För fullständighetens skull
+= Always ask how a measure can be deceived. ¦ Fråga alltid hur ett mått kan luras.

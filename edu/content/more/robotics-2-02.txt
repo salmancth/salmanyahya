@@ -1,0 +1,296 @@
++++ Paths in practice ¦ Banor i praktiken
+## zones-in-depth | Zones in depth ¦ Zoner på djupet
+The zone is a ball around the point. When the tool enters it, the robot begins with the next movement. Two zones may not overlap: the robot then shrinks them to half the distance. ¦ Zonen är en kula runt punkten. När verktyget går in i den börjar roboten med nästa rörelse. Två zoner får inte överlappa: då krymper roboten dem till halva sträckan.
+~~~sort fine | z10 | z100 ¦ fine | z10 | z100
+Let go of a part ¦ Släppa en del = 1
+Pass close to a corner of the fixture ¦ Passera nära ett hörn på fixturen = 2
+High up in free air ¦ Högt uppe i fri luft = 3
+Measure with a probe ¦ Mäta med en prob = 1
+~~~
+~~~calc
+The points are 60 mm apart, and both have z50. How large can the zones be at most? ¦ Punkterna ligger 60 mm isär och båda har z50. Hur stora kan zonerna bli som mest? = 30 ± 0 mm
+~~~
+? You change fine to z50 just before `Set doVacuum`. What happens? ¦ Du ändrar fine till z50 precis före `Set doVacuum`. Vad händer?
++ The signal is set too early, while the arm is still moving ¦ Signalen sätts för tidigt, medan armen fortfarande rör sig
+- Nothing ¦ Inget
+= The program runs ahead of the arm. It is called **advance run**. ¦ Programmet ligger före armen. Det kallas **förexekvering**.
+## arcs-in-practice | Arcs around a corner ¦ Bågar runt ett hörn
+A rounded corner consists of a line, an arc and a line. The arc needs a point in the middle: for a quarter circle with radius r it is at r × cos 45° from the centre. ¦ Ett rundat hörn består av en linje, en båge och en linje. Bågen behöver en punkt mitt på: för en kvarts cirkel med radien r ligger den r × cos 45° från centrum.
+~~~calc
+r = 100 mm. How far from the centre is the middle point, in x? ¦ r = 100 mm. Hur långt från centrum är mittpunkten, i x? = 70.7 ± 0.1 mm
+~~~
+~~~rap Follow the edge: straight ahead 300 mm, a quarter arc to the left with radius 200, then straight 300 mm to the left. The arc is missing. ¦ Följ kanten: rakt fram 300 mm, en kvarts båge åt vänster med radien 200, sedan rakt 300 mm åt vänster. Bågen saknas.
+@point pS 1300 -400 500
+@goal The straight part ¦ Den raka delen :: via 1600 -400 500
+@goal The middle of the arc ¦ Bågens mitt :: via 1741.4 -341.4 500
+@goal The end of the arc ¦ Bågens slut :: via 1800 -200 500
+@goal The end ¦ Slutet :: tcp 1800 100 500
+MoveJ pS, v1000, fine, tVacuum;
+MoveL Offs(pS,300,0,0), v400, fine, tVacuum;
+MoveL Offs(pS,500,200,0), v400, fine, tVacuum;
+MoveL Offs(pS,500,500,0), v400, fine, tVacuum;
+--- solution
+MoveJ pS, v1000, fine, tVacuum;
+MoveL Offs(pS,300,0,0), v400, fine, tVacuum;
+MoveC Offs(pS,441.4,58.6,0), Offs(pS,500,200,0), v400, fine, tVacuum;
+MoveL Offs(pS,500,500,0), v400, fine, tVacuum;
+~~~
+? Why not use a zone instead of MoveC when you glue a corner? ¦ Varför inte använda en zon i stället för MoveC när du limmar ett hörn?
+- MoveC is faster ¦ MoveC är snabbare
++ The shape of a zone is not exact and can change with the speed ¦ En zons form är inte exakt och kan ändras med farten
+= A zone is for air. An arc is for the product. ¦ En zon är för luft. En båge är för produkten.
+## sine-and-cosine-path | A circle with FOR ¦ En cirkel med FOR
+Any shape can be calculated. In RAPID, `Sin` and `Cos` take **degrees**. ¦ Vilken form som helst går att räkna fram. I RAPID tar `Sin` och `Cos` **grader**.
+~~~rap Drive around a circle with radius 250 around `pMid`, in steps of 30 degrees, a whole turn. ¦ Kör runt en cirkel med radien 250 kring `pMid`, i steg om 30 grader, ett helt varv.
+@point pMid 1600 0 600
+@goal A quarter of a turn ¦ Ett kvarts varv :: via 1600 250 600
+@goal Half a turn ¦ Ett halvt varv :: via 1350 0 600
+@goal The circle is closed ¦ Cirkeln är sluten :: tcp 1850 0 600
+FOR a FROM 0 TO 90 STEP 30 DO
+  MoveL Offs(pMid,250*Cos(a),0,0), v500, fine, tVacuum;
+ENDFOR
+--- solution
+FOR a FROM 0 TO 360 STEP 30 DO
+  MoveL Offs(pMid,250*Cos(a),250*Sin(a),0), v500, fine, tVacuum;
+ENDFOR
+~~~
+~~~calc
+With 12 straight pieces: how far inside the circle is the middle of each piece? r × (1 − cos 15°) ¦ Med 12 raka bitar: hur långt innanför cirkeln ligger mitten av varje bit? r × (1 − cos 15°) = 8.5 ± 0.1 mm
+~~~
+? How do you get a spiral? ¦ Hur får du en spiral?
++ Let the radius grow a little for each step ¦ Låt radien växa lite för varje steg
+- Use MoveJ ¦ Använd MoveJ
+= Spirals are used when polishing and when searching for a hole. ¦ Spiraler används vid polering och när man letar efter ett hål.
+## zigzag | Cover a surface ¦ Täck en yta
+Painting, sanding and washing use a **zigzag**. The next row runs back in the other direction, otherwise half of the time is spent on returning. ¦ Målning, slipning och tvätt använder **sicksack**. Nästa rad går tillbaka åt andra hållet, annars går halva tiden åt till att köra tillbaka.
+~~~rap Four rows, 100 mm apart and 600 mm long. Every other row should go backwards. The function `i MOD 2` is 0 for even rows. ¦ Fyra rader med 100 mm mellanrum och 600 mm längd. Varannan rad ska gå baklänges. Funktionen `i MOD 2` är 0 för jämna rader.
+@point pC 1400 -300 500
+@goal Row 0 ends to the left ¦ Rad 0 slutar till vänster :: via 1400 300 500
+@goal Row 1 begins to the left ¦ Rad 1 börjar till vänster :: via 1500 300 500
+@goal Finishes to the right in the last row ¦ Slutar till höger på sista raden :: tcp 1700 -300 500
+@goal At most 7 seconds ¦ Högst 7 sekunder :: time 7
+FOR i FROM 0 TO 3 DO
+  MoveL Offs(pC,i*100,0,0), v600, fine, tVacuum;
+  MoveL Offs(pC,i*100,600,0), v600, fine, tVacuum;
+ENDFOR
+--- solution
+FOR i FROM 0 TO 3 DO
+  IF i MOD 2 = 0 THEN
+    MoveL Offs(pC,i*100,0,0), v600, fine, tVacuum;
+    MoveL Offs(pC,i*100,600,0), v600, fine, tVacuum;
+  ELSE
+    MoveL Offs(pC,i*100,600,0), v600, fine, tVacuum;
+    MoveL Offs(pC,i*100,0,0), v600, fine, tVacuum;
+  ENDIF
+ENDFOR
+~~~
+? A spray gun is 120 mm wide. Why are the rows only 60 mm apart? ¦ En sprutpistol är 120 mm bred. Varför ligger raderna bara 60 mm isär?
+- To use more paint ¦ För att använda mer färg
++ The paint is thinner at the edges, so the rows overlap to become even ¦ Färgen är tunnare i kanterna, så raderna överlappar för att bli jämna
+= Fifty percent overlap is a common starting value. ¦ Femtio procents överlapp är ett vanligt utgångsvärde.
+## joint-moves | Move the joints directly ¦ Rör lederna direkt
+`MoveAbsJ` gives the angle of every joint. The result is always the same posture, so it suits a home position. ¦ `MoveAbsJ` anger vinkeln för varje led. Resultatet blir alltid samma kroppsställning, så den passar för en hemposition.
+```
+CONST jointtarget jHome:=[[0,-10,20,0,60,0],[9E9,9E9,9E9,9E9,9E9,9E9]];
+MoveAbsJ jHome \NoEOffs, v1000, fine, tGripper;
+```
+~~~rap Turn the base in steps: 60°, 0° and −60°, with the other joints unchanged. The first is ready. ¦ Vrid basen i steg: 60°, 0° och −60°, med de andra lederna oförändrade. Den första är klar.
+@goal The middle position ¦ Mittläget :: via 1151.1 0 1126
+@goal The base finishes at −60° ¦ Basen slutar på −60° :: tcp 575.6 -996.9 1126
+@goal Three movements ¦ Tre rörelser :: code MoveAbsJ.*MoveAbsJ.*MoveAbsJ
+VAR jointtarget j:=[[60,0,20,0,0,0],[9E9,9E9,9E9,9E9,9E9,9E9]];
+MoveAbsJ j, v1000, fine, tVacuum;
+--- solution
+VAR jointtarget j:=[[60,0,20,0,0,0],[9E9,9E9,9E9,9E9,9E9,9E9]];
+MoveAbsJ j, v1000, fine, tVacuum;
+j.robax.rax_1 := 0;
+MoveAbsJ j, v1000, fine, tVacuum;
+j.robax.rax_1 := -60;
+MoveAbsJ j, v1000, fine, tVacuum;
+~~~
+? A point for MoveJ and one for MoveAbsJ. What is the difference? ¦ En punkt för MoveJ och en för MoveAbsJ. Vad är skillnaden?
++ A robtarget says where the **tool** should be, a jointtarget how the **joints** should be ¦ En robtarget säger var **verktyget** ska vara, en jointtarget hur **lederna** ska stå
+- There is none ¦ Det finns ingen
+= If the tool is changed, the robtarget follows with it. The jointtarget does not care. ¦ Byts verktyget följer robtarget med. Jointtarget bryr sig inte.
+## glue-bead | An even bead ¦ En jämn sträng
+Glue comes out at a certain amount per second. If the robot slows down in the corner the bead becomes thick there. Either keep the speed even, or let the pump follow the speed. ¦ Lim kommer ut med en viss mängd per sekund. Bromsar roboten i hörnet blir strängen tjock där. Antingen håller du farten jämn, eller så låter du pumpen följa farten.
+~~~calc
+The bead should be 3 mm wide and 2 mm high (as a rectangle), and the robot runs at 150 mm/s. How many ml per minute are needed? 1 ml = 1000 mm³ ¦ Strängen ska vara 3 mm bred och 2 mm hög (som en rektangel) och roboten kör 150 mm/s. Hur många ml per minut behövs? 1 ml = 1000 mm³ = 54 ± 0.1 ml/min
+How long does the bead around a square of 400 mm take? ¦ Hur lång tid tar strängen runt en kvadrat på 400 mm? = 10.7 ± 0.1 s
+~~~
+~~~sort Too thick | Too thin | Gaps ¦ För tjock | För tunn | Glipor
+The robot slows down in the corners ¦ Roboten bromsar i hörnen = 1
+Air in the hose ¦ Luft i slangen = 3
+The nozzle is partly blocked ¦ Munstycket är delvis igensatt = 2
+~~~
+? The valve needs 0.1 s to open. Speed 150 mm/s. What do you do? ¦ Ventilen behöver 0,1 s för att öppna. Fart 150 mm/s. Vad gör du?
+- Begin later ¦ Börjar senare
++ Open 15 mm before the start ¦ Öppnar 15 mm före starten
+= `TriggL` sends a signal at an exact distance or time before a point. ¦ `TriggL` skickar en signal på ett exakt avstånd eller en exakt tid före en punkt.
+## shorter-cycle | Make it faster without higher speed ¦ Gör det snabbare utan högre fart
+~~~rap The program works but takes too long. Reach 5 seconds. Hints: zones in the air, a lower height, and no unnecessary waiting. The speeds must not be raised. ¦ Programmet fungerar men tar för lång tid. Nå 5 sekunder. Ledtrådar: zoner i luften, lägre höjd och ingen onödig väntan. Farterna får inte höjas.
+@point pPick 1800 -500 200
+@point pPlace 1800 500 200
+@box A 1800 -500
+@goal The box has been moved ¦ Lådan är flyttad :: at A 1800 500 0
+@goal At most 5 seconds ¦ Högst 5 sekunder :: time 5
+@goal No speed above v1000 ¦ Ingen fart över v1000 :: nocode v(1[1-9]|[2-9]\d)\d\d|vmax
+@goal Finishes above the box ¦ Slutar ovanför lådan :: code pPlace[^;]*;\s*$
+MoveJ Offs(pPick,0,0,700), v1000, fine, tVacuum;
+MoveL pPick, v500, fine, tVacuum;
+Set doVacuum;
+WaitTime 1;
+MoveL Offs(pPick,0,0,700), v500, fine, tVacuum;
+MoveL Offs(pPlace,0,0,700), v1000, fine, tVacuum;
+MoveL pPlace, v500, fine, tVacuum;
+Reset doVacuum;
+WaitTime 1;
+MoveL Offs(pPlace,0,0,700), v500, fine, tVacuum;
+--- solution
+MoveJ Offs(pPick,0,0,200), v1000, z50, tVacuum;
+MoveL pPick, v500, fine, tVacuum;
+Set doVacuum;
+WaitDI diVacuumOK, 1;
+MoveL Offs(pPick,0,0,200), v1000, z50, tVacuum;
+MoveL Offs(pPlace,0,0,200), v1000, z50, tVacuum;
+MoveL pPlace, v500, fine, tVacuum;
+Reset doVacuum;
+WaitTime 0.2;
+MoveL Offs(pPlace,0,0,200), v1000, fine, tVacuum;
+~~~
+? Where is time usually lost? ¦ Var försvinner tiden oftast?
+- In the fast movements ¦ I de snabba rörelserna
++ In stops and waiting ¦ I stopp och väntan
+= Film the cycle and count the moments when nothing moves. ¦ Filma cykeln och räkna stunderna när inget rör sig.
++++ Frames and calibration ¦ Koordinatsystem och kalibrering
+## measure-the-tool | Measure the tool: TCP ¦ Mät upp verktyget: TCP
+The robot knows where its flange is, but not how long your tool is. Go to the **same fixed tip** from four different directions. Then the controller can calculate the TCP. ¦ Roboten vet var flänsen är, men inte hur långt ditt verktyg är. Gå till **samma fasta spets** från fyra olika håll. Då kan styrsystemet räkna ut TCP.
+~~~order Four-point method. ¦ Fyrpunktsmetoden.
+Fasten a sharp tip in the workspace ¦ Fäst en vass spets i arbetsområdet
+Go to the tip with the tool straight down and save point 1 ¦ Gå till spetsen med verktyget rakt ner och spara punkt 1
+Do the same from three clearly different angles ¦ Gör likadant från tre tydligt olika vinklar
+Let the controller calculate, and read the mean error ¦ Låt styrsystemet räkna och läs medelfelet
+Turn the tool around the tip and see that it stays in place ¦ Vrid verktyget runt spetsen och se att den står still
+~~~
+? The mean error is 4 mm. What do you do? ¦ Medelfelet är 4 mm. Vad gör du?
++ Redo it with larger differences in angle and more careful aiming ¦ Gör om med större skillnad i vinkel och noggrannare sikte
+- Accept it ¦ Godkänner det
+= Below half a millimetre is reasonable for most tools. ¦ Under en halv millimeter är rimligt för de flesta verktyg.
+## measure-the-table | Measure the table: work object ¦ Mät upp bordet: arbetsobjekt
+Three points are enough: two along the x axis and one on the y side. The controller then knows both where the table is and how it is turned. ¦ Tre punkter räcker: två längs x-axeln och en på y-sidan. Då vet styrsystemet både var bordet står och hur det är vridet.
+~~~py Calculate the angle of the table from the points x1 and x2 on its x axis, in degrees with two decimals. ¦ Räkna ut bordets vinkel från punkterna x1 och x2 på dess x-axel, i grader med två decimaler.
+import math
+
+def table_angle(x1, x2):
+    return 0
+
+print(table_angle((1000, 0), (1500, 10)))
+--- check
+EQ('table_angle((1000, 0), (1500, 10))', 1.15)
+EQ('table_angle((0, 0), (0, 100))', 90.0)
+EQ('table_angle((100, 100), (0, 100))', 180.0)
+--- solution
+import math
+
+def table_angle(x1, x2):
+    return round(math.degrees(math.atan2(x2[1] - x1[1], x2[0] - x1[0])), 2)
+
+print(table_angle((1000, 0), (1500, 10)))
+~~~
+~~~calc
+The angle is wrong by 0.1°. How large is the error 800 mm out on the table? ¦ Vinkeln är 0,1° fel. Hur stort blir felet 800 mm ut på bordet? = 1.4 ± 0.01 mm
+~~~
+? How far apart should the two x points be? ¦ Hur långt isär ska de två x-punkterna vara?
+- As close as possible ¦ Så nära som möjligt
++ As far as possible ¦ Så långt som möjligt
+= A small error in aiming then gives a small error in angle. ¦ Då ger ett litet siktfel ett litet vinkelfel.
+## move-with-wobj | Move a whole program ¦ Flytta ett helt program
+If all points belong to a work object you move the whole job by changing **one** value. ¦ Om alla punkter hör till ett arbetsobjekt flyttar du hela jobbet genom att ändra **ett** värde.
+~~~rap The points are given in `wTable`. The table has been moved: it is now at x = 1300, y = −200. Change only the work object. ¦ Punkterna är angivna i `wTable`. Bordet har flyttats: det står nu vid x = 1300, y = −200. Ändra bara arbetsobjektet.
+@point p1 0 0 400
+@point p2 400 0 400
+@point p3 400 400 400
+@goal The first corner ¦ Första hörnet :: via 1300 -200 400
+@goal The second ¦ Andra :: via 1700 -200 400
+@goal The third ¦ Tredje :: tcp 1700 200 400
+@goal The points are unchanged ¦ Punkterna är orörda :: nocode Offs
+PERS wobjdata wTable:=[FALSE,TRUE,"",[[1200,0,0],[1,0,0,0]],[[0,0,0],[1,0,0,0]]];
+PROC main()
+  MoveJ p1, v1000, fine, tVacuum \WObj:=wTable;
+  MoveL p2, v500, fine, tVacuum \WObj:=wTable;
+  MoveL p3, v500, fine, tVacuum \WObj:=wTable;
+ENDPROC
+--- solution
+PERS wobjdata wTable:=[FALSE,TRUE,"",[[1300,-200,0],[1,0,0,0]],[[0,0,0],[1,0,0,0]]];
+PROC main()
+  MoveJ p1, v1000, fine, tVacuum \WObj:=wTable;
+  MoveL p2, v500, fine, tVacuum \WObj:=wTable;
+  MoveL p3, v500, fine, tVacuum \WObj:=wTable;
+ENDPROC
+~~~
+? Somebody forgot `\WObj:=wTable` on one line. What happens? ¦ Någon glömde `\WObj:=wTable` på en rad. Vad händer?
++ That point is counted from the robot's base, perhaps far away or inside the robot ¦ Den punkten räknas från robotens bas, kanske långt bort eller inne i roboten
+- The robot asks ¦ Roboten frågar
+= Test new points at low speed, one line at a time. ¦ Prova nya punkter i låg fart, en rad i taget.
+## tool-load | Weight and centre of gravity ¦ Vikt och tyngdpunkt
+The robot calculates how strong the motors must be. If it does not know what the tool and part weigh it moves unevenly, wears more, and collision detection works poorly. ¦ Roboten räknar ut hur starka motorerna måste vara. Vet den inte vad verktyget och delen väger rör den sig ojämnt, slits mer, och kollisionsskyddet fungerar dåligt.
+~~~calc
+The gripper weighs 8 kg with its centre of gravity 100 mm from the flange. The part weighs 12 kg at 250 mm. Where is the common centre of gravity? ¦ Gripdonet väger 8 kg med tyngdpunkten 100 mm från flänsen. Delen väger 12 kg vid 250 mm. Var är den gemensamma tyngdpunkten? = 190 ± 0.5 mm
+What is the torque at the flange? g = 9.8 ¦ Vad blir momentet vid flänsen? g = 9,8 = 37.2 ± 0.2 Nm
+~~~
+? When should the program change load? ¦ När ska programmet byta last?
++ With `GripLoad` when the part is gripped and when it is released ¦ Med `GripLoad` när delen grips och när den släpps
+- Once a day ¦ En gång om dagen
+= `LoadIdentify` lets the robot weigh the tool by itself. ¦ `LoadIdentify` låter roboten själv väga verktyget.
+## repeat-or-exact | Repeatability and accuracy in figures ¦ Repeterbarhet och noggrannhet i siffror
+~~~py `iso_rp(points)`: the mean point first, then the distances to it. Return mean distance + 3 × the standard deviation of the distances (with n − 1), rounded to three decimals. That is roughly how ISO 9283 measures pose repeatability. ¦ `iso_rp(points)`: först medelpunkten, sedan avstånden till den. Returnera medelavståndet + 3 × avståndens standardavvikelse (med n − 1), avrundat till tre decimaler. Ungefär så mäter ISO 9283 repeterbarhet.
+import math, statistics
+
+def iso_rp(points):
+    return 0
+
+print(iso_rp([(0.01, 0), (-0.01, 0.02), (0, -0.02), (0.02, 0.01), (-0.02, -0.01)]))
+--- check
+EQ('iso_rp([(0.01, 0), (-0.01, 0.02), (0, -0.02), (0.02, 0.01), (-0.02, -0.01)])', 0.036)
+EQ('iso_rp([(1, 1), (1, 1), (1, 1)])', 0.0)
+EQ('iso_rp([(1, 0), (-1, 0), (0, 1), (0, -1)])', 1.0)
+--- solution
+import math, statistics
+
+def iso_rp(points):
+    mx = statistics.mean(p[0] for p in points)
+    my = statistics.mean(p[1] for p in points)
+    d = [math.hypot(x - mx, y - my) for x, y in points]
+    return round(statistics.mean(d) + 3 * statistics.stdev(d), 3)
+
+print(iso_rp([(0.01, 0), (-0.01, 0.02), (0, -0.02), (0.02, 0.01), (-0.02, -0.01)]))
+~~~
+? The data sheet says ±0.05 mm. What does it usually refer to? ¦ Databladet säger ±0,05 mm. Vad avser det oftast?
+- Accuracy ¦ Noggrannhet
++ Repeatability, in a warm robot under given conditions ¦ Repeterbarhet, i en varm robot under givna förhållanden
+= Accuracy can be ten times worse unless the robot has been specially calibrated. ¦ Noggrannheten kan vara tio gånger sämre om roboten inte är specialkalibrerad.
+## mastering | When the robot loses its zero ¦ När roboten tappar sin nolla
+Each joint has a **revolution counter** and calibration marks. If the battery runs out or a motor is changed the robot may no longer know its angles. ¦ Varje led har en **varvräknare** och kalibreringsmärken. Om batteriet tar slut eller en motor byts kan roboten sluta veta sina vinklar.
+~~~order The revolution counters are lost. ¦ Varvräknarna är borta.
+Move each joint by hand control to its calibration mark ¦ Kör varje led manuellt till sitt kalibreringsmärke
+Update the revolution counters ¦ Uppdatera varvräknarna
+Run slowly to a well-known test point ¦ Kör sakta till en välkänd testpunkt
+Compare with the earlier measurement and write it down ¦ Jämför med den tidigare mätningen och skriv upp den
+~~~
+? Why should every cell have a test point? ¦ Varför ska varje cell ha en testpunkt?
++ You see within a minute whether the robot still hits right ¦ Du ser på en minut om roboten fortfarande träffar rätt
+- It looks professional ¦ Det ser proffsigt ut
+= A tip on the table and one on the tool are enough. ¦ En spets på bordet och en på verktyget räcker.
+## after-a-crash | After a crash ¦ Efter en krock
+~~~order The gripper has hit the fixture. ¦ Gripdonet har slagit i fixturen.
+Stop, and check that nobody is hurt ¦ Stoppa, och kontrollera att ingen är skadad
+Take pictures and write down which line was running ¦ Ta bilder och skriv ner vilken rad som kördes
+Move the arm away slowly by hand control ¦ Kör undan armen sakta manuellt
+Check the tool, fasteners and cables for damage ¦ Kontrollera verktyg, fästen och kablar
+Test the TCP against the tip and the test point ¦ Prova TCP mot spetsen och testpunkten
+Correct the cause before production starts ¦ Rätta orsaken innan produktionen startar
+~~~
+? All points are now 3 mm wrong in the same direction **when the tool is turned the same way**. What is most likely? ¦ Alla punkter är nu 3 mm fel åt samma håll **när verktyget är vridet likadant**. Vad är troligast?
+- All points have moved ¦ Alla punkter har flyttat sig
++ The tool is bent: measure the TCP again ¦ Verktyget är böjt: mät om TCP
+= Never correct 200 points when one value is wrong. ¦ Rätta aldrig 200 punkter när ett värde är fel.

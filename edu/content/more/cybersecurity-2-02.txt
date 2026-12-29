@@ -1,0 +1,405 @@
++++ Safe websites ¦ Säkra webbplatser
+## owasp-overview | The usual holes ¦ De vanliga hålen
+~~~sort Broken access control | Injection | Misconfiguration ¦ Bristande åtkomstkontroll | Injektion | Felkonfiguration
+Change `?id=17` to `?id=18` and see another customer's order ¦ Byt `?id=17` mot `?id=18` och se en annan kunds beställning = 1
+Text in a search box is run as SQL ¦ Text i en sökruta körs som SQL = 2
+The folder `.git` can be downloaded ¦ Mappen `.git` går att ladda ner = 3
+Ordinary users can call `/admin/delete` ¦ Vanliga användare kan anropa `/admin/delete` = 1
+The factory password remains ¦ Fabrikslösenordet är kvar = 3
+~~~
+? The admin button is hidden for ordinary users. Is it enough? ¦ Adminknappen är dold för vanliga användare. Räcker det?
+- Yes ¦ Ja
++ No, the server must check at every call ¦ Nej, servern måste kontrollera vid varje anrop
+= A hidden button is still a door. ¦ En dold knapp är fortfarande en dörr.
+## check-ownership | Is it yours? ¦ Är den din?
+~~~py `get_order(user, id)`: return the order only if the user owns it or has the role "support". Otherwise raise `PermissionError`, with the **same** message whether the order does not exist or belongs to somebody else. ¦ `get_order(user, id)`: returnera ordern bara om användaren äger den eller har rollen "support". Annars lyft `PermissionError`, med **samma** meddelande oavsett om ordern saknas eller är någon annans.
+ORDERS = {17: {"owner": "kim", "item": "lamp"}, 18: {"owner": "robin", "item": "ring"}}
+
+def get_order(user, id):
+    return ORDERS[id]
+
+print(get_order({"name": "kim", "role": "user"}, 17))
+--- check
+kim, sup = {'name': 'kim', 'role': 'user'}, {'name': 'sam', 'role': 'support'}
+assert get_order(kim, 17)['item'] == 'lamp' and get_order(sup, 18)['item'] == 'ring'
+def msg(id):
+    try: get_order(kim, id)
+    except PermissionError as e: return str(e)
+    return 'let in'
+assert msg(18) != 'let in', "Kim should not see Robin's order"
+assert msg(18) == msg(99), 'The message reveals which orders exist'
+--- solution
+ORDERS = {17: {"owner": "kim", "item": "lamp"}, 18: {"owner": "robin", "item": "ring"}}
+
+def get_order(user, id):
+    order = ORDERS.get(id)
+    if order is None or (order["owner"] != user["name"] and user["role"] != "support"):
+        raise PermissionError("no such order")
+    return order
+
+print(get_order({"name": "kim", "role": "user"}, 17))
+~~~
+? Why the same message? ¦ Varför samma meddelande?
++ Otherwise one can count how many orders there are ¦ Annars går det att räkna hur många beställningar som finns
+- It is shorter ¦ Det är kortare
+= Small answers leak too. ¦ Små svar läcker också.
+## sql-injection-defence | Text is not code ¦ Text är inte kod
+~~~py The function is unsafe. Repair it so that all names work, even `O'Brien`, and nothing is run as SQL. ¦ Funktionen är osäker. Laga den så att alla namn fungerar, även `O'Brien`, och inget körs som SQL.
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("CREATE TABLE users (name TEXT, city TEXT); INSERT INTO users VALUES ('Kim','Lund'),('O''Brien','Cork');")
+
+def find(name):
+    return db.execute(f"SELECT city FROM users WHERE name = '{name}'").fetchall()
+
+print(find("Kim"))
+--- check
+EQ('find("Kim")', [('Lund',)])
+EQ('find("O\'Brien")', [('Cork',)])
+EQ('find("\' OR 1=1 --")', [])
+--- solution
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("CREATE TABLE users (name TEXT, city TEXT); INSERT INTO users VALUES ('Kim','Lund'),('O''Brien','Cork');")
+
+def find(name):
+    return db.execute("SELECT city FROM users WHERE name = ?", (name,)).fetchall()
+
+print(find("Kim"))
+~~~
+? "We remove all quotation marks instead." What is wrong? ¦ "Vi tar bort alla citattecken i stället." Vad är fel?
+- Nothing ¦ Inget
++ O'Brien cannot register, and there are other ways in ¦ O'Brien kan inte registrera sig, och det finns andra vägar in
+= Keep code and data apart, do not wash. ¦ Håll isär kod och data, tvätta inte.
+## xss-defence | Show text as text ¦ Visa text som text
+~~~py `comment(name, text)` should give `<p><b>name</b>: text</p>`, where everything from the user is shown as text. ¦ `comment(name, text)` ska ge `<p><b>namn</b>: text</p>`, där allt från användaren visas som text.
+import html
+
+def comment(name, text):
+    return f"<p><b>{name}</b>: {text}</p>"
+
+print(comment("Kim", "1 < 2 & <script>alert(1)</script>"))
+--- check
+EQ('comment("Kim", "hi")', '<p><b>Kim</b>: hi</p>')
+EQ('comment("Kim", "1 < 2 & <i>x</i>")', '<p><b>Kim</b>: 1 &lt; 2 &amp; &lt;i&gt;x&lt;/i&gt;</p>')
+assert '<script' not in comment('<script>', 'x'), 'The name also comes from the user'
+--- solution
+import html
+
+def comment(name, text):
+    return f"<p><b>{html.escape(name)}</b>: {html.escape(text)}</p>"
+
+print(comment("Kim", "1 < 2 & <script>alert(1)</script>"))
+~~~
+~~~sort Safe | Dangerous ¦ Säkert | Farligt
+`element.textContent = text` = 1
+`element.innerHTML = text` = 2
+A template that escapes by itself ¦ En mall som gör om tecken av sig själv = 1
+~~~
+? Whom does the script harm? ¦ Vem skadar skriptet?
++ The next visitor who reads the comment ¦ Nästa besökare som läser kommentaren
+- The one who wrote it ¦ Den som skrev det
+= It runs with the visitor's login. ¦ Det körs med besökarens inloggning.
+## csrf-and-cookies | Whose click was it? ¦ Vems klick var det?
+~~~sort `HttpOnly` | `Secure` | `SameSite`
+JavaScript cannot read the cookie ¦ JavaScript kan inte läsa kakan = 1
+The cookie is only sent over https ¦ Kakan skickas bara över https = 2
+The cookie does not come along from other sites ¦ Kakan följer inte med från andra webbplatser = 3
+~~~
+~~~py Build the header: `cookie(name, value)` should give `name=value; Path=/; HttpOnly; Secure; SameSite=Lax`, and raise `ValueError` if the value contains a semicolon or line break. ¦ Bygg huvudet: `cookie(name, value)` ska ge `name=value; Path=/; HttpOnly; Secure; SameSite=Lax`, och lyfta `ValueError` om värdet innehåller semikolon eller radbrytning.
+def cookie(name, value):
+    return f"{name}={value}"
+
+print(cookie("session", "a1b2"))
+--- check
+EQ('cookie("session", "a1b2")', 'session=a1b2; Path=/; HttpOnly; Secure; SameSite=Lax')
+RAISES('cookie("a", "b; Domain=evil")', ValueError)
+RAISES('cookie("a", "b\\nX: y")', ValueError)
+--- solution
+def cookie(name, value):
+    if any(c in value for c in ";\r\n"):
+        raise ValueError("bad value")
+    return f"{name}={value}; Path=/; HttpOnly; Secure; SameSite=Lax"
+
+print(cookie("session", "a1b2"))
+~~~
+? A false page contains a hidden form that sends "transfer 5 000" to your bank. What stops it? ¦ En falsk sida har ett dolt formulär som skickar "överför 5 000" till din bank. Vad stoppar det?
+- The padlock ¦ Hänglåset
++ SameSite cookies and a secret token in the bank's own form ¦ SameSite-kakor och en hemlig token i bankens eget formulär
+= The attack is called CSRF. ¦ Angreppet heter CSRF.
+## security-headers | Headers that help ¦ Huvuden som hjälper
+~~~sort HSTS | CSP | X-Frame-Options / frame-ancestors
+Always use https on this site ¦ Använd alltid https på den här sajten = 1
+Only scripts from these addresses may run ¦ Bara skript från de här adresserna får köras = 2
+Nobody may show the page inside their own ¦ Ingen får visa sidan inuti sin egen = 3
+~~~
+~~~sh Which headers are missing? ¦ Vilka huvuden saknas?
+@cmd curl -(?:sI|I|Is|s -I|I -s) https://shop\.example/?
+HTTP/2 200
+content-type: text/html
+strict-transport-security: max-age=31536000
+x-powered-by: PHP/7.2.1
+@goal Fetch only the headers: `curl -sI https://shop.example` ¦ Hämta bara huvudena: `curl -sI https://shop.example` :: out strict-transport-security
+@goal One header reveals too much. Show only that line ¦ Ett huvud avslöjar för mycket. Visa bara den raden :: only x-powered-by: PHP/7.2.1
+@solution
+curl -sI https://shop.example
+curl -sI https://shop.example | grep powered
+~~~
+? Which is worst here? ¦ Vad är värst här?
++ PHP 7.2 no longer gets security updates ¦ PHP 7.2 får inte längre säkerhetsuppdateringar
+- That the version is visible ¦ Att versionen syns
+= Hiding the number helps little. Upgrading helps. ¦ Att dölja numret hjälper lite. Att uppgradera hjälper.
+## file-upload-safety | Files from strangers ¦ Filer från främlingar
+~~~py `accept(name, data)`: allow only .png and .jpg, at most 2 000 000 bytes, and only if the first bytes agree (PNG: `\x89PNG`, JPG: `\xff\xd8\xff`). ¦ `accept(name, data)`: tillåt bara .png och .jpg, högst 2 000 000 byte, och bara om de första byten stämmer (PNG: `\x89PNG`, JPG: `\xff\xd8\xff`).
+def accept(name, data):
+    return ".png" in name or ".jpg" in name
+
+print(accept("cat.png", b"\x89PNG..."), accept("cat.png.php", b"<?php"))
+--- check
+EQ('accept("cat.png", b"\\x89PNG...")', True)
+EQ('accept("CAT.JPG", b"\\xff\\xd8\\xff..")', True)
+EQ('accept("cat.png.php", b"\\x89PNG")', False)
+EQ('accept("cat.png", b"<?php")', False)
+EQ('accept("cat.png", b"\\x89PNG" + b"0" * 2_000_000)', False)
+--- solution
+START = {".png": b"\x89PNG", ".jpg": b"\xff\xd8\xff"}
+
+def accept(name, data):
+    start = START.get(name.lower()[-4:])
+    return start is not None and len(data) <= 2_000_000 and data.startswith(start)
+
+print(accept("cat.png", b"\x89PNG..."), accept("cat.png.php", b"<?php"))
+~~~
+~~~sort Also do | Never do ¦ Gör också | Gör aldrig
+Give the file a new random name ¦ Ge filen ett nytt slumpat namn = 1
+Store outside the web root, or in a separate store ¦ Spara utanför webbroten, eller i en egen lagring = 1
+Use the name from the user as a path ¦ Använd namnet från användaren som sökväg = 2
+~~~
+? The name is `../../index.php`. What does the attacker want? ¦ Namnet är `../../index.php`. Vad vill angriparen?
+- A nice picture ¦ En fin bild
++ To write over your own file ¦ Skriva över din egen fil
+= That is why the server chooses the name. ¦ Därför väljer servern namnet.
++++ Write safe code ¦ Skriv säker kod
+## validate-input | Say what is allowed ¦ Säg vad som är tillåtet
+~~~py Write `age(text)`: whole numbers 0–130 as int, otherwise `ValueError`. Blanks around are all right. ¦ Skriv `age(text)`: heltal 0–130 som int, annars `ValueError`. Blanksteg runt om är okej.
+def age(text):
+    return int(text)
+
+print(age(" 42 "))
+--- check
+EQ('age(" 42 ")', 42)
+RAISES('age("-1")', ValueError)
+RAISES('age("131")', ValueError)
+RAISES('age("4_2")', ValueError)
+RAISES('age("")', ValueError)
+--- solution
+import re
+
+def age(text):
+    if not re.fullmatch(r"[0-9]{1,3}", text.strip()):
+        raise ValueError("write a whole number")
+    n = int(text)
+    if n > 130:
+        raise ValueError("0–130")
+    return n
+
+print(age(" 42 "))
+~~~
+~~~sort Allow list | Block list ¦ Tillåtlista | Blocklista
+Only a–z and 0–9 ¦ Bara a–z och 0–9 = 1
+Everything except `<script>` ¦ Allt utom `<script>` = 2
+~~~
+? Which kind of list is stronger? ¦ Vilken sorts lista är starkast?
++ The one that says what is permitted ¦ Den som säger vad som är tillåtet
+- The one that lists everything dangerous ¦ Den som räknar upp allt farligt
+= You can never think of everything dangerous. ¦ Du kan aldrig komma på allt farligt.
+## command-injection | Run programs safely ¦ Kör program säkert
+~~~py `ping_command(host)` should give a **list** for `subprocess.run`, and only accept host names with letters, digits, hyphens and dots that do not begin with a hyphen. ¦ `ping_command(host)` ska ge en **lista** till `subprocess.run`, och bara godta värdnamn med bokstäver, siffror, bindestreck och punkter som inte börjar med bindestreck.
+def ping_command(host):
+    return "ping -c 1 " + host
+
+print(ping_command("shop.example"))
+--- check
+EQ('ping_command("shop.example")', ['ping', '-c', '1', 'shop.example'])
+RAISES('ping_command("a; rm -rf x")', ValueError)
+RAISES('ping_command("-f")', ValueError)
+RAISES('ping_command("")', ValueError)
+--- solution
+import re
+
+def ping_command(host):
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.-]*", host):
+        raise ValueError("bad host name")
+    return ["ping", "-c", "1", host]
+
+print(ping_command("shop.example"))
+~~~
+? Why a list instead of a line of text? ¦ Varför en lista i stället för en textrad?
+- It is prettier ¦ Det är snyggare
++ No shell interprets the characters `;`, `|` and `$` ¦ Inget skal tolkar tecknen `;`, `|` och `$`
+= Never `shell=True` with text from a user. ¦ Aldrig `shell=True` med text från en användare.
+## sessions-done-right | Log in and stay logged in ¦ Logga in och förbli inloggad
+~~~py Write `Sessions(length)`: `new(user, now)` gives a random id of at least 32 characters, `user(id, now)` gives the user or `None` if unknown or too old, `end(id)` logs out. ¦ Skriv `Sessions(length)`: `new(user, now)` ger ett slumpat id på minst 32 tecken, `user(id, now)` ger användaren eller `None` om okänt eller för gammalt, `end(id)` loggar ut.
+import random
+
+class Sessions:
+    def __init__(self, length):
+        self.length, self.data = length, {}
+    def new(self, user, now):
+        id = str(random.randint(1, 1000))
+        self.data[id] = (user, now)
+        return id
+    def user(self, id, now):
+        return self.data[id][0]
+    def end(self, id):
+        pass
+
+s = Sessions(60)
+print(s.new("kim", 0))
+--- check
+s = Sessions(60); a, b = s.new('kim', 0), s.new('kim', 0)
+assert len(a) >= 32 and a != b, 'Too short or not random'
+assert s.user(a, 59) == 'kim' and s.user(a, 61) is None and s.user('guess', 0) is None
+s.end(b); assert s.user(b, 1) is None
+USES('secrets')
+--- solution
+import secrets
+
+class Sessions:
+    def __init__(self, length):
+        self.length, self.data = length, {}
+    def new(self, user, now):
+        id = secrets.token_urlsafe(32)
+        self.data[id] = (user, now)
+        return id
+    def user(self, id, now):
+        user, start = self.data.get(id, (None, 0))
+        return user if user and now - start <= self.length else None
+    def end(self, id):
+        self.data.pop(id, None)
+
+s = Sessions(60)
+print(s.new("kim", 0))
+~~~
+? Why not `random`? ¦ Varför inte `random`?
++ Its numbers can be predicted. `secrets` is made for this ¦ Dess tal går att förutse. `secrets` är gjort för detta
+- It is slow ¦ Den är långsam
+= Also give a new id at login. ¦ Ge också ett nytt id vid inloggning.
+## limit-login-attempts | Slow down the guesser ¦ Bromsa den som gissar
+~~~py `Limiter(max, window)`: `allow(who, now)` gives False when there have already been `max` attempts by `who` in the last `window` seconds. Refused attempts are not counted. ¦ `Limiter(max, window)`: `allow(who, now)` ger False när `who` redan har gjort `max` försök de senaste `window` sekunderna. Nekade försök räknas inte.
+class Limiter:
+    def __init__(self, max, window):
+        self.max, self.window = max, window
+    def allow(self, who, now):
+        return True
+
+l = Limiter(3, 60)
+print([l.allow("a", t) for t in (0, 1, 2, 3, 61)])
+--- check
+l = Limiter(3, 60)
+g = [l.allow('a', t) for t in (0, 1, 2, 3, 61)]
+assert g == [True, True, True, False, True], g
+assert l.allow('b', 3) is True, 'Others should not be affected'
+--- solution
+class Limiter:
+    def __init__(self, max, window):
+        self.max, self.window, self.seen = max, window, {}
+    def allow(self, who, now):
+        times = [t for t in self.seen.get(who, []) if now - t < self.window]
+        ok = len(times) < self.max
+        self.seen[who] = times + [now] if ok else times
+        return ok
+
+l = Limiter(3, 60)
+print([l.allow("a", t) for t in (0, 1, 2, 3, 61)])
+~~~
+? You lock the account for good after three wrong guesses. What can an attacker do? ¦ Du låser kontot för gott efter tre felgissningar. Vad kan en angripare göra?
+- Nothing ¦ Inget
++ Lock out everybody on purpose ¦ Låsa ute alla med flit
+= Slow down instead, and require two steps. ¦ Bromsa i stället, och kräv två steg.
+## secrets-in-git | A secret in the history ¦ En hemlighet i historiken
+~~~sh Search for secrets before you push. ¦ Sök efter hemligheter innan du pushar.
+@file /home/student/app/config.py
+DEBUG = False
+API_KEY = "demo-key-123456"
+@file /home/student/app/main.py
+import config
+print("start")
+@goal Search all files in `app` for `KEY` ¦ Sök i alla filer i `app` efter `KEY` :: out demo-key-123456
+@goal Replace the line so that `config.py` no longer contains the key ¦ Byt raden så att `config.py` inte längre innehåller nyckeln :: lacks app/config.py demo-key-123456
+@goal The file should instead read `API_KEY` with `os.environ` ¦ Filen ska i stället läsa `API_KEY` med `os.environ` :: has app/config.py os.environ
+@solution
+grep -r KEY app
+sed -i 's/API_KEY = .*/API_KEY = os.environ["API_KEY"]/' app/config.py
+cat app/config.py
+~~~
+? The key was already in a commit that was pushed. What is most important? ¦ Nyckeln fanns redan i en commit som pushats. Vad är viktigast?
++ Change the key at the provider at once ¦ Byta nyckeln hos leverantören direkt
+- Delete the line in a new commit ¦ Ta bort raden i en ny commit
+= The history remains, and robots find keys within minutes. ¦ Historiken är kvar, och robotar hittar nycklar inom minuter.
+## dependencies-risk | Other people's code ¦ Andras kod
+~~~py Compare versions as numbers. `vulnerable(installed, warnings)`: warnings are (package, fixed in). Return those with a lower version, sorted. ¦ Jämför versioner som tal. `vulnerable(installed, warnings)`: varningar är (paket, rättat i). Returnera dem med lägre version, sorterade.
+def vulnerable(installed, warnings):
+    return [p for p, fixed in warnings if installed.get(p, "") < fixed]
+
+I = {"web": "2.10.0", "yaml": "5.3", "img": "9.0.1"}
+W = [("web", "2.9.4"), ("yaml", "5.4"), ("xml", "1.0")]
+print(vulnerable(I, W))
+--- check
+EQ('vulnerable(I, W)', ['yaml'])
+EQ('vulnerable({"a": "1.10"}, [("a", "1.9")])', [])
+EQ('vulnerable({"b": "1.0", "a": "1.0"}, [("b", "2.0"), ("a", "2.0")])', ['a', 'b'])
+--- solution
+def vulnerable(installed, warnings):
+    def v(text):
+        return tuple(int(x) for x in text.split("."))
+    return sorted(p for p, fixed in warnings if p in installed and v(installed[p]) < v(fixed))
+
+I = {"web": "2.10.0", "yaml": "5.3", "img": "9.0.1"}
+W = [("web", "2.9.4"), ("yaml", "5.4"), ("xml", "1.0")]
+print(vulnerable(I, W))
+~~~
+? You are going to install `reqeusts`. What do you notice? ¦ Du ska installera `reqeusts`. Vad märker du?
+- Nothing ¦ Inget
++ The name is misspelled: such packages may be traps ¦ Namnet är felstavat: sådana paket kan vara fällor
+= Called typosquatting. Copy the name from the official page. ¦ Kallas typosquatting. Kopiera namnet från den officiella sidan.
+## review-code-for-security | Review with different eyes ¦ Granska med andra ögon
+```
+def download(request):
+    name = request.args["file"]
+    return open("/srv/reports/" + name).read()
+```
+~~~sort A real fault | Not a security fault ¦ Ett riktigt fel | Inget säkerhetsfel
+`name` can be `../../etc/passwd` ¦ `name` kan vara `../../etc/passwd` = 1
+Nobody checks who is logged in ¦ Ingen kontrollerar vem som är inloggad = 1
+The variable is called `name` ¦ Variabeln heter `name` = 2
+~~~
+~~~py Write a safe `path(name)`: return the full path as text if it is inside `/srv/reports`, otherwise raise `ValueError`. Use `posixpath`. ¦ Skriv en säker `path(name)`: returnera hela sökvägen som text om den ligger i `/srv/reports`, lyft annars `ValueError`. Använd `posixpath`.
+import posixpath
+ROOT = "/srv/reports"
+
+def path(name):
+    return ROOT + "/" + name
+
+print(path("2026/may.pdf"))
+--- check
+EQ('path("2026/may.pdf")', '/srv/reports/2026/may.pdf')
+RAISES('path("../../etc/passwd")', ValueError)
+RAISES('path("/etc/passwd")', ValueError)
+RAISES('path("../reports-secret/x")', ValueError)
+--- solution
+import posixpath
+ROOT = "/srv/reports"
+
+def path(name):
+    full = posixpath.normpath(posixpath.join(ROOT, name))
+    if not full.startswith(ROOT + "/"):
+        raise ValueError("outside the folder")
+    return full
+
+print(path("2026/may.pdf"))
+~~~
+? With real files something more is needed. What? ¦ Med riktiga filer behövs något mer. Vad?
++ Resolve symbolic links with `realpath` before the check ¦ Följ symboliska länkar med `realpath` före kontrollen
+- Capital letters ¦ Versaler
+= A link inside the folder can point out of it. ¦ En länk inne i mappen kan peka ut ur den.

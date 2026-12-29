@@ -1,0 +1,199 @@
++++ Fraud and deception ¦ Bedrägeri och lurendrejeri
+## feelings-as-tools | They play on feelings ¦ De spelar på känslor
+~~~sort Haste | Fear | Curiosity | Kindness ¦ Brådska | Rädsla | Nyfikenhet | Snällhet
+"Answer within 30 minutes" ¦ "Svara inom 30 minuter" = 1
+"Your account will be closed and reported to the police" ¦ "Ditt konto stängs och polisanmäls" = 2
+"Is it you in this video?" ¦ "Är det du i den här videon?" = 3
+"Mum, my phone is broken, can you help me?" ¦ "Mamma, min mobil är trasig, kan du hjälpa mig?" = 4
+~~~
+? What is the best single defence? ¦ Vad är det bästa enskilda försvaret?
++ Take a pause, and contact the person in a way you already know ¦ Ta en paus, och kontakta personen på ett sätt du redan känner till
+- Be technically skilled ¦ Vara tekniskt skicklig
+= Experts are deceived too when they are in a hurry. ¦ Även experter blir lurade när de har bråttom.
+## read-the-address | Read the address from the right ¦ Läs adressen från höger
+The owner is what stands just before the first single slash: `login.bank.se.example.com/start` belongs to **example.com**. ¦ Ägaren är det som står precis före det första enkla snedstrecket: `login.bank.se.example.com/start` tillhör **example.com**.
+~~~fill Who owns the address? ¦ Vem äger adressen?
+`https://bank.se/login` = bank.se
+`https://bank.se.kontroll.example/login` = kontroll.example
+`https://help.shop.example/bank.se` = shop.example
+~~~
+~~~py Write `owner(url)`: the last two parts of the host name (enough for .se and .com). ¦ Skriv `owner(url)`: de två sista delarna av värdnamnet (räcker för .se och .com).
+from urllib.parse import urlsplit
+
+def owner(url):
+    return url
+
+print(owner("https://bank.se.kontroll.example/login"))
+--- check
+EQ('owner("https://bank.se.kontroll.example/login")', 'kontroll.example')
+EQ('owner("https://bank.se/x")', 'bank.se')
+EQ('owner("https://bank.se@evil.example/")', 'evil.example')
+--- solution
+from urllib.parse import urlsplit
+
+def owner(url):
+    return ".".join(urlsplit(url).hostname.split(".")[-2:])
+
+print(owner("https://bank.se.kontroll.example/login"))
+~~~
+? The link text says "bank.se". Is that where it goes? ¦ Länktexten är "bank.se". Är det dit den leder?
+- Yes ¦ Ja
++ Not necessarily: the text and the address are two things ¦ Inte säkert: texten och adressen är två olika saker
+= Hold the pointer over it, or press and hold on the phone. ¦ Håll pekaren över, eller tryck länge på mobilen.
+## qr-and-sms-traps | QR codes and text messages ¦ QR-koder och sms
+~~~sort Suspicious | Normal ¦ Misstänkt | Normalt
+A sticker with a QR code pasted over the car park's own ¦ En klisterlapp med QR-kod ovanpå parkeringens egen = 1
+"Your parcel is waiting, pay 19 kr" when you have not ordered anything ¦ "Ditt paket väntar, betala 19 kr" när du inte har beställt något = 1
+A QR code on the menu that opens the menu ¦ En QR-kod på menyn som öppnar menyn = 2
+~~~
+? A false text message appears in the same thread as the bank's real ones. How is that possible? ¦ Ett falskt sms hamnar i samma tråd som bankens riktiga. Hur är det möjligt?
++ The sender's name can be forged, and the phone sorts by name ¦ Avsändarnamnet kan förfalskas, och telefonen sorterar efter namn
+- The bank has been hacked ¦ Banken är hackad
+= So never trust the thread. ¦ Lita därför aldrig på tråden.
+## fake-shops | False shops ¦ Falska butiker
+~~~do Check a shop in three minutes ¦ Kontrollera en butik på tre minuter
+- Is there a company name and a corporate identity number? Look it up ¦ Finns företagsnamn och organisationsnummer? Slå upp det
+- How old is the domain? ¦ Hur gammal är domänen?
+- What do others say, on pages other than the shop's own? ¦ Vad säger andra, på andra sidor än butikens egen?
+- Is the price unreasonably low? ¦ Är priset orimligt lågt?
+- Can you pay by card or invoice? ¦ Går det att betala med kort eller faktura?
+~~~
+? The shop has a padlock and https. Is it honest? ¦ Butiken har hänglås och https. Är den ärlig?
+- Yes ¦ Ja
++ The padlock only says that the line is protected, not who is at the other end ¦ Hänglåset säger bara att linjen är skyddad, inte vem som är i andra änden
+= Fraudsters have padlocks too. ¦ Bedragare har också hänglås.
+## deepfakes | Voices and pictures can be made ¦ Röster och bilder kan tillverkas
+~~~sort Check like this | Not enough ¦ Kontrollera så | Räcker inte
+Call back on a number you already have ¦ Ring upp på ett nummer du redan har = 1
+Agree on a family word ¦ Kom överens om ett familjeord = 1
+The voice sounded right ¦ Rösten lät rätt = 2
+The picture had no visible faults ¦ Bilden hade inga synliga fel = 2
+~~~
+? Your boss on a video call asks for a secret payment. What do you do? ¦ Din chef i ett videosamtal ber om en hemlig betalning. Vad gör du?
++ Follow the usual routine with two people, whoever asks ¦ Följer den vanliga rutinen med två personer, vem som än frågar
+- Pay, you saw the face ¦ Betalar, du såg ansiktet
+= A good routine protects both the boss and you. ¦ En bra rutin skyddar både chefen och dig.
+## invoice-fraud | The false invoice ¦ Den falska fakturan
+~~~order The supplier "has changed account number". ¦ Leverantören "har bytt kontonummer".
+Do not change anything yet ¦ Ändra ingenting än
+Call the supplier on the number in **your** register ¦ Ring leverantören på numret i **ditt** register
+Let a colleague confirm the change ¦ Låt en kollega bekräfta ändringen
+Make the change and note who, when and how ¦ Gör ändringen och anteckna vem, när och hur
+~~~
+? The mail came from the supplier's real address. Is it genuine? ¦ Mejlet kom från leverantörens riktiga adress. Är det äkta?
+- Yes ¦ Ja
++ Not certainly: their mailbox may have been taken over ¦ Inte säkert: deras brevlåda kan ha tagits över
+= The most expensive frauds come from real mailboxes. ¦ De dyraste bedrägerierna kommer från riktiga brevlådor.
+## report-it | Tell, quickly and without shame ¦ Berätta, snabbt och utan skam
+~~~sort Tell IT | Block at the bank | Report to the police ¦ Säg till IT | Spärra hos banken | Polisanmäl
+You clicked a link at work ¦ Du klickade på en länk på jobbet = 1
+You gave out the card number ¦ Du lämnade ut kortnumret = 2
+You have lost money ¦ Du har förlorat pengar = 3
+~~~
+? A colleague clicked and tells you. What do you say first? ¦ En kollega klickade och berättar. Vad säger du först?
+- How could you? ¦ Hur kunde du?
++ Good that you told me at once ¦ Bra att du sa till direkt
+= The reaction decides whether the next one dares to tell. ¦ Reaktionen avgör om nästa person vågar berätta.
++++ Privacy ¦ Integritet
+## your-digital-footprint | Your footprints ¦ Dina fotspår
+~~~do Look for yourself ¦ Sök på dig själv
+- Your name in a search engine, in a private window ¦ Ditt namn i en sökmotor, i ett privat fönster
+- Your old user names ¦ Dina gamla användarnamn
+- What can strangers see on your social media? ¦ Vad kan främlingar se på dina sociala medier?
+- Remove one account you no longer use ¦ Ta bort ett konto du inte längre använder
+~~~
+~~~sort Harmless alone | Sensitive together ¦ Ofarligt ensamt | Känsligt ihop
+Favourite colour ¦ Favoritfärg = 1
+Address + "away for three weeks" ¦ Adress + "borta i tre veckor" = 2
+Date of birth + mother's maiden name ¦ Födelsedatum + mammas flicknamn = 2
+~~~
+? What do you answer to a security question such as "first pet"? ¦ Vad svarar du på en säkerhetsfråga som "första husdjuret"?
++ A random answer, saved in the password manager ¦ Ett slumpat svar, sparat i lösenordshanteraren
+- The truth ¦ Sanningen
+= The truth is often on Facebook. ¦ Sanningen finns ofta på Facebook.
+## cookies-and-tracking | Who follows you? ¦ Vem följer dig?
+~~~sort Needed | Tracking ¦ Behövs | Spårning
+Remember that you are logged in ¦ Minnas att du är inloggad = 1
+Keep the shopping basket ¦ Hålla reda på varukorgen = 1
+The same advertisement on ten different sites ¦ Samma annons på tio olika sidor = 2
+~~~
+? What does a private window hide? ¦ Vad döljer ett privat fönster?
+- Everything ¦ Allt
++ The history on your own computer, not from the network or the site ¦ Historiken på din egen dator, inte för nätverket eller webbplatsen
+= The employer, the operator and the site can still see. ¦ Arbetsgivaren, operatören och sajten kan fortfarande se.
+## app-permissions | What may the app do? ¦ Vad får appen göra?
+~~~sort Reasonable | Strange ¦ Rimligt | Konstigt
+The map wants your location while you use it ¦ Kartan vill ha din plats medan du använder den = 1
+The torch wants your contacts ¦ Ficklampan vill ha dina kontakter = 2
+The camera app wants the camera ¦ Kameraappen vill ha kameran = 1
+The game wants to read your text messages ¦ Spelet vill läsa dina sms = 2
+~~~
+~~~do Go through the phone ¦ Gå igenom telefonen
+- Which apps always have your location? ¦ Vilka appar har alltid din plats?
+- Which have the microphone? ¦ Vilka har mikrofonen?
+- Remove apps you have not used for six months ¦ Ta bort appar du inte använt på ett halvår
+~~~
+? You say no to a permission and the app stops working. What does that tell you? ¦ Du säger nej till en behörighet och appen slutar fungera. Vad säger det?
++ Either it was really needed, or the app wants more than you want to give. Choose another ¦ Antingen behövdes den, eller så vill appen ha mer än du vill ge. Välj en annan
+- You must say yes ¦ Du måste säga ja
+= You decide. ¦ Du bestämmer.
+## hidden-data-in-photos | The picture tells more ¦ Bilden berättar mer
+~~~sh Look at the hidden information in a picture and remove it. ¦ Titta på bildens dolda information och ta bort den.
+@file /home/student/cat.jpg
+JPEG picture
+@cmd exiftool cat\.jpg
+Camera Model   : Phone 12
+Create Date    : 2026:07:02 09:14:55
+GPS Position   : 59.33 N, 18.06 E
+@cmd exiftool -all= cat\.jpg
+    1 image files updated
+@cmd exiftool cat\.jpg | after exiftool -all=
+File Name      : cat.jpg
+@goal Show the information: `exiftool cat.jpg` ¦ Visa informationen: `exiftool cat.jpg` :: out GPS Position
+@goal Remove everything: `exiftool -all= cat.jpg` ¦ Ta bort allt: `exiftool -all= cat.jpg` :: out 1 image files updated
+@solution
+exiftool cat.jpg
+exiftool -all= cat.jpg
+~~~
+? You sell a bicycle and publish a picture taken at home. What may be revealed? ¦ Du säljer en cykel och lägger ut en bild tagen hemma. Vad kan avslöjas?
+- Nothing ¦ Inget
++ Where you live, if the position remains in the file ¦ Var du bor, om positionen är kvar i filen
+= Many services remove it, but not all, and not in e-mail. ¦ Många tjänster tar bort den, men inte alla, och inte i e-post.
+## your-rights-gdpr | Your rights ¦ Dina rättigheter
+~~~sort Right of access | Rectification | Erasure | Portability ¦ Tillgång | Rättelse | Radering | Flytt
+"What have you saved about me?" ¦ "Vad har ni sparat om mig?" = 1
+"My address is wrong" ¦ "Min adress är fel" = 2
+"Remove my old account" ¦ "Ta bort mitt gamla konto" = 3
+"Give me my data in a file, I am switching service" ¦ "Ge mig min data i en fil, jag byter tjänst" = 4
+~~~
+~~~fill Answer. ¦ Svara.
+Within how many months must they normally answer? ¦ Inom hur många månader ska de normalt svara? = 1|one|en|1 month|en månad
+Which Swedish authority supervises? (abbreviation) ¦ Vilken svensk myndighet har tillsyn? (förkortning) = IMY
+~~~
+? A shop refuses to delete an old invoice. May they? ¦ En butik vägrar radera en gammal faktura. Får de det?
++ Yes, accounting law requires that it is kept for some years ¦ Ja, bokföringslagen kräver att den sparas i några år
+- No ¦ Nej
+= The rights have limits in other laws. ¦ Rättigheterna har gränser i andra lagar.
+## children-online | Children on the internet ¦ Barn på nätet
+~~~do Talk together ¦ Prata tillsammans
+- What do you do for fun online? Let the child show ¦ Vad gör du för roligt på nätet? Låt barnet visa
+- What feels wrong, and whom do you tell? ¦ Vad känns fel, och vem berättar du för?
+- Which pictures do we share of each other, and do we ask first? ¦ Vilka bilder delar vi av varandra, och frågar vi först?
+- Agree on one rule that also applies to adults ¦ Kom överens om en regel som gäller även de vuxna
+~~~
+? A stranger in a game asks a child for a picture and says "tell nobody". What is most important? ¦ En främling i ett spel ber ett barn om en bild och säger "berätta inte för någon". Vad är viktigast?
+- That the game is deleted at once ¦ Att spelet raderas direkt
++ That the child dares to tell, without being punished ¦ Att barnet vågar berätta, utan att bli straffat
+= Save the conversation, and contact the police. Bris (116 111) helps children. ¦ Spara konversationen, och kontakta polisen. Bris (116 111) hjälper barn.
+## ai-chat-privacy | What do you tell the AI? ¦ Vad berättar du för AI:n?
+~~~sort Can be pasted | Never without permission ¦ Går att klistra in | Aldrig utan tillåtelse
+A recipe ¦ Ett recept = 1
+The customer list ¦ Kundlistan = 2
+A made-up example ¦ Ett påhittat exempel = 1
+Code with a password in it ¦ Kod med ett lösenord i = 2
+A patient's record ¦ En patients journal = 2
+~~~
+? How can you still get help with a sensitive text? ¦ Hur kan du ändå få hjälp med en känslig text?
++ Replace names and figures with invented ones, or use a service the employer has approved ¦ Byt namn och siffror mot påhittade, eller använd en tjänst som arbetsgivaren har godkänt
+- Write "secret" at the top ¦ Skriv "hemligt" överst
+= Think as when you talk on a train. ¦ Tänk som när du pratar på tåget.

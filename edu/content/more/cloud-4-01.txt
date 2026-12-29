@@ -1,0 +1,419 @@
++++ Reliability in numbers ¦ Tillförlitlighet i siffror
+## slo-in-practice | Choose a goal that can be kept ¦ Välj ett mål som går att hålla
+**SLI**: what you measure. **SLO**: your goal. **SLA**: a promise with a penalty. The SLO should be stricter than the SLA. ¦ **SLI**: det du mäter. **SLO**: ditt mål. **SLA**: ett löfte med påföljd. SLO ska vara strängare än SLA.
+~~~py `budget(slo, days)`: allowed downtime in minutes, one decimal. `left(slo, good, total)`: how much of the error budget remains, in percent, as a whole number (can be negative). ¦ `budget(slo, days)`: tillåten nertid i minuter, en decimal. `left(slo, good, total)`: hur mycket av felbudgeten som är kvar, i procent, som heltal (kan bli negativt).
+def budget(slo, days):
+    return 0
+
+def left(slo, good, total):
+    return 100
+
+print(budget(99.9, 30), left(99.9, 999_600, 1_000_000))
+--- check
+EQ('budget(99.9, 30)', 43.2)
+EQ('budget(99.5, 7)', 50.4)
+EQ('left(99.9, 999_600, 1_000_000)', 60)
+EQ('left(99.9, 998_000, 1_000_000)', -100)
+--- solution
+def budget(slo, days):
+    return round((1 - slo / 100) * days * 24 * 60, 1)
+
+def left(slo, good, total):
+    allowed = (1 - slo / 100) * total
+    return round(100 * (1 - (total - good) / allowed))
+
+print(budget(99.9, 30), left(99.9, 999_600, 1_000_000))
+~~~
+? The budget is used up on the 12th. What does it mean in practice? ¦ Budgeten är slut den 12:e. Vad betyder det i praktiken?
+- Nothing ¦ Inget
++ Reliability goes before new functions for the rest of the period ¦ Tillförlitlighet går före nya funktioner resten av perioden
+= Agree on that with the product owner beforehand. ¦ Kom överens om det med produktägaren i förväg.
+## burn-rate | How fast does the budget burn? ¦ Hur fort brinner budgeten?
+Burn rate 1 uses up exactly the budget in 30 days. Burn rate 14.4 uses up 2 percent in an hour: wake somebody. ¦ Brinntakt 1 förbrukar precis budgeten på 30 dagar. Brinntakt 14,4 förbrukar 2 procent på en timme: väck någon.
+~~~py `burn(slo, errors)`: error share in percent ÷ allowed share, one decimal. `action(slo, hour, five_min)`: "page" if both are at least 14.4, otherwise "ticket" if the hour is at least 1, otherwise "ok". ¦ `burn(slo, errors)`: andel fel i procent ÷ tillåten andel, en decimal. `action(slo, hour, five_min)`: "page" om båda är minst 14,4, annars "ticket" om timmen är minst 1, annars "ok".
+def burn(slo, errors):
+    return errors
+
+def action(slo, hour, five_min):
+    return "ok"
+
+print(burn(99.9, 2), action(99.9, 2, 3), action(99.9, 2, 0))
+--- check
+EQ('burn(99.9, 2)', 20.0)
+EQ('action(99.9, 2, 3)', 'page')
+EQ('action(99.9, 2, 0)', 'ticket')
+EQ('action(99.9, 0.05, 0.05)', 'ok')
+--- solution
+def burn(slo, errors):
+    return round(errors / (100 - slo), 1)
+
+def action(slo, hour, five_min):
+    h, f = burn(slo, hour), burn(slo, five_min)
+    if h >= 14.4 and f >= 14.4:
+        return "page"
+    return "ticket" if h >= 1 else "ok"
+
+print(burn(99.9, 2), action(99.9, 2, 3), action(99.9, 2, 0))
+~~~
+? Why look at the last five minutes too? ¦ Varför också titta på de senaste fem minuterna?
++ So that nobody is woken for something that is already over ¦ Så att ingen väcks för något som redan är över
+- To get more alarms ¦ För att få fler larm
+= A long window for certainty, a short one for topicality. ¦ Ett långt fönster för säkerhet, ett kort för aktualitet.
+## availability-in-series | Chains and pairs ¦ Kedjor och par
+~~~py `series(parts)`: all must work. `parallel(parts)`: at least one must work. Values in percent, answers rounded to four decimals. ¦ `series(parts)`: alla måste fungera. `parallel(parts)`: minst en måste fungera. Värden i procent, svar avrundade till fyra decimaler.
+def series(parts):
+    return min(parts)
+
+def parallel(parts):
+    return max(parts)
+
+print(series([99.9, 99.9, 99.9]), parallel([99, 99]))
+--- check
+EQ('series([99.9, 99.9, 99.9])', 99.7003)
+EQ('parallel([99, 99])', 99.99)
+EQ('series([99.95, parallel([99, 99])])', 99.94)
+--- solution
+from math import prod
+
+def series(parts):
+    return round(100 * prod(p / 100 for p in parts), 4)
+
+def parallel(parts):
+    return round(100 * (1 - prod(1 - p / 100 for p in parts)), 4)
+
+print(series([99.9, 99.9, 99.9]), parallel([99, 99]))
+~~~
+? In reality two parallel servers are not as good as the formula says. Why? ¦ I verkligheten är två parallella servrar inte så bra som formeln säger. Varför?
+- The formula is wrong ¦ Formeln är fel
++ They often fail at the same time: same code, same configuration, same power ¦ De fallerar ofta samtidigt: samma kod, samma konfiguration, samma el
+= Independent faults are a strong assumption. ¦ Oberoende fel är ett starkt antagande.
+## game-days | Practise failures ¦ Öva på fel
+~~~order A game day. ¦ En övningsdag.
+Write a hypothesis: "if zone A disappears, the customers notice nothing" ¦ Skriv en hypotes: "om zon A försvinner märker kunderna inget"
+Decide limits and how you stop ¦ Bestäm gränser och hur ni avbryter
+Tell those affected ¦ Berätta för dem som berörs
+Cause the fault in a small part ¦ Orsaka felet i en liten del
+Measure what the customers experience ¦ Mät vad kunderna upplever
+Restore ¦ Återställ
+Write down what surprised you, and fix it ¦ Skriv upp vad som förvånade, och åtgärda
+~~~
+? Everything went as expected. Was the exercise wasted? ¦ Allt gick som väntat. Var övningen bortkastad?
++ No, now you know, instead of believing ¦ Nej, nu vet ni, i stället för att tro
+- Yes ¦ Ja
+= And the people have practised. ¦ Och människorna har övat.
+## capacity-littles-law | Little's law ¦ Littles lag
+Number in the system = arrival rate × time in the system. ¦ Antal i systemet = ankomsttakt × tid i systemet.
+~~~calc
+400 calls per second, each takes 0.25 s. How many are in progress at the same time? ¦ 400 anrop per sekund, vart och ett tar 0,25 s. Hur många pågår samtidigt? = 100 ± 0
+Each server handles 20 at a time. How many servers? ¦ Varje server klarar 20 åt gången. Hur många servrar? = 5 ± 0
+The database becomes slow, and each call takes 1 s. How many servers now? ¦ Databasen blir långsam, och varje anrop tar 1 s. Hur många servrar nu? = 20 ± 0
+~~~
+~~~calc
+Waiting time grows as 1 ÷ (1 − utilisation). How many times longer is the time at 90 percent than in an empty system? ¦ Tiden växer som 1 ÷ (1 − beläggning). Hur många gånger längre är tiden vid 90 procent än i ett tomt system? = 10 ± 0
+And at 50 percent? ¦ Och vid 50 procent? = 2 ± 0
+~~~
+? Why not plan for 95 percent utilisation? ¦ Varför inte planera för 95 procents beläggning?
+- It is too cheap ¦ Det är för billigt
++ The queues grow violently, and there is no margin if a server disappears ¦ Köerna växer våldsamt, och det finns ingen marginal om en server försvinner
+= 60–70 percent is common for services where people wait. ¦ 60–70 procent är vanligt för tjänster där människor väntar.
+## disaster-recovery-tiers | How quickly must it be back? ¦ Hur fort måste det vara tillbaka?
+**RTO**: how long it may be gone. **RPO**: how much data may be lost. ¦ **RTO**: hur länge det får vara borta. **RPO**: hur mycket data som får gå förlorad.
+| Way | RTO | Cost | ¦ | Sätt | RTO | Kostnad |
+| Backup and restore | hours | low | ¦ | Backup och återställning | timmar | låg |
+| Pilot light | tens of minutes | medium | ¦ | Sparlåga | tiotals minuter | medel |
+| Warm standby | minutes | higher | ¦ | Varm reserv | minuter | högre |
+| Active–active | almost zero | highest | ¦ | Aktiv–aktiv | nästan noll | högst |
+~~~sort Backup | Warm standby | Active–active ¦ Backup | Varm reserv | Aktiv–aktiv
+Internal archive, may be gone for a day ¦ Internt arkiv, får vara borta en dag = 1
+Web shop, at most 15 minutes ¦ Webbutik, högst 15 minuter = 2
+Card payments, no stop ¦ Kortbetalningar, inget stopp = 3
+~~~
+? The backup is taken every night at 02. The fault comes at 17. What is the RPO in practice? ¦ Backupen tas varje natt klockan 02. Felet kommer klockan 17. Vad blir RPO i praktiken?
++ 15 hours of data are lost ¦ 15 timmars data går förlorad
+- 0 ¦ 0
+= If that is too much, you need continuous log backup or replication. ¦ Är det för mycket behövs löpande loggbackup eller replikering.
+## blameless-reviews | Learn without blame ¦ Lär utan att skylla
+~~~sort Leads forward | Ends the learning ¦ Leder framåt | Stoppar lärandet
+What made the action reasonable at that time? ¦ Vad gjorde handlingen rimlig just då? = 1
+Who did it? ¦ Vem gjorde det? = 2
+Why did it take 40 minutes before we understood? ¦ Varför tog det 40 minuter innan vi förstod? = 1
+Be more careful next time ¦ Var försiktigare nästa gång = 2
+~~~
+~~~order The parts of a report. ¦ Delarna i en rapport.
+Summary and effect for customers ¦ Sammanfattning och effekt för kunder
+Timeline ¦ Tidslinje
+What helped and what hindered ¦ Vad hjälpte och vad hindrade
+Causes that interacted ¦ Orsaker som samverkade
+Actions with owner and date ¦ Åtgärder med ägare och datum
+~~~
+? The review gave 23 actions. What usually happens? ¦ Genomgången gav 23 åtgärder. Vad brukar hända?
+- All are done ¦ Alla görs
++ None are finished. Choose the three that matter most ¦ Inga blir klara. Välj de tre viktigaste
+= Follow up on them in the ordinary planning. ¦ Följ upp dem i den vanliga planeringen.
++++ Distributed systems ¦ Distribuerade system
+## network-truths | Eight wrong beliefs ¦ Åtta felaktiga antaganden
+~~~sort True in reality | A dangerous belief ¦ Sant i verkligheten | Farligt antagande
+The network is reliable ¦ Nätverket är pålitligt = 2
+A missing answer does not mean that nothing happened ¦ Uteblivet svar betyder inte att inget hände = 1
+Clocks on two computers show the same time ¦ Klockorna i två datorer visar samma tid = 2
+Something is always broken in a large system ¦ Något är alltid trasigt i ett stort system = 1
+Latency is zero ¦ Latensen är noll = 2
+~~~
+~~~calc
+A system has 1 000 disks, and each lasts on average 5 years. How many break per week (52 weeks)? ¦ Ett system har 1 000 diskar, och varje håller i snitt 5 år. Hur många går sönder per vecka (52 veckor)? = 3.8 ± 0.1
+~~~
+? A call timed out. Has the payment been made? ¦ Ett anrop fick timeout. Har betalningen gjorts?
++ You do not know. Ask, or repeat with the same key ¦ Du vet inte. Fråga, eller upprepa med samma nyckel
+- No ¦ Nej
+= The three answers in a distributed system: yes, no and do not know. ¦ De tre svaren i ett distribuerat system: ja, nej och vet inte.
+## circuit-breaker-code | A fuse in the code ¦ En säkring i koden
+~~~py Write `Breaker(limit, pause)`. `call(f, now)`: after `limit` failures in a row it opens and raises `RuntimeError("open")` without calling, until `pause` seconds have passed. Then one attempt is allowed: success closes, failure opens again. Errors from f are passed on. ¦ Skriv `Breaker(limit, pause)`. `call(f, now)`: efter `limit` fel i rad öppnar den och lyfter `RuntimeError("open")` utan att anropa, tills `pause` sekunder har gått. Då tillåts ett försök: lyckat stänger, fel öppnar igen. Fel från f skickas vidare.
+class Breaker:
+    def __init__(self, limit, pause):
+        self.limit, self.pause = limit, pause
+        self.failures = 0
+        self.opened = None
+    def call(self, f, now):
+        return f()
+
+b = Breaker(2, 30)
+print(b.call(lambda: "ok", 0))
+--- check
+def bad(): raise ValueError('x')
+def kind(b, f, t):
+    try: return b.call(f, t)
+    except RuntimeError: return 'open'
+    except ValueError: return 'error'
+b = Breaker(2, 30)
+ok = lambda: 'ok'
+got = [kind(b, bad, 0), kind(b, bad, 1), kind(b, ok, 2), kind(b, ok, 30), kind(b, bad, 32), kind(b, ok, 40), kind(b, ok, 63), kind(b, ok, 64)]
+assert got == ['error', 'error', 'open', 'open', 'error', 'open', 'ok', 'ok'], got
+b = Breaker(2, 30)
+assert [kind(b, f, 0) for f in (bad, ok, bad, ok)] == ['error', 'ok', 'error', 'ok'], 'A success should reset the counter'
+--- solution
+class Breaker:
+    def __init__(self, limit, pause):
+        self.limit, self.pause = limit, pause
+        self.failures = 0
+        self.opened = None
+    def call(self, f, now):
+        if self.opened is not None and now - self.opened < self.pause:
+            raise RuntimeError("open")
+        try:
+            result = f()
+        except Exception:
+            self.failures += 1
+            if self.opened is not None or self.failures >= self.limit:
+                self.opened = now
+            raise
+        self.failures, self.opened = 0, None
+        return result
+
+b = Breaker(2, 30)
+print(b.call(lambda: "ok", 0))
+~~~
+? What does the user see while the fuse is open? ¦ Vad ser användaren medan säkringen är öppen?
+- A spinning wheel for 30 s ¦ Ett snurrande hjul i 30 s
++ A quick, simpler answer, for example without recommendations ¦ Ett snabbt, enklare svar, till exempel utan rekommendationer
+= Decide the reserve answer together with the business. ¦ Bestäm reservsvaret ihop med verksamheten.
+## consistency-models | Fresh or fast? ¦ Färskt eller snabbt?
+~~~sort Must be fresh | May be a few seconds old ¦ Måste vara färskt | Får vara några sekunder gammalt
+The balance when you withdraw money ¦ Saldot när du tar ut pengar = 1
+Number of likes ¦ Antal gilla-markeringar = 2
+The last seat on the plane ¦ Sista platsen på planet = 1
+Product descriptions ¦ Produktbeskrivningar = 2
+~~~
+~~~py With N copies, W written and R read copies: when do reading and writing always overlap? Return True/False, and how many copies may be gone while both reading and writing still work. ¦ Med N kopior, W skrivna och R lästa: när överlappar läsning och skrivning alltid? Returnera True/False, och hur många kopior som får vara borta medan både läsning och skrivning fungerar.
+def quorum(n, w, r):
+    return True, 0
+
+print(quorum(3, 2, 2), quorum(3, 1, 1))
+--- check
+EQ('quorum(3, 2, 2)', (True, 1))
+EQ('quorum(3, 1, 1)', (False, 2))
+EQ('quorum(5, 3, 3)', (True, 2))
+EQ('quorum(3, 3, 1)', (True, 0))
+--- solution
+def quorum(n, w, r):
+    return w + r > n, n - max(w, r)
+
+print(quorum(3, 2, 2), quorum(3, 1, 1))
+~~~
+? You change your name in your profile and still see the old one. Which guarantee is missing? ¦ Du byter namn i din profil och ser ändå det gamla. Vilken garanti saknas?
++ Read your own writes ¦ Läs dina egna skrivningar
+- Encryption ¦ Kryptering
+= Read from the main copy for a while after a write. ¦ Läs från huvudkopian en stund efter en skrivning.
+## saga-pattern | Undo step by step ¦ Ångra steg för steg
+Travel booking: flight, hotel, car in three systems. There is no common transaction. A **saga** has an undo for each step. ¦ Resebokning: flyg, hotell, bil i tre system. Det finns ingen gemensam transaktion. En **saga** har en ångra-åtgärd för varje steg.
+~~~py `run(steps)`: steps are (do, undo). If one fails: run undo for the finished ones in **reverse** order and return False. Otherwise True. ¦ `run(steps)`: steg är (gör, ångra). Om ett misslyckas: kör ångra för de färdiga i **omvänd** ordning och returnera False. Annars True.
+def run(steps):
+    for do, undo in steps:
+        do()
+    return True
+
+log = []
+def step(name, ok=True):
+    def do():
+        if not ok:
+            raise RuntimeError(name)
+        log.append("book " + name)
+    return do, lambda: log.append("cancel " + name)
+
+print(run([step("flight"), step("hotel"), step("car")]), log)
+--- check
+log.clear()
+assert run([step('flight'), step('hotel'), step('car', False)]) is False
+assert log == ['book flight', 'book hotel', 'cancel hotel', 'cancel flight'], log
+log.clear()
+assert run([step('a')]) is True and log == ['book a']
+--- solution
+def run(steps):
+    done = []
+    for do, undo in steps:
+        try:
+            do()
+        except Exception:
+            for u in reversed(done):
+                u()
+            return False
+        done.append(undo)
+    return True
+
+log = []
+def step(name, ok=True):
+    def do():
+        if not ok:
+            raise RuntimeError(name)
+        log.append("book " + name)
+    return do, lambda: log.append("cancel " + name)
+
+print(run([step("flight"), step("hotel"), step("car")]), log)
+~~~
+? The undo itself fails. What then? ¦ Själva ångrandet misslyckas. Vad gör man då?
+- Ignores it ¦ Struntar i det
++ Tries again until it succeeds, and finally alerts a person ¦ Försöker igen tills det lyckas, och larmar till slut en människa
+= That is why undo steps must tolerate being repeated. ¦ Därför måste ångra-steg tåla att upprepas.
+## outbox-pattern | Database and queue at once ¦ Databas och kö samtidigt
+Save the order **and** send a message. If the program dies in between, one of them is missing. Solution: write the message in an **outbox** table in the same transaction, and let another program send. ¦ Spara beställningen **och** skicka ett meddelande. Dör programmet emellan saknas det ena. Lösning: skriv meddelandet i en **outbox**-tabell i samma transaktion, och låt ett annat program skicka.
+~~~py Finish `create` (both in one transaction) and `forward(send)` (sends unsent ones in order, marks each as sent only after it succeeded; stops at an error). ¦ Gör klart `create` (båda i en transaktion) och `forward(send)` (skickar oskickade i ordning, märker var och en som skickad först när det lyckats; stannar vid fel).
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("CREATE TABLE orders (item TEXT); CREATE TABLE outbox (id INTEGER PRIMARY KEY, message TEXT, sent INTEGER DEFAULT 0);")
+
+def create(item):
+    db.execute("INSERT INTO orders VALUES (?)", (item,))
+
+def forward(send):
+    pass
+
+create("lamp")
+forward(print)
+--- check
+db.executescript('DELETE FROM orders; DELETE FROM outbox;')
+create('lamp'); create('chair')
+assert db.execute('SELECT count(*) FROM outbox WHERE sent = 0').fetchone()[0] == 2, 'Every order needs a line in outbox'
+got = []
+def flaky(m):
+    if len(got) == 1: raise ConnectionError()
+    got.append(m)
+try: forward(flaky)
+except ConnectionError: pass
+assert got == ['lamp'], got
+forward(got.append)
+assert got == ['lamp', 'chair'], got
+forward(got.append)
+assert len(got) == 2, 'Nothing should be sent twice'
+--- solution
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("CREATE TABLE orders (item TEXT); CREATE TABLE outbox (id INTEGER PRIMARY KEY, message TEXT, sent INTEGER DEFAULT 0);")
+
+def create(item):
+    with db:
+        db.execute("INSERT INTO orders VALUES (?)", (item,))
+        db.execute("INSERT INTO outbox (message) VALUES (?)", (item,))
+
+def forward(send):
+    for id, message in db.execute("SELECT id, message FROM outbox WHERE sent = 0 ORDER BY id").fetchall():
+        try:
+            send(message)
+        except Exception:
+            return
+        with db:
+            db.execute("UPDATE outbox SET sent = 1 WHERE id = ?", (id,))
+
+create("lamp")
+forward(print)
+~~~
+? The program dies after sending but before the mark. What happens? ¦ Programmet dör efter att ha skickat men före märkningen. Vad händer?
++ The message is sent again. The receiver must tolerate it ¦ Meddelandet skickas igen. Mottagaren måste tåla det
+- It is lost ¦ Det går förlorat
+= At least once, never "exactly once" for free. ¦ Minst en gång, aldrig "exakt en gång" gratis.
+## rate-limiting | Enough is enough ¦ Lagom är bäst
+~~~py Token bucket: `Bucket(rate, size)` starts full. `allow(now)` refills `rate` per second up to `size`, and takes one if there is one. ¦ Hink med polletter: `Bucket(rate, size)` börjar full. `allow(now)` fyller på `rate` per sekund upp till `size`, och tar en om det finns.
+class Bucket:
+    def __init__(self, rate, size):
+        self.rate, self.size = rate, size
+        self.tokens, self.last = size, 0
+    def allow(self, now):
+        return True
+
+b = Bucket(1, 3)
+print([b.allow(t) for t in (0, 0, 0, 0, 1, 1, 10, 10, 10, 10)])
+--- check
+b = Bucket(1, 3)
+g = [b.allow(t) for t in (0, 0, 0, 0, 1, 1, 10, 10, 10, 10)]
+assert g == [True, True, True, False, True, False, True, True, True, False], g
+--- solution
+class Bucket:
+    def __init__(self, rate, size):
+        self.rate, self.size = rate, size
+        self.tokens, self.last = size, 0
+    def allow(self, now):
+        self.tokens = min(self.size, self.tokens + (now - self.last) * self.rate)
+        self.last = now
+        if self.tokens >= 1:
+            self.tokens -= 1
+            return True
+        return False
+
+b = Bucket(1, 3)
+print([b.allow(t) for t in (0, 0, 0, 0, 1, 1, 10, 10, 10, 10)])
+~~~
+? What do you answer the one who is refused? ¦ Vad svarar du den som nekas?
+- 500 ¦ 500
++ 429 with `Retry-After` ¦ 429 med `Retry-After`
+= Then a good client knows when it may come back. ¦ Då vet en bra klient när den får komma tillbaka.
+## leader-election | Only one may decide ¦ Bara en får bestämma
+A **lease** is a leadership that expires by itself. Whoever has it must renew in time. ¦ Ett **lease** är ett ledarskap som går ut av sig självt. Den som har det måste förnya i tid.
+~~~py Write `Lease(length)` with `take(who, now)`: gives True if it is free, has expired, or already belongs to `who` (then it is extended). ¦ Skriv `Lease(length)` med `take(who, now)`: ger True om det är ledigt, har gått ut, eller redan tillhör `who` (då förlängs det).
+class Lease:
+    def __init__(self, length):
+        self.length = length
+    def take(self, who, now):
+        return True
+
+l = Lease(10)
+print(l.take("a", 0), l.take("b", 5), l.take("a", 8), l.take("b", 12), l.take("b", 18))
+--- check
+l = Lease(10)
+g = [l.take(*x) for x in (('a', 0), ('b', 5), ('a', 8), ('b', 12), ('b', 18), ('a', 19))]
+assert g == [True, False, True, False, True, False], g
+--- solution
+class Lease:
+    def __init__(self, length):
+        self.length = length
+        self.owner, self.until = None, 0
+    def take(self, who, now):
+        if self.owner in (None, who) or now >= self.until:
+            self.owner, self.until = who, now + self.length
+            return True
+        return False
+
+l = Lease(10)
+print(l.take("a", 0), l.take("b", 5), l.take("a", 8), l.take("b", 12), l.take("b", 18))
+~~~
+? The leader freezes for 15 seconds and wakes up, still believing that it is the leader. What protects the data? ¦ Ledaren fryser i 15 sekunder och vaknar, fortfarande i tron att den leder. Vad skyddar datan?
++ A growing number (fencing token): the storage refuses older numbers ¦ Ett växande nummer (fencing token): lagringen nekar äldre nummer
+- Luck ¦ Tur
+= The lock is not enough by itself, the receiver must check. ¦ Låset räcker inte ensamt, mottagaren måste kontrollera.

@@ -1,0 +1,236 @@
++++ Safe accounts and small bills ¦ Säkra konton och små räkningar
+## first-cloud-account | Your first cloud account ¦ Ditt första molnkonto
+~~~order The first ten minutes. ¦ De första tio minuterna.
+Create the account with a long, unique password ¦ Skapa kontot med ett långt, unikt lösenord
+Turn on two-step sign-in at once ¦ Slå på tvåstegsinloggning direkt
+Set a budget with an alarm by email ¦ Sätt en budget med larm via mejl
+Create an ordinary user for daily work ¦ Skapa en vanlig användare för vardagsarbetet
+Put the main account's recovery codes in a safe place ¦ Lägg huvudkontots återställningskoder på en säker plats
+~~~
+? Why not work with the main account? ¦ Varför inte arbeta med huvudkontot?
++ It can do everything, including delete everything ¦ Det kan göra allt, även radera allt
+- It is slower ¦ Det är långsammare
+= Use it only for the few things that require it. ¦ Använd det bara till det lilla som kräver det.
+## read-the-bill | Read a cloud bill ¦ Läs en molnräkning
+~~~sh The bill rose. What costs most? ¦ Räkningen steg. Vad kostar mest?
+@file /home/student/bill.csv
+vm,412
+disk,95
+database,780
+traffic,61
+unused-ip,38
+@goal Sort with the most expensive at the top ¦ Sortera med det dyraste överst :: ran sort
+@goal Write the name of the most expensive in `top.txt` ¦ Skriv namnet på det dyraste i `top.txt` :: is top.txt database
+@goal Calculate the sum (awk) ¦ Räkna ut summan (awk) :: only 1386
+@solution
+sort -t, -k2 -nr bill.csv
+echo database > top.txt
+awk -F, '{s+=$2} END {print s}' bill.csv
+~~~
+? What does "unused-ip" tell you? ¦ Vad berättar "unused-ip"?
+- Nothing ¦ Inget
++ Something was removed, but its address was left behind and still costs ¦ Något togs bort, men adressen blev kvar och kostar fortfarande
+= Leftovers are found on almost every bill. ¦ Rester finns på nästan varje räkning.
+## free-tier-traps | Free, almost ¦ Gratis, nästan
+~~~sort Usually free or almost | Costs even if you do nothing ¦ Oftast gratis eller nästan | Kostar även om du inget gör
+A static page with few visitors ¦ En statisk sida med få besökare = 1
+A running virtual machine ¦ En virtuell maskin som är på = 2
+A function that is never called ¦ En funktion som aldrig anropas = 1
+A managed database ¦ En hanterad databas = 2
+A disk whose machine is turned off ¦ En disk vars maskin är avstängd = 2
+~~~
+~~~calc
+A forgotten machine costs 1.20 kr per hour. How much in a year (8 760 h)? ¦ En glömd maskin kostar 1,20 kr per timme. Hur mycket på ett år (8 760 h)? = 10512 ± 0 kr
+~~~
+? What do you do after an evening's exercise? ¦ Vad gör du efter en kvälls övning?
++ Delete the whole group of resources ¦ Raderar hela gruppen med resurser
+- Turn off the screen ¦ Stänger av skärmen
+= Put everything in one group, then it is one command. ¦ Lägg allt i en grupp, så är det ett kommando.
+## keys-are-secret | Keys are passwords ¦ Nycklar är lösenord
+~~~sort Right | Wrong ¦ Rätt | Fel
+Key in an environment variable or a secret store ¦ Nyckel i en miljövariabel eller ett valv = 1
+Key in a chat to a colleague ¦ Nyckel i en chatt till en kollega = 2
+Key in the code "just for now" ¦ Nyckel i koden "bara så länge" = 2
+A key that can only read one folder ¦ En nyckel som bara kan läsa en mapp = 1
+~~~
+~~~sh Find the file that contains a key by mistake. ¦ Hitta filen som innehåller en nyckel av misstag.
+@file /home/student/app/main.py
+import os
+key = os.environ["API_KEY"]
+@file /home/student/app/test.py
+key = "sk-example-123456"
+@file /home/student/app/readme.md
+Set API_KEY before you start.
+@goal Search for `sk-` in the folder app ¦ Sök efter `sk-` i mappen app :: out test.py
+@goal Replace the value in `test.py` so that no key is there ¦ Byt ut värdet i `test.py` så att ingen nyckel finns där :: lacks app/test.py sk-example
+@solution
+grep -r "sk-" app
+echo 'import os; key = os.environ["API_KEY"]' > app/test.py
+~~~
+? The key was on GitHub for three minutes. Is it enough to remove it? ¦ Nyckeln låg på GitHub i tre minuter. Räcker det att ta bort den?
+- Yes, nobody had time ¦ Ja, ingen hann
++ No, turn off the key and make a new one ¦ Nej, stäng av nyckeln och gör en ny
+= Robots watch for new keys around the clock. ¦ Robotar bevakar nya nycklar dygnet runt.
+## privacy-in-the-cloud | Other people's data ¦ Andras uppgifter
+Name, email, picture, IP address: everything that can be linked to a person is **personal data**. ¦ Namn, mejl, bild, IP-adress: allt som kan kopplas till en person är **personuppgifter**.
+~~~sort Personal data | Not personal data ¦ Personuppgift | Inte personuppgift
+kim.andersson@example.com = 1
+The temperature in Boden ¦ Temperaturen i Boden = 2
+A picture of a guest ¦ En bild på en gäst = 1
+The number of visitors yesterday ¦ Antalet besökare i går = 2
+~~~
+? You want to test a program with real customer data. What is better? ¦ Du vill prova ett program med riktiga kunduppgifter. Vad är bättre?
++ Make up data that look the same ¦ Hitta på data som ser likadan ut
+- Take a copy home ¦ Ta en kopia hem
+= Test environments are often worse protected. ¦ Testmiljöer är ofta sämre skyddade.
+## status-pages | Is it me or the cloud? ¦ Är det jag eller molnet?
+~~~order The service does not answer. ¦ Tjänsten svarar inte.
+Does another website work? ¦ Fungerar en annan webbplats?
+Does it work on the mobile network? ¦ Fungerar det på mobilnätet?
+Look at the provider's status page ¦ Titta på leverantörens statussida
+What did we change last? ¦ Vad ändrade vi senast?
+Report with time, address and exact error ¦ Anmäl med tid, adress och exakt fel
+~~~
+~~~calc
+A service promises 99.9 percent. How many minutes may it be down in 30 days? ¦ En tjänst lovar 99,9 procent. Hur många minuter får den ligga nere på 30 dagar? = 43.2 ± 0.1 min
+And with 99.99 percent? ¦ Och med 99,99 procent? = 4.32 ± 0.01 min
+~~~
+? The status page is green but nothing works. What can be the reason? ¦ Statussidan är grön men inget fungerar. Vad kan det bero på?
+- It is always right ¦ Den har alltid rätt
++ It is updated by people and is often late ¦ Den uppdateras av människor och är ofta sen
+= Trust your own measurements. ¦ Lita på egna mätningar.
+## green-cloud | A cloud that uses less ¦ Ett moln som drar mindre
+~~~sort Uses less | Uses more ¦ Drar mindre | Drar mer
+Turn off test machines at night ¦ Stäng av testmaskiner på natten = 1
+Save everything for ever ¦ Spara allt för evigt = 2
+Send smaller pictures ¦ Skicka mindre bilder = 1
+A server that is 5 percent busy ¦ En server som är belagd till 5 procent = 2
+~~~
+~~~calc
+A test machine is only needed 50 of the week's 168 hours. How many percent can be saved? ¦ En testmaskin behövs bara 50 av veckans 168 timmar. Hur många procent kan sparas? = 70.2 ± 0.1 %
+~~~
+? What usually goes hand in hand with lower energy use in the cloud? ¦ Vad brukar gå hand i hand med lägre energianvändning i molnet?
++ A lower bill ¦ En lägre räkning
+- Worse service ¦ Sämre tjänst
+= You pay for what is running. ¦ Du betalar för det som är på.
++++ Small cases for beginners ¦ Små fall för nybörjare
+## case-page-is-old | Case: the page does not change ¦ Fall: sidan ändras inte
+You uploaded a new version, but see the old one. ¦ Du laddade upp en ny version men ser den gamla.
+~~~order Where can the old one remain? Check from nearest to farthest. ¦ Var kan den gamla ligga kvar? Kontrollera från närmast till längst bort.
+Reload without cache: Ctrl + F5 ¦ Ladda om utan cache: Ctrl + F5
+Test another browser or phone ¦ Prova en annan webbläsare eller mobil
+Clear the cache in the CDN ¦ Töm cachen i CDN:et
+Check that the file on the server is really new ¦ Kontrollera att filen på servern verkligen är ny
+~~~
+? How do you make sure that visitors always get the new style file? ¦ Hur ser du till att besökarna alltid får den nya stilfilen?
+- Ask them to clear their cache ¦ Be dem tömma cachen
++ Change its name in each version, for example `style.4f2a.css` ¦ Byt dess namn i varje version, till exempel `style.4f2a.css`
+= A new name can never be old in anybody's memory. ¦ Ett nytt namn kan aldrig vara gammalt i någons minne.
+## case-404 | Case: 404 after moving ¦ Fall: 404 efter flytten
+~~~sh It works on your Windows computer but not on the Linux server. ¦ Det fungerar på din Windowsdator men inte på Linuxservern.
+@file /home/student/site/index.html
+<img src="images/logo.png">
+@file /home/student/site/Images/Logo.PNG
+(picture)
+@goal List the files and see how the name is spelled ¦ Lista filerna och se hur namnet stavas :: out Logo.PNG
+@goal Make the file be called `site/images/logo.png` ¦ Se till att filen heter `site/images/logo.png` :: exists site/images/logo.png
+@solution
+ls site/Images
+mkdir site/images
+mv site/Images/Logo.PNG site/images/logo.png
+~~~
+? Why did it work on Windows? ¦ Varför fungerade det på Windows?
++ Windows does not distinguish between upper and lower case, Linux does ¦ Windows skiljer inte på stora och små bokstäver, det gör Linux
+- Windows is faster ¦ Windows är snabbare
+= Always use lower case in file names. ¦ Använd alltid små bokstäver i filnamn.
+## case-slow-page | Case: the page is slow ¦ Fall: sidan är långsam
+~~~py From the network list: return the names of the files that make up at least 80 percent of the total size, largest first and as few as possible. ¦ Från nätverkslistan: returnera namnen på de filer som utgör minst 80 procent av storleken, störst först och så få som möjligt.
+def heavy(files):
+    return sorted(files, key=files.get, reverse=True)
+
+F = {"hero.png": 4200, "app.js": 380, "style.css": 40, "team.jpg": 900, "logo.svg": 8}
+print(heavy(F))
+--- check
+EQ('heavy(F)', ['hero.png', 'team.jpg'])
+EQ('heavy({"a": 1})', ['a'])
+--- solution
+def heavy(files):
+    out, total, limit = [], 0, 0.8 * sum(files.values())
+    for name in sorted(files, key=files.get, reverse=True):
+        if total >= limit:
+            break
+        out.append(name)
+        total += files[name]
+    return out
+
+F = {"hero.png": 4200, "app.js": 380, "style.css": 40, "team.jpg": 900, "logo.svg": 8}
+print(heavy(F))
+~~~
+~~~calc
+4.2 MB over 20 Mbit/s: how many seconds? ¦ 4,2 MB över 20 Mbit/s: hur många sekunder? = 1.68 ± 0.01 s
+As WebP the picture becomes 250 kB. How many seconds? ¦ Som WebP blir bilden 250 kB. Hur många sekunder? = 0.1 ± 0.005 s
+~~~
+? The picture is 4000 pixels wide but shown at 800. What do you do? ¦ Bilden är 4000 bildpunkter bred men visas i 800. Vad gör du?
+- Buy a faster server ¦ Köper en snabbare server
++ Make it 800–1600 wide ¦ Gör den 800–1600 bred
+= The cheapest speed there is. ¦ Den billigaste farten som finns.
+## case-surprise-bill | Case: a surprise on the bill ¦ Fall: en överraskning på räkningen
+~~~sort Look first | Do then ¦ Titta först | Gör sedan
+Which day did it begin to rise? ¦ Vilken dag började det stiga? = 1
+Which service and which region? ¦ Vilken tjänst och vilken region? = 1
+Turn off what is not needed ¦ Stäng av det som inte behövs = 2
+Set an alarm at half of the budget ¦ Sätt ett larm vid halva budgeten = 2
+Contact the provider if somebody has used your account ¦ Kontakta leverantören om någon har använt ditt konto = 2
+~~~
+? 40 large machines have started in a region you never use. What does it suggest? ¦ 40 stora maskiner har startat i en region du aldrig använder. Vad tyder det på?
++ Somebody has your key and is mining cryptocurrency ¦ Någon har din nyckel och gräver kryptovaluta
+- An automatic update ¦ En automatisk uppdatering
+= Turn off the key first, then the machines, then report. ¦ Stäng av nyckeln först, sedan maskinerna, anmäl sedan.
+## case-choose-service | Case: which service? ¦ Fall: vilken tjänst?
+~~~sort Static site | Function | Virtual machine | Finished SaaS ¦ Statisk sida | Funktion | Virtuell maskin | Färdig SaaS
+A club's page with opening hours ¦ En förenings sida med öppettider = 1
+Resize a picture each time one is uploaded ¦ Ändra storlek på en bild varje gång en laddas upp = 2
+An old program that must be installed on Windows ¦ Ett gammalt program som måste installeras på Windows = 3
+Invoices for a small company ¦ Fakturor för ett litet företag = 4
+~~~
+? When should you build something yourself? ¦ När ska du bygga något själv?
+- Always ¦ Alltid
++ When it is unique for you and gives real value ¦ När det är unikt för dig och ger verkligt värde
+= Nobody becomes happier because you wrote your own email server. ¦ Ingen blir gladare av att du har skrivit en egen mejlserver.
+## ask-for-help-cloud | Ask so that you get an answer ¦ Fråga så att du får svar
+~~~sort Include | Leave out ¦ Ta med | Utelämna
+What you did, step by step ¦ Vad du gjorde, steg för steg = 1
+The exact error text ¦ Den exakta feltexten = 1
+Your password ¦ Ditt lösenord = 2
+What you expected ¦ Vad du väntade dig = 1
+A photo of the screen with the key visible ¦ Ett foto av skärmen där nyckeln syns = 2
+~~~
+~~~do Write a question about something that has been difficult ¦ Skriv en fråga om något som har varit svårt
+- What do you want to do? ¦ Vad vill du göra?
+- What happened instead? ¦ Vad hände i stället?
+- What have you already tested? ¦ Vad har du redan provat?
+- Did you find the answer while writing? It is common ¦ Hittade du svaret medan du skrev? Det är vanligt
+~~~
+? You have got an answer that solves the problem. What do you do next? ¦ Du har fått ett svar som löser problemet. Vad gör du sedan?
++ Say thank you, and write down the solution for the next person ¦ Tackar, och skriver upp lösningen för nästa person
+- Close the window ¦ Stänger fönstret
+= The next person is often yourself in six months. ¦ Nästa person är ofta du själv om ett halvår.
+## beginner-cloud-plan | Your plan: from idea to site ¦ Din plan: från idé till webbplats
+~~~order Publish a small site. ¦ Publicera en liten webbplats.
+Decide who it is for, and write the text ¦ Bestäm vem den är till för, och skriv texten
+Make the page on your own computer ¦ Gör sidan på din egen dator
+Put it in Git ¦ Lägg den i Git
+Publish on a static hosting service ¦ Publicera på en tjänst för statiska sidor
+Connect a name, and check HTTPS ¦ Koppla ett namn, och kontrollera HTTPS
+Test on a phone ¦ Prova på en mobil
+Ask somebody to try it, and improve ¦ Be någon testa, och förbättra
+~~~
+~~~do Do it for real ¦ Gör det på riktigt
+- Choose a subject: a hobby, a club, your street ¦ Välj ett ämne: en hobby, en förening, din gata
+- Publish one page, however simple ¦ Publicera en sida, hur enkel den än är
+- Send the address to somebody who will be happy ¦ Skicka adressen till någon som blir glad
+~~~
+? When is the site finished enough to publish? ¦ När är webbplatsen färdig nog att publicera?
+- When it is perfect ¦ När den är perfekt
++ When it is useful to somebody ¦ När någon har nytta av den
+= You can improve it every day afterwards. ¦ Du kan förbättra den varje dag efteråt.

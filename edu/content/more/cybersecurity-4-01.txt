@@ -1,0 +1,275 @@
++++ Laws and standards ¦ Lagar och standarder
+## nis2-scope | Are we covered by NIS2? ¦ Omfattas vi av NIS2?
+As a main rule NIS2 covers medium-sized and large organisations (at least 50 people, or over 10 million euro in both turnover and balance sheet total) in the listed sectors. Some are covered whatever their size. ¦ Som huvudregel omfattar NIS2 medelstora och stora verksamheter (minst 50 personer, eller över 10 miljoner euro i både omsättning och balansomslutning) i de listade sektorerna. Vissa omfattas oavsett storlek.
+~~~sort Sector of high criticality (annex I) | Other critical sector (annex II) | Not listed ¦ Högkritisk sektor (bilaga I) | Annan kritisk sektor (bilaga II) | Inte listad
+Energy ¦ Energi = 1
+Drinking water ¦ Dricksvatten = 1
+Food production ¦ Livsmedelsproduktion = 2
+Manufacture of machinery ¦ Maskintillverkning = 2
+Hairdresser ¦ Frisör = 3
+~~~
+~~~py A first estimate, not a legal answer: `covered(listed, people, turnover, balance)` with money in million euro. True if the sector is listed and there are at least 50 people, or both turnover and balance are over 10. ¦ En första uppskattning, inget juridiskt besked: `covered(listed, people, turnover, balance)` med pengar i miljoner euro. True om sektorn är listad och det finns minst 50 personer, eller både omsättning och balans är över 10.
+def covered(listed, people, turnover, balance):
+    return listed
+
+print(covered(True, 60, 5, 4), covered(True, 20, 5, 4))
+--- check
+EQ('covered(True, 60, 5, 4)', True)
+EQ('covered(True, 20, 5, 4)', False)
+EQ('covered(True, 20, 12, 11)', True)
+EQ('covered(True, 20, 12, 4)', False)
+EQ('covered(False, 600, 50, 50)', False)
+--- solution
+def covered(listed, people, turnover, balance):
+    return listed and (people >= 50 or (turnover > 10 and balance > 10))
+
+print(covered(True, 60, 5, 4), covered(True, 20, 5, 4))
+~~~
+? You are not covered, but a customer is. Does it concern you? ¦ Ni omfattas inte, men en kund gör det. Berör det er?
++ Yes, the customer must make demands on its supply chain ¦ Ja, kunden måste ställa krav på sin leveranskedja
+- No ¦ Nej
+= Read the law itself and the authority's guidance before deciding. ¦ Läs själva lagen och myndighetens vägledning innan ni bestämmer.
+## nis2-measures | Ten areas of measures ¦ Tio områden av åtgärder
+~~~sort Incident handling | Continuity | Supply chain | Basic hygiene and training ¦ Incidenthantering | Kontinuitet | Leveranskedja | Grundläggande hygien och utbildning
+Reporting within 24 and 72 hours ¦ Rapportera inom 24 och 72 timmar = 1
+Backup and crisis plan ¦ Backup och krisplan = 2
+Demands in agreements ¦ Krav i avtal = 3
+Course for all employees ¦ Kurs för alla anställda = 4
+~~~
+~~~do Assess your organisation, 0–3 ¦ Bedöm er verksamhet, 0–3
+- Risk analysis and policy ¦ Riskanalys och policy
+- Incidents, continuity, supply chain ¦ Incidenter, kontinuitet, leveranskedja
+- Secure development and purchase ¦ Säker utveckling och säkra inköp
+- Do you follow up whether it works? ¦ Följer ni upp om det fungerar?
+- Training, cryptography, access control, two steps ¦ Utbildning, kryptering, åtkomstkontroll, två steg
+~~~
+? Who must approve the measures according to NIS2? ¦ Vem ska godkänna åtgärderna enligt NIS2?
+- The IT technician ¦ IT-teknikern
++ The management body, which can be held liable and must take training ¦ Ledningsorganet, som kan hållas ansvarigt och ska gå utbildning
+= Security has become a question for the board. ¦ Säkerhet har blivit en styrelsefråga.
+## iso-27001-journey | The way to a certificate ¦ Vägen till certifikat
+~~~order In order. ¦ I ordning.
+Decide the scope ¦ Bestäm omfattningen
+Risk assessment ¦ Riskbedömning
+Choose measures and write the statement of applicability (SoA) ¦ Välj åtgärder och skriv uttalandet om tillämplighet (SoA)
+Work according to it for some months and collect evidence ¦ Arbeta enligt det i några månader och samla bevis
+Internal audit and management review ¦ Internrevision och ledningens genomgång
+External audit, stage 1 and 2 ¦ Extern revision, steg 1 och 2
+Improve, with a check every year ¦ Förbättra, med kontroll varje år
+~~~
+? Annex A has 93 controls (2022 edition). Must you have all of them? ¦ Bilaga A har 93 säkerhetsåtgärder (utgåva 2022). Måste ni ha alla?
+- Yes ¦ Ja
++ No, but you must justify which you leave out ¦ Nej, men ni måste motivera vilka ni utelämnar
+= The risk decides, not the list. ¦ Risken styr, inte listan.
+## statement-of-applicability | One table, many answers ¦ En tabell, många svar
+~~~py Check an SoA. Each control has `use` (bool), `why` and `proof`. Faults: `why` missing always; `proof` missing when `use` is True. Return "id: fault" sorted. ¦ Kontrollera en SoA. Varje åtgärd har `use` (bool), `why` och `proof`. Fel: `why` saknas alltid; `proof` saknas när `use` är True. Returnera "id: fel" sorterat.
+def check(soa):
+    return []
+
+S = {"8.13": {"use": True, "why": "ransomware", "proof": "restore test 2026-11"},
+     "8.25": {"use": False, "why": "", "proof": ""},
+     "5.7": {"use": True, "why": "requirement", "proof": ""}}
+print(check(S))
+--- check
+EQ('check(S)', ['5.7: proof', '8.25: why'])
+--- solution
+def check(soa):
+    out = []
+    for id, c in soa.items():
+        if not c["why"]:
+            out.append(f"{id}: why")
+        if c["use"] and not c["proof"]:
+            out.append(f"{id}: proof")
+    return sorted(out)
+
+S = {"8.13": {"use": True, "why": "ransomware", "proof": "restore test 2026-11"},
+     "8.25": {"use": False, "why": "", "proof": ""},
+     "5.7": {"use": True, "why": "requirement", "proof": ""}}
+print(check(S))
+~~~
+? The auditor asks: "Show me that backup works." What is the best proof? ¦ Revisorn frågar: "Visa att backupen fungerar." Vad är det bästa beviset?
+- The policy ¦ Policyn
++ A dated record of a restoration, with result and time ¦ Ett daterat protokoll från en återställning, med resultat och tid
+= Say it, do it, show it. ¦ Säg det, gör det, visa det.
+## cyber-resilience-act | Products with digital parts ¦ Produkter med digitala delar
+The Cyber Resilience Act (EU) 2024/2847 makes demands on products with digital elements. Reporting of exploited vulnerabilities began to apply in September 2026, and the main part applies from December 2027. ¦ Cyberresiliensförordningen (EU) 2024/2847 ställer krav på produkter med digitala element. Rapporteringen av utnyttjade sårbarheter började gälla i september 2026, och huvuddelen gäller från december 2027.
+~~~sort Manufacturer must | Not enough ¦ Tillverkaren måste | Räcker inte
+Security updates during the support period ¦ Säkerhetsuppdateringar under supportperioden = 1
+Know which parts the product contains ¦ Veta vilka delar produkten innehåller = 1
+Same factory password in every unit ¦ Samma fabrikslösenord i varje enhet = 2
+Take care of reported vulnerabilities ¦ Ta hand om rapporterade sårbarheter = 1
+~~~
+? You build machines and sell them with a control panel. What do you do first? ¦ Ni bygger maskiner och säljer dem med styrpanel. Vad gör ni först?
++ Make a list of digital parts, and find out how each one gets updates ¦ Gör en lista över digitala delar, och ta reda på hur varje del får uppdateringar
+- Wait until 2028 ¦ Väntar till 2028
+= Machines designed now will be sold when the requirements apply. ¦ Maskiner som konstrueras nu säljs när kraven gäller.
+## map-requirements | One measure, many requirements ¦ En åtgärd, många krav
+~~~py Work smart: choose measures that cover all requirements with a greedy method: take the measure that covers the most remaining ones (first in the list at a tie). Return the names. ¦ Arbeta smart: välj åtgärder som täcker alla krav med en girig metod: ta åtgärden som täcker flest kvarvarande (först i listan vid lika). Returnera namnen.
+def choose(requirements, measures):
+    return list(measures)
+
+M = {"mfa": {"nis2-j", "iso-8.5"}, "backup": {"nis2-c", "iso-8.13", "gdpr-32"}, "policy": {"iso-5.1"}, "course": {"nis2-g", "iso-6.3", "iso-5.1"}}
+print(choose({"nis2-j", "iso-8.5", "nis2-c", "iso-8.13", "gdpr-32", "iso-5.1", "nis2-g"}, M))
+--- check
+EQ('choose({"nis2-j", "iso-8.5", "nis2-c", "iso-8.13", "gdpr-32", "iso-5.1", "nis2-g"}, M)', ['backup', 'mfa', 'course'])
+RAISES('choose({"unknown"}, M)', ValueError)
+--- solution
+def choose(requirements, measures):
+    left, out = set(requirements), []
+    while left:
+        name = max(measures, key=lambda m: len(measures[m] & left))
+        if not measures[name] & left:
+            raise ValueError(f"nothing covers {sorted(left)}")
+        out.append(name)
+        left -= measures[name]
+    return out
+
+M = {"mfa": {"nis2-j", "iso-8.5"}, "backup": {"nis2-c", "iso-8.13", "gdpr-32"}, "policy": {"iso-5.1"}, "course": {"nis2-g", "iso-6.3", "iso-5.1"}}
+print(choose({"nis2-j", "iso-8.5", "nis2-c", "iso-8.13", "gdpr-32", "iso-5.1", "nis2-g"}, M))
+~~~
+? What is the danger of separate projects for GDPR, NIS2 and ISO? ¦ Vad är faran med skilda projekt för GDPR, NIS2 och ISO?
+- None ¦ Ingen
++ Three registers, three routines, and nobody follows any of them ¦ Tre register, tre rutiner, och ingen följer någon av dem
+= One system for security, several views. ¦ Ett system för säkerhet, flera vyer.
+## compliance-vs-security | Approved is not safe ¦ Godkänd är inte säker
+~~~sort Fulfils the paper | Makes it safer ¦ Uppfyller pappret | Gör det säkrare
+A policy nobody has read ¦ En policy som ingen har läst = 1
+A restoration that was tried last week ¦ En återställning som provades förra veckan = 2
+"100 percent have clicked through the course" ¦ "100 procent har klickat igenom kursen" = 1
+Reported phishing mails have doubled ¦ Rapporterade nätfiskemejl har fördubblats = 2
+~~~
+? Reported phishing mails have doubled. Is it bad? ¦ Rapporterade nätfiskemejl har fördubblats. Är det dåligt?
++ Often good: more people dare and are able to report ¦ Ofta bra: fler vågar och kan rapportera
+- Yes, more attacks ¦ Ja, fler angrepp
+= Look at the share that reports compared with the share that clicks. ¦ Titta på andelen som rapporterar jämfört med andelen som klickar.
++++ Lead security ¦ Leda säkerhet
+## security-strategy | A strategy on one page ¦ En strategi på en sida
+~~~order From business to action. ¦ Från verksamhet till handling.
+What does the organisation live on? ¦ Vad lever verksamheten på?
+What can seriously harm it? ¦ Vad kan skada den allvarligt?
+Where are we now? ¦ Var står vi nu?
+Where do we want to be in three years? ¦ Var vill vi vara om tre år?
+The five largest steps, with cost and owner ¦ De fem största stegen, med kostnad och ägare
+How do we see that it works? ¦ Hur ser vi att det fungerar?
+~~~
+~~~sort Goal | Slogan ¦ Mål | Slagord
+"Restore the order system within 8 hours, tested twice a year" ¦ "Återställa ordersystemet inom 8 timmar, provat två gånger om året" = 1
+"World-class security" ¦ "Säkerhet i världsklass" = 2
+"All administrators have passkeys before June" ¦ "Alla administratörer har passkeys före juni" = 1
+~~~
+? The strategy has 34 priorities. What does it have in fact? ¦ Strategin har 34 prioriteringar. Vad har den egentligen?
+- Ambition
++ No priorities ¦ Inga prioriteringar
+= Choosing is saying no. ¦ Att välja är att säga nej.
+## security-budget | What does it cost, and what does it give? ¦ Vad kostar det, och vad ger det?
+~~~py Choose actions within a budget so that the total risk reduction is as large as possible (try all combinations). Actions: (name, cost, reduction). Return the names sorted. ¦ Välj åtgärder inom en budget så att den totala riskminskningen blir så stor som möjligt (prova alla kombinationer). Åtgärder: (namn, kostnad, minskning). Returnera namnen sorterade.
+from itertools import combinations
+
+def choose(actions, budget):
+    return []
+
+A = [("mfa", 50, 300), ("backup", 120, 280), ("siem", 400, 350), ("course", 60, 90), ("segment", 200, 260)]
+print(choose(A, 400))
+--- check
+EQ('choose(A, 400)', ['backup', 'mfa', 'segment'])
+EQ('choose(A, 10)', [])
+--- solution
+from itertools import combinations
+
+def choose(actions, budget):
+    best = ()
+    for n in range(len(actions) + 1):
+        for c in combinations(actions, n):
+            if sum(a[1] for a in c) <= budget and sum(a[2] for a in c) > sum(a[2] for a in best):
+                best = c
+    return sorted(a[0] for a in best)
+
+A = [("mfa", 50, 300), ("backup", 120, 280), ("siem", 400, 350), ("course", 60, 90), ("segment", 200, 260)]
+print(choose(A, 400))
+~~~
+? The model says that the effects can be added up. When is that wrong? ¦ Modellen säger att effekterna går att lägga ihop. När är det fel?
++ When two actions stop the same attack ¦ När två åtgärder stoppar samma angrepp
+- Never ¦ Aldrig
+= All models are wrong, some are useful. ¦ Alla modeller är fel, en del är användbara.
+## report-to-board | Five minutes with the board ¦ Fem minuter med styrelsen
+~~~sort Tell | Leave out ¦ Berätta | Utelämna
+The three greatest risks, in kronor and days ¦ De tre största riskerna, i kronor och dagar = 1
+What has improved since last time ¦ Vad som blivit bättre sedan sist = 1
+Number of blocked port scans ¦ Antal stoppade portskanningar = 2
+Which decision you need today ¦ Vilket beslut du behöver i dag = 1
+~~~
+~~~do Prepare ¦ Förbered
+- One picture, three risks, one decision ¦ En bild, tre risker, ett beslut
+- Answer beforehand: "how do we compare with others?" ¦ Svara i förväg: "hur står vi oss mot andra?"
+- Answer beforehand: "what happens if we do nothing?" ¦ Svara i förväg: "vad händer om vi inte gör något?"
+~~~
+? "Are we safe?" What do you answer? ¦ "Är vi säkra?" Vad svarar du?
+- Yes ¦ Ja
++ "Nobody is entirely. We can handle this, but not that, and it would cost so much" ¦ "Ingen är det helt. Vi klarar det här, men inte det där, och det skulle kosta så här mycket"
+= Honesty builds trust for the day when something happens. ¦ Ärlighet bygger förtroende till den dag något händer.
+## security-culture | Culture is what happens when nobody looks ¦ Kultur är det som händer när ingen ser
+~~~sort Builds | Tears down ¦ Bygger | River
+Thank everybody who reports ¦ Tacka alla som rapporterar = 1
+Publish the name of the one who clicked ¦ Publicera namnet på den som klickade = 2
+The manager also uses two steps ¦ Chefen använder också två steg = 1
+Make the safe way the easiest ¦ Gör den säkra vägen till den lättaste = 1
+Exception for the management ¦ Undantag för ledningen = 2
+~~~
+? Phishing tests: 4 percent click. Is the goal 0? ¦ Nätfisketester: 4 procent klickar. Är målet 0?
++ No, it cannot be reached. The goal is that somebody reports within minutes and that one click does no harm ¦ Nej, det går inte att nå. Målet är att någon rapporterar inom minuter och att ett klick inte skadar
+- Yes ¦ Ja
+= Build for people as they are. ¦ Bygg för människor som de är.
+## hire-and-keep | The team ¦ Teamet
+~~~sort Must be found in the team | Can be bought ¦ Måste finnas i teamet | Går att köpa
+Knowledge of your own business ¦ Kunskap om den egna verksamheten = 1
+Monitoring around the clock ¦ Övervakning dygnet runt = 2
+Authority to decide in a crisis ¦ Mandat att besluta i en kris = 1
+Specialists in digital forensics ¦ Specialister på digital forensik = 2
+~~~
+~~~calc
+Cover 24 hours a day, 7 days a week with one person at a time. One full-time person works about 36 hours a week after holiday and illness. How many are needed (rounded up)? ¦ Bemanna dygnet runt, 7 dagar i veckan med en person åt gången. En heltidsanställd arbetar ungefär 36 timmar i veckan efter semester och sjukdom. Hur många behövs (avrundat uppåt)? = 5 ± 0
+~~~
+? Two analysts are to cover nights and weekends. What happens in a year? ¦ Två analytiker ska täcka nätter och helger. Vad händer på ett år?
+- They become skilled ¦ De blir skickliga
++ They become exhausted and leave ¦ De blir utmattade och slutar
+= Buy the nights, and keep the people. ¦ Köp nätterna, och behåll människorna.
+## supplier-security | As strong as the supplier ¦ Så stark som leverantören
+~~~py Classify suppliers: "deep" if they have access to our systems **and** critical deliveries, "form" if one of them, otherwise "none". Return {level: [names sorted]} for levels that occur. ¦ Klassa leverantörer: "deep" om de har åtkomst till våra system **och** kritisk leverans, "form" om ett av dem, annars "none". Returnera {nivå: [namn sorterade]} för nivåer som förekommer.
+def classify(suppliers):
+    return {}
+
+S = [("ERP Ltd", True, True), ("Flowers", False, False), ("Bolts AB", False, True), ("Cleaning", True, False)]
+print(classify(S))
+--- check
+EQ('classify(S)', {'deep': ['ERP Ltd'], 'none': ['Flowers'], 'form': ['Bolts AB', 'Cleaning']})
+--- solution
+def classify(suppliers):
+    out = {}
+    for name, access, critical in suppliers:
+        level = ("none", "form", "deep")[access + critical]
+        out.setdefault(level, []).append(name)
+    return {k: sorted(v) for k, v in out.items()}
+
+S = [("ERP Ltd", True, True), ("Flowers", False, False), ("Bolts AB", False, True), ("Cleaning", True, False)]
+print(classify(S))
+~~~
+~~~sort In the agreement | Not in the agreement ¦ I avtalet | Inte i avtalet
+Report incidents within 24 hours ¦ Rapportera incidenter inom 24 timmar = 1
+Right to audit ¦ Rätt till granskning = 1
+Return and deletion of data at the end ¦ Återlämning och radering av data vid avslut = 1
+"The supplier shall be secure" ¦ "Leverantören ska vara säker" = 2
+~~~
+? 200 suppliers get the same form with 300 questions. What is the result? ¦ 200 leverantörer får samma formulär med 300 frågor. Vad blir resultatet?
++ 200 yes answers nobody reads ¦ 200 ja-svar som ingen läser
+- Good control ¦ God kontroll
+= Look hard at the ten that matter. ¦ Granska hårt de tio som betyder något.
+## security-and-business | Say yes, in this way ¦ Säg ja, på det här sättet
+~~~sort Helps the business | Is circumvented ¦ Hjälper verksamheten | Kringgås
+"Yes, if we do it like this" ¦ "Ja, om vi gör så här" = 1
+"No" ¦ "Nej" = 2
+A ready, approved way of sharing large files ¦ Ett färdigt, godkänt sätt att dela stora filer = 1
+~~~
+? Marketing wants to launch a campaign site on Friday, and it has not been reviewed. What do you do? ¦ Marknad vill lansera en kampanjsida på fredag, och den är inte granskad. Vad gör du?
+- Stop everything ¦ Stoppar allt
++ Look at the greatest risks today: which data, login, who runs it. Launch without the form if that is the problem ¦ Tittar på de största riskerna i dag: vilken data, inloggning, vem driver den. Lansera utan formuläret om det är problemet
+= Reduce the risk, not the business. ¦ Minska risken, inte affären.

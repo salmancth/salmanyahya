@@ -1,0 +1,281 @@
++++ See what is happening ¦ Se vad som händer
+## logs-metrics-traces | Three kinds of traces ¦ Tre sorters spår
+~~~sort Metrics | Logs | Traces ¦ Mätvärden | Loggar | Spårning (trace)
+How many calls per second? ¦ Hur många anrop per sekund? = 1
+Exactly what went wrong for order 17? ¦ Exakt vad gick fel för beställning 17? = 2
+Which of eight services took the time? ¦ Vilken av åtta tjänster tog tiden? = 3
+Is the memory growing? ¦ Växer minnet? = 1
+~~~
+~~~order A useful order in fault-finding. ¦ En användbar ordning vid felsökning.
+The metric shows **that** something is wrong ¦ Mätvärdet visar **att** något är fel
+The trace shows **where** ¦ Spårningen visar **var**
+The log shows **why** ¦ Loggen visar **varför**
+~~~
+? What connects a log line with a trace? ¦ Vad kopplar ihop en loggrad med en spårning?
+- The colour ¦ Färgen
++ The same trace id in both ¦ Samma trace-id i båda
+= Always write the id in the log. ¦ Skriv alltid ut id:t i loggen.
+## percentiles | The average lies ¦ Medelvärdet ljuger
+~~~py `percentile(values, p)`: sort, take place ceil(p/100 · n), counted from 1. ¦ `percentile(values, p)`: sortera, ta plats uppåt(p/100 · n), räknat från 1.
+import math
+
+def percentile(values, p):
+    return sum(values) / len(values)
+
+T = [20] * 95 + [3000] * 5
+print("mean", sum(T) / len(T), "p50", percentile(T, 50), "p99", percentile(T, 99))
+--- check
+EQ('percentile(T, 50)', 20)
+EQ('percentile(T, 95)', 20)
+EQ('percentile(T, 99)', 3000)
+EQ('percentile([5, 1, 3], 50)', 3)
+EQ('percentile([7], 99)', 7)
+--- solution
+import math
+
+def percentile(values, p):
+    return sorted(values)[math.ceil(p / 100 * len(values)) - 1]
+
+T = [20] * 95 + [3000] * 5
+print("mean", sum(T) / len(T), "p50", percentile(T, 50), "p99", percentile(T, 99))
+~~~
+~~~calc
+A page makes 20 calls. Each is slow in 1 percent of cases. How many percent of the pages have at least one slow call? ¦ En sida gör 20 anrop. Vart och ett är långsamt i 1 procent av fallen. Hur många procent av sidorna får minst ett långsamt anrop? = 18.2 ± 0.1 %
+~~~
+? May you take the average of the p99 of ten servers? ¦ Får du ta medelvärdet av tio servrars p99?
++ No, gather the values (or histograms) and calculate again ¦ Nej, samla värdena (eller histogrammen) och räkna om
+- Yes ¦ Ja
+= An average of percentiles means nothing. ¦ Ett medelvärde av percentiler betyder ingenting.
+## red-and-use | What should you measure? ¦ Vad ska du mäta?
+**RED** for services: Rate, Errors, Duration. **USE** for resources: Utilisation, Saturation, Errors. ¦ **RED** för tjänster: takt, fel, varaktighet. **USE** för resurser: utnyttjande, mättnad, fel.
+~~~sort RED | USE
+Calls per second ¦ Anrop per sekund = 1
+Queue to the disk ¦ Kö till disken = 2
+Share of 5xx answers ¦ Andel 5xx-svar = 1
+CPU in percent ¦ CPU i procent = 2
+~~~
+? CPU is at 95 percent, but the users are happy and the answers quick. Alarm at night? ¦ CPU är 95 procent, men användarna är nöjda och svaren snabba. Larm på natten?
+- Yes ¦ Ja
++ No. Alarm on what the users feel, and look at the CPU in the daytime ¦ Nej. Larma på det användarna känner, och titta på CPU:n på dagen
+= A well-used machine is not a fault. ¦ En väl använd maskin är inget fel.
+## trace-a-request | Follow a call ¦ Följ ett anrop
+~~~py Spans are (id, parent, name, start, end). Calculate each span's **own** time: its length minus the children's (they do not overlap). Return the name with the most own time. ¦ Spann är (id, förälder, namn, start, slut). Räkna ut varje spanns **egna** tid: längden minus barnens (de överlappar inte). Returnera namnet med mest egen tid.
+def slowest(spans):
+    return max(spans, key=lambda s: s[4] - s[3])[2]
+
+S = [(1, None, "web", 0, 500), (2, 1, "api", 20, 480), (3, 2, "sql", 40, 90), (4, 2, "price service", 100, 430)]
+print(slowest(S))
+--- check
+EQ('slowest(S)', 'price service')
+EQ('slowest([(1, None, "web", 0, 500), (2, 1, "sql", 10, 60)])', 'web')
+--- solution
+def slowest(spans):
+    own = {s[0]: s[4] - s[3] for s in spans}
+    for id, parent, name, start, end in spans:
+        if parent is not None:
+            own[parent] -= end - start
+    best = max(own, key=own.get)
+    return next(s[2] for s in spans if s[0] == best)
+
+S = [(1, None, "web", 0, 500), (2, 1, "api", 20, 480), (3, 2, "sql", 40, 90), (4, 2, "price service", 100, 430)]
+print(slowest(S))
+~~~
+? You see 200 short SQL spans one after another in the same call. What is it called? ¦ Du ser 200 korta SQL-spann efter varandra i samma anrop. Vad kallas det?
++ The N+1 problem: one question per row instead of one for all ¦ N+1-problemet: en fråga per rad i stället för en för alla
+- Normal ¦ Normalt
+= Gather them in one question with JOIN or IN. ¦ Samla dem i en fråga med JOIN eller IN.
+## alarms-people-can-act-on | Alarms worth waking for ¦ Larm värda att vakna för
+~~~sort Wake somebody | Ticket tomorrow | Remove ¦ Väck någon | Ärende i morgon | Ta bort
+10 percent of customers cannot pay ¦ 10 procent av kunderna kan inte betala = 1
+The disk will be full in 9 days ¦ Disken blir full om 9 dagar = 2
+CPU 81 percent for one minute ¦ CPU 81 procent i en minut = 3
+The certificate expires in 20 days ¦ Certifikatet går ut om 20 dagar = 2
+~~~
+~~~do Go through your latest ten alarms ¦ Gå igenom era tio senaste larm
+- Which led to an action? ¦ Vilka ledde till en åtgärd?
+- Which could have waited until morning? ¦ Vilka hade kunnat vänta till morgonen?
+- Is there a link to instructions in the alarm? ¦ Finns en länk till instruktioner i larmet?
+- Remove or change at least one today ¦ Ta bort eller ändra minst ett i dag
+~~~
+? Nobody has done anything about an alarm in three months. What do you do? ¦ Ingen har gjort något åt ett larm på tre månader. Vad gör du?
+- Make it louder ¦ Gör det högre
++ Remove it, or change it so that it means something ¦ Tar bort det, eller ändrar det så att det betyder något
+= Every meaningless alarm teaches people to ignore the next. ¦ Varje meningslöst larm lär människor att strunta i nästa.
+## synthetic-checks | Test like a customer ¦ Prova som en kund
+~~~py Alarm only if a check fails from at least two places at the same time. `outages(results)`: a list per minute with a dictionary {place: ok}. Return the indexes of the minutes. ¦ Larma bara om kontrollen misslyckas från minst två platser samtidigt. `outages(results)`: en lista per minut med en ordbok {plats: ok}. Returnera minuternas index.
+def outages(results):
+    return []
+
+R = [{"sthlm": True, "oslo": False, "paris": True}, {"sthlm": False, "oslo": False, "paris": True}]
+print(outages(R))
+--- check
+EQ('outages(R)', [1])
+EQ('outages([{"a": False}])', [])
+--- solution
+def outages(results):
+    return [i for i, r in enumerate(results) if sum(not ok for ok in r.values()) >= 2]
+
+R = [{"sthlm": True, "oslo": False, "paris": True}, {"sthlm": False, "oslo": False, "paris": True}]
+print(outages(R))
+~~~
+? All servers are green, but no customer can order. What is missing? ¦ Alla servrar är gröna, men ingen kund kan beställa. Vad saknas?
++ A check that places a test order from the outside ¦ En kontroll som gör en testbeställning utifrån
+- More servers ¦ Fler servrar
+= Measure the whole journey, not only the parts. ¦ Mät hela resan, inte bara delarna.
+## log-costs | Logs cost money ¦ Loggar kostar pengar
+~~~calc
+200 calls per second, 2 kB log per call. How many GB per day (10⁶ kB per GB)? ¦ 200 anrop per sekund, 2 kB logg per anrop. Hur många GB per dygn (10⁶ kB per GB)? = 34.6 ± 0.1 GB
+At 25 kr per GB, how much per month (30 days)? ¦ Vid 25 kr per GB, hur mycket per månad (30 dygn)? = 25920 ± 60 kr
+~~~
+~~~sort Keep all | Take a sample ¦ Behåll allt | Ta stickprov
+Errors ¦ Fel = 1
+Sign-ins ¦ Inloggningar = 1
+Successful health checks ¦ Lyckade hälsokontroller = 2
+Ordinary successful calls ¦ Vanliga lyckade anrop = 2
+~~~
+? You keep 1 percent of successful calls. How do you still know how many there were? ¦ Du behåller 1 procent av de lyckade anropen. Hur vet du ändå hur många de var?
+- It cannot be known ¦ Det går inte att veta
++ With a counter: metrics are cheap ¦ Med en räknare: mätvärden är billiga
+= Count everything, describe a part. ¦ Räkna allt, beskriv en del.
++++ Money in the cloud ¦ Pengar i molnet
+## unit-cost | What does one order cost? ¦ Vad kostar en beställning?
+~~~py `unit_cost(costs, orders)`: total cost ÷ number, per month, rounded to two decimals. Return a list. ¦ `unit_cost(costs, orders)`: total kostnad ÷ antal, per månad, avrundat till två decimaler. Returnera en lista.
+def unit_cost(costs, orders):
+    return costs
+
+print(unit_cost([20000, 30000, 42000], [10000, 20000, 35000]))
+--- check
+EQ('unit_cost([20000, 30000, 42000], [10000, 20000, 35000])', [2.0, 1.5, 1.2])
+EQ('unit_cost([100], [0])', [None])
+--- solution
+def unit_cost(costs, orders):
+    return [round(c / n, 2) if n else None for c, n in zip(costs, orders)]
+
+print(unit_cost([20000, 30000, 42000], [10000, 20000, 35000]))
+~~~
+? The bill doubled in three months. Good or bad? ¦ Räkningen fördubblades på tre månader. Bra eller dåligt?
++ In the example good: the cost per order fell by 40 percent ¦ I exemplet bra: kostnaden per beställning sjönk med 40 procent
+- Always bad ¦ Alltid dåligt
+= Compare the cost with what it gives. ¦ Jämför kostnaden med vad den ger.
+## rightsizing | Clothes that fit ¦ Kläder som passar
+~~~py Suggest a new size: the smallest in `SIZES` where the peak use of CPUs is at most 70 percent. Data: (name, CPUs now, highest use in percent). ¦ Föreslå en ny storlek: den minsta i `SIZES` där toppanvändningen av CPU är högst 70 procent. Data: (namn, CPU nu, högsta användning i procent).
+SIZES = [1, 2, 4, 8, 16, 32]
+
+def suggest(name, cpus, peak):
+    return cpus
+
+for m in (("web", 16, 9), ("db", 8, 65), ("job", 4, 95)):
+    print(m[0], m[1], "->", suggest(*m))
+--- check
+EQ('suggest("web", 16, 9)', 4)
+EQ('suggest("db", 8, 65)', 8)
+EQ('suggest("job", 4, 95)', 8)
+EQ('suggest("tiny", 1, 5)', 1)
+--- solution
+SIZES = [1, 2, 4, 8, 16, 32]
+
+def suggest(name, cpus, peak):
+    need = cpus * peak / 100
+    return next(s for s in SIZES if need <= 0.7 * s)
+
+for m in (("web", 16, 9), ("db", 8, 65), ("job", 4, 95)):
+    print(m[0], m[1], "->", suggest(*m))
+~~~
+? What must you look at besides the CPU? ¦ Vad måste du titta på förutom CPU?
+- The name ¦ Namnet
++ Memory, disk and network, during a period with real peaks ¦ Minne, disk och nätverk, under en period med riktiga toppar
+= A week in July says little about Black Friday. ¦ En vecka i juli säger lite om Black Friday.
+## reserved-and-spot | Three prices for the same computer ¦ Tre priser för samma dator
+| Way | Price | Condition | ¦ | Sätt | Pris | Villkor |
+| On demand | 100 % | none | ¦ | Per timme | 100 % | inget |
+| Reserved 1–3 years | about 40–70 % | you pay even if you do not use it | ¦ | Reserverad 1–3 år | cirka 40–70 % | du betalar även om du inte använder den |
+| Spot | about 10–40 % | can be taken back at short notice | ¦ | Spot | cirka 10–40 % | kan tas tillbaka med kort varsel |
+~~~sort Reserved | Spot | On demand ¦ Reserverad | Spot | Per timme
+The database that is always running ¦ Databasen som alltid är på = 1
+Converting films that can start over ¦ Filmkonvertering som kan börja om = 2
+A new service whose load nobody knows ¦ En ny tjänst vars last ingen vet = 3
+~~~
+~~~calc
+Reserved costs 60 percent of the on-demand price. How many percent of the time must the machine at least be used for it to pay? ¦ Reserverad kostar 60 procent av timpriset. Hur många procent av tiden måste maskinen minst användas för att det ska löna sig? = 60 ± 0 %
+~~~
+? You need 10 machines at night and up to 40 in the daytime. How many do you reserve? ¦ Du behöver 10 maskiner på natten och upp till 40 på dagen. Hur många reserverar du?
++ About 10, the base that is always needed ¦ Ungefär 10, basen som alltid behövs
+- 40 ¦ 40
+= Cover the base with reservations and the peaks by the hour. ¦ Täck basen med reservationer och topparna per timme.
+## traffic-costs | Traffic is not free ¦ Trafik är inte gratis
+~~~sort Usually free | Usually costs ¦ Oftast gratis | Kostar oftast
+Data in to the cloud ¦ Data in till molnet = 1
+Data out to the internet ¦ Data ut till internet = 2
+Between two regions ¦ Mellan två regioner = 2
+Within the same zone ¦ Inom samma zon = 1
+~~~
+~~~calc
+50 000 visitors a day fetch 3 MB each. How many TB per month (30 days, 10⁶ MB per TB)? ¦ 50 000 besökare per dag hämtar 3 MB var. Hur många TB per månad (30 dagar, 10⁶ MB per TB)? = 4.5 ± 0 TB
+At 0.80 kr per GB, how much per month? ¦ Vid 0,80 kr per GB, hur mycket per månad? = 3600 ± 0 kr
+~~~
+? What gives the most? ¦ Vad ger mest?
+- Fewer visitors ¦ Färre besökare
++ Smaller pictures and a CDN with a better price per GB ¦ Mindre bilder och ett CDN med bättre pris per GB
+= Halving 3 MB halves the bill, and the page becomes faster. ¦ Att halvera 3 MB halverar räkningen, och sidan blir snabbare.
+## budget-alerts | Discover the leap the same day ¦ Upptäck hoppet samma dag
+~~~py Alarm for days that cost more than 1.5 times the median of the 7 previous days. Return the indexes (from day 7). ¦ Larma för dagar som kostar mer än 1,5 gånger medianen av de 7 föregående dagarna. Returnera index (från dag 7).
+from statistics import median
+
+def leaps(costs):
+    return []
+
+C = [100, 102, 98, 101, 99, 100, 103, 101, 180, 175, 104]
+print(leaps(C))
+--- check
+EQ('leaps(C)', [8, 9])
+EQ('leaps([1] * 5)', [])
+--- solution
+from statistics import median
+
+def leaps(costs):
+    return [i for i in range(7, len(costs)) if costs[i] > 1.5 * median(costs[i - 7:i])]
+
+C = [100, 102, 98, 101, 99, 100, 103, 101, 180, 175, 104]
+print(leaps(C))
+~~~
+? Why the median and not the mean? ¦ Varför median och inte medelvärde?
++ One expensive day does not raise the limit for the next ones ¦ En dyr dag höjer inte gränsen för de följande
+- It is easier to say ¦ Det är lättare att säga
+= The median tolerates single leaps. ¦ Medianen tål enstaka hopp.
+## clean-up-the-cloud | Find what nobody uses ¦ Hitta det ingen använder
+~~~sh List disks without a machine, and what they cost. ¦ Lista diskar utan maskin, och vad de kostar.
+@file /home/student/disks.csv
+name,attached,gb
+web-os,web1,64
+old-data,-,1024
+db-data,db1,512
+test-7,-,256
+@goal Show the disks that are not attached ¦ Visa diskarna som inte är anslutna :: out old-data
+@goal Add up their size in GB ¦ Summera deras storlek i GB :: only 1280
+@goal Write the names in `ask-owner.txt`, one per line ¦ Skriv namnen i `ask-owner.txt`, ett per rad :: is ask-owner.txt old-data\ntest-7
+@solution
+grep ",-," disks.csv
+grep ",-," disks.csv | awk -F, '{s+=$3} END {print s}'
+grep ",-," disks.csv | cut -d, -f1 > ask-owner.txt
+~~~
+? Why ask the owner before you delete? ¦ Varför fråga ägaren innan du raderar?
+- It is polite ¦ Det är artigt
++ `old-data` may be the only copy of something ¦ `old-data` kan vara det enda exemplaret av något
+= Take a snapshot, wait 30 days, and then delete. ¦ Ta en ögonblicksbild, vänta 30 dagar, och radera sedan.
+## finops-culture | Everybody owns the bill ¦ Alla äger räkningen
+~~~order Inform – optimise – operate. ¦ Informera – optimera – driva.
+Show each team its own cost every week ¦ Visa varje team dess egen kostnad varje vecka
+Agree on a goal per unit, for example per order ¦ Enas om ett mål per enhet, till exempel per beställning
+Remove waste ¦ Ta bort slöseri
+Reserve the base ¦ Reservera basen
+Build cost into decisions about architecture ¦ Bygg in kostnaden i beslut om arkitektur
+~~~
+~~~do Suggest savings ¦ Föreslå besparingar
+- Pick the three largest items on a bill ¦ Välj de tre största posterna på en räkning
+- For each: what does it give, and what would happen at half the size? ¦ För varje: vad ger den, och vad händer vid halva storleken?
+- Estimate the working time too. Is it worth it? ¦ Uppskatta även arbetstiden. Är det värt det?
+~~~
+? An engineer spends 20 hours at 900 kr on saving 200 kr a month. When has it paid off? ¦ En ingenjör lägger 20 timmar à 900 kr på att spara 200 kr i månaden. När har det lönat sig?
++ After 7.5 years: do something else ¦ Efter 7,5 år: gör något annat
+- After a month ¦ Efter en månad
+= Time is also a cloud cost. ¦ Tid är också en molnkostnad.

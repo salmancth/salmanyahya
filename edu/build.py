@@ -9,7 +9,7 @@ ORDER = ['it', 'python', 'linux', 'automation', 'robotics', 'cloud', 'cybersecur
 LG = 'en'; _ = lambda en, sv: sv if LG == 'sv' else en
 def set_lang(l):
     global LG, LEVELS, WHO, DRILLS, C
-    LG = l; OLD['L'] = 0 if l == 'sv' else 1; C = ALL[l]; Lab.py, Lab.sh = [], []
+    LG = l; OLD['L'] = 0 if l == 'sv' else 1; C = ALL[l]; Lab.py, Lab.sh, Lab.rap = [], [], []
     LEVELS = _(['Start', 'Foundation', 'Professional', 'Advanced'], ['Start', 'Grund', 'Yrke', 'Avancerad'])
     WHO = _(['New to the subject, any age', 'You know the first steps', 'You want to do this at work', 'You want to lead the work'], ['Ny i ämnet, oavsett ålder', 'Du kan de första stegen', 'Du vill arbeta med det här', 'Du vill leda arbetet'])
     DRILLS = _({'binary': 'Binary numbers', 'subnet': 'Subnetting', 'ports': 'Port numbers', 'chmod': 'File permissions', 'analog': '4–20 mA signals', 'ohm': 'Ohm’s law and power', 'angle': 'Angles and coordinates', 'uptime': 'Uptime and error budget'},
@@ -26,7 +26,7 @@ def local(h): return re.sub(r'href="((?:https://(?:\w+\.)?edu\.salmanyahya\.com)
 E = lambda s: html.escape(str(s), quote=False); A = lambda s: html.escape(str(s), quote=True)
 host = lambda k: f'https://{k}.edu.salmanyahya.com'
 def ident(slug): return ''.join('0123456789abcdefghijklmnopqrstuvwxyz'[int(hashlib.sha1(slug.encode()).hexdigest()[i:i + 4], 16) % 36] for i in (0, 4, 8))
-VER = hashlib.sha1(b''.join(p.read_bytes() for p in sorted((HERE / 'static').iterdir()) if p.is_file()) + (HERE / 'harness.py').read_bytes() + (ROOT / 'site/css/site.css').read_bytes() + (ROOT / 'site/js/learn.js').read_bytes()).hexdigest()[:8]
+VER = hashlib.sha1(b''.join(p.read_bytes() for p in sorted((HERE / 'static').iterdir()) if p.is_file()) + (HERE / 'harness.py').read_bytes() + (ROOT / 'site/css/site.css').read_bytes() + (ROOT / 'site/js/learn.js').read_bytes() + (ROOT / 'site/js/rapid.js').read_bytes()).hexdigest()[:8]
 
 ICON = {  # one simple drawing per subject, 64 x 64
  'it': '<path d="M8 12h48v32H8zM24 54h16M32 44v10"/><path class="o" d="M18 34l8-10 8 6 12-10"/>',
@@ -43,11 +43,13 @@ def inline(s):
     s = re.sub(r'`([^`]+)`', lambda m: keep.append(f'<code>{m[1]}</code>') or f'\0{len(keep) - 1}\0', s)
     s = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', s); s = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', r'<a href="\2">\1</a>', s)
     return re.sub(r'\0(\d+)\0', lambda m: keep[int(m[1])], s)
+def rich(h):   # `code` and **bold** in the exercises that the main site's build makes
+    return re.sub(r'(<(?:legend|span|label)[^>]*>)([^<]*[`*][^<]*)(?=<)', lambda m: m[1] + re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', re.sub(r'`([^`]+)`', r'<code>\1</code>', m[2])), h)
 tint = lambda c: OLD['tint'](c)
 sol = lambda s: f'<details class="sol" hidden><summary>{_("Show one way to solve it", "Visa ett sätt att lösa det")}</summary><div class="snipw"><pre class="snip" tabindex="0">{tint(s)}</pre></div></details>' if s else ''
 
 class Lab:   # exercises, kept so that test.py can run every one of them
-    py, sh = [], []
+    py, sh, rap = [], [], []
 
 def cut(body, *names):
     """Splits an exercise at lines like '--- check'."""
@@ -80,6 +82,17 @@ def exercise(kind, arg, body, where, cid):
         for c in d['cmds']: c['out'] = c['out'].rstrip('\n') + ('\n' if c['out'].strip() else '')
         ex = ex.strip('\n'); Lab.sh.append((where, d, ex)); gs = ''.join(f'<li>{inline(g)}<span class="sr"></span></li>' for g in goals)
         return f'<div class="prac shl tty" data-need data-set="{A(json.dumps(d))}"><h3>{_("Practice in the terminal", "Öva i terminalen")}</h3><p>{inline(arg)}</p><ul class="goals">{gs}</ul><div class="scr" role="log" tabindex="0" aria-label="{_("Terminal output", "Terminalens utskrift")}"></div><form><label for="{cid}" class="ps"></label><input id="{cid}" type="text" aria-label="{_("Command", "Kommando")}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button type="submit">{_("Run", "Kör")}</button></form><button type="button" class="zero">{_("Start over", "Börja om")}</button>{sol(ex)}</div>'
+    if kind == 'rap':   # RAPID in a small robot cell. @point name x y z, @box name x y [z], @goal text :: rule (see cell.js), then the code
+        s = {'points': {'pHome': '1400,0,900'}, 'boxes': [], 'goals': []}; gs = []; code = []
+        for ln in body.split('\n'):
+            w, __, r = ln[1:].partition(' ') if ln.startswith('@') else ('', '', ''); p = r.split()
+            if w == 'point': s['points'][p[0]] = ','.join(p[1:4])
+            elif w == 'box': s['boxes'].append([p[0], *map(float, (p[1:] + ['0'])[:3])])
+            elif w == 'goal': t, g = r.rsplit(' :: ', 1); gs.append(t); s['goals'].append(g)
+            else: assert not w, ln; code.append(ln)
+        d = cut('\n'.join(code), 'solution'); assert gs and 'solution' in d, where; Lab.rap.append((where, s, d['start'], d['solution']))
+        pts = ', '.join(f'<code>{n}</code> [{v.replace(",", ", ")}]' for n, v in s['points'].items())
+        return f'<div class="prac rap" data-need data-set="{A(json.dumps(s))}"><h3>{_("Practice: program the robot", "Öva: programmera roboten")}</h3><p>{inline(arg)}</p><ul class="goals">{"".join(f"<li>{inline(g)}<span class=sr></span></li>" for g in gs)}</ul><p class="muted">{_("Points that are ready", "Punkter som är klara")}: {pts}. {_("Tool", "Verktyg")}: <code>tVacuum</code>.</p><div class="src"><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="{_("Your RAPID code", "Din RAPID-kod")}">{E(d["start"])}</textarea><pre class="outp" tabindex="0" aria-label="{_("Messages on the teach pendant", "Meddelanden på handenheten")}" hidden></pre></div><div class="views"></div><div class="acts"><button type="button" class="btn try">{_("Run", "Kör")}</button><button type="button" class="zero">{_("Start over", "Börja om")}</button></div><p class="res" role="status"></p>{sol(d["solution"])}</div>'
     if kind == 'drill': return drill(arg)
     if kind == 'order':   # the steps are shown in another order and clicked in the right one
         it = [x for x in body.split('\n') if x.strip()]; n = len(it); assert 3 <= n <= 9, (where, n); step = next(s for s in (3, 5, 7, 2, 4) if s < 2 * n and all(s % p or n % p for p in (2, 3, 5, 7))); idx = [(i * step + n // 2) % n for i in range(n)]; idx = idx if idx != list(range(n)) else idx[::-1]; assert sorted(idx) == list(range(n))
@@ -92,10 +105,10 @@ def exercise(kind, arg, body, where, cid):
         return f'<div class="prac todo" data-need><h3>{inline(arg)}</h3><ul>{it}</ul></div>'
     if kind == 'sort':
         cols = tuple(arg.split(' | ')); rows = [(m[0], int(m[1]) - 1 if m[1].isdigit() and m[1] not in cols else cols.index(m[1])) for m in re.findall(r'^(.+) = (.+)$', body, re.M)]
-        return OLD['practice'](('sort', cols, rows), cid)
+        return rich(OLD['practice'](('sort', cols, rows), cid))
     if kind == 'calc':
         rows = [(m[0], float(m[1]), float(m[2]), m[3]) for m in re.findall(r'^(.+) = (\S+) ± (\S+)(?: (.*))?$', body, re.M)]
-        return OLD['practice'](('calc', rows), cid)
+        return rich(OLD['practice'](('calc', rows), cid))
     raise ValueError(kind)
 def drill(k): return f'<div class="prac drl" data-need data-kind="{k}" id="{k}"><h3>{_("Drill", "Drill")}: {DRILLS[k]}</h3><p class="muted">{_("Five correct answers in a row and you know it. The questions never run out.", "Fem rätt i rad och du kan det. Frågorna tar aldrig slut.")}</p><span class="five" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><p class="qn" aria-live="polite"></p><form><input type="text" aria-label="{_("Your answer", "Ditt svar")}" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="btn">{_("Check", "Rätta")}</button></form><p class="res" role="status"></p><button type="button" class="zero nxt" hidden>{_("Next question", "Nästa fråga")}</button></div>'
 
@@ -154,7 +167,7 @@ def load(k):
     head, *levels = re.split(r'^=== ', (HERE / f'content{P("")}/{k}.md').read_text(encoding='utf-8'), flags=re.M); c = dict(re.findall(r'^(\w+): (.+)$', head, re.M)); c.update(key=k, levels=[], lessons=[])
     for n, lv in enumerate(levels, 1):
         first, __, rest = lv.partition('\n'); L = {'n': n, 'name': LEVELS[n - 1], 'goal': first, 'lessons': []}; mod = ''; extra = mix.more(k, n, LG == 'sv')
-        if extra: rest = _('+++ Core lessons\n', '+++ Kärnlektioner\n') + rest.rstrip('\n') + '\n' + extra
+        if extra: rest = _('+++ Core lessons\n', '+++ Kärnlektioner\n') + re.sub(r'^\+\+\+ .*\n', '', rest, flags=re.M).rstrip('\n') + '\n' + extra
         for blk in re.split(r'^(?=## |\+\+\+ |@old |#! )', rest, flags=re.M):
             if not blk.strip(): continue
             h, __, body = blk.partition('\n')
@@ -186,7 +199,7 @@ def page(base, path, title, desc, body, on='', data='', scripts=()):
 '''
 def bar(c, zero=None): zero = zero or _('Not started', 'Inte påbörjad'); return f'<div class="pbar" data-bar="{c["key"]}" data-ids="{".".join(c["ids"])}"><b><i></i></b><span data-zero="{zero}">{zero}</span></div>'
 def hours(c): m = sum(int(x['min']) for x in c['lessons']); return round(m / 60)
-def scripts(h): return [s for s, t in (('learn.js', 'class="prac (plc|relay|rev|meter|sort|calc|tty")'), ('shell.js', 'class="prac shl'), ('drill.js', 'class="prac drl')) if re.search(t, h)] + ['edu.js']
+def scripts(h): return [s for s, t in (('learn.js', 'class="prac (plc|relay|rev|meter|sort|calc|tty")'), ('shell.js', 'class="prac shl'), ('rapid.js', 'class="prac rap'), ('cell.js', 'class="prac rap'), ('drill.js', 'class="prac drl')) if re.search(t, h)] + ['edu.js']
 
 def course_page(c):
     k = c['key']; out = [x.strip() for x in c['outcomes'].split(';')]
@@ -272,9 +285,12 @@ AddType text/javascript .js
 '''
 LEARN = (ROOT / 'site/js/learn.js').read_text(encoding='utf-8')   # the simulators; questions and progress are handled by edu.js here
 for a, b in (("$$('.ask')", "$$('.ask:not(.qz)')"), ("$$('.toc a')", "$$('.toc a[data-c]')"), ("$$('[data-course]')", "$$('[data-course][data-n]')"), ("$$('.tty')", "$$('.tty:not(.shl)')")): assert LEARN.count(a) == 1, a; LEARN = LEARN.replace(a, b)
+RAPID = (ROOT / 'site/js/rapid.js').read_text(encoding='utf-8')   # the RAPID interpreter from the robot lab, with the words of the exercises
+assert 'i labbet' in RAPID; RAPID = RAPID.replace(' i labbet', ' här').replace(' in the lab', ' here').replace("documentElement.lang !== 'en'", "documentElement.lang === 'sv'")
 def write(key, pages):   # pages: {'/sv/loops': html}
     d = DIST / ('edu' if key == 'hub' else key); d.mkdir(parents=True, exist_ok=True); base = HUB if key == 'hub' else host(key)
-    for f in ('edu.css', 'edu.js', 'shell.js', 'drill.js'): shutil.copy(HERE / 'static' / f, d / f)
+    for f in ('edu.css', 'edu.js', 'shell.js', 'drill.js', *(('cell.js',) if key == 'robotics' else ())): shutil.copy(HERE / 'static' / f, d / f)
+    if key == 'robotics': (d / 'rapid.js').write_text(RAPID, encoding='utf-8', newline='\n')
     shutil.copy(ROOT / 'site/css/site.css', d / 'site.css'); (d / 'learn.js').write_text(LEARN, encoding='utf-8', newline='\n'); shutil.copy(ROOT / 'site/images/mark.svg', d / 'mark.svg')
     (d / 'py.js').write_text((HERE / 'static/py.js').read_text(encoding='utf-8').replace("let ready;", f"const HARNESS = {json.dumps((HERE / 'harness.py').read_text(encoding='utf-8'))};\nlet ready;"), encoding='utf-8', newline='\n')
     set_lang('en'); pages['/404'] = re.sub(r'<link rel="alternate"[^>]*>', '', page(base, '/404', 'Page not found | Sidan finns inte', 'This page does not exist. Sidan finns inte.', f'<div class="wrap phead"><h1>This page does not exist</h1><p class="lead">The lesson may have moved. All courses are on the start page.</p><div class="acts"><a class="btn" href="{HUB}/">See all courses</a></div><div lang="sv" style="margin-top:3.5rem"><h2>Sidan finns inte</h2><p class="lead">Lektionen kan ha flyttat. Alla kurser finns på startsidan.</p><div class="acts"><a class="btn" href="{HUB}/sv/">Se alla kurser</a></div></div></div>', '', '', ['edu.js']).replace('<meta name="theme-color"', '<meta name="robots" content="noindex"><meta name="theme-color"').replace('href="/sv/404"', f'href="{HUB}/sv/"'))
@@ -291,7 +307,7 @@ def build(only=None):
         for k in ORDER: C[k] = load(k)
         for k, c in C.items():
             for x in ({'/': course_page(c)}, {x['url']: lesson_page(c, x) for x in c['lessons']}, {'/' + L['test']: test_page(c, L) for L in c['levels']}): out[k].update({P(re.sub('^/sv(?=/)', '', p)): h for p, h in x.items()})
-        count[l] = (len(Lab.py), len(Lab.sh)); out['hub'].update({P(p): h for p, h in hub.pages(sys.modules[__name__]).items()})
+        count[l] = (len(Lab.py), len(Lab.sh), len(Lab.rap)); out['hub'].update({P(p): h for p, h in hub.pages(sys.modules[__name__]).items()})
         found[l] = json.dumps([[x['title'], f'{c["title"]}, {LEVELS[x["level"] - 1]}', host(k) + x['url'], ' '.join(sorted(set(re.findall(r'[^\W\d_][\w-]{3,}', re.sub(r'~~~.*?~~~', ' ', x['text'], flags=re.S).lower()))))[:900 if len(x['mod']) == 0 or x in c['levels'][x['level'] - 1]['core'] else 260]] for k, c in C.items() for x in c['lessons']], ensure_ascii=False)
     en, sv = ALL['en'], ALL['sv']
     for k in ORDER:   # the two languages must have the same lessons, so that progress and the language link work
@@ -302,4 +318,4 @@ def build(only=None):
 if __name__ == '__main__':
     sys.modules['build'] = sys.modules[__name__]; sys.path.insert(0, str(HERE)); n = build(); set_lang('en')
     for k, c in C.items(): print(f'{k:14} {len(c["lessons"])} lessons, {hours(c)} h, {sum(len(L["bank"]) for L in c["levels"])} questions')
-    for l, (a, b) in n.items(): print(l, a, 'Python tasks,', b, 'terminal tasks')
+    for l, (a, b, r) in n.items(): print(l, a, 'Python tasks,', b, 'terminal tasks,', r, 'robot tasks')

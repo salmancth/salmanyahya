@@ -1,0 +1,311 @@
++++ RAPID data in depth ¦ RAPID-data på djupet
+## var-pers-const | VAR, PERS and CONST ¦ VAR, PERS och CONST
+| Word | Can be changed | After a restart from main | ¦ | Ord | Kan ändras | Efter omstart från main |
+| `CONST` | no | the same | ¦ | `CONST` | nej | samma |
+| `VAR` | yes | back to the initial value | ¦ | `VAR` | ja | tillbaka till startvärdet |
+| `PERS` | yes | **remembers** the last value | ¦ | `PERS` | ja | **minns** det senaste värdet |
+~~~sort CONST | VAR | PERS ¦ CONST | VAR | PERS
+A home position ¦ En hemposition = 1
+Total number of parts since the start of the year ¦ Totalt antal delar sedan årsskiftet = 3
+A counter inside one cycle ¦ En räknare inom en cykel = 2
+The work object, which is measured now and then ¦ Arbetsobjektet, som mäts upp då och då = 3
+~~~
+~~~fill Write the declaration. ¦ Skriv deklarationen.
+A number `total` that is remembered and starts at 0 ¦ Ett tal `total` som blir ihågkommet och börjar på 0 = PERS num total:=0;|PERS num total := 0;
+~~~
+? The parts counter is 0 every morning. What is wrong? ¦ Delräknaren är 0 varje morgon. Vad är fel?
++ It is a VAR ¦ Den är en VAR
+- The robot is tired ¦ Roboten är trött
+= PERS writes the value into the program itself. ¦ PERS skriver in värdet i själva programmet.
+## inside-a-robtarget | Inside a robtarget ¦ Inuti en robtarget
+```
+[[1400,0,900],[0,0,1,0],[0,0,0,0],[9E9,9E9,9E9,9E9,9E9,9E9]]
+   position     rotation  configuration  external axes
+```
+| Part | Name | ¦ | Del | Namn |
+| Position in mm | `.trans` | ¦ | Position i mm | `.trans` |
+| Rotation as four numbers, a quaternion | `.rot` | ¦ | Rotation som fyra tal, en kvaternion | `.rot` |
+| How the arm is bent | `.robconf` | ¦ | Hur armen är böjd | `.robconf` |
+| Track or positioner. 9E9 means not used | `.extax` | ¦ | Åkbana eller lägesställare. 9E9 betyder används inte | `.extax` |
+~~~rap Read the robot's position with `CRobT()` and go 250 mm up from there, wherever it is. Then say the height. ¦ Läs robotens position med `CRobT()` och gå 250 mm uppåt därifrån, var den än är. Säg sedan höjden.
+@point pLow 1500 300 400
+@goal Rises straight up 250 mm ¦ Går rakt upp 250 mm :: tcp 1500 300 650
+@goal Uses `CRobT` ¦ Använder `CRobT` :: code CRobT\s*\(
+@goal Says the height ¦ Säger höjden :: say z=650
+VAR robtarget pNow;
+MoveJ pLow, v1000, fine, tVacuum;
+MoveL Offs(pLow,0,0,250), v500, fine, tVacuum;
+TPWrite "z=" \Num:=pNow.trans.z;
+--- solution
+VAR robtarget pNow;
+MoveJ pLow, v1000, fine, tVacuum;
+pNow := CRobT();
+pNow.trans.z := pNow.trans.z + 250;
+MoveL pNow, v500, fine, tVacuum;
+TPWrite "z=" \Num:=pNow.trans.z;
+~~~
+? What is it good for to start by reading the position? ¦ Vad är det bra för att börja med att läsa positionen?
++ After a stop the robot can go straight up from any place before it goes home ¦ Efter ett stopp kan roboten gå rakt upp från vilket ställe som helst innan den går hem
+- The program becomes shorter ¦ Programmet blir kortare
+= All good home routines begin like that. ¦ Så börjar alla bra hemgångsrutiner.
+## arrays-of-points | Lists of points ¦ Listor med punkter
+A list is called an **array** and begins at 1. `VAR num h{3}:=[200,150,300];` and `h{2}` is 150. ¦ En lista kallas **array** och börjar på 1. `VAR num h{3}:=[200,150,300];` och `h{2}` är 150.
+~~~rap Visit the four heights in the list, straight above each other, in that order. ¦ Besök de fyra höjderna i listan, rakt ovanför varandra, i den ordningen.
+@point pBase 1500 0 0
+@goal The first height ¦ Första höjden :: via 1500 0 400
+@goal The second height ¦ Andra höjden :: via 1500 0 1100
+@goal Finishes at the fourth ¦ Slutar vid den fjärde :: tcp 1500 0 900
+@goal Uses the list ¦ Använder listan :: code height\{\s*i\s*\}
+VAR num height{4}:=[400,1100,650,900];
+FOR i FROM 1 TO 4 DO
+  MoveL Offs(pBase,0,0,500), v1000, fine, tVacuum;
+ENDFOR
+--- solution
+VAR num height{4}:=[400,1100,650,900];
+FOR i FROM 1 TO 4 DO
+  MoveL Offs(pBase,0,0,height{i}), v1000, fine, tVacuum;
+ENDFOR
+~~~
+? What happens with `height{0}`? ¦ Vad händer med `height{0}`?
+- You get the first value ¦ Du får första värdet
++ The program stops with an error ¦ Programmet stannar med ett fel
+= In RAPID you count from 1. Python counts from 0. ¦ I RAPID räknar man från 1. Python räknar från 0.
+## text-and-numbers | Messages that help ¦ Meddelanden som hjälper
+`TPWrite` shows text on the teach pendant. Join text with `+`, and turn numbers into text with `NumToStr(value, decimals)`. ¦ `TPWrite` visar text på handenheten. Sätt ihop text med `+`, och gör tal till text med `NumToStr(värde, decimaler)`.
+~~~rap Say `Cycle 12.5 s, 288 per hour`, where the numbers are calculated from the variable `t`. ¦ Säg `Cycle 12.5 s, 288 per hour`, där talen räknas ut från variabeln `t`.
+@goal The right message ¦ Rätt meddelande :: say Cycle 12.5 s, 288 per hour
+@goal The number 288 is calculated ¦ Talet 288 räknas ut :: code 3600
+VAR num t:=12.5;
+TPWrite "Cycle " + NumToStr(t,1) + " s";
+--- solution
+VAR num t:=12.5;
+TPWrite "Cycle " + NumToStr(t,1) + " s, " + NumToStr(3600/t,0) + " per hour";
+~~~
+~~~sort Helps the operator | Helps nobody ¦ Hjälper operatören | Hjälper ingen
+Gripper empty at place 3. Fill up and press start ¦ Gripdonet tomt vid plats 3. Fyll på och tryck start = 1
+Error 17 ¦ Fel 17 = 2
+Here we are ¦ Här är vi = 2
+Door 2 is open. Close and reset ¦ Dörr 2 är öppen. Stäng och återställ = 1
+~~~
+? What belongs in every alarm? ¦ Vad hör hemma i varje larm?
++ What has happened, where, and what to do ¦ Vad som har hänt, var, och vad man ska göra
+- The programmer's name ¦ Programmerarens namn
+= At three o'clock at night nobody wants to look in a manual. ¦ Klockan tre på natten vill ingen leta i en manual.
+## booleans-in-rapid | True, false and conditions ¦ Sant, falskt och villkor
+A `bool` is `TRUE` or `FALSE`. Join conditions with `AND`, `OR` and `NOT`. Give them names that read like a question. ¦ En `bool` är `TRUE` eller `FALSE`. Sätt ihop villkor med `AND`, `OR` och `NOT`. Ge dem namn som läses som en fråga.
+~~~fill `gripped` is TRUE, `full` is FALSE, `n` is 5. TRUE or FALSE? ¦ `gripped` är TRUE, `full` är FALSE, `n` är 5. TRUE eller FALSE?
+`gripped AND NOT full` = TRUE
+`full OR n > 5` = FALSE
+`n >= 5 AND gripped` = TRUE
+`NOT (gripped OR full)` = FALSE
+~~~
+? Which one is easiest to understand? ¦ Vilken är lättast att förstå?
+- `IF flag2 = TRUE THEN` ¦ `IF flag2 = TRUE THEN`
++ `IF palletFull THEN` ¦ `IF palletFull THEN`
+= The comparison with TRUE is not needed when the name is good. ¦ Jämförelsen med TRUE behövs inte när namnet är bra.
+## speed-and-zone-data | Make your own speeds ¦ Gör egna hastigheter
+`speeddata` has four numbers: speed for the tool (mm/s), turning (°/s), and two for external axes. If `v1000` is too fast and `v800` too slow you make your own. ¦ `speeddata` har fyra tal: verktygets fart (mm/s), vridning (°/s) och två för externa axlar. Är `v1000` för fort och `v800` för långsamt gör du en egen.
+~~~rap Make `vCarry` 650 mm/s and use it for both movements **with** the box. ¦ Gör `vCarry` 650 mm/s och använd den i båda rörelserna **med** lådan.
+@point pPick 1800 -500 200
+@box A 1800 -500
+@goal The box arrives ¦ Lådan kommer fram :: held A 1300 500 300
+@goal `vCarry` is used twice ¦ `vCarry` används två gånger :: code vCarry.*Set.*vCarry.*vCarry
+@goal The speed is 650 ¦ Farten är 650 :: code vCarry\s*:=\s*\[\s*650
+VAR speeddata vCarry:=[1000,500,5000,1000];
+MoveJ Offs(pPick,0,0,300), v1500, z50, tVacuum;
+MoveL pPick, v300, fine, tVacuum;
+Set doVacuum;
+MoveL Offs(pPick,0,0,300), v1500, z50, tVacuum;
+MoveJ Offs(pPick,-500,1000,300), v1500, fine, tVacuum;
+--- solution
+VAR speeddata vCarry:=[650,500,5000,1000];
+MoveJ Offs(pPick,0,0,300), v1500, z50, tVacuum;
+MoveL pPick, v300, fine, tVacuum;
+Set doVacuum;
+MoveL Offs(pPick,0,0,300), vCarry, z50, tVacuum;
+MoveJ Offs(pPick,-500,1000,300), vCarry, fine, tVacuum;
+~~~
+? Why a name instead of writing the number? ¦ Varför ett namn i stället för att skriva talet?
++ When the customer wants it 10 percent slower you change one line ¦ När kunden vill ha det 10 procent långsammare ändrar du en rad
+- The robot likes names ¦ Roboten gillar namn
+= Numbers without a name are called magic numbers, and nobody knows why they are there. ¦ Tal utan namn kallas magiska tal, och ingen vet varför de finns där.
+## naming-rules | Names that everyone understands ¦ Namn som alla förstår
+| Prefix | Means | Example | ¦ | Förled | Betyder | Exempel |
+| `p` | point | `pPickBox` | ¦ | `p` | punkt | `pPickBox` |
+| `t` | tool | `tGripper` | ¦ | `t` | verktyg | `tGripper` |
+| `wobj` | work object | `wobjPallet` | ¦ | `wobj` | arbetsobjekt | `wobjPallet` |
+| `di`, `do` | signal in, out | `diDoorClosed` | ¦ | `di`, `do` | signal in, ut | `diDoorClosed` |
+| `n`, `b` | number, true or false | `nParts`, `bFull` | ¦ | `n`, `b` | antal, sant eller falskt | `nParts`, `bFull` |
+~~~sort Good name | Bad name ¦ Bra namn | Dåligt namn
+pAbovePallet ¦ pAbovePallet = 1
+p150 ¦ p150 = 2
+diSignal4 ¦ diSignal4 = 2
+doGripperOpen ¦ doGripperOpen = 1
+~~~
+? The signal `diGuardOpen` is 1. What do you believe about the gate? ¦ Signalen `diGuardOpen` är 1. Vad tror du om grinden?
+- It is closed ¦ Den är stängd
++ It is open ¦ Den är öppen
+= Name a signal after what is true when it is 1. ¦ Döp en signal efter det som är sant när den är 1.
++++ Programs with structure ¦ Program med struktur
+## routines-with-arguments | Routines with several values ¦ Rutiner med flera värden
+A routine becomes useful in more places if it receives what varies: the point, the height, the speed. ¦ En rutin blir användbar på fler ställen om den tar emot det som varierar: punkten, höjden, farten.
+~~~rap `Visit` always goes 300 mm above the point. Let the height be an argument too: 300 at `pA` and 600 at `pB`. ¦ `Visit` går alltid 300 mm över punkten. Låt höjden också vara ett argument: 300 vid `pA` och 600 vid `pB`.
+@point pA 1600 600 300
+@point pB 1600 -600 300
+@goal 300 mm above pA ¦ 300 mm över pA :: via 1600 600 600
+@goal 600 mm above pB ¦ 600 mm över pB :: tcp 1600 -600 900
+@goal The routine takes a number ¦ Rutinen tar emot ett tal :: code PROC\s+Visit\s*\(\s*robtarget\s+\w+\s*,\s*num\s+\w+
+PROC main()
+  Visit pA;
+  Visit pB;
+ENDPROC
+
+PROC Visit(robtarget p)
+  MoveJ Offs(p,0,0,300), v1000, fine, tVacuum;
+ENDPROC
+--- solution
+PROC main()
+  Visit pA, 300;
+  Visit pB, 600;
+ENDPROC
+
+PROC Visit(robtarget p, num height)
+  MoveJ Offs(p,0,0,height), v1000, fine, tVacuum;
+ENDPROC
+~~~
+? A routine has nine arguments. What does that tell you? ¦ En rutin har nio argument. Vad säger det dig?
++ It probably does too much ¦ Den gör troligen för mycket
+- It is well made ¦ Den är välgjord
+= Split it, or gather values that belong together in a record. ¦ Dela den, eller samla värden som hör ihop i en post.
+## functions-return | Functions give an answer ¦ Funktioner ger ett svar
+A `FUNC` calculates something and returns it. It should not move the robot. ¦ En `FUNC` räknar ut något och returnerar det. Den ska inte flytta roboten.
+```
+FUNC robtarget Layer(robtarget p, num n, num height)
+  RETURN Offs(p, 0, 0, (n - 1) * height);
+ENDFUNC
+
+FUNC bool HasPart()
+  RETURN diVacuumOK = 1;
+ENDFUNC
+```
+~~~fill `pBase` has z = 100. ¦ `pBase` har z = 100.
+What z does `Layer(pBase, 4, 200)` have? ¦ Vilket z har `Layer(pBase, 4, 200)`? = 700
+What data type does `HasPart()` return? ¦ Vilken datatyp returnerar `HasPart()`? = bool
+Which word sends the answer back? ¦ Vilket ord skickar tillbaka svaret? = RETURN
+~~~
+? Procedure or function? ¦ Procedur eller funktion?
+- They are the same thing ¦ De är samma sak
++ A procedure **does** something, a function **answers** something ¦ En procedur **gör** något, en funktion **svarar** på något
+= If you follow that, the program becomes easy to test. ¦ Följer du det blir programmet lätt att testa.
+## test-case-default | Choose between many ¦ Välj mellan många
+When a number decides which product it is, `TEST` is easier to read than ten `IF`. ¦ När ett nummer avgör vilken produkt det är blir `TEST` lättare att läsa än tio `IF`.
+```
+TEST nProduct
+CASE 1:
+  PackSmall;
+CASE 2, 3:
+  PackLarge;
+DEFAULT:
+  ErrWrite "Unknown product", "Number " \RL2:=NumToStr(nProduct,0);
+  Stop;
+ENDTEST
+```
+~~~fill Which routine runs? Write its name, or Stop. ¦ Vilken rutin körs? Skriv dess namn, eller Stop.
+nProduct = 3 ¦ nProduct = 3 = PackLarge
+nProduct = 1 ¦ nProduct = 1 = PackSmall
+nProduct = 0 ¦ nProduct = 0 = Stop
+~~~
+? Why should DEFAULT always be there? ¦ Varför ska DEFAULT alltid finnas?
++ An unexpected number should be noticed, not be passed over in silence ¦ Ett oväntat nummer ska märkas, inte passeras i tysthet
+- It is required by the language ¦ Språket kräver det
+= The PLC sends 0 when somebody has forgotten to choose. ¦ PLC:n skickar 0 när någon har glömt att välja.
+## while-and-conditions | Go on while it is true ¦ Fortsätt så länge det är sant
+`WHILE` repeats as long as the condition is true. You use it when you do not know how many times. ¦ `WHILE` upprepar så länge villkoret är sant. Du använder den när du inte vet hur många gånger.
+~~~rap The box is somewhere below `pAbove`, and nobody knows how high. Go down 50 mm at a time until the vacuum has got hold of it, at most down to the floor. ¦ Lådan finns någonstans under `pAbove`, och ingen vet hur högt. Gå ner 50 mm i taget tills vakuumet har fått tag i den, som mest ner till golvet.
+@point pAbove 1700 0 900
+@box A 1700 0
+@box B 1700 0 200
+@goal The upper box is found and lifted ¦ Den övre lådan är hittad och lyft :: held B 1700 0 700
+@goal Uses WHILE ¦ Använder WHILE :: code WHILE
+@goal There is a lower limit ¦ Det finns en nedre gräns :: code WHILE.*AND.*DO
+VAR num z:=0;
+MoveJ pAbove, v1000, fine, tVacuum;
+Set doVacuum;
+z := z - 50;
+MoveL Offs(pAbove,0,0,z), v200, fine, tVacuum;
+MoveL pAbove, v500, fine, tVacuum;
+--- solution
+VAR num z:=0;
+MoveJ pAbove, v1000, fine, tVacuum;
+Set doVacuum;
+WHILE diVacuumOK = 0 AND z > -900 DO
+  z := z - 50;
+  MoveL Offs(pAbove,0,0,z), v200, fine, tVacuum;
+ENDWHILE
+MoveL pAbove, v500, fine, tVacuum;
+~~~
+? What happens without the lower limit if there is no box? ¦ Vad händer utan den nedre gränsen om det inte finns någon låda?
+- The robot stops by itself ¦ Roboten stannar av sig själv
++ It tries to go through the floor ¦ Den försöker gå genom golvet
+= Every search needs an end. ¦ Varje sökning behöver ett slut.
+## modules-and-files | Divide into modules ¦ Dela upp i moduler
+A **module** is a file with things that belong together. The robot can load a new product module while the rest stays. ¦ En **modul** är en fil med sådant som hör ihop. Roboten kan ladda en ny produktmodul medan resten ligger kvar.
+~~~sort Main module | Tools and frames | Product module | Error handling ¦ Huvudmodul | Verktyg och koordinatsystem | Produktmodul | Felhantering
+The order of a whole cycle ¦ Ordningen i en hel cykel = 1
+tGripper and wobjTable ¦ tGripper och wobjTable = 2
+Points for box 4711 ¦ Punkter för låda 4711 = 3
+Go home from any place ¦ Gå hem från vilket ställe som helst = 4
+~~~
+? What is the advantage of points for each product in a module of their own? ¦ Vad är fördelen med att varje produkts punkter ligger i en egen modul?
++ A new product does not risk the old ones ¦ En ny produkt riskerar inte de gamla
+- It takes less memory ¦ Det tar mindre minne
+= Only the new file needs to be tested and approved. ¦ Bara den nya filen behöver provas och godkännas.
+## error-handler | When something goes wrong ¦ När något går fel
+A routine can have an `ERROR` part. There you choose: `RETRY` (try the line again), `TRYNEXT` (skip it), `RETURN` (give up here) or `RAISE` (let the caller decide). ¦ En rutin kan ha en `ERROR`-del. Där väljer du: `RETRY` (prova raden igen), `TRYNEXT` (hoppa över den), `RETURN` (ge upp här) eller `RAISE` (låt anroparen bestämma).
+```
+PROC Grip()
+  Set doVacuum;
+  WaitDI diVacuumOK, 1 \MaxTime:=1;
+ERROR
+  IF ERRNO = ERR_WAIT_MAXTIME THEN
+    nTries := nTries + 1;
+    IF nTries < 3 RETRY;
+    Reset doVacuum;
+    RAISE;
+  ENDIF
+ENDPROC
+```
+~~~fill Read the code. ¦ Läs koden.
+How many seconds does it wait each time? ¦ Hur många sekunder väntar den varje gång? = 1
+How many times does it wait, at most? ¦ Hur många gånger väntar den som mest? = 3
+Which word sends the problem on to the routine that called? ¦ Vilket ord skickar problemet vidare till rutinen som anropade? = RAISE
+~~~
+? What is wrong with RETRY without a counter? ¦ Vad är fel med RETRY utan räknare?
+- Nothing ¦ Inget
++ The robot stands there trying for ever, and nobody is told ¦ Roboten står och försöker för evigt, och ingen får veta det
+= Try a few times, and then ask for help. ¦ Försök några gånger, och be sedan om hjälp.
+## state-in-a-program | Know where you are ¦ Veta var du är
+After a power cut the program does not know if it holds a part or how many are on the pallet, unless it has written it down in `PERS` variables. ¦ Efter ett strömavbrott vet programmet inte om det håller en del eller hur många som står på pallen, om det inte har skrivit upp det i `PERS`-variabler.
+~~~py `resume(holding, placed, size)` decides what to do at a restart: `"finish place"` if the robot holds a part, `"change pallet"` if the pallet is full, otherwise `"pick"`. ¦ `resume(holding, placed, size)` bestämmer vad som ska göras vid omstart: `"finish place"` om roboten håller en del, `"change pallet"` om pallen är full, annars `"pick"`.
+def resume(holding, placed, size):
+    return "pick"
+
+print(resume(True, 5, 12))
+--- check
+EQ('resume(True, 5, 12)', 'finish place')
+EQ('resume(False, 5, 12)', 'pick')
+EQ('resume(False, 12, 12)', 'change pallet')
+--- solution
+def resume(holding, placed, size):
+    if holding:
+        return "finish place"
+    if placed >= size:
+        return "change pallet"
+    return "pick"
+
+print(resume(True, 5, 12))
+~~~
+? When should you count up the pallet's counter? ¦ När ska du räkna upp pallens räknare?
+- When the part is picked ¦ När delen hämtas
++ Immediately after the part has been let go on the pallet ¦ Direkt efter att delen har släppts på pallen
+= Then the number is right even if the power goes a second later. ¦ Då stämmer siffran även om strömmen går en sekund senare.

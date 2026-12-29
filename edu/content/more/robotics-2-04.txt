@@ -1,0 +1,228 @@
++++ Motors and drives ¦ Motorer och drivsystem
+## servo-loop | How a servo thinks ¦ Så tänker en servo
+A servo has three loops inside each other: **position**, **speed** and **torque** (current). The innermost is the fastest. Each one asks: how wrong am I, and what do I do about it? ¦ En servo har tre slingor i varandra: **position**, **fart** och **moment** (ström). Den innersta är snabbast. Var och en frågar: hur fel är jag, och vad gör jag åt det?
+~~~order From outermost to innermost. ¦ Från ytterst till innerst.
+The path says where the joint should be now ¦ Banan säger var leden ska vara nu
+The position loop asks for a speed ¦ Positionsslingan begär en fart
+The speed loop asks for a torque ¦ Fartslingan begär ett moment
+The current loop gives the motor its current ¦ Strömslingan ger motorn dess ström
+~~~
+? "Following error" means the joint is too far behind the path. What can the cause be? ¦ "Följefel" betyder att leden ligger för långt efter banan. Vad kan orsaken vara?
++ Collision, too heavy load, or a brake that has not released ¦ Kollision, för tung last eller en broms som inte har släppt
+- The program is too short ¦ Programmet är för kort
+= The motor pushes all it can but does not keep up. ¦ Motorn tar i allt den kan men hinner inte med.
+## torque-of-an-arm | Torque in the shoulder ¦ Moment i axeln
+Torque = force × distance. It is greatest when the arm is stretched straight out, and zero when it hangs down. ¦ Moment = kraft × avstånd. Det är störst när armen är rakt utsträckt, och noll när den hänger ner.
+~~~py `shoulder(links, load)`: `links` is a list of (length m, mass kg) from the shoulder outwards, stretched out horizontally with the centre of gravity in the middle of each link. `load` kg hangs at the tip. Give the torque in Nm, g = 9.81, with one decimal. ¦ `shoulder(links, load)`: `links` är en lista med (längd m, massa kg) från axeln och utåt, vågrätt utsträckta med tyngdpunkten mitt på varje länk. `load` kg hänger i spetsen. Ange momentet i Nm, g = 9,81, med en decimal.
+def shoulder(links, load):
+    return 0
+
+print(shoulder([(0.5, 8), (0.4, 5)], 3))
+--- check
+EQ('shoulder([(1, 0)], 10)', 98.1)
+EQ('shoulder([(1, 10)], 0)', 49.1)
+EQ('shoulder([(0.5, 8), (0.4, 5)], 3)', 80.4)
+--- solution
+def shoulder(links, load):
+    at = total = 0
+    for length, mass in links:
+        total += mass * 9.81 * (at + length / 2)
+        at += length
+    return round(total + load * 9.81 * at, 1)
+
+print(shoulder([(0.5, 8), (0.4, 5)], 3))
+~~~
+? How do you spare the shoulder in a cell? ¦ Hur skonar du axeln i en cell?
+- Place the robot far from the work ¦ Ställ roboten långt från arbetet
++ Place the heavy work close, so that the arm is not stretched out ¦ Lägg det tunga arbetet nära, så att armen inte är utsträckt
+= The same advice applies to your own back. ¦ Samma råd gäller din egen rygg.
+## gearboxes-in-robots | Gears without play ¦ Växlar utan glapp
+Robot joints use **harmonic** gears in the wrist and **cycloidal** ones (often called RV) in the base: a high ratio, small, and almost without play. ¦ Robotleder använder **harmoniska** växlar i handleden och **cykloidväxlar** (ofta kallade RV) i basen: hög utväxling, små och nästan utan glapp.
+~~~calc
+Motor 3000 rpm, gear ratio 100:1. Speed of the joint in degrees per second? ¦ Motor 3000 rpm, utväxling 100:1. Ledens fart i grader per sekund? = 180 ± 0 °/s
+Motor torque 1.2 Nm, ratio 100:1, efficiency 80 percent. Torque at the joint? ¦ Motormoment 1,2 Nm, utväxling 100:1, verkningsgrad 80 procent. Moment i leden? = 96 ± 0.1 Nm
+Play of 0.02° in the base, 2 m out. How many millimetres? ¦ Glapp på 0,02° i basen, 2 m ut. Hur många millimeter? = 0.7 ± 0.01 mm
+~~~
+? What is a sign that a gearbox is wearing out? ¦ Vad är ett tecken på att en växellåda håller på att slitas ut?
++ Noise, play, metal in the grease, or a position that drifts ¦ Ljud, glapp, metall i fettet eller en position som driver
+- The robot becomes faster ¦ Roboten blir snabbare
+= Analysis of the grease can give a warning months in advance. ¦ Analys av fettet kan varna månader i förväg.
+## brakes-in-robots | Brakes hold the arm ¦ Bromsarna håller armen
+Every joint has a brake that is **released by electricity**. When the power goes it locks. On the control panel there is often a brake release button. ¦ Varje led har en broms som **släpps med el**. När strömmen går låser den. På styrskåpet finns ofta en knapp som släpper bromsen.
+~~~sort True | False ¦ Sant | Falskt
+The brake is on when the robot is without power ¦ Bromsen är på när roboten är strömlös = 1
+Pressing brake release makes the arm stay where it is ¦ Trycker du på bromssläpp stannar armen där den är = 2
+The brakes can wear and should be tested ¦ Bromsarna kan slitas och ska testas = 1
+The brake is used for stopping during normal work ¦ Bromsen används för att stanna i normalt arbete = 2
+~~~
+? Somebody is trapped by the arm. Who may press the brake release, and what comes first? ¦ Någon har fastnat under armen. Vem får trycka på bromssläpp, och vad kommer först?
+- Whoever is nearest, at once ¦ Den som är närmast, genast
++ A trained person, after the arm has been supported with a lift or straps ¦ En utbildad person, efter att armen har stöttats med lyft eller spännband
+= Otherwise the arm falls on the person. Practise the rescue before it is needed. ¦ Annars faller armen på personen. Öva räddningen innan den behövs.
+## cables-and-dress-pack | Cables that move a million times ¦ Kablar som rör sig en miljon gånger
+Cables and hoses out to the tool are called the **dress pack**. They are what breaks most often on a robot. ¦ Kablar och slangar ut till verktyget kallas **slangpaket**. Det är det som oftast går sönder på en robot.
+~~~calc
+Cycle of 10 s, 16 h a day, 220 days. How many movements per year? ¦ Cykel på 10 s, 16 h om dagen, 220 dagar. Hur många rörelser per år? = 1267200 ± 0
+A flexible cable lasts 5 million movements. How many years? ¦ En rörlig kabel klarar 5 miljoner rörelser. Hur många år? = 3.9 ± 0.1 år
+~~~
+~~~sort Protects the cable | Wears it out ¦ Skyddar kabeln | Sliter ut den
+Large bending radius ¦ Stor böjradie = 1
+An ordinary installation cable ¦ En vanlig installationskabel = 2
+Cable tie pulled hard ¦ Buntband hårt draget = 2
+Length for all postures, tested slowly ¦ Längd för alla lägen, provad sakta = 1
+~~~
+? The fault only comes when axis 6 is turned to 170°. What is it? ¦ Felet kommer bara när axel 6 är vriden till 170°. Vad är det?
++ A wire that breaks contact when the cable is bent ¦ En ledare som tappar kontakten när kabeln böjs
+- A program error ¦ Ett programfel
+= Move slowly there while you measure the signal. ¦ Kör sakta där medan du mäter signalen.
+## robot-energy | How much energy does it use? ¦ Hur mycket energi drar den?
+~~~calc
+A robot uses 2.0 kW on average during work for 4 000 h, and 0.3 kW standing still for 4 760 h. How many kWh per year? ¦ En robot drar i snitt 2,0 kW under arbete i 4 000 h, och 0,3 kW stillastående i 4 760 h. Hur många kWh per år? = 9428 ± 0 kWh
+How much is saved per year if the standstill is lowered to 0.05 kW? ¦ Hur mycket sparas per år om stilleståndet sänks till 0,05 kW? = 1190 ± 0 kWh
+~~~
+~~~sort Saves energy | Uses more ¦ Sparar energi | Drar mer
+Locked brakes and motors off during breaks ¦ Låsta bromsar och motorer av i pauser = 1
+A lighter gripper ¦ Ett lättare gripdon = 1
+Full acceleration and then waiting ¦ Full acceleration och sedan väntan = 2
+Leaks in the compressed air ¦ Läckor i tryckluften = 2
+~~~
+? The robot always waits 3 s for the machine. What do you do? ¦ Roboten väntar alltid 3 s på maskinen. Vad gör du?
++ Lower the speed so that it arrives exactly in time ¦ Sänk farten så att den kommer precis i tid
+- Nothing ¦ Inget
+= Less energy, less wear, the same production. ¦ Mindre energi, mindre slitage, samma produktion.
+## external-axes | A seventh axis ¦ En sjunde axel
+A **track** moves the whole robot, a **positioner** turns the part. When they are coordinated, the robot follows while the part turns. ¦ En **åkbana** flyttar hela roboten, en **lägesställare** vrider delen. När de är samordnade följer roboten med medan delen vrids.
+~~~sort Track | Positioner | Extra robot ¦ Åkbana | Lägesställare | Extra robot
+Serve five machines in a row ¦ Betjäna fem maskiner på rad = 1
+Weld round a pipe, always from above ¦ Svetsa runt ett rör, alltid uppifrån = 2
+Halve the time for spot welding a car side ¦ Halvera tiden för punktsvetsning av en bilsida = 3
+~~~
+? Why do you want to turn the part when welding? ¦ Varför vill man vrida delen när man svetsar?
+- It looks better ¦ Det ser bättre ut
++ The molten metal lies still when the seam is always horizontal ¦ Den smälta metallen ligger still när fogen alltid är vågrät
+= It is called welding in the flat position. ¦ Det kallas att svetsa i plant läge.
++++ The robot in daily operation ¦ Roboten i daglig drift
+## start-of-shift | Start of the shift ¦ När skiftet börjar
+~~~order A safe start. ¦ En säker start.
+Read what the previous shift has written ¦ Läs vad förra skiftet har skrivit
+Walk around the cell: parts on the floor, damage, leaks ¦ Gå runt cellen: delar på golvet, skador, läckage
+Test the gate switch and the emergency stop according to the list ¦ Prova grindbrytare och nödstopp enligt listan
+Close the gate and reset ¦ Stäng grinden och återställ
+Run the first cycle at reduced speed ¦ Kör första cykeln med sänkt fart
+Measure the first part ¦ Mät den första delen
+~~~
+? The first cycle after a weekend goes wrong more often than others. Why? ¦ Första cykeln efter en helg går oftare fel än andra. Varför?
++ Somebody may have moved something, and the cell is cold ¦ Någon kan ha flyttat något, och cellen är kall
+- Robots forget ¦ Robotar glömmer
+= That is why you begin slowly. ¦ Därför börjar du sakta.
+## jogging | Move the robot by hand control ¦ Köra roboten manuellt
+Jogging means moving the arm with the joystick. The **enabling switch** has three positions: released = stop, halfway = go, squeezed hard = stop. A frightened hand either lets go or squeezes. ¦ Att jogga är att köra armen med styrspaken. **Hålldonet** har tre lägen: släppt = stopp, halvvägs = kör, hårt klämt = stopp. En rädd hand släpper eller klämmer.
+~~~sort Axis by axis | Linear in the world | Linear in the tool | Reorient around TCP ¦ Axel för axel | Linjärt i världen | Linjärt i verktyget | Vrid runt TCP
+Get out of a stretched-out posture ¦ Ta sig ur en helt utsträckt ställning = 1
+Straight up from the table ¦ Rakt upp från bordet = 2
+Pull a pin out of a hole that is at an angle ¦ Dra ut en pinne ur ett snett hål = 3
+Change the angle but keep the tip still ¦ Ändra vinkeln men håll spetsen stilla = 4
+~~~
+~~~calc
+What is the highest permitted speed in manual reduced speed, in mm/s? ¦ Vilken är högsta tillåtna fart i manuell reducerad fart, i mm/s? = 250 ± 0 mm/s
+~~~
+? Two people are at the cell and one is jogging. Who holds the teach pendant? ¦ Två personer är vid cellen och en joggar. Vem håller handenheten?
+- Whoever is outside ¦ Den som är utanför
++ The one who is inside the cell. Whoever goes in takes control along ¦ Den som är inne i cellen. Den som går in tar med sig kontrollen
+= Nobody else can then start the robot. ¦ Då kan ingen annan starta roboten.
+## read-the-event-log | Read the event log ¦ Läs händelseloggen
+~~~sh The robot stopped during the night. Find out what came **first**. ¦ Roboten stannade under natten. Ta reda på vad som kom **först**.
+@file /home/student/events.log
+02:14:07 10151 Program started
+03:41:55 20202 Low air pressure warning 4.6 bar
+03:44:12 40512 Vacuum lost, box dropped
+03:44:12 50204 Motion supervision triggered axis 3
+03:44:13 10020 Emergency stop state
+03:52:40 10151 Program started
+03:53:02 40512 Vacuum lost, box dropped
+03:53:03 10020 Emergency stop state
+@goal Show the lines from 03:4x: `grep "^03:4" events.log` ¦ Visa raderna från 03:4x: `grep "^03:4" events.log` :: ran grep .*03:4
+@goal How many times was the vacuum lost? ¦ Hur många gånger försvann vakuumet? :: only 2
+@goal Write the number of the event that came first in `answer.txt` ¦ Skriv numret på händelsen som kom först i `answer.txt` :: is answer.txt 20202
+@solution
+grep "^03:4" events.log
+grep -c "Vacuum lost" events.log
+echo 20202 > answer.txt
+~~~
+? "Motion supervision axis 3" was the last line the operator saw. Why is it misleading? ¦ "Motion supervision axis 3" var sista raden operatören såg. Varför är det missvisande?
+- It is wrong ¦ Den är fel
++ It is a consequence. The air began to fail two minutes earlier ¦ Den är en följd. Luften började svikta två minuter tidigare
+= Always read backwards in time until everything was normal. ¦ Läs alltid bakåt i tiden tills allt var normalt.
+## robot-backup | Backup of the robot ¦ Backup av roboten
+A robot backup contains programs, system parameters and calibration values. Take one before **every** change. ¦ En robotbackup innehåller program, systemparametrar och kalibreringsvärden. Ta en före **varje** ändring.
+~~~sort Belongs in a good routine | Is not enough ¦ Hör till en bra rutin | Räcker inte
+Name with robot, date and reason ¦ Namn med robot, datum och orsak = 1
+Only on the robot's own disk ¦ Bara på robotens egen disk = 2
+A copy on a server outside the factory ¦ En kopia på en server utanför fabriken = 1
+Test a restore on a spare or in simulation ¦ Prova en återställning på en reserv eller i simulering = 1
+The latest version, always overwritten ¦ Den senaste versionen, alltid överskriven = 2
+~~~
+~~~fill Write the name in the form robot-date-reason, with the date as year-month-day. ¦ Skriv namnet som robot-datum-orsak, med datum som år-månad-dag.
+Robot R12, 5 March 2027, before the change of gripper (use the word gripper) ¦ Robot R12, 5 mars 2027, före byte av gripdon (använd ordet gripper) = r12-2027-03-05-gripper
+~~~
+? You load the backup from robot R11 into the identical robot R12. What is the danger? ¦ Du läser in backupen från robot R11 i den likadana roboten R12. Vad är faran?
++ The calibration values belong to R11, so the positions become wrong ¦ Kalibreringsvärdena hör till R11, så positionerna blir fel
+- None, they are identical ¦ Ingen, de är likadana
+= Two robots are never exactly the same. ¦ Två robotar är aldrig exakt lika.
+## lubricate-and-inspect | Care that prolongs life ¦ Skötsel som förlänger livet
+| Interval, example | What | ¦ | Intervall, exempel | Vad |
+| Daily | suction cups, leaks, sounds | ¦ | Dagligen | sugkoppar, läckage, ljud |
+| Monthly | dress pack, bolts at the tool | ¦ | Varje månad | slangpaket, bultar vid verktyget |
+| Yearly | brake test, batteries, backup test | ¦ | Varje år | bromstest, batterier, test av backup |
+| After running hours | change of oil and grease | ¦ | Efter drifttid | byte av olja och fett |
+The manufacturer's manual decides the real numbers. ¦ Tillverkarens handbok bestämmer de riktiga siffrorna.
+~~~calc
+Oil change every 20 000 h. The robot runs 6 000 h a year and has 14 000 h. How many months are left? ¦ Oljebyte var 20 000:e timme. Roboten går 6 000 h per år och har 14 000 h. Hur många månader är kvar? = 12 ± 0
+~~~
+? The battery for the position is to be changed. Should the power be on or off? ¦ Batteriet för positionen ska bytas. Ska strömmen vara på eller av?
+- It does not matter ¦ Det spelar ingen roll
++ Follow the manual. Often it is done with the power on, so that the position is not lost ¦ Följ handboken. Ofta görs det med strömmen på, så att positionen inte försvinner
+= And take a backup and note the calibration marks first. ¦ Och ta backup och notera kalibreringsmärkena först.
+## return-home | Home from anywhere ¦ Hem från var som helst
+~~~rap The robot has stopped down between two boxes. Write a safe way home: straight up from where it **is** to z = 900, and then home. ¦ Roboten har stannat nere mellan två lådor. Skriv en säker väg hem: rakt upp från där den **är** till z = 900, och sedan hem.
+@point pStuck 1700 0 150
+@box A 1700 400
+@box B 1700 -400
+@goal Straight up first ¦ Rakt upp först :: via 1700 0 900
+@goal Then home ¦ Sedan hem :: tcp 1400 0 900
+@goal Uses the robot's own position ¦ Använder robotens egen position :: code CRobT
+VAR robtarget pNow;
+MoveJ Offs(pStuck,0,0,750), v1000, fine, tVacuum;
+MoveL pStuck, v500, fine, tVacuum;
+! The robot has stopped here. Continue: ¦ Här har roboten stannat. Fortsätt:
+MoveJ pHome, v500, fine, tVacuum;
+--- solution
+VAR robtarget pNow;
+MoveJ Offs(pStuck,0,0,750), v1000, fine, tVacuum;
+MoveL pStuck, v500, fine, tVacuum;
+! The robot has stopped here. Continue: ¦ Här har roboten stannat. Fortsätt:
+pNow := CRobT();
+pNow.trans.z := 900;
+MoveL pNow, v300, fine, tVacuum;
+MoveJ pHome, v500, fine, tVacuum;
+~~~
+? When is "straight up" the wrong way out? ¦ När är "rakt upp" fel väg ut?
++ When the robot is inside a machine with a roof, or has a tool in a hole from the side ¦ När roboten är inne i en maskin med tak, eller har ett verktyg i ett hål från sidan
+- Never ¦ Aldrig
+= Then you need zones: the position decides which way out is safe. ¦ Då behövs zoner: positionen avgör vilken väg ut som är säker.
+## handover-notes | Notes to the next shift ¦ Anteckningar till nästa skift
+~~~sort Useful | Creates worry ¦ Användbart | Skapar oro
+14:20 cup 3 replaced, 200 cycles without faults ¦ 14:20 kopp 3 bytt, 200 cykler utan fel = 1
+The robot is acting strange again ¦ Roboten är konstig igen = 2
+Speed lowered to 80 percent because of box type B. Ask Lina before raising it ¦ Farten sänkt till 80 procent på grund av låda typ B. Fråga Lina före höjning = 1
+Fixed ¦ Fixat = 2
+~~~
+~~~do Practise on something at home or at work ¦ Öva på något hemma eller på jobbet
+- Describe a fault you have had: when, what, how often ¦ Beskriv ett fel du har haft: när, vad, hur ofta
+- Write what you changed and how you tested it ¦ Skriv vad du ändrade och hur du provade det
+- Let somebody read it and ask what is missing ¦ Låt någon läsa och fråga vad som saknas
+~~~
+? You lowered the speed as a temporary solution. What must be in the note? ¦ Du sänkte farten som en tillfällig lösning. Vad måste stå i anteckningen?
+- That you worked hard ¦ Att du har jobbat hårt
++ That it is temporary, why, and who will do the rest ¦ Att det är tillfälligt, varför, och vem som gör resten
+= Otherwise it is still there in five years. ¦ Annars är den kvar om fem år.

@@ -1,0 +1,297 @@
++++ Identity in the workplace ¦ Identitet på arbetsplatsen
+## joiner-mover-leaver | Start, change, leave ¦ Börja, byta, sluta
+~~~sort Starts | Changes job | Leaves ¦ Börjar | Byter jobb | Slutar
+Get only what the role needs ¦ Få bara det rollen behöver = 1
+Remove the **old** permissions too ¦ Ta bort de **gamla** behörigheterna också = 2
+Close the account the same day ¦ Stäng kontot samma dag = 3
+Collect the computer and access card ¦ Samla in dator och passerkort = 3
+~~~
+~~~py Compare the staff list with the accounts. Return accounts whose owner is not employed, except service accounts (which begin with `svc-`). Sorted. ¦ Jämför personallistan med kontona. Returnera konton vars ägare inte är anställd, utom tjänstekonton (som börjar med `svc-`). Sorterat.
+def orphans(accounts, staff):
+    return []
+
+print(orphans(["kim", "robin", "svc-backup", "old-boss"], ["kim", "robin"]))
+--- check
+EQ('orphans(["kim", "robin", "svc-backup", "old-boss"], ["kim", "robin"])', ['old-boss'])
+EQ('orphans(["b", "a"], [])', ['a', 'b'])
+--- solution
+def orphans(accounts, staff):
+    return sorted(a for a in accounts if a not in staff and not a.startswith("svc-"))
+
+print(orphans(["kim", "robin", "svc-backup", "old-boss"], ["kim", "robin"]))
+~~~
+? Someone who has worked in five departments has access to everything. What is it called? ¦ Den som har jobbat på fem avdelningar har åtkomst till allt. Vad kallas det?
++ Privilege creep: old permissions remain ¦ Behörighetsglidning: gamla rättigheter blir kvar
+- Loyalty ¦ Lojalitet
+= Go through permissions at every change. ¦ Gå igenom behörigheter vid varje byte.
+## admin-accounts | Two accounts for administrators ¦ Två konton för administratörer
+~~~sort Ordinary account | Administrator account ¦ Vanligt konto | Administratörskonto
+Read e-mail ¦ Läsa e-post = 1
+Change a firewall rule ¦ Ändra en brandväggsregel = 2
+Search on the web ¦ Söka på webben = 1
+Create a new user ¦ Skapa en ny användare = 2
+~~~
+? Why should an administrator not read mail with the powerful account? ¦ Varför ska en administratör inte läsa mejl med det mäktiga kontot?
+- It is slower ¦ Det är långsammare
++ One click then gives the attacker everything at once ¦ Ett klick ger då angriparen allt på en gång
+= The keys to the castle do not go out shopping. ¦ Slottets nycklar följer inte med på shopping.
+## service-accounts | Accounts nobody owns ¦ Konton ingen äger
+~~~sort Good | Bad ¦ Bra | Dåligt
+Own account for each service ¦ Eget konto för varje tjänst = 1
+Named owner and purpose ¦ Namngiven ägare och syfte = 1
+Password from 2017, written in a script ¦ Lösenord från 2017, skrivet i ett skript = 2
+Can log in interactively on all servers ¦ Kan logga in interaktivt på alla servrar = 2
+~~~
+~~~py Which service accounts need action? Return the names where the owner is missing **or** the password is older than 365 days. Sorted. ¦ Vilka tjänstekonton kräver åtgärd? Returnera namnen där ägare saknas **eller** lösenordet är äldre än 365 dagar. Sorterat.
+def act(accounts):
+    return []
+
+A = [{"name": "svc-mail", "owner": "ops", "age": 40}, {"name": "svc-old", "owner": "", "age": 10}, {"name": "svc-erp", "owner": "fin", "age": 2900}]
+print(act(A))
+--- check
+EQ('act(A)', ['svc-erp', 'svc-old'])
+--- solution
+def act(accounts):
+    return sorted(a["name"] for a in accounts if not a["owner"] or a["age"] > 365)
+
+A = [{"name": "svc-mail", "owner": "ops", "age": 40}, {"name": "svc-old", "owner": "", "age": 10}, {"name": "svc-erp", "owner": "fin", "age": 2900}]
+print(act(A))
+~~~
+? Nobody dares to change the password on `svc-erp`. What is the best way forward? ¦ Ingen vågar byta lösenord på `svc-erp`. Vad är bästa vägen framåt?
++ See in the log where it is used, plan a window, and have a way back ¦ Se i loggen var det används, planera ett fönster, och ha en väg tillbaka
+- Leave it ¦ Låta det vara
+= The fear itself is the risk. ¦ Rädslan i sig är risken.
+## single-sign-on | One login, many services ¦ En inloggning, många tjänster
+~~~order How it happens. ¦ Så går det till.
+You open the service ¦ Du öppnar tjänsten
+The service sends you to the identity provider ¦ Tjänsten skickar dig till identitetsleverantören
+You log in there with two steps ¦ Du loggar in där med två steg
+You return with a signed ticket ¦ Du kommer tillbaka med en signerad biljett
+The service checks signature, recipient and time ¦ Tjänsten kontrollerar signatur, mottagare och tid
+~~~
+~~~py `accept(ticket, me, now)`: tickets have `for`, `from` and `until`. Accept only if it is intended for `me`, comes from "idp" and has not expired. ¦ `accept(ticket, me, now)`: biljetter har `for`, `from` och `until`. Godta bara om den är avsedd för `me`, kommer från "idp" och inte har gått ut.
+def accept(ticket, me, now):
+    return True
+
+T = {"for": "mail", "from": "idp", "until": 100}
+print(accept(T, "mail", 50), accept(T, "payroll", 50))
+--- check
+EQ('accept(T, "mail", 50)', True)
+EQ('accept(T, "payroll", 50)', False)
+EQ('accept(T, "mail", 101)', False)
+EQ('accept({**T, "from": "x"}, "mail", 50)', False)
+EQ('accept({}, "mail", 50)', False)
+--- solution
+def accept(ticket, me, now):
+    return ticket.get("for") == me and ticket.get("from") == "idp" and now <= ticket.get("until", 0)
+
+T = {"for": "mail", "from": "idp", "until": 100}
+print(accept(T, "mail", 50), accept(T, "payroll", 50))
+~~~
+In reality the signature must also be checked: use a ready library. ¦ I verkligheten måste även signaturen kontrolleras: använd ett färdigt bibliotek.
+? What is the drawback of single sign-on? ¦ Vad är nackdelen med en enda inloggning?
+- More passwords ¦ Fler lösenord
++ If that account is taken everything is open, and if the provider is down nobody gets in ¦ Tas det kontot är allt öppet, och ligger leverantören nere kommer ingen in
+= Protect it hard, and have a locked-away emergency account. ¦ Skydda den hårt, och ha ett inlåst nödkonto.
+## conditional-access | Depends on the situation ¦ Beror på läget
+~~~py Decide "allow", "mfa" or "block". Block if the country is not in `COUNTRIES`. Demand "mfa" if the device is unknown or the app is "admin". Otherwise "allow". ¦ Bestäm "allow", "mfa" eller "block". Blockera om landet inte finns i `COUNTRIES`. Kräv "mfa" om enheten är okänd eller appen är "admin". Annars "allow".
+COUNTRIES = {"SE", "NO", "DK", "FI"}
+
+def decide(country, known_device, app):
+    return "allow"
+
+print(decide("SE", True, "mail"), decide("SE", False, "mail"), decide("BR", True, "mail"))
+--- check
+EQ('decide("SE", True, "mail")', 'allow')
+EQ('decide("SE", False, "mail")', 'mfa')
+EQ('decide("SE", True, "admin")', 'mfa')
+EQ('decide("BR", True, "admin")', 'block')
+--- solution
+COUNTRIES = {"SE", "NO", "DK", "FI"}
+
+def decide(country, known_device, app):
+    if country not in COUNTRIES:
+        return "block"
+    return "allow" if known_device and app != "admin" else "mfa"
+
+print(decide("SE", True, "mail"), decide("SE", False, "mail"), decide("BR", True, "mail"))
+~~~
+? A colleague is going to Japan on business. What happens with the rule? ¦ En kollega åker till Japan i tjänsten. Vad händer med regeln?
++ They are blocked, unless a time-limited exception is made beforehand ¦ Kollegan blockeras, om inte ett tidsbegränsat undantag görs i förväg
+- Nothing ¦ Inget
+= Country blocking stops the lazy attacker, not the one with a VPN. ¦ Landsblockering stoppar den lata angriparen, inte den med VPN.
+## access-review | Review twice a year ¦ Granska två gånger om året
+~~~order A review that means something. ¦ En granskning som betyder något.
+Export who has access to what ¦ Exportera vem som har åtkomst till vad
+Send it to the **owner of the information**, not to IT ¦ Skicka till **informationens ägare**, inte till IT
+The owner answers yes or no for each person ¦ Ägaren svarar ja eller nej för varje person
+Remove the no answers ¦ Ta bort nej-svaren
+Save proof of what was done ¦ Spara bevis på vad som gjordes
+~~~
+? The manager approves 300 lines in 20 seconds. What do you do? ¦ Chefen godkänner 300 rader på 20 sekunder. Vad gör du?
+- Good, finished ¦ Bra, klart
++ Shorten the list: show only what is new, powerful or unused ¦ Kortar listan: visar bara det som är nytt, mäktigt eller oanvänt
+= A review nobody can manage gives false safety. ¦ En granskning som ingen orkar ger falsk trygghet.
+## totp-from-inside | The six digits from the inside ¦ De sex siffrorna inifrån
+~~~py The app and the server share a key and the time. Finish `code(key, time)`: HMAC-SHA1 of the counter `time // 30` (8 bytes), choose 4 bytes from the position given by the last 4 bits, remove the highest bit, take 6 digits. ¦ Appen och servern delar en nyckel och tiden. Gör klart `code(key, time)`: HMAC-SHA1 av räknaren `time // 30` (8 byte), välj 4 byte från positionen som de sista 4 bitarna anger, ta bort den högsta biten, ta 6 siffror.
+import hashlib, hmac, struct
+
+def code(key, time):
+    h = hmac.new(key, struct.pack(">Q", time // 30), hashlib.sha1).digest()
+    pos = 0
+    n = struct.unpack(">I", h[pos:pos + 4])[0]
+    return str(n)[:6]
+
+print(code(b"12345678901234567890", 59))
+--- check
+EQ('code(b"12345678901234567890", 59)', '287082')
+EQ('code(b"12345678901234567890", 1111111109)', '081804')
+--- solution
+import hashlib, hmac, struct
+
+def code(key, time):
+    h = hmac.new(key, struct.pack(">Q", time // 30), hashlib.sha1).digest()
+    pos = h[-1] & 15
+    n = struct.unpack(">I", h[pos:pos + 4])[0] & 0x7FFFFFFF
+    return f"{n % 1_000_000:06d}"
+
+print(code(b"12345678901234567890", 59))
+~~~
+? The phone's clock is five minutes wrong. What happens? ¦ Telefonens klocka går fem minuter fel. Vad händer?
++ The codes are refused ¦ Koderna nekas
+- Nothing ¦ Inget
+= Time is part of the calculation. ¦ Tiden ingår i uträkningen.
++++ Work with incidents ¦ Arbeta med incidenter
+## event-or-incident | Event or incident? ¦ Händelse eller incident?
+~~~sort Event | Incident ¦ Händelse | Incident
+A mail was caught in the spam filter ¦ Ett mejl fastnade i skräppostfiltret = 1
+Somebody has logged in with a stolen password ¦ Någon har loggat in med ett stulet lösenord = 2
+Port scan against the firewall ¦ Portskanning mot brandväggen = 1
+A lost computer without disk encryption ¦ En borttappad dator utan diskkryptering = 2
+~~~
+~~~sort Critical | High | Low ¦ Kritisk | Hög | Låg
+Files are being encrypted right now ¦ Filer krypteras just nu = 1
+One account taken over, already closed ¦ Ett konto övertaget, redan stängt = 2
+Strange mail that nobody opened ¦ Konstigt mejl som ingen öppnade = 3
+~~~
+? You are unsure of the level. Which do you choose? ¦ Du är osäker på nivån. Vilken väljer du?
+- The lower, not to disturb ¦ Den lägre, för att inte störa
++ The higher, and lower it when you know more ¦ Den högre, och sänker när du vet mer
+= Waking somebody in vain costs little. ¦ Att väcka någon i onödan kostar lite.
+## incident-phases | Six phases ¦ Sex faser
+~~~order In order. ¦ I ordning.
+Prepare ¦ Förbered
+Detect and assess ¦ Upptäck och bedöm
+Contain ¦ Begränsa
+Remove ¦ Ta bort
+Recover ¦ Återställ
+Learn ¦ Lär
+~~~
+~~~sort Contain | Remove | Recover ¦ Begränsa | Ta bort | Återställ
+Disconnect the computer from the network ¦ Koppla bort datorn från nätverket = 1
+Reinstall the computer ¦ Installera om datorn = 2
+Read back data from a checked backup ¦ Läs tillbaka data från en kontrollerad backup = 3
+Close the account ¦ Stäng kontot = 1
+~~~
+? Which phase is usually skipped? ¦ Vilken fas hoppas oftast över?
++ Learn ¦ Lär
+- Contain ¦ Begränsa
+= And therefore the same thing happens again. ¦ Och därför händer samma sak igen.
+## preserve-evidence | Do not destroy the traces ¦ Förstör inte spåren
+~~~order The most volatile first. ¦ Det flyktigaste först.
+Memory and open connections ¦ Minne och öppna anslutningar
+Running programs ¦ Program som körs
+The disk ¦ Disken
+Logs on other servers ¦ Loggar på andra servrar
+Old backups ¦ Gamla backuper
+~~~
+~~~sh Copy the log and prove that the copy is identical. ¦ Kopiera loggen och bevisa att kopian är identisk.
+@file /var/log/app.log
+09:14 login kim
+09:15 export customers
+@cmd sha256sum (?:/var/log/app\.log evidence/app\.log|evidence/app\.log /var/log/app\.log)
+5d1c77aa  /var/log/app.log
+5d1c77aa  evidence/app.log
+@goal Make the folder `evidence` ¦ Skapa mappen `evidence` :: exists evidence
+@goal Copy `/var/log/app.log` there ¦ Kopiera `/var/log/app.log` dit :: has evidence/app.log export customers
+@goal Compare: `sha256sum /var/log/app.log evidence/app.log` ¦ Jämför: `sha256sum /var/log/app.log evidence/app.log` :: ran sha256sum
+@solution
+mkdir evidence
+cp /var/log/app.log evidence/
+sha256sum /var/log/app.log evidence/app.log
+~~~
+? Why a checksum? ¦ Varför en kontrollsumma?
+- To compress ¦ För att komprimera
++ To be able to show later that nothing has been changed ¦ För att senare kunna visa att inget har ändrats
+= Write down who has had the copy, and when. ¦ Skriv ner vem som har haft kopian, och när.
+## incident-log | Write as you go ¦ Skriv medan det händer
+~~~sort Good line | Bad line ¦ Bra rad | Dålig rad
+"14:05 UTC. Kim closed account robin@. Reason: login from unknown country" ¦ "14:05 UTC. Kim stängde kontot robin@. Skäl: inloggning från okänt land" = 1
+"Fixed it" ¦ "Fixade det" = 2
+"14:20 UTC. **Assumption**: the attacker came in by mail. Not confirmed" ¦ "14:20 UTC. **Antagande**: angriparen kom in via mejl. Inte bekräftat" = 1
+~~~
+~~~py Make a timeline: sort lines "HH:MM text" and add minutes since the first. `timeline(lines)` returns (minutes, text). ¦ Gör en tidslinje: sortera rader "TT:MM text" och lägg till minuter sedan den första. `timeline(lines)` returnerar (minuter, text).
+def timeline(lines):
+    return lines
+
+for x in timeline(["14:20 closed", "13:55 alarm", "14:05 called Kim"]): print(x)
+--- check
+EQ('timeline(["14:20 closed", "13:55 alarm", "14:05 called Kim"])', [(0, 'alarm'), (10, 'called Kim'), (25, 'closed')])
+--- solution
+def timeline(lines):
+    rows = []
+    for l in lines:
+        t, text = l.split(" ", 1)
+        h, m = t.split(":")
+        rows.append((int(h) * 60 + int(m), text))
+    rows.sort()
+    return [(t - rows[0][0], x) for t, x in rows]
+
+for x in timeline(["14:20 closed", "13:55 alarm", "14:05 called Kim"]): print(x)
+~~~
+? Who should write the log? ¦ Vem ska skriva loggen?
++ Someone with that as their only task ¦ Någon som har det som enda uppgift
+- The one who is solving the problem ¦ Den som löser problemet
+= Nobody can do both well at the same time. ¦ Ingen kan göra båda bra samtidigt.
+## talk-during-incident | What do you say? ¦ Vad säger du?
+~~~sort Say | Do not say ¦ Säg | Säg inte
+"We have a problem with the login. Next message at 15:00" ¦ "Vi har problem med inloggningen. Nästa besked klockan 15" = 1
+"No data have leaked" (you do not know yet) ¦ "Ingen data har läckt" (ni vet inte än) = 2
+"It was Robin who clicked" ¦ "Det var Robin som klickade" = 2
+"This is what you should do now" ¦ "Så här ska du göra nu" = 1
+~~~
+? The mail system may be monitored by the attacker. How do you talk? ¦ Mejlsystemet kan vara övervakat av angriparen. Hur pratar ni?
+- By mail, but quickly ¦ Via mejl, men snabbt
++ Through a channel decided beforehand, for example telephone ¦ Via en kanal som bestämts i förväg, till exempel telefon
+= Print the contact list on paper before it is needed. ¦ Skriv ut kontaktlistan på papper innan den behövs.
+## tabletop-exercise | Practise around a table ¦ Öva runt ett bord
+~~~do 45 minutes with the group ¦ 45 minuter med gruppen
+- 08:10 Monday: nobody can open files. A note demands money. What do you do first? ¦ 08:10 måndag: ingen kan öppna filer. En lapp kräver pengar. Vad gör ni först?
+- 08:40 The backup server does not answer. What now? ¦ 08:40 Backupservern svarar inte. Vad nu?
+- 09:30 A newspaper calls. Who answers? ¦ 09:30 En tidning ringer. Vem svarar?
+- 10:00 Wages must be paid today. How? ¦ 10:00 Löner ska betalas i dag. Hur?
+- Write down the three things you did not know ¦ Skriv ner de tre saker ni inte visste
+~~~
+? What is the result of a good exercise? ¦ Vad är resultatet av en bra övning?
++ A list of gaps, with owners ¦ En lista med luckor, med ägare
+- That everybody got it right ¦ Att alla gjorde rätt
+= The gaps are free now, and expensive later. ¦ Luckorna är gratis nu, och dyra sedan.
+## practitioner-security-check | Do you master level two? ¦ Behärskar du nivå två?
+~~~order A colleague reports a strange login. Your work. ¦ En kollega rapporterar en konstig inloggning. Ditt arbete.
+Thank them, and write down the time ¦ Tacka, och skriv ner tiden
+Look in the log: address, device, what was done ¦ Titta i loggen: adress, enhet, vad som gjordes
+Close sessions and change the password ¦ Stäng sessioner och byt lösenord
+Look for the same address on other accounts ¦ Leta efter samma adress på andra konton
+Look for rules, new keys and exports ¦ Leta efter regler, nya nycklar och exporter
+Decide whether it must be reported ¦ Bedöm om det måste anmälas
+Write what would have stopped it ¦ Skriv vad som hade stoppat det
+~~~
+~~~do Show that you can ¦ Visa att du kan
+- Draw the zones of a network and which traffic is allowed ¦ Rita zonerna i ett nätverk och vilken trafik som är tillåten
+- Explain the difference between hash, encryption and signature to a friend ¦ Förklara skillnaden mellan hash, kryptering och signatur för en vän
+- Find a fault in your own code or configuration ¦ Hitta ett fel i din egen kod eller konfiguration
+~~~
+? What distinguishes the next level? ¦ Vad skiljer nästa nivå?
+- More tools ¦ Fler verktyg
++ Seeing the whole: detecting, prioritising and leading ¦ Att se helheten: upptäcka, prioritera och leda
+= Tools change, the way of thinking remains. ¦ Verktyg byts, sättet att tänka består.

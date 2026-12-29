@@ -1,0 +1,238 @@
++++ The cloud in everyday life ¦ Molnet i vardagen
+## cloud-around-you | You already use the cloud ¦ Du använder redan molnet
+When a photo from your phone also appears on your computer, it has been copied to a computer in a data centre. **The cloud is other people's computers** that you rent or borrow over the internet. ¦ När ett foto från mobilen också syns på datorn har det kopierats till en dator i en datorhall. **Molnet är andras datorer** som du hyr eller lånar över internet.
+~~~sort Runs in the cloud | Runs on your device ¦ Körs i molnet | Körs på din enhet
+Shared document that three people write in ¦ Delat dokument som tre personer skriver i = 1
+The calculator in the phone ¦ Miniräknaren i mobilen = 2
+Streaming a film ¦ Strömma en film = 1
+A photo you have not yet shared, in flight mode ¦ Ett foto du inte har delat, i flygplansläge = 2
+Web mail ¦ Webbmejl = 1
+~~~
+? The internet is gone. Which still works? ¦ Internet är borta. Vad fungerar fortfarande?
++ Programs and files that are on the device itself ¦ Program och filer som finns på själva enheten
+- Everything ¦ Allt
+= That is why important things should also be available without a network. ¦ Därför ska viktiga saker också gå att nå utan nät.
+## inside-a-data-centre | Inside a data centre ¦ Inne i en datorhall
+A hall with thousands of computers in **racks**, cooling, double power supplies, batteries and diesel generators. ¦ En hall med tusentals datorer i **rack**, kylning, dubbel elmatning, batterier och dieselgeneratorer.
+~~~order The power goes out. What happens? ¦ Strömmen går. Vad händer?
+Batteries (UPS) take over at once ¦ Batterier (UPS) tar över direkt
+The diesel generators start ¦ Dieselgeneratorerna startar
+The generators take the load ¦ Generatorerna tar lasten
+The mains return ¦ Elnätet kommer tillbaka
+The batteries are charged again ¦ Batterierna laddas igen
+~~~
+~~~calc
+A server uses 300 W and the hall has PUE 1.3 (30 percent extra for cooling and so on). Total power in watts? ¦ En server drar 300 W och hallen har PUE 1,3 (30 procent extra för kylning med mera). Total effekt i watt? = 390 ± 0 W
+How many kWh is that per day? ¦ Hur många kWh är det per dygn? = 9.36 ± 0.01 kWh
+~~~
+? Why are many data centres placed in northern Sweden? ¦ Varför läggs många datorhallar i norra Sverige?
+- Because of the view ¦ På grund av utsikten
++ Cool air and electricity from water and wind ¦ Kall luft och el från vatten och vind
+= Cooling is a large part of the electricity bill. ¦ Kylning är en stor del av elräkningen.
+## regions-and-zones | Regions and zones ¦ Regioner och zoner
+A **region** is a place, for example Sweden Central. In a region there are several **zones**: separate buildings with their own electricity and network. ¦ En **region** är en plats, till exempel Sweden Central. I en region finns flera **zoner**: skilda byggnader med egen el och eget nät.
+~~~calc
+Light in fibre goes about 200 000 km/s. Göteborg to Sydney is 16 000 km. Shortest time there and back, in ms? ¦ Ljus i fiber går ungefär 200 000 km/s. Göteborg till Sydney är 16 000 km. Kortaste tid tur och retur, i ms? = 160 ± 0 ms
+And to Stockholm, 400 km? ¦ Och till Stockholm, 400 km? = 4 ± 0 ms
+~~~
+~~~sort Choose two zones | Choose two regions ¦ Välj två zoner | Välj två regioner
+Survive a fire in one building ¦ Klara en brand i en byggnad = 1
+Survive a flood in the whole area ¦ Klara en översvämning i hela området = 2
+~~~
+? What else decides the choice of region, besides distance? ¦ Vad mer styr valet av region, förutom avstånd?
++ Law about where data may be, price and which services exist ¦ Lag om var data får finnas, pris och vilka tjänster som finns
+- The weather that day ¦ Vädret den dagen
+= Personal data are preferably kept within the EU. ¦ Personuppgifter hålls helst inom EU.
+## rent-or-own | Rent or own? ¦ Hyra eller äga?
+~~~calc
+A server costs 60 000 kr and lasts five years, plus 500 kr a month for electricity and care. Cost per month? ¦ En server kostar 60 000 kr och håller i fem år, plus 500 kr i månaden för el och skötsel. Kostnad per månad? = 1500 ± 0 kr
+The same in the cloud costs 3 kr per hour. How many hours a month is the cloud cheaper, at most? ¦ Samma i molnet kostar 3 kr per timme. Upp till hur många timmar i månaden är molnet billigare? = 500 ± 0 h
+~~~
+~~~sort Rent | Own ¦ Hyr | Äg
+Needs 100 computers for three days ¦ Behöver 100 datorer i tre dagar = 1
+The same even load day and night for five years ¦ Samma jämna last dygnet runt i fem år = 2
+A new idea that may be closed down in a month ¦ En ny idé som kanske läggs ner om en månad = 1
+A machine that must work without internet ¦ En maskin som måste fungera utan internet = 2
+~~~
+? What does the calculation above leave out? ¦ Vad saknar räkningen ovan?
+- Nothing ¦ Inget
++ The time people spend on updates, faults and backup ¦ Tiden som människor lägger på uppdateringar, fel och backup
+= Working time is often the largest cost. ¦ Arbetstid är ofta den största kostnaden.
+## pizza-as-a-service | IaaS, PaaS and SaaS ¦ IaaS, PaaS och SaaS
+Think of pizza. **IaaS**: you get the kitchen. **PaaS**: you bring the recipe, somebody else bakes. **SaaS**: you order a finished pizza. ¦ Tänk på pizza. **IaaS**: du får köket. **PaaS**: du tar med receptet, någon annan bakar. **SaaS**: du beställer en färdig pizza.
+~~~sort IaaS | PaaS | SaaS
+A virtual machine with Linux ¦ En virtuell maskin med Linux = 1
+Microsoft 365 = 3
+Send in your web app, the platform runs it ¦ Skicka in din webbapp, plattformen kör den = 2
+A rented disk ¦ En hyrd disk = 1
+A booking system in the browser ¦ Ett bokningssystem i webbläsaren = 3
+~~~
+? Who updates the operating system in IaaS? ¦ Vem uppdaterar operativsystemet i IaaS?
++ You ¦ Du
+- The cloud provider ¦ Molnleverantören
+= This is one of the most common misunderstandings. ¦ Det här är ett av de vanligaste missförstånden.
+## shared-responsibility | Who is responsible? ¦ Vem ansvarar?
+The provider protects the building, the hardware and the network. **You** always answer for your data, your accounts and your settings. ¦ Leverantören skyddar byggnaden, hårdvaran och nätet. **Du** ansvarar alltid för dina data, dina konton och dina inställningar.
+~~~sort The provider | You ¦ Leverantören | Du
+A broken disk is replaced ¦ En trasig disk byts = 1
+Files are shared with "everyone" by mistake ¦ Filer delas med "alla" av misstag = 2
+Guards at the door ¦ Vakter vid dörren = 1
+Two-step sign-in for the staff ¦ Tvåstegsinloggning för personalen = 2
+~~~
+? You delete a folder by mistake and notice after three months. Does the provider have a copy? ¦ Du raderar en mapp av misstag och märker det efter tre månader. Har leverantören en kopia?
+- Always ¦ Alltid
++ Often not: the bin is emptied after some weeks. You need your own backup ¦ Ofta inte: papperskorgen töms efter några veckor. Du behöver egen backup
+= The cloud is not in itself a backup. ¦ Molnet är inte i sig en backup.
+## cloud-myths | True or false about the cloud ¦ Sant eller falskt om molnet
+~~~sort True | False ¦ Sant | Falskt
+The cloud can stop working ¦ Molnet kan sluta fungera = 1
+The cloud is always cheaper ¦ Molnet är alltid billigare = 2
+You can get a computer in a minute ¦ Du kan få en dator på en minut = 1
+Everything in the cloud is encrypted and safe by itself ¦ Allt i molnet är krypterat och säkert av sig självt = 2
+Satellites carry almost all cloud traffic ¦ Satelliter bär nästan all molntrafik = 2
+~~~
+~~~do Explore your own cloud ¦ Utforska ditt eget moln
+- List five services that hold your data ¦ Skriv upp fem tjänster som har dina data
+- What would happen if one closed tomorrow? ¦ Vad skulle hända om en stängde i morgon?
+- Find the button to download your own data ¦ Hitta knappen för att ladda ner dina egna data
+~~~
+? How does traffic between continents mostly travel? ¦ Hur går trafik mellan kontinenter mest?
++ Through fibre cables on the sea floor ¦ Genom fiberkablar på havsbotten
+- Through clouds ¦ Genom moln
+= Over 95 percent goes through cables. ¦ Över 95 procent går genom kablar.
++++ The building blocks ¦ Byggstenarna
+## virtual-machine-idea | A computer inside a computer ¦ En dator i en dator
+A strong computer can be divided into many **virtual machines** (VM). Each believes that it is alone. ¦ En stark dator kan delas upp i många **virtuella maskiner** (VM). Var och en tror att den är ensam.
+~~~calc
+A server has 64 cores and 512 GB of memory. Each VM gets 4 cores and 16 GB. How many fit by cores? ¦ En server har 64 kärnor och 512 GB minne. Varje VM får 4 kärnor och 16 GB. Hur många får plats sett till kärnorna? = 16 ± 0
+How many GB of memory are left then? ¦ Hur många GB minne är då kvar? = 256 ± 0 GB
+~~~
+~~~sort Fits a VM | Fits a container ¦ Passar en VM | Passar en container
+Old Windows program that needs its own operating system ¦ Gammalt Windowsprogram som behöver ett eget operativsystem = 1
+Twenty small web services that start in a second ¦ Tjugo små webbtjänster som startar på en sekund = 2
+~~~
+? What is the program that divides the computer called? ¦ Vad kallas programmet som delar upp datorn?
+- Browser ¦ Webbläsare
++ Hypervisor ¦ Hypervisor
+= Hyper-V, KVM and VMware are examples. ¦ Hyper-V, KVM och VMware är exempel.
+## kinds-of-storage | Three kinds of storage ¦ Tre sorters lagring
+| Kind | Like | Suits | ¦ | Sort | Som | Passar |
+| Object | a wardrobe with labels | pictures, backup, films | ¦ | Objekt | en garderob med lappar | bilder, backup, filmer |
+| File | a shared folder | documents for many | ¦ | Fil | en delad mapp | dokument för många |
+| Block | a disk in the computer | databases, the operating system | ¦ | Block | en disk i datorn | databaser, operativsystem |
+~~~sort Object | File | Block ¦ Objekt | Fil | Block
+A million product pictures ¦ En miljon produktbilder = 1
+The disk of a virtual machine ¦ Disken i en virtuell maskin = 3
+The department's common folder G: ¦ Avdelningens gemensamma mapp G: = 2
+Backup for seven years ¦ Backup i sju år = 1
+~~~
+? Can you change one line in the middle of an object? ¦ Kan du ändra en rad mitt i ett objekt?
++ No, the whole object is replaced ¦ Nej, hela objektet byts ut
+- Yes, like in a file ¦ Ja, som i en fil
+= That is why databases do not run directly on object storage. ¦ Därför körs databaser inte direkt på objektlagring.
+## what-is-an-api | An API is a counter ¦ Ett API är en disk
+You do not go into the kitchen in a restaurant. You order at the **counter** from a menu. An API is such a menu for programs. ¦ Du går inte in i köket på en restaurang. Du beställer vid **disken** från en meny. Ett API är en sådan meny för program.
+~~~sort Order (request) | Answer (response) ¦ Beställning (anrop) | Svar
+GET /weather?city=Boden = 1
+{"temp": -12} = 2
+404 = 2
+POST /orders = 1
+~~~
+~~~fill What does the address say? `https://api.example.com/v2/stations/17/readings?limit=10` ¦ Vad säger adressen? `https://api.example.com/v2/stations/17/readings?limit=10`
+Which station? ¦ Vilken station? = 17
+How many readings at most? ¦ Hur många mätvärden högst? = 10
+Which version of the API? ¦ Vilken version av API:et? = v2|2
+~~~
+? Why is it good that the kitchen is hidden? ¦ Varför är det bra att köket är dolt?
+- It is dirty ¦ Det är smutsigt
++ It can be rebuilt without the guests noticing ¦ Det kan byggas om utan att gästerna märker det
+= As long as the menu stays the same. ¦ Så länge menyn är densamma.
+## what-is-a-database | Why a database? ¦ Varför en databas?
+~~~sort A spreadsheet is enough | Use a database ¦ Ett kalkylark räcker | Använd en databas
+The guest list for a party ¦ Gästlistan till en fest = 1
+Orders from a web shop, many at the same time ¦ Beställningar från en webbutik, många samtidigt = 2
+Readings each second from 200 sensors ¦ Mätvärden varje sekund från 200 givare = 2
+Your own budget ¦ Din egen budget = 1
+~~~
+~~~py A database can find things quickly with a **key**. Make a dictionary from the list, with the number as the key. ¦ En databas hittar snabbt med en **nyckel**. Gör en ordbok av listan, med numret som nyckel.
+rows = [(17, "Boden", -12), (3, "Lund", 4), (25, "Umeå", -8)]
+
+def index(rows):
+    return {}
+
+stations = index(rows)
+print(stations.get(3))
+--- check
+EQ('index(rows)', {17: ('Boden', -12), 3: ('Lund', 4), 25: ('Umeå', -8)})
+EQ('index([])', {})
+--- solution
+rows = [(17, "Boden", -12), (3, "Lund", 4), (25, "Umeå", -8)]
+
+def index(rows):
+    return {number: (name, temp) for number, name, temp in rows}
+
+stations = index(rows)
+print(stations.get(3))
+~~~
+? Two people save the same spreadsheet file at the same time. What can happen? ¦ Två personer sparar samma kalkylfil samtidigt. Vad kan hända?
++ One person's changes disappear ¦ Den enas ändringar försvinner
+- Nothing ¦ Inget
+= A database handles many writers at once. ¦ En databas klarar många som skriver samtidigt.
+## elastic-computing | Grow and shrink ¦ Väx och krymp
+~~~py Each server handles 100 visitors. How many are needed, if there should always be at least 2? ¦ Varje server klarar 100 besökare. Hur många behövs, om det alltid ska finnas minst 2?
+def servers(visitors):
+    return 2
+
+for v in (0, 150, 201, 1000):
+    print(v, servers(v))
+--- check
+EQ('[servers(v) for v in (0, 150, 200, 201, 1000, 1001)]', [2, 2, 2, 3, 10, 11])
+--- solution
+import math
+
+def servers(visitors):
+    return max(2, math.ceil(visitors / 100))
+
+for v in (0, 150, 201, 1000):
+    print(v, servers(v))
+~~~
+~~~calc
+10 servers are needed for 4 hours, and 2 for the other 20 hours. How many server hours per day? ¦ 10 servrar behövs i 4 timmar, och 2 de andra 20 timmarna. Hur många servertimmar per dygn? = 80 ± 0 h
+Compared with 10 servers all day: how many percent are saved? ¦ Jämfört med 10 servrar hela dygnet: hur många procent sparas? = 66.7 ± 0.1 %
+~~~
+? Why at least two servers, even at night? ¦ Varför minst två servrar, även på natten?
+- They get lonely ¦ De blir ensamma
++ One can break or be updated without the service stopping ¦ En kan gå sönder eller uppdateras utan att tjänsten stannar
+= It costs a little and saves a lot of night work. ¦ Det kostar lite och sparar mycket nattarbete.
+## big-providers | Different clouds, same ideas ¦ Olika moln, samma idéer
+| Idea | Azure | AWS | Google Cloud | ¦ | Idé | Azure | AWS | Google Cloud |
+| VM | Virtual Machines | EC2 | Compute Engine | ¦ | VM | Virtual Machines | EC2 | Compute Engine |
+| Object storage | Blob Storage | S3 | Cloud Storage | ¦ | Objektlagring | Blob Storage | S3 | Cloud Storage |
+| Function | Functions | Lambda | Cloud Run functions | ¦ | Funktion | Functions | Lambda | Cloud Run functions |
+~~~sort Azure | AWS | Google Cloud
+S3 = 2
+Blob Storage = 1
+EC2 = 2
+Compute Engine = 3
+~~~
+There are also European providers, and private clouds with OpenStack. ¦ Det finns också europeiska leverantörer, och privata moln med OpenStack.
+? You know one cloud well. How long does it take to learn the next? ¦ Du kan ett moln bra. Hur svårt är nästa att lära sig?
++ Easier: the ideas are the same, the names are different ¦ Lättare: idéerna är samma, namnen är olika
+- Just as hard as the first ¦ Lika svårt som det första
+= That is why this course teaches ideas first. ¦ Därför lär den här kursen ut idéerna först.
+## cloud-words | The words of the cloud ¦ Molnets ord
+~~~fill Which word? ¦ Vilket ord?
+A place with several data centres ¦ En plats med flera datorhallar = region
+A copy that you can restore from ¦ En kopia som du kan återställa från = {{backup¦backup|säkerhetskopia}}
+The program that receives a request is called a ... ¦ Datorn eller programmet som svarar på anrop kallas ... = server
+The time from question to answer ¦ Tiden från fråga till svar = {{latency¦latens|svarstid|fördröjning}}
+~~~
+~~~do Explain to a friend ¦ Förklara för en vän
+- What the cloud is, in two sentences without difficult words ¦ Vad molnet är, i två meningar utan svåra ord
+- Why photos can be in two places ¦ Varför foton kan finnas på två ställen
+- One thing that is good and one that is risky ¦ En sak som är bra och en som är riskabel
+~~~
+? "Serverless" means … ¦ "Serverless" betyder …
+- that there are no servers ¦ att det inte finns några servrar
++ that somebody else looks after them, and you pay per use ¦ att någon annan sköter dem, och du betalar per användning
+= The name is a little misleading. ¦ Namnet är lite missvisande.

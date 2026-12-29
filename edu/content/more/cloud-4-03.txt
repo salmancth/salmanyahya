@@ -1,0 +1,264 @@
++++ Platform engineering ¦ Plattformsteknik
+## what-is-a-platform-team | A platform is a product ¦ En plattform är en produkt
+A platform team builds a paved road: a new service can be up in an hour, with logs, alarms and security included. ¦ Ett plattformsteam bygger en asfalterad väg: en ny tjänst kan vara igång på en timme, med loggar, larm och säkerhet på köpet.
+~~~sort Platform team | Product team ¦ Plattformsteam | Produktteam
+Template for a new service ¦ Mall för en ny tjänst = 1
+Rules for discounts ¦ Regler för rabatter = 2
+Common login for all tools ¦ Gemensam inloggning till alla verktyg = 1
+The alarm that orders have stopped ¦ Larmet att beställningar har upphört = 2
+~~~
+? Nobody uses the platform. What do you do? ¦ Ingen använder plattformen. Vad gör du?
+- Make it compulsory ¦ Gör den obligatorisk
++ Ask the teams what stops them, and fix that ¦ Frågar teamen vad som hindrar dem, och åtgärdar det
+= A good road is chosen freely. ¦ En bra väg väljs frivilligt.
+## golden-paths | The paved road ¦ Den asfalterade vägen
+~~~py Create a new service from a template. `new_service(name, template)`: replace `{name}` in both file names and contents, and raise `ValueError` if the name has anything but a–z, 0–9 and hyphens, or does not begin with a letter. ¦ Skapa en ny tjänst från en mall. `new_service(name, template)`: byt `{name}` i både filnamn och innehåll, och lyft `ValueError` om namnet har annat än a–z, 0–9 och bindestreck, eller inte börjar med en bokstav.
+def new_service(name, template):
+    return template
+
+T = {"{name}/README.md": "# {name}", "{name}/alarm.yml": "service: {name}\nerrors: 1%"}
+print(new_service("price-api", T))
+--- check
+EQ('new_service("price-api", T).get("price-api/README.md")', '# price-api')
+EQ('len(new_service("a", T))', 2)
+RAISES('new_service("Price API", T)', ValueError)
+RAISES('new_service("-x", T)', ValueError)
+--- solution
+import re
+
+def new_service(name, template):
+    if not re.fullmatch(r"[a-z][a-z0-9-]*", name):
+        raise ValueError(f"bad name: {name}")
+    return {f.replace("{name}", name): c.replace("{name}", name) for f, c in template.items()}
+
+T = {"{name}/README.md": "# {name}", "{name}/alarm.yml": "service: {name}\nerrors: 1%"}
+print(new_service("price-api", T))
+~~~
+? May a team leave the road? ¦ Får ett team lämna vägen?
++ Yes, but then it takes care of operation and security there itself ¦ Ja, men då sköter det själv drift och säkerhet där
+- Never ¦ Aldrig
+= Freedom with responsibility. Sometimes the detour becomes the next road. ¦ Frihet under ansvar. Ibland blir omvägen nästa väg.
+## service-catalogue | Who owns this service? ¦ Vem äger tjänsten?
+~~~py Check the catalogue. For each service without an owner, without an on-call link or with a dependency that is not in the catalogue: return "name: fault", sorted. ¦ Granska katalogen. För varje tjänst utan ägare, utan jourlänk eller med ett beroende som inte finns i katalogen: returnera "namn: fel", sorterat.
+def check(catalogue):
+    return []
+
+C = {"web": {"owner": "shop", "runbook": "https://…", "needs": ["api"]},
+     "api": {"owner": "", "runbook": "https://…", "needs": ["db", "old-stock"]},
+     "db": {"owner": "data", "needs": []}}
+for f in check(C): print(f)
+--- check
+EQ('check(C)', ['api: owner', 'api: unknown old-stock', 'db: runbook'])
+EQ('check({})', [])
+--- solution
+def check(catalogue):
+    faults = []
+    for name, s in catalogue.items():
+        faults += [f"{name}: {k}" for k in ("owner", "runbook") if not s.get(k)]
+        faults += [f"{name}: unknown {n}" for n in s.get("needs", []) if n not in catalogue]
+    return sorted(faults)
+
+C = {"web": {"owner": "shop", "runbook": "https://…", "needs": ["api"]},
+     "api": {"owner": "", "runbook": "https://…", "needs": ["db", "old-stock"]},
+     "db": {"owner": "data", "needs": []}}
+for f in check(C): print(f)
+~~~
+? Why should the owner be a team and not a person? ¦ Varför ska ägaren vara ett team och inte en person?
+- It is shorter ¦ Det är kortare
++ People go on holiday and change jobs ¦ Människor har semester och byter jobb
+= A service without an owner is the next outage. ¦ En tjänst utan ägare är nästa avbrott.
+## dora-metrics | Four measures of delivery ¦ Fyra mått på leverans
+~~~py From a list of releases (time committed, time in production, failed?), with times in hours: return releases per week, median lead time and share of failures in percent. `weeks` is given. Round to one decimal. ¦ Från en lista med driftsättningar (tid för commit, tid i produktion, misslyckad?), tider i timmar: returnera driftsättningar per vecka, medianledtid och andel misslyckade i procent. `weeks` är givet. Avrunda till en decimal.
+from statistics import median
+
+def dora(releases, weeks):
+    return 0, 0, 0
+
+R = [(0, 5, False), (10, 12, False), (20, 50, True), (30, 33, False)]
+print(dora(R, 2))
+--- check
+EQ('dora(R, 2)', (2.0, 4.0, 25.0))
+--- solution
+from statistics import median
+
+def dora(releases, weeks):
+    return (round(len(releases) / weeks, 1),
+            round(median(p - c for c, p, _ in releases), 1),
+            round(100 * sum(f for *_, f in releases) / len(releases), 1))
+
+R = [(0, 5, False), (10, 12, False), (20, 50, True), (30, 33, False)]
+print(dora(R, 2))
+~~~
+The fourth is the time to recover after a failure. ¦ Det fjärde är tiden att återhämta sig efter ett misslyckande.
+? The manager wants to rank people by number of releases. What do you say? ¦ Chefen vill rangordna personer efter antal driftsättningar. Vad säger du?
++ The measures describe the system. As a competition they are manipulated at once ¦ Måtten beskriver systemet. Som tävling manipuleras de direkt
+- Good idea ¦ Bra idé
+= When a measure becomes a goal, it ceases to be a good measure. ¦ När ett mått blir ett mål slutar det vara ett bra mått.
+## self-service-guardrails | Rails, not gates ¦ Räcken, inte grindar
+~~~sort Guardrail | Gate ¦ Räcke | Grind
+A public store is refused automatically with an explanation ¦ Publik lagring nekas automatiskt med en förklaring = 1
+Send a form and wait two weeks ¦ Skicka en blankett och vänta två veckor = 2
+Test machines are turned off at 19 if nobody says otherwise ¦ Testmaskiner stängs klockan 19 om ingen säger annat = 1
+All changes are approved by one person ¦ Alla ändringar godkänns av en person = 2
+~~~
+~~~do Remove a gate ¦ Ta bort en grind
+- Which approval takes longest where you work? ¦ Vilket godkännande tar längst tid där du arbetar?
+- What fault is it meant to prevent? ¦ Vilket fel ska det förhindra?
+- Could a program check the same thing in a second? ¦ Kan ett program kontrollera samma sak på en sekund?
+~~~
+? Which changes should still have a human? ¦ Vilka ändringar ska ändå ha en människa?
+- All ¦ Alla
++ Those that cannot be undone, or that a rule cannot judge ¦ De som inte går att ångra, eller som en regel inte kan bedöma
+= Then the person has time to really look. ¦ Då har människan tid att titta på riktigt.
+## secrets-platform | Secrets as a service ¦ Hemligheter som tjänst
+~~~order A database password with a short life. ¦ Ett databaslösenord med kort liv.
+The service proves who it is ¦ Tjänsten bevisar vem den är
+The secret store creates a new user in the database ¦ Valvet skapar en ny användare i databasen
+The service gets the password, valid for one hour ¦ Tjänsten får lösenordet, giltigt en timme
+The service renews before the time is out ¦ Tjänsten förnyar innan tiden är ute
+The store removes the user when it is no longer renewed ¦ Valvet tar bort användaren när den inte längre förnyas
+~~~
+? What is the effect if such a password leaks into a log? ¦ Vad blir effekten om ett sådant lösenord läcker till en logg?
++ Small: it soon stops working, and it is clear whose it was ¦ Liten: det slutar snart fungera, och det syns vems det var
+- As usual ¦ Som vanligt
+= Short life is better than strict instructions. ¦ Kort livslängd är bättre än stränga instruktioner.
+## platform-roadmap | Choose the next step ¦ Välj nästa steg
+~~~py Rank proposals by (users × hours saved per month) ÷ weeks of work. Return the names, best first. ¦ Rangordna förslag efter (användare × sparade timmar per månad) ÷ veckors arbete. Returnera namnen, bäst först.
+def rank(proposals):
+    return [p[0] for p in proposals]
+
+P = [("faster build", 40, 3, 4), ("new portal", 40, 0.5, 12), ("database template", 8, 10, 2)]
+print(rank(P))
+--- check
+EQ('rank(P)', ['database template', 'faster build', 'new portal'])
+--- solution
+def rank(proposals):
+    return [p[0] for p in sorted(proposals, key=lambda p: p[1] * p[2] / p[3], reverse=True)]
+
+P = [("faster build", 40, 3, 4), ("new portal", 40, 0.5, 12), ("database template", 8, 10, 2)]
+print(rank(P))
+~~~
+? What does the formula miss? ¦ Vad missar formeln?
+- Nothing ¦ Inget
++ Risk and security, which do not show up as saved hours ¦ Risk och säkerhet, som inte syns som sparade timmar
+= Use figures as a start to the conversation, not as an end. ¦ Använd siffror som början på samtalet, inte som slut.
++++ Architecture decisions ¦ Arkitekturbeslut
+## architecture-decision-records | Write down why ¦ Skriv ner varför
+~~~order The parts of an ADR. ¦ Delarna i en ADR.
+Title and date ¦ Rubrik och datum
+The situation that forced a decision ¦ Läget som tvingade fram ett beslut
+The decision ¦ Beslutet
+Alternatives and why not ¦ Alternativ och varför inte
+Consequences, good and bad ¦ Konsekvenser, goda och dåliga
+~~~
+~~~do Write an ADR of half a page ¦ Skriv en ADR på en halv sida
+- Choose a decision that has already been made where nobody remembers why ¦ Välj ett beslut som redan är taget där ingen minns varför
+- State at least one bad consequence honestly ¦ Skriv ärligt minst en dålig konsekvens
+- Write what would make you change your mind ¦ Skriv vad som skulle få er att ändra er
+~~~
+? The decision changes two years later. Do you edit the old one? ¦ Beslutet ändras två år senare. Redigerar du det gamla?
++ No, write a new one that replaces it, and link ¦ Nej, skriv ett nytt som ersätter det, och länka
+- Yes ¦ Ja
+= The history is the point. ¦ Historiken är poängen.
+## monolith-or-services | One or many? ¦ En eller många?
+~~~sort Speaks for one application | Speaks for several services ¦ Talar för en applikation | Talar för flera tjänster
+Six developers who sit together ¦ Sex utvecklare som sitter ihop = 1
+Part A needs 50 times more machines than part B ¦ Del A behöver 50 gånger fler maskiner än del B = 2
+The boundaries between the parts are still changing ¦ Gränserna mellan delarna ändras fortfarande = 1
+Ten teams wait for each other at every release ¦ Tio team väntar på varandra vid varje driftsättning = 2
+~~~
+~~~calc
+Between n services there can be n·(n−1)/2 connections. How many with 5? ¦ Mellan n tjänster kan det finnas n·(n−1)/2 kopplingar. Hur många med 5? = 10 ± 0
+And with 30? ¦ Och med 30? = 435 ± 0
+~~~
+? What is a "modular monolith"? ¦ Vad är en "modulär monolit"?
+- An old system ¦ Ett gammalt system
++ One program with clear inner boundaries, which can be divided later ¦ Ett program med tydliga inre gränser, som kan delas senare
+= Often the best start. ¦ Ofta den bästa starten.
+## coupling-and-cohesion | What changes together lives together ¦ Det som ändras ihop bor ihop
+~~~py From the history (each commit is a set of files): which pair of files is changed together most often? Return (a, b, number) with a < b. ¦ Från historiken (varje commit är en mängd filer): vilket par av filer ändras oftast ihop? Returnera (a, b, antal) med a < b.
+from collections import Counter
+from itertools import combinations
+
+def pair(commits):
+    return "", "", 0
+
+H = [{"order.py", "invoice.py"}, {"order.py", "invoice.py", "mail.py"}, {"mail.py"}, {"order.py", "stock.py"}]
+print(pair(H))
+--- check
+EQ('pair(H)', ('invoice.py', 'order.py', 2))
+EQ('pair([{"b", "a"}])', ('a', 'b', 1))
+--- solution
+from collections import Counter
+from itertools import combinations
+
+def pair(commits):
+    c = Counter(p for files in commits for p in combinations(sorted(files), 2))
+    (a, b), n = c.most_common(1)[0]
+    return a, b, n
+
+H = [{"order.py", "invoice.py"}, {"order.py", "invoice.py", "mail.py"}, {"mail.py"}, {"order.py", "stock.py"}]
+print(pair(H))
+~~~
+? Order and invoice are two services but are always released together. What have you got? ¦ Order och faktura är två tjänster men driftsätts alltid ihop. Vad har du fått?
++ A distributed monolith: the disadvantages of both ¦ En distribuerad monolit: nackdelarna med båda
+- Good architecture ¦ Bra arkitektur
+= Put them together, or change the boundary. ¦ Slå ihop dem, eller flytta gränsen.
+## migrate-strangler | Replace bit by bit ¦ Byt ut bit för bit
+~~~order The strangler pattern. ¦ Strypfikusmönstret.
+Put a proxy in front of the old system ¦ Sätt en proxy framför det gamla systemet
+Build one function anew ¦ Bygg en funktion på nytt
+Let the new one run in parallel and compare the answers ¦ Låt den nya köra parallellt och jämför svaren
+Send that function's traffic to the new one ¦ Skicka den funktionens trafik till den nya
+Remove it from the old system ¦ Ta bort den ur det gamla systemet
+Repeat until the old one is empty ¦ Upprepa tills det gamla är tomt
+~~~
+? "We rewrite everything and switch at Easter." What is the risk? ¦ "Vi skriver om allt och byter i påsk." Vad är risken?
+- None ¦ Ingen
++ No benefit until everything is finished, and all faults come at once ¦ Ingen nytta förrän allt är klart, och alla fel kommer samtidigt
+= Small steps give benefit and knowledge on the way. ¦ Små steg ger nytta och kunskap på vägen.
+## six-rs | Seven ways to move ¦ Sju sätt att flytta
+~~~sort Rehost | Replatform | Refactor | Retire | Retain ¦ Flytta rakt av | Anpassa lite | Bygg om | Avveckla | Behåll
+The same virtual machine, but in the cloud ¦ Samma virtuella maskin, fast i molnet = 1
+The same program with a managed database ¦ Samma program med en hanterad databas = 2
+Divide into functions that scale by themselves ¦ Dela upp i funktioner som skalar själva = 3
+Nobody has logged in for two years ¦ Ingen har loggat in på två år = 4
+Controls the machines on the factory floor in milliseconds ¦ Styr maskinerna på fabriksgolvet på millisekunder = 5
+~~~
+The other two are Repurchase (buy a finished service) and Relocate. ¦ De andra två är Repurchase (köp en färdig tjänst) och Relocate.
+? After "rehost" the bill is higher than before. Why is that common? ¦ Efter "rehost" är räkningen högre än förut. Varför är det vanligt?
++ Machines sized for peaks run around the clock, now at hourly prices ¦ Maskiner storleksatta för toppar går dygnet runt, nu till timpris
+- The cloud is always more expensive ¦ Molnet är alltid dyrare
+= Rightsize as the next step. ¦ Rätta storleken som nästa steg.
+## edge-or-cloud | What must stay close? ¦ Vad måste stanna nära?
+~~~sort In the machine | In the factory | In the cloud ¦ I maskinen | I fabriken | I molnet
+Emergency stop ¦ Nödstopp = 1
+Show the line's status even without internet ¦ Visa linjens status även utan internet = 2
+Compare twelve factories over a year ¦ Jämför tolv fabriker över ett år = 3
+Train a model on five years of data ¦ Träna en modell på fem års data = 3
+~~~
+~~~calc
+A camera gives 25 pictures per second of 2 MB. How many Mbit/s is needed to send all? ¦ En kamera ger 25 bilder per sekund på 2 MB. Hur många Mbit/s krävs för att skicka alla? = 400 ± 0 Mbit/s
+Only the 0.5 percent with faults are sent. How many Mbit/s? ¦ Bara de 0,5 procent med fel skickas. Hur många Mbit/s? = 2 ± 0 Mbit/s
+~~~
+? May a safety function depend on the cloud? ¦ Får en säkerhetsfunktion vara beroende av molnet?
+- Yes, with fast internet ¦ Ja, med snabbt internet
++ No ¦ Nej
+= People's safety belongs in approved equipment on site. ¦ Människors säkerhet hör hemma i godkänd utrustning på plats.
+## architecture-review | Review without crushing ¦ Granska utan att såga
+~~~sort A good question | A bad one ¦ Bra fråga | Dålig fråga
+What happens when this service is gone for ten minutes? ¦ Vad händer när den här tjänsten är borta i tio minuter? = 1
+Why have you not used my favourite? ¦ Varför har ni inte använt min favorit? = 2
+What becomes difficult at ten times more data? ¦ Vad blir svårt vid tio gånger mer data? = 1
+Who is woken, and what can they do? ¦ Vem väcks, och vad kan den göra? = 1
+~~~
+~~~do Review a design in 30 minutes ¦ Granska en design på 30 minuter
+- Draw the way of one call through the system ¦ Rita ett anrops väg genom systemet
+- Take away one box at a time. What does the customer see? ¦ Ta bort en ruta i taget. Vad ser kunden?
+- Where are personal data, and who can read them? ¦ Var finns personuppgifter, och vem kan läsa dem?
+- What does it cost per month, and what drives the cost? ¦ Vad kostar det per månad, och vad driver kostnaden?
+~~~
+? When does a review give the most? ¦ När ger en granskning mest?
++ Before anything has been built, when it is cheap to change ¦ Innan något är byggt, när det är billigt att ändra
+- The day before the release ¦ Dagen före lansering
+= A sketch is enough to begin with. ¦ En skiss räcker för att börja.

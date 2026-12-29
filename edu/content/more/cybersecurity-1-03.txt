@@ -1,0 +1,206 @@
++++ Safe devices ¦ Säkra enheter
+## updates-first | Update first ¦ Uppdatera först
+~~~sort Update today | This week | Replace the device ¦ Uppdatera i dag | Den här veckan | Byt enheten
+"The hole is being exploited right now" ¦ "Hålet utnyttjas just nu" = 1
+New emojis and small corrections ¦ Nya emojier och små rättningar = 2
+The phone no longer gets security updates ¦ Telefonen får inte längre säkerhetsuppdateringar = 3
+~~~
+~~~do Turn on automatic updates ¦ Slå på automatiska uppdateringar
+- Computer and phone ¦ Dator och telefon
+- The browser: restart it now ¦ Webbläsaren: starta om den nu
+- The router ¦ Routern
+- Television, camera and other gadgets ¦ Tv, kamera och andra prylar
+~~~
+? Criminals read the update's description too. What does it mean? ¦ Kriminella läser också uppdateringens beskrivning. Vad innebär det?
++ When the repair is out, the race begins ¦ När rättningen är ute börjar kapplöpningen
+- Nothing ¦ Inget
+= The hole becomes publicly known the same day. ¦ Hålet blir allmänt känt samma dag.
+## malware-types | Kinds of malware ¦ Sorters skadlig kod
+~~~sort Trojan | Worm | Ransomware | Spyware ¦ Trojan | Mask | Utpressning | Spion
+A "free game" with something extra inside ¦ Ett "gratis spel" med något extra i = 1
+Spreads by itself from computer to computer ¦ Sprider sig själv från dator till dator = 2
+Encrypts the files and demands money ¦ Krypterar filerna och kräver pengar = 3
+Records what you type ¦ Spelar in vad du skriver = 4
+~~~
+? How does most of it get in? ¦ Hur kommer det mesta in?
+- Through the screen ¦ Genom skärmen
++ Through a person who opens something, stolen passwords and unpatched holes ¦ Genom en människa som öppnar något, stulna lösenord och ouppdaterade hål
+= Three doors, three habits: hesitate, two steps, update. ¦ Tre dörrar, tre vanor: tveka, två steg, uppdatera.
+## install-safely | Install safely ¦ Installera säkert
+~~~order Before you install a program. ¦ Innan du installerar ett program.
+Do I need it? ¦ Behöver jag det?
+Go to the maker's own page or the app store ¦ Gå till tillverkarens egen sida eller appbutiken
+Check the name and the publisher ¦ Kontrollera namn och utgivare
+Say no to "extra offers" ¦ Tacka nej till "extraerbjudanden"
+Update it or remove it when you have finished ¦ Uppdatera det, eller ta bort det när du är klar
+~~~
+~~~sh Is the file the one the maker published? ¦ Är filen den som tillverkaren har publicerat?
+@file /home/student/CHECKSUM
+9f86d081884c7d65 tool.zip
+@cmd sha256sum tool\.zip
+9f86d081884c7d65  tool.zip
+@cmd sha256sum tool-copy\.zip
+0a3b111111119999  tool-copy.zip
+@goal Read the maker's checksum in `CHECKSUM` ¦ Läs tillverkarens kontrollsumma i `CHECKSUM` :: ran cat CHECKSUM
+@goal Calculate for `tool.zip` ¦ Räkna för `tool.zip` :: ran sha256sum tool\.zip
+@goal Calculate for `tool-copy.zip`, from another site ¦ Räkna för `tool-copy.zip`, från en annan sida :: ran sha256sum tool-copy\.zip
+@solution
+cat CHECKSUM
+sha256sum tool.zip
+sha256sum tool-copy.zip
+~~~
+? The sum of `tool-copy.zip` does not agree. What do you do? ¦ Summan för `tool-copy.zip` stämmer inte. Vad gör du?
++ Delete it without opening ¦ Raderar den utan att öppna
+- Open it carefully ¦ Öppnar den försiktigt
+= The sums here are shortened. Real ones have 64 characters. ¦ Summorna här är förkortade. Riktiga har 64 tecken.
+## browser-extensions | Extensions see everything ¦ Tillägg ser allt
+~~~sort Low risk | High risk ¦ Låg risk | Hög risk
+Ad blocker from a known maker, many users, open source ¦ Annonsblockerare från känd utgivare, många användare, öppen källkod = 1
+"Free VPN" that wants to read and change all pages ¦ "Gratis VPN" som vill läsa och ändra alla sidor = 2
+An extension that was just sold to a new owner ¦ Ett tillägg som nyss såldes till en ny ägare = 2
+~~~
+~~~do Clean your browser ¦ Städa din webbläsare
+- List the extensions ¦ Lista tilläggen
+- Remove those you do not remember ¦ Ta bort dem du inte minns
+- Limit the others to certain sites ¦ Begränsa de andra till vissa sidor
+~~~
+? "Read and change all your data on all websites." What does it mean? ¦ "Läsa och ändra all din data på alla webbplatser." Vad betyder det?
+- It is only a standard text ¦ Det är bara en standardtext
++ It can see what you type at the bank ¦ Det kan se vad du skriver hos banken
+= Take the text literally. ¦ Ta texten bokstavligt.
+## encrypt-the-disk | If the computer is stolen ¦ Om datorn blir stulen
+~~~sort Without disk encryption | With ¦ Utan diskkryptering | Med
+The thief moves the disk to another computer and reads everything ¦ Tjuven flyttar disken till en annan dator och läser allt = 1
+The thief gets a computer but no files ¦ Tjuven får en dator men inga filer = 2
+~~~
+~~~do Check yours ¦ Kontrollera din
+- Windows: "Device encryption" or BitLocker ¦ Windows: "Enhetskryptering" eller BitLocker
+- Mac: FileVault ¦ Mac: FileVault
+- Phone: on by itself if you have a screen lock ¦ Telefon: på av sig själv om du har skärmlås
+- Where is the recovery key? ¦ Var finns återställningsnyckeln?
+~~~
+? Does disk encryption protect against malware while you work? ¦ Skyddar diskkryptering mot skadlig kod medan du arbetar?
++ No, then the disk is open ¦ Nej, då är disken öppen
+- Yes ¦ Ja
+= It protects a computer that is switched off. ¦ Den skyddar en avstängd dator.
+## usb-and-charging | Found objects and cables ¦ Upphittat och kablar
+~~~sort Do | Do not ¦ Gör | Gör inte
+Hand in a found USB stick to IT without plugging it in ¦ Lämna in ett upphittat USB-minne till IT utan att sätta i det = 1
+Look at what is on it to find the owner ¦ Titta vad som finns på det för att hitta ägaren = 2
+Use your own charger or a power bank ¦ Använd egen laddare eller powerbank = 1
+Say yes to "Trust this computer?" at an unknown charging point ¦ Svara ja på "Lita på den här datorn?" vid en okänd laddplats = 2
+~~~
+? A USB stick can pretend to be something else. What? ¦ Ett USB-minne kan låtsas vara något annat. Vad?
+- A screen ¦ En skärm
++ A keyboard that types commands quickly ¦ Ett tangentbord som skriver kommandon snabbt
+= The computer trusts keyboards. ¦ Datorn litar på tangentbord.
+## old-devices | Say goodbye properly ¦ Säg adjö ordentligt
+~~~order Before you sell the phone. ¦ Innan du säljer telefonen.
+Back up and check the copy ¦ Säkerhetskopiera och kontrollera kopian
+Move the two-step app to the new phone ¦ Flytta tvåstegsappen till den nya telefonen
+Log out the account, so that the lock is released ¦ Logga ut kontot, så att låset släpper
+Restore to factory settings ¦ Återställ till fabriksinställningar
+Remove the phone from your list of devices ¦ Ta bort telefonen från din lista över enheter
+~~~
+? A company throws away a printer. What was forgotten? ¦ Ett företag slänger en skrivare. Vad glömdes?
++ It may have a disk with everything that has been printed ¦ Den kan ha en disk med allt som har skrivits ut
+- The paper ¦ Pappret
+= Copiers, routers and cameras remember too. ¦ Kopiatorer, routrar och kameror minns också.
++++ The home network ¦ Hemnätverket
+## secure-the-router | The front door ¦ Ytterdörren
+~~~do In 15 minutes ¦ På 15 minuter
+- Change the administrator password ¦ Byt administratörslösenordet
+- Update the program ¦ Uppdatera programvaran
+- Turn off WPS and remote administration ¦ Stäng av WPS och fjärradministration
+- Choose WPA3 or WPA2 with a long password ¦ Välj WPA3 eller WPA2 med långt lösenord
+~~~
+~~~sort Network password | Administrator password ¦ Nätverkslösenord | Administratörslösenord
+Given to guests who want wifi ¦ Ges till gäster som vill ha wifi = 1
+Can change where all traffic goes ¦ Kan ändra vart all trafik går = 2
+~~~
+? The router is eight years old and gets no updates. What do you do? ¦ Routern är åtta år och får inga uppdateringar. Vad gör du?
+- Restart it ¦ Startar om den
++ Replace it ¦ Byter ut den
+= It is the only computer in the home that the whole internet can knock on. ¦ Den är hemmets enda dator som hela internet kan knacka på.
+## guest-network | A network for gadgets ¦ Ett nät för prylarna
+~~~sort Main network | Guest network ¦ Huvudnät | Gästnät
+The work computer ¦ Arbetsdatorn = 1
+The friends' phones ¦ Kompisarnas telefoner = 2
+The robot vacuum cleaner ¦ Robotdammsugaren = 2
+The backup disk ¦ Backupdisken = 1
+~~~
+? The lamp is hacked. What does the guest network prevent? ¦ Lampan blir hackad. Vad hindrar gästnätet?
++ That the lamp can reach the computer and the backup ¦ Att lampan når datorn och backupen
+- That the lamp goes out ¦ Att lampan slocknar
+= Dividing is one of the oldest and best methods. ¦ Att dela upp är en av de äldsta och bästa metoderna.
+## cameras-and-smart-things | Smart things ¦ Smarta saker
+~~~do Before you buy ¦ Innan du köper
+- How long does the maker promise updates? ¦ Hur länge lovar tillverkaren uppdateringar?
+- Does it work without an account in the cloud? ¦ Fungerar den utan konto i molnet?
+- Can the password be changed? ¦ Går lösenordet att byta?
+- Must it be on the internet at all? ¦ Måste den vara på internet över huvud taget?
+~~~
+? Strangers can watch a baby monitor. What was the usual cause? ¦ Främlingar kan titta i en babymonitor. Vad var den vanliga orsaken?
+- Advanced hackers ¦ Avancerade hackare
++ The password from the factory was still there, or the same as somewhere else ¦ Lösenordet från fabriken var kvar, eller samma som någon annanstans
+= Change it before you put it up. ¦ Byt det innan du sätter upp den.
+## public-wifi | Wifi at the café ¦ Wifi på kaféet
+~~~sort Protected by https | Visible to the network ¦ Skyddat av https | Synligt för nätverket
+What you write in the mail ¦ Vad du skriver i mejlet = 1
+Which site you visit ¦ Vilken webbplats du besöker = 2
+Your password ¦ Ditt lösenord = 1
+How much you download ¦ Hur mycket du laddar ner = 2
+~~~
+? The browser warns about the certificate at the café. What do you do? ¦ Webbläsaren varnar för certifikatet på kaféet. Vad gör du?
+- Continue anyway ¦ Fortsätter ändå
++ Stop, and use the phone's own connection ¦ Stannar, och använder mobilens egen uppkoppling
+= The warning is exactly for this situation. ¦ Varningen är till för precis den situationen.
+## vpn-what-it-does | What does a VPN do? ¦ Vad gör ett VPN?
+~~~sort It does | It does not ¦ Det gör det | Det gör det inte
+Hides the traffic from the café's network ¦ Döljer trafiken för kaféets nätverk = 1
+Lets you reach the workplace's inner network ¦ Låter dig nå arbetsplatsens inre nätverk = 1
+Makes you anonymous when you are logged in ¦ Gör dig anonym när du är inloggad = 2
+Stops malware ¦ Stoppar skadlig kod = 2
+~~~
+? Who sees the traffic instead when you use a bought VPN? ¦ Vem ser trafiken i stället när du använder ett köpt VPN?
++ The VPN company ¦ VPN-företaget
+- Nobody ¦ Ingen
+= You move the trust. Choose whom you trust. ¦ Du flyttar förtroendet. Välj vem du litar på.
+## who-is-on-my-network | Who is on my network? ¦ Vem är på mitt nät?
+~~~sh Compare the devices with your own list. ¦ Jämför enheterna med din egen lista.
+@file /home/student/known.txt
+b8:27:eb:11:22:33 raspberry
+3c:22:fb:aa:bb:cc laptop
+@cmd ip neigh(?: show)?
+192.168.1.20 dev eth0 lladdr b8:27:eb:11:22:33 REACHABLE
+192.168.1.31 dev eth0 lladdr 3c:22:fb:aa:bb:cc REACHABLE
+192.168.1.77 dev eth0 lladdr 00:1a:79:de:ad:01 STALE
+@goal Show the neighbours on the network: `ip neigh` ¦ Visa grannarna på nätverket: `ip neigh` :: out 192.168.1.77
+@goal Look in `known.txt` ¦ Titta i `known.txt` :: out raspberry
+@goal Write the unknown address (IP) in `unknown.txt` ¦ Skriv den okända adressen (IP) i `unknown.txt` :: is unknown.txt 192.168.1.77
+@solution
+ip neigh
+cat known.txt
+echo 192.168.1.77 > unknown.txt
+~~~
+? An unknown device. What is the most probable? ¦ En okänd enhet. Vad är troligast?
+- A spy ¦ En spion
++ A thing you had forgotten, but find out ¦ En sak du hade glömt, men ta reda på det
+= If in doubt: change the wifi password, and see who calls. ¦ Är du osäker: byt wifi-lösenord, och se vem som ropar.
+## home-security-hour | One hour that gives the most ¦ En timme som ger mest
+~~~order With the greatest effect first. ¦ Med störst effekt först.
+Two steps on the e-mail ¦ Två steg på e-posten
+Unique password on the e-mail and the bank ¦ Unikt lösenord på e-post och bank
+Automatic updates on everything ¦ Automatiska uppdateringar på allt
+Backup of what cannot be recreated ¦ Backup av det som inte går att återskapa
+New password on the router ¦ Nytt lösenord på routern
+~~~
+~~~do Do it now ¦ Gör det nu
+- Set an alarm for one hour ¦ Ställ en klocka på en timme
+- Tick off the list from the top ¦ Bocka av listan uppifrån
+- Help one other person with the first item ¦ Hjälp en annan person med den första punkten
+~~~
+? Why help somebody else? ¦ Varför hjälpa någon annan?
++ Deceived friends' accounts are used against you ¦ Lurade vänners konton används mot dig
+- To be polite ¦ För att vara artig
+= Security is contagious, in both directions. ¦ Säkerhet smittar, åt båda håll.

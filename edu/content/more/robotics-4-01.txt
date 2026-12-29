@@ -1,0 +1,374 @@
++++ Control engineering ¦ Reglerteknik
+## tune-a-pid | Tune a PID ¦ Ställ in en PID
+P reacts to the error now, I to the error that remains, D to how fast it changes. Too much P or I makes it swing. ¦ P reagerar på felet nu, I på det fel som blir kvar, D på hur fort det ändras. För mycket P eller I får det att svänga.
+~~~py The joint obeys `a = u − 0.5·v − 2`, where −2 is gravity. Choose `KP, KI, KD` so that it reaches 1.0 with less than 5 percent overshoot, and with less than 0.01 error after 10 s. ¦ Leden lyder `a = u − 0.5·v − 2`, där −2 är tyngdkraften. Välj `KP, KI, KD` så att den når 1,0 med mindre än 5 procent översläng, och med mindre än 0,01 fel efter 10 s.
+KP, KI, KD = 4, 0, 0
+
+def simulate(kp, ki, kd, T=10, dt=0.01):
+    x = v = i = 0
+    xs = []
+    for _ in range(int(T / dt)):
+        e = 1 - x
+        i += e * dt
+        u = kp * e + ki * i - kd * v
+        v += (u - 0.5 * v - 2) * dt
+        x += v * dt
+        xs.append(x)
+    return xs
+
+xs = simulate(KP, KI, KD)
+print("highest", round(max(xs), 3), "last", round(xs[-1], 3))
+--- check
+assert len(xs) == 1000 and max(xs) < 1.05, f'Highest value {max(xs):.3f}, should be below 1.05'
+assert all(abs(x - 1) < 0.01 for x in xs[-50:]), f'Last value {xs[-1]:.3f}, should be 1.00'
+assert simulate(KP, KI, KD) == xs, 'Change only KP, KI and KD'
+--- solution
+KP, KI, KD = 100, 20, 20
+
+def simulate(kp, ki, kd, T=10, dt=0.01):
+    x = v = i = 0
+    xs = []
+    for _ in range(int(T / dt)):
+        e = 1 - x
+        i += e * dt
+        u = kp * e + ki * i - kd * v
+        v += (u - 0.5 * v - 2) * dt
+        x += v * dt
+        xs.append(x)
+    return xs
+
+xs = simulate(KP, KI, KD)
+print("highest", round(max(xs), 3), "last", round(xs[-1], 3))
+~~~
+? The arm always hangs a little too low, without swinging. Which part is missing? ¦ Armen hänger alltid lite för lågt, utan att svänga. Vilken del saknas?
+- D ¦ D
++ I ¦ I
+= Only the integral grows until the steady error is gone. ¦ Bara integralen växer tills det kvarstående felet är borta.
+## feedforward | Do not wait for the error ¦ Vänta inte på felet
+If you know the mass and the path, you can calculate the force needed **in advance**. Feedback then only handles what the model missed. ¦ Vet du massan och banan kan du räkna ut kraften **i förväg**. Återkopplingen tar då bara hand om det modellen missade.
+~~~py A joint holds a load. Torque needed: `I·a + b·v + m·g·r·cos(angle)`. Write it with g = 9.81 and the angle in degrees from horizontal, one decimal. ¦ En led håller en last. Moment som behövs: `I·a + b·v + m·g·r·cos(vinkel)`. Skriv det med g = 9,81 och vinkeln i grader från vågrätt, en decimal.
+import math
+
+def torque(I, b, m, r, angle, v, a):
+    return 0
+
+print(torque(2, 0.5, 5, 0.6, 0, 0, 0), torque(2, 0.5, 5, 0.6, 90, 1, 3))
+--- check
+EQ('torque(2, 0.5, 5, 0.6, 0, 0, 0)', 29.4)
+EQ('torque(2, 0.5, 5, 0.6, 90, 1, 3)', 6.5)
+EQ('torque(2, 0.5, 5, 0.6, 60, 0, 0)', 14.7)
+--- solution
+import math
+
+def torque(I, b, m, r, angle, v, a):
+    return round(I * a + b * v + m * 9.81 * r * math.cos(math.radians(angle)), 1)
+
+print(torque(2, 0.5, 5, 0.6, 0, 0, 0), torque(2, 0.5, 5, 0.6, 90, 1, 3))
+~~~
+? What happens if the load data are wrong? ¦ Vad händer om lastdata är fel?
++ Feedforward pushes wrong, and the feedback must correct it all the time ¦ Framkopplingen trycker fel, och återkopplingen måste rätta hela tiden
+- Nothing ¦ Inget
+= You see it as path deviation and unnecessary alarms. ¦ Du ser det som banavvikelser och onödiga larm.
+## discrete-control | The controller works in steps ¦ Regulatorn arbetar i steg
+A computer measures, calculates and sets, for example 1000 times a second. A delay eats the stability. ¦ En dator mäter, räknar och ställer ut, till exempel 1000 gånger i sekunden. En fördröjning äter upp stabiliteten.
+~~~py `x += gain·dt·(1 − x)` with an old measurement, `delay` steps back. Return True if it is stable: the last value is within 0.01 of 1 after 2000 steps. ¦ `x += gain·dt·(1 − x)` med ett gammalt mätvärde, `delay` steg bakåt. Returnera True om det är stabilt: sista värdet är inom 0,01 från 1 efter 2000 steg.
+def stable(gain, dt, delay):
+    return True
+
+for d in (0, 5, 20, 40):
+    print(d, stable(5, 0.01, d))
+--- check
+EQ('[stable(5, 0.01, d) for d in (0, 5, 20, 40)]', [True, True, True, False])
+EQ('stable(250, 0.01, 0)', False)
+--- solution
+def stable(gain, dt, delay):
+    xs = [0.0]
+    for k in range(2000):
+        old = xs[max(0, k - delay)]
+        x = xs[-1] + gain * dt * (1 - old)
+        if abs(x) > 1e6:
+            return False
+        xs.append(x)
+    return abs(xs[-1] - 1) < 0.01
+
+for d in (0, 5, 20, 40):
+    print(d, stable(5, 0.01, d))
+~~~
+? The camera gives the position 100 ms late. What can you do besides lowering the gain? ¦ Kameran ger positionen 100 ms för sent. Vad kan du göra förutom att sänka förstärkningen?
+- Take pictures more often ¦ Ta bilder oftare
++ Predict where the part is **now** from its speed ¦ Förutsäg var delen är **nu** utifrån farten
+= More pictures with the same delay hardly help. ¦ Fler bilder med samma fördröjning hjälper knappt.
+## state-space | State space ¦ Tillståndsform
+Position and speed together are the **state**. The model becomes `x⁺ = A·x + B·u`, and it works in the same way for one joint or twenty. ¦ Position och fart tillsammans är **tillståndet**. Modellen blir `x⁺ = A·x + B·u`, och den fungerar likadant för en led eller tjugo.
+~~~py Simulate `steps` steps with u = −K·x. Return the state rounded to three decimals. ¦ Simulera `steps` steg med u = −K·x. Returnera tillståndet avrundat till tre decimaler.
+A = [[1, 0.1], [0, 1]]     # position, speed ¦ position, fart
+B = [0.005, 0.1]
+
+def run(x, K, steps):
+    return x
+
+print(run([1, 0], [0, 0], 50))
+print(run([1, 0], [4, 3], 50))
+--- check
+EQ('run([1, 1], [0, 0], 1)', [1.1, 1.0])
+EQ('run([1, 0], [4, 3], 1)', [0.98, -0.4])
+assert max(map(abs, run([1, 0], [4, 3], 100))) < 0.01, 'With K = [4, 3] the state should go to zero'
+--- solution
+A = [[1, 0.1], [0, 1]]     # position, speed ¦ position, fart
+B = [0.005, 0.1]
+
+def run(x, K, steps):
+    for _ in range(steps):
+        u = -sum(k * v for k, v in zip(K, x))
+        x = [sum(a * v for a, v in zip(row, x)) + b * u for row, b in zip(A, B)]
+    return [round(v, 3) for v in x]
+
+print(run([1, 0], [0, 0], 50))
+print(run([1, 0], [4, 3], 50))
+~~~
+? LQR is a method that calculates K. What do you choose yourself? ¦ LQR är en metod som räknar ut K. Vad väljer du själv?
++ How much an error costs in relation to control effort ¦ Hur mycket ett fel kostar i förhållande till styrinsats
+- Nothing ¦ Inget
+= You state what is important, the mathematics gives the best K for it. ¦ Du anger vad som är viktigt, matematiken ger bästa K för det.
+## kalman-filter | Weigh model and measurement ¦ Väg modell mot mätning
+The **Kalman filter** guesses with the model, measures, and takes a weighted average. The weight K is large when the measurement is certain, small when the model is. ¦ **Kalmanfiltret** gissar med modellen, mäter och tar ett vägt medelvärde. Vikten K är stor när mätningen är säker, liten när modellen är det.
+~~~py One dimension, constant value. `P` is the uncertainty of the guess, `Q` is added in every step, `R` is the measurement noise. For each measurement: P += Q, K = P/(P+R), x += K·(z−x), P *= 1−K. Return x rounded to three decimals. ¦ En dimension, konstant värde. `P` är gissningens osäkerhet, `Q` läggs till i varje steg, `R` är mätbruset. För varje mätning: P += Q, K = P/(P+R), x += K·(z−x), P *= 1−K. Returnera x avrundat till tre decimaler.
+def kalman(zs, x, P, Q, R):
+    return zs[-1]
+
+print(kalman([10.2, 9.7, 10.1, 10.3, 9.8], 0, 1000, 0, 1))
+--- check
+EQ('kalman([10], 0, 1, 0, 1)', 5.0)
+EQ('kalman([10, 10], 0, 1, 0, 1)', 6.667)
+EQ('kalman([10], 0, 0, 0, 1)', 0.0)
+assert abs(kalman([10.2, 9.7, 10.1, 10.3, 9.8], 0, 1000, 0, 1) - 10.02) < 0.01, 'With an unknown start the answer is almost the mean, 10.02'
+--- solution
+def kalman(zs, x, P, Q, R):
+    for z in zs:
+        P += Q
+        K = P / (P + R)
+        x += K * (z - x)
+        P *= 1 - K
+    return round(x, 3)
+
+print(kalman([10.2, 9.7, 10.1, 10.3, 9.8], 0, 1000, 0, 1))
+~~~
+? You set Q to 0, but the value actually changes. What happens over time? ¦ Du sätter Q till 0, men värdet ändras i verkligheten. Vad händer med tiden?
+- The filter becomes better ¦ Filtret blir bättre
++ It becomes overconfident and ignores new measurements ¦ Det blir övermodigt och struntar i nya mätningar
+= Q says that the world can change. Without it K goes to zero. ¦ Q säger att världen kan ändras. Utan det går K mot noll.
+## impedance-control | A robot like a spring ¦ En robot som en fjäder
+**Impedance control** lets the arm behave like a spring and a damper: `F = K·(xd − x) − D·v`. It follows in free space and is soft at contact. ¦ **Impedansreglering** låter armen bete sig som en fjäder och en dämpare: `F = K·(xd − x) − D·v`. Den följer fritt i luften och är mjuk vid kontakt.
+~~~calc
+Stiffness 500 N/m. The target is 20 mm inside a wall. What is the contact force? ¦ Styvhet 500 N/m. Målet ligger 20 mm inne i en vägg. Vilken blir kontaktkraften? = 10 ± 0 N
+An ordinary position control has 2 000 000 N/m. Force at 0.1 mm error? ¦ En vanlig positionsreglering har 2 000 000 N/m. Kraft vid 0,1 mm fel? = 200 ± 0 N
+Critical damping D = 2·√(K·m) with K = 500 and m = 5? ¦ Kritisk dämpning D = 2·√(K·m) med K = 500 och m = 5? = 100 ± 0 Ns/m
+~~~
+? An axle is to go into a hole. In which directions should the robot be soft? ¦ En axel ska in i ett hål. I vilka riktningar ska roboten vara mjuk?
++ Sideways, and stiffer along the axle ¦ I sidled, och styvare längs axeln
+- None ¦ Inga
+= Then the hole itself guides the axle into place. ¦ Då leder hålet själv axeln på plats.
+## vibration | An arm that shakes ¦ En arm som skakar
+A long arm has a natural frequency, and a stop makes it swing. **Input shaping** gives two smaller pushes, half a period apart, so that the swings cancel. ¦ En lång arm har en egenfrekvens, och ett stopp får den att svänga. **Input shaping** ger två mindre knuffar, en halv period isär, så att svängningarna tar ut varandra.
+~~~calc
+Stiffness 80 000 N/m, moving mass 20 kg. Natural frequency √(k/m) ÷ 2π, in Hz? ¦ Styvhet 80 000 N/m, rörlig massa 20 kg. Egenfrekvens √(k/m) ÷ 2π, i Hz? = 10.1 ± 0.1 Hz
+How many ms is half a period? ¦ Hur många ms är en halv period? = 49.5 ± 0.8 ms
+~~~
+? The load doubles from one product to another. What about the shaping? ¦ Lasten fördubblas från en produkt till en annan. Hur blir det med formningen?
+- It is unaffected ¦ Den påverkas inte
++ The frequency falls, so the time between the pushes must be changed ¦ Frekvensen sjunker, så tiden mellan knuffarna måste ändras
+= Another reason for correct load data for each product. ¦ Ännu ett skäl till rätt lastdata för varje produkt.
++++ Mobile robots ¦ Mobila robotar
+## differential-drive | Two wheels, one motion ¦ Två hjul, en rörelse
+Speed v = (right + left) ÷ 2. Turning ω = (right − left) ÷ wheelbase. ¦ Fart v = (höger + vänster) ÷ 2. Vridning ω = (höger − vänster) ÷ hjulavstånd.
+~~~py Give the wheel speeds (left, right) for v in m/s and ω in rad/s. If any wheel exceeds `vmax`, scale both down so that the curve is kept. Round to three decimals. ¦ Ange hjulens fart (vänster, höger) för v i m/s och ω i rad/s. Om något hjul överstiger `vmax`, skala ner båda så att kurvan behålls. Avrunda till tre decimaler.
+def wheels(v, w, base, vmax):
+    return v, v
+
+print(wheels(1.0, 0.5, 0.4, 2), wheels(1.0, 2.0, 0.5, 1.0))
+--- check
+EQ('wheels(1.0, 0.5, 0.4, 2)', (0.9, 1.1))
+EQ('wheels(1.0, 2.0, 0.5, 1.0)', (0.333, 1.0))
+EQ('wheels(0, 1, 0.5, 1)', (-0.25, 0.25))
+--- solution
+def wheels(v, w, base, vmax):
+    l, r = v - w * base / 2, v + w * base / 2
+    s = max(1, abs(l) / vmax, abs(r) / vmax)
+    return round(l / s, 3), round(r / s, 3)
+
+print(wheels(1.0, 0.5, 0.4, 2), wheels(1.0, 2.0, 0.5, 1.0))
+~~~
+? Why scale both and not only cut the fastest? ¦ Varför skala båda och inte bara kapa det snabbaste?
++ The radius of the curve is preserved ¦ Kurvans radie bevaras
+- It saves battery ¦ Det sparar batteri
+= Otherwise the robot runs straighter than planned, into the shelf. ¦ Annars kör roboten rakare än planerat, in i hyllan.
+## odometry | Count the wheels' turns ¦ Räkna hjulens varv
+~~~py Update the pose (x, y, angle in radians) with how far the left and right wheels have rolled. Use the angle in the middle of the step. Round to three decimals. ¦ Uppdatera posen (x, y, vinkel i radianer) med hur långt vänster och höger hjul har rullat. Använd vinkeln mitt i steget. Avrunda till tre decimaler.
+import math
+
+def odometry(pose, left, right, base):
+    x, y, a = pose
+    return x + left, y, a
+
+p = (0, 0, 0)
+for _ in range(4):
+    p = odometry(p, 1.0, 1.0, 0.5)
+    p = odometry(p, -math.pi / 8, math.pi / 8, 0.5)
+print(p)
+--- check
+EQ('odometry((0, 0, 0), 1, 1, 0.5)', (1.0, 0.0, 0.0))
+EQ('odometry((0, 0, 0), 0.9, 1.1, 0.4)', (0.969, 0.247, 0.5))
+EQ('odometry((1, 1, 0), -0.25, 0.25, 0.5)', (1.0, 1.0, 1.0))
+--- solution
+import math
+
+def odometry(pose, left, right, base):
+    x, y, a = pose
+    d, turn = (left + right) / 2, (right - left) / base
+    return (round(x + d * math.cos(a + turn / 2), 3), round(y + d * math.sin(a + turn / 2), 3), round(a + turn, 3))
+
+p = (0, 0, 0)
+for _ in range(4):
+    p = odometry(p, 1.0, 1.0, 0.5)
+    p = odometry(p, -math.pi / 8, math.pi / 8, 0.5)
+print(p)
+~~~
+? Which error grows worst? ¦ Vilket fel växer värst?
+- The distance ¦ Sträckan
++ The angle: a small angular error becomes a large lateral error ¦ Vinkeln: ett litet vinkelfel blir ett stort sidofel
+= 1° wrong gives 17 cm after 10 m. That is why something outside must correct it. ¦ 1° fel ger 17 cm efter 10 m. Därför måste något utanför korrigera.
+## occupancy-grid | A map of squares ¦ En karta av rutor
+Each square holds how probable it is that it is occupied. Every measurement adds or subtracts, in **log-odds**. ¦ Varje ruta håller hur troligt det är att den är upptagen. Varje mätning lägger till eller drar ifrån, i **log-odds**.
+~~~py `update(l, hits)`: hits is a list with True (occupied) or False (free). Add 0.85 or subtract 0.4, and keep l between −2 and 3.5. Return (l rounded to two decimals, probability rounded to two decimals), where p = 1 − 1/(1+e^l). ¦ `update(l, hits)`: hits är en lista med True (upptagen) eller False (fri). Lägg till 0,85 eller dra ifrån 0,4, och håll l mellan −2 och 3,5. Returnera (l avrundat till två decimaler, sannolikhet avrundad till två decimaler), där p = 1 − 1/(1+e^l).
+import math
+
+def update(l, hits):
+    return l, 0.5
+
+print(update(0, [True, True, False]))
+--- check
+EQ('update(0, [])', (0, 0.5))
+EQ('update(0, [True, True, False])', (1.3, 0.79))
+EQ('update(0, [True] * 20)', (3.5, 0.97))
+EQ('update(0, [False] * 20)', (-2, 0.12))
+--- solution
+import math
+
+def update(l, hits):
+    for h in hits:
+        l = max(-2, min(3.5, l + (0.85 if h else -0.4)))
+    return round(l, 2), round(1 - 1 / (1 + math.exp(l)), 2)
+
+print(update(0, [True, True, False]))
+~~~
+? Why is l limited? ¦ Varför begränsas l?
++ So that the map can change when a pallet is moved ¦ För att kartan ska kunna ändras när en pall flyttas
+- To save memory ¦ För att spara minne
+= Without a limit a thousand old measurements would be needed to change its mind. ¦ Utan gräns skulle det krävas tusen nya mätningar för att ändra sig.
+## particle-filter | Guess with many ¦ Gissa med många
+A **particle filter** has hundreds of guesses about where the robot is. Each is weighted by how well it fits the measurement. Bad ones die, good ones get copies. ¦ Ett **partikelfilter** har hundratals gissningar om var roboten är. Var och en vägs efter hur väl den passar mätningen. Dåliga dör, bra får kopior.
+~~~py A corridor with doors at `DOORS`. The robot starts anywhere (0–19) and moves one step at a time to the right. For each step it sees a door or not. Return all possible **current** positions: those that agree with everything it has seen. ¦ En korridor med dörrar vid `DOORS`. Roboten börjar var som helst (0–19) och går ett steg i taget åt höger. Vid varje steg ser den en dörr eller inte. Returnera alla möjliga **nuvarande** positioner: de som stämmer med allt den har sett.
+DOORS = {2, 5, 6, 12, 15}
+
+def where(seen):
+    return list(range(20))
+
+print(where([True]))
+print(where([True, False, False, True]))
+print(where([True, False, False, True, True]))
+--- check
+EQ('where([True])', [2, 5, 6, 12, 15])
+EQ('where([True, False, False, True])', [5, 15])
+EQ('where([True, False, False, True, True])', [6])
+EQ('where([True, True, True])', [])
+--- solution
+DOORS = {2, 5, 6, 12, 15}
+
+def where(seen):
+    n = len(seen)
+    return [s + n - 1 for s in range(21 - n) if all((s + i in DOORS) == d for i, d in enumerate(seen))]
+
+print(where([True]))
+print(where([True, False, False, True]))
+print(where([True, False, False, True, True]))
+~~~
+? The answer is empty. What does it mean? ¦ Svaret är tomt. Vad betyder det?
+- The robot is gone ¦ Roboten är borta
++ A measurement or the map was wrong. Real filters weigh instead of excluding ¦ En mätning eller kartan var fel. Riktiga filter väger i stället för att utesluta
+= One single bad measurement must never kill the right guess. ¦ En enda dålig mätning får aldrig döda den rätta gissningen.
+## slam | Map and position at the same time ¦ Karta och position samtidigt
+**SLAM**: to know where you are you need a map, and to draw the map you need to know where you are. The solution is a graph of poses. When the robot recognises a place (**loop closure**) the whole graph is adjusted. ¦ **SLAM**: för att veta var du är behöver du en karta, och för att rita kartan måste du veta var du är. Lösningen är en graf av poser. När roboten känner igen en plats (**loop closure**) justeras hela grafen.
+~~~py One dimension. The measured steps should give a sum of 0 when the robot has returned to the start. Spread the error evenly over the steps, and return the corrected positions (one decimal). ¦ En dimension. De uppmätta stegen ska ge summan 0 när roboten är tillbaka vid starten. Fördela felet jämnt på stegen, och returnera de rättade positionerna (en decimal).
+def close(steps):
+    p, out = 0, []
+    for s in steps:
+        p += s
+        out.append(round(p, 1))
+    return out
+
+print(close([5, 5, -4, -5]))
+--- check
+def same(a, b): return len(a) == len(b) and all(abs(x - y) < 0.051 for x, y in zip(a, b))
+assert same(close([5, 5, -4, -5]), [4.75, 9.5, 5.25, 0]), f'Expected about [4.75, 9.5, 5.25, 0], got {close([5, 5, -4, -5])}'
+assert same(close([1, -1]), [1, 0]), 'close([1, -1]) = [1, 0]'
+--- solution
+def close(steps):
+    e = sum(steps) / len(steps)
+    p, out = 0, []
+    for s in steps:
+        p += s - e
+        out.append(round(p, 1) + 0.0)
+    return out
+
+print(close([5, 5, -4, -5]))
+~~~
+? What happens if the robot believes it recognises a place, but it is another identical aisle? ¦ Vad händer om roboten tror sig känna igen en plats, men det är en annan likadan gång?
++ The whole map is bent wrongly ¦ Hela kartan böjs fel
+- Nothing serious ¦ Inget allvarligt
+= That is why a loop closure is checked carefully before it is accepted. ¦ Därför kontrolleras en loop closure noga innan den godtas.
+## fleet-of-robots | Many robots at once ¦ Många robotar samtidigt
+~~~py Assign tasks to robots so that the **total** distance is as short as possible. `cost[r][t]` is the distance for robot r to task t (as many of each, at most 7). Return (total, [task for each robot]). ¦ Fördela uppgifter till robotar så att den **totala** sträckan blir så kort som möjligt. `cost[r][t]` är sträckan för robot r till uppgift t (lika många av varje, högst 7). Returnera (total, [uppgift för varje robot]).
+def assign(cost):
+    # each takes its nearest, in order ¦ var och en tar sin närmaste, i tur och ordning
+    free, out, total = set(range(len(cost))), [], 0
+    for row in cost:
+        t = min(free, key=lambda t: row[t])
+        free.remove(t)
+        out.append(t)
+        total += row[t]
+    return total, out
+
+print(assign([[1, 2], [1, 9]]))
+--- check
+EQ('assign([[1, 2], [1, 9]])', (3, [1, 0]))
+EQ('assign([[4, 1, 3], [2, 0, 5], [3, 2, 2]])', (5, [1, 0, 2]))
+--- solution
+from itertools import permutations
+
+def assign(cost):
+    n = len(cost)
+    best = min(permutations(range(n)), key=lambda p: sum(cost[r][p[r]] for r in range(n)))
+    return sum(cost[r][best[r]] for r in range(n)), list(best)
+
+print(assign([[1, 2], [1, 9]]))
+~~~
+? With 50 robots there are far too many orders to test. What is used? ¦ Med 50 robotar finns det alldeles för många ordningar att prova. Vad används?
+- Luck ¦ Tur
++ The Hungarian algorithm, which gives the best answer in a moment ¦ Ungerska algoritmen, som ger bästa svaret på ett ögonblick
+= Known problems have known solutions. Learn to recognise them. ¦ Kända problem har kända lösningar. Lär dig känna igen dem.
+## mobile-robot-safety | Safe among people ¦ Säker bland människor
+AMRs and AGVs are covered by **ISO 3691-4**. A safety laser has a protective field that grows with speed. ¦ AMR och AGV omfattas av **ISO 3691-4**. En säkerhetslaser har ett skyddsfält som växer med farten.
+~~~calc
+Speed 1.5 m/s, reaction time 0.3 s, braking 1.0 m/s². Stopping distance v·t + v²/(2a)? ¦ Fart 1,5 m/s, reaktionstid 0,3 s, bromsning 1,0 m/s². Stoppsträcka v·t + v²/(2a)? = 1.575 ± 0.005 m
+And at 0.75 m/s? ¦ Och vid 0,75 m/s? = 0.506 ± 0.005 m
+~~~
+~~~sort Sees with the safety laser | Risks being missed ¦ Ses av säkerhetslasern | Riskerar att missas
+A leg at a height of 20 cm ¦ Ett ben på 20 cm höjd = 1
+A table top at a height of 90 cm ¦ En bordsskiva på 90 cm höjd = 2
+Forks that stick out from above ¦ Gafflar som sticker ut uppifrån = 2
+A pallet on the floor in front ¦ En pall på golvet framför = 1
+~~~
+? The robot stops for people twenty times an hour in one corridor. What is best? ¦ Roboten stannar för människor tjugo gånger i timmen i en korridor. Vad är bäst?
++ Change the route or the time, so that they do not meet ¦ Ändra vägen eller tiden, så att de inte möts
+- Reduce the protective field ¦ Minska skyddsfältet
+= Never solve a traffic problem by weakening the protection. ¦ Lös aldrig ett trafikproblem genom att försvaga skyddet.

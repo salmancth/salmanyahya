@@ -1,0 +1,423 @@
++++ Find a way through ¦ Hitta en väg
+## configuration-space | The world as the joints see it ¦ Världen som lederna ser den
+For a planner the robot is a **point** in a space where each joint is an axis. An obstacle in the room becomes a strange forbidden shape there. ¦ För en planerare är roboten en **punkt** i ett rum där varje led är en axel. Ett hinder i rummet blir en underlig förbjuden form där.
+~~~py An arm with two links (1 and 1) at the origin. Which whole-number elbow angles t2 in 0, 30 … 150 are free, for a given t1, if the tip and the elbow must not be at x > `wall`? Return the list. ¦ En arm med två länkar (1 och 1) i origo. Vilka armbågsvinklar t2 i 0, 30 … 150 är fria, för ett givet t1, om varken spetsen eller armbågen får ha x > `wall`? Returnera listan.
+import math
+
+def free(t1, wall):
+    return []
+
+for t1 in (0, 45, 90):
+    print(t1, free(t1, 1.2))
+--- check
+EQ('free(0, 1.2)', [90, 120, 150])
+EQ('free(45, 1.2)', [30, 60, 90, 120, 150])
+EQ('free(0, 0.5)', [])
+EQ('free(90, 1.2)', [0, 30, 60, 90, 120, 150])
+--- solution
+import math
+
+def free(t1, wall):
+    out = []
+    for t2 in range(0, 151, 30):
+        elbow = math.cos(math.radians(t1))
+        tip = elbow + math.cos(math.radians(t1 + t2))
+        if max(elbow, tip) <= wall + 1e-9:
+            out.append(t2)
+    return out
+
+for t1 in (0, 45, 90):
+    print(t1, free(t1, 1.2))
+~~~
+? How many dimensions does the space have for a robot with six joints? ¦ Hur många dimensioner har rummet för en robot med sex leder?
+- 3 ¦ 3
++ 6 ¦ 6
+= That is why you cannot draw a grid: with 100 steps per joint it becomes a million million squares. ¦ Därför går det inte att rita ett rutnät: med 100 steg per led blir det en miljon miljoner rutor.
+## a-star-search | A* finds the shortest way ¦ A* hittar kortaste vägen
+A* always looks first at the square with the lowest **distance so far + guessed remainder**. If the guess never is too high, the answer is the shortest way. ¦ A* tittar alltid först på rutan med lägst **sträcka hittills + gissad rest**. Om gissningen aldrig är för hög är svaret den kortaste vägen.
+~~~py Return the number of steps from S to G (up, down, left, right, `#` is a wall), or `None`. ¦ Returnera antalet steg från S till G (upp, ner, vänster, höger, `#` är vägg), eller `None`.
+import heapq
+
+def astar(grid):
+    find = {c: (r, k) for r, row in enumerate(grid) for k, c in enumerate(row) if c in "SG"}
+    start, goal = find["S"], find["G"]
+    guess = lambda p: abs(p[0] - goal[0]) + abs(p[1] - goal[1])
+    queue, best = [(guess(start), 0, start)], {start: 0}
+    # take the best square, look at its neighbours ... ¦ ta bästa rutan, titta på grannarna ...
+    return None
+
+G = ["S.#.",
+     "..#G",
+     "...."]
+print(astar(G))
+--- check
+EQ('astar(G)', 6)
+EQ('astar(["S#G"])', None)
+EQ('astar(["SG"])', 1)
+EQ('astar(["S..", "##.", "G.."])', 6)
+--- solution
+import heapq
+
+def astar(grid):
+    find = {c: (r, k) for r, row in enumerate(grid) for k, c in enumerate(row) if c in "SG"}
+    start, goal = find["S"], find["G"]
+    guess = lambda p: abs(p[0] - goal[0]) + abs(p[1] - goal[1])
+    queue, best = [(guess(start), 0, start)], {start: 0}
+    while queue:
+        _, d, p = heapq.heappop(queue)
+        if p == goal:
+            return d
+        for n in ((p[0] + 1, p[1]), (p[0] - 1, p[1]), (p[0], p[1] + 1), (p[0], p[1] - 1)):
+            if 0 <= n[0] < len(grid) and 0 <= n[1] < len(grid[0]) and grid[n[0]][n[1]] != "#" and d + 1 < best.get(n, 1e9):
+                best[n] = d + 1
+                heapq.heappush(queue, (d + 1 + guess(n), d + 1, n))
+    return None
+
+G = ["S.#.",
+     "..#G",
+     "...."]
+print(astar(G))
+~~~
+? What happens if the guess is always 0? ¦ Vad händer om gissningen alltid är 0?
++ It still finds the shortest way, but searches more squares ¦ Den hittar ändå kortaste vägen, men letar i fler rutor
+- It does not work ¦ Det fungerar inte
+= That is Dijkstra's algorithm. The guess only gives direction. ¦ Det är Dijkstras algoritm. Gissningen ger bara riktning.
+## random-trees | Trees that grow at random ¦ Träd som växer slumpvis
+**RRT** throws a random point, finds the nearest node in the tree and grows a step towards it. It works in six dimensions, where a grid is impossible. ¦ **RRT** slänger ut en slumpad punkt, hittar närmaste nod i trädet och växer ett steg ditåt. Det fungerar i sex dimensioner, där ett rutnät är omöjligt.
+~~~py Write one step: `grow(tree, point, step)`. Return the new node: at most `step` from the nearest node, in the direction of the point. Round to two decimals. ¦ Skriv ett steg: `grow(tree, point, step)`. Returnera den nya noden: högst `step` från närmaste nod, i riktning mot punkten. Avrunda till två decimaler.
+import math
+
+def grow(tree, point, step):
+    return point
+
+print(grow([(0, 0), (4, 0)], (4, 10), 1))
+--- check
+EQ('grow([(0, 0), (4, 0)], (4, 10), 1)', (4.0, 1.0))
+EQ('grow([(0, 0)], (3, 4), 1)', (0.6, 0.8))
+EQ('grow([(0, 0)], (0.3, 0), 1)', (0.3, 0.0))
+--- solution
+import math
+
+def grow(tree, point, step):
+    near = min(tree, key=lambda n: math.dist(n, point))
+    d = math.dist(near, point)
+    k = min(1, step / d) if d else 0
+    return tuple(round(a + (b - a) * k, 2) for a, b in zip(near, point))
+
+print(grow([(0, 0), (4, 0)], (4, 10), 1))
+~~~
+? You run RRT twice and get two different ways. Is it wrong? ¦ Du kör RRT två gånger och får två olika vägar. Är det fel?
+- Yes ¦ Ja
++ No, it is random. For production you save an approved path or fix the seed ¦ Nej, det är slump. I produktion sparar du en godkänd bana eller låser slumpfröet
+= A cell should do the same thing today as it did when it was tested. ¦ En cell ska göra samma sak i dag som när den provades.
+## smooth-the-path | Cut the corners ¦ Gena i hörnen
+A randomly found way is jagged. **Shortcutting** tests if two points can be joined directly. ¦ En slumpad väg är taggig. **Shortcutting** provar om två punkter kan förbindas direkt.
+~~~py `free(a, b)` tells if the line between two points is free. From each point: jump to the **last** point that can be reached directly. Return the shortened path. ¦ `free(a, b)` säger om linjen mellan två punkter är fri. Från varje punkt: hoppa till den **sista** punkt som går att nå direkt. Returnera den förkortade vägen.
+def shorten(path, free):
+    return path
+
+# may not pass over x = 5 below y = 3 ¦ får inte passera x = 5 under y = 3
+def free(a, b):
+    if (a[0] - 5) * (b[0] - 5) >= 0:
+        return True
+    t = (5 - a[0]) / (b[0] - a[0])
+    return a[1] + t * (b[1] - a[1]) >= 3
+
+P = [(0, 0), (1, 2), (3, 3), (5, 4), (7, 3), (9, 1), (10, 0)]
+print(shorten(P, free))
+--- check
+EQ('shorten(P, free)', [(0, 0), (5, 4), (10, 0)])
+EQ('shorten([(0, 0), (1, 1), (2, 2)], free)', [(0, 0), (2, 2)])
+EQ('shorten([(0, 0)], free)', [(0, 0)])
+--- solution
+def shorten(path, free):
+    out, i = [path[0]], 0
+    while i < len(path) - 1:
+        i = max(j for j in range(i + 1, len(path)) if j == i + 1 or free(path[i], path[j]))
+        out.append(path[i])
+    return out
+
+# may not pass over x = 5 below y = 3 ¦ får inte passera x = 5 under y = 3
+def free(a, b):
+    if (a[0] - 5) * (b[0] - 5) >= 0:
+        return True
+    t = (5 - a[0]) / (b[0] - a[0])
+    return a[1] + t * (b[1] - a[1]) >= 3
+
+P = [(0, 0), (1, 2), (3, 3), (5, 4), (7, 3), (9, 1), (10, 0)]
+print(shorten(P, free))
+~~~
+? The shortest way passes 1 mm from a pillar. Is it the best one? ¦ Den kortaste vägen går 1 mm från en pelare. Är den bäst?
++ No, require a margin: models and calibration are never exact ¦ Nej, kräv en marginal: modeller och kalibrering är aldrig exakta
+- Yes ¦ Ja
+= Inflate the obstacles by the margin before you plan. ¦ Förstora hindren med marginalen innan du planerar.
+## collision-check | Do they collide? ¦ Krockar de?
+The arm is described with **capsules**, simple shapes that can be tested thousands of times a second. ¦ Armen beskrivs med **kapslar**, enkla former som kan provas tusentals gånger i sekunden.
+~~~py Distance from the point p to the segment a–b, two decimals. Then two capsules collide if the distance is less than the sum of the radii. ¦ Avståndet från punkten p till sträckan a–b, två decimaler. En kula och en kapsel krockar om avståndet är mindre än summan av radierna.
+import math
+
+def distance(p, a, b):
+    return math.dist(p, a)
+
+print(distance((5, 3), (0, 0), (10, 0)))
+--- check
+EQ('distance((5, 3), (0, 0), (10, 0))', 3.0)
+EQ('distance((13, 4), (0, 0), (10, 0))', 5.0)
+EQ('distance((1, 1), (0, 0), (0, 0))', 1.41)
+--- solution
+import math
+
+def distance(p, a, b):
+    d = [y - x for x, y in zip(a, b)]
+    n = sum(v * v for v in d)
+    t = 0 if n == 0 else max(0, min(1, sum((q - x) * v for q, x, v in zip(p, a, d)) / n))
+    return round(math.dist(p, [x + t * v for x, v in zip(a, d)]), 2)
+
+print(distance((5, 3), (0, 0), (10, 0)))
+~~~
+? You test the path at 20 points and all are free. Is the path free? ¦ Du provar banan i 20 punkter och alla är fria. Är banan fri?
+- Yes ¦ Ja
++ Not certainly: a thin plate can be between two points ¦ Inte säkert: en tunn plåt kan ligga mellan två punkter
+= The step must be smaller than the thinnest obstacle plus the arm's radius. ¦ Steget måste vara mindre än det tunnaste hindret plus armens radie.
+## potential-fields | Attracted and pushed away ¦ Dras till och stöts bort
+The goal pulls, the obstacles push. It is quick and suits avoidance in real time, but can get stuck in a **local minimum**. ¦ Målet drar, hindren trycker. Det är snabbt och passar för att väja i realtid, men kan fastna i ett **lokalt minimum**.
+~~~py One dimension at a time is enough: calculate the force at p. Attraction: `goal − p`. Repulsion from each obstacle if the distance d < 2: `(1/d − 1/2)/d² · direction away`. Round to two decimals. ¦ Räkna ut kraften i p. Attraktion: `goal − p`. Repulsion från varje hinder om avståndet d < 2: `(1/d − 1/2)/d² · riktning bort`. Avrunda till två decimaler.
+import math
+
+def force(p, goal, obstacles):
+    return goal[0] - p[0], goal[1] - p[1]
+
+print(force((0, 0), (5, 0), [(1, 0)]))
+--- check
+EQ('force((0, 0), (5, 0), [])', (5.0, 0.0))
+EQ('force((0, 0), (5, 0), [(1, 0)])', (4.5, 0.0))
+EQ('force((0, 0), (1, 0), [(0, 0.5)])', (1.0, -6.0))
+EQ('force((0, 0), (1, 0), [(0, 9)])', (1.0, 0.0))
+--- solution
+import math
+
+def force(p, goal, obstacles):
+    fx, fy = goal[0] - p[0], goal[1] - p[1]
+    for o in obstacles:
+        d = math.dist(p, o)
+        if 0 < d < 2:
+            k = (1 / d - 1 / 2) / d**2
+            fx += k * (p[0] - o[0]) / d
+            fy += k * (p[1] - o[1]) / d
+    return round(fx, 2), round(fy, 2)
+
+print(force((0, 0), (5, 0), [(1, 0)]))
+~~~
+? The robot stands still in a U-shaped corner, with the goal behind the wall. What helps? ¦ Roboten står still i ett U-format hörn, med målet bakom väggen. Vad hjälper?
++ A global planner that gives the way, while the field only avoids ¦ En global planerare som ger vägen, medan fältet bara väjer
+- Stronger attraction ¦ Starkare dragning
+= Global plan plus local avoidance is the usual combination. ¦ Global plan plus lokal väjning är den vanliga kombinationen.
+## task-planning | What first, what then? ¦ Vad först, vad sedan?
+~~~py Blocks: `tower` is a list from bottom to top. Only the top block can be moved, to the table or onto another. How many moves are needed at least to build `goal` from **one** tower, if all are first put on the table except the bottom part that is already right? ¦ Klossar: `tower` är en lista från botten till toppen. Bara den översta klossen kan flyttas, till bordet eller ovanpå en annan. Hur många flyttar krävs för att bygga `goal` från **ett** torn, om allt först läggs på bordet utom den nedersta delen som redan är rätt?
+def moves(tower, goal):
+    return 0
+
+print(moves("ABC", "ACB"))
+--- check
+EQ('moves("ABC", "ACB")', 4)
+EQ('moves("ABC", "ABC")', 0)
+EQ('moves("ABC", "CBA")', 4)
+EQ('moves("ABCD", "ABDC")', 4)
+--- solution
+def moves(tower, goal):
+    same = 0
+    while same < len(tower) and tower[same] == goal[same]:
+        same += 1
+    if same == len(tower):
+        return 0
+    down = len(tower) - same       # moved to the table ¦ flyttas till bordet
+    up = len(goal) - same          # moved up again ¦ flyttas upp igen
+    if same == 0:                  # the bottom blocks need no lift ¦ bottenklossarna behöver inte lyftas
+        return (down - 1) + (up - 1)
+    return down + up
+
+print(moves("ABC", "ACB"))
+~~~
+? The task planner says "pick B", but the arm cannot reach B. Who must know? ¦ Uppgiftsplaneraren säger "hämta B", men armen når inte B. Vem måste få veta det?
+- Nobody ¦ Ingen
++ The task planner, which must find another order ¦ Uppgiftsplaneraren, som måste hitta en annan ordning
+= Combining tasks and motion is called TAMP. ¦ Att kombinera uppgift och rörelse kallas TAMP.
++++ ROS 2 in practice ¦ ROS 2 i praktiken
+## nodes-and-topics | Nodes and topics ¦ Noder och ämnen
+A robot program in ROS 2 consists of many small **nodes**. They send messages on **topics** without knowing who listens. ¦ Ett robotprogram i ROS 2 består av många små **noder**. De skickar meddelanden på **ämnen** (topics) utan att veta vem som lyssnar.
+~~~py Build a miniature: `Bus` with `subscribe(topic, function)` and `publish(topic, message)`. Return in `publish` how many listeners there were. ¦ Bygg en miniatyr: `Bus` med `subscribe(topic, function)` och `publish(topic, message)`. Returnera i `publish` hur många lyssnare som fanns.
+class Bus:
+    def subscribe(self, topic, function):
+        pass
+    def publish(self, topic, message):
+        return 0
+
+bus = Bus()
+got = []
+bus.subscribe("/scan", got.append)
+bus.publish("/scan", 1.5)
+print(got)
+--- check
+b = Bus(); a = []; c = []
+b.subscribe('/scan', a.append); b.subscribe('/scan', c.append); b.subscribe('/odom', a.append)
+assert b.publish('/scan', 1) == 2, 'Two listen to /scan'
+assert b.publish('/none', 1) == 0, 'Nobody listens to /none'
+b.publish('/odom', 2)
+assert a == [1, 2] and c == [1], f'{a} {c}'
+assert Bus().publish('/scan', 1) == 0, 'Every bus should have its own listeners'
+--- solution
+class Bus:
+    def __init__(self):
+        self.listeners = {}
+    def subscribe(self, topic, function):
+        self.listeners.setdefault(topic, []).append(function)
+    def publish(self, topic, message):
+        found = self.listeners.get(topic, [])
+        for f in found:
+            f(message)
+        return len(found)
+
+bus = Bus()
+got = []
+bus.subscribe("/scan", got.append)
+bus.publish("/scan", 1.5)
+print(got)
+~~~
+? What do you gain by the sender not knowing the receiver? ¦ Vad vinner du på att avsändaren inte känner mottagaren?
++ You can replace a real camera with a recording without changing the rest ¦ Du kan byta en riktig kamera mot en inspelning utan att ändra resten
+- Higher speed ¦ Högre fart
+= That is what makes the robot testable without hardware. ¦ Det är det som gör roboten provbar utan hårdvara.
+## services-and-actions | Topic, service or action? ¦ Ämne, tjänst eller action?
+| Way | For | ¦ | Sätt | För |
+| Topic | a stream of data | ¦ | Topic | en ström av data |
+| Service | a quick question with an answer | ¦ | Service | en snabb fråga med svar |
+| Action | a long job with progress that can be cancelled | ¦ | Action | ett långt jobb med förlopp som går att avbryta |
+~~~sort Topic | Service | Action
+Laser scan 10 times per second ¦ Laserskanning 10 gånger per sekund = 1
+Drive to the charging station ¦ Kör till laddstationen = 3
+Save the map now ¦ Spara kartan nu = 2
+The robot's speed ¦ Robotens fart = 1
+Move the arm along a path ¦ Flytta armen längs en bana = 3
+~~~
+? Why is "drive to the charging station" not a service? ¦ Varför är "kör till laddstationen" inte en service?
+- It is too important ¦ Det är för viktigt
++ It takes minutes, and you want to follow and cancel it ¦ Det tar minuter, och du vill följa och kunna avbryta
+= A service should answer within a moment. ¦ En service ska svara inom ett ögonblick.
+## ros-command-line | ROS 2 on the command line ¦ ROS 2 på kommandoraden
+~~~fill Write the command. ¦ Skriv kommandot.
+List all nodes ¦ Lista alla noder = ros2 node list
+List all topics ¦ Lista alla topics = ros2 topic list
+Show what is sent on /odom ¦ Visa det som skickas på /odom = ros2 topic echo /odom
+How often does /scan come? ¦ Hur ofta kommer /scan? = ros2 topic hz /scan
+Record everything to a file ¦ Spela in allt till en fil = ros2 bag record -a|ros2 bag record --all
+~~~
+~~~order The robot does not react to the laser. ¦ Roboten reagerar inte på lasern.
+Is the laser node running? ¦ Körs laserns nod?
+Is there a topic /scan? ¦ Finns topicen /scan?
+Do messages come, and how often? ¦ Kommer det meddelanden, och hur ofta?
+Who listens: `ros2 topic info /scan -v` ¦ Vem lyssnar: `ros2 topic info /scan -v`
+Is the data reasonable, with the right frame and time? ¦ Är datan rimlig, med rätt koordinatsystem och tid?
+~~~
+? The sender says "best effort" and the receiver demands "reliable". What happens? ¦ Avsändaren säger "best effort" och mottagaren kräver "reliable". Vad händer?
++ They are not connected, and no data arrive ¦ De kopplas inte ihop, och ingen data kommer fram
+- It is translated ¦ Det översätts
+= QoS that does not match is one of the most common puzzles for beginners. ¦ QoS som inte passar ihop är en av de vanligaste gåtorna för nybörjare.
+## tf-tree | The tree of frames ¦ Trädet av koordinatsystem
+`tf2` keeps track of all frames in a tree: `map → odom → base_link → laser`. Every frame has exactly **one** parent. ¦ `tf2` håller reda på alla koordinatsystem i ett träd: `map → odom → base_link → laser`. Varje system har exakt **en** förälder.
+~~~py `parents` gives the parent and the distance along x (simplified). Return where `target` is as seen from `source`, or raise `KeyError` if they are not in the same tree. ¦ `parents` ger föräldern och avståndet längs x (förenklat). Returnera var `target` är sett från `source`, eller lyft `KeyError` om de inte finns i samma träd.
+T = {"odom": ("map", 2.0), "base_link": ("odom", 5.0), "laser": ("base_link", 0.3), "camera": ("base_link", 0.5)}
+
+def look_up(source, target):
+    return 0
+
+print(look_up("map", "laser"))
+--- check
+EQ('look_up("map", "laser")', 7.3)
+EQ('look_up("laser", "camera")', 0.2)
+EQ('look_up("camera", "map")', -7.5)
+RAISES('look_up("map", "drone")', KeyError)
+--- solution
+T = {"odom": ("map", 2.0), "base_link": ("odom", 5.0), "laser": ("base_link", 0.3), "camera": ("base_link", 0.5)}
+
+def root(frame):
+    x = 0
+    while frame in T:
+        frame, d = T[frame]
+        x += d
+    return frame, x
+
+def look_up(source, target):
+    (r1, a), (r2, b) = root(source), root(target)
+    if r1 != r2:
+        raise KeyError(f"{source} -> {target}")
+    return round(b - a, 6)
+
+print(look_up("map", "laser"))
+~~~
+? "Lookup would require extrapolation into the future". What is usually wrong? ¦ "Lookup would require extrapolation into the future". Vad är oftast fel?
+- The robot is too fast ¦ Roboten är för snabb
++ The clocks of two computers differ, or a transform is sent too seldom ¦ Klockorna i två datorer skiljer sig, eller så skickas en transform för sällan
+= Synchronise with NTP or PTP. ¦ Synkronisera med NTP eller PTP.
+## urdf-model | Describe the robot in a file ¦ Beskriv roboten i en fil
+**URDF** is an XML file with links and joints. The same file is used for display, simulation and planning. ¦ **URDF** är en XML-fil med länkar och leder. Samma fil används för visning, simulering och planering.
+```
+<robot name="arm">
+  <link name="base"/>
+  <link name="upper"/>
+  <joint name="j1" type="revolute">
+    <parent link="base"/> <child link="upper"/>
+    <limit lower="-1.57" upper="1.57" effort="50" velocity="2"/>
+  </joint>
+</robot>
+```
+~~~fill Read the file. ¦ Läs filen.
+How many joints? ¦ Hur många leder? = 1|{{one¦en}}
+Which link moves with j1? ¦ Vilken länk rör sig med j1? = upper
+The upper limit in whole degrees ¦ Övre gränsen i hela grader = 90
+~~~
+? The arm falls apart or shakes in the simulator. What is often missing? ¦ Armen faller isär eller skakar i simulatorn. Vad saknas ofta?
++ Reasonable masses and moments of inertia ¦ Rimliga massor och tröghetsmoment
+- Colours ¦ Färger
+= A mass of 0 or an inertia of 1 for a small finger gives strange physics. ¦ Massa 0 eller tröghet 1 för ett litet finger ger konstig fysik.
+## launch-and-parameters | Start everything with one command ¦ Starta allt med ett kommando
+~~~sort In a launch file | In a parameter file | In the code ¦ I en launch-fil | I en parameterfil | I koden
+Which nodes should start ¦ Vilka noder som ska starta = 1
+Maximum speed for this very robot ¦ Högsta fart för just den här roboten = 2
+How the wheel speed is calculated ¦ Hur hjulfarten räknas ut = 3
+Simulation or real hardware ¦ Simulering eller riktig hårdvara = 1
+~~~
+~~~sh Three robots have different settings. Which one has the highest speed limit? ¦ Tre robotar har olika inställningar. Vilken har högst fartgräns?
+@file /home/student/config/robot1.yaml
+base_controller:
+  ros__parameters:
+    max_speed: 0.8
+@file /home/student/config/robot2.yaml
+base_controller:
+  ros__parameters:
+    max_speed: 1.4
+@file /home/student/config/robot3.yaml
+base_controller:
+  ros__parameters:
+    max_speed: 0.8
+@goal Search for `max_speed` in all files ¦ Sök efter `max_speed` i alla filer :: out robot2.yaml
+@goal Change robot2 to 0.8 ¦ Ändra robot2 till 0.8 :: has config/robot2.yaml max_speed: 0.8
+@solution
+grep max_speed config/*.yaml
+sed -i "s/1.4/0.8/" config/robot2.yaml
+~~~
+? Why not write the speed limit into the code? ¦ Varför inte skriva in fartgränsen i koden?
+- It takes space ¦ Det tar plats
++ Then you would need different code for each robot ¦ Då skulle du behöva olika kod för varje robot
+= Same program everywhere, different settings. ¦ Samma program överallt, olika inställningar.
+## nav2-and-moveit | Stand on the shoulders of others ¦ Stå på andras axlar
+**Nav2** drives mobile robots, **MoveIt 2** plans arms, **ros2_control** talks to motors. Do not write them again. ¦ **Nav2** kör mobila robotar, **MoveIt 2** planerar armar, **ros2_control** pratar med motorer. Skriv dem inte på nytt.
+~~~sort Nav2 | MoveIt 2 | ros2_control | Gazebo
+Drive around a pallet to the goal ¦ Kör runt en pall till målet = 1
+Find a collision-free path for the arm ¦ Hitta en kollisionsfri bana för armen = 2
+Send joint commands 500 times a second ¦ Skicka ledkommandon 500 gånger i sekunden = 3
+Test without a real robot ¦ Prova utan riktig robot = 4
+~~~
+? Which part do you usually have to write yourself? ¦ Vilken del måste du oftast skriva själv?
++ What is unique for your task: decisions, faults and the connection to the factory ¦ Det unika för uppgiften: beslut, fel och kopplingen till fabriken
+- The path planner ¦ Banplaneraren
+= Put your time where nobody else has been before. ¦ Lägg tiden där ingen annan har varit.

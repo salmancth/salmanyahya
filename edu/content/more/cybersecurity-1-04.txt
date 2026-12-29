@@ -1,0 +1,199 @@
++++ Security at work and at school ¦ Säkerhet på jobbet och i skolan
+## classify-information | How secret is it? ¦ Hur hemligt är det?
+~~~sort Public | Internal | Confidential ¦ Öppen | Intern | Konfidentiell
+The opening hours ¦ Öppettiderna = 1
+The staff canteen's menu and the phone list ¦ Personalmatsalens meny och telefonlistan = 2
+Salaries and sick leave ¦ Löner och sjukskrivningar = 3
+A drawing the customer has asked you to protect ¦ En ritning som kunden har bett er skydda = 3
+~~~
+? You are unsure about a document. How do you treat it? ¦ Du är osäker på ett dokument. Hur behandlar du det?
++ As the higher level, until the owner has answered ¦ Som den högre nivån, tills ägaren har svarat
+- As public ¦ Som öppet
+= It is easy to open later, but impossible to take back. ¦ Det är lätt att öppna senare, men omöjligt att ta tillbaka.
+## clean-desk-lock-screen | Lock when you leave ¦ Lås när du går
+~~~fill Shortcut keys ¦ Kortkommandon
+Lock Windows: Windows key + … ¦ Lås Windows: Windowstangenten + … = L
+Lock Mac: Ctrl + Cmd + … ¦ Lås Mac: Ctrl + Cmd + … = Q
+~~~
+~~~sort Lock in or shred | Can lie there ¦ Lås in eller strimla | Kan ligga framme
+Printout with personal data ¦ Utskrift med personuppgifter = 1
+Note with a password ¦ Lapp med lösenord = 1
+Coffee cup ¦ Kaffekopp = 2
+~~~
+? A colleague's screen is unlocked. What is kindest? ¦ En kollegas skärm är olåst. Vad är snällast?
+- Send a joke from their mail ¦ Skicka ett skämt från deras mejl
++ Lock it, and say so in private ¦ Låsa den, och säga det i enrum
+= Acting in somebody else's name is not a joke. ¦ Att agera i någon annans namn är inget skämt.
+## tailgating | Holding the door ¦ Att hålla upp dörren
+~~~sort Reasonable | Not all right ¦ Rimligt | Inte okej
+"Hi, whom are you visiting? I will go with you to reception" ¦ "Hej, vem söker du? Jag följer med till receptionen" = 1
+Let in somebody with a box because it seems rude not to ¦ Släppa in någon med en låda för att det känns oartigt att låta bli = 2
+Lend your access card ¦ Låna ut sitt passerkort = 2
+~~~
+? A person in a high-visibility vest says "I am going to check the ventilation". What do you do? ¦ En person i varselväst säger "jag ska kolla ventilationen". Vad gör du?
++ Go along to the person who has booked the visit ¦ Följer med till den som har bokat besöket
+- Let them in, the vest is real ¦ Släpper in, västen är äkta
+= A vest costs 50 kr. ¦ En väst kostar 50 kr.
+## share-files-right | Share with the right people ¦ Dela med rätt personer
+~~~sort Good | Dangerous ¦ Bra | Farligt
+Share with a named person, read only ¦ Dela med en namngiven person, bara läsning = 1
+"Anyone with the link can edit" ¦ "Alla med länken kan redigera" = 2
+Link that expires after a week ¦ Länk som går ut efter en vecka = 1
+Send the file to your private mail to work at home ¦ Skicka filen till din privata mejl för att jobba hemma = 2
+~~~
+~~~do Look at what you share ¦ Titta på vad du delar
+- Open "Shared" in your file service ¦ Öppna "Delat" i din filtjänst
+- Remove what is no longer needed ¦ Ta bort det som inte längre behövs
+~~~
+? You sent a mail with personal data to the wrong person. What first? ¦ Du skickade ett mejl med personuppgifter till fel person. Vad först?
+- Hope that nobody noticed ¦ Hoppas att ingen märkte
++ Tell the person responsible at once, and ask the recipient to delete it ¦ Säg till ansvarig direkt, och be mottagaren radera
+= The 72 hours to IMY may already have started. ¦ De 72 timmarna till IMY kan redan ha börjat.
+## bcc-and-reply-all | A mail to many ¦ Ett mejl till många
+~~~sort To | Cc | Bcc ¦ Till | Kopia | Hemlig kopia
+The person who is to do something ¦ Den som ska göra något = 1
+The boss, who only needs to know ¦ Chefen, som bara behöver veta = 2
+120 parents who do not know each other ¦ 120 föräldrar som inte känner varandra = 3
+~~~
+? Why is 120 addresses in "To" a privacy problem? ¦ Varför är 120 adresser i "Till" ett integritetsproblem?
++ Everyone sees everyone else's address, and perhaps what they have in common ¦ Alla ser allas adress, och kanske vad de har gemensamt
+- The mail becomes long ¦ Mejlet blir långt
+= Think of a list of patients. ¦ Tänk på en lista med patienter.
+## work-from-home-safe | Working at home ¦ Jobba hemma
+~~~do Check the home office ¦ Kontrollera hemmakontoret
+- Work computer only for work, and nobody else uses it ¦ Jobbdatorn bara till jobb, och ingen annan använder den
+- The screen is not visible from the street ¦ Skärmen syns inte från gatan
+- Conversations about secret matters are not heard by a smart speaker ¦ Samtal om hemliga saker hörs inte av en smart högtalare
+- You know the phone number of IT, on paper ¦ Du har telefonnumret till IT, på papper
+~~~
+? Why on paper? ¦ Varför på papper?
+- It is prettier ¦ Det är finare
++ If the computer is locked you cannot look it up ¦ Om datorn är låst kan du inte slå upp det
+= And do not trust a number that an attacker shows on the screen. ¦ Och lita inte på ett nummer som en angripare visar på skärmen.
+## backup-for-people | 3-2-1 for everybody ¦ 3-2-1 för alla
+Three copies, two kinds of storage, one in another place. ¦ Tre kopior, två sorters lagring, en på annan plats.
+~~~py `ok321(copies)`: copies are (kind, place). True if there are at least 3, at least 2 kinds and at least 2 places. ¦ `ok321(copies)`: kopior är (sort, plats). True om det finns minst 3, minst 2 sorter och minst 2 platser.
+def ok321(copies):
+    return True
+
+print(ok321([("computer", "home"), ("disk", "home"), ("cloud", "Finland")]))
+--- check
+EQ('ok321([("computer", "home"), ("disk", "home"), ("cloud", "Finland")])', True)
+EQ('ok321([("computer", "home"), ("disk", "home"), ("disk", "home")])', False)
+EQ('ok321([("computer", "home"), ("cloud", "Finland")])', False)
+--- solution
+def ok321(copies):
+    return len(copies) >= 3 and len({k for k, _ in copies}) >= 2 and len({p for _, p in copies}) >= 2
+
+print(ok321([("computer", "home"), ("disk", "home"), ("cloud", "Finland")]))
+~~~
+? The backup disk is always connected. What can ransomware do? ¦ Backupdisken är alltid ansluten. Vad kan ett utpressningsprogram göra?
++ Encrypt that too ¦ Kryptera den också
+- Nothing ¦ Inget
+= One copy must be out of reach. ¦ En kopia måste vara utom räckhåll.
++++ Cases for beginners ¦ Fall för nybörjare
+## case-clicked-link | Case: I clicked ¦ Fall: Jag klickade
+~~~order You wrote your password on a page that was false. ¦ Du skrev ditt lösenord på en sida som var falsk.
+Change the password on the real page, from another device ¦ Byt lösenordet på den riktiga sidan, från en annan enhet
+Log out all devices ¦ Logga ut alla enheter
+Turn on two steps ¦ Slå på två steg
+Change it everywhere you had the same one ¦ Byt överallt där du hade samma
+Look for new forwarding rules in the mail ¦ Leta efter nya vidarebefordringsregler i mejlen
+Tell IT, or the bank if it was about money ¦ Säg till IT, eller banken om det gällde pengar
+~~~
+? Why look for forwarding rules? ¦ Varför leta efter vidarebefordringsregler?
++ The intruder can go on reading your mail after the password change ¦ Inkräktaren kan fortsätta läsa din mejl efter lösenordsbytet
+- To tidy up ¦ För att städa
+= A common trick that few check. ¦ Ett vanligt knep som få kontrollerar.
+## case-locked-files | Case: "Your files are encrypted" ¦ Fall: "Dina filer är krypterade"
+~~~order At work, on your screen. ¦ På jobbet, på din skärm.
+Pull out the network cable and turn off the wifi ¦ Dra ur nätverkskabeln och stäng av wifi
+Do **not** turn off the computer ¦ Stäng **inte** av datorn
+Call IT from your phone ¦ Ring IT från din telefon
+Take a picture of the screen ¦ Fotografera skärmen
+Write down what you did before it happened ¦ Skriv ner vad du gjorde innan det hände
+~~~
+? Should the ransom be paid? ¦ Ska lösensumman betalas?
+- Yes, it is quickest ¦ Ja, det går snabbast
++ The authorities advise against it: no guarantee, and it pays for the next attack ¦ Myndigheterna avråder: ingen garanti, och det betalar nästa angrepp
+= The decision is the management's, never yours alone. ¦ Beslutet är ledningens, aldrig ditt ensamt.
+## case-strange-login | Case: login from another country ¦ Fall: inloggning från ett annat land
+~~~sh Is it you or somebody else? Look in the list. ¦ Är det du eller någon annan? Titta i listan.
+@file /home/student/logins.txt
+2026-12-27 08:02 Sweden   Chrome  ok
+2026-12-27 21:40 Sweden   Phone   ok
+2026-12-28 03:12 Brazil   Python  failed
+2026-12-28 03:12 Brazil   Python  failed
+2026-12-28 03:13 Brazil   Python  ok
+2026-12-28 08:05 Sweden   Chrome  ok
+@goal How many logins are not from Sweden? Answer with only the number ¦ Hur många inloggningar är inte från Sverige? Svara med bara talet :: only 3
+@goal Show the ones that succeeded from Brazil ¦ Visa den som lyckades från Brasilien :: only 2026-12-28 03:13 Brazil Python ok
+@goal Write the time of the successful foreign one in `answer.txt` (hh:mm) ¦ Skriv tiden för den lyckade utländska i `answer.txt` (tt:mm) :: is answer.txt 03:13
+@solution
+grep -vc Sweden logins.txt
+grep Brazil logins.txt | grep ok
+echo 03:13 > answer.txt
+~~~
+? What does "Python" as a browser suggest? ¦ Vad tyder "Python" som webbläsare på?
++ A program that logs in, not a human ¦ Ett program som loggar in, inte en människa
+- A snake ¦ En orm
+= Change the password, log out everywhere and turn on two steps. ¦ Byt lösenord, logga ut överallt och slå på två steg.
+## case-friend-hacked | Case: a friend writes strangely ¦ Fall: en vän skriver konstigt
+~~~order "Hi! Can you vote for me? Just send me the code you get." ¦ "Hej! Kan du rösta på mig? Skicka bara koden du får."
+Do not send the code: it is your login code ¦ Skicka inte koden: det är din inloggningskod
+Contact the friend in another way ¦ Kontakta vännen på ett annat sätt
+Help the friend to take back the account ¦ Hjälp vännen att ta tillbaka kontot
+Warn the common friends ¦ Varna de gemensamma vännerna
+Report the account ¦ Anmäl kontot
+~~~
+? What does the attacker want? ¦ Vad vill angriparen?
+- Votes ¦ Röster
++ Your account, to deceive your friends ¦ Ditt konto, för att lura dina vänner
+= The chain goes on until somebody breaks it. ¦ Kedjan fortsätter tills någon bryter den.
+## case-old-computer | Case: grandmother's computer ¦ Fall: mormors dator
+Windows without updates, everything slow, a program that promises to "clean", and the password on a note. ¦ Windows utan uppdateringar, allt långsamt, ett program som lovar att "städa", och lösenordet på en lapp.
+~~~order What do you do first? ¦ Vad gör du först?
+Back up the pictures ¦ Säkerhetskopiera bilderna
+Remove the "cleaner" and unknown extensions ¦ Ta bort "städaren" och okända tillägg
+Update, or replace the computer if it cannot be done ¦ Uppdatera, eller byt dator om det inte går
+Make an ordinary account without administrator rights ¦ Gör ett vanligt konto utan administratörsrätt
+Agree: "call me before you call them" ¦ Kom överens: "ring mig innan du ringer dem"
+~~~
+? The password on a note in a drawer at home. How dangerous? ¦ Lösenordet på en lapp i en låda hemma. Hur farligt?
++ Fairly harmless: the burglar wants the television, and the attacker is not in the drawer ¦ Ganska ofarligt: inbrottstjuven vill ha tv:n, och angriparen är inte i lådan
+- The most dangerous thing there is ¦ Det farligaste som finns
+= A unique password on paper beats the same one everywhere. ¦ Ett unikt lösenord på papper slår samma överallt.
+## teach-somebody | Teach somebody else ¦ Lär någon annan
+~~~do A talk of ten minutes ¦ Ett samtal på tio minuter
+- Choose **one** thing, for example two steps on the mail ¦ Välj **en** sak, till exempel två steg på mejlen
+- Tell a real story, without frightening ¦ Berätta en sann historia, utan att skrämma
+- Do it together on the person's own phone ¦ Gör det tillsammans på personens egen telefon
+- Ask in a week whether it works ¦ Fråga om en vecka hur det fungerar
+~~~
+~~~sort Helps | Harms ¦ Hjälper | Skadar
+"It is common, and here is what you do" ¦ "Det är vanligt, och så här gör man" = 1
+"Only idiots click on such things" ¦ "Bara idioter klickar på sånt" = 2
+Show, and let the person do it themselves ¦ Visa, och låt personen göra själv = 1
+~~~
+? What do you want the person to remember? ¦ Vad vill du att personen ska minnas?
+- All the technical terms ¦ Alla facktermer
++ One habit, and whom they can ask ¦ En vana, och vem de kan fråga
+= That is how a culture begins. ¦ Så börjar en kultur.
+## beginner-security-check | Are you ready to go on? ¦ Är du redo att gå vidare?
+~~~do Tick off honestly ¦ Bocka av ärligt
+- I have unique passwords for e-mail and bank ¦ Jag har unika lösenord till e-post och bank
+- Two steps are on for the e-mail ¦ Två steg är på för e-posten
+- I have restored a file from my backup as a test ¦ Jag har återställt en fil från min backup som prov
+- I can find the owner of a web address ¦ Jag kan hitta ägaren till en webbadress
+- I know whom I call if something happens ¦ Jag vet vem jag ringer om något händer
+~~~
+~~~sort Prevents | Discovers | Repairs ¦ Förebygger | Upptäcker | Återställer
+Two-step login ¦ Tvåstegsinloggning = 1
+Notice about a new login ¦ Avisering om ny inloggning = 2
+Backup ¦ Backup = 3
+Updates ¦ Uppdateringar = 1
+~~~
+? What is the difference between a skilled and an unskilled user? ¦ Vad är skillnaden mellan en van och en ovan användare?
++ The skilled one stops when something feels wrong, and tells ¦ Den vana stannar när något känns fel, och berättar
+- The skilled one never makes mistakes ¦ Den vana gör aldrig fel
+= On to the next level: how the protection is built. ¦ Vidare till nästa nivå: hur skyddet byggs.

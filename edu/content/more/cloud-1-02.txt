@@ -1,0 +1,292 @@
++++ Git day by day ¦ Git dag för dag
+## why-version-control | final_v3_REAL.docx ¦ slutlig_v3_RIKTIG.docx
+Git remembers every saved version, who made it and why. You can always go back. ¦ Git minns varje sparad version, vem som gjorde den och varför. Du kan alltid gå tillbaka.
+~~~sort Belongs in Git | Does not belong ¦ Hör hemma i Git | Hör inte hemma
+Program code ¦ Programkod = 1
+Passwords and keys ¦ Lösenord och nycklar = 2
+Text and settings ¦ Text och inställningar = 1
+Films of 4 GB ¦ Filmer på 4 GB = 2
+Files that the program creates by itself ¦ Filer som programmet själv skapar = 2
+~~~
+? Git and GitHub: what is the difference? ¦ Git och GitHub: vad är skillnaden?
++ Git is the tool on your computer, GitHub is a place on the internet for projects ¦ Git är verktyget på din dator, GitHub är en plats på internet för projekt
+- They are the same ¦ De är samma sak
+= Git also works entirely without internet. ¦ Git fungerar också helt utan internet.
+## first-commit | Your first save ¦ Din första sparning
+~~~sh Start a project and save it. ¦ Starta ett projekt och spara det.
+@file /home/student/index.html
+<h1>Hello</h1>
+@cmd git init
+Initialized empty Git repository in /home/student/.git/
+@cmd git status | after git init
+Untracked files: index.html
+@cmd git add (?:index\.html|\.) | after git init
+@cmd git status | after git add
+Changes to be committed: new file: index.html
+@cmd git commit -m .+ | after git add
+[main (root-commit) 3f1c2aa] saved
+ 1 file changed, 1 insertion(+)
+@cmd git log.* | after git commit
+3f1c2aa (HEAD -> main) saved
+@goal Create the repository ¦ Skapa repot :: ran git init
+@goal See what Git sees: `git status` ¦ Se vad Git ser: `git status` :: ran git status
+@goal Choose the file with `git add index.html` ¦ Välj filen med `git add index.html` :: ran git add
+@goal Save with a message: `git commit -m "Add start page"` ¦ Spara med ett meddelande: `git commit -m "Add start page"` :: ran git commit -m
+@solution
+git init
+git status
+git add index.html
+git commit -m "Add start page"
+git log --oneline
+~~~
+? Why both `add` and `commit`? ¦ Varför både `add` och `commit`?
+- To be safe ¦ För säkerhets skull
++ You choose which changes belong together before saving them ¦ Du väljer vilka ändringar som hör ihop innan du sparar dem
+= `add` is putting things in the box, `commit` is closing it and writing a label. ¦ `add` är att lägga saker i lådan, `commit` är att stänga den och skriva en etikett.
+## good-commit-messages | Messages for the future ¦ Meddelanden till framtiden
+~~~sort Helps | Does not help ¦ Hjälper | Hjälper inte
+Fix wrong unit in the temperature chart ¦ Rätta fel enhet i temperaturdiagrammet = 1
+changes ¦ ändringar = 2
+Add retry when the station does not answer ¦ Lägg till nytt försök när stationen inte svarar = 1
+asdf = 2
+Friday ¦ fredag = 2
+~~~
+~~~do Look at a real project ¦ Titta på ett riktigt projekt
+- Open an open source project on GitHub and click on "commits" ¦ Öppna ett öppet projekt på GitHub och klicka på "commits"
+- Find a message you understand without reading the code ¦ Hitta ett meddelande du förstår utan att läsa koden
+- Find one that says nothing. How would you have written it? ¦ Hitta ett som inte säger något. Hur hade du skrivit?
+~~~
+? What should the message explain above all? ¦ Vad ska meddelandet förklara framför allt?
++ Why the change was made ¦ Varför ändringen gjordes
+- How many lines there are ¦ Hur många rader det är
+= Git already shows what was changed. ¦ Vad som ändrades visar Git redan.
+## see-changes | What have I changed? ¦ Vad har jag ändrat?
+~~~sh Something has been changed, but what? ¦ Något har ändrats, men vad?
+@file /home/student/config.txt
+limit=300
+unit=C
+@cmd git status
+Changes not staged for commit: modified: config.txt
+@cmd git diff(?: config\.txt)?
+-limit=30
++limit=300
+ unit=C
+@cmd git restore config\.txt
+@goal Which file has been changed? ¦ Vilken fil har ändrats? :: out modified
+@goal Show the difference ¦ Visa skillnaden :: out -limit=30
+@goal It was a mistake: take back the saved version with `git restore config.txt` ¦ Det var ett misstag: ta tillbaka den sparade versionen med `git restore config.txt` :: ran git restore
+@solution
+git status
+git diff
+git restore config.txt
+~~~
+? What do − and + mean in a diff? ¦ Vad betyder − och + i en diff?
++ − is the old line, + is the new one ¦ − är den gamla raden, + är den nya
+- Wrong and right ¦ Fel och rätt
+= Always read the diff before you save. It finds half of all mistakes. ¦ Läs alltid diffen innan du sparar. Den hittar hälften av alla misstag.
+## branches-idea | A branch is a side track ¦ En gren är ett sidospår
+~~~order Work with a branch. ¦ Arbeta med en gren.
+Create a branch: `git switch -c new-chart` ¦ Skapa en gren: `git switch -c new-chart`
+Change and commit ¦ Ändra och committa
+Test that it works ¦ Prova att det fungerar
+Go back: `git switch main` ¦ Gå tillbaka: `git switch main`
+Bring in the work: `git merge new-chart` ¦ Ta in arbetet: `git merge new-chart`
+Remove the branch: `git branch -d new-chart` ¦ Ta bort grenen: `git branch -d new-chart`
+~~~
+? You get an idea that may not work. Where do you test it? ¦ Du får en idé som kanske inte fungerar. Var provar du den?
+- Straight in main ¦ Direkt i main
++ In a branch, which can be thrown away ¦ I en gren, som kan slängas
+= Then main always works. ¦ Då fungerar main alltid.
+## push-and-pull | Share with others ¦ Dela med andra
+~~~sh Your colleague has changed something. Get it, and then send yours. ¦ Din kollega har ändrat något. Hämta det, och skicka sedan ditt.
+@fail git push.*
+! [rejected] main -> main (fetch first)
+@cmd git pull.*
+Updating 3f1c2aa..9b22c10
+ readme.md | 2 ++
+@cmd git push.* | after git pull
+To github.com:anna/weather.git
+   9b22c10..c41d7e0  main -> main
+@goal Get the others' changes ¦ Hämta de andras ändringar :: ran git pull
+@goal Send yours ¦ Skicka dina :: out main -> main
+@solution
+git push
+git pull
+git push
+~~~
+? "rejected, fetch first". What does Git protect you from? ¦ "rejected, fetch first". Vad skyddar Git dig mot?
++ From overwriting your colleague's work ¦ Att skriva över kollegans arbete
+- Viruses ¦ Virus
+= Never "solve" it with `--force`. ¦ "Lös" det aldrig med `--force`.
+## git-ignore | What Git should not see ¦ Det Git inte ska se
+~~~sh `.env` holds a password, and `node_modules` is enormous. Make Git ignore both. ¦ `.env` innehåller ett lösenord, och `node_modules` är enorm. Få Git att strunta i båda.
+@file /home/student/.env
+DB_PASSWORD=example-only
+@file /home/student/app.js
+console.log("hi")
+@goal Create `.gitignore` with the line `.env` ¦ Skapa `.gitignore` med raden `.env` :: has .gitignore .env
+@goal Add `node_modules/` ¦ Lägg till `node_modules/` :: has .gitignore node_modules/
+@solution
+echo ".env" > .gitignore
+echo "node_modules/" >> .gitignore
+cat .gitignore
+~~~
+? The password was already committed and pushed yesterday. Is `.gitignore` enough? ¦ Lösenordet committades och skickades redan i går. Räcker `.gitignore`?
+- Yes ¦ Ja
++ No, it is in the history. Change the password at once ¦ Nej, det finns i historiken. Byt lösenord direkt
+= Robots search public projects for keys and find them within minutes. ¦ Robotar letar nycklar i publika projekt och hittar dem inom minuter.
++++ The web up close ¦ Webben på nära håll
+## what-happens-when-you-click | What happens when you click? ¦ Vad händer när du klickar?
+~~~order From address to page. ¦ Från adress till sida.
+DNS translates the name into an address ¦ DNS översätter namnet till en adress
+The browser opens a connection ¦ Webbläsaren öppnar en anslutning
+They agree on encryption (TLS) ¦ De kommer överens om kryptering (TLS)
+The browser sends the request GET / ¦ Webbläsaren skickar anropet GET /
+The server answers with 200 and HTML ¦ Servern svarar med 200 och HTML
+The browser fetches pictures and styles, and draws ¦ Webbläsaren hämtar bilder och stilar, och ritar
+~~~
+~~~calc
+DNS 20 ms, connection 30 ms, TLS 30 ms, answer 120 ms. When does the first answer come? ¦ DNS 20 ms, anslutning 30 ms, TLS 30 ms, svar 120 ms. När kommer första svaret? = 200 ± 0 ms
+The next request uses the same connection. How many ms? ¦ Nästa anrop använder samma anslutning. Hur många ms? = 120 ± 0 ms
+~~~
+? Why is the second page on a website often faster than the first? ¦ Varför är andra sidan på en webbplats ofta snabbare än den första?
++ The connection exists, and pictures are already saved in the browser ¦ Anslutningen finns, och bilder är redan sparade i webbläsaren
+- The server gets warm ¦ Servern blir varm
+= Connection reuse and caching. ¦ Återanvänd anslutning och cache.
+## get-and-post | Methods: get, create, change, delete ¦ Metoder: hämta, skapa, ändra, ta bort
+~~~sort GET | POST | PUT | DELETE
+Read the list of orders ¦ Läs listan med beställningar = 1
+Create a new order ¦ Skapa en ny beställning = 2
+Replace order 17 with this ¦ Ersätt beställning 17 med det här = 3
+Remove order 17 ¦ Ta bort beställning 17 = 4
+~~~
+A GET must never change anything. Search engines and browsers may repeat it as often as they want. ¦ En GET får aldrig ändra något. Sökmotorer och webbläsare får upprepa den hur ofta de vill.
+? A page has a link `GET /delete?id=17`. What can happen? ¦ En sida har en länk `GET /delete?id=17`. Vad kan hända?
+- Nothing ¦ Inget
++ A search engine follows all links and empties the database ¦ En sökmotor följer alla länkar och tömmer databasen
+= It has actually happened. ¦ Det har faktiskt hänt.
+## status-codes | The three-digit answers ¦ De tresiffriga svaren
+~~~py Write `meaning(code)`: "ok" for 2xx, "moved" for 3xx, "your fault" for 4xx, "server's fault" for 5xx, otherwise "unknown". ¦ Skriv `meaning(code)`: "ok" för 2xx, "moved" för 3xx, "your fault" för 4xx, "server's fault" för 5xx, annars "unknown".
+def meaning(code):
+    return "ok"
+
+print(meaning(404))
+--- check
+EQ('[meaning(c) for c in (200, 204, 301, 404, 429, 500, 503)]', ['ok', 'ok', 'moved', 'your fault', 'your fault', "server's fault", "server's fault"])
+EQ('meaning(999)', 'unknown')
+--- solution
+def meaning(code):
+    names = {2: "ok", 3: "moved", 4: "your fault", 5: "server's fault"}
+    return names.get(code // 100, "unknown")
+
+print(meaning(404))
+~~~
+~~~sort 401 | 403 | 404 | 429
+Not signed in ¦ Inte inloggad = 1
+Signed in, but not allowed ¦ Inloggad, men får inte = 2
+Does not exist ¦ Finns inte = 3
+Too many requests, slow down ¦ För många anrop, ta det lugnt = 4
+~~~
+? Which is worth trying again after a while? ¦ Vilket är värt att försöka igen efter en stund?
+- 404 ¦ 404
++ 503 ¦ 503
+= 4xx repeats the same mistake. 5xx may have passed. ¦ 4xx upprepar samma fel. 5xx kan ha gått över.
+## headers | The label on the parcel ¦ Etiketten på paketet
+~~~sh See what a server tells about itself. ¦ Se vad en server berättar om sig själv.
+@cmd curl -s?I https?://example\.com/?
+HTTP/2 200
+content-type: text/html; charset=UTF-8
+cache-control: max-age=86000
+content-length: 648
+@cmd curl -s?I http://old\.example\.com/?
+HTTP/1.1 301 Moved Permanently
+location: https://example.com/
+@goal Fetch only the headers: `curl -I https://example.com` ¦ Hämta bara headrarna: `curl -I https://example.com` :: out content-type
+@goal Where does `http://old.example.com` send you? ¦ Vart skickar `http://old.example.com` dig? :: out location: https://example.com/
+@solution
+curl -I https://example.com
+curl -I http://old.example.com
+~~~
+~~~calc
+`max-age=86400` is given in seconds. How many hours may the browser keep the page? ¦ `max-age=86400` anges i sekunder. Hur många timmar får webbläsaren behålla sidan? = 24 ± 0 h
+~~~
+? The browser shows the HTML code as text. Which header is probably wrong? ¦ Webbläsaren visar HTML-koden som text. Vilken header är troligen fel?
++ content-type ¦ content-type
+- content-length ¦ content-length
+= It should be `text/html`, not `text/plain`. ¦ Den ska vara `text/html`, inte `text/plain`.
+## json-structure | Read JSON ¦ Läs JSON
+~~~py Get the names of all stations below zero from the answer. ¦ Hämta namnen på alla stationer under noll ur svaret.
+import json
+
+answer = '{"stations": [{"name": "Boden", "temp": -12}, {"name": "Lund", "temp": 4}, {"name": "Umeå", "temp": -8}]}'
+
+def cold(text):
+    data = json.loads(text)
+    return []
+
+print(cold(answer))
+--- check
+EQ('cold(answer)', ['Boden', 'Umeå'])
+EQ('''cold('{"stations": []}')''', [])
+--- solution
+import json
+
+answer = '{"stations": [{"name": "Boden", "temp": -12}, {"name": "Lund", "temp": 4}, {"name": "Umeå", "temp": -8}]}'
+
+def cold(text):
+    data = json.loads(text)
+    return [s["name"] for s in data["stations"] if s["temp"] < 0]
+
+print(cold(answer))
+~~~
+~~~sort Valid JSON | Wrong ¦ Giltig JSON | Fel
+{"a": 1, "b": [2, 3]} = 1
+{'a': 1} = 2
+{"a": 1,} = 2
+{"ok": true, "x": null} = 1
+~~~
+? What is the difference between {"n": 5} and {"n": "5"}? ¦ Vad är skillnaden mellan {"n": 5} och {"n": "5"}?
+- None ¦ Ingen
++ The first is a number, the second is text ¦ Det första är ett tal, det andra är text
+= "5" + "5" often becomes "55". ¦ "5" + "5" blir ofta "55".
+## query-and-path | Take an address apart ¦ Plocka isär en adress
+~~~py Return (host, path, parameters as a dictionary). Use `urlparse` and `parse_qsl`. ¦ Returnera (värd, sökväg, parametrar som ordbok). Använd `urlparse` och `parse_qsl`.
+from urllib.parse import urlparse, parse_qsl
+
+def parts(url):
+    u = urlparse(url)
+    return u.netloc, "", {}
+
+print(parts("https://shop.example.com/search?q=blue+shoe&page=2"))
+--- check
+EQ('parts("https://shop.example.com/search?q=blue+shoe&page=2")', ('shop.example.com', '/search', {'q': 'blue shoe', 'page': '2'}))
+EQ('parts("https://a.se/")', ('a.se', '/', {}))
+--- solution
+from urllib.parse import urlparse, parse_qsl
+
+def parts(url):
+    u = urlparse(url)
+    return u.netloc, u.path, dict(parse_qsl(u.query))
+
+print(parts("https://shop.example.com/search?q=blue+shoe&page=2"))
+~~~
+? Why should a password never be in the address? ¦ Varför ska ett lösenord aldrig stå i adressen?
++ Addresses are saved in history, logs and links ¦ Adresser sparas i historik, loggar och länkar
+- It becomes too long ¦ Den blir för lång
+= Send secrets in the body or in a header, always over HTTPS. ¦ Skicka hemligheter i innehållet eller i en header, alltid över HTTPS.
+## browser-tools | The browser's workshop: F12 ¦ Webbläsarens verkstad: F12
+~~~do Look behind the scenes ¦ Titta bakom kulisserna
+- Press F12 on a page and choose Network ¦ Tryck F12 på en sida och välj Nätverk
+- Reload. How many requests were made? ¦ Ladda om. Hur många anrop gjordes?
+- Click on one. Which status and content type? ¦ Klicka på ett. Vilken status och innehållstyp?
+- Which was slowest, and which was largest? ¦ Vilket var långsammast, och vilket var störst?
+~~~
+~~~sort Console | Network | Elements ¦ Konsol | Nätverk | Element
+Red error text from JavaScript ¦ Röd feltext från JavaScript = 1
+The API answered 500 ¦ API:et svarade 500 = 2
+Why is this text blue? ¦ Varför är den här texten blå? = 3
+~~~
+? The page is white. Where do you look first? ¦ Sidan är vit. Var tittar du först?
+- In the settings of the computer ¦ I datorns inställningar
++ In the console and in Network, for red lines ¦ I konsolen och i Nätverk, efter röda rader
+= Copy the exact error text before you ask for help. ¦ Kopiera den exakta feltexten innan du ber om hjälp.

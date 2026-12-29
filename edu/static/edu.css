@@ -61,3 +61,7 @@ code{font:500 .94em ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;backgr
 @media(max-width:480px){.lv4{grid-template-columns:minmax(0,1fr)}}
 h1,h2,h3{overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:14 5 5}
 .les label,.prac label{overflow-wrap:anywhere;min-width:0}
+.rap .src{margin-top:1.2rem}.rap textarea{line-height:1.6}.rap .muted{margin-top:1rem;font-size:.95rem;overflow-wrap:anywhere;max-width:none}
+.views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;margin-top:1.2rem;align-items:end}.views figure{margin:0;min-width:0}.views svg{display:block;width:100%;height:auto;background:var(--paper);border-radius:6px}.views figcaption{margin-top:.4rem}
+.views .base{fill:var(--ink)}.views .box{fill:var(--steel);stroke:var(--ink);stroke-width:10}.views .box.on{fill:color-mix(in srgb,var(--orange) 45%,var(--steel))}.views .nm{font:700 130px/1 Archivo,sans-serif;fill:var(--ink)}.views .aim{fill:none;stroke:var(--orange);stroke-width:16;stroke-dasharray:50 34}.views .arm{fill:none;stroke:var(--ink);stroke-width:64;stroke-linecap:round;stroke-linejoin:round;opacity:.82}.views .hand{fill:none;stroke:var(--ink);stroke-width:26}.views .hand.on{stroke:var(--orange)}.views .trail{fill:none;stroke:var(--orange);stroke-width:12;opacity:.75}
+.prac legend{overflow-wrap:anywhere}.prac legend{max-width:100%}.prac legend code{white-space:normal}.prac fieldset{min-width:0}

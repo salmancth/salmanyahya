@@ -1,0 +1,400 @@
++++ Pick things up ¦ Plocka upp saker
+## first-pick | Pick up your first box ¦ Plocka upp din första låda
+The gripper has suction cups. `Set doVacuum;` turns the suction on, `Reset doVacuum;` lets go. The cups must **touch** the top of the box before you turn it on. The boxes are 200 mm high. ¦ Gripdonet har sugkoppar. `Set doVacuum;` slår på suget, `Reset doVacuum;` släpper. Kopparna måste **nudda** lådans ovansida innan du slår på. Lådorna är 200 mm höga.
+~~~rap Pick up box A and lift it 400 mm. One line is missing. ¦ Plocka upp låda A och lyft den 400 mm. En rad saknas.
+@point pPick 2000 -400 200
+@box A 2000 -400
+@goal The vacuum is on at the end ¦ Vakuumet är på i slutet :: vac 1
+@goal The box is lifted ¦ Lådan är lyft :: held A 2000 -400 400
+@goal The hand stops 400 mm above the pick ¦ Handen stannar 400 mm över hämtpunkten :: tcp 2000 -400 600
+MoveJ Offs(pPick,0,0,300), v1000, z50, tVacuum;
+MoveL pPick, v300, fine, tVacuum;
+MoveL Offs(pPick,0,0,400), v500, fine, tVacuum;
+--- solution
+MoveJ Offs(pPick,0,0,300), v1000, z50, tVacuum;
+MoveL pPick, v300, fine, tVacuum;
+Set doVacuum;
+MoveL Offs(pPick,0,0,400), v500, fine, tVacuum;
+~~~
+? Why `fine` at pPick? ¦ Varför `fine` vid pPick?
++ With a zone the robot would turn upwards before it touched the box ¦ Med en zon skulle roboten vända uppåt innan den nuddade lådan
+- To save time ¦ För att spara tid
+= Stop exactly, grip, and then go on. ¦ Stanna exakt, grip och gå sedan vidare.
+## place-gently | Put it down gently ¦ Ställ ner den försiktigt
+To put down is the same thing backwards: above, down, let go, up. If you let go too early the box falls. ¦ Att ställa ner är samma sak baklänges: ovanför, ner, släpp, upp. Släpper du för tidigt faller lådan.
+~~~rap Put the box down in `pPlace`, then back up. ¦ Ställ ner lådan i `pPlace` och gå sedan upp igen.
+@point pPick 2000 -400 200
+@point pPlace 1200 0 200
+@box A 2000 -400
+@goal Box A stands on the mark ¦ Låda A står på markeringen :: at A 1200 0 0
+@goal The robot goes down with MoveL before it lets go ¦ Roboten går ner med MoveL innan den släpper :: code MoveL pPlace.*Reset doVacuum
+@goal The hand finishes 300 mm above ¦ Handen slutar 300 mm ovanför :: tcp 1200 0 500
+MoveJ Offs(pPick,0,0,300), v1000, z50, tVacuum;
+MoveL pPick, v300, fine, tVacuum;
+Set doVacuum;
+MoveL Offs(pPick,0,0,300), v500, z50, tVacuum;
+MoveJ Offs(pPlace,0,0,300), v1000, z50, tVacuum;
+--- solution
+MoveJ Offs(pPick,0,0,300), v1000, z50, tVacuum;
+MoveL pPick, v300, fine, tVacuum;
+Set doVacuum;
+MoveL Offs(pPick,0,0,300), v500, z50, tVacuum;
+MoveJ Offs(pPlace,0,0,300), v1000, z50, tVacuum;
+MoveL pPlace, v300, fine, tVacuum;
+Reset doVacuum;
+WaitTime 0.2;
+MoveL Offs(pPlace,0,0,300), v500, fine, tVacuum;
+~~~
+? What is the short WaitTime good for? ¦ Vad är den korta WaitTime bra för?
+- The robot must rest ¦ Roboten måste vila
++ The air needs a moment to get into the cups, so that the box really lets go ¦ Luften behöver en stund för att komma in i kopparna, så att lådan verkligen släpper
+= Real valves and cups take some tenths of a second. ¦ Riktiga ventiler och koppar tar några tiondels sekunder.
+## wait-for-grip | Do you have it? ¦ Har du den?
+`WaitDI diVacuumOK, 1;` waits until a sensor says that the box is stuck. That is better than guessing a time: it takes as long as needed, and no longer. ¦ `WaitDI diVacuumOK, 1;` väntar tills en givare säger att lådan sitter fast. Det är bättre än att gissa en tid: det tar så länge som behövs, och inte längre.
+~~~rap The program waits for ever, because the cups do not reach the box. Find the number that is wrong. ¦ Programmet väntar för evigt, för kopparna når inte lådan. Hitta siffran som är fel.
+@point pPick 1800 300 200
+@box A 1800 300
+@goal The box is lifted ¦ Lådan är lyft :: held A 1800 300 300
+@goal The program still waits for the signal ¦ Programmet väntar fortfarande på signalen :: code WaitDI
+MoveJ Offs(pPick,0,0,300), v1000, z50, tVacuum;
+MoveL Offs(pPick,0,0,30), v300, fine, tVacuum;
+Set doVacuum;
+WaitDI diVacuumOK, 1;
+MoveL Offs(pPick,0,0,300), v500, fine, tVacuum;
+--- solution
+MoveJ Offs(pPick,0,0,300), v1000, z50, tVacuum;
+MoveL pPick, v300, fine, tVacuum;
+Set doVacuum;
+WaitDI diVacuumOK, 1;
+MoveL Offs(pPick,0,0,300), v500, fine, tVacuum;
+~~~
+? What is the difference between DO and DI in the names? ¦ Vad är skillnaden mellan DO och DI i namnen?
++ DO goes out from the robot, DI comes in to it ¦ DO går ut från roboten, DI kommer in till den
+- DO is faster ¦ DO är snabbare
+= Digital output and digital input. ¦ Digital output och digital input: utgång och ingång.
+## move-two-boxes | Two boxes, one pattern ¦ Två lådor, ett mönster
+When you have done something once you can copy the pattern. Watch what changes: only the positions. ¦ När du har gjort något en gång kan du kopiera mönstret. Titta på vad som ändras: bara positionerna.
+~~~rap Box A is moved. Do the same with box B, which stands 800 mm to the left of A. Put it 400 mm to the left of `pPlace`. ¦ Låda A flyttas. Gör samma sak med låda B, som står 800 mm till vänster om A. Ställ den 400 mm till vänster om `pPlace`.
+@point pPick 2000 -400 200
+@point pPlace 1200 -200 200
+@box A 2000 -400
+@box B 2000 400
+@goal Box A in its place ¦ Låda A på sin plats :: at A 1200 -200 0
+@goal Box B in its place ¦ Låda B på sin plats :: at B 1200 200 0
+MoveJ Offs(pPick,0,0,300), v1500, z50, tVacuum;
+MoveL pPick, v500, fine, tVacuum;
+Set doVacuum;
+MoveL Offs(pPick,0,0,300), v1000, z50, tVacuum;
+MoveJ Offs(pPlace,0,0,300), v1500, z50, tVacuum;
+MoveL pPlace, v500, fine, tVacuum;
+Reset doVacuum;
+MoveL Offs(pPlace,0,0,300), v1000, z50, tVacuum;
+--- solution
+MoveJ Offs(pPick,0,0,300), v1500, z50, tVacuum;
+MoveL pPick, v500, fine, tVacuum;
+Set doVacuum;
+MoveL Offs(pPick,0,0,300), v1000, z50, tVacuum;
+MoveJ Offs(pPlace,0,0,300), v1500, z50, tVacuum;
+MoveL pPlace, v500, fine, tVacuum;
+Reset doVacuum;
+MoveL Offs(pPlace,0,0,300), v1000, z50, tVacuum;
+MoveJ Offs(pPick,0,800,300), v1500, z50, tVacuum;
+MoveL Offs(pPick,0,800,0), v500, fine, tVacuum;
+Set doVacuum;
+MoveL Offs(pPick,0,800,300), v1000, z50, tVacuum;
+MoveJ Offs(pPlace,0,400,300), v1500, z50, tVacuum;
+MoveL Offs(pPlace,0,400,0), v500, fine, tVacuum;
+Reset doVacuum;
+MoveL Offs(pPlace,0,400,300), v1000, z50, tVacuum;
+~~~
+? The program became twice as long. What would be better for 20 boxes? ¦ Programmet blev dubbelt så långt. Vad vore bättre för 20 lådor?
+- Copy 18 more times ¦ Kopiera 18 gånger till
++ A loop and a routine of your own ¦ En slinga och en egen rutin
+= You learn both in the next module. ¦ Båda lär du dig i nästa modul.
+## stack-two-boxes | One on top of the other ¦ Den ena ovanpå den andra
+The first box is 200 mm high. The second must therefore be put down 200 mm **higher**. ¦ Den första lådan är 200 mm hög. Den andra måste därför ställas 200 mm **högre**.
+~~~rap Box A already stands in place. Put B on top of A. Right now they crash. ¦ Låda A står redan på plats. Ställ B ovanpå A. Just nu krockar de.
+@point pPick 2000 400 200
+@point pPlace 1200 0 200
+@box A 1200 0
+@box B 2000 400
+@goal B stands on A ¦ B står på A :: at B 1200 0 200
+@goal A has not moved ¦ A har inte rört sig :: at A 1200 0 0
+MoveJ Offs(pPick,0,0,300), v1500, z50, tVacuum;
+MoveL pPick, v500, fine, tVacuum;
+Set doVacuum;
+MoveL Offs(pPick,0,0,500), v1000, z50, tVacuum;
+MoveJ Offs(pPlace,0,0,500), v1500, z50, tVacuum;
+MoveL Offs(pPlace,0,0,0), v500, fine, tVacuum;
+Reset doVacuum;
+MoveL Offs(pPlace,0,0,500), v1000, z50, tVacuum;
+--- solution
+MoveJ Offs(pPick,0,0,300), v1500, z50, tVacuum;
+MoveL pPick, v500, fine, tVacuum;
+Set doVacuum;
+MoveL Offs(pPick,0,0,500), v1000, z50, tVacuum;
+MoveJ Offs(pPlace,0,0,500), v1500, z50, tVacuum;
+MoveL Offs(pPlace,0,0,200), v500, fine, tVacuum;
+Reset doVacuum;
+MoveL Offs(pPlace,0,0,500), v1000, z50, tVacuum;
+~~~
+~~~calc
+How much higher should the fifth box be put down than the first? ¦ Hur mycket högre ska den femte lådan ställas än den första? = 800 ± 0 mm
+~~~
+? Real cardboard boxes sink a little under weight. What does the robot need? ¦ Riktiga kartonger sjunker lite under tyngd. Vad behöver roboten?
++ To go down slowly and stop when it feels or measures the box ¦ Att gå ner sakta och stanna när den känner eller mäter lådan
+- Higher speed ¦ Högre fart
+= Sensors take over where the numbers are no longer exact. ¦ Givare tar över där siffrorna inte längre är exakta.
+## around-the-obstacle | Around the obstacle ¦ Runt hindret
+The robot does not see. If there is a box in the way it drives straight into it. You give it an extra point, a **via point**, high enough above. ¦ Roboten ser inte. Står en låda i vägen kör den rakt in i den. Du ger den en extra punkt, en **viapunkt**, tillräckligt högt över.
+~~~rap Two boxes are stacked in the middle. Move A past them without crashing. ¦ Två lådor står staplade i mitten. Flytta A förbi dem utan att krocka.
+@point pPick 1600 700 200
+@point pPlace 1600 -700 200
+@box A 1600 700
+@box B 1600 0
+@box C 1600 0 200
+@goal A has arrived ¦ A har kommit fram :: at A 1600 -700 0
+@goal The tower still stands ¦ Tornet står kvar :: at C 1600 0 200
+MoveJ Offs(pPick,0,0,200), v1000, z50, tVacuum;
+MoveL pPick, v500, fine, tVacuum;
+Set doVacuum;
+MoveL Offs(pPick,0,0,200), v1000, z10, tVacuum;
+MoveL Offs(pPlace,0,0,200), v1000, z10, tVacuum;
+MoveL pPlace, v500, fine, tVacuum;
+Reset doVacuum;
+--- solution
+MoveJ Offs(pPick,0,0,200), v1000, z50, tVacuum;
+MoveL pPick, v500, fine, tVacuum;
+Set doVacuum;
+MoveL Offs(pPick,0,0,500), v1000, z10, tVacuum;
+MoveL Offs(pPlace,0,0,500), v1000, z10, tVacuum;
+MoveL pPlace, v500, fine, tVacuum;
+Reset doVacuum;
+~~~
+~~~calc
+The tower is 400 mm high and the box you carry is 200 mm. How high, at least, must the cups be? ¦ Tornet är 400 mm högt och lådan du bär är 200 mm. Hur högt måste kopparna minst vara? = 600 ± 0 mm
+~~~
+? What do people often forget in this calculation? ¦ Vad glömmer man ofta i den här uträkningen?
+- The colour of the box ¦ Lådans färg
++ That the box hangs **below** the gripper ¦ Att lådan hänger **under** gripdonet
+= Empty hand: free. With a box: crash. It is a classic. ¦ Tom hand: fritt. Med låda: krock. Det är en klassiker.
+## plan-before-code | Plan before you write ¦ Planera innan du skriver
+Write the steps in ordinary words first. Then every sentence becomes one or two lines of code. ¦ Skriv stegen med vanliga ord först. Då blir varje mening en eller två rader kod.
+~~~order Pick and place in the right order. ¦ Hämta och lämna i rätt ordning.
+Go to above the part ¦ Gå till ovanför delen
+Straight down to the part ¦ Rakt ner till delen
+Turn on the vacuum and wait for the signal ¦ Slå på vakuumet och vänta på signalen
+Straight up again ¦ Rakt upp igen
+Go to above the place ¦ Gå till ovanför platsen
+Straight down to the place ¦ Rakt ner till platsen
+Turn off the vacuum and wait a moment ¦ Slå av vakuumet och vänta lite
+Straight up and home ¦ Rakt upp och hem
+~~~
+~~~do Without a computer ¦ Utan dator
+- Put a mug and a book on the table. Write a program in words that moves the mug on to the book ¦ Ställ en mugg och en bok på bordet. Skriv ett program med ord som flyttar muggen till boken
+- Let somebody follow your program exactly ¦ Låt någon följa ditt program exakt
+- Mark the sentence where it went wrong and improve it ¦ Markera meningen där det gick fel och förbättra den
+~~~
+? What is a good safety height? ¦ Vad är en bra säkerhetshöjd?
+- 1 mm above the highest thing ¦ 1 mm över det högsta
++ High enough for everything that can stand there, also when something is wrong ¦ Tillräckligt för allt som kan stå där, även när något är fel
+= Think of the box that someone put in the wrong place. ¦ Tänk på lådan som någon har ställt fel.
++++ Repeat and decide ¦ Upprepa och bestämma
+## repeat-with-for | Repeat with FOR ¦ Upprepa med FOR
+`FOR i FROM 0 TO 3 DO … ENDFOR` runs the lines inside four times. `i` is 0, 1, 2 and 3. Use `i` to calculate the position. ¦ `FOR i FROM 0 TO 3 DO … ENDFOR` kör raderna inuti fyra gånger. `i` är 0, 1, 2 och 3. Använd `i` för att räkna ut positionen.
+~~~rap Visit five points, 200 mm apart, beginning in `pStart` and going to the left. ¦ Besök fem punkter med 200 mm mellanrum. Börja i `pStart` och gå åt vänster.
+@point pStart 1500 -400 600
+@goal The third point ¦ Tredje punkten :: via 1500 0 600
+@goal Finishes in the fifth point ¦ Slutar i femte punkten :: tcp 1500 400 600
+@goal Uses FOR ¦ Använder FOR :: code FOR\s+i\s+FROM
+@goal Says the numbers 0 to 4 ¦ Säger siffrorna 0 till 4 :: say Point 4
+FOR i FROM 0 TO 2 DO
+  MoveL Offs(pStart,0,i*100,0), v1000, fine, tVacuum;
+  TPWrite "Point " \Num:=i;
+ENDFOR
+--- solution
+FOR i FROM 0 TO 4 DO
+  MoveL Offs(pStart,0,i*200,0), v1000, fine, tVacuum;
+  TPWrite "Point " \Num:=i;
+ENDFOR
+~~~
+? Why begin at 0 instead of 1? ¦ Varför börja på 0 i stället för 1?
++ The first point is then moved 0 mm, which is right ¦ Då flyttas första punkten 0 mm, vilket är rätt
+- Robots cannot count to 1 ¦ Robotar kan inte räkna till 1
+= If you begin at 1, write (i-1)*200. ¦ Börjar du på 1 skriver du (i-1)*200.
+## loop-with-boxes | Move a whole row ¦ Flytta en hel rad
+~~~rap Three boxes stand 400 mm apart. Move all of them 700 mm closer to the robot. Only one is moved now. ¦ Tre lådor står med 400 mm mellanrum. Flytta alla 700 mm närmare roboten. Nu flyttas bara en.
+@point pPick 2000 -400 200
+@box A 2000 -400
+@box B 2000 0
+@box C 2000 400
+@goal Box A ¦ Låda A :: at A 1300 -400 0
+@goal Box B ¦ Låda B :: at B 1300 0 0
+@goal Box C ¦ Låda C :: at C 1300 400 0
+FOR i FROM 0 TO 0 DO
+  MoveJ Offs(pPick,0,0,300), v2000, z50, tVacuum;
+  MoveL Offs(pPick,0,0,0), v500, fine, tVacuum;
+  Set doVacuum;
+  MoveL Offs(pPick,0,0,300), v1000, z50, tVacuum;
+  MoveL Offs(pPick,-700,0,300), v1000, z50, tVacuum;
+  MoveL Offs(pPick,-700,0,0), v500, fine, tVacuum;
+  Reset doVacuum;
+  MoveL Offs(pPick,-700,0,300), v1000, z50, tVacuum;
+ENDFOR
+--- solution
+FOR i FROM 0 TO 2 DO
+  MoveJ Offs(pPick,0,i*400,300), v2000, z50, tVacuum;
+  MoveL Offs(pPick,0,i*400,0), v500, fine, tVacuum;
+  Set doVacuum;
+  MoveL Offs(pPick,0,i*400,300), v1000, z50, tVacuum;
+  MoveL Offs(pPick,-700,i*400,300), v1000, z50, tVacuum;
+  MoveL Offs(pPick,-700,i*400,0), v500, fine, tVacuum;
+  Reset doVacuum;
+  MoveL Offs(pPick,-700,i*400,300), v1000, z50, tVacuum;
+ENDFOR
+~~~
+? You forget i in one of the lines. How do you notice? ¦ Du glömmer i på en av raderna. Hur märker du det?
+- The program does not start ¦ Programmet startar inte
++ The first box goes well and the second goes wrong ¦ Första lådan går bra och den andra går fel
+= Always test at least two rounds, not just the first. ¦ Prova alltid minst två varv, inte bara det första.
+## decide-with-if | Decide with IF ¦ Bestäm med IF
+`IF condition THEN … ELSE … ENDIF` chooses a way. The sensor tells you if a box came along. ¦ `IF villkor THEN … ELSE … ENDIF` väljer väg. Givaren berättar om en låda följde med.
+~~~rap There is no box in `pPick`. The program should notice that, turn off the vacuum and say `Empty`. If it did get a box it should say `Got it`. ¦ Det finns ingen låda i `pPick`. Programmet ska märka det, slå av vakuumet och säga `Empty`. Om det fick en låda ska det säga `Got it`.
+@point pPick 1800 -500 200
+@box A 1800 500
+@goal Says `Empty` ¦ Säger `Empty` :: say Empty
+@goal The vacuum is off ¦ Vakuumet är av :: vac 0
+@goal Is also ready to say `Got it` ¦ Är också redo att säga `Got it` :: code IF .*diVacuumOK.*ELSE.*ENDIF
+@goal Goes up afterwards ¦ Går upp efteråt :: tcp 1800 -500 500
+MoveJ Offs(pPick,0,0,300), v1000, z50, tVacuum;
+MoveL pPick, v300, fine, tVacuum;
+Set doVacuum;
+WaitTime 0.5;
+TPWrite "Got it";
+MoveL Offs(pPick,0,0,300), v500, fine, tVacuum;
+--- solution
+MoveJ Offs(pPick,0,0,300), v1000, z50, tVacuum;
+MoveL pPick, v300, fine, tVacuum;
+Set doVacuum;
+WaitTime 0.5;
+IF diVacuumOK = 1 THEN
+  TPWrite "Got it";
+ELSE
+  Reset doVacuum;
+  TPWrite "Empty";
+ENDIF
+MoveL Offs(pPick,0,0,300), v500, fine, tVacuum;
+~~~
+? Why wait half a second before asking the sensor? ¦ Varför vänta en halv sekund innan du frågar givaren?
++ It takes time to build up a vacuum. Asked at once, the answer would always be no ¦ Det tar tid att bygga upp ett vakuum. Direkt skulle svaret alltid bli nej
+- The sensor is slow at reading text ¦ Givaren läser text långsamt
+= Better still: WaitDI with a time limit, which you learn on the next level. ¦ Ännu bättre: WaitDI med en tidsgräns, som du lär dig på nästa nivå.
+## count-with-variables | Remember numbers ¦ Kom ihåg tal
+A **variable** is a labelled jar for a value. `VAR num n:=0;` makes it, `n := n + 1;` changes it. Declare variables before the first instruction. ¦ En **variabel** är en burk med etikett för ett värde. `VAR num n:=0;` skapar den, `n := n + 1;` ändrar den. Deklarera variabler före första instruktionen.
+~~~rap Go to the four points in a row and count them. Finish by saying `Visited 4`. ¦ Gå till de fyra punkterna i rad och räkna dem. Avsluta med att säga `Visited 4`.
+@point pStart 1500 -300 600
+@goal Says `Visited 4` ¦ Säger `Visited 4` :: say Visited 4
+@goal The number is counted, not written ¦ Talet räknas, det är inte skrivet :: code n\s*:=\s*n\s*\+\s*1|Incr\s+n
+@goal Stops in the last point ¦ Stannar i sista punkten :: tcp 1500 300 600
+VAR num n:=0;
+FOR i FROM 0 TO 3 DO
+  MoveL Offs(pStart,0,i*200,0), v1000, fine, tVacuum;
+ENDFOR
+TPWrite "Visited " \Num:=n;
+--- solution
+VAR num n:=0;
+FOR i FROM 0 TO 3 DO
+  MoveL Offs(pStart,0,i*200,0), v1000, fine, tVacuum;
+  n := n + 1;
+ENDFOR
+TPWrite "Visited " \Num:=n;
+~~~
+? What does := mean? ¦ Vad betyder :=?
+- Is equal to, as in mathematics ¦ Är lika med, som i matematik
++ Put the value on the right into the variable on the left ¦ Lägg värdet till höger i variabeln till vänster
+= A single = asks a question: are they equal? ¦ Ett ensamt = ställer en fråga: är de lika?
+## your-own-routine | Your own routines ¦ Egna rutiner
+A **routine** gathers lines under a name. In RAPID it is called `PROC`. The program always begins in `main`. ¦ En **rutin** samlar rader under ett namn. I RAPID heter den `PROC`. Programmet börjar alltid i `main`.
+~~~rap The routine `Knock` goes down and up again. Call it in both places, so that the robot "knocks" on both sides. ¦ Rutinen `Knock` går ner och upp igen. Anropa den på båda ställena, så att roboten "knackar" på båda sidor.
+@point pA 1500 500 700
+@point pB 1500 -500 700
+@goal Knocks at A ¦ Knackar vid A :: via 1500 500 500
+@goal Knocks at B ¦ Knackar vid B :: via 1500 -500 500
+@goal Finishes up at B ¦ Slutar uppe vid B :: tcp 1500 -500 700
+@goal The movement down is written only once ¦ Rörelsen ner är bara skriven en gång :: nocode -200.*-200
+PROC main()
+  MoveJ pA, v1500, fine, tVacuum;
+  Knock pA;
+  MoveJ pB, v1500, fine, tVacuum;
+ENDPROC
+
+PROC Knock(robtarget p)
+  MoveL Offs(p,0,0,-200), v500, fine, tVacuum;
+  MoveL p, v500, fine, tVacuum;
+ENDPROC
+--- solution
+PROC main()
+  MoveJ pA, v1500, fine, tVacuum;
+  Knock pA;
+  MoveJ pB, v1500, fine, tVacuum;
+  Knock pB;
+ENDPROC
+
+PROC Knock(robtarget p)
+  MoveL Offs(p,0,0,-200), v500, fine, tVacuum;
+  MoveL p, v500, fine, tVacuum;
+ENDPROC
+~~~
+? What is the greatest advantage of a routine? ¦ Vad är den största fördelen med en rutin?
++ You correct a mistake in one place ¦ Du rättar ett fel på ett ställe
+- The robot moves faster ¦ Roboten rör sig snabbare
+= And the main program can be read almost as a sentence. ¦ Och huvudprogrammet går att läsa nästan som en mening.
+## read-code-aloud | Read code like a story ¦ Läs kod som en berättelse
+```
+FOR i FROM 1 TO 3 DO
+  Grip Offs(pPick,0,i*400,0);
+  IF diVacuumOK = 1 THEN
+    Release Offs(pPlace,0,0,n*200);
+    n := n + 1;
+  ENDIF
+ENDFOR
+```
+~~~fill `n` is 0 at the start. Three places, but the second is empty. ¦ `n` är 0 från början. Tre platser, men den andra är tom.
+How many boxes are put down? ¦ Hur många lådor ställs ner? = 2
+What is n at the end? ¦ Vad är n i slutet? = 2
+How high, in mm, is the last box put down compared with the first? ¦ Hur högt, i mm, ställs den sista lådan jämfört med den första? = 200
+~~~
+? Why is n used for the height and not i? ¦ Varför används n till höjden och inte i?
+- n is shorter ¦ n är kortare
++ i also counts the empty places, and then there would be a gap in the tower ¦ i räknar även de tomma platserna, och då skulle det bli en lucka i tornet
+= Count what you have actually done. ¦ Räkna det du faktiskt har gjort.
+## find-the-bug | Find the fault ¦ Hitta felet
+Do not guess. Run, read the message, look at the line, change **one** thing, run again. ¦ Gissa inte. Kör, läs meddelandet, titta på raden, ändra **en** sak, kör igen.
+~~~rap There are three faults here: one that stops the program from starting, and two that make the robot do the wrong thing. ¦ Här finns tre fel: ett som gör att programmet inte startar, och två som gör att roboten gör fel sak.
+@point pPick 1900 300 200
+@point pPlace 1300 -300 200
+@box A 1900 300
+@goal The box stands on the mark ¦ Lådan står på markeringen :: at A 1300 -300 0
+@goal The robot finishes above the box ¦ Roboten slutar ovanför lådan :: tcp 1300 -300 500
+MoveJ Offs(pPick,0,0,300), v1000, z50, tVacuum;
+MoveL pPick, v300, z50, tVacuum;
+Set doVacuum
+MoveL Offs(pPick,0,0,300), v500, z50, tVacuum;
+MoveJ Offs(pPlace,0,0,300), v1000, z50, tVacuum;
+MoveL pPlace, v300, fine, tVacuum;
+Set doVacuum;
+MoveL Offs(pPlace,0,0,300), v500, fine, tVacuum;
+--- solution
+MoveJ Offs(pPick,0,0,300), v1000, z50, tVacuum;
+MoveL pPick, v300, fine, tVacuum;
+Set doVacuum;
+MoveL Offs(pPick,0,0,300), v500, z50, tVacuum;
+MoveJ Offs(pPlace,0,0,300), v1000, z50, tVacuum;
+MoveL pPlace, v300, fine, tVacuum;
+Reset doVacuum;
+MoveL Offs(pPlace,0,0,300), v500, fine, tVacuum;
+~~~
+? Which kind of fault is easiest to find? ¦ Vilken sorts fel är lättast att hitta?
++ The kind that gives an error message ¦ Den som ger ett felmeddelande
+- The kind where the robot does something wrong without saying so ¦ Den där roboten gör fel utan att säga till
+= Be glad about error messages. Silent faults are the expensive ones. ¦ Var glad för felmeddelanden. De tysta felen är de dyra.

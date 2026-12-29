@@ -1,0 +1,330 @@
++++ Detect the attack ¦ Upptäck angreppet
+## attack-chain | The steps of an attack ¦ Angreppets steg
+~~~order A common course of events. ¦ Ett vanligt händelseförlopp.
+Gather information about the company ¦ Samla information om företaget
+Get in: false mail or an unpatched hole ¦ Ta sig in: falskt mejl eller ett ouppdaterat hål
+Stay: create a new account or a scheduled task ¦ Stanna kvar: skapa ett nytt konto eller en schemalagd uppgift
+Get higher permissions ¦ Skaffa högre behörighet
+Move on to other machines ¦ Flytta sig vidare till andra maskiner
+Take out data or encrypt ¦ Föra ut data eller kryptera
+~~~
+~~~sort Early sign | Late sign ¦ Tidigt tecken | Sent tecken
+A new administrator account at night ¦ Ett nytt administratörskonto på natten = 1
+A note demanding money ¦ En lapp som kräver pengar = 2
+Word starts PowerShell ¦ Word startar PowerShell = 1
+~~~
+? Where is it cheapest to stop the attack? ¦ Var är det billigast att stoppa angreppet?
++ As early as possible in the chain ¦ Så tidigt som möjligt i kedjan
+- At the end ¦ I slutet
+= But put alarms at several steps: the defender only needs to succeed once. ¦ Men sätt larm på flera steg: försvararen behöver bara lyckas en gång.
+## mitre-attack-map | A common language ¦ Ett gemensamt språk
+MITRE ATT&CK is an open catalogue of how attackers work: **tactics** (why) and **techniques** (how). ¦ MITRE ATT&CK är en öppen katalog över hur angripare arbetar: **taktik** (varför) och **teknik** (hur).
+~~~sort Initial access | Persistence | Lateral movement | Exfiltration ¦ Första åtkomst | Kvarhållning | Sidoförflyttning | Utförsel
+Mail with a malicious attachment ¦ Mejl med skadlig bilaga = 1
+New scheduled task that starts at every restart ¦ Ny schemalagd uppgift som startar vid varje omstart = 2
+Remote desktop from one server to the next ¦ Fjärrskrivbord från en server till nästa = 3
+40 GB to an unknown cloud store at night ¦ 40 GB till en okänd molnlagring på natten = 4
+~~~
+~~~py Which techniques lack detection? `gaps(techniques, rules)`: rules are dictionaries with `covers` (list). Return the uncovered ones in their order. ¦ Vilka tekniker saknar upptäckt? `gaps(techniques, rules)`: regler är ordböcker med `covers` (lista). Returnera de otäckta i sin ordning.
+def gaps(techniques, rules):
+    return techniques
+
+T = ["T1566", "T1053", "T1021", "T1567"]
+R = [{"name": "mail", "covers": ["T1566"]}, {"name": "tasks", "covers": ["T1053"]}]
+print(gaps(T, R))
+--- check
+EQ('gaps(T, R)', ['T1021', 'T1567'])
+EQ('gaps(T, [])', T)
+--- solution
+def gaps(techniques, rules):
+    covered = {t for r in rules for t in r["covers"]}
+    return [t for t in techniques if t not in covered]
+
+T = ["T1566", "T1053", "T1021", "T1567"]
+R = [{"name": "mail", "covers": ["T1566"]}, {"name": "tasks", "covers": ["T1053"]}]
+print(gaps(T, R))
+~~~
+? Should you aim to cover the whole map? ¦ Ska man sikta på att täcka hela kartan?
+- Yes, 100 percent ¦ Ja, 100 procent
++ No, begin with what is used against businesses like yours ¦ Nej, börja med det som används mot verksamheter som er
+= A green square may be a bad rule. ¦ En grön ruta kan vara en dålig regel.
+## write-a-detection | From idea to rule ¦ Från idé till regel
+~~~order Detection as code. ¦ Upptäckt som kod.
+Describe the behaviour in one sentence ¦ Beskriv beteendet i en mening
+Which log shows it? ¦ Vilken logg visar det?
+Write the rule ¦ Skriv regeln
+Test it on events that **should** give an alarm ¦ Prova på händelser som **ska** larma
+Test it on a month of ordinary logs ¦ Prova på en månad vanliga loggar
+Write what the one who receives the alarm should do ¦ Skriv vad den som får larmet ska göra
+~~~
+~~~py Write a rule: alarm when a user is added to the group "admins" outside 07–18 or by somebody not in `ADMINS`. Events have `action`, `group`, `by` and `hour`. ¦ Skriv en regel: larma när en användare läggs till i gruppen "admins" utanför 07–18 eller av någon som inte finns i `ADMINS`. Händelser har `action`, `group`, `by` och `hour`.
+ADMINS = {"kim"}
+
+def alarm(e):
+    return e["action"] == "add"
+
+print(alarm({"action": "add", "group": "admins", "by": "kim", "hour": 10}))
+--- check
+def E(**k): return {'action': 'add', 'group': 'admins', 'by': 'kim', 'hour': 10, **k}
+assert not alarm(E()), 'Ordinary work should not give an alarm'
+assert alarm(E(hour=3)) and alarm(E(by='robin')) and alarm(E(hour=18))
+assert not alarm(E(group='readers', hour=3)) and not alarm(E(action='remove', hour=3))
+--- solution
+ADMINS = {"kim"}
+
+def alarm(e):
+    if e["action"] != "add" or e["group"] != "admins":
+        return False
+    return e["by"] not in ADMINS or not 7 <= e["hour"] < 18
+
+print(alarm({"action": "add", "group": "admins", "by": "kim", "hour": 10}))
+~~~
+? The rule gives no alarms for six months. Good? ¦ Regeln larmar inte på ett halvår. Bra?
++ Test it: perhaps the log has stopped coming ¦ Prova den: kanske har loggen slutat komma
+- Yes, everything is safe ¦ Ja, allt är säkert
+= Silence can be a fault. ¦ Tystnad kan vara ett fel.
+## false-positives-math | Why most alarms are false ¦ Varför de flesta larm är falska
+~~~calc
+1 000 000 events per day, 10 of them are attacks. The rule finds 90 percent of the attacks and gives a false alarm on 0.1 percent of the rest. How many false alarms per day (rounded)? ¦ 1 000 000 händelser per dag, 10 av dem är angrepp. Regeln hittar 90 procent av angreppen och larmar falskt på 0,1 procent av resten. Hur många falska larm per dag (avrundat)? = 1000 ± 1
+How many percent of the alarms are genuine? ¦ Hur många procent av larmen är äkta? = 0.9 ± 0.02 %
+~~~
+~~~py `precision(events, attacks, found, false_rate)`: share of genuine alarms in percent, one decimal. Rates between 0 and 1. ¦ `precision(events, attacks, found, false_rate)`: andel äkta larm i procent, en decimal. Andelar mellan 0 och 1.
+def precision(events, attacks, found, false_rate):
+    return 100 * found
+
+print(precision(1_000_000, 10, 0.9, 0.001))
+--- check
+EQ('precision(1_000_000, 10, 0.9, 0.001)', 0.9)
+EQ('precision(1000, 10, 1, 0)', 100.0)
+--- solution
+def precision(events, attacks, found, false_rate):
+    good = attacks * found
+    bad = (events - attacks) * false_rate
+    return round(100 * good / (good + bad), 1)
+
+print(precision(1_000_000, 10, 0.9, 0.001))
+~~~
+? A salesperson says "99.9 percent correct!". What do you ask? ¦ En säljare säger "99,9 procent rätt!". Vad frågar du?
+- What does it cost? ¦ Vad kostar det?
++ How many false alarms per day with **our** amount of events? ¦ Hur många falska larm per dag med **vår** mängd händelser?
+= When attacks are rare a tiny share of errors gives an enormous number. ¦ När angrepp är sällsynta ger en pytteliten felandel enormt många.
+## correlate-events | One and one makes three ¦ Ett och ett blir tre
+~~~py Alarm for users who have had `fails` or more failures followed by a success, all within `window` seconds. Events in time order: (time, user, ok). Return the users, each once, in order. ¦ Larma för användare som haft `fails` eller fler misslyckanden följt av ett lyckat, allt inom `window` sekunder. Händelser i tidsordning: (tid, användare, ok). Returnera användarna, var och en en gång, i ordning.
+def broken_in(events, fails, window):
+    return []
+
+E = [(0, "kim", False), (5, "kim", False), (9, "kim", False), (12, "kim", True), (20, "robin", False), (25, "robin", True)]
+print(broken_in(E, 3, 60))
+--- check
+EQ('broken_in(E, 3, 60)', ['kim'])
+EQ('broken_in(E, 1, 60)', ['kim', 'robin'])
+EQ('broken_in([(0, "a", False), (1, "a", False), (500, "a", True)], 2, 60)', [])
+--- solution
+def broken_in(events, fails, window):
+    failed, out = {}, []
+    for t, user, ok in events:
+        if not ok:
+            failed.setdefault(user, []).append(t)
+        elif sum(t - f <= window for f in failed.pop(user, [])) >= fails and user not in out:
+            out.append(user)
+    return out
+
+E = [(0, "kim", False), (5, "kim", False), (9, "kim", False), (12, "kim", True), (20, "robin", False), (25, "robin", True)]
+print(broken_in(E, 3, 60))
+~~~
+? Why is the success the most interesting? ¦ Varför är det lyckade det mest intressanta?
++ Failures show that somebody is trying, success that somebody may be in ¦ Misslyckanden visar att någon försöker, det lyckade att någon kan vara inne
+- It is last ¦ Det är sist
+= Together they tell a story. ¦ Tillsammans berättar de en historia.
+## honeypots-and-canaries | A trap that rings ¦ En fälla som ringer
+~~~sort Good canary | Bad idea ¦ Bra kanariefågel | Dålig idé
+A file `passwords.xlsx` that nobody should open, with an alarm ¦ En fil `passwords.xlsx` som ingen ska öppna, med larm = 1
+An account that is never used, with an alarm at every login ¦ Ett konto som aldrig används, med larm vid varje inloggning = 1
+A vulnerable machine in the middle of production ¦ En sårbar maskin mitt i produktionen = 2
+~~~
+? What is the great advantage of a canary? ¦ Vad är den stora fördelen med en kanariefågel?
+- It stops attacks ¦ Den stoppar angrepp
++ Almost no false alarms: nobody has a reason to touch it ¦ Nästan inga falska larm: ingen har skäl att röra den
+= Cheap and quick to set up. Tell those who run backups. ¦ Billigt och snabbt att sätta upp. Berätta för dem som kör backup.
+## hunt-for-threats | Look without an alarm ¦ Leta utan larm
+~~~order Hunting with a hypothesis. ¦ Jakt med en hypotes.
+"If somebody were here, they would have …" ¦ "Om någon var här skulle hen ha …"
+Which data would show it? ¦ Vilken data skulle visa det?
+Search and sort by what is rare ¦ Sök och sortera efter det som är sällsynt
+Investigate the odd ones ¦ Undersök de udda
+Turn what you found into an automatic rule ¦ Gör det du hittade till en automatisk regel
+~~~
+~~~sh Which program is only found on one computer? ¦ Vilket program finns bara på en dator?
+@file /home/student/tasks.csv
+pc1,backup
+pc2,backup
+pc3,backup
+pc1,updater
+pc2,updater
+pc3,updater
+pc2,svch0st
+@goal Count how many computers each has, fewest first ¦ Räkna hur många datorer varje finns på, färst först :: out 1 svch0st
+@goal Which computer? Show the line ¦ Vilken dator? Visa raden :: only pc2,svch0st
+@solution
+cut -d, -f2 tasks.csv | sort | uniq -c | sort -n
+grep svch0st tasks.csv
+~~~
+? What is special about the name? ¦ Vad är speciellt med namnet?
++ It resembles a Windows program, with a zero instead of an o ¦ Det liknar ett Windowsprogram, med en nolla i stället för ett o
+- Nothing ¦ Inget
+= Rare + camouflaged = look closer. ¦ Sällsynt + kamouflerat = titta närmare.
++++ Incident response for professionals ¦ Incidenthantering för proffs
+## triage-an-alert | Five minutes per alarm ¦ Fem minuter per larm
+~~~order Your routine. ¦ Din rutin.
+What does the alarm claim? ¦ Vad påstår larmet?
+Who and what does it concern, and how important is that? ¦ Vem och vad gäller det, och hur viktigt är det?
+What happened just before and after? ¦ Vad hände strax före och efter?
+Is there an ordinary explanation that can be **checked**? ¦ Finns en vanlig förklaring som går att **kontrollera**?
+Decide: close, investigate or escalate ¦ Besluta: stäng, utred eller eskalera
+Write why ¦ Skriv varför
+~~~
+~~~py Prioritise: points = importance of the system (1–5) × confidence (1–5), plus 10 if the account is an administrator. Return the ids, highest first; at the same points the lowest id first. ¦ Prioritera: poäng = systemets vikt (1–5) × säkerhet i larmet (1–5), plus 10 om kontot är administratör. Returnera id, högst först; vid lika poäng lägst id först.
+def order(alerts):
+    return [a["id"] for a in alerts]
+
+A = [{"id": 1, "weight": 2, "sure": 3, "admin": False}, {"id": 2, "weight": 5, "sure": 4, "admin": False}, {"id": 3, "weight": 2, "sure": 5, "admin": True}]
+print(order(A))
+--- check
+EQ('order(A)', [2, 3, 1])
+EQ('order([])', [])
+--- solution
+def order(alerts):
+    return [a["id"] for a in sorted(alerts, key=lambda a: (-(a["weight"] * a["sure"] + 10 * a["admin"]), a["id"]))]
+
+A = [{"id": 1, "weight": 2, "sure": 3, "admin": False}, {"id": 2, "weight": 5, "sure": 4, "admin": False}, {"id": 3, "weight": 2, "sure": 5, "admin": True}]
+print(order(A))
+~~~
+? "It is probably just the backup." What is missing? ¦ "Det är nog bara backupen." Vad saknas?
+- Nothing ¦ Inget
++ Check: does the time, account and address agree with the backup? ¦ Kontrollera: stämmer tid, konto och adress med backupen?
+= "Probably" is the most dangerous word. ¦ "Nog" är det farligaste ordet.
+## contain-without-panic | Contain the right amount ¦ Begränsa lagom
+~~~sort Isolate one computer | Close the internet connection | Watch a little longer ¦ Isolera en dator | Stäng internetförbindelsen | Bevaka en stund till
+One laptop with malware ¦ En bärbar dator med skadlig kod = 1
+Files are encrypted on several servers at the same time ¦ Filer krypteras på flera servrar samtidigt = 2
+An unclear trace, nothing is harmed, and you do not know the extent ¦ Ett oklart spår, inget skadas, och ni vet inte omfattningen = 3
+~~~
+? You close one of the intruder's five accounts. What can happen? ¦ Du stänger ett av inkräktarens fem konton. Vad kan hända?
++ They notice, and hide better in the other four ¦ Hen märker det, och gömmer sig bättre i de andra fyra
+- They give up ¦ Hen ger upp
+= When there is time: map first, then close everything at the same time. ¦ När det finns tid: kartlägg först, stäng sedan allt samtidigt.
+## build-a-timeline | What happened, and when? ¦ Vad hände, och när?
+~~~sh Put together a timeline from three logs (all in UTC). ¦ Sätt ihop en tidslinje av tre loggar (alla i UTC).
+@file /home/student/case/mail.log
+08:12 mail kim opened invoice.docm
+@file /home/student/case/pc.log
+08:13 pc7 winword.exe started powershell.exe
+08:31 pc7 login to srv2 as admin
+@file /home/student/case/fw.log
+08:14 fw pc7 -> 203.0.113.50 443
+09:02 fw srv2 -> 203.0.113.50 443 3.1GB
+@goal Sort all three together by time ¦ Sortera alla tre tillsammans efter tid :: out 08:13 pc7 winword.exe started powershell.exe\n08:14 fw pc7 -> 203.0.113.50 443
+@goal Save it in `timeline.txt` ¦ Spara den i `timeline.txt` :: has timeline.txt 08:12 mail
+@goal Which address do both machines call? Write it in `block.txt` ¦ Vilken adress ringer båda maskinerna? Skriv den i `block.txt` :: is block.txt 203.0.113.50
+@solution
+sort case/mail.log case/pc.log case/fw.log
+sort case/mail.log case/pc.log case/fw.log > timeline.txt
+echo 203.0.113.50 > block.txt
+~~~
+? What is the most serious line? ¦ Vilken rad är allvarligast?
+- 08:12
++ 09:02: 3.1 GB left the server ¦ 09:02: 3,1 GB lämnade servern
+= Now it is a data leak, with reporting obligations. ¦ Nu är det en dataläcka, med anmälningsplikt.
+## indicators-of-compromise | Search for the same traces ¦ Sök efter samma spår
+~~~sort Easy for the attacker to change | Difficult ¦ Lätt att byta för angriparen | Svårt
+IP address ¦ IP-adress = 1
+The file's checksum ¦ Filens kontrollsumma = 1
+The way of working ¦ Arbetssättet = 2
+The tools they know ¦ Verktygen de kan = 2
+~~~
+~~~py `search(logs, signs)`: logs are {machine: [lines]}. Return {machine: [signs found, sorted]} for those with hits. ¦ `search(logs, signs)`: loggar är {maskin: [rader]}. Returnera {maskin: [hittade tecken, sorterade]} för dem med träff.
+def search(logs, signs):
+    return {}
+
+L = {"pc7": ["conn 203.0.113.50"], "pc8": ["conn 192.0.2.1"], "srv2": ["run upd4te.exe", "conn 203.0.113.50"]}
+print(search(L, ["upd4te.exe", "203.0.113.50"]))
+--- check
+EQ('search(L, ["upd4te.exe", "203.0.113.50"])', {'pc7': ['203.0.113.50'], 'srv2': ['203.0.113.50', 'upd4te.exe']})
+EQ('search(L, [])', {})
+--- solution
+def search(logs, signs):
+    hits = {m: sorted({s for s in signs for l in lines if s in l}) for m, lines in logs.items()}
+    return {m: h for m, h in hits.items() if h}
+
+L = {"pc7": ["conn 203.0.113.50"], "pc8": ["conn 192.0.2.1"], "srv2": ["run upd4te.exe", "conn 203.0.113.50"]}
+print(search(L, ["upd4te.exe", "203.0.113.50"]))
+~~~
+? No hits on pc8. Is it clean? ¦ Inga träffar på pc8. Är den ren?
++ You do not know: the search only finds what you search for ¦ Det vet du inte: sökningen hittar bara det du söker efter
+- Yes ¦ Ja
+= Absence of proof is not proof of absence. ¦ Frånvaro av bevis är inte bevis på frånvaro.
+## eradicate-and-rebuild | Clean or build anew? ¦ Städa eller bygga om?
+~~~sort Clean | Build anew ¦ Städa | Bygg om
+Unwanted extension in a browser ¦ Oönskat tillägg i en webbläsare = 1
+The intruder had administrator rights on the server ¦ Inkräktaren hade administratörsrätt på servern = 2
+The domain controller has been taken over ¦ Domänkontrollanten har tagits över = 2
+~~~
+~~~order Get back safely. ¦ Kom tillbaka säkert.
+Close the way in ¦ Stäng vägen in
+Build a new machine from a known image ¦ Bygg en ny maskin från en känd avbild
+Update it before it is connected ¦ Uppdatera den innan den kopplas in
+Restore data, not programs ¦ Återställ data, inte program
+New passwords and keys ¦ Nya lösenord och nycklar
+Extra close monitoring for some weeks ¦ Extra tät övervakning i några veckor
+~~~
+? You restore everything quickly but do not know how they got in. What is the probable result? ¦ Ni återställer allt snabbt men vet inte hur de kom in. Vad blir troligen resultatet?
+- Everything is fine ¦ Allt är bra
++ They are back within days ¦ De är tillbaka inom några dagar
+= The hole was restored too. ¦ Hålet återställdes också.
+## report-to-authorities | Who must be told, and when? ¦ Vem ska veta, och när?
+~~~sort Within 24 hours | Within 72 hours | Within one month ¦ Inom 24 timmar | Inom 72 timmar | Inom en månad
+NIS2: early warning about a significant incident ¦ NIS2: tidig varning om en betydande incident = 1
+GDPR: personal data breach to IMY ¦ GDPR: personuppgiftsincident till IMY = 2
+NIS2: final report after the notification ¦ NIS2: slutrapport efter anmälan = 3
+~~~
+NIS2 also requires a fuller notification within 72 hours. In Sweden the Cybersecurity Act implements the directive: check the current rules and which authority applies to your sector. ¦ NIS2 kräver också en fylligare anmälan inom 72 timmar. I Sverige genomför cybersäkerhetslagen direktivet: kontrollera aktuella regler och vilken myndighet som gäller för er sektor.
+? When does the 72-hour clock in the GDPR start? ¦ När börjar GDPR:s 72-timmarsklocka?
++ When you have become aware of the breach ¦ När ni har fått kännedom om incidenten
+- When the investigation is finished ¦ När utredningen är klar
+= You may send what you know, and add to it later. ¦ Man får skicka det man vet, och komplettera senare.
+## ransomware-playbook | A playbook for ransomware ¦ En handlingsplan mot utpressning
+~~~order The first hour. ¦ Den första timmen.
+Isolate affected machines, do not turn them off ¦ Isolera drabbade maskiner, stäng inte av dem
+Protect the backup: disconnect it ¦ Skydda backupen: koppla bort den
+Close the accounts that are being used ¦ Stäng kontona som används
+Find out which systems are affected and which are not ¦ Ta reda på vilka system som är drabbade och vilka som inte är det
+Save a copy of the note and an encrypted file ¦ Spara en kopia av lappen och en krypterad fil
+Inform the management, the police and the insurance company ¦ Informera ledningen, polisen och försäkringsbolaget
+~~~
+~~~py Raise the alarm at mass changes: `burst(changes, limit, window)`, where changes are (time, machine) in time order. Return the machines that at some time had at least `limit` changes within `window` seconds, sorted. ¦ Larma vid massändringar: `burst(changes, limit, window)`, där ändringar är (tid, maskin) i tidsordning. Returnera maskinerna som någon gång haft minst `limit` ändringar inom `window` sekunder, sorterade.
+def burst(changes, limit, window):
+    return []
+
+C = [(t, "pc7") for t in range(0, 50)] + [(t * 60, "pc8") for t in range(50)]
+print(burst(sorted(C), 30, 60))
+--- check
+EQ('burst(sorted(C), 30, 60)', ['pc7'])
+EQ('burst([], 1, 1)', [])
+EQ('burst([(0, "a"), (100, "a")], 2, 60)', [])
+--- solution
+def burst(changes, limit, window):
+    times, out = {}, set()
+    for t, m in changes:
+        recent = [x for x in times.get(m, []) if t - x < window] + [t]
+        times[m] = recent
+        if len(recent) >= limit:
+            out.add(m)
+    return sorted(out)
+
+C = [(t, "pc7") for t in range(0, 50)] + [(t * 60, "pc8") for t in range(50)]
+print(burst(sorted(C), 30, 60))
+~~~
+? Why should the machines not be turned off? ¦ Varför ska maskinerna inte stängas av?
++ Traces, and sometimes the key, are in the memory ¦ Spår, och ibland nyckeln, finns i minnet
+- They take a long time to start ¦ De tar lång tid att starta
+= But if you cannot isolate them: turning off is better than letting it spread. ¦ Men om ni inte kan isolera dem: att stänga av är bättre än att låta det sprida sig.

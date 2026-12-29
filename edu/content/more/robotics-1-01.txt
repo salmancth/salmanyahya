@@ -1,0 +1,246 @@
++++ Robots around us ¦ Robotar omkring oss
+## robots-every-day | Robots you have already met ¦ Robotar du redan har träffat
+A robot **senses, decides and acts**. Test a machine with those three words. If one is missing it is usually just a machine. ¦ En robot **känner av, bestämmer och agerar**. Prova en maskin med de tre orden. Saknas ett är det oftast bara en maskin.
+| Machine | Senses | Decides | Acts | ¦ | Maskin | Känner av | Bestämmer | Agerar |
+| Vacuum robot | bump sensor, laser | which way to go | drives, vacuums | ¦ | Dammsugarrobot | stötsensor, laser | vart den ska åka | kör, dammsuger |
+| Toaster | nothing | nothing, a timer runs | heats | ¦ | Brödrost | ingenting | ingenting, en klocka går | värmer |
+~~~sort Robot | Not a robot ¦ Robot | Inte en robot
+A lawn mower that turns at the edge by itself ¦ En gräsklippare som själv vänder vid kanten = 1
+A drill that you hold ¦ En borrmaskin som du håller i = 2
+A warehouse truck that stops for people ¦ En lagertruck som stannar för människor = 1
+A toy car with a remote control ¦ En radiostyrd leksaksbil = 2
+A milking robot that finds the cow's teats ¦ En mjölkrobot som hittar kons spenar = 1
+~~~
+? A radio-controlled car can drive around. What is missing? ¦ En radiostyrd bil kan köra runt. Vad saknas?
+- Wheels ¦ Hjul
++ It does not decide anything itself ¦ Den bestämmer inget själv
+= The person with the remote does the thinking. ¦ Personen med kontrollen står för tänkandet.
+## robot-history | From play to factory ¦ Från teater till fabrik
+The word **robot** comes from a Czech play from 1920, where *robota* means forced labour. The first industrial robot, Unimate, started at a car factory in the USA in 1961. In 1974 the Swedish company ASEA, today ABB, sold one of the first electric robots controlled by a microprocessor. ¦ Ordet **robot** kommer från en tjeckisk pjäs från 1920, där *robota* betyder tvångsarbete. Den första industriroboten, Unimate, började på en bilfabrik i USA 1961. År 1974 sålde svenska ASEA, idag ABB, en av de första elektriska robotarna som styrdes av en mikroprocessor.
+~~~order Put the events in order, oldest first. ¦ Sätt händelserna i ordning, äldst först.
+The word robot is used in a play ¦ Ordet robot används i en pjäs
+Unimate starts work in a car factory ¦ Unimate börjar arbeta i en bilfabrik
+ASEA sells an electric robot with a microprocessor ¦ ASEA säljer en elektrisk robot med mikroprocessor
+Robots begin to work beside people without a fence ¦ Robotar börjar arbeta bredvid människor utan stängsel
+~~~
+? Why were car factories first with robots? ¦ Varför var bilfabriker först med robotar?
++ The same heavy and dangerous work is repeated very many times ¦ Samma tunga och farliga arbete upprepas väldigt många gånger
+- Cars are easy to lift ¦ Bilar är lätta att lyfta
+= Repetition, weight and danger are still the best reasons. ¦ Upprepning, vikt och fara är fortfarande de bästa skälen.
+## parts-of-an-arm | The parts of a robot arm ¦ Robotarmens delar
+Follow the arm from the floor to the tip. The **base** is bolted down. Between the **links** there are **joints**, which are also called axes, with one motor each. On the outermost plate, the **flange**, you fasten a **tool**. ¦ Följ armen från golvet till spetsen. **Basen** är fastskruvad. Mellan **länkarna** sitter **leder**, som också kallas axlar, med var sin motor. På den yttersta plattan, **flänsen**, fäster du ett **verktyg**.
+~~~fill What is it called? ¦ Vad heter det?
+The place where two links meet and can turn ¦ Stället där två länkar möts och kan vridas = {{joint|axis¦led|leden|axel|axeln}}
+The plate where the tool is fastened ¦ Plattan där verktyget fästs = {{flange|the flange¦fläns|flänsen}}
+The part that is bolted to the floor ¦ Delen som är fastskruvad i golvet = {{base|the base¦bas|basen}}
+~~~
+~~~sort Shoulder and elbow | Wrist ¦ Axel och armbåge | Handled
+Moves the tool a long way ¦ Flyttar verktyget långt = 1
+Turns the tool to the right angle ¦ Vrider verktyget till rätt vinkel = 2
+Has the largest motors ¦ Har de största motorerna = 1
+~~~
+? Which joint has to be strongest? ¦ Vilken led måste vara starkast?
+- The one nearest the tool ¦ Den närmast verktyget
++ The one near the base that lifts the whole arm ¦ Den nära basen som lyfter hela armen
+= It carries all the links and motors further out. ¦ Den bär alla länkar och motorer längre ut.
+## degrees-of-freedom | Count the ways to move ¦ Räkna sätten att röra sig
+Every independent movement is a **degree of freedom**. A door has one. A train has one. A ship on the water has three: forwards, sideways and turning. A thing in the air has six: three directions to move in and three ways to turn. ¦ Varje oberoende rörelse är en **frihetsgrad**. En dörr har en. Ett tåg har en. Ett fartyg på vattnet har tre: framåt, i sidled och svängning. En sak i luften har sex: tre riktningar att flytta sig i och tre sätt att vrida sig.
+~~~calc
+How many degrees of freedom does a drawer have? ¦ Hur många frihetsgrader har en byrålåda? = 1 ± 0
+A pen that is moved on a paper, without being turned? ¦ En penna som flyttas på ett papper, utan att vridas? = 2 ± 0
+A drone in the air? ¦ En drönare i luften? = 6 ± 0
+~~~
+? Your arm has seven degrees of freedom, not counting the fingers. What is the extra one good for? ¦ Din arm har sju frihetsgrader, fingrarna oräknade. Vad är den extra bra för?
++ You can move the elbow while the hand stays still ¦ Du kan flytta armbågen medan handen är stilla
+- You can lift more ¦ Du kan lyfta mer
+= Try it: hold on to a door handle and move your elbow. Robots with seven axes can reach around things. ¦ Prova: håll i ett dörrhandtag och rör armbågen. Robotar med sju axlar kan nå runt saker.
+## robot-work | What should the robot do? ¦ Vad ska roboten göra?
+Four words help you to choose: **dull, dirty, dangerous, demanding** in accuracy. If the work also looks the same every time, it suits a robot. ¦ Fyra ord hjälper dig att välja: **enformigt, smutsigt, farligt, noggrant**. Om arbetet dessutom ser likadant ut varje gång passar det en robot.
+~~~sort Suits a robot well | Better for people today ¦ Passar en robot bra | Bättre för människor idag
+Put 20 kg sacks on a pallet all day ¦ Lägga 20-kilossäckar på pall hela dagen = 1
+Repair an old clock ¦ Laga en gammal klocka = 2
+Glue around a car window ¦ Limma runt en bilruta = 1
+Make the bed for a patient ¦ Bädda sängen åt en patient = 2
+Take hot parts out of a furnace ¦ Ta ut heta delar ur en ugn = 1
+~~~
+? A company makes ten different lamps, three of each per year. Is a robot a good idea? ¦ Ett företag gör tio olika lampor, tre av varje per år. Är en robot en bra idé?
+- Yes, always ¦ Ja, alltid
++ Probably not, programming would take longer than the work ¦ Troligen inte, programmeringen skulle ta längre tid än arbetet
+= A robot pays when something is repeated. ¦ En robot lönar sig när något upprepas.
+## robot-myths | True and false about robots ¦ Sant och falskt om robotar
+Films have taught us strange things. A real robot has no will. It does exactly what the program says, also when the program is wrong. **That** is why you must be careful near it. ¦ Filmer har lärt oss konstiga saker. En riktig robot har ingen vilja. Den gör exakt det programmet säger, även när programmet är fel. **Därför** ska du vara försiktig nära den.
+~~~sort True | False ¦ Sant | Falskt
+A robot can hit a person without noticing ¦ En robot kan slå till en människa utan att märka det = 1
+A robot gets tired in the afternoon ¦ En robot blir trött på eftermiddagen = 2
+A robot understands what you meant ¦ En robot förstår vad du menade = 2
+A robot can repeat a movement within a few hundredths of a millimetre ¦ En robot kan upprepa en rörelse på några hundradels millimeter = 1
+People are needed to look after robots ¦ Det behövs människor som sköter robotar = 1
+~~~
+? The robot stands completely still in the middle of its program. What is the safest thing to believe? ¦ Roboten står helt stilla mitt i sitt program. Vad är säkrast att tro?
+- It has finished ¦ Den är klar
++ It may be waiting for a signal and can start at any moment ¦ Den kan vänta på en signal och starta när som helst
+= Never step into the cell because it is still. Stop it in the right way first. ¦ Gå aldrig in i cellen för att den är stilla. Stoppa den på rätt sätt först.
+## robot-words | Ten words you will need ¦ Tio ord du kommer att behöva
+~~~sort About the arm | About the program | About safety ¦ Om armen | Om programmet | Om säkerhet
+Link ¦ Länk = 1
+Flange ¦ Fläns = 1
+Payload ¦ Nyttolast = 1
+Instruction ¦ Instruktion = 2
+Point ¦ Punkt = 2
+Loop ¦ Slinga = 2
+Emergency stop ¦ Nödstopp = 3
+Risk assessment ¦ Riskbedömning = 3
+~~~
+~~~fill Write the word. ¦ Skriv ordet.
+The heaviest weight the arm may carry, tool included ¦ Den tyngsta vikt armen får bära, inklusive verktyget = {{payload¦nyttolast|nyttolasten}}
+How far the arm can stretch ¦ Hur långt armen kan sträcka sig = {{reach¦räckvidd|räckvidden}}
+The time for one complete round of work ¦ Tiden för ett helt varv av arbetet = {{cycle time|cycle¦cykeltid|cykeltiden|cykel}}
+~~~
+? The robot may carry 10 kg and the gripper weighs 3 kg. How heavy can the part be? ¦ Roboten får bära 10 kg och gripdonet väger 3 kg. Hur tung får delen vara?
+- 10 kg ¦ 10 kg
++ 7 kg at most ¦ Högst 7 kg
+= The payload is everything that hangs on the flange. ¦ Nyttolasten är allt som hänger på flänsen.
++++ Your first movements ¦ Dina första rörelser
+## first-movement | Make the robot move ¦ Få roboten att röra sig
+RAPID is ABB's language for robots. One line is one instruction and ends with a **semicolon**. ¦ RAPID är ABB:s språk för robotar. En rad är en instruktion och slutar med **semikolon**.
+```
+MoveJ pLeft, v1000, fine, tVacuum;
+```
+Read it like this: move to `pLeft`, at 1000 mm per second, stop **exactly** there, with the tool `tVacuum`. ¦ Läs den så här: gå till `pLeft`, i 1000 mm per sekund, stanna **exakt** där, med verktyget `tVacuum`.
+~~~rap The robot starts in pHome. Send it on to `pRight` as well, and then back to `pHome`. ¦ Roboten startar i pHome. Skicka den vidare även till `pRight` och sedan tillbaka till `pHome`.
+@point pLeft 1500 700 800
+@point pRight 1500 -700 800
+@goal Goes to `pLeft` ¦ Går till `pLeft` :: via 1500 700 800
+@goal Goes to `pRight` ¦ Går till `pRight` :: via 1500 -700 800
+@goal Finishes in `pHome` ¦ Slutar i `pHome` :: tcp 1400 0 900
+MoveJ pLeft, v1000, fine, tVacuum;
+--- solution
+MoveJ pLeft, v1000, fine, tVacuum;
+MoveJ pRight, v1000, fine, tVacuum;
+MoveJ pHome, v1000, fine, tVacuum;
+~~~
+? What happens if you forget the semicolon? ¦ Vad händer om du glömmer semikolonet?
+- The robot guesses ¦ Roboten gissar
++ The program does not start, and you see which line is wrong ¦ Programmet startar inte, och du ser vilken rad som är fel
+= Take it away and try. Nothing can break here. ¦ Ta bort det och prova. Inget kan gå sönder här.
+## points-in-space | Points with three numbers ¦ Punkter med tre tal
+A point has an x, a y and a z in millimetres. Forwards is x, left is y, up is z. `Offs(pHome, 0, 0, -300)` means: the point pHome, but 300 mm **lower**. ¦ En punkt har ett x, ett y och ett z i millimeter. Framåt är x, vänster är y, uppåt är z. `Offs(pHome, 0, 0, -300)` betyder: punkten pHome, men 300 mm **lägre**.
+~~~rap Go 400 mm to the left of pHome, and then 300 mm forward from pHome. ¦ Gå 400 mm till vänster om pHome, och sedan 300 mm framåt från pHome.
+@goal 400 mm to the left ¦ 400 mm till vänster :: via 1400 400 900
+@goal Finishes 300 mm forward ¦ Slutar 300 mm framåt :: tcp 1700 0 900
+MoveL Offs(pHome,0,0,100), v500, fine, tVacuum;
+--- solution
+MoveL Offs(pHome,0,400,0), v500, fine, tVacuum;
+MoveL Offs(pHome,300,0,0), v500, fine, tVacuum;
+~~~
+? How do you go to the right with Offs? ¦ Hur går du åt höger med Offs?
++ A negative y ¦ Ett negativt y
+- A negative x ¦ Ett negativt x
+= Left is plus y, so right is minus. ¦ Vänster är plus y, så höger är minus.
+## lines-and-joints | Straight line or quick way ¦ Rak linje eller snabb väg
+**MoveL** draws a straight line with the tool. **MoveJ** lets every joint take the shortest way, and then the tool swings in an arc. MoveJ is easier for the robot, MoveL is easier to predict. ¦ **MoveL** drar en rak linje med verktyget. **MoveJ** låter varje led ta kortaste vägen, och då svänger verktyget i en båge. MoveJ är lättare för roboten, MoveL är lättare att förutse.
+~~~rap The robot should draw a straight line from `pA` to `pB`. Run it first and look at the way from above. Then change one word. ¦ Roboten ska dra en rak linje från `pA` till `pB`. Kör först och titta på vägen uppifrån. Ändra sedan ett ord.
+@point pA 1300 900 400
+@point pB 1300 -900 400
+@goal The way is straight: it passes the middle at x = 1300 ¦ Vägen är rak: den passerar mitten vid x = 1300 :: via 1300 0 400
+@goal Finishes in `pB` ¦ Slutar i `pB` :: tcp 1300 -900 400
+MoveJ pA, v1000, fine, tVacuum;
+MoveJ pB, v1000, fine, tVacuum;
+--- solution
+MoveJ pA, v1000, fine, tVacuum;
+MoveL pB, v1000, fine, tVacuum;
+~~~
+~~~sort MoveL | MoveJ
+Glue along an edge ¦ Limma längs en kant = 1
+Go down the last bit towards a part ¦ Gå ner sista biten mot en del = 1
+Go home through free air ¦ Gå hem genom fri luft = 2
+~~~
+? What did the arc in the first run show? ¦ Vad visade bågen i första körningen?
+- The robot was broken ¦ Roboten var trasig
++ With MoveJ the base turns evenly, so the tip follows a circle ¦ Med MoveJ vrids basen jämnt, så spetsen följer en cirkel
+= That is why MoveJ is not used close to things. ¦ Därför används inte MoveJ nära saker.
+## speed-and-time | Speed and time ¦ Fart och tid
+`v500` is 500 mm per second. Time is distance divided by speed, plus a little for starting and stopping. ¦ `v500` är 500 mm per sekund. Tiden är sträckan delad med farten, plus lite för start och stopp.
+~~~calc
+1200 mm at v400. How many seconds, without start and stop? ¦ 1200 mm i v400. Hur många sekunder, utan start och stopp? = 3 ± 0.01 s
+How fast is v1000 in kilometres per hour? ¦ Hur fort är v1000 i kilometer i timmen? = 3.6 ± 0.01 km/h
+~~~
+~~~rap This takes too long. Make it finish within 3 seconds, without changing the points. ¦ Det här tar för lång tid. Få det klart inom 3 sekunder, utan att ändra punkterna.
+@point pA 1500 600 700
+@goal Goes to `pA` ¦ Går till `pA` :: via 1500 600 700
+@goal Finishes in `pHome` ¦ Slutar i `pHome` :: tcp 1400 0 900
+@goal At most 3 seconds ¦ Högst 3 sekunder :: time 3
+MoveL pA, v200, fine, tVacuum;
+MoveL pHome, v200, fine, tVacuum;
+--- solution
+MoveL pA, v1000, fine, tVacuum;
+MoveL pHome, v1000, fine, tVacuum;
+~~~
+? The speed is doubled. Is the time always halved? ¦ Farten fördubblas. Halveras alltid tiden?
+- Yes ¦ Ja
++ No, starting and stopping also take time ¦ Nej, start och stopp tar också tid
+= On short distances the robot never reaches full speed. ¦ På korta sträckor når roboten aldrig full fart.
+## draw-a-square | Draw a square in the air ¦ Rita en kvadrat i luften
+A square has four sides but needs **five** points in the program: the start, three corners and the start again. ¦ En kvadrat har fyra sidor men behöver **fem** punkter i programmet: starten, tre hörn och starten igen.
+~~~rap Draw a square with 400 mm sides. Begin in `pCorner`, go left, forward, right and back. ¦ Rita en kvadrat med 400 mm sida. Börja i `pCorner`, gå åt vänster, framåt, åt höger och tillbaka.
+@point pCorner 1400 -200 500
+@goal The left corner ¦ Vänstra hörnet :: via 1400 200 500
+@goal The far left corner ¦ Bortre vänstra hörnet :: via 1800 200 500
+@goal The far right corner ¦ Bortre högra hörnet :: via 1800 -200 500
+@goal The square is closed ¦ Kvadraten är sluten :: tcp 1400 -200 500
+@goal Only straight lines after the first point ¦ Bara raka linjer efter första punkten :: code MoveL.*MoveL.*MoveL.*MoveL
+MoveJ pCorner, v1000, fine, tVacuum;
+MoveL Offs(pCorner,0,400,0), v500, fine, tVacuum;
+--- solution
+MoveJ pCorner, v1000, fine, tVacuum;
+MoveL Offs(pCorner,0,400,0), v500, fine, tVacuum;
+MoveL Offs(pCorner,400,400,0), v500, fine, tVacuum;
+MoveL Offs(pCorner,400,0,0), v500, fine, tVacuum;
+MoveL pCorner, v500, fine, tVacuum;
+~~~
+? Why are all corners written from pCorner? ¦ Varför skrivs alla hörn utifrån pCorner?
++ If pCorner moves, the whole square follows ¦ Om pCorner flyttas följer hela kvadraten med
+- It is faster to run ¦ Det går fortare att köra
+= One point to measure instead of four. ¦ En punkt att mäta i stället för fyra.
+## fine-or-zone | Stop, or round the corner ¦ Stanna, eller runda hörnet
+`fine` stops exactly in the point. `z50` begins to turn when 50 mm remain, like a car that cuts a corner. It is smoother and faster. ¦ `fine` stannar exakt i punkten. `z50` börjar svänga när 50 mm är kvar, som en bil som genar i en kurva. Det är mjukare och snabbare.
+~~~rap The middle points are only on the way. Let the robot fly past them with `z100`, and stop only at the end. ¦ Punkterna i mitten är bara på vägen. Låt roboten flyga förbi dem med `z100` och stanna bara i slutet.
+@point p10 1400 600 900
+@point p20 1900 600 900
+@point p30 1900 -600 900
+@point p40 1400 -600 900
+@goal Passes near `p20` ¦ Passerar nära `p20` :: via 1900 600 900 80
+@goal Stops exactly in `p40` ¦ Stannar exakt i `p40` :: tcp 1400 -600 900
+@goal At most 3.7 seconds ¦ Högst 3,7 sekunder :: time 3.7
+MoveL p10, v1000, fine, tVacuum;
+MoveL p20, v1000, fine, tVacuum;
+MoveL p30, v1000, fine, tVacuum;
+MoveL p40, v1000, fine, tVacuum;
+--- solution
+MoveL p10, v1000, z100, tVacuum;
+MoveL p20, v1000, z100, tVacuum;
+MoveL p30, v1000, z100, tVacuum;
+MoveL p40, v1000, fine, tVacuum;
+~~~
+? Where must you use fine? ¦ Var måste du använda fine?
+- Everywhere, to be safe ¦ Överallt, för säkerhets skull
++ Where something happens, such as gripping a part ¦ Där något händer, till exempel att gripa en del
+= The rest of the time you win seconds with a zone. ¦ Resten av tiden vinner du sekunder med en zon.
+## draw-an-arc | Draw an arc ¦ Rita en båge
+`MoveC` needs **two** points: one that the arc passes and one where it ends. The start is where the robot already is. ¦ `MoveC` behöver **två** punkter: en som bågen passerar och en där den slutar. Starten är där roboten redan står.
+~~~rap Make a whole circle from two arcs. The first half is ready. ¦ Gör en hel cirkel av två bågar. Första halvan är klar.
+@point pMid 1500 0 500
+@goal Passes the left side ¦ Passerar vänstra sidan :: via 1500 300 500
+@goal Passes the right side ¦ Passerar högra sidan :: via 1500 -300 500
+@goal Finishes where the circle began ¦ Slutar där cirkeln började :: tcp 1200 0 500
+MoveJ Offs(pMid,-300,0,0), v1000, fine, tVacuum;
+MoveC Offs(pMid,0,300,0), Offs(pMid,300,0,0), v500, z10, tVacuum;
+--- solution
+MoveJ Offs(pMid,-300,0,0), v1000, fine, tVacuum;
+MoveC Offs(pMid,0,300,0), Offs(pMid,300,0,0), v500, z10, tVacuum;
+MoveC Offs(pMid,0,-300,0), Offs(pMid,-300,0,0), v500, fine, tVacuum;
+~~~
+? Why can a whole circle not be made with one MoveC? ¦ Varför går det inte att göra en hel cirkel med en MoveC?
+- The robot becomes dizzy ¦ Roboten blir yr
++ Start and end would be the same point, and then there are endless circles through two points ¦ Start och slut skulle vara samma punkt, och då finns det oändligt många cirklar genom två punkter
+= Three different points decide one circle. ¦ Tre olika punkter bestämmer en cirkel.

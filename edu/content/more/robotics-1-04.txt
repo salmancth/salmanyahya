@@ -1,0 +1,281 @@
++++ Build your own ¦ Bygg eget
+## cardboard-arm | An arm of cardboard ¦ En arm av kartong
+You understand an arm best when you have made one. Young builders: use the scissors together with an adult. ¦ Man förstår en arm bäst när man har gjort en. Unga byggare: använd saxen tillsammans med en vuxen.
+~~~do You need stiff cardboard, paper fasteners, string and tape ¦ Du behöver styv kartong, påsnitar, snöre och tejp
+- Cut two links, 15 and 12 cm long, and a base ¦ Klipp två länkar, 15 och 12 cm långa, och en fot
+- Join them with paper fasteners so that they turn easily ¦ Sätt ihop dem med påsnitar så att de vrids lätt
+- Lay the arm on squared paper and mark everywhere the tip can reach ¦ Lägg armen på rutat papper och markera alla ställen spetsen kan nå
+- Tape a string along the arm and pull it. Which way does the elbow bend? ¦ Tejpa ett snöre längs armen och dra. Åt vilket håll böjs armbågen?
+- Reach the same point in two ways: elbow up and elbow down ¦ Nå samma punkt på två sätt: armbågen upp och armbågen ner
+~~~
+~~~calc
+Links of 15 and 12 cm. How far does the arm reach at most? ¦ Länkar på 15 och 12 cm. Hur långt når armen som mest? = 27 ± 0 cm
+How close to the base can the tip come, if the elbow folds completely? ¦ Hur nära foten kan spetsen komma, om armbågen viks helt? = 3 ± 0 cm
+~~~
+? What is the area that the tip can reach called? ¦ Vad kallas området som spetsen kan nå?
++ The workspace ¦ Arbetsområdet
+- The workshop ¦ Verkstaden
+= Seen from above it is a ring, not a full circle. ¦ Uppifrån är det en ring, inte en hel cirkel.
+## first-electronics | A first robot with a microcontroller ¦ En första robot med mikrokontroller
+A **microcontroller** is a small computer that reads sensors and controls motors. The BBC micro:bit, Arduino and Raspberry Pi Pico cost little and can be programmed at home. ¦ En **mikrokontroller** är en liten dator som läser givare och styr motorer. BBC micro:bit, Arduino och Raspberry Pi Pico kostar lite och går att programmera hemma.
+```
+from microbit import *
+
+while True:
+    if button_a.is_pressed():
+        pin0.write_digital(1)     # LED on ¦ lysdiod på
+    else:
+        pin0.write_digital(0)
+```
+~~~order Make a lamp light up safely. ¦ Få en lampa att lysa på ett säkert sätt.
+Draw how it should be connected ¦ Rita hur det ska kopplas
+Connect with the power off, with a resistor in series with the LED ¦ Koppla med strömmen av, med ett motstånd i serie med lysdioden
+Let somebody compare with the drawing ¦ Låt någon jämföra med ritningen
+Connect the USB cable ¦ Anslut USB-kabeln
+Send over the program and test ¦ Skicka över programmet och prova
+~~~
+? Why must a motor not be connected straight to a pin on the board? ¦ Varför får en motor inte kopplas direkt till ett stift på kortet?
+- It looks untidy ¦ Det ser stökigt ut
++ The motor takes far more current than the pin can handle ¦ Motorn drar mycket mer ström än stiftet klarar
+= Use a motor driver board between them, with its own battery. ¦ Använd ett drivkort emellan, med eget batteri.
+## line-follower | Follow a line ¦ Följ en linje
+The first robot many people build follows a black line. Two light sensors look at the floor, one on each side of the line. ¦ Den första roboten många bygger följer en svart linje. Två ljusgivare tittar på golvet, en på var sida om linjen.
+~~~py `steer(left, right)`: each value is `True` if that sensor sees black. Return `"left"`, `"right"`, `"forward"` or `"stop"`. If the **left** sensor sees black the robot has drifted to the right and must turn left. Both black means stop. ¦ `steer(left, right)`: varje värde är `True` om givaren ser svart. Returnera `"left"`, `"right"`, `"forward"` eller `"stop"`. Ser den **vänstra** svart har roboten glidit åt höger och ska svänga vänster. Båda svarta betyder stopp.
+def steer(left, right):
+    return "forward"
+
+for l, r in ((False, False), (True, False), (False, True), (True, True)):
+    print(l, r, steer(l, r))
+--- check
+EQ('steer(False, False)', 'forward')
+EQ('steer(True, False)', 'left')
+EQ('steer(False, True)', 'right')
+EQ('steer(True, True)', 'stop')
+--- solution
+def steer(left, right):
+    if left and right:
+        return "stop"
+    if left:
+        return "left"
+    if right:
+        return "right"
+    return "forward"
+
+for l, r in ((False, False), (True, False), (False, True), (True, True)):
+    print(l, r, steer(l, r))
+~~~
+? The robot wobbles from side to side along the line. What helps? ¦ Roboten vinglar fram och tillbaka längs linjen. Vad hjälper?
++ Turn a little when it is a little wrong, and more when it is very wrong ¦ Sväng lite när det är lite fel, och mer när det är mycket fel
+- Drive faster ¦ Kör fortare
+= It is called proportional control, and you meet it again at the advanced level. ¦ Det kallas proportionell reglering, och du möter den igen på avancerad nivå.
+## robot-maze | Out of the maze ¦ Ut ur labyrinten
+The rule **keep your left hand on the wall** leads out of many mazes. A robot can do the same: try left first, then straight on, then right, and last turn around. ¦ Regeln **håll vänster hand på väggen** leder ut ur många labyrinter. En robot kan göra likadant: prova vänster först, sedan rakt fram, sedan höger, och sist vända.
+~~~py `choose(left, front, right)`: `True` means that the way is free. Return `"left"`, `"front"`, `"right"` or `"back"` according to the rule. ¦ `choose(left, front, right)`: `True` betyder att vägen är fri. Returnera `"left"`, `"front"`, `"right"` eller `"back"` enligt regeln.
+def choose(left, front, right):
+    if front:
+        return "front"
+    return "back"
+
+print(choose(True, True, False))
+--- check
+EQ('choose(True, True, True)', 'left')
+EQ('choose(False, True, True)', 'front')
+EQ('choose(False, False, True)', 'right')
+EQ('choose(False, False, False)', 'back')
+--- solution
+def choose(left, front, right):
+    if left:
+        return "left"
+    if front:
+        return "front"
+    if right:
+        return "right"
+    return "back"
+
+print(choose(True, True, False))
+~~~
+? In which maze does the rule fail? ¦ I vilken labyrint fungerar regeln inte?
+- In a large one ¦ I en stor
++ When you begin beside a wall that is an island, not connected to the outer wall ¦ När du börjar vid en vägg som är en ö, utan kontakt med ytterväggen
+= Then you walk around the island for ever. Remember where you have been, and you get out. ¦ Då går du runt ön för evigt. Kom ihåg var du har varit, så kommer du ut.
+## three-d-print-parts | Make your own parts ¦ Gör egna delar
+A **3D printer** builds layer by layer from plastic. It is good for grippers, holders and covers, and an idea in the morning can be a part in the afternoon. ¦ En **3D-skrivare** bygger lager för lager av plast. Den är bra till gripdon, hållare och kåpor, och en idé på morgonen kan vara en del på eftermiddagen.
+~~~order From idea to finished part. ¦ Från idé till färdig del.
+Measure the thing that the part should fit ¦ Mät saken som delen ska passa till
+Draw the part in a CAD program ¦ Rita delen i ett CAD-program
+Turn it into layers in a slicer program ¦ Dela upp den i lager i ett slicerprogram
+Print a small test piece of the fit ¦ Skriv ut en liten provbit av passningen
+Change the measurements and print the whole part ¦ Ändra måtten och skriv ut hela delen
+~~~
+? The hook breaks between two layers. What should you change first? ¦ Kroken går av mellan två lager. Vad ändrar du först?
+- The colour ¦ Färgen
++ Lay the part down in another direction, so that the force goes along the layers ¦ Vänd delen åt ett annat håll, så att kraften går längs lagren
+= Printed parts are weakest between the layers, like a pile of papers. ¦ Utskrivna delar är svagast mellan lagren, som en bunt papper.
+## robot-diary | Keep a robot diary ¦ För en robotdagbok
+Engineers write down what they try. A month later you do not remember why the arm became 14 cm. ¦ Ingenjörer skriver ner vad de provar. En månad senare minns du inte varför armen blev 14 cm.
+~~~do Start your own diary ¦ Börja din egen dagbok
+- Write the date, what you wanted, what you did and what happened ¦ Skriv datum, vad du ville, vad du gjorde och vad som hände
+- Take a picture before you change anything ¦ Ta en bild innan du ändrar något
+- Change one thing at a time, and write it down ¦ Ändra en sak i taget, och skriv upp den
+- Finish with what you will try next time ¦ Avsluta med vad du ska prova nästa gång
+~~~
+~~~sort Useful note | Says too little ¦ Användbar anteckning | Säger för lite
+Longer arm (14 to 16 cm): reached the cup but shook ¦ Längre arm (14 till 16 cm): nådde muggen men skakade = 1
+It did not work ¦ Det gick inte = 2
+Battery 7.1 V: robot turned to the left. 8.2 V: straight ¦ Batteri 7,1 V: roboten drog åt vänster. 8,2 V: rakt = 1
+Better today ¦ Bättre idag = 2
+~~~
+? Something that failed: should it be in the diary? ¦ Något som misslyckades: ska det vara med i dagboken?
++ Yes, then you do not need to try it again ¦ Ja, då behöver du inte prova det igen
+- No, only what worked ¦ Nej, bara det som fungerade
+= A failure that is written down is knowledge. ¦ Ett misslyckande som är nedskrivet är kunskap.
+## robot-clubs | Learn together with others ¦ Lär dig tillsammans med andra
+Robotics is more fun together. **FIRST LEGO League** is a competition for schoolchildren in many countries. Libraries, makerspaces and study associations often have tools and courses. ¦ Robotik är roligare tillsammans. **FIRST LEGO League** är en tävling för skolelever i många länder. Bibliotek, makerspaces och studieförbund har ofta verktyg och kurser.
+~~~sort Mechanics | Electronics | Programming | Leading the team ¦ Mekanik | Elektronik | Programmering | Leda laget
+Makes sure that everybody gets to try ¦ Ser till att alla får prova = 4
+Builds a stronger gripper ¦ Bygger ett starkare gripdon = 1
+Finds a loose cable ¦ Hittar en lös kabel = 2
+Writes the routine that finds the wall ¦ Skriver rutinen som hittar väggen = 3
+~~~
+? The robot failed at the competition. What is best to do right after? ¦ Roboten misslyckades på tävlingen. Vad är bäst att göra direkt efteråt?
+- Find out whose fault it was ¦ Ta reda på vems fel det var
++ Write down exactly what happened and what you want to test ¦ Skriva ner exakt vad som hände och vad ni vill prova
+= Look for the cause, not for a person. It is the same at work. ¦ Leta efter orsaken, inte efter en person. Det är likadant på jobbet.
++++ Safe with robots ¦ Säker med robotar
+## danger-zone | Where is it dangerous? ¦ Var är det farligt?
+An industrial robot can weigh a tonne and move faster than you can react. The dangerous area is not only where the arm is **now**, but everywhere it **can** be, with tool and part. ¦ En industrirobot kan väga ett ton och röra sig snabbare än du hinner reagera. Det farliga området är inte bara där armen är **nu**, utan överallt där den **kan** vara, med verktyg och del.
+~~~calc
+The arm reaches 2.5 m, the tool is 0.4 m and the part 0.6 m. How far from the base can something hit you? ¦ Armen når 2,5 m, verktyget är 0,4 m och delen 0,6 m. Hur långt från foten kan något träffa dig? = 3.5 ± 0 m
+The tool moves at 2 m/s. You need half a second to react. How far does it get? ¦ Verktyget rör sig 2 m/s. Du behöver en halv sekund för att reagera. Hur långt hinner det? = 1 ± 0 m
+~~~
+? What are the classic injuries around machines? ¦ Vilka är de klassiska skadorna vid maskiner?
++ Being hit, crushed, caught and hit by things that are thrown ¦ Att bli träffad, klämd, fast eller träffad av saker som kastas
+- Getting tired and bored ¦ Att bli trött och uttråkad
+= Being crushed between the robot and something fixed is the worst. ¦ Att klämmas mellan roboten och något fast är värst.
+## stop-buttons | Stop in the right way ¦ Stoppa på rätt sätt
+| Stop | When | ¦ | Stopp | När |
+| Normal stop | the work is finished, or you want to change something | ¦ | Vanligt stopp | arbetet är klart, eller du vill ändra något |
+| Emergency stop, red on yellow | somebody is in danger, or about to be | ¦ | Nödstopp, rött på gult | någon är i fara, eller håller på att bli det |
+| Main switch, locked | somebody will be inside the machine | ¦ | Huvudbrytare, låst | någon ska vara inne i maskinen |
+~~~sort Normal stop | Emergency stop | Locked main switch ¦ Vanligt stopp | Nödstopp | Låst huvudbrytare
+Lunch break ¦ Lunchrast = 1
+A sleeve has got caught ¦ En ärm har fastnat = 2
+Changing a motor in the arm ¦ Byta en motor i armen = 3
+A person steps into the danger zone ¦ En person går in i riskområdet = 2
+~~~
+? You pressed the emergency stop and it was not needed. Was it wrong? ¦ Du tryckte på nödstoppet och det behövdes inte. Var det fel?
+- Yes, it costs money ¦ Ja, det kostar pengar
++ No, press if you are unsure ¦ Nej, tryck om du är osäker
+= Nobody should ever have to hesitate. ¦ Ingen ska någonsin behöva tveka.
+## fences-and-light | Fences, gates and light ¦ Stängsel, grindar och ljus
+A **fence** keeps people out. A **gate switch** stops the robot when the gate is opened. A **light curtain** stops it when somebody breaks the light beams. ¦ Ett **stängsel** håller människor ute. En **grindbrytare** stoppar roboten när grinden öppnas. En **ljusridå** stoppar den när någon bryter ljusstrålarna.
+~~~sort Fence | Gate switch | Light curtain ¦ Stängsel | Grindbrytare | Ljusridå
+Parts must be put in by hand every minute ¦ Delar ska läggas in för hand varje minut = 3
+Nobody ever needs to get in on this side ¦ Ingen behöver någonsin in på den här sidan = 1
+The service technician goes in once a week ¦ Serviceteknikern går in en gång i veckan = 2
+The tool can throw sparks ¦ Verktyget kan kasta gnistor = 1
+~~~
+? Somebody has taped over the gate switch to save time. What do you do? ¦ Någon har tejpat över grindbrytaren för att spara tid. Vad gör du?
+- Use the same trick ¦ Använder samma knep
++ Stop the robot and tell the person responsible ¦ Stoppar roboten och berättar för den ansvariga
+= Most serious accidents happen when a protection has been bypassed. ¦ De flesta allvarliga olyckor sker när ett skydd har kringgåtts.
+## robots-at-home | Robots at home ¦ Robotar hemma
+Even small robots have sharp, hot or curious parts. A robot lawn mower has knives. A vacuum robot with a camera has eyes in your home. ¦ Även små robotar har vassa, heta eller nyfikna delar. En robotgräsklippare har knivar. En dammsugarrobot med kamera har ögon i ditt hem.
+~~~sort Wise | Unwise ¦ Klokt | Oklokt
+Run the robot mower only when children and pets are indoors ¦ Köra robotklipparen bara när barn och djur är inne = 1
+Mow at night, when hedgehogs are out ¦ Klippa på natten, när igelkottarna är ute = 2
+Change the password for the robot's app ¦ Byta lösenord i robotens app = 1
+Lift it with the knives turning ¦ Lyfta den medan knivarna går = 2
+Read what happens to the pictures it takes ¦ Läsa vad som händer med bilderna den tar = 1
+~~~
+? The vacuum robot makes a map of your home. Is that a problem? ¦ Dammsugarroboten gör en karta över ditt hem. Är det ett problem?
++ It depends on where the map is saved and who can see it ¦ Det beror på var kartan sparas och vem som kan se den
+- Never ¦ Aldrig
+= Look for a model that works without the cloud if you want to be sure. ¦ Leta efter en modell som fungerar utan molnet om du vill vara säker.
+## case-dropped-box | Case: the box that fell ¦ Fall: lådan som föll
+Every tenth box falls halfway. It happens only in the afternoon. ¦ Var tionde låda faller halvvägs. Det händer bara på eftermiddagen.
+~~~order In which order do you investigate? ¦ I vilken ordning undersöker du?
+Stop, and make sure that nobody is under the boxes ¦ Stoppa, och se till att ingen är under lådorna
+Look: how does it fall, and what do the boxes have in common? ¦ Titta: hur faller den, och vad har lådorna gemensamt?
+Measure the vacuum in the morning and in the afternoon ¦ Mät vakuumet på morgonen och på eftermiddagen
+Change the worn suction cups ¦ Byt de slitna sugkopparna
+Run 50 boxes and write down the result ¦ Kör 50 lådor och skriv ner resultatet
+~~~
+? What was a good clue in the text? ¦ Vad var en bra ledtråd i texten?
++ Only in the afternoon: something changes during the day ¦ Bara på eftermiddagen: något ändras under dagen
+- That it is a box ¦ Att det är en låda
+= Dust, heat or another product. Ask what is different when it goes wrong. ¦ Damm, värme eller en annan produkt. Fråga vad som är annorlunda när det går fel.
+## case-robot-kitchen | Case: a robot in the kitchen ¦ Fall: en robot i köket
+You are to help a school kitchen that wants to have a robot. What do you ask first? ¦ Du ska hjälpa ett skolkök som vill ha en robot. Vad frågar du först?
+~~~sort Ask first | Can wait ¦ Fråga först | Kan vänta
+Which work is heaviest for the staff? ¦ Vilket arbete är tyngst för personalen? = 1
+What colour should the robot be? ¦ Vilken färg ska roboten ha? = 2
+How many portions a day, and are they the same? ¦ Hur många portioner om dagen, och är de likadana? = 1
+How is it cleaned? ¦ Hur görs den ren? = 1
+What should it be called? ¦ Vad ska den heta? = 2
+~~~
+~~~do Make a suggestion on one page ¦ Gör ett förslag på en sida
+- Draw the kitchen from above, with people and robot ¦ Rita köket uppifrån, med människor och robot
+- Choose **one** task and describe it step by step ¦ Välj **en** uppgift och beskriv den steg för steg
+- Write three things that can go wrong and what happens then ¦ Skriv tre saker som kan gå fel och vad som händer då
+- Decide how you will see whether it was a good idea ¦ Bestäm hur du ska se om det var en bra idé
+~~~
+? Those who work there are worried. What is wise? ¦ De som arbetar där är oroliga. Vad är klokt?
+- Say nothing until the robot arrives ¦ Säga inget förrän roboten kommer
++ Ask them, they know the work best ¦ Fråga dem, de kan arbetet bäst
+= Robots that nobody wants are left standing in a corner. ¦ Robotar som ingen vill ha blir stående i ett hörn.
+## start-level-robot | Final task: build the tower ¦ Slutuppgift: bygg tornet
+Now you use everything: points, a loop, a routine and thinking before you write. ¦ Nu använder du allt: punkter, en slinga, en rutin och att tänka innan du skriver.
+~~~rap Build a tower of all three boxes in `pTower`. The routine `Take` picks up. Write `Put` yourself and use the loop's number for the height. ¦ Bygg ett torn av alla tre lådorna i `pTower`. Rutinen `Take` hämtar. Skriv `Put` själv och använd slingans tal till höjden.
+@point pPick 2000 -400 200
+@point pTower 1200 0 200
+@box A 2000 -400
+@box B 2000 0
+@box C 2000 400
+@goal First box ¦ Första lådan :: at A 1200 0 0
+@goal Second box ¦ Andra lådan :: at B 1200 0 200
+@goal Third box ¦ Tredje lådan :: at C 1200 0 400
+@goal Home at the end ¦ Hemma i slutet :: tcp 1400 0 900
+PROC main()
+  FOR i FROM 0 TO 2 DO
+    Take Offs(pPick,0,i*400,0);
+  ENDFOR
+  MoveJ pHome, v2000, fine, tVacuum;
+ENDPROC
+
+PROC Take(robtarget p)
+  MoveJ Offs(p,0,0,500), v2000, z50, tVacuum;
+  MoveL p, v800, fine, tVacuum;
+  Set doVacuum;
+  WaitDI diVacuumOK, 1;
+  MoveL Offs(p,0,0,650), v1500, z50, tVacuum;
+ENDPROC
+--- solution
+PROC main()
+  FOR i FROM 0 TO 2 DO
+    Take Offs(pPick,0,i*400,0);
+    Put Offs(pTower,0,0,i*200);
+  ENDFOR
+  MoveJ pHome, v2000, fine, tVacuum;
+ENDPROC
+
+PROC Take(robtarget p)
+  MoveJ Offs(p,0,0,500), v2000, z50, tVacuum;
+  MoveL p, v800, fine, tVacuum;
+  Set doVacuum;
+  WaitDI diVacuumOK, 1;
+  MoveL Offs(p,0,0,650), v1500, z50, tVacuum;
+ENDPROC
+
+PROC Put(robtarget p)
+  MoveJ Offs(p,0,0,300), v2000, z50, tVacuum;
+  MoveL p, v800, fine, tVacuum;
+  Reset doVacuum;
+  WaitTime 0.2;
+  MoveL Offs(p,0,0,300), v1500, z50, tVacuum;
+ENDPROC
+~~~
+? You can do this now. What is the next step? ¦ Det här kan du nu. Vad är nästa steg?
++ The level Foundation: data, frames, grippers and sensors ¦ Nivån Grund: data, koordinatsystem, gripdon och givare
+- There is no more to learn ¦ Det finns inget mer att lära
+= Well done. This is how real palletising programs are built, only larger. ¦ Bra jobbat. Så här är riktiga palleteringsprogram byggda, bara större.

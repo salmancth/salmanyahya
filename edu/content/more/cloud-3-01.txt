@@ -1,0 +1,332 @@
++++ Terraform in practice ¦ Terraform i praktiken
+## terraform-first-plan | Plan before you change ¦ Planera innan du ändrar
+~~~sh Create a storage account with Terraform. ¦ Skapa ett lagringskonto med Terraform.
+@file /home/student/main.tf
+resource "azurerm_resource_group" "lab" {
+  name     = "lab"
+  location = "swedencentral"
+}
+@cmd terraform init
+Terraform has been successfully initialized!
+@fail terraform plan(?: -out=?\s?\S+)?
+Error: run "terraform init" first
+@cmd terraform plan(?: -out=?\s?\S+)? | after terraform init
+  + azurerm_resource_group.lab will be created
+Plan: 1 to add, 0 to change, 0 to destroy.
+@cmd terraform apply(?: -auto-approve| \S+)? | after terraform plan
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+@goal Fetch the provider: `terraform init` ¦ Hämta providern: `terraform init` :: ran terraform init
+@goal Read what is going to happen: `terraform plan` ¦ Läs vad som ska hända: `terraform plan` :: out 1 to add
+@goal Carry it out ¦ Genomför :: out Apply complete
+@solution
+terraform init
+terraform plan
+terraform apply
+~~~
+? The plan says "1 to destroy" for the database. What do you do? ¦ Planen säger "1 to destroy" för databasen. Vad gör du?
+- Continue, it is only a plan ¦ Fortsätter, det är bara en plan
++ Stop and find out why. Some changes require that a resource is made anew ¦ Stannar och tar reda på varför. Vissa ändringar kräver att en resurs görs om
+= Read especially lines with `-/+` and "forces replacement". ¦ Läs särskilt rader med `-/+` och "forces replacement".
+## terraform-variables | One code, several environments ¦ En kod, flera miljöer
+```
+variable "environment" { type = string }
+variable "size" { type = string, default = "small" }
+
+resource "azurerm_resource_group" "app" {
+  name     = "shop-${var.environment}"
+  location = "swedencentral"
+}
+```
+~~~fill What is the name of the group? ¦ Vad heter gruppen?
+With `-var environment=test` ¦ Med `-var environment=test` = shop-test
+What is the size if nothing is given? ¦ Vilken blir storleken om inget anges? = small
+~~~
+~~~sort In the code | In a variable | In a secret store ¦ I koden | I en variabel | I ett valv
+How the network is built ¦ Hur nätverket är uppbyggt = 1
+Number of servers in test and production ¦ Antal servrar i test och produktion = 2
+The database password ¦ Databasens lösenord = 3
+~~~
+? Why the same code for test and production? ¦ Varför samma kod för test och produktion?
++ Then the test shows what will happen in production ¦ Då visar testet vad som kommer att hända i produktion
+- It is shorter ¦ Det är kortare
+= Differences should be few and visible in the variables. ¦ Skillnader ska vara få och synas i variablerna.
+## terraform-state | The state file ¦ Tillståndsfilen
+Terraform remembers what it has created in a **state file**. It may contain secrets, and two people must not write at the same time. ¦ Terraform minns vad den har skapat i en **tillståndsfil**. Den kan innehålla hemligheter, och två personer får inte skriva samtidigt.
+~~~sort Good | Dangerous ¦ Bra | Farligt
+Remote storage with locking and versions ¦ Fjärrlagring med låsning och versioner = 1
+In Git ¦ I Git = 2
+On one person's laptop ¦ På en persons dator = 2
+Encrypted, with few who can read ¦ Krypterad, med få som kan läsa = 1
+~~~
+~~~sh Somebody else is running. Find out who before you do anything. ¦ Någon annan kör. Ta reda på vem innan du gör något.
+@file /home/student/apply.log
+Acquiring state lock. This may take a few moments...
+Error: Error acquiring the state lock
+  Path:      shop-prod.tfstate
+  Operation: OperationTypeApply
+  Who:       robin@laptop
+  Created:   2026-12-29 09:28:11
+@goal Find the line with `Who` in `apply.log` ¦ Hitta raden med `Who` i `apply.log` :: out robin@laptop
+@goal … and when the lock was created ¦ … och när låset skapades :: out 09:28:11
+@solution
+grep -E "Who|Created" apply.log
+~~~
+? Robin is working right now. What do you do? ¦ Robin arbetar just nu. Vad gör du?
+- Run force-unlock ¦ Kör force-unlock
++ Wait or ask Robin ¦ Vänta eller fråga Robin
+= Force-unlock is only for locks that remain after a crash. ¦ Force-unlock är bara för lås som blivit kvar efter en krasch.
+## drift-in-infrastructure | Somebody clicked in the portal ¦ Någon klickade i portalen
+**Drift** is when reality no longer agrees with the code. ¦ **Drift** är när verkligheten inte längre stämmer med koden.
+~~~py Compare `code` and `real` (name → settings). Return three sorted lists: missing in reality, extra in reality, changed. ¦ Jämför `code` och `real` (namn → inställningar). Returnera tre sorterade listor: saknas i verkligheten, extra i verkligheten, ändrade.
+def drift(code, real):
+    return [], [], []
+
+C = {"web": {"size": "small"}, "db": {"size": "large"}, "queue": {}}
+R = {"web": {"size": "huge"}, "db": {"size": "large"}, "test7": {}}
+print(drift(C, R))
+--- check
+EQ('drift(C, R)', (['queue'], ['test7'], ['web']))
+EQ('drift({}, {})', ([], [], []))
+--- solution
+def drift(code, real):
+    return (sorted(code.keys() - real.keys()), sorted(real.keys() - code.keys()),
+            sorted(n for n in code.keys() & real.keys() if code[n] != real[n]))
+
+C = {"web": {"size": "small"}, "db": {"size": "large"}, "queue": {}}
+R = {"web": {"size": "huge"}, "db": {"size": "large"}, "test7": {}}
+print(drift(C, R))
+~~~
+? Somebody enlarged the web server at night to rescue the service. What next? ¦ Någon förstorade webbservern på natten för att rädda tjänsten. Vad händer sedan?
++ Put the change in the code, otherwise the next apply makes it small again ¦ För in ändringen i koden, annars gör nästa apply den liten igen
+- Nothing ¦ Inget
+= Run a plan every night, and report differences. ¦ Kör en plan varje natt, och rapportera skillnader.
+## terraform-modules | Modules: your own building blocks ¦ Moduler: egna byggklossar
+A **module** gathers resources that belong together, with inputs and outputs. ¦ En **modul** samlar resurser som hör ihop, med indata och utdata.
+~~~sort Make a module | Do not ¦ Gör en modul | Låt bli
+Web app with network, certificate and alarm, used by eight teams ¦ Webbapp med nätverk, certifikat och larm, används av åtta team = 1
+A single resource with all its settings passed on ¦ En enda resurs där alla inställningar skickas vidare = 2
+Something that has only been used once ¦ Något som bara har använts en gång = 2
+~~~
+~~~order Change a shared module. ¦ Ändra en delad modul.
+Make the change in a branch ¦ Gör ändringen i en gren
+Test in an empty environment ¦ Prova i en tom miljö
+Give it a new version number ¦ Ge den ett nytt versionsnummer
+One team upgrades first ¦ Ett team uppgraderar först
+The others upgrade when it suits them ¦ De andra uppgraderar när det passar
+~~~
+? Why should those who use the module state a version? ¦ Varför ska de som använder modulen ange en version?
+- For the look of it ¦ För utseendets skull
++ So that a change does not reach everybody at the same second ¦ Så att en ändring inte når alla samma sekund
+= One mistake in a shared module can stop eight teams. ¦ Ett misstag i en delad modul kan stoppa åtta team.
+## import-existing | Take over what exists ¦ Ta över det som finns
+~~~order Bring a hand-made resource into Terraform. ¦ Ta in en handgjord resurs i Terraform.
+Write the resource in the code ¦ Skriv resursen i koden
+Import it into the state ¦ Importera den till tillståndet
+Run plan and see the differences ¦ Kör plan och se skillnaderna
+Adjust the **code** until the plan is empty ¦ Justera **koden** tills planen är tom
+Stop changing by hand ¦ Sluta ändra för hand
+~~~
+? The plan after the import wants to change six settings. What do you do? ¦ Planen efter importen vill ändra sex inställningar. Vad gör du?
+- Apply ¦ Kör apply
++ Copy the real values into the code first ¦ För in de verkliga värdena i koden först
+= The first apply should do nothing. ¦ Den första apply ska inte göra någonting.
+## policy-as-code | Rules that check themselves ¦ Regler som kontrollerar sig själva
+~~~py Check a plan: every storage must have `public` False, `encrypted` True and a tag `owner`. Return the faults as "name: rule", sorted. ¦ Kontrollera en plan: all lagring ska ha `public` False, `encrypted` True och en etikett `owner`. Returnera felen som "namn: regel", sorterade.
+def check(plan):
+    return []
+
+P = [{"name": "logs", "public": False, "encrypted": True, "tags": {"owner": "ops"}},
+     {"name": "photos", "public": True, "encrypted": True, "tags": {}}]
+print(check(P))
+--- check
+EQ('check(P)', ['photos: owner', 'photos: public'])
+EQ('check([{"name": "x"}])', ['x: encrypted', 'x: owner', 'x: public'])
+EQ('check([])', [])
+--- solution
+def check(plan):
+    faults = []
+    for r in plan:
+        if r.get("public", True):
+            faults.append(r["name"] + ": public")
+        if not r.get("encrypted"):
+            faults.append(r["name"] + ": encrypted")
+        if not r.get("tags", {}).get("owner"):
+            faults.append(r["name"] + ": owner")
+    return sorted(faults)
+
+P = [{"name": "logs", "public": False, "encrypted": True, "tags": {"owner": "ops"}},
+     {"name": "photos", "public": True, "encrypted": True, "tags": {}}]
+print(check(P))
+~~~
+? A missing `public` setting: treat it as safe or unsafe? ¦ Inställningen `public` saknas: räkna den som säker eller osäker?
++ Unsafe, until somebody has said otherwise ¦ Osäker, tills någon har sagt annat
+- Safe ¦ Säker
+= Secure by default: missing information must not open anything. ¦ Säkert som standard: saknad information får inte öppna något.
++++ Pipelines for professionals ¦ Pipelines för proffs
+## pipeline-stages | From commit to customer ¦ Från commit till kund
+~~~order A good order. ¦ En bra ordning.
+Format and quick checks (seconds) ¦ Format och snabba kontroller (sekunder)
+Unit tests ¦ Enhetstester
+Build the image once ¦ Bygg avbilden en gång
+Scan for known vulnerabilities ¦ Sök efter kända sårbarheter
+Install in test and run tests against it ¦ Installera i test och kör tester mot den
+Install **the same image** in production ¦ Installera **samma avbild** i produktion
+Measure and be able to go back ¦ Mät och kunna gå tillbaka
+~~~
+? Why build only once? ¦ Varför bara bygga en gång?
+- It saves electricity ¦ Det sparar el
++ What was tested must be exactly what is installed ¦ Det som testades ska vara exakt det som installeras
+= A new build can get newer packages. ¦ Ett nytt bygge kan få nyare paket.
+## pipeline-file | Read a pipeline ¦ Läs en pipeline
+```
+on: { push: { branches: [main] }, pull_request: {} }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm test
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: ./deploy.sh
+```
+~~~fill Answer from the file. ¦ Svara utifrån filen.
+Which job must be finished before deploy? ¦ Vilket jobb måste vara klart före deploy? = test
+From which branch is anything installed? ¦ Från vilken gren installeras något? = main
+Does deploy run for a pull request? (yes/no) ¦ Körs deploy för en pull request? (ja/nej) = {{no¦nej}}
+~~~
+? Why must a PR from a stranger not have access to the secrets? ¦ Varför får en PR från en främling inte ha tillgång till hemligheterna?
++ The code in the PR could print them or send them away ¦ Koden i PR:en kan skriva ut dem eller skicka iväg dem
+- They are long ¦ De är långa
+= Never run unknown code with production keys. ¦ Kör aldrig okänd kod med produktionens nycklar.
+## fast-pipelines | Faster feedback ¦ Snabbare återkoppling
+~~~py Jobs: name → (minutes, [needs]). Return (total time, the critical path as a list). ¦ Jobb: namn → (minuter, [behöver]). Returnera (totaltid, den kritiska linjen som en lista).
+def critical(jobs):
+    return sum(m for m, n in jobs.values()), list(jobs)
+
+J = {"lint": (1, []), "unit": (4, []), "build": (3, ["lint"]), "e2e": (9, ["build"]), "deploy": (2, ["unit", "e2e"])}
+print(critical(J))
+--- check
+EQ('critical(J)', (15, ['lint', 'build', 'e2e', 'deploy']))
+EQ('critical({"a": (5, [])})', (5, ['a']))
+--- solution
+def critical(jobs):
+    end = {}
+    def finish(name):
+        if name not in end:
+            minutes, needs = jobs[name]
+            before = max((finish(n) for n in needs), default=(0, []), key=lambda e: e[0])
+            end[name] = (before[0] + minutes, before[1] + [name])
+        return end[name]
+    return max((finish(n) for n in jobs), key=lambda e: e[0])
+
+J = {"lint": (1, []), "unit": (4, []), "build": (3, ["lint"]), "e2e": (9, ["build"]), "deploy": (2, ["unit", "e2e"])}
+print(critical(J))
+~~~
+? Which job should you make faster first in the example? ¦ Vilket jobb ska du göra snabbare först i exemplet?
+- unit ¦ unit
++ e2e ¦ e2e
+= `unit` is not on the critical path at all. ¦ `unit` ligger inte alls på den kritiska linjen.
+## keyless-deploy | Install without saved keys ¦ Installera utan sparade nycklar
+With **OIDC** the pipeline proves who it is with a short-lived certificate. The cloud gives access for some minutes. No key needs to be saved. ¦ Med **OIDC** bevisar pipelinen vem den är med ett kortlivat intyg. Molnet ger åtkomst i några minuter. Ingen nyckel behöver sparas.
+~~~order What happens? ¦ Vad händer?
+The pipeline asks its platform for a certificate ¦ Pipelinen ber sin plattform om ett intyg
+It shows the certificate to the cloud ¦ Den visar intyget för molnet
+The cloud checks repository, branch and environment ¦ Molnet kontrollerar repo, gren och miljö
+The cloud gives access that expires ¦ Molnet ger åtkomst som går ut
+The pipeline installs ¦ Pipelinen installerar
+~~~
+? The rule in the cloud says "all repositories in GitHub". What is the danger? ¦ Regeln i molnet säger "alla repon i GitHub". Vad är faran?
++ Anybody with a GitHub account can get in ¦ Vem som helst med ett GitHubkonto kommer in
+- It becomes slow ¦ Det blir långsamt
+= State exactly your repository and your branch. ¦ Ange exakt ditt repo och din gren.
+## canary-releases | One percent first ¦ En procent först
+~~~py Should the canary continue? Compare the share of errors. Return "wait" with fewer than 500 calls in the canary, "back" if its share of errors is more than twice the old one **and** above 1 percent, otherwise "continue". ¦ Ska kanariefågeln fortsätta? Jämför andelen fel. Returnera "wait" vid färre än 500 anrop i kanariefågeln, "back" om dess felandel är mer än dubbelt så hög som den gamla **och** över 1 procent, annars "continue".
+def decide(old_calls, old_errors, new_calls, new_errors):
+    return "continue"
+
+print(decide(100_000, 200, 1000, 30))
+--- check
+EQ('decide(100_000, 200, 1000, 30)', 'back')
+EQ('decide(100_000, 200, 100, 30)', 'wait')
+EQ('decide(100_000, 200, 1000, 5)', 'continue')
+EQ('decide(100_000, 2000, 1000, 30)', 'continue')
+--- solution
+def decide(old_calls, old_errors, new_calls, new_errors):
+    if new_calls < 500:
+        return "wait"
+    old, new = old_errors / old_calls, new_errors / new_calls
+    if new > 2 * old and new > 0.01:
+        return "back"
+    return "continue"
+
+print(decide(100_000, 200, 1000, 30))
+~~~
+~~~sort Rolling | Blue–green | Canary ¦ Rullande | Blå–grön | Kanariefågel
+Replace one server at a time ¦ Byt en server i taget = 1
+Two complete environments, switch all traffic ¦ Två kompletta miljöer, växla all trafik = 2
+A few percent of the users first ¦ Några procent av användarna först = 3
+~~~
+? Why wait for 500 calls? ¦ Varför vänta på 500 anrop?
+- The computer needs rest ¦ Datorn behöver vila
++ With few calls chance decides ¦ Med få anrop avgör slumpen
+= One error in ten calls says very little. ¦ Ett fel på tio anrop säger mycket lite.
+## feature-flags | Turn on without installing ¦ Slå på utan att installera
+~~~py `enabled(flag, user, percent)`: the same user should always get the same answer, and about `percent` of the users should get True. Use sha256 of "flag:user", the first 8 hex digits, modulo 100. ¦ `enabled(flag, user, percent)`: samma användare ska alltid få samma svar, och ungefär `percent` procent ska få True. Använd sha256 av "flag:user", de första 8 hexsiffrorna, modulo 100.
+import hashlib
+
+def enabled(flag, user, percent):
+    return False
+
+print(sum(enabled("new-menu", f"user{i}", 20) for i in range(1000)))
+--- check
+n = sum(enabled('new-menu', f'user{i}', 20) for i in range(5000))
+assert 850 < n < 1150, f'About 1000 of 5000 should get it, now {n}'
+assert not any(enabled('x', str(i), 0) for i in range(200)) and all(enabled('x', str(i), 100) for i in range(200))
+a = {i for i in range(500) if enabled('x', str(i), 10)}; b = {i for i in range(500) if enabled('x', str(i), 30)}
+assert a <= b, 'Those who have the function at 10 percent should keep it at 30'
+--- solution
+import hashlib
+
+def enabled(flag, user, percent):
+    h = hashlib.sha256(f"{flag}:{user}".encode()).hexdigest()
+    return int(h[:8], 16) % 100 < percent
+
+print(sum(enabled("new-menu", f"user{i}", 20) for i in range(1000)))
+~~~
+? A flag has been at 100 percent for a year. What do you do? ¦ En flagga har stått på 100 procent i ett år. Vad gör du?
++ Remove it and the old code ¦ Tar bort den och den gamla koden
+- Leave it ¦ Låter den vara
+= Old flags are traps: somebody can turn them off. ¦ Gamla flaggor är fällor: någon kan slå av dem.
+## supply-chain | What is in your image? ¦ Vad finns i din avbild?
+~~~sh Scan the image and see what must be fixed. ¦ Skanna avbilden och se vad som måste åtgärdas.
+@cmd trivy image (?:--severity \S+ )?shop:1\.4
+shop:1.4 (debian 12)
+libssl3    CVE-2026-0001  CRITICAL  fixed in 3.0.18
+tar        CVE-2026-0002  LOW       no fix
+Total: 2 (LOW: 1, CRITICAL: 1)
+@cmd trivy image (?:--severity \S+ )?shop:1\.5
+shop:1.5 (debian 12)
+tar        CVE-2026-0002  LOW       no fix
+Total: 1 (LOW: 1)
+@goal Scan `shop:1.4`: `trivy image shop:1.4` ¦ Skanna `shop:1.4`: `trivy image shop:1.4` :: out CRITICAL
+@goal Scan the rebuilt `shop:1.5` ¦ Skanna den ombyggda `shop:1.5` :: out Total: 1
+@solution
+trivy image shop:1.4
+trivy image shop:1.5
+~~~
+~~~sort Raises trust | Lowers it ¦ Höjer förtroendet | Sänker det
+A list of all parts (SBOM) ¦ En lista över alla delar (SBOM) = 1
+Signed images ¦ Signerade avbilder = 1
+Packages from an unknown address ¦ Paket från en okänd adress = 2
+Locked versions with checksums ¦ Låsta versioner med kontrollsummor = 1
+~~~
+? The image has not been changed for six months. Can it have become unsafe? ¦ Avbilden har inte ändrats på ett halvår. Kan den ha blivit osäker?
+- No ¦ Nej
++ Yes, new vulnerabilities are found in old code ¦ Ja, nya sårbarheter hittas i gammal kod
+= Rebuild and scan every week. ¦ Bygg om och skanna varje vecka.

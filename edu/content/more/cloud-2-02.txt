@@ -1,0 +1,404 @@
++++ APIs that hold ¦ API:er som håller
+## design-an-api | Design the addresses ¦ Utforma adresserna
+Use **nouns** in the address and let the method be the verb. ¦ Använd **substantiv** i adressen och låt metoden vara verbet.
+~~~sort Good | Rewrite ¦ Bra | Skriv om
+GET /orders/17 = 1
+POST /createOrder = 2
+GET /orders/17/lines = 1
+GET /deleteOrder?id=17 = 2
+PATCH /orders/17 = 1
+~~~
+~~~fill Write method and path. ¦ Skriv metod och sökväg.
+Get all customers ¦ Hämta alla kunder = GET /customers
+Remove customer 5 ¦ Ta bort kund 5 = DELETE /customers/5
+Create a new reading for station 3 ¦ Skapa ett nytt mätvärde för station 3 = POST /stations/3/readings
+~~~
+? Which status suits a successful POST that created something? ¦ Vilken status passar en lyckad POST som skapade något?
++ 201 with the new resource's address ¦ 201 med den nya resursens adress
+- 200 with the text "error: none" ¦ 200 med texten "error: none"
+= Use the codes, so that programs understand without reading the text. ¦ Använd koderna, så att program förstår utan att läsa texten.
+## api-authentication | Who is calling? ¦ Vem anropar?
+| Way | Suits | ¦ | Sätt | Passar |
+| API key | simple service to service | ¦ | API-nyckel | enkel tjänst till tjänst |
+| OAuth 2 / OIDC | users who sign in | ¦ | OAuth 2 / OIDC | användare som loggar in |
+| mTLS | machines with certificates | ¦ | mTLS | maskiner med certifikat |
+~~~sh Call the API with a key from the environment. ¦ Anropa API:et med en nyckel från miljön.
+@cmd curl (?:-s )?https://api\.example\.com/me
+{"error":"unauthorized"}
+@cmd curl (?:-s )?-H "?'?Authorization: Bearer (?!\$).+?'?"? https://api\.example\.com/me
+{"name":"weather-reader","scope":"read"}
+@goal Try without a key ¦ Prova utan nyckel :: out unauthorized
+@goal Send the header `Authorization: Bearer $TOKEN` (first `export TOKEN=demo`) ¦ Skicka headern `Authorization: Bearer $TOKEN` (först `export TOKEN=demo`) :: out weather-reader
+@solution
+curl https://api.example.com/me
+export TOKEN=demo
+curl -H "Authorization: Bearer $TOKEN" https://api.example.com/me
+~~~
+? What does "scope":"read" protect against? ¦ Vad skyddar "scope":"read" mot?
+- Slow answers ¦ Långsamma svar
++ Somebody with a stolen key can only read ¦ Den som har en stulen nyckel kan bara läsa
+= Give every key as little as possible. ¦ Ge varje nyckel så lite som möjligt.
+## pagination | Too much at once ¦ För mycket på en gång
+~~~py `fetch(cursor)` returns `{"items": [...], "next": cursor or None}`. Gather everything, but stop with `RuntimeError` after 1000 pages. ¦ `fetch(cursor)` returnerar `{"items": [...], "next": cursor eller None}`. Hämta allt, men stanna med `RuntimeError` efter 1000 sidor.
+PAGES = {None: {"items": [1, 2], "next": "a"}, "a": {"items": [3], "next": "b"}, "b": {"items": [], "next": None}}
+
+def fetch_all(fetch):
+    return fetch(None)["items"]
+
+print(fetch_all(PAGES.get))
+--- check
+EQ('fetch_all(PAGES.get)', [1, 2, 3])
+RAISES('fetch_all(lambda c: {"items": [1], "next": "x"})', RuntimeError)
+--- solution
+PAGES = {None: {"items": [1, 2], "next": "a"}, "a": {"items": [3], "next": "b"}, "b": {"items": [], "next": None}}
+
+def fetch_all(fetch):
+    items, cursor = [], None
+    for _ in range(1000):
+        page = fetch(cursor)
+        items += page["items"]
+        cursor = page["next"]
+        if cursor is None:
+            return items
+    raise RuntimeError("too many pages")
+
+print(fetch_all(PAGES.get))
+~~~
+? Why a cursor instead of `?page=2`? ¦ Varför en cursor i stället för `?page=2`?
++ If something new is added while you read, nothing is skipped or repeated ¦ Om något nytt läggs till medan du läser hoppas inget över eller upprepas
+- It is shorter ¦ Det är kortare
+= Page numbers move when the list changes. ¦ Sidnummer flyttar sig när listan ändras.
+## retry-with-backoff | Try again, politely ¦ Försök igen, artigt
+~~~py `delays(n, base, cap)`: the waiting times 1, 2, 4 … times base, at most cap. ¦ `delays(n, base, cap)`: väntetiderna 1, 2, 4 … gånger base, högst cap.
+def delays(n, base, cap):
+    return [base] * n
+
+def should_retry(status):
+    return status != 200
+
+print(delays(6, 0.5, 8), should_retry(404))
+--- check
+EQ('delays(6, 0.5, 8)', [0.5, 1.0, 2.0, 4.0, 8, 8])
+EQ('[s for s in (200, 400, 401, 404, 408, 429, 500, 502, 503) if should_retry(s)]', [408, 429, 500, 502, 503])
+--- solution
+def delays(n, base, cap):
+    return [min(cap, base * 2 ** i) for i in range(n)]
+
+def should_retry(status):
+    return status in (408, 429) or status >= 500
+
+print(delays(6, 0.5, 8), should_retry(404))
+~~~
+? A thousand clients lose contact at the same moment and all wait exactly 1, 2, 4 s. What is missing? ¦ Tusen klienter tappar kontakten samtidigt och väntar alla exakt 1, 2, 4 s. Vad saknas?
+- More memory ¦ Mer minne
++ Randomness (jitter), so that they do not all come back at once ¦ Slump (jitter), så att inte alla kommer tillbaka samtidigt
+= Multiply by a random number between 0.5 and 1. ¦ Multiplicera med ett slumptal mellan 0,5 och 1.
+## idempotency-keys | The same payment twice? ¦ Samma betalning två gånger?
+The answer disappeared on the way. Was the order placed? Send a unique **key**, so that the server recognises a repetition. ¦ Svaret försvann på vägen. Blev beställningen gjord? Skicka med en unik **nyckel**, så känner servern igen en upprepning.
+~~~py Write `Shop.order(key, item)`: the first time with a key an order is created (numbers from 1). The same key again gives the **same** number without a new order. ¦ Skriv `Shop.order(key, item)`: första gången med en nyckel skapas en beställning (nummer från 1). Samma nyckel igen ger **samma** nummer utan ny beställning.
+class Shop:
+    def __init__(self):
+        self.orders = []
+    def order(self, key, item):
+        self.orders.append(item)
+        return len(self.orders)
+
+s = Shop()
+print(s.order("k1", "lamp"), s.order("k1", "lamp"), len(s.orders))
+--- check
+s = Shop()
+got = [s.order('k1', 'lamp'), s.order('k1', 'lamp'), s.order('k2', 'lamp')]
+assert got == [1, 1, 2], got
+assert s.orders == ['lamp', 'lamp'], s.orders
+--- solution
+class Shop:
+    def __init__(self):
+        self.orders = []
+        self.done = {}
+    def order(self, key, item):
+        if key not in self.done:
+            self.orders.append(item)
+            self.done[key] = len(self.orders)
+        return self.done[key]
+
+s = Shop()
+print(s.order("k1", "lamp"), s.order("k1", "lamp"), len(s.orders))
+~~~
+? Which of these is idempotent by nature? ¦ Vilken av dessa är idempotent av sig själv?
++ "Set the temperature to 20" ¦ "Sätt temperaturen till 20"
+- "Raise the temperature by 1" ¦ "Höj temperaturen med 1"
+= Doing it twice gives the same result. ¦ Att göra det två gånger ger samma resultat.
+## webhooks | Do not ask, be told ¦ Fråga inte, bli meddelad
+A **webhook** is a call in the other direction: the service calls you when something has happened. Check the **signature**, since the address is open to everyone. ¦ En **webhook** är ett anrop åt andra hållet: tjänsten anropar dig när något har hänt. Kontrollera **signaturen**, eftersom adressen är öppen för alla.
+~~~py Check the signature: HMAC-SHA256 of the body with the secret, as hex. Compare with `hmac.compare_digest`. ¦ Kontrollera signaturen: HMAC-SHA256 av innehållet med hemligheten, som hex. Jämför med `hmac.compare_digest`.
+import hmac, hashlib
+
+def genuine(body, signature, secret):
+    return True
+
+good = hmac.new(b"demo", b'{"paid": 17}', hashlib.sha256).hexdigest()
+print(genuine(b'{"paid": 17}', good, b"demo"), genuine(b'{"paid": 99}', good, b"demo"))
+--- check
+import hmac, hashlib
+g = hmac.new(b'k', b'hello', hashlib.sha256).hexdigest()
+assert genuine(b'hello', g, b'k') is True, 'The right signature should be accepted'
+assert genuine(b'hellO', g, b'k') is False, 'Changed content should be refused'
+assert genuine(b'hello', 'abc', b'k') is False, 'A wrong signature should be refused'
+USES('compare_digest')
+--- solution
+import hmac, hashlib
+
+def genuine(body, signature, secret):
+    want = hmac.new(secret, body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(want, signature)
+
+good = hmac.new(b"demo", b'{"paid": 17}', hashlib.sha256).hexdigest()
+print(genuine(b'{"paid": 17}', good, b"demo"), genuine(b'{"paid": 99}', good, b"demo"))
+~~~
+? Your handler takes 40 seconds, and the sender gives up after 10. What do you do? ¦ Din hantering tar 40 sekunder, och avsändaren ger upp efter 10. Vad gör du?
+- Ask them to wait ¦ Ber dem vänta
++ Put the event in a queue, answer 200 at once and work afterwards ¦ Lägger händelsen i en kö, svarar 200 direkt och arbetar efteråt
+= And handle the same event coming twice. ¦ Och tål att samma händelse kommer två gånger.
+## api-versions | Change without breaking ¦ Ändra utan att förstöra
+~~~sort Does not break clients | Breaks clients ¦ Förstör inte för klienter | Förstör för klienter
+Add a new optional field in the answer ¦ Lägg till ett nytt frivilligt fält i svaret = 1
+Rename `temp` to `temperature` ¦ Byt namn på `temp` till `temperature` = 2
+Make a new field compulsory in the request ¦ Gör ett nytt fält obligatoriskt i anropet = 2
+Add a new address ¦ Lägg till en ny adress = 1
+Change °C to °F ¦ Byt °C mot °F = 2
+~~~
+~~~order Remove an old field in a good way. ¦ Ta bort ett gammalt fält på ett bra sätt.
+Add the new one beside the old ¦ Lägg till det nya bredvid det gamla
+Tell all users, with a date ¦ Berätta för alla användare, med datum
+Measure who still uses the old one ¦ Mät vilka som fortfarande använder det gamla
+Contact those who remain ¦ Kontakta dem som är kvar
+Remove it ¦ Ta bort det
+~~~
+? A client crashes when an unknown field appears. Whose fault is it? ¦ En klient kraschar när ett okänt fält dyker upp. Vems fel är det?
++ The client's: it should ignore what it does not know ¦ Klientens: den ska strunta i det den inte känner till
+- The API's ¦ API:ets
+= Be strict in what you send, generous in what you receive. ¦ Var strikt med det du skickar, generös med det du tar emot.
++++ Databases in practice ¦ Databaser i praktiken
+## first-sql | Ask with SQL ¦ Fråga med SQL
+~~~py Use SQLite, which is in Python. Write the SQL query: name and temp for stations below zero, coldest first. ¦ Använd SQLite, som finns i Python. Skriv SQL-frågan: name och temp för stationer under noll, kallast först.
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE station (id INTEGER PRIMARY KEY, name TEXT, temp REAL);
+INSERT INTO station VALUES (1, 'Boden', -12), (2, 'Lund', 4), (3, 'Umeå', -8);
+""")
+
+SQL = "SELECT * FROM station"
+
+print(db.execute(SQL).fetchall())
+--- check
+EQ('db.execute(SQL).fetchall()', [('Boden', -12.0), ('Umeå', -8.0)])
+--- solution
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE station (id INTEGER PRIMARY KEY, name TEXT, temp REAL);
+INSERT INTO station VALUES (1, 'Boden', -12), (2, 'Lund', 4), (3, 'Umeå', -8);
+""")
+
+SQL = "SELECT name, temp FROM station WHERE temp < 0 ORDER BY temp"
+
+print(db.execute(SQL).fetchall())
+~~~
+? Why avoid `SELECT *` in a program? ¦ Varför undvika `SELECT *` i ett program?
+- It is forbidden ¦ Det är förbjudet
++ It fetches unnecessary data, and breaks when a column is added ¦ Det hämtar onödig data, och går sönder när en kolumn läggs till
+= Name the columns you need. ¦ Nämn de kolumner du behöver.
+## joins-and-groups | Combine tables ¦ Koppla ihop tabeller
+~~~py Write the query: every station's name and number of readings, also stations without readings (0). Sort by name. ¦ Skriv frågan: varje stations namn och antal mätvärden, även stationer utan mätvärden (0). Sortera på namn.
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE station (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE reading (station_id INTEGER, temp REAL);
+INSERT INTO station VALUES (1, 'Boden'), (2, 'Lund'), (3, 'Umeå');
+INSERT INTO reading VALUES (1, -12), (1, -11), (2, 4);
+""")
+
+SQL = """SELECT s.name, count(*) FROM station s
+JOIN reading r ON r.station_id = s.id
+GROUP BY s.name ORDER BY s.name"""
+
+print(db.execute(SQL).fetchall())
+--- check
+EQ('db.execute(SQL).fetchall()', [('Boden', 2), ('Lund', 1), ('Umeå', 0)])
+--- solution
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE station (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE reading (station_id INTEGER, temp REAL);
+INSERT INTO station VALUES (1, 'Boden'), (2, 'Lund'), (3, 'Umeå');
+INSERT INTO reading VALUES (1, -12), (1, -11), (2, 4);
+""")
+
+SQL = """SELECT s.name, count(r.temp) FROM station s
+LEFT JOIN reading r ON r.station_id = s.id
+GROUP BY s.name ORDER BY s.name"""
+
+print(db.execute(SQL).fetchall())
+~~~
+? Which kind of join keeps rows without a match? ¦ Vilken sorts join behåller rader utan träff?
++ LEFT JOIN ¦ LEFT JOIN
+- JOIN ¦ JOIN
+= And `count(r.temp)` does not count the empty ones. ¦ Och `count(r.temp)` räknar inte de tomma.
+## sql-injection-safe | Never glue text into SQL ¦ Klistra aldrig in text i SQL
+~~~py A visitor writes `x' OR '1'='1`. Rewrite with a parameter (`?`) so that only the right customer is found. ¦ En besökare skriver `x' OR '1'='1`. Skriv om med en parameter (`?`) så att bara rätt kund hittas.
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("CREATE TABLE customer (name TEXT); INSERT INTO customer VALUES ('Kim'), ('Robin');")
+
+def find(name):
+    return db.execute(f"SELECT name FROM customer WHERE name = '{name}'").fetchall()
+
+print(find("Kim"), find("x' OR '1'='1"))
+--- check
+EQ('find("Kim")', [('Kim',)])
+EQ('''find("x' OR '1'='1")''', [])
+--- solution
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("CREATE TABLE customer (name TEXT); INSERT INTO customer VALUES ('Kim'), ('Robin');")
+
+def find(name):
+    return db.execute("SELECT name FROM customer WHERE name = ?", (name,)).fetchall()
+
+print(find("Kim"), find("x' OR '1'='1"))
+~~~
+? Is it enough to remove all apostrophes? ¦ Räcker det att ta bort alla apostrofer?
+- Yes ¦ Ja
++ No, there are other ways, and O'Brien can no longer be a customer ¦ Nej, det finns andra vägar, och O'Brien kan inte längre vara kund
+= Parameters solve both. ¦ Parametrar löser båda.
+## indexes | The register at the back of the book ¦ Registret längst bak i boken
+Without an **index** the database reads every row. With one it goes straight there. ¦ Utan **index** läser databasen varje rad. Med ett går den direkt dit.
+~~~py Create an index so that the question no longer scans the whole table. ¦ Skapa ett index så att frågan inte längre läser hela tabellen.
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE reading (station INTEGER, time TEXT, temp REAL)")
+db.executemany("INSERT INTO reading VALUES (?, ?, ?)", [(i % 50, str(i), 1.0) for i in range(5000)])
+
+INDEX = ""
+
+db.execute(INDEX or "SELECT 1")
+plan = db.execute("EXPLAIN QUERY PLAN SELECT temp FROM reading WHERE station = 17 AND time > '4000'").fetchall()
+print(plan[0][-1])
+--- check
+assert 'SEARCH' in plan[0][-1], 'The plan still says: ' + plan[0][-1]
+--- solution
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE reading (station INTEGER, time TEXT, temp REAL)")
+db.executemany("INSERT INTO reading VALUES (?, ?, ?)", [(i % 50, str(i), 1.0) for i in range(5000)])
+
+INDEX = "CREATE INDEX reading_station_time ON reading (station, time)"
+
+db.execute(INDEX or "SELECT 1")
+plan = db.execute("EXPLAIN QUERY PLAN SELECT temp FROM reading WHERE station = 17 AND time > '4000'").fetchall()
+print(plan[0][-1])
+~~~
+? Why not an index on every column? ¦ Varför inte index på varje kolumn?
++ Every write must update them all, and they take space ¦ Varje skrivning måste uppdatera alla, och de tar plats
+- It is not possible ¦ Det går inte
+= Index what you search for, in the order station first, then time. ¦ Indexera det du söker på, i ordningen station först, sedan tid.
+## transactions-cloud | All or nothing ¦ Allt eller inget
+~~~py Move money between two accounts. If the balance is not enough, `ValueError` should be raised and **nothing** be changed. Use `with db:`, which rolls back on error. ¦ Flytta pengar mellan två konton. Räcker saldot inte ska `ValueError` lyftas och **inget** ändras. Använd `with db:`, som rullar tillbaka vid fel.
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("CREATE TABLE account (name TEXT, balance INTEGER); INSERT INTO account VALUES ('A', 100), ('B', 0);")
+
+def move(a, b, amount):
+    db.execute("UPDATE account SET balance = balance + ? WHERE name = ?", (amount, b))
+    db.execute("UPDATE account SET balance = balance - ? WHERE name = ?", (amount, a))
+
+def balances():
+    return dict(db.execute("SELECT name, balance FROM account"))
+
+move("A", "B", 30)
+print(balances())
+--- check
+db.execute("UPDATE account SET balance = CASE name WHEN 'A' THEN 100 ELSE 0 END"); db.commit()
+move('A', 'B', 30)
+assert balances() == {'A': 70, 'B': 30}, balances()
+try:
+    move('A', 'B', 500); assert False, 'Moving 500 should raise ValueError'
+except ValueError: pass
+assert balances() == {'A': 70, 'B': 30}, f'Nothing should have changed: {balances()}'
+--- solution
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("CREATE TABLE account (name TEXT, balance INTEGER); INSERT INTO account VALUES ('A', 100), ('B', 0);")
+
+def move(a, b, amount):
+    with db:
+        db.execute("UPDATE account SET balance = balance + ? WHERE name = ?", (amount, b))
+        db.execute("UPDATE account SET balance = balance - ? WHERE name = ?", (amount, a))
+        if db.execute("SELECT balance FROM account WHERE name = ?", (a,)).fetchone()[0] < 0:
+            raise ValueError("not enough money")
+
+def balances():
+    return dict(db.execute("SELECT name, balance FROM account"))
+
+move("A", "B", 30)
+print(balances())
+~~~
+? The power goes out between the two updates. What does the transaction guarantee? ¦ Strömmen går mellan de två uppdateringarna. Vad garanterar transaktionen?
+- That the power comes back ¦ Att strömmen kommer tillbaka
++ That either both or neither has happened ¦ Att antingen båda eller ingen har hänt
+= Money never disappears halfway. ¦ Pengar försvinner aldrig halvvägs.
+## database-migrations | Change the tables with a plan ¦ Ändra tabeller med en plan
+~~~py Migrations are numbered. Run those that have not been run, in order, and remember them. Return the numbers that were run. ¦ Migreringar är numrerade. Kör de som inte har körts, i ordning, och kom ihåg dem. Returnera numren som kördes.
+import sqlite3
+MIGRATIONS = {1: "CREATE TABLE customer (name TEXT)", 2: "ALTER TABLE customer ADD COLUMN email TEXT", 3: "CREATE INDEX customer_email ON customer (email)"}
+
+def migrate(db):
+    db.execute("CREATE TABLE IF NOT EXISTS migration (number INTEGER PRIMARY KEY)")
+    return []
+
+db = sqlite3.connect(":memory:")
+print(migrate(db), migrate(db))
+--- check
+import sqlite3
+d = sqlite3.connect(':memory:')
+assert migrate(d) == [1, 2, 3], 'The first time all three should be run'
+assert migrate(d) == [], 'The second time none should be run'
+assert [c[1] for c in d.execute('PRAGMA table_info(customer)')] == ['name', 'email']
+--- solution
+import sqlite3
+MIGRATIONS = {1: "CREATE TABLE customer (name TEXT)", 2: "ALTER TABLE customer ADD COLUMN email TEXT", 3: "CREATE INDEX customer_email ON customer (email)"}
+
+def migrate(db):
+    db.execute("CREATE TABLE IF NOT EXISTS migration (number INTEGER PRIMARY KEY)")
+    done = {n for n, in db.execute("SELECT number FROM migration")}
+    new = [n for n in sorted(MIGRATIONS) if n not in done]
+    for n in new:
+        with db:
+            db.execute(MIGRATIONS[n])
+            db.execute("INSERT INTO migration VALUES (?)", (n,))
+    return new
+
+db = sqlite3.connect(":memory:")
+print(migrate(db), migrate(db))
+~~~
+? A migration that has already been run contains a mistake. What do you do? ¦ En migrering som redan har körts innehåller ett fel. Vad gör du?
++ Write a new one that corrects it ¦ Skriver en ny som rättar till det
+- Change the old one ¦ Ändrar den gamla
+= Otherwise different environments get different tables. ¦ Annars får olika miljöer olika tabeller.
+## sql-or-nosql | Which database? ¦ Vilken databas?
+~~~sort Relational | Key–value | Document | Time series ¦ Relationsdatabas | Nyckel–värde | Dokument | Tidsserie
+Orders, customers and payments that belong together ¦ Beställningar, kunder och betalningar som hör ihop = 1
+Who is signed in right now ¦ Vem som är inloggad just nu = 2
+Product descriptions with very different fields ¦ Produktbeskrivningar med mycket olika fält = 3
+Temperature every second from 500 sensors ¦ Temperatur varje sekund från 500 givare = 4
+~~~
+~~~calc
+500 sensors, one value per second, 16 bytes each. How many GB per day (10⁹ bytes)? ¦ 500 givare, ett värde per sekund, 16 byte styck. Hur många GB per dygn (10⁹ byte)? = 0.69 ± 0.01 GB
+~~~
+? You are uncertain. What is a good first choice? ¦ Du är osäker. Vad är ett bra förstaval?
+- The newest one ¦ Den nyaste
++ PostgreSQL: it handles most things, also JSON ¦ PostgreSQL: den klarar det mesta, även JSON
+= Change when you have measured a real problem. ¦ Byt när du har mätt ett verkligt problem.

@@ -1,0 +1,387 @@
++++ Functions and queues ¦ Funktioner och köer
+## serverless-functions | A function in the cloud ¦ En funktion i molnet
+~~~py A function receives an **event** and returns an answer. Write `handler(event)`: read `body` (JSON) with `c`, answer with status 200 and `{"f": …}` rounded to one decimal. On bad input: status 400 and `{"error": "bad input"}`. ¦ En funktion tar emot en **händelse** och returnerar ett svar. Skriv `handler(event)`: läs `body` (JSON) med `c`, svara med status 200 och `{"f": …}` avrundat till en decimal. Vid felaktig indata: status 400 och `{"error": "bad input"}`.
+import json
+
+def handler(event):
+    data = json.loads(event["body"])
+    return {"status": 200, "body": json.dumps({"f": data["c"]})}
+
+print(handler({"body": '{"c": 20}'}))
+--- check
+import json
+def go(b):
+    r = handler({'body': b}); return r['status'], json.loads(r['body'])
+assert go('{"c": 20}') == (200, {'f': 68.0}), go('{"c": 20}')
+assert go('{"c": -40}') == (200, {'f': -40.0})
+for bad in ('', '{}', '{"c": "warm"}', '[1]'):
+    assert go(bad) == (400, {'error': 'bad input'}), f'{bad!r} should give 400'
+--- solution
+import json
+
+def handler(event):
+    try:
+        c = float(json.loads(event["body"])["c"])
+    except (ValueError, KeyError, TypeError):
+        return {"status": 400, "body": json.dumps({"error": "bad input"})}
+    return {"status": 200, "body": json.dumps({"f": round(c * 9 / 5 + 32, 1)})}
+
+print(handler({"body": '{"c": 20}'}))
+~~~
+? Can the function save the visitor's name in a global variable? ¦ Kan funktionen spara besökarens namn i en global variabel?
+- Yes, it is always there ¦ Ja, den finns alltid kvar
++ No: the next call may run on another computer, or see somebody else's data ¦ Nej: nästa anrop kan köras på en annan dator, eller se någon annans data
+= Functions should be stateless. Save in a database. ¦ Funktioner ska vara tillståndslösa. Spara i en databas.
+## cold-starts | The first call is slow ¦ Första anropet är långsamt
+When nobody has called for a while, the function is put to sleep. The next call must start it: a **cold start**. ¦ När ingen har anropat på ett tag läggs funktionen i vila. Nästa anrop måste starta den: en **kallstart**.
+~~~calc
+Cold start 900 ms, warm 40 ms. 2 percent of the calls are cold. Average in ms? ¦ Kallstart 900 ms, varm 40 ms. 2 procent av anropen är kalla. Medelvärde i ms? = 57.2 ± 0.1 ms
+~~~
+~~~sort Shorter cold start | Longer ¦ Kortare kallstart | Längre
+Fewer and smaller packages ¦ Färre och mindre paket = 1
+Load a large model at start ¦ Ladda en stor modell vid start = 2
+Always keep one instance warm ¦ Håll alltid en instans varm = 1
+~~~
+? When does a cold start not matter? ¦ När spelar en kallstart ingen roll?
++ In night jobs and queues, where nobody is waiting ¦ I nattjobb och köer, där ingen väntar
+- For the start page ¦ För startsidan
+= Choose the technology according to who is waiting. ¦ Välj teknik efter vem som väntar.
+## what-a-function-costs | Function or server? ¦ Funktion eller server?
+~~~py Cost per month for a function: calls × 0.000002 kr + calls × seconds × GB × 0.00018 kr. Write `cost(calls, seconds, gb)` rounded to whole kronor. ¦ Kostnad per månad för en funktion: anrop × 0,000002 kr + anrop × sekunder × GB × 0,00018 kr. Skriv `cost(calls, seconds, gb)` avrundat till hela kronor.
+def cost(calls, seconds, gb):
+    return 0
+
+for calls in (100_000, 10_000_000, 100_000_000):
+    print(calls, cost(calls, 0.2, 0.5))
+--- check
+EQ('cost(100_000, 0.2, 0.5)', 2)
+EQ('cost(10_000_000, 0.2, 0.5)', 200)
+EQ('cost(0, 1, 1)', 0)
+--- solution
+def cost(calls, seconds, gb):
+    return round(calls * 0.000002 + calls * seconds * gb * 0.00018)
+
+for calls in (100_000, 10_000_000, 100_000_000):
+    print(calls, cost(calls, 0.2, 0.5))
+~~~
+? A server costs 700 kr a month. When is the function no longer cheapest, in the example? ¦ En server kostar 700 kr i månaden. När är funktionen inte längre billigast, i exemplet?
+- Always ¦ Alltid
++ At about 35 million calls a month ¦ Vid ungefär 35 miljoner anrop i månaden
+= 700 / 0.00002 kr per call. The prices are examples: look up the current ones. ¦ 700 / 0,00002 kr per anrop. Priserna är exempel: slå upp de aktuella.
+## why-queues | A queue evens out ¦ En kö jämnar ut
+~~~py Jobs arrive per minute according to the list, and the worker handles `capacity` per minute. Return the length of the queue after each minute. ¦ Jobb kommer per minut enligt listan, och arbetaren klarar `capacity` per minut. Returnera köns längd efter varje minut.
+def queue(arrivals, capacity):
+    return arrivals
+
+print(queue([5, 30, 0, 0, 2], 10))
+--- check
+EQ('queue([5, 30, 0, 0, 2], 10)', [0, 20, 10, 0, 0])
+EQ('queue([10, 10], 5)', [5, 10])
+EQ('queue([], 5)', [])
+--- solution
+def queue(arrivals, capacity):
+    left, out = 0, []
+    for n in arrivals:
+        left = max(0, left + n - capacity)
+        out.append(left)
+    return out
+
+print(queue([5, 30, 0, 0, 2], 10))
+~~~
+~~~sort Queue suits | Direct answer needed ¦ Kö passar | Direkt svar krävs
+Send a receipt by email ¦ Skicka ett kvitto med mejl = 1
+Show the price of a product ¦ Visa priset på en vara = 2
+Convert a film ¦ Konvertera en film = 1
+Check that the password is right ¦ Kontrollera att lösenordet är rätt = 2
+~~~
+? The queue grows every day and never becomes empty. What does it tell you? ¦ Kön växer varje dag och blir aldrig tom. Vad berättar det?
++ The capacity is too low on average, not only at peaks ¦ Kapaciteten är för låg i snitt, inte bara vid toppar
+- Queues are bad ¦ Köer är dåliga
+= A queue evens out time. It does not create capacity. ¦ En kö jämnar ut tid. Den skapar inte kapacitet.
+## at-least-once | The same message twice ¦ Samma meddelande två gånger
+Most queues promise **at least once**. The receiver must tolerate repetition. ¦ De flesta köer lovar **minst en gång**. Mottagaren måste tåla upprepning.
+~~~py Write `work(messages, handle)`: messages are (id, content). Call `handle` only once per id. If `handle` raises an error, the message should be tried again when it comes back. Return the number that succeeded. ¦ Skriv `work(messages, handle)`: meddelanden är (id, innehåll). Anropa `handle` bara en gång per id. Om `handle` lyfter ett fel ska meddelandet provas igen när det kommer tillbaka. Returnera antalet som lyckades.
+def work(messages, handle):
+    for id, content in messages:
+        handle(content)
+    return len(messages)
+
+sent = []
+print(work([(1, "a"), (2, "b"), (1, "a")], sent.append), sent)
+--- check
+s = []
+assert work([(1, 'a'), (2, 'b'), (1, 'a')], s.append) == 2 and s == ['a', 'b'], s
+state = {'n': 0}; got = []
+def shaky(c):
+    state['n'] += 1
+    if state['n'] == 1: raise ConnectionError()
+    got.append(c)
+assert work([(1, 'a'), (1, 'a')], shaky) == 1 and got == ['a'], f'A failed message should be tried again: {got}'
+--- solution
+def work(messages, handle):
+    done = set()
+    for id, content in messages:
+        if id in done:
+            continue
+        try:
+            handle(content)
+        except Exception:
+            continue
+        done.add(id)
+    return len(done)
+
+sent = []
+print(work([(1, "a"), (2, "b"), (1, "a")], sent.append), sent)
+~~~
+? When should the message be acknowledged (removed from the queue)? ¦ När ska meddelandet kvitteras (tas bort ur kön)?
+- When it is received ¦ När det tas emot
++ When the work is finished ¦ När arbetet är klart
+= Otherwise it disappears if the program crashes in the middle. ¦ Annars försvinner det om programmet kraschar mitt i.
+## dead-letter-queue | Letters that cannot be delivered ¦ Brev som inte går att dela ut
+A faulty message can be tried for ever and block others. After, for example, five attempts it is moved to a **dead letter queue**. ¦ Ett felaktigt meddelande kan provas för evigt och blockera andra. Efter till exempel fem försök flyttas det till en **dead letter queue**.
+~~~py `process(messages, handle, limit)`: try each message at most `limit` times. Return (done, dead) as lists. ¦ `process(messages, handle, limit)`: prova varje meddelande högst `limit` gånger. Returnera (klara, döda) som listor.
+def process(messages, handle, limit):
+    return messages, []
+
+def handle(m):
+    if m == "bad":
+        raise ValueError(m)
+
+print(process(["a", "bad", "b"], handle, 5))
+--- check
+EQ('process(["a", "bad", "b"], handle, 5)', (['a', 'b'], ['bad']))
+n = {'c': 0}
+def later(m):
+    n['c'] += 1
+    if n['c'] < 3: raise ValueError()
+assert process(['x'], later, 5) == (['x'], []) and n['c'] == 3, 'It should be tried until it succeeds'
+n['c'] = -99
+assert process(['x'], later, 5) == ([], ['x']) and n['c'] == -94, 'At most five attempts'
+--- solution
+def process(messages, handle, limit):
+    done, dead = [], []
+    for m in messages:
+        for _ in range(limit):
+            try:
+                handle(m)
+                done.append(m)
+                break
+            except Exception:
+                pass
+        else:
+            dead.append(m)
+    return done, dead
+
+def handle(m):
+    if m == "bad":
+        raise ValueError(m)
+
+print(process(["a", "bad", "b"], handle, 5))
+~~~
+? What must a dead letter queue have? ¦ Vad måste en dead letter queue ha?
++ An alarm and somebody who looks at it ¦ Ett larm och någon som tittar på den
+- More space ¦ Mer plats
+= Otherwise it is only a slow way of losing data. ¦ Annars är den bara ett långsamt sätt att förlora data.
+## scheduled-jobs | Jobs that run by the clock ¦ Jobb som går på klockan
+~~~fill Write the cron expression (minute hour day month weekday). ¦ Skriv cron-uttrycket (minut timme dag månad veckodag).
+Every day at 03:15 ¦ Varje dag 03:15 = 15 3 * * *
+Every fifth minute ¦ Var femte minut = */5 * * * *
+Mondays at 07:00 ¦ Måndagar 07:00 = 0 7 * * 1|0 7 * * MON
+The first of every month at 00:30 ¦ Den första varje månad 00:30 = 30 0 1 * *
+~~~
+~~~sort Report missing | Report too late ¦ Rapporten saknas | Rapporten för sen
+The job never started ¦ Jobbet startade aldrig = 1
+The job usually takes 5 minutes, now 3 hours ¦ Jobbet tar normalt 5 minuter, nu 3 timmar = 2
+~~~
+? How do you notice that a night job has stopped running? ¦ Hur märker du att ett nattjobb har slutat köras?
+- It gives an error ¦ Det ger ett fel
++ With an alarm that goes off when the "I am finished" signal does **not** arrive ¦ Med ett larm som går när signalen "jag är klar" **inte** kommer
+= Silence is not good news. ¦ Tystnad är inte goda nyheter.
++++ Data from machines ¦ Data från maskiner
+## mqtt-in-the-cloud | MQTT: small messages ¦ MQTT: små meddelanden
+Sensors send to a **broker** with a **topic**. `+` stands for one level, `#` for everything below. ¦ Givare skickar till en **broker** med ett **topic**. `+` står för en nivå, `#` för allt nedanför.
+~~~py Write `matches(pattern, topic)`. ¦ Skriv `matches(pattern, topic)`.
+def matches(pattern, topic):
+    return pattern == topic
+
+print(matches("factory/+/temp", "factory/line1/temp"))
+--- check
+EQ('matches("factory/+/temp", "factory/line1/temp")', True)
+EQ('matches("factory/+/temp", "factory/line1/a/temp")', False)
+EQ('matches("factory/#", "factory/line1/a/temp")', True)
+EQ('matches("factory/line1", "factory/line2")', False)
+EQ('matches("factory/+/temp", "factory/line1")', False)
+--- solution
+def matches(pattern, topic):
+    p, t = pattern.split("/"), topic.split("/")
+    for i, part in enumerate(p):
+        if part == "#":
+            return True
+        if i >= len(t) or part not in ("+", t[i]):
+            return False
+    return len(p) == len(t)
+
+print(matches("factory/+/temp", "factory/line1/temp"))
+~~~
+? A sensor disappears suddenly. How do the others find out? ¦ En givare försvinner plötsligt. Hur får de andra veta det?
++ With a last will: a message the broker sends when the connection is lost ¦ Med ett "last will": ett meddelande som brokern skickar när kontakten bryts
+- They cannot ¦ Det går inte
+= Without it an old value looks like a new one. ¦ Utan det ser ett gammalt värde ut som ett nytt.
+## store-and-forward | When the line is broken ¦ När linjen är bruten
+~~~py Write `Sender`: `add(value)` puts in a buffer with room for `size` values (the oldest is thrown), and `flush(send)` sends in order until `send` returns False. What was not sent remains. ¦ Skriv `Sender`: `add(value)` lägger i en buffert med plats för `size` värden (det äldsta kastas), och `flush(send)` skickar i ordning tills `send` returnerar False. Det som inte skickades ligger kvar.
+class Sender:
+    def __init__(self, size):
+        self.buffer = []
+    def add(self, value):
+        self.buffer.append(value)
+    def flush(self, send):
+        self.buffer = []
+
+s = Sender(3)
+for v in (1, 2, 3, 4):
+    s.add(v)
+print(s.buffer)
+--- check
+s = Sender(3)
+for v in (1, 2, 3, 4): s.add(v)
+assert list(s.buffer) == [2, 3, 4], s.buffer
+got = []
+def send(v):
+    if len(got) == 1: return False
+    got.append(v); return True
+s.flush(send)
+assert got == [2] and list(s.buffer) == [3, 4], (got, s.buffer)
+s.flush(lambda v: True)
+assert list(s.buffer) == []
+--- solution
+from collections import deque
+
+class Sender:
+    def __init__(self, size):
+        self.buffer = deque(maxlen=size)
+    def add(self, value):
+        self.buffer.append(value)
+    def flush(self, send):
+        while self.buffer and send(self.buffer[0]):
+            self.buffer.popleft()
+
+s = Sender(3)
+for v in (1, 2, 3, 4):
+    s.add(v)
+print(list(s.buffer))
+~~~
+? What must every value carry with it when it is sent afterwards? ¦ Vad måste varje värde ha med sig när det skickas i efterhand?
+- Nothing ¦ Inget
++ The time when it was **measured** ¦ Tiden då det **mättes**
+= Otherwise an hour of values seem to have been measured in the same second. ¦ Annars ser en timmes värden ut att vara mätta samma sekund.
+## downsampling | A thousand points become ten ¦ Tusen punkter blir tio
+~~~py `per_minute(readings)`: readings are (second, value). Return {minute: (min, mean, max)}, with the mean rounded to one decimal. ¦ `per_minute(readings)`: mätvärden är (sekund, värde). Returnera {minut: (min, medel, max)}, med medelvärdet avrundat till en decimal.
+def per_minute(readings):
+    return {}
+
+print(per_minute([(0, 10), (30, 14), (59, 12), (61, 90)]))
+--- check
+EQ('per_minute([(0, 10), (30, 14), (59, 12), (61, 90)])', {0: (10, 12.0, 14), 1: (90, 90.0, 90)})
+EQ('per_minute([])', {})
+--- solution
+def per_minute(readings):
+    groups = {}
+    for second, value in readings:
+        groups.setdefault(second // 60, []).append(value)
+    return {m: (min(v), round(sum(v) / len(v), 1), max(v)) for m, v in groups.items()}
+
+print(per_minute([(0, 10), (30, 14), (59, 12), (61, 90)]))
+~~~
+? Why save max and not only the mean? ¦ Varför spara max och inte bara medelvärdet?
++ A short, dangerous peak disappears in a mean ¦ En kort, farlig topp försvinner i ett medelvärde
+- It takes less space ¦ Det tar mindre plats
+= Keep raw data for a few weeks and summaries for years. ¦ Spara rådata i några veckor och sammanfattningar i år.
+## units-and-metadata | 42 of what? ¦ 42 av vad?
+~~~sort Useful reading | Missing something ¦ Användbart mätvärde | Saknar något
+{"station":"B2","quantity":"temp","unit":"C","value":4.2,"time":"2026-12-29T08:30:00Z"} = 1
+42 = 2
+{"temp": 4.2} = 2
+{"value": 39.6, "unit": "F"} = 2
+~~~
+~~~py Convert to SI-like base: C stays, F → C, bar → kPa (×100), psi → kPa (×6.895). Return (value rounded to one decimal, unit). Unknown unit: raise `ValueError`. ¦ Gör om till en gemensam enhet: C behålls, F → C, bar → kPa (×100), psi → kPa (×6,895). Returnera (värde avrundat till en decimal, enhet). Okänd enhet: lyft `ValueError`.
+def common(value, unit):
+    return value, unit
+
+print(common(212, "F"), common(6, "bar"))
+--- check
+EQ('common(212, "F")', (100.0, 'C'))
+EQ('common(6, "bar")', (600.0, 'kPa'))
+EQ('common(20, "psi")', (137.9, 'kPa'))
+EQ('common(4.2, "C")', (4.2, 'C'))
+RAISES('common(1, "parsec")', ValueError)
+--- solution
+def common(value, unit):
+    table = {"C": (lambda v: v, "C"), "F": (lambda v: (v - 32) * 5 / 9, "C"),
+             "bar": (lambda v: v * 100, "kPa"), "psi": (lambda v: v * 6.895, "kPa")}
+    if unit not in table:
+        raise ValueError(unit)
+    f, new = table[unit]
+    return round(f(value), 1), new
+
+print(common(212, "F"), common(6, "bar"))
+~~~
+? Why refuse unknown units instead of guessing? ¦ Varför neka okända enheter i stället för att gissa?
+- To be difficult ¦ För att vara besvärlig
++ A wrong value that looks right is worse than none ¦ Ett fel värde som ser rätt ut är värre än inget
+= A space probe has been lost because of mixed units. ¦ En rymdsond har gått förlorad på grund av blandade enheter.
+## dashboards-that-help | A dashboard for somebody ¦ En översikt för någon
+~~~sort Operator, now | Manager, week | Technician, fault-finding ¦ Operatör, nu | Chef, vecka | Tekniker, felsökning
+Is the line running? Large and green or red ¦ Går linjen? Stort och grönt eller rött = 1
+Availability compared with last month ¦ Tillgänglighet jämfört med förra månaden = 2
+Vibration per second around 03:41 ¦ Vibration per sekund runt 03:41 = 3
+~~~
+~~~do Improve a dashboard ¦ Förbättra en översikt
+- Ask a user: which decision do you make with this? ¦ Fråga en användare: vilket beslut tar du med den här?
+- Remove everything that does not affect a decision ¦ Ta bort allt som inte påverkar ett beslut
+- Write units and the time of the latest value ¦ Skriv ut enheter och tiden för senaste värdet
+- Use text and shape too, not only red and green ¦ Använd också text och form, inte bara rött och grönt
+~~~
+? The dashboard shows 21.4 °C and looks normal. The sensor has been dead for two days. What is missing? ¦ Översikten visar 21,4 °C och ser normal ut. Givaren har varit död i två dagar. Vad saknas?
++ The age of the value ¦ Värdets ålder
+- More colours ¦ Fler färger
+= Grey out values that are too old. ¦ Gråa ut värden som är för gamla.
+## alarms-with-hysteresis | Alarms that do not flutter ¦ Larm som inte fladdrar
+~~~py The alarm goes on above `high` and off only below `low`. Return the events as (index, "on"/"off"). ¦ Larmet slås på över `high` och av först under `low`. Returnera händelserna som (index, "on"/"off").
+def alarms(values, high, low):
+    return [(i, "on") for i, v in enumerate(values) if v > high]
+
+print(alarms([70, 81, 79, 82, 78, 74, 90], 80, 75))
+--- check
+EQ('alarms([70, 81, 79, 82, 78, 74, 90], 80, 75)', [(1, 'on'), (5, 'off'), (6, 'on')])
+EQ('alarms([1, 2], 80, 75)', [])
+--- solution
+def alarms(values, high, low):
+    active, out = False, []
+    for i, v in enumerate(values):
+        if not active and v > high:
+            active = True
+            out.append((i, "on"))
+        elif active and v < low:
+            active = False
+            out.append((i, "off"))
+    return out
+
+print(alarms([70, 81, 79, 82, 78, 74, 90], 80, 75))
+~~~
+? What would have happened with only one limit at 80? ¦ Vad hade hänt med bara en gräns vid 80?
+- Nothing ¦ Inget
++ On and off again and again around 80, and soon nobody would care ¦ Av och på om och om igen runt 80, och snart hade ingen brytt sig
+= Too many alarms are as dangerous as none. ¦ För många larm är lika farligt som inga.
+## factory-to-cloud-securely | From the factory to the cloud ¦ Från fabriken till molnet
+~~~order The way of a value. ¦ Värdets väg.
+The sensor sends 4–20 mA to the PLC ¦ Givaren skickar 4–20 mA till PLC:n
+A gateway reads from the PLC over OPC UA ¦ En gateway läser från PLC:n via OPC UA
+The gateway filters and buffers ¦ Gatewayen filtrerar och buffrar
+It connects **outwards** with its own certificate ¦ Den ansluter **utåt** med eget certifikat
+The cloud stores the value and compares with limits ¦ Molnet lagrar värdet och jämför med gränser
+A person sees it and decides ¦ En människa ser det och bestämmer
+~~~
+? The cloud stops working. What must happen in the factory? ¦ Molnet slutar fungera. Vad måste hända i fabriken?
+- It stops ¦ Den stannar
++ Nothing: control and safety are local ¦ Inget: styrning och säkerhet är lokala
+= The cloud is for insight, the PLC for control. ¦ Molnet är för insikt, PLC:n för styrning.

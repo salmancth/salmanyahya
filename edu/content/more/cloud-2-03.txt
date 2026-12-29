@@ -1,0 +1,329 @@
++++ Git in a team ¦ Git i ett team
+## pull-requests | Four eyes ¦ Fyra ögon
+A **pull request** (PR) asks: may my branch be merged? Somebody else reads, asks and approves. ¦ En **pull request** (PR) frågar: får min gren slås ihop? Någon annan läser, frågar och godkänner.
+~~~order From idea to main. ¦ Från idé till main.
+Create a branch from the latest main ¦ Skapa en gren från senaste main
+Commit small steps ¦ Committa små steg
+Push and open a PR with a description ¦ Pusha och öppna en PR med en beskrivning
+Automatic tests run ¦ Automatiska tester körs
+A colleague reviews, and you correct ¦ En kollega granskar, och du rättar
+Merge and remove the branch ¦ Slå ihop och ta bort grenen
+~~~
+~~~sort Easy to review | Difficult to review ¦ Lätt att granska | Svår att granska
+120 lines about one thing ¦ 120 rader om en sak = 1
+3 000 lines, new function and reformatting ¦ 3 000 rader, ny funktion och omformatering = 2
+A picture of before and after ¦ En bild på före och efter = 1
+~~~
+? What is the best comment to give? ¦ Vilken är den bästa kommentaren att ge?
+- "Wrong" ¦ "Fel"
++ "What happens if the list is empty? I think it crashes on line 14" ¦ "Vad händer om listan är tom? Jag tror att den kraschar på rad 14"
+= Review the code, not the person, and be concrete. ¦ Granska koden, inte personen, och var konkret.
+## merge-conflicts | Solve a conflict ¦ Lös en konflikt
+~~~sh Both changed the same line. Correct value: 45. Remove the marks. ¦ Båda ändrade samma rad. Rätt värde: 45. Ta bort markeringarna.
+@file /home/student/config.txt
+unit=C
+<<<<<<< HEAD
+limit=40
+=======
+limit=45
+>>>>>>> feature
+@cmd git status
+both modified: config.txt
+@cmd git add config\.txt | after git status
+@cmd git commit(?: -m .+| --no-edit)? | after git add
+[main 71be20c] Merge branch 'feature'
+@goal See which file has a conflict ¦ Se vilken fil som har en konflikt :: out both modified
+@goal The file contains exactly `unit=C` and `limit=45` ¦ Filen innehåller exakt `unit=C` och `limit=45` :: is config.txt unit=C\nlimit=45
+@goal Finish: `git add config.txt` and `git commit` ¦ Avsluta: `git add config.txt` och `git commit` :: ran git commit
+@solution
+git status
+printf 'unit=C\nlimit=45\n' > config.txt
+git add config.txt
+git commit -m "Merge feature"
+~~~
+? How do you get fewer conflicts? ¦ Hur får du färre konflikter?
++ Small branches that live for a day or two, and fetch main often ¦ Små grenar som lever en dag eller två, och hämta main ofta
+- Work alone ¦ Arbeta ensam
+= Long-lived branches grow apart. ¦ Långlivade grenar växer isär.
+## undo-in-git | Undo in the right way ¦ Ångra på rätt sätt
+~~~sort `git restore` | `git revert` | `git reset --soft HEAD~1`
+Throw away changes in a file that are not committed ¦ Släng ändringar i en fil som inte är committade = 1
+Undo a commit that others have already fetched ¦ Ångra en commit som andra redan har hämtat = 2
+Redo your latest commit, which only exists with you ¦ Gör om din senaste commit, som bara finns hos dig = 3
+~~~
+~~~sh The latest commit broke the site. It is already pushed. ¦ Den senaste committen förstörde sidan. Den är redan pushad.
+@cmd git log --oneline.*
+9c1d0aa Change menu
+4b77e21 Add chart
+@cmd git revert (?:--no-edit )?(?:9c1d0aa|HEAD)(?: --no-edit)?
+[main 0de8812] Revert "Change menu"
+@cmd git push.* | after git revert
+   9c1d0aa..0de8812  main -> main
+@goal Find the commit ¦ Hitta committen :: out 9c1d0aa
+@goal Undo it with a new commit ¦ Ångra den med en ny commit :: ran git revert
+@goal Push ¦ Pusha :: ran git push
+@solution
+git log --oneline
+git revert --no-edit 9c1d0aa
+git push
+~~~
+? Why not `reset` and `push --force`? ¦ Varför inte `reset` och `push --force`?
+- It is slower ¦ Det är långsammare
++ It rewrites history that others already have ¦ Det skriver om historik som andra redan har
+= Revert adds, it does not erase. ¦ Revert lägger till, den suddar inte.
+## find-the-bad-commit | Which change broke it? ¦ Vilken ändring förstörde?
+`git bisect` halves the distance each time: good or bad? ¦ `git bisect` halverar avståndet varje gång: bra eller dåligt?
+~~~py Write the search: `works(i)` is True up to a certain commit and then False. Return the index of the first broken one among 0 … n−1, with at most 20 tests for a million. ¦ Skriv sökningen: `works(i)` är True fram till en viss commit och sedan False. Returnera index för den första trasiga bland 0 … n−1, med högst 20 prov för en miljon.
+def first_broken(n, works):
+    for i in range(n):
+        if not works(i):
+            return i
+
+print(first_broken(100, lambda i: i < 63))
+--- check
+for n, k in ((100, 63), (1, 0), (1000, 1), (1000, 999)):
+    assert first_broken(n, lambda i: i < k) == k, f'n={n}: should be {k}'
+calls = [0]
+def w(i):
+    calls[0] += 1; assert calls[0] <= 20, 'More than 20 tests'
+    return i < 765432
+assert first_broken(1000000, w) == 765432
+--- solution
+def first_broken(n, works):
+    low, high = 0, n - 1
+    while low < high:
+        mid = (low + high) // 2
+        if works(mid):
+            low = mid + 1
+        else:
+            high = mid
+    return low
+
+print(first_broken(100, lambda i: i < 63))
+~~~
+? What is needed for bisect to be useful? ¦ Vad krävs för att bisect ska vara användbart?
++ Small commits that each work ¦ Små commits som var och en fungerar
+- Many branches ¦ Många grenar
+= If a commit contains 40 changes, you know only half. ¦ Om en commit har 40 ändringar vet du bara hälften.
+## release-tags | Versions with meaning ¦ Versioner med mening
+**Semantic versioning**: MAJOR.MINOR.PATCH. Break = major, new = minor, repair = patch. ¦ **Semantisk versionering**: MAJOR.MINOR.PATCH. Förstör = major, nytt = minor, lagning = patch.
+~~~py `bump(version, change)` where change is "break", "feature" or "fix". ¦ `bump(version, change)` där change är "break", "feature" eller "fix".
+def bump(version, change):
+    return version
+
+print(bump("1.4.7", "feature"))
+--- check
+EQ('bump("1.4.7", "feature")', '1.5.0')
+EQ('bump("1.4.7", "fix")', '1.4.8')
+EQ('bump("1.4.7", "break")', '2.0.0')
+EQ('bump("0.9.9", "fix")', '0.9.10')
+--- solution
+def bump(version, change):
+    a, b, c = map(int, version.split("."))
+    if change == "break":
+        a, b, c = a + 1, 0, 0
+    elif change == "feature":
+        b, c = b + 1, 0
+    else:
+        c += 1
+    return f"{a}.{b}.{c}"
+
+print(bump("1.4.7", "feature"))
+~~~
+? Is 1.10.0 newer than 1.9.0? ¦ Är 1.10.0 nyare än 1.9.0?
++ Yes, the parts are compared as numbers ¦ Ja, delarna jämförs som tal
+- No ¦ Nej
+= Sorted as text it goes wrong. ¦ Sorterat som text blir det fel.
+## protect-main | Rules for main ¦ Regler för main
+~~~sort Turn on | Avoid ¦ Slå på | Undvik
+Require a PR and at least one approval ¦ Kräv PR och minst ett godkännande = 1
+Require that the tests are green ¦ Kräv att testerna är gröna = 1
+Allow force push ¦ Tillåt force push = 2
+One shared account for everybody ¦ Ett delat konto för alla = 2
+Scan for secrets when pushing ¦ Sök efter hemligheter vid push = 1
+~~~
+? It is urgent at night, and nobody can approve. What is a good solution? ¦ Det är bråttom på natten, och ingen kan godkänna. Vad är en bra lösning?
+- Turn off the rules for good ¦ Stäng av reglerna för gott
++ An emergency way that is logged and reviewed the next day ¦ En nödväg som loggas och granskas dagen efter
+= Decide on it before it is needed. ¦ Bestäm den innan den behövs.
+## read-me-first | A README that helps ¦ En README som hjälper
+~~~order Good order in a README. ¦ Bra ordning i en README.
+What the project does, in one sentence ¦ Vad projektet gör, i en mening
+How to start it on your own computer ¦ Hur man startar det på sin dator
+How to run the tests ¦ Hur man kör testerna
+How it is put into operation ¦ Hur det driftsätts
+Whom to ask ¦ Vem man frågar
+~~~
+~~~do Test your README ¦ Testa din README
+- Clone the project into a new, empty folder ¦ Klona projektet till en ny, tom mapp
+- Follow only what is written ¦ Följ bara det som står
+- Write down everything that was missing ¦ Skriv upp allt som saknades
+~~~
+? How long should a new colleague need to start the project? ¦ Hur lång tid ska en ny kollega behöva för att starta projektet?
+- A week ¦ En vecka
++ Under an hour, preferably one command ¦ Under en timme, helst ett kommando
+= Every missing step costs the same for each new person. ¦ Varje saknat steg kostar lika mycket för varje ny person.
++++ The cloud from the command line ¦ Molnet från kommandoraden
+## cli-first-look | Where am I signed in? ¦ Var är jag inloggad?
+~~~sh Always check which account and subscription you are in before you change anything. ¦ Kontrollera alltid vilket konto och vilken prenumeration du är i innan du ändrar något.
+@cmd az account show(?: -o table| --output table)?
+Name        State    IsDefault
+production  Enabled  True
+@cmd az account list(?: -o table| --output table)?
+Name        IsDefault
+production  True
+sandbox     False
+@cmd az account set (?:-s|--subscription) sandbox
+@cmd az account show(?: -o table| --output table)? | after account set
+Name     State    IsDefault
+sandbox  Enabled  True
+@goal Where are you now? `az account show -o table` ¦ Var är du nu? `az account show -o table` :: out production
+@goal Change to `sandbox`: `az account set --subscription sandbox` ¦ Byt till `sandbox`: `az account set --subscription sandbox` :: ran account set
+@goal Check again ¦ Kontrollera igen :: out sandbox  Enabled
+@solution
+az account show -o table
+az account list -o table
+az account set --subscription sandbox
+az account show -o table
+~~~
+? What is the most common cause of "I deleted the wrong machine"? ¦ Vad är den vanligaste orsaken till "jag raderade fel maskin"?
++ Wrong account or wrong environment ¦ Fel konto eller fel miljö
+- Typing errors in the password ¦ Skrivfel i lösenordet
+= Give production another colour in the prompt. ¦ Ge produktion en annan färg i prompten.
+## create-a-vm-cli | Create a machine and remove it ¦ Skapa en maskin och ta bort den
+~~~sh Create a group with a machine, and then clean up everything. ¦ Skapa en grupp med en maskin, och städa sedan bort allt.
+@cmd az group create (?=.*lab)(?=.*swedencentral).+
+"provisioningState": "Succeeded"
+@cmd az vm create (?=.*lab)(?=.*vm1).+ | after group create
+"powerState": "VM running", "publicIpAddress": "203.0.113.44"
+@cmd az vm list(?: -d)?(?: -g lab)?(?: -d)?(?: -o table)? | after vm create
+Name  ResourceGroup  PowerState
+vm1   lab            VM running
+@cmd az group delete (?=.*lab).+ | after vm create
+@goal Group: `az group create -n lab -l swedencentral` ¦ Grupp: `az group create -n lab -l swedencentral` :: ran group create
+@goal Machine: `az vm create -g lab -n vm1 --image Ubuntu2404 --generate-ssh-keys` ¦ Maskin: `az vm create -g lab -n vm1 --image Ubuntu2404 --generate-ssh-keys` :: out 203.0.113.44
+@goal Remove the whole group: `az group delete -n lab --yes` ¦ Ta bort hela gruppen: `az group delete -n lab --yes` :: ran group delete
+@solution
+az group create -n lab -l swedencentral
+az vm create -g lab -n vm1 --image Ubuntu2404 --generate-ssh-keys
+az vm list -g lab -o table
+az group delete -n lab --yes
+~~~
+? Why remove the group and not only the machine? ¦ Varför ta bort gruppen och inte bara maskinen?
+- It is safer ¦ Det är säkrare
++ Disk, address and network would otherwise remain and cost ¦ Disk, adress och nätverk blir annars kvar och kostar
+= One group per experiment makes cleaning simple. ¦ En grupp per försök gör städningen enkel.
+## storage-from-cli | Files to the cloud ¦ Filer till molnet
+~~~sh Copy the backup, check that it arrived, and give a link that expires. ¦ Kopiera backupen, kontrollera att den kom fram, och ge en länk som går ut.
+@file /home/student/backup.tar.gz
+(archive)
+@cmd aws s3 cp backup\.tar\.gz s3://firm-backup/2026-12-29/?(?:backup\.tar\.gz)?
+upload: ./backup.tar.gz to s3://firm-backup/2026-12-29/backup.tar.gz
+@cmd aws s3 ls s3://firm-backup/2026-12-29/ | after s3 cp
+2026-12-29 09:30:00   48211204 backup.tar.gz
+@cmd aws s3 presign s3://firm-backup/2026-12-29/backup\.tar\.gz --expires-in \d+ | after s3 cp
+https://firm-backup.s3.amazonaws.com/2026-12-29/backup.tar.gz?X-Amz-Expires=3600&X-Amz-Signature=…
+@goal Upload to `s3://firm-backup/2026-12-29/` ¦ Ladda upp till `s3://firm-backup/2026-12-29/` :: ran s3 cp
+@goal List the folder ¦ Lista mappen :: out 48211204
+@goal Link valid for an hour: `aws s3 presign … --expires-in 3600` ¦ Länk som gäller en timme: `aws s3 presign … --expires-in 3600` :: ran expires-in 3600
+@solution
+aws s3 cp backup.tar.gz s3://firm-backup/2026-12-29/
+aws s3 ls s3://firm-backup/2026-12-29/
+aws s3 presign s3://firm-backup/2026-12-29/backup.tar.gz --expires-in 3600
+~~~
+? What is better about the link than making the file public? ¦ Vad är bättre med länken än att göra filen publik?
++ It stops working by itself, and only applies to this file ¦ Den slutar fungera av sig själv, och gäller bara den här filen
+- It is shorter ¦ Den är kortare
+= Forgotten public files are behind many data leaks. ¦ Bortglömda publika filer ligger bakom många dataläckor.
+## lifecycle-rules | Old files move by themselves ¦ Gamla filer flyttar själva
+| Tier | Price to store | Price to read | ¦ | Nivå | Pris att lagra | Pris att läsa |
+| Hot | high | low | ¦ | Het | högt | lågt |
+| Cool | lower | higher | ¦ | Sval | lägre | högre |
+| Archive | very low | high, and takes hours | ¦ | Arkiv | mycket lågt | högt, och tar timmar |
+~~~py Which tier? Age in days: under 30 "hot", under 180 "cool", under 2555 (seven years) "archive", then "delete". ¦ Vilken nivå? Ålder i dagar: under 30 "hot", under 180 "cool", under 2555 (sju år) "archive", sedan "delete".
+def tier(age):
+    return "hot"
+
+print([tier(a) for a in (1, 30, 200, 3000)])
+--- check
+EQ('[tier(a) for a in (0, 29, 30, 179, 180, 2554, 2555)]', ['hot', 'hot', 'cool', 'cool', 'archive', 'archive', 'delete'])
+--- solution
+def tier(age):
+    for limit, name in ((30, "hot"), (180, "cool"), (2555, "archive")):
+        if age < limit:
+            return name
+    return "delete"
+
+print([tier(a) for a in (1, 30, 200, 3000)])
+~~~
+~~~calc
+1 TB (1000 GB) hot costs 0.20 kr/GB and month, archive 0.02. How much is saved per year? ¦ 1 TB (1000 GB) het kostar 0,20 kr/GB och månad, arkiv 0,02. Hur mycket sparas per år? = 2160 ± 0 kr
+~~~
+? You need to restore from the archive today. What is the surprise? ¦ Du behöver återställa från arkivet i dag. Vad är överraskningen?
+- The files are gone ¦ Filerna är borta
++ It takes hours, and costs extra ¦ Det tar timmar, och kostar extra
+= Keep the latest backup in a fast tier. ¦ Ha den senaste backupen på en snabb nivå.
+## query-json-with-jq | Pick from JSON on the command line ¦ Plocka ur JSON på kommandoraden
+~~~sh Find the machines that are off. ¦ Hitta maskinerna som är av.
+@file /home/student/vms.json
+[{"name":"web1","state":"running"},{"name":"old","state":"stopped"},{"name":"web2","state":"running"}]
+@cmd (?:cat vms\.json \| )?jq -r '?"?\.\[\]\.name"?'?(?: vms\.json)?
+web1
+old
+web2
+@cmd (?:cat vms\.json \| )?jq -r '?"?\.\[\] ?\| ?select\(\.state ?== ?"stopped"\) ?\| ?\.name"?'?(?: vms\.json)?
+old
+@goal All names: `jq -r '.[].name' vms.json` ¦ Alla namn: `jq -r '.[].name' vms.json` :: ran jq -r
+@goal Only the stopped: `jq -r '.[] | select(.state == "stopped") | .name' vms.json` ¦ Bara de stoppade: `jq -r '.[] | select(.state == "stopped") | .name' vms.json` :: only old
+@solution
+jq -r '.[].name' vms.json
+jq -r '.[] | select(.state == "stopped") | .name' vms.json
+~~~
+? Why ask for JSON instead of reading the table? ¦ Varför be om JSON i stället för att läsa tabellen?
++ The table is for people and can change, JSON is for programs ¦ Tabellen är för människor och kan ändras, JSON är för program
+- It looks better ¦ Det ser bättre ut
+= Scripts that cut in tables break with the next version. ¦ Skript som klipper i tabeller går sönder med nästa version.
+## tags-for-order | Labels on everything ¦ Etiketter på allt
+~~~py Return the names of resources that lack one of the required tags, in alphabetical order. ¦ Returnera namnen på resurser som saknar någon av de obligatoriska etiketterna, i bokstavsordning.
+REQUIRED = {"owner", "environment", "project"}
+
+def untagged(resources):
+    return []
+
+R = {"vm1": {"owner": "kim", "environment": "test", "project": "lab"}, "disk7": {}, "db": {"owner": "", "environment": "prod", "project": "shop"}}
+print(untagged(R))
+--- check
+EQ('untagged(R)', ['db', 'disk7'])
+EQ('untagged({})', [])
+--- solution
+REQUIRED = {"owner", "environment", "project"}
+
+def untagged(resources):
+    return sorted(n for n, tags in resources.items() if any(not tags.get(k) for k in REQUIRED))
+
+R = {"vm1": {"owner": "kim", "environment": "test", "project": "lab"}, "disk7": {}, "db": {"owner": "", "environment": "prod", "project": "shop"}}
+print(untagged(R))
+~~~
+? How do you get everybody to tag? ¦ Hur får du alla att märka upp?
+- Send reminders ¦ Skicka påminnelser
++ Let a policy refuse resources without tags ¦ Låt en policy neka resurser utan etiketter
+= What the system requires is done, what is asked for is forgotten. ¦ Det systemet kräver blir gjort, det man ber om glöms bort.
+## script-the-cloud | Script it safely ¦ Skripta säkert
+~~~sh The script removes test machines. Make it safe: `set -euo pipefail` and stop if the environment is not `test`. ¦ Skriptet tar bort testmaskiner. Gör det säkert: `set -euo pipefail` och stanna om miljön inte är `test`.
+@file /home/student/clean.sh
+#!/bin/bash
+az group delete -n "$1" --yes
+@goal The script begins with `set -euo pipefail` on line 2 ¦ Skriptet börjar med `set -euo pipefail` på rad 2 :: has clean.sh set -euo pipefail
+@goal It tests the name, for example `if [ "$1" != "test" ]; then exit 1; fi` ¦ Det kontrollerar namnet, till exempel `if [ "$1" != "test" ]; then exit 1; fi` :: has clean.sh exit 1
+@goal Read through the finished script ¦ Läs igenom det färdiga skriptet :: out set -euo pipefail
+@solution
+echo '#!/bin/bash' > clean.sh
+echo 'set -euo pipefail' >> clean.sh
+echo 'if [ "$1" != "test" ]; then exit 1; fi' >> clean.sh
+echo 'az group delete -n "$1" --yes' >> clean.sh
+cat clean.sh
+~~~
+? The variable is misspelled and becomes empty: `rm -rf "$FOLDR/"`. What does `set -u` do? ¦ Variabeln är felstavad och blir tom: `rm -rf "$FOLDR/"`. Vad gör `set -u`?
++ Stops the script with an error ¦ Stoppar skriptet med ett fel
+- Guesses the right name ¦ Gissar rätt namn
+= Otherwise it would have become `rm -rf /`. ¦ Annars hade det blivit `rm -rf /`.

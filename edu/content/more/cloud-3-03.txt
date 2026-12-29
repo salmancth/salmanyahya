@@ -1,0 +1,303 @@
++++ Networks in the cloud ¦ Nätverk i molnet
+## plan-address-space | Plan the addresses ¦ Planera adresserna
+~~~drill subnet
+~~~
+~~~py Divide a network into smaller ones: `split(network, prefix, n)` returns the first n subnets as text. Use `ipaddress`. ¦ Dela ett nät i mindre: `split(network, prefix, n)` returnerar de n första delnäten som text. Använd `ipaddress`.
+import ipaddress
+
+def split(network, prefix, n):
+    return []
+
+print(split("10.20.0.0/16", 24, 3))
+--- check
+EQ('split("10.20.0.0/16", 24, 3)', ['10.20.0.0/24', '10.20.1.0/24', '10.20.2.0/24'])
+EQ('split("192.168.0.0/24", 26, 2)', ['192.168.0.0/26', '192.168.0.64/26'])
+--- solution
+import ipaddress
+from itertools import islice
+
+def split(network, prefix, n):
+    return [str(s) for s in islice(ipaddress.ip_network(network).subnets(new_prefix=prefix), n)]
+
+print(split("10.20.0.0/16", 24, 3))
+~~~
+? The cloud network has the same addresses as the office network. When does it become a problem? ¦ Molnnätet har samma adresser som kontorsnätet. När blir det ett problem?
+- Never ¦ Aldrig
++ The day they are to be connected ¦ Den dag de ska kopplas ihop
+= Keep a common address plan from day one. ¦ Ha en gemensam adressplan från dag ett.
+## public-and-private-subnets | Front and back of the shop ¦ Butik och lager
+~~~sort Public subnet | Private subnet ¦ Publikt delnät | Privat delnät
+Load balancer ¦ Lastbalanserare = 1
+Database ¦ Databas = 2
+Application servers ¦ Applikationsservrar = 2
+NAT gateway ¦ NAT-gateway = 1
+~~~
+~~~order A call from a customer. ¦ Ett anrop från en kund.
+Internet
+Load balancer in the public subnet ¦ Lastbalanserare i det publika delnätet
+Application in a private subnet ¦ Applikation i ett privat delnät
+Database in another private subnet ¦ Databas i ett annat privat delnät
+~~~
+? The application needs to fetch updates from the internet but must not be reached from there. What is used? ¦ Applikationen behöver hämta uppdateringar från internet men får inte nås därifrån. Vad används?
++ NAT: outwards but not inwards ¦ NAT: utåt men inte inåt
+- A public address ¦ En publik adress
+= NAT often costs per GB. Private endpoints to the cloud's own services are cheaper. ¦ NAT kostar ofta per GB. Privata anslutningar till molnets egna tjänster är billigare.
+## security-groups | Rules for each machine ¦ Regler för varje maskin
+~~~py Which rules are dangerous? Rules are (name, source, port). Dangerous: source 0.0.0.0/0 on any port except 80 and 443. Return the names. ¦ Vilka regler är farliga? Regler är (namn, källa, port). Farligt: källa 0.0.0.0/0 på en annan port än 80 och 443. Returnera namnen.
+def dangerous(rules):
+    return []
+
+R = [("web", "0.0.0.0/0", 443), ("ssh", "0.0.0.0/0", 22), ("db", "10.20.1.0/24", 5432), ("rdp", "0.0.0.0/0", 3389)]
+print(dangerous(R))
+--- check
+EQ('dangerous(R)', ['ssh', 'rdp'])
+EQ('dangerous([("w", "0.0.0.0/0", 80)])', [])
+--- solution
+def dangerous(rules):
+    return [n for n, source, port in rules if source == "0.0.0.0/0" and port not in (80, 443)]
+
+R = [("web", "0.0.0.0/0", 443), ("ssh", "0.0.0.0/0", 22), ("db", "10.20.1.0/24", 5432), ("rdp", "0.0.0.0/0", 3389)]
+print(dangerous(R))
+~~~
+? How do you reach the servers without an open SSH port? ¦ Hur når du servrarna utan öppen SSH-port?
+- You cannot ¦ Det går inte
++ Through the cloud's bastion or session service, with your own identity and a log ¦ Genom molnets bastion- eller sessionstjänst, med din egen identitet och logg
+= And the best is not to need to log in at all. ¦ Och bäst är att inte behöva logga in alls.
+## load-balancer-checks | Spread and test ¦ Fördela och prova
+~~~py `Balancer(servers)`: `next()` gives the next healthy server in turn, `down(s)` and `up(s)` change its health. If none is healthy, `next()` returns `None`. ¦ `Balancer(servers)`: `next()` ger nästa friska server i tur och ordning, `down(s)` och `up(s)` ändrar hälsan. Är ingen frisk returnerar `next()` `None`.
+class Balancer:
+    def __init__(self, servers):
+        self.servers = servers
+    def next(self):
+        return self.servers[0]
+    def down(self, s):
+        pass
+    def up(self, s):
+        pass
+
+b = Balancer(["a", "b", "c"])
+print([b.next() for _ in range(4)])
+--- check
+b = Balancer(['a', 'b', 'c'])
+assert [b.next() for _ in range(4)] == ['a', 'b', 'c', 'a']
+b.down('b')
+got = [b.next() for _ in range(4)]
+assert 'b' not in got and got.count('a') == 2 and got.count('c') == 2, got
+b.down('a'); b.down('c')
+assert b.next() is None
+b.up('b')
+assert b.next() == 'b'
+--- solution
+class Balancer:
+    def __init__(self, servers):
+        self.servers = list(servers)
+        self.sick = set()
+        self.i = 0
+    def next(self):
+        for _ in self.servers:
+            s = self.servers[self.i % len(self.servers)]
+            self.i += 1
+            if s not in self.sick:
+                return s
+        return None
+    def down(self, s):
+        self.sick.add(s)
+    def up(self, s):
+        self.sick.discard(s)
+
+b = Balancer(["a", "b", "c"])
+print([b.next() for _ in range(4)])
+~~~
+? Visitors are signed out at random after a server was added. Why? ¦ Besökare loggas ut slumpvis efter att en server lades till. Varför?
++ The sign-in was saved in the memory of one server ¦ Inloggningen sparades i en servers minne
+- The load balancer is broken ¦ Lastbalanseraren är trasig
+= Save sessions in a shared store, or in a signed cookie. ¦ Spara sessioner i ett gemensamt lager, eller i en signerad kaka.
+## cdn-and-edge | Closer to the visitor ¦ Närmare besökaren
+A **CDN** saves copies in hundreds of places. ¦ Ett **CDN** sparar kopior på hundratals platser.
+~~~calc
+80 percent of the calls are answered by the CDN in 20 ms, the rest take 200 ms. Average? ¦ 80 procent av anropen besvaras av CDN:et på 20 ms, resten tar 200 ms. Medelvärde? = 56 ± 0 ms
+1 000 calls per second come in. How many reach your server? ¦ 1 000 anrop per sekund kommer in. Hur många når din server? = 200 ± 0
+~~~
+~~~sort Cache for a long time | Short or not at all ¦ Cacha länge | Kort eller inte alls
+logo.4f2a.svg = 1
+"My orders" ¦ "Mina beställningar" = 2
+app.91cc.js = 1
+The answer from the payment ¦ Svaret från betalningen = 2
+~~~
+? "My orders" is cached by mistake with a public cache. What is the worst that can happen? ¦ "Mina beställningar" cachas av misstag i en publik cache. Vad är det värsta som kan hända?
+- It becomes slow ¦ Det blir långsamt
++ One customer sees another customer's orders ¦ En kund ser en annan kunds beställningar
+= Use `Cache-Control: private, no-store` for personal pages. ¦ Använd `Cache-Control: private, no-store` för personliga sidor.
+## hybrid-connections | Office and cloud together ¦ Kontor och moln ihop
+~~~sort VPN over the internet | Private line ¦ VPN över internet | Privat linje
+Ready in an hour, low price ¦ Klart på en timme, lågt pris = 1
+Even latency and a promised capacity ¦ Jämn latens och utlovad kapacitet = 2
+Takes weeks to order ¦ Tar veckor att beställa = 2
+Good as a reserve line ¦ Bra som reservväg = 1
+~~~
+~~~calc
+Move 20 TB over 500 Mbit/s with 80 percent use. How many hours? (1 TB = 8 000 000 Mbit) ¦ Flytta 20 TB över 500 Mbit/s med 80 procents utnyttjande. Hur många timmar? (1 TB = 8 000 000 Mbit) = 111 ± 1 h
+~~~
+? The moved application talks 400 times with a database that is still in the office, 15 ms away. Time for one page? ¦ Den flyttade applikationen pratar 400 gånger med en databas som är kvar på kontoret, 15 ms bort. Tid för en sida?
++ 6 seconds: move them together ¦ 6 sekunder: flytta dem tillsammans
+- 15 ms ¦ 15 ms
+= 400 × 15 ms. Chatty parts must live close to each other. ¦ 400 × 15 ms. Pratsamma delar måste bo nära varandra.
+## troubleshoot-cloud-network | Cannot reach it ¦ Når den inte
+~~~order From inside and out. ¦ Inifrån och ut.
+Is the program running, and does it listen on 0.0.0.0? ¦ Körs programmet, och lyssnar det på 0.0.0.0?
+Does it answer on the machine itself (curl localhost)? ¦ Svarar det på själva maskinen (curl localhost)?
+Does the machine's security group allow the port? ¦ Tillåter maskinens säkerhetsgrupp porten?
+Does the subnet's rule allow it, both ways? ¦ Tillåter delnätets regel det, åt båda hållen?
+Is there a route to and from the network? ¦ Finns en rutt till och från nätet?
+Is the DNS name right? ¦ Är DNS-namnet rätt?
+~~~
+~~~sort Timeout | Connection refused | 403
+A firewall throws the packets away ¦ En brandvägg kastar paketen = 1
+Nobody listens on the port ¦ Ingen lyssnar på porten = 2
+The network works, but you are not allowed ¦ Nätverket fungerar, men du får inte = 3
+~~~
+? The program listens on 127.0.0.1:8080. Who can reach it? ¦ Programmet lyssnar på 127.0.0.1:8080. Vem kan nå det?
+- Everybody in the network ¦ Alla i nätverket
++ Only programs on the same machine ¦ Bara program på samma maskin
+= The most common mistake in containers. ¦ Det vanligaste felet i containrar.
++++ Identity and security ¦ Identitet och säkerhet
+## roles-and-policies | Who may do what? ¦ Vem får göra vad?
+~~~py Evaluate policies. Rules are (effect, action, resource), where `*` at the end means everything that begins so. "deny" always wins; without "allow" it is no. ¦ Utvärdera policyer. Regler är (effekt, handling, resurs), där `*` på slutet betyder allt som börjar så. "deny" vinner alltid; utan "allow" blir det nej.
+def allowed(rules, action, resource):
+    return True
+
+R = [("allow", "storage:*", "logs/*"), ("deny", "storage:delete", "*")]
+print(allowed(R, "storage:read", "logs/a.txt"), allowed(R, "storage:delete", "logs/a.txt"))
+--- check
+EQ('allowed(R, "storage:read", "logs/a.txt")', True)
+EQ('allowed(R, "storage:delete", "logs/a.txt")', False)
+EQ('allowed(R, "storage:read", "photos/a.jpg")', False)
+EQ('allowed([("allow", "vm:start", "web")], "vm:start", "web2")', False)
+EQ('allowed([], "x", "y")', False)
+--- solution
+def allowed(rules, action, resource):
+    def fits(pattern, text):
+        return text.startswith(pattern[:-1]) if pattern.endswith("*") else text == pattern
+    effects = {e for e, a, r in rules if fits(a, action) and fits(r, resource)}
+    return "allow" in effects and "deny" not in effects
+
+R = [("allow", "storage:*", "logs/*"), ("deny", "storage:delete", "*")]
+print(allowed(R, "storage:read", "logs/a.txt"), allowed(R, "storage:delete", "logs/a.txt"))
+~~~
+? "Give me admin, it is quicker." What do you answer? ¦ "Ge mig admin, det går fortare." Vad svarar du?
++ What do you need to do? You will get exactly that ¦ Vad behöver du göra? Du får precis det
+- Of course ¦ Självklart
+= Start small, and look in the log for what was refused. ¦ Börja smått, och se i loggen vad som nekades.
+## managed-identities | Programs without passwords ¦ Program utan lösenord
+~~~sort Best | Acceptable | Bad ¦ Bäst | Godtagbart | Dåligt
+The machine has its own identity given by the cloud ¦ Maskinen har en egen identitet från molnet = 1
+A key in a secret store that is changed every 90 days ¦ En nyckel i ett valv som byts var 90:e dag = 2
+A key in the code ¦ En nyckel i koden = 3
+One key that everybody shares ¦ En nyckel som alla delar = 3
+~~~
+~~~order How an app reads a secret without having any. ¦ Så läser en app en hemlighet utan att ha någon.
+The app asks the platform for a short-lived ticket ¦ Appen ber plattformen om en kortlivad biljett
+It shows the ticket to the secret store ¦ Den visar biljetten för valvet
+The store checks the role ¦ Valvet kontrollerar rollen
+The secret is delivered and the reading is logged ¦ Hemligheten lämnas ut och läsningen loggas
+~~~
+? What must be changed when an employee leaves, if the machines have their own identities? ¦ Vad måste bytas när en anställd slutar, om maskinerna har egna identiteter?
+- All keys ¦ Alla nycklar
++ Nothing on the machines, only the person's account is closed ¦ Inget på maskinerna, bara personens konto stängs
+= That is the great advantage. ¦ Det är den stora fördelen.
+## rotate-secrets | Change keys without a stop ¦ Byt nycklar utan stopp
+~~~order Two keys at the same time. ¦ Två nycklar samtidigt.
+Create key B while A still works ¦ Skapa nyckel B medan A fortfarande gäller
+Put B in the secret store ¦ Lägg B i valvet
+Let all programs start using B ¦ Låt alla program börja använda B
+Check in the log that nobody uses A ¦ Kontrollera i loggen att ingen använder A
+Close A ¦ Stäng A
+~~~
+~~~py Which keys are too old? `old(keys, today, limit)`, with dates in ISO form. Return names in alphabetical order. ¦ Vilka nycklar är för gamla? `old(keys, today, limit)`, med datum i ISO-form. Returnera namn i bokstavsordning.
+from datetime import date
+
+def old(keys, today, limit):
+    return []
+
+K = {"mail": "2026-01-10", "pay": "2026-11-20", "maps": "2026-09-01"}
+print(old(K, "2026-12-29", 90))
+--- check
+EQ('old(K, "2026-12-29", 90)', ['mail', 'maps'])
+EQ('old(K, "2026-12-29", 1000)', [])
+--- solution
+from datetime import date
+
+def old(keys, today, limit):
+    now = date.fromisoformat(today)
+    return sorted(n for n, d in keys.items() if (now - date.fromisoformat(d)).days > limit)
+
+K = {"mail": "2026-01-10", "pay": "2026-11-20", "maps": "2026-09-01"}
+print(old(K, "2026-12-29", 90))
+~~~
+? A key has leaked. Is the calm order above right? ¦ En nyckel har läckt. Är den lugna ordningen ovan rätt?
++ No, close it at once, even if something stops ¦ Nej, stäng den direkt, även om något stannar
+- Yes ¦ Ja
+= Practise on ordinary days, then it is quick when it is urgent. ¦ Öva i vardagen, så går det fort när det brådskar.
+## encryption-in-the-cloud | Encryption: whose key? ¦ Kryptering: vems nyckel?
+~~~sort In transit | At rest | In use ¦ Under transport | I vila | Under användning
+TLS between browser and server ¦ TLS mellan webbläsare och server = 1
+Encrypted disk ¦ Krypterad disk = 2
+Confidential computing with protected memory ¦ Konfidentiella beräkningar med skyddat minne = 3
+~~~
+**Envelope encryption**: each file has its own data key, and that key is encrypted with a main key in a secret store. ¦ **Kuvertkryptering**: varje fil har en egen datanyckel, och den nyckeln krypteras med en huvudnyckel i ett valv.
+? You delete the main key. What happens to a petabyte of encrypted backup? ¦ Du raderar huvudnyckeln. Vad händer med en petabyte krypterad backup?
+- It becomes readable ¦ Den blir läsbar
++ It is unreadable for ever ¦ Den är oläslig för alltid
+= Useful when data must be erased, a disaster otherwise. Turn on delayed deletion. ¦ Användbart när data ska raderas, en katastrof annars. Slå på fördröjd radering.
+## audit-the-cloud | Who did it? ¦ Vem gjorde det?
+~~~sh A database disappeared. Look in the audit log. ¦ En databas försvann. Titta i revisionsloggen.
+@file /home/student/audit.csv
+time,user,action,resource,ip
+08:01,kim,login,portal,10.1.1.5
+08:14,deploy-bot,update,web,10.1.2.9
+08:22,kim,list,databases,10.1.1.5
+08:23,kim,delete,shop-test,10.1.1.5
+08:31,robin,login,portal,10.1.1.7
+@goal Find the deletion ¦ Hitta raderingen :: out shop-test
+@goal What else did that user do? Show all their lines ¦ Vad gjorde den användaren mer? Visa alla deras rader :: out 08:22,kim
+@goal Write the time of the deletion in `answer.txt` ¦ Skriv tiden för raderingen i `answer.txt` :: is answer.txt 08:23
+@solution
+grep delete audit.csv
+grep ",kim," audit.csv
+echo 08:23 > answer.txt
+~~~
+? Where should the audit log be saved? ¦ Var ska revisionsloggen sparas?
++ In a separate account where the administrators cannot delete it ¦ I ett eget konto där administratörerna inte kan radera den
+- On the same server ¦ På samma server
+= The first thing an intruder removes is the traces. ¦ Det första en inkräktare tar bort är spåren.
+## landing-zone | Order from the beginning ¦ Ordning från början
+~~~sort Separate accounts for | One and the same ¦ Skilda konton för | Ett och samma
+Production and test ¦ Produktion och test = 1
+Logs and everything else ¦ Loggar och allt annat = 1
+Two web servers in the same service ¦ Två webbservrar i samma tjänst = 2
+Two customers with different requirements ¦ Två kunder med olika krav = 1
+~~~
+~~~do Draw the structure of accounts for a company with 50 people ¦ Rita kontostrukturen för ett företag med 50 personer
+- Which accounts are needed? ¦ Vilka konton behövs?
+- What rules apply to all of them? ¦ Vilka regler gäller alla?
+- Who may create a new one, and how long does it take? ¦ Vem får skapa ett nytt, och hur lång tid tar det?
+- Where do the bill and the logs go? ¦ Vart går räkningen och loggarna?
+~~~
+? What is the greatest advantage of separate accounts? ¦ Vad är den största fördelen med skilda konton?
+- More passwords ¦ Fler lösenord
++ A mistake or an intrusion stays within one ¦ Ett misstag eller intrång stannar inom ett
+= The strongest wall in the cloud is the account boundary. ¦ Den starkaste väggen i molnet är kontogränsen.
+## incident-in-the-cloud | A key has leaked: act ¦ En nyckel har läckt: agera
+~~~order The first hour. ¦ Den första timmen.
+Close the key ¦ Stäng nyckeln
+Sign out existing sessions ¦ Logga ut befintliga sessioner
+See in the log what the key has been used for ¦ Se i loggen vad nyckeln har använts till
+Look for new users, keys and machines in **all** regions ¦ Leta efter nya användare, nycklar och maskiner i **alla** regioner
+Save evidence before you clean up ¦ Spara bevis innan du städar
+Remove what the intruder created ¦ Ta bort det inkräktaren skapade
+Report according to law and contract ¦ Anmäl enligt lag och avtal
+~~~
+? Why look for new users? ¦ Varför leta efter nya användare?
++ Intruders often make themselves a back door ¦ Inkräktare skaffar sig ofta en bakdörr
+- To greet them ¦ För att hälsa
+= Closing the first key does not help if there is a second. ¦ Att stänga den första nyckeln hjälper inte om det finns en till.

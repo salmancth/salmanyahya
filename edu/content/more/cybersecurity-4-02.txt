@@ -1,0 +1,370 @@
++++ Security architecture ¦ Säkerhetsarkitektur
+## trust-boundaries | Where does trust change? ¦ Var ändras förtroendet?
+~~~order Threat model in an hour. ¦ Hotmodell på en timme.
+Draw the parts and the flow of data ¦ Rita delarna och dataflödet
+Mark where trust changes ¦ Markera var förtroendet ändras
+Go through STRIDE for each boundary ¦ Gå igenom STRIDE för varje gräns
+Choose the worst ¦ Välj de värsta
+Decide the measure, owner and test ¦ Bestäm åtgärd, ägare och test
+~~~
+~~~sort Spoofing | Tampering | Repudiation | Information disclosure | Denial of service | Elevation ¦ Spoofing (förfalskad identitet) | Tampering (manipulation) | Repudiation (förnekande) | Informationsläcka | Överbelastning | Höjd behörighet
+Log in as somebody else ¦ Logga in som någon annan = 1
+Change the price in the call ¦ Ändra priset i anropet = 2
+"I never ordered that", and there is no log ¦ "Det har jag aldrig beställt", och ingen logg finns = 3
+Error message with the database's structure ¦ Felmeddelande med databasens uppbyggnad = 4
+A single search that takes all memory ¦ En enda sökning som tar allt minne = 5
+Ordinary user becomes administrator ¦ Vanlig användare blir administratör = 6
+~~~
+? When should the model be made again? ¦ När ska modellen göras om?
++ When a boundary changes, for example a new integration ¦ När en gräns ändras, till exempel en ny integration
+- Never ¦ Aldrig
+= Half an hour before you build saves weeks afterwards. ¦ En halvtimme innan ni bygger sparar veckor efteråt.
+## secure-by-design | Remove the fault, not the symptom ¦ Ta bort felet, inte symptomet
+~~~sort Design that prevents | Reminder ¦ Design som hindrar | Påminnelse
+The framework escapes all text by default ¦ Ramverket gör om all text som standard = 1
+"Remember to escape" in the guidelines ¦ "Kom ihåg att escapa" i riktlinjerna = 2
+New storage is private, and public requires an active choice ¦ Ny lagring är privat, och publik kräver ett aktivt val = 1
+Memory-safe language for new parts ¦ Minnessäkert språk för nya delar = 1
+~~~
+~~~py Make it impossible to mix washed and unwashed text. `Safe` is created only by `safe(text)`, and `page(body)` accepts only `Safe`, otherwise `TypeError`. ¦ Gör det omöjligt att blanda ihop tvättad och otvättad text. `Safe` skapas bara av `safe(text)`, och `page(body)` godtar bara `Safe`, annars `TypeError`.
+import html
+
+class Safe:
+    def __init__(self, value):
+        self.value = value
+
+def safe(text):
+    return Safe(text)
+
+def page(body):
+    return f"<main>{body}</main>"
+
+print(page(safe("<b>hi</b>")))
+--- check
+EQ('page(safe("<b>hi</b>"))', '<main>&lt;b&gt;hi&lt;/b&gt;</main>')
+RAISES('page("<b>hi</b>")', TypeError)
+--- solution
+import html
+
+class Safe:
+    def __init__(self, value):
+        self.value = value
+
+def safe(text):
+    return Safe(html.escape(text))
+
+def page(body):
+    if not isinstance(body, Safe):
+        raise TypeError("use safe()")
+    return f"<main>{body.value}</main>"
+
+print(page(safe("<b>hi</b>")))
+~~~
+? What is gained compared with a rule in a document? ¦ Vad vinner man jämfört med en regel i ett dokument?
+- Nothing ¦ Inget
++ A mistake is stopped when it is made, by the program ¦ Ett misstag stoppas när det görs, av programmet
+= The best security needs no memory. ¦ Den bästa säkerheten kräver inget minne.
+## blast-radius | How far does the fire spread? ¦ Hur långt sprider sig branden?
+~~~py Calculate the blast radius: how many machines can be reached, step by step, from each start? `radius(edges, start)` counts the reachable ones, not the start itself. ¦ Räkna ut spridningen: hur många maskiner går att nå, steg för steg, från varje start? `radius(edges, start)` räknar de nåbara, inte starten själv.
+def radius(edges, start):
+    return sum(a == start for a, b in edges)
+
+E = [("pc", "file"), ("pc", "print"), ("file", "backup"), ("file", "erp"), ("guest", "internet")]
+for s in ("pc", "guest", "backup"): print(s, radius(E, s))
+--- check
+EQ('[radius(E, s) for s in ("pc", "file", "guest", "backup")]', [4, 2, 1, 0])
+EQ('radius([("a", "b"), ("b", "a")], "a")', 1)
+--- solution
+def radius(edges, start):
+    seen, queue = {start}, [start]
+    while queue:
+        x = queue.pop()
+        for a, b in edges:
+            if a == x and b not in seen:
+                seen.add(b)
+                queue.append(b)
+    return len(seen) - 1
+
+E = [("pc", "file"), ("pc", "print"), ("file", "backup"), ("file", "erp"), ("guest", "internet")]
+for s in ("pc", "guest", "backup"): print(s, radius(E, s))
+~~~
+? Which edge do you cut first? ¦ Vilken kant kapar du först?
++ file → backup ¦ file → backup
+- pc → print ¦ pc → print
+= The backup should fetch by itself, and nobody should reach it. ¦ Backupen ska hämta själv, och ingen ska nå den.
+## segmentation-in-depth | Smaller and smaller rooms ¦ Allt mindre rum
+~~~sort Macro segmentation | Micro segmentation ¦ Makrosegmentering | Mikrosegmentering
+Office, servers and production in different networks ¦ Kontor, servrar och produktion i olika nät = 1
+Web server 1 may only talk to database 1 on 5432 ¦ Webbserver 1 får bara prata med databas 1 på 5432 = 2
+~~~
+~~~order Without breaking anything. ¦ Utan att något går sönder.
+Record the real traffic for a month ¦ Spela in den verkliga trafiken i en månad
+Make proposed rules from it ¦ Gör förslag på regler av den
+Run the rules in "only log" ¦ Kör reglerna i "bara logga"
+Correct what would have been stopped wrongly ¦ Rätta det som hade stoppats felaktigt
+Turn on, one application at a time ¦ Slå på, en applikation i taget
+~~~
+? One month was recorded. What may be missing? ¦ En månad spelades in. Vad kan saknas?
+- Nothing ¦ Inget
++ The annual accounts, the emergency solution and the restoration ¦ Bokslutet, reservlösningen och återställningen
+= Ask the business about rare events. ¦ Fråga verksamheten om sällsynta händelser.
+## api-gateway-security | Protect the APIs ¦ Skydda API:erna
+~~~py Validate a token (simplified JWT with HS256). `verify(token, key, now)`: check that `alg` is HS256, the signature and `exp`. Return the contents, otherwise raise `ValueError`. Helper functions are ready. ¦ Kontrollera en token (förenklad JWT med HS256). `verify(token, key, now)`: kontrollera att `alg` är HS256, signaturen och `exp`. Returnera innehållet, lyft annars `ValueError`. Hjälpfunktioner är klara.
+import base64, hashlib, hmac, json
+
+def enc(b): return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+def dec(s): return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+def mark(text, key): return enc(hmac.new(key, text.encode(), hashlib.sha256).digest())
+def make(data, key, alg="HS256"):
+    t = enc(json.dumps({"alg": alg}).encode()) + "." + enc(json.dumps(data).encode())
+    return t + "." + (mark(t, key) if alg == "HS256" else "")
+
+def verify(token, key, now):
+    return json.loads(dec(token.split(".")[1]))
+
+print(verify(make({"user": "kim", "exp": 100}, b"k"), b"k", 50))
+--- check
+g = make({'user': 'kim', 'exp': 100}, b'k')
+EQ('verify(make({"user": "kim", "exp": 100}, b"k"), b"k", 50)["user"]', 'kim')
+def refused(t, k=b'k', n=50):
+    try: verify(t, k, n)
+    except ValueError: return True
+    return False
+assert refused(g, n=101), 'Expired should be refused'
+assert refused(g, k=b'other'), 'Wrong signature should be refused'
+assert refused(make({'user': 'admin', 'exp': 100}, b'k', 'none')), 'alg "none" should be refused'
+h, d, s = g.split('.'); assert refused(h + '.' + enc(b'{"user": "admin", "exp": 100}') + '.' + s), 'Changed contents should be refused'
+--- solution
+import base64, hashlib, hmac, json
+
+def enc(b): return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+def dec(s): return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+def mark(text, key): return enc(hmac.new(key, text.encode(), hashlib.sha256).digest())
+def make(data, key, alg="HS256"):
+    t = enc(json.dumps({"alg": alg}).encode()) + "." + enc(json.dumps(data).encode())
+    return t + "." + (mark(t, key) if alg == "HS256" else "")
+
+def verify(token, key, now):
+    head, body, sig = token.split(".")
+    if json.loads(dec(head)).get("alg") != "HS256":
+        raise ValueError("wrong algorithm")
+    if not hmac.compare_digest(mark(head + "." + body, key), sig):
+        raise ValueError("wrong signature")
+    data = json.loads(dec(body))
+    if now > data["exp"]:
+        raise ValueError("expired")
+    return data
+
+print(verify(make({"user": "kim", "exp": 100}, b"k"), b"k", 50))
+~~~
+? Why may the token itself not decide the algorithm? ¦ Varför får inte token själv bestämma algoritmen?
++ The attacker writes "none", and nothing is checked ¦ Angriparen skriver "none", och inget kontrolleras
+- It takes longer ¦ Det tar längre tid
+= In real life: a well-tested library with a fixed list of algorithms. ¦ På riktigt: ett välprovat bibliotek med en fast lista över algoritmer.
+## resilient-to-insider | Trusted, but one at a time is not enough ¦ Betrodd, men en i taget räcker inte
+~~~sort Requires two people | One is enough ¦ Kräver två personer | En räcker
+Change account number for payments ¦ Ändra kontonummer för utbetalning = 1
+Delete backups ¦ Radera backuper = 1
+Read the lunch menu ¦ Läsa lunchmenyn = 2
+Change the root key ¦ Byta rotnyckeln = 1
+~~~
+~~~py `approve(request, approvals)`: True if at least two **different** people have approved, none of whom is the applicant, and at least one has the role "manager". Approvals are (name, role). ¦ `approve(request, approvals)`: True om minst två **olika** personer har godkänt, ingen av dem är den som ansökt, och minst en har rollen "manager". Godkännanden är (namn, roll).
+def approve(request, approvals):
+    return len(approvals) >= 2
+
+print(approve({"by": "kim"}, [("kim", "manager"), ("robin", "staff")]))
+--- check
+EQ('approve({"by": "kim"}, [("kim", "manager"), ("robin", "staff")])', False)
+EQ('approve({"by": "kim"}, [("sam", "manager"), ("robin", "staff")])', True)
+EQ('approve({"by": "kim"}, [("sam", "manager"), ("sam", "manager")])', False)
+EQ('approve({"by": "kim"}, [("alex", "staff"), ("robin", "staff")])', False)
+EQ('approve({"by": "kim"}, [("kim", "manager"), ("alex", "staff"), ("robin", "staff")])', False)
+--- solution
+def approve(request, approvals):
+    others = {n: r for n, r in approvals if n != request["by"]}
+    return len(others) >= 2 and "manager" in others.values()
+
+print(approve({"by": "kim"}, [("kim", "manager"), ("robin", "staff")]))
+~~~
+? Does this show distrust? ¦ Visar det misstro?
+- Yes ¦ Ja
++ No, it also protects the employee from pressure and suspicion ¦ Nej, det skyddar också den anställda från press och misstankar
+= The rule is easiest to like when it applies to everybody. ¦ Regeln är lättast att tycka om när den gäller alla.
+## architecture-principles | Principles that decide ¦ Principer som avgör
+~~~sort Fail closed | Fail open ¦ Stäng vid fel | Öppna vid fel
+Login service cannot reach the user register ¦ Inloggningstjänsten når inte användarregistret = 1
+Emergency exit door at a power cut ¦ Nödutgångsdörr vid strömavbrott = 2
+The payment control does not answer ¦ Betalningskontrollen svarar inte = 1
+~~~
+~~~do Write five principles for your organisation ¦ Skriv fem principer för er verksamhet
+- "We prefer … to …": each must make somebody give something up ¦ "Vi föredrar … framför …": varje måste kosta någon något
+- Try them on three real decisions ¦ Prova dem på tre riktiga beslut
+- Remove those that never decided anything ¦ Ta bort dem som aldrig avgjorde något
+~~~
+? When does "fail closed" become dangerous? ¦ När blir "stäng vid fel" farligt?
++ When people can be harmed by the door being locked ¦ När människor kan skadas av att dörren är låst
+- Never ¦ Aldrig
+= Life goes before information. ¦ Liv går före information.
++++ Advanced detection ¦ Avancerad upptäckt
+## siem-design | Collect with a purpose ¦ Samla med ett syfte
+~~~calc
+500 machines send 40 events per minute of 600 bytes. How many GB per day (10⁹ bytes per GB)? ¦ 500 maskiner skickar 40 händelser per minut på 600 byte. Hur många GB per dygn (10⁹ byte per GB)? = 17.28 ± 0.01 GB
+At 30 kr per GB: how much per year (365 days)? ¦ Vid 30 kr per GB: hur mycket per år (365 dagar)? = 189216 ± 110 kr
+~~~
+~~~sort Collect first | Later | Rarely ¦ Samla först | Senare | Sällan
+Logins and changes of permissions ¦ Inloggningar och ändrade behörigheter = 1
+Process starts on servers ¦ Processtarter på servrar = 1
+DNS questions ¦ DNS-frågor = 2
+Debug messages from the canteen app ¦ Debugmeddelanden från matsalsappen = 3
+~~~
+? "Collect everything, and see later." What usually happens? ¦ "Samla allt, och se sedan." Vad brukar hända?
+- Everything is found ¦ Allt hittas
++ The budget runs out before the first rule is written ¦ Budgeten tar slut innan första regeln är skriven
+= Begin with the question, then the log. ¦ Börja med frågan, sedan loggen.
+## anomaly-detection | What is unusual for just you? ¦ Vad är ovanligt för just dig?
+~~~py Mark values that are more than `k` MAD from the median. MAD = the median of the distances to the median. If MAD is 0: use 1. Return the indexes. ¦ Markera värden som ligger mer än `k` MAD från medianen. MAD = medianen av avstånden till medianen. Är MAD 0: använd 1. Returnera index.
+from statistics import median
+
+def odd(values, k=5):
+    return []
+
+print(odd([12, 14, 11, 13, 12, 250, 13]))
+--- check
+EQ('odd([12, 14, 11, 13, 12, 250, 13])', [5])
+EQ('odd([5, 5, 5, 5, 11])', [4])
+EQ('odd([1, 2, 3])', [])
+--- solution
+from statistics import median
+
+def odd(values, k=5):
+    m = median(values)
+    mad = median(abs(v - m) for v in values) or 1
+    return [i for i, v in enumerate(values) if abs(v - m) > k * mad]
+
+print(odd([12, 14, 11, 13, 12, 250, 13]))
+~~~
+? Why the median and not the mean with standard deviation? ¦ Varför median och inte medelvärde med standardavvikelse?
++ The odd value itself raises the mean and the spread, and hides ¦ Det udda värdet höjer självt medelvärdet och spridningen, och gömmer sig
+- It is more modern ¦ Det är modernare
+= Robust measures are not deceived by a single extreme one. ¦ Robusta mått luras inte av ett enda extremt värde.
+## beaconing | The regular knock ¦ Den regelbundna knackningen
+~~~py Malware often calls home at even intervals. `regular(times, share=0.1)`: True if there are at least 5 calls and the spread (largest − smallest interval) is at most `share` of the mean interval. ¦ Skadlig kod ringer ofta hem med jämna mellanrum. `regular(times, share=0.1)`: True om det finns minst 5 anrop och spridningen (största − minsta mellanrum) är högst `share` av medelmellanrummet.
+def regular(times, share=0.1):
+    return False
+
+print(regular([0, 60, 121, 180, 241, 300]), regular([0, 5, 90, 95, 400, 410]))
+--- check
+EQ('regular([0, 60, 121, 180, 241, 300])', True)
+EQ('regular([0, 5, 90, 95, 400, 410])', False)
+EQ('regular([0, 60, 120])', False)
+--- solution
+def regular(times, share=0.1):
+    if len(times) < 5:
+        return False
+    gaps = [b - a for a, b in zip(times, times[1:])]
+    return max(gaps) - min(gaps) <= share * sum(gaps) / len(gaps)
+
+print(regular([0, 60, 121, 180, 241, 300]), regular([0, 5, 90, 95, 400, 410]))
+~~~
+? What else calls regularly? ¦ Vad annat ringer regelbundet?
+- Nothing ¦ Inget
++ Updates, monitoring and mail programs. Compare with known addresses ¦ Uppdateringar, övervakning och mejlprogram. Jämför med kända adresser
+= The method gives candidates, not verdicts. ¦ Metoden ger kandidater, inte domar.
+## purple-teaming | Attack and defence together ¦ Angrepp och försvar tillsammans
+~~~order An afternoon together. ¦ En eftermiddag ihop.
+Choose a technique, for example a new scheduled task ¦ Välj en teknik, till exempel en ny schemalagd uppgift
+Get permission and choose a test machine ¦ Skaffa tillstånd och välj en testmaskin
+Carry it out harmlessly ¦ Utför den ofarligt
+Did it show in the log? ¦ Syntes det i loggen?
+Did it give an alarm? ¦ Gav det larm?
+Write or improve the rule, and repeat ¦ Skriv eller förbättra regeln, och upprepa
+~~~
+~~~sort Not in the log | In the log, no alarm | Alarm ¦ Inte i loggen | I loggen, inget larm | Larm
+Turn on the log source ¦ Slå på loggkällan = 1
+Write a rule ¦ Skriv en regel = 2
+Check that somebody reacts, and how quickly ¦ Kontrollera att någon reagerar, och hur snabbt = 3
+~~~
+? Why together, and not in secret? ¦ Varför tillsammans, och inte i hemlighet?
++ The goal is learning, not winning ¦ Målet är att lära, inte att vinna
+- It is cheaper ¦ Det är billigare
+= Secret tests also have their place, later. ¦ Hemliga tester har också sin plats, senare.
+## automate-response | Let the machine take the first step ¦ Låt maskinen ta första steget
+~~~sort Automatic | A person decides ¦ Automatiskt | En människa beslutar
+Isolate an office computer with known malware ¦ Isolera en kontorsdator med känd skadlig kod = 1
+End a stolen session ¦ Avsluta en stulen session = 1
+Turn off the production server ¦ Stäng av produktionsservern = 2
+Block a whole country ¦ Blockera ett helt land = 2
+~~~
+~~~py Build in a brake: `Guard(max_per_hour)` with `act(kind, now)`: returns "done" up to the maximum per kind per hour (sliding, seconds), and otherwise "ask a human". ¦ Bygg in en broms: `Guard(max_per_hour)` med `act(kind, now)`: returnerar "done" upp till maximum per sort och timme (glidande, sekunder), och annars "ask a human".
+class Guard:
+    def __init__(self, max_per_hour):
+        self.max = max_per_hour
+    def act(self, kind, now):
+        return "done"
+
+g = Guard(2)
+print([g.act("isolate", t) for t in (0, 10, 20, 3601)])
+--- check
+g = Guard(2)
+r = [g.act('isolate', t) for t in (0, 10, 20, 3601)]
+assert r == ['done', 'done', 'ask a human', 'done'], r
+assert g.act('block', 20) == 'done', 'Each kind has its own limit'
+--- solution
+class Guard:
+    def __init__(self, max_per_hour):
+        self.max, self.done = max_per_hour, {}
+    def act(self, kind, now):
+        times = [t for t in self.done.get(kind, []) if now - t < 3600]
+        ok = len(times) < self.max
+        self.done[kind] = times + [now] * ok
+        return "done" if ok else "ask a human"
+
+g = Guard(2)
+print([g.act("isolate", t) for t in (0, 10, 20, 3601)])
+~~~
+? Why the brake? ¦ Varför bromsen?
+- To save electricity ¦ För att spara el
++ A faulty rule can otherwise isolate every computer in a minute ¦ En felaktig regel kan annars isolera varje dator på en minut
+= Also protection against an attacker who provokes the automation. ¦ Också ett skydd mot en angripare som provocerar automatiken.
+## ai-in-defence | AI in defence and attack ¦ AI i försvar och angrepp
+~~~sort Good use | Risky ¦ Bra användning | Riskabelt
+Summarise 200 log lines, with links to the lines ¦ Sammanfatta 200 loggrader, med länkar till raderna = 1
+Let the model delete accounts by itself ¦ Låta modellen radera konton själv = 2
+Suggest a rule that you test ¦ Föreslå en regel som du provar = 1
+Paste customer data into an unknown service ¦ Klistra in kunddata i en okänd tjänst = 2
+~~~
+~~~do Protect your own AI service ¦ Skydda er egen AI-tjänst
+- What can it read, and what can it do? ¦ Vad kan den läsa, och vad kan den göra?
+- Which text from strangers reaches it? ¦ Vilken text från främlingar når den?
+- What is the worst answer, and who notices? ¦ Vilket är det värsta svaret, och vem märker det?
+~~~
+? Spelling mistakes used to reveal phishing. What now? ¦ Stavfel brukade avslöja nätfiske. Vad nu?
++ Language no longer reveals anything. Check the sender, the address and the request ¦ Språket avslöjar inget längre. Kontrollera avsändare, adress och begäran
+- Still look for spelling mistakes ¦ Leta fortfarande efter stavfel
+= Teach the way of working, not the signs of yesterday. ¦ Lär ut arbetssättet, inte gårdagens tecken.
+## detection-quality | How good is the detection? ¦ Hur bra är upptäckten?
+~~~py From tests (technique, seconds until alarm or None): return the share detected in percent (whole number) and the median time for those detected. ¦ Från tester (teknik, sekunder till larm eller None): returnera andelen upptäckta i procent (heltal) och mediantiden för de upptäckta.
+from statistics import median
+
+def quality(tests):
+    return 100, 0
+
+T = [("T1053", 40), ("T1021", None), ("T1566", 12), ("T1567", 900)]
+print(quality(T))
+--- check
+EQ('quality(T)', (75, 40))
+EQ('quality([("x", None)])', (0, None))
+--- solution
+from statistics import median
+
+def quality(tests):
+    times = [t for _, t in tests if t is not None]
+    return round(100 * len(times) / len(tests)), median(times) if times else None
+
+T = [("T1053", 40), ("T1021", None), ("T1566", 12), ("T1567", 900)]
+print(quality(T))
+~~~
+? T1567 (taking out data) took 900 seconds. How much can leave at 100 Mbit/s? ¦ T1567 (föra ut data) tog 900 sekunder. Hur mycket hinner lämna vid 100 Mbit/s?
+- 1 GB
++ About 11 GB ¦ Ungefär 11 GB
+= 900 × 100 ÷ 8 = 11 250 MB. Time is data. ¦ 900 × 100 ÷ 8 = 11 250 MB. Tid är data.

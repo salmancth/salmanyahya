@@ -1,0 +1,325 @@
++++ Identity as the new wall ¦ Identiteten som ny mur
+## active-directory-tiers | Never mix the levels ¦ Blanda aldrig nivåerna
+Divide the administration: **tier 0** controls everything (domain controllers), **tier 1** the servers, **tier 2** the users' computers. An account for one level never logs in on a lower one. ¦ Dela upp administrationen: **nivå 0** styr allt (domänkontrollanter), **nivå 1** servrarna, **nivå 2** användarnas datorer. Ett konto för en nivå loggar aldrig in på en lägre.
+~~~sort Tier 0 | Tier 1 | Tier 2 ¦ Nivå 0 | Nivå 1 | Nivå 2
+Domain controller ¦ Domänkontrollant = 1
+Backup server that can restore the domain ¦ Backupserver som kan återställa domänen = 1
+File server ¦ Filserver = 2
+A salesperson's laptop ¦ En säljares bärbara dator = 3
+~~~
+~~~py Find dangerous logins: (account level, machine level) where the account is more powerful (lower number) than the machine. Lines are (account, account level, machine, machine level). Return (account, machine). ¦ Hitta farliga inloggningar: där kontot är mäktigare (lägre nummer) än maskinen. Rader är (konto, kontonivå, maskin, maskinnivå). Returnera (konto, maskin).
+def dangerous(logins):
+    return []
+
+L = [("adm0", 0, "dc1", 0), ("adm0", 0, "pc17", 2), ("srvadm", 1, "file1", 1), ("kim", 2, "pc17", 2)]
+print(dangerous(L))
+--- check
+EQ('dangerous(L)', [('adm0', 'pc17')])
+--- solution
+def dangerous(logins):
+    return [(a, m) for a, al, m, ml in logins if al < ml]
+
+L = [("adm0", 0, "dc1", 0), ("adm0", 0, "pc17", 2), ("srvadm", 1, "file1", 1), ("kim", 2, "pc17", 2)]
+print(dangerous(L))
+~~~
+? A domain administrator logs in on an infected laptop "to help". What is the risk? ¦ En domänadministratör loggar in på en smittad bärbar dator "för att hjälpa till". Vad är risken?
++ The login can be stolen from the memory, and the whole domain falls ¦ Inloggningen kan stjälas ur minnet, och hela domänen faller
+- None ¦ Ingen
+= This is how a small incident becomes a large one. ¦ Så blir en liten incident en stor.
+## attack-paths | The way to the crown ¦ Vägen till kronan
+~~~py Find the shortest way in a graph: `path(edges, start, goal)` as a list, or `None`. An edge (a, b) means "a can take over b". ¦ Hitta kortaste vägen i en graf: `path(edges, start, goal)` som lista, eller `None`. En kant (a, b) betyder "a kan ta över b".
+from collections import deque
+
+def path(edges, start, goal):
+    return None
+
+E = [("kim", "pc7"), ("pc7", "helpdesk"), ("helpdesk", "file1"), ("helpdesk", "admin"), ("file1", "admin"), ("admin", "dc1")]
+print(path(E, "kim", "dc1"))
+--- check
+EQ('path(E, "kim", "dc1")', ['kim', 'pc7', 'helpdesk', 'admin', 'dc1'])
+EQ('path(E, "dc1", "kim")', None)
+EQ('path([("a", "b"), ("b", "a")], "a", "c")', None)
+--- solution
+from collections import deque
+
+def path(edges, start, goal):
+    queue, seen = deque([[start]]), {start}
+    while queue:
+        way = queue.popleft()
+        if way[-1] == goal:
+            return way
+        for a, b in edges:
+            if a == way[-1] and b not in seen:
+                seen.add(b)
+                queue.append(way + [b])
+    return None
+
+E = [("kim", "pc7"), ("pc7", "helpdesk"), ("helpdesk", "file1"), ("helpdesk", "admin"), ("file1", "admin"), ("admin", "dc1")]
+print(path(E, "kim", "dc1"))
+~~~
+? You may remove **one** edge. Which gives most? ¦ Du får ta bort **en** kant. Vilken ger mest?
+- helpdesk → file1
++ admin → dc1 cannot be removed, so pc7 → helpdesk: both ways go through it ¦ admin → dc1 går inte att ta bort, så pc7 → helpdesk: båda vägarna går genom den
+= Defenders think in lists, attackers in graphs. Think in graphs. ¦ Försvarare tänker i listor, angripare i grafer. Tänk i grafer.
+## privileged-access | Powerful for an hour ¦ Mäktig i en timme
+~~~order Just-in-time access. ¦ Åtkomst precis när den behövs.
+Apply for the role and state the reason and case number ¦ Ansök om rollen och ange skäl och ärendenummer
+Somebody approves, or a rule does ¦ Någon godkänner, eller en regel
+Two steps again ¦ Två steg igen
+The role applies for one hour, and what is done is recorded ¦ Rollen gäller en timme, och det som görs spelas in
+The role disappears by itself ¦ Rollen försvinner av sig själv
+~~~
+~~~calc
+12 administrators have permanent rights: 12 × 168 hours a week are exposed. With one-hour access it is about 30 hours. By how many percent has the exposure decreased? ¦ 12 administratörer har permanenta rättigheter: 12 × 168 timmar i veckan är exponerade. Med timåtkomst blir det ungefär 30 timmar. Med hur många procent har exponeringen minskat? = 98.5 ± 0.1 %
+~~~
+? The system for approval is down and the factory is at a standstill. What do you use? ¦ Systemet för godkännande ligger nere och fabriken står. Vad använder ni?
++ The emergency account in the safe, with an alarm at every use ¦ Nödkontot i kassaskåpet, med larm vid varje användning
+- Nothing, wait ¦ Inget, vänta
+= Test it twice a year. ¦ Prova det två gånger om året.
+## oauth-consent | The app that got a yes ¦ Appen som fick ett ja
+~~~sort Harmless | Suspicious ¦ Ofarligt | Misstänkt
+"See your name and picture" ¦ "Se ditt namn och din bild" = 1
+"Read, send and delete your e-mail, also when you are not logged in" ¦ "Läsa, skicka och radera din e-post, även när du inte är inloggad" = 2
+Publisher not verified, created yesterday ¦ Overifierad utgivare, skapad i går = 2
+~~~
+? A user said yes to a malicious app and then changed password. Is it enough? ¦ En användare sa ja till en skadlig app och bytte sedan lösenord. Räcker det?
+- Yes ¦ Ja
++ No, the app has its own ticket: withdraw its permission ¦ Nej, appen har en egen biljett: återkalla dess behörighet
+= Let the administrator approve new apps. ¦ Låt administratören godkänna nya appar.
+## token-theft | When two steps do not help ¦ När två steg inte räcker
+The attacker puts a false page between you and the real one and steals the **session** after the login. ¦ Angriparen lägger en falsk sida mellan dig och den riktiga och stjäl **sessionen** efter inloggningen.
+~~~sort Protects | Does not suffice ¦ Skyddar | Räcker inte
+Passkeys, which are tied to the right address ¦ Passkeys, som är bundna till rätt adress = 1
+Demand that the device is known ¦ Kräv att enheten är känd = 1
+Code by text message ¦ Kod via sms = 2
+Short sessions for sensitive systems ¦ Korta sessioner för känsliga system = 1
+~~~
+~~~py A session is suspicious if it is used from a new country **and** a new browser compared with when it was created. `stolen(sessions)`: items (id, country, browser) in time order, the first per id is the login. Return the ids. ¦ En session är misstänkt om den används från ett nytt land **och** en ny webbläsare jämfört med när den skapades. `stolen(sessions)`: poster (id, land, webbläsare) i tidsordning, den första per id är inloggningen. Returnera id.
+def stolen(sessions):
+    return []
+
+S = [("s1", "SE", "Edge"), ("s2", "SE", "Chrome"), ("s1", "SE", "Edge"), ("s2", "NL", "curl"), ("s1", "DK", "Edge")]
+print(stolen(S))
+--- check
+EQ('stolen(S)', ['s2'])
+EQ('stolen([("a", "SE", "X"), ("a", "NL", "Y"), ("a", "NL", "Y")])', ['a'])
+--- solution
+def stolen(sessions):
+    first, out = {}, []
+    for id, country, browser in sessions:
+        c, b = first.setdefault(id, (country, browser))
+        if country != c and browser != b and id not in out:
+            out.append(id)
+    return out
+
+S = [("s1", "SE", "Edge"), ("s2", "SE", "Chrome"), ("s1", "SE", "Edge"), ("s2", "NL", "curl"), ("s1", "DK", "Edge")]
+print(stolen(S))
+~~~
+? What must be done besides changing the password? ¦ Vad måste göras förutom att byta lösenord?
++ End all sessions ¦ Avsluta alla sessioner
+- Restart the computer ¦ Starta om datorn
+= The stolen ticket is valid until it is withdrawn or runs out. ¦ Den stulna biljetten gäller tills den återkallas eller går ut.
+## zero-trust-steps | Never trust, always check ¦ Lita aldrig, kontrollera alltid
+~~~sort Old thinking | Zero trust ¦ Gammalt tänk | Nolltillit
+"Inside the office network everybody is trustworthy" ¦ "Inne i kontorsnätet är alla pålitliga" = 1
+Every call is checked: who, from which device, to what ¦ Varje anrop kontrolleras: vem, från vilken enhet, till vad = 2
+VPN gives access to the whole network ¦ VPN ger åtkomst till hela nätverket = 1
+VPN is replaced by access to one application at a time ¦ VPN ersätts av åtkomst till en applikation i taget = 2
+~~~
+~~~order Begin like this. ¦ Börja så här.
+Know users, devices and applications ¦ Känn till användare, enheter och applikationer
+Two steps for everybody ¦ Två steg för alla
+Demand healthy devices ¦ Kräv friska enheter
+Move one application out of the VPN ¦ Flytta ut en applikation ur VPN:et
+Divide the inner network ¦ Dela upp det inre nätverket
+~~~
+? Can one buy zero trust in a box? ¦ Går det att köpa nolltillit i en låda?
+- Yes ¦ Ja
++ No, it is a way of building over several years ¦ Nej, det är ett sätt att bygga under flera år
+= Products can help with parts. ¦ Produkter kan hjälpa med delar.
+## identity-logs | Read identity logs ¦ Läs identitetsloggar
+~~~sh What did the attacker do after the login? ¦ Vad gjorde angriparen efter inloggningen?
+@file /home/student/idp.csv
+time,user,event,detail
+02:11,robin,login,NL
+02:13,robin,mfa_method_added,phone +31
+02:15,robin,inbox_rule_added,delete "invoice"
+02:20,robin,app_consent,MailSync
+08:01,robin,login,SE
+08:02,kim,login,SE
+@goal Show everything robin's account did before 08 ¦ Visa allt som robins konto gjorde före 08 :: out mfa_method_added
+@goal Write in `undo.txt` the three events that must be undone, one per line and in time order ¦ Skriv i `undo.txt` de tre händelser som måste ångras, en per rad och i tidsordning :: is undo.txt mfa_method_added\ninbox_rule_added\napp_consent
+@solution
+grep "^02:.*robin" idp.csv
+grep "^02:.*robin" idp.csv | grep -v login | cut -d, -f3 > undo.txt
+~~~
+? Why did the attacker make a rule that deletes "invoice"? ¦ Varför gjorde angriparen en regel som raderar "invoice"?
++ So that Robin does not see the answers to false invoices ¦ För att Robin inte ska se svaren på falska fakturor
+- To help ¦ För att hjälpa till
+= So warn customers and suppliers too. ¦ Varna därför även kunder och leverantörer.
++++ Security in the cloud ¦ Säkerhet i molnet
+## cloud-misconfigurations | The most common faults ¦ De vanligaste felen
+~~~sort Customer's responsibility | Provider's responsibility ¦ Kundens ansvar | Leverantörens ansvar
+Public storage with customer data ¦ Publik lagring med kunddata = 1
+Locks on the data centre's doors ¦ Lås på datahallens dörrar = 2
+Administrator without two steps ¦ Administratör utan två steg = 1
+Hole in the host machine's hypervisor ¦ Hål i värdmaskinens hypervisor = 2
+~~~
+~~~py Check resources and return "name: fault". Faults: `public` True for type "storage" or "database"; `encrypted` False; port 22 or 3389 in `open`. Sorted. ¦ Kontrollera resurser och returnera "namn: fel". Fel: `public` True för typen "storage" eller "database"; `encrypted` False; port 22 eller 3389 i `open`. Sorterat.
+def check(resources):
+    return []
+
+R = [{"name": "photos", "type": "storage", "public": True, "encrypted": True},
+     {"name": "vm1", "type": "vm", "encrypted": False, "open": [443, 3389]},
+     {"name": "www", "type": "web", "public": True, "encrypted": True, "open": [443]}]
+for f in check(R): print(f)
+--- check
+EQ('check(R)', ['photos: public', 'vm1: not encrypted', 'vm1: open 3389'])
+EQ('check([])', [])
+--- solution
+def check(resources):
+    f = []
+    for r in resources:
+        n = r["name"]
+        if r.get("public") and r["type"] in ("storage", "database"):
+            f.append(f"{n}: public")
+        if not r.get("encrypted", False):
+            f.append(f"{n}: not encrypted")
+        f += [f"{n}: open {p}" for p in r.get("open", []) if p in (22, 3389)]
+    return sorted(f)
+
+R = [{"name": "photos", "type": "storage", "public": True, "encrypted": True},
+     {"name": "vm1", "type": "vm", "encrypted": False, "open": [443, 3389]},
+     {"name": "www", "type": "web", "public": True, "encrypted": True, "open": [443]}]
+for f in check(R): print(f)
+~~~
+? Why was `www` not reported? ¦ Varför rapporterades inte `www`?
+- A bug ¦ En bugg
++ A website is meant to be public ¦ En webbplats är tänkt att vara publik
+= Rules must know what is intended, otherwise everybody stops reading. ¦ Regler måste veta vad som är avsett, annars slutar alla läsa.
+## cloud-keys-leaked | A key on the internet ¦ En nyckel på internet
+~~~order Minutes count. ¦ Minuter räknas.
+Inactivate the key ¦ Inaktivera nyckeln
+See what it was allowed to do ¦ Se vad den fick göra
+Search in the audit log for its use, in all regions ¦ Sök i revisionsloggen efter användningen, i alla regioner
+Remove machines, users and keys it created ¦ Ta bort maskiner, användare och nycklar som den skapade
+Clean the history and find out how it happened ¦ Städa historiken och ta reda på hur det hände
+Replace the key with an identity without a key ¦ Ersätt nyckeln med en identitet utan nyckel
+~~~
+? The key could only read one folder with public pictures. How serious? ¦ Nyckeln kunde bara läsa en mapp med publika bilder. Hur allvarligt?
++ Slight, thanks to least privilege ¦ Lindrigt, tack vare minsta behörighet
+- As serious as an administrator's key ¦ Lika allvarligt som en administratörsnyckel
+= Limits decide how bad a mistake becomes. ¦ Gränser avgör hur illa ett misstag blir.
+## container-security | Safe containers ¦ Säkra containrar
+~~~sort Good | Dangerous ¦ Bra | Farligt
+`USER app` = 1
+`--privileged` = 2
+Read-only file system ¦ Skrivskyddat filsystem = 1
+Mount `/var/run/docker.sock` into the container ¦ Montera `/var/run/docker.sock` i containern = 2
+Small base image ¦ Liten basavbild = 1
+~~~
+~~~sh Repair the Dockerfile. ¦ Laga Dockerfile.
+@file /home/student/Dockerfile
+FROM python:latest
+COPY . /app
+ENV DB_PASSWORD=demo123
+CMD ["python", "/app/main.py"]
+@goal Lock the version: `python:3.13-slim` instead of `latest` ¦ Lås versionen: `python:3.13-slim` i stället för `latest` :: has Dockerfile python:3.13-slim
+@goal Remove the line with the password ¦ Ta bort raden med lösenordet :: lacks Dockerfile DB_PASSWORD
+@goal Add `USER 1000` ¦ Lägg till `USER 1000` :: has Dockerfile USER 1000
+@solution
+sed -i "s/python:latest/python:3.13-slim/" Dockerfile
+sed -i "/DB_PASSWORD/d" Dockerfile
+echo "USER 1000" >> Dockerfile
+~~~
+? The password was removed from the Dockerfile, but the old image is still in the registry. Is it a problem? ¦ Lösenordet togs bort ur Dockerfile, men den gamla avbilden finns kvar i registret. Är det ett problem?
+- No ¦ Nej
++ Yes, everyone who can fetch the image can read it. Change the password ¦ Ja, alla som kan hämta avbilden kan läsa det. Byt lösenordet
+= Layers forget nothing. ¦ Lager glömmer ingenting.
+## saas-security | The services nobody counted ¦ Tjänsterna ingen räknade
+~~~do Make an inventory ¦ Inventera
+- Look at the company's card payments: which services are bought? ¦ Titta på företagets kortbetalningar: vilka tjänster köps?
+- Look in the login log: which apps have access? ¦ Titta i inloggningsloggen: vilka appar har åtkomst?
+- For each: who owns it, what data, two steps? ¦ För varje: vem äger den, vilken data, två steg?
+- What happens to the data when you stop paying? ¦ Vad händer med datan när ni slutar betala?
+~~~
+~~~sort Ask the supplier for | Not enough ¦ Be leverantören om | Räcker inte
+Independent audit (ISO 27001 certificate or SOC 2 report) and what it covers ¦ Oberoende granskning (ISO 27001-certifikat eller SOC 2-rapport) och vad den omfattar = 1
+"We take security seriously" ¦ "Vi tar säkerhet på allvar" = 2
+Within how many hours they report an incident ¦ Inom hur många timmar de rapporterar en incident = 1
+~~~
+? The staff use a service that IT has not approved. What is the best first step? ¦ Personalen använder en tjänst som IT inte har godkänt. Vad är bästa första steget?
++ Ask what need it solves ¦ Fråga vilket behov den löser
+- Block it and punish ¦ Blockera och bestraffa
+= Shadow IT shows what is missing. ¦ Skugg-IT visar vad som saknas.
+## cloud-logging-security | Turn on the right logs ¦ Slå på rätt loggar
+~~~sort Always on | On for sensitive data | Not needed for security ¦ Alltid på | På för känslig data | Behövs inte för säkerhet
+Who changed what in the cloud (audit log) ¦ Vem som ändrade vad i molnet (revisionslogg) = 1
+Who **read** each file in the customer archive ¦ Vem som **läste** varje fil i kundarkivet = 2
+The processor's temperature ¦ Processorns temperatur = 3
+~~~
+~~~calc
+Logs are saved for 90 days, and the intrusion is discovered after 120. How many days of the intrusion are missing from the log? ¦ Hur många dagar av intrånget saknas i loggen om loggar sparas i 90 dagar och intrånget upptäcks efter 120? = 30 ± 0
+~~~
+? Somebody turned off the audit log at 03:12. What does that mean? ¦ Någon stängde av revisionsloggen 03:12. Vad betyder det?
+- Maintenance ¦ Underhåll
++ Treat it as an intrusion until the opposite has been shown ¦ Behandla det som ett intrång tills motsatsen är visad
+= That event should always wake somebody. ¦ Den händelsen ska alltid väcka någon.
+## shared-tenant-isolation | The neighbours in the cloud ¦ Grannarna i molnet
+~~~py A service has many customers in one table. Write `rows(db, customer)` and `total(db, customer)` so that they never can return another customer's data. ¦ En tjänst har många kunder i en tabell. Skriv `rows(db, customer)` och `total(db, customer)` så att de aldrig kan returnera en annan kunds data.
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("CREATE TABLE sales (customer TEXT, amount INT); INSERT INTO sales VALUES ('A',10),('B',99),('A',5);")
+
+def rows(db, customer):
+    return db.execute("SELECT amount FROM sales").fetchall()
+
+def total(db, customer):
+    return db.execute("SELECT sum(amount) FROM sales").fetchone()[0]
+
+print(rows(db, "A"), total(db, "A"))
+--- check
+EQ('rows(db, "A")', [(10,), (5,)])
+EQ('total(db, "A")', 15)
+EQ('total(db, "C")', 0)
+EQ('rows(db, "A\' OR \'1\'=\'1")', [])
+RAISES('rows(db, None)', ValueError)
+--- solution
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("CREATE TABLE sales (customer TEXT, amount INT); INSERT INTO sales VALUES ('A',10),('B',99),('A',5);")
+
+def rows(db, customer):
+    if not customer:
+        raise ValueError("customer missing")
+    return db.execute("SELECT amount FROM sales WHERE customer = ?", (customer,)).fetchall()
+
+def total(db, customer):
+    return sum(a for a, in rows(db, customer))
+
+print(rows(db, "A"), total(db, "A"))
+~~~
+? Everybody must remember `WHERE customer = ?`. How do you make it safer? ¦ Alla måste komma ihåg `WHERE customer = ?`. Hur gör du det säkrare?
++ Let the database demand it (row-level security) or have a database per customer ¦ Låt databasen kräva det (radnivåsäkerhet) eller ha en databas per kund
+- Write a reminder ¦ Skriv en påminnelse
+= Remove the possibility of forgetting. ¦ Ta bort möjligheten att glömma.
+## professional-cloud-case | Case: strange cloud bill ¦ Fall: konstig molnräkning
+~~~sh Investigate the new machines. ¦ Undersök de nya maskinerna.
+@file /home/student/cloud.csv
+time,who,action,what,region
+Dec27 22:05,ci-key,create_vm,gpu-1,ap-south
+Dec27 22:05,ci-key,create_vm,gpu-2,ap-south
+Dec27 22:06,ci-key,create_user,support2,global
+Dec28 08:00,kim,create_vm,test-3,eu-north
+@goal Show everything that `ci-key` has done ¦ Visa allt som `ci-key` har gjort :: out support2
+@goal How many machines did it create? Answer with only the number ¦ Hur många maskiner skapade den? Svara med bara talet :: only 2
+@goal Write the user account that must be closed in `close.txt` ¦ Skriv användarkontot som måste stängas i `close.txt` :: is close.txt support2
+@solution
+grep ci-key cloud.csv
+grep ci-key cloud.csv | grep -c create_vm
+echo support2 > close.txt
+~~~
+? In which order? ¦ I vilken ordning?
+- Delete the machines, and the rest tomorrow ¦ Radera maskinerna, och resten i morgon
++ Close `ci-key` and `support2` at the same time, save copies of the machines' disks, then remove them ¦ Stäng `ci-key` och `support2` samtidigt, spara kopior av maskinernas diskar, ta sedan bort dem
+= Otherwise new machines come while you clean. ¦ Annars kommer nya maskiner medan du städar.

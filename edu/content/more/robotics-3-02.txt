@@ -1,0 +1,292 @@
++++ Design the cell ¦ Konstruera cellen
+## collect-facts | Facts before drawings ¦ Fakta före ritningar
+A cell is designed from answers, not from robots. What goes in, what comes out, how many, how much do they vary, and who works there? ¦ En cell konstrueras utifrån svar, inte utifrån robotar. Vad går in, vad kommer ut, hur många, hur mycket varierar de, och vem arbetar där?
+~~~sort Must be known before the design | Can be decided later ¦ Måste vara känt före konstruktionen | Kan bestämmas senare
+Weight and size of all variants ¦ Vikt och mått på alla varianter = 1
+Number per hour, also in three years ¦ Antal per timme, även om tre år = 1
+Colour of the fence ¦ Stängslets färg = 2
+How the parts arrive: in order or in a heap ¦ Hur delarna kommer: ordnade eller i en hög = 1
+Names of the alarm texts ¦ Larmtexternas namn = 2
+~~~
+~~~do Visit a workplace, or film a task at home ¦ Besök en arbetsplats, eller filma en uppgift hemma
+- Measure the time of 20 cycles, not just one ¦ Mät tiden för 20 cykler, inte bara en
+- Write down everything that deviates ¦ Skriv upp allt som avviker
+- Ask what is most troublesome ¦ Fråga vad som är jobbigast
+- Weigh and measure the largest and the smallest part ¦ Väg och mät den största och den minsta delen
+~~~
+? The customer says "all parts are the same". What do you do? ¦ Kunden säger "alla delar är likadana". Vad gör du?
++ Ask for 30 parts from different days and measure ¦ Ber om 30 delar från olika dagar och mäter
+- Trust it ¦ Litar på det
+= People compensate for differences without thinking about it. A robot does not. ¦ Människor kompenserar för skillnader utan att tänka på det. Det gör inte en robot.
+## takt-and-cycle | Takt time and cycle time ¦ Takttid och cykeltid
+**Takt time** is how often a part **must** be finished: available time ÷ demand. **Cycle time** is how long the cell takes. The cycle must be shorter than the takt, with a margin for stops. ¦ **Takttid** är hur ofta en del **måste** bli klar: tillgänglig tid ÷ behov. **Cykeltid** är hur lång tid cellen tar. Cykeln måste vara kortare än takten, med marginal för stopp.
+~~~calc
+Two shifts of 7.5 h, and 1 800 parts a day. Takt time in seconds? ¦ Två skift på 7,5 h, och 1 800 delar per dag. Takttid i sekunder? = 30 ± 0 s
+The cell is available 85 percent of the time. What cycle time is needed? ¦ Cellen är tillgänglig 85 procent av tiden. Vilken cykeltid behövs? = 25.5 ± 0.05 s
+~~~
+? The cycle time is calculated as 25.4 s and 25.5 s is needed. Is that good? ¦ Cykeltiden är beräknad till 25,4 s och 25,5 s behövs. Är det bra?
+- Yes, it is enough ¦ Ja, det räcker
++ No, calculations are often too optimistic. Leave 10–15 percent ¦ Nej, beräkningar är ofta för optimistiska. Lämna 10–15 procent
+= Real cells always have small waits that were not in the drawing. ¦ Riktiga celler har alltid små väntetider som inte fanns på ritningen.
+## cycle-chart | Who waits for whom? ¦ Vem väntar på vem?
+~~~py Tasks with (name, time, [must be finished first]). Return the total time when everything that can run at the same time does so. ¦ Uppgifter med (namn, tid, [måste vara klara först]). Returnera totaltiden när allt som kan ske samtidigt gör det.
+def total(tasks):
+    return sum(t for n, t, need in tasks)
+
+cell = [("open door", 2, []), ("robot to machine", 3, []), ("take out", 4, ["open door", "robot to machine"]),
+        ("put in", 4, ["take out"]), ("close door", 2, ["put in"]), ("milling", 40, ["close door"]), ("measure part", 12, ["put in"])]
+print(total(cell))
+--- check
+EQ('total([("a", 5, []), ("b", 3, [])])', 5)
+EQ('total([("a", 5, []), ("b", 3, ["a"])])', 8)
+EQ('total(cell)', 53)
+--- solution
+def total(tasks):
+    end = {}
+    for name, time, need in tasks:
+        end[name] = time + max((end[n] for n in need), default=0)
+    return max(end.values())
+
+cell = [("open door", 2, []), ("robot to machine", 3, []), ("take out", 4, ["open door", "robot to machine"]),
+        ("put in", 4, ["take out"]), ("close door", 2, ["put in"]), ("milling", 40, ["close door"]), ("measure part", 12, ["put in"])]
+print(total(cell))
+~~~
+? In the example: does it help to make the measuring 3 seconds faster? ¦ I exemplet: hjälper det att göra mätningen 3 sekunder snabbare?
++ No, the milling decides ¦ Nej, fräsningen avgör
+- Yes, 3 seconds ¦ Ja, 3 sekunder
+= Only what is on the **critical path** gives a shorter cycle. ¦ Bara det som ligger på den **kritiska linjen** ger kortare cykel.
+## reach-study | Can it reach everywhere? ¦ Når den överallt?
+~~~py The robot's working range is a ring from `rmin` to `rmax` around the base. Return the names of the points it cannot reach. Points are (name, x, y). ¦ Robotens arbetsområde är en ring från `rmin` till `rmax` runt basen. Returnera namnen på de punkter den inte når. Punkter är (namn, x, y).
+def unreachable(base, rmin, rmax, points):
+    return []
+
+P = [("infeed", 1500, 0), ("pallet far corner", 1900, 1400), ("reject bin", 200, 300), ("machine", 0, -1800)]
+print(unreachable((0, 0), 500, 2200, P))
+--- check
+EQ('unreachable((0, 0), 500, 2200, P)', ['pallet far corner', 'reject bin'])
+EQ('unreachable((300, 300), 500, 2200, P)', ['reject bin'])
+EQ('unreachable((0, 0), 0, 9000, P)', [])
+--- solution
+import math
+
+def unreachable(base, rmin, rmax, points):
+    return [n for n, x, y in points if not rmin <= math.dist(base, (x, y)) <= rmax]
+
+P = [("infeed", 1500, 0), ("pallet far corner", 1900, 1400), ("reject bin", 200, 300), ("machine", 0, -1800)]
+print(unreachable((0, 0), 500, 2200, P))
+~~~
+? The point can be reached according to the ring. Can the robot still fail? ¦ Punkten nås enligt ringen. Kan roboten ändå misslyckas?
+- No ¦ Nej
++ Yes, perhaps not with the right tool angle, or past the machine door ¦ Ja, kanske inte med rätt verktygsvinkel, eller förbi maskinluckan
+= That is why everything is tested in simulation before the floor is drilled. ¦ Därför provas allt i simulering innan man borrar i golvet.
+## fixtures-3-2-1 | Hold the part the right way ¦ Håll delen på rätt sätt
+A part has six ways to move. **3-2-1** takes them away: three supports underneath, two on one side, one on the end. Then clamps press it against the supports. ¦ En del kan röra sig på sex sätt. **3-2-1** tar bort dem: tre stöd under, två på en sida, ett på kortsidan. Sedan trycker spännare den mot stöden.
+~~~fill How many degrees of freedom are left? ¦ Hur många frihetsgrader är kvar?
+After the three supports underneath ¦ Efter de tre stöden under = 3
+After the two on the side as well ¦ Efter även de två på sidan = 1
+After the last one ¦ Efter det sista = 0
+~~~
+? Why three supports underneath and not four? ¦ Varför tre stöd under och inte fyra?
++ Four points are never in exactly the same plane, so the part would rock ¦ Fyra punkter ligger aldrig i exakt samma plan, så delen skulle vicka
+- To save material ¦ För att spara material
+= A three-legged stool never wobbles. ¦ En trebent pall vinglar aldrig.
+## feeding-parts | Parts in order ¦ Delar i ordning
+~~~sort Vibratory bowl | Pallet with fixed places | Conveyor with camera | Bin picking in 3D ¦ Vibrationsskål | Pall med fasta platser | Band med kamera | Plocka ur låda med 3D
+100 small screws per minute, always the same ¦ 100 små skruvar per minut, alltid samma = 1
+Heavy castings that arrive in order from the supplier ¦ Tunga gjutgods som kommer ordnade från leverantören = 2
+Flat parts of ten kinds, lying spread out ¦ Platta delar av tio slag, utspridda = 3
+Forged parts in a heap in a steel box ¦ Smide i en hög i en stållåda = 4
+~~~
+? Which is usually cheapest in the long run? ¦ Vad är oftast billigast i längden?
+- Throw everything in a heap and buy a clever camera ¦ Slänga allt i en hög och köpa en smart kamera
++ Never lose the order the parts already had ¦ Aldrig förlora den ordning delarna redan hade
+= Every time order is lost you pay to create it again. ¦ Varje gång ordningen förloras betalar du för att skapa den igen.
+## oee | Measure how well the cell works ¦ Mät hur bra cellen fungerar
+**OEE** = availability × performance × quality. It shows where the time goes. ¦ **OEE** (TAK på svenska) = tillgänglighet × anläggningsutnyttjande × kvalitet. Det visar vart tiden tar vägen.
+~~~py `oee(planned_min, stop_min, ideal_s, made, good)`: return the three parts and the total in percent, rounded to one decimal. ¦ `oee(planned_min, stop_min, ideal_s, made, good)`: returnera de tre delarna och totalen i procent, avrundat till en decimal.
+def oee(planned_min, stop_min, ideal_s, made, good):
+    return 0, 0, 0, 0
+
+print(oee(480, 60, 25, 900, 873))
+--- check
+EQ('oee(480, 60, 25, 900, 873)', (87.5, 89.3, 97.0, 75.8))
+EQ('oee(100, 0, 60, 100, 100)', (100.0, 100.0, 100.0, 100.0))
+--- solution
+def oee(planned_min, stop_min, ideal_s, made, good):
+    run = planned_min - stop_min
+    a = run / planned_min
+    p = made * ideal_s / 60 / run
+    q = good / made
+    return tuple(round(100 * x, 1) for x in (a, p, q, a * p * q))
+
+print(oee(480, 60, 25, 900, 873))
+~~~
+? Performance is 70 percent although the cell almost never stops. What do you look for? ¦ Utnyttjandet är 70 procent fast cellen nästan aldrig stannar. Vad letar du efter?
++ Short waits and lowered speed that nobody records ¦ Korta väntetider och sänkt fart som ingen registrerar
+- Broken parts ¦ Trasiga delar
+= Ten seconds here and there never end up in the log. ¦ Tio sekunder här och där hamnar aldrig i loggen.
++++ The robot talks to others ¦ Roboten pratar med andra
+## handshake | Handshake: agree with signals ¦ Handskakning: kom överens med signaler
+Two machines must never guess. A **handshake** has four steps, and both signals always go back to zero. ¦ Två maskiner får aldrig gissa. En **handskakning** har fyra steg, och båda signalerna går alltid tillbaka till noll.
+~~~order PLC asks the robot to pick. ¦ PLC ber roboten hämta.
+PLC sets Request = 1 ¦ PLC sätter Request = 1
+The robot sees it, sets Busy = 1 and works ¦ Roboten ser det, sätter Busy = 1 och arbetar
+The robot is finished and sets Done = 1 ¦ Roboten är klar och sätter Done = 1
+PLC sees Done and sets Request = 0 ¦ PLC ser Done och sätter Request = 0
+The robot sees Request = 0 and sets Done = 0 ¦ Roboten ser Request = 0 och sätter Done = 0
+~~~
+? What happens if Done is only a short pulse of 20 ms? ¦ Vad händer om Done bara är en kort puls på 20 ms?
+- It becomes faster ¦ Det går fortare
++ The PLC can miss it, and then both wait for ever ¦ PLC:n kan missa den, och då väntar båda för evigt
+= A signal should remain until the other side has answered. ¦ En signal ska ligga kvar tills andra sidan har svarat.
+## handshake-simulated | Test the handshake ¦ Prova handskakningen
+~~~py Write the robot's side as a state machine. `step(state, request)` gives (new state, busy, done). The states are "idle", "work" and "done". In "work" the work is finished after one step. ¦ Skriv robotens sida som en tillståndsmaskin. `step(state, request)` ger (nytt tillstånd, busy, done). Tillstånden är "idle", "work" och "done". I "work" är arbetet klart efter ett steg.
+def step(state, request):
+    return state, 0, 0
+
+state = "idle"
+for r in (0, 1, 1, 1, 0, 0):
+    state, busy, done = step(state, r)
+    print(r, state, busy, done)
+--- check
+EQ('step("idle", 0)', ('idle', 0, 0))
+EQ('step("idle", 1)', ('work', 1, 0))
+EQ('step("work", 1)', ('done', 0, 1))
+EQ('step("done", 1)', ('done', 0, 1))
+EQ('step("done", 0)', ('idle', 0, 0))
+--- solution
+def step(state, request):
+    if state == "idle" and request:
+        state = "work"
+    elif state == "work":
+        state = "done"
+    elif state == "done" and not request:
+        state = "idle"
+    return state, int(state == "work"), int(state == "done")
+
+state = "idle"
+for r in (0, 1, 1, 1, 0, 0):
+    state, busy, done = step(state, r)
+    print(r, state, busy, done)
+~~~
+? Request goes to 0 in the middle of the work. What should the robot do? ¦ Request går till 0 mitt i arbetet. Vad ska roboten göra?
++ Something decided in advance: finish, or stop in a safe place ¦ Något bestämt i förväg: göra klart, eller stanna på en säker plats
+- Whatever happens to happen ¦ Det som råkar hända
+= Write a table with **all** combinations. That is where the faults hide. ¦ Skriv en tabell med **alla** kombinationer. Där gömmer sig felen.
+## fieldbus-choices | Fieldbuses ¦ Fältbussar
+Instead of 64 wires, one network cable. **PROFINET** is common with Siemens, **EtherNet/IP** with Rockwell, **EtherCAT** with Beckhoff. The controller and the robot exchange a fixed block of bytes every few milliseconds. ¦ I stället för 64 ledare, en nätverkskabel. **PROFINET** är vanligt hos Siemens, **EtherNet/IP** hos Rockwell, **EtherCAT** hos Beckhoff. Styrsystemet och roboten utbyter ett fast block med byte varannan eller var tredje millisekund.
+~~~sort PROFINET | EtherNet/IP | EtherCAT
+Siemens S7-1500 = 1
+Rockwell ControlLogix = 2
+Beckhoff TwinCAT = 3
+~~~
+~~~calc
+The robot sends 8 bytes. How many digital signals fit? ¦ Roboten skickar 8 byte. Hur många digitala signaler får plats? = 64 ± 0
+A position in 0.1 mm as a signed 16-bit number. What is the largest value in mm? ¦ En position i 0,1 mm som ett 16-bitars tal med tecken. Vilket är det största värdet i mm? = 3276.7 ± 0.05 mm
+~~~
+? The value 1 arrives as 256. What is wrong? ¦ Värdet 1 kommer fram som 256. Vad är fel?
++ The byte order is swapped ¦ Byteordningen är omkastad
+- The network is slow ¦ Nätverket är långsamt
+= Siemens stores the most significant byte first, many robots the least significant. ¦ Siemens lagrar den mest signifikanta byten först, många robotar den minst signifikanta.
+## robot-sockets | Talk over a socket ¦ Prata över en socket
+A camera or computer can send text over TCP. TCP is a **stream**: one message can arrive in two pieces, or two in one. Decide on an end character. ¦ En kamera eller dator kan skicka text över TCP. TCP är en **ström**: ett meddelande kan komma i två delar, eller två i ett. Bestäm ett sluttecken.
+~~~py Messages look like `x;y;angle\n`. Write `feed(buffer, data)` that returns (list of finished tuples, rest of the buffer). Skip lines that cannot be read. ¦ Meddelanden ser ut som `x;y;vinkel\n`. Skriv `feed(buffer, data)` som returnerar (lista med färdiga tupler, resten av bufferten). Hoppa över rader som inte går att läsa.
+def feed(buffer, data):
+    return [], ""
+
+print(feed("", "10.5;20;45\n30;4"))
+--- check
+EQ('feed("", "10.5;20;45\\n30;4")', ([(10.5, 20.0, 45.0)], '30;4'))
+EQ('feed("30;4", "0;90\\n")', ([(30.0, 40.0, 90.0)], ''))
+EQ('feed("", "bad\\n1;2;3\\n")', ([(1.0, 2.0, 3.0)], ''))
+EQ('feed("", "")', ([], ''))
+--- solution
+def feed(buffer, data):
+    *lines, rest = (buffer + data).split("\n")
+    result = []
+    for line in lines:
+        try:
+            x, y, a = map(float, line.split(";"))
+        except ValueError:
+            continue
+        result.append((x, y, a))
+    return result, rest
+
+print(feed("", "10.5;20;45\n30;4"))
+~~~
+? The camera sends x = 99999 because it saw nothing. What stops the robot from going there? ¦ Kameran skickar x = 99999 för att den inte såg något. Vad hindrar roboten från att gå dit?
+- The camera is always right ¦ Kameran har alltid rätt
++ A check of the limits before the value is used ¦ En kontroll av gränserna innan värdet används
+= Never let a value from outside become a movement without a check. ¦ Låt aldrig ett värde utifrån bli en rörelse utan kontroll.
+## opc-ua-for-robots | OPC UA: values with names ¦ OPC UA: värden med namn
+OPC UA gives every value a name, a type and a unit, with sign-in and encryption. It suits production data to other systems, not fast safety signals. ¦ OPC UA ger varje värde ett namn, en typ och en enhet, med inloggning och kryptering. Det passar produktionsdata till andra system, inte snabba säkerhetssignaler.
+~~~sort OPC UA | Fieldbus | Safety bus ¦ OPC UA | Fältbuss | Säkerhetsbuss
+Cycle time to the production system ¦ Cykeltid till produktionssystemet = 1
+Request to pick, every 4 ms ¦ Begäran att hämta, var 4:e ms = 2
+The gate is open ¦ Grinden är öppen = 3
+Which program version is running? ¦ Vilken programversion körs? = 1
+~~~
+? Why should the office system only **read** from the robot? ¦ Varför ska kontorssystemet bara **läsa** från roboten?
++ A mistake or intrusion in the office must not be able to move an arm ¦ Ett misstag eller intrång på kontoret ska inte kunna flytta en arm
+- Writing is slow ¦ Att skriva är långsamt
+= If orders must go down, let them go through the PLC, which checks them. ¦ Måste order ner, låt dem gå genom PLC:n som kontrollerar dem.
+## recipes | Recipes for many products ¦ Recept för många produkter
+Do not write one program per product. Write **one** program and let the data vary. ¦ Skriv inte ett program per produkt. Skriv **ett** program och låt data variera.
+~~~py `load(recipe)` checks a recipe. Return a list of faults, sorted: missing keys as `missing: name`, and values outside the limits as `out of range: name`. ¦ `load(recipe)` kontrollerar ett recept. Returnera en lista med fel, sorterad: nycklar som saknas som `missing: namn`, och värden utanför gränserna som `out of range: namn`.
+LIMITS = {"height": (20, 400), "weight": (0.1, 12), "layers": (1, 8)}
+
+def load(recipe):
+    return []
+
+print(load({"height": 500, "weight": 3}))
+--- check
+EQ('load({"height": 500, "weight": 3})', ['missing: layers', 'out of range: height'])
+EQ('load({"height": 200, "weight": 3, "layers": 4})', [])
+EQ('load({})', ['missing: height', 'missing: layers', 'missing: weight'])
+--- solution
+LIMITS = {"height": (20, 400), "weight": (0.1, 12), "layers": (1, 8)}
+
+def load(recipe):
+    faults = []
+    for name, (low, high) in LIMITS.items():
+        if name not in recipe:
+            faults.append("missing: " + name)
+        elif not low <= recipe[name] <= high:
+            faults.append("out of range: " + name)
+    return sorted(faults)
+
+print(load({"height": 500, "weight": 3}))
+~~~
+? When may the recipe be changed? ¦ När får receptet bytas?
+- At any time ¦ När som helst
++ Between two cycles, when the gripper is empty and the pallet is finished ¦ Mellan två cykler, när gripdonet är tomt och pallen är klar
+= Changing the height in the middle of a movement gives a crash. ¦ Att byta höjd mitt i en rörelse ger en krock.
+## two-robots | Two robots in the same space ¦ Två robotar på samma yta
+Shared space works like a single-track railway: one at a time, and whoever has the **token** may go in. ¦ Ett delat område fungerar som ett enkelspår: en i taget, och den som har **staven** får åka in.
+~~~py Robots ask for the zone with "enter A", "leave A" and so on. Return the log of who is **inside** after each message (`"-"` for empty). Whoever has to wait gets in as soon as the zone becomes free, in the order they asked. ¦ Robotar ber om området med "enter A", "leave A" och så vidare. Returnera en logg över vem som är **inne** efter varje meddelande (`"-"` för tomt). Den som måste vänta kommer in så snart området blir ledigt, i den ordning de frågade.
+def zone(messages):
+    return []
+
+print(zone(["enter A", "enter B", "leave A", "leave B"]))
+--- check
+EQ('zone(["enter A", "enter B", "leave A", "leave B"])', ['A', 'A', 'B', '-'])
+EQ('zone(["enter A", "enter B", "enter C", "leave A", "leave B"])', ['A', 'A', 'A', 'B', 'C'])
+EQ('zone([])', [])
+--- solution
+def zone(messages):
+    queue, log = [], []
+    for m in messages:
+        word, robot = m.split()
+        if word == "enter":
+            queue.append(robot)
+        else:
+            queue.remove(robot)
+        log.append(queue[0] if queue else "-")
+    return log
+
+print(zone(["enter A", "enter B", "leave A", "leave B"]))
+~~~
+? A has zone 1 and waits for zone 2. B has zone 2 and waits for zone 1. What is it called? ¦ A har område 1 och väntar på område 2. B har område 2 och väntar på område 1. Vad kallas det?
++ Deadlock. Always take the zones in the same order ¦ Dödläge (deadlock). Ta alltid områdena i samma ordning
+- A break ¦ En paus
+= If both take 1 before 2 it can never happen. ¦ Tar båda 1 före 2 kan det aldrig hända.

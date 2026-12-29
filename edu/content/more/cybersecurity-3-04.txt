@@ -1,0 +1,279 @@
++++ Industrial security ¦ Industriell säkerhet
+## it-vs-ot-priorities | Other priorities in the factory ¦ Andra prioriteringar i fabriken
+~~~sort Office IT | Factory (OT) ¦ Kontors-IT | Fabrik (OT)
+Confidentiality is often most important ¦ Konfidentialitet är ofta viktigast = 1
+Safety for people and continuous running come first ¦ Människors säkerhet och kontinuerlig drift kommer först = 2
+Computers are changed every fourth year ¦ Datorer byts vart fjärde år = 1
+Equipment lives for 20 years ¦ Utrustning lever i 20 år = 2
+Restart at lunch is all right ¦ Omstart på lunchen är okej = 1
+~~~
+? IT wants to run the ordinary vulnerability scan against the PLCs. What do you say? ¦ IT vill köra den vanliga sårbarhetsskanningen mot PLC:erna. Vad säger du?
+- Go ahead ¦ Kör på
++ Not in operation: old equipment can stop. Listen passively, or test on a spare ¦ Inte i drift: gammal utrustning kan stanna. Lyssna passivt, eller prova på en reserv
+= A scan has stopped more than one line. ¦ En skanning har stoppat mer än en linje.
+## purdue-levels | The factory in levels ¦ Fabriken i nivåer
+~~~sort Level 0–1 | Level 2 | Level 3 | Level 4–5 ¦ Nivå 0–1 | Nivå 2 | Nivå 3 | Nivå 4–5
+Sensors, motors and PLCs ¦ Givare, motorer och PLC = 1
+HMI and SCADA ¦ HMI och SCADA = 2
+Production planning and historian ¦ Produktionsplanering och historian = 3
+E-mail and business system ¦ E-post och affärssystem = 4
+~~~
+~~~py `allowed(a, b)`: levels as numbers, where 3.5 is the DMZ. Traffic may only go between neighbours in `LEVELS`, or inside the same level. ¦ `allowed(a, b)`: nivåer som tal, där 3.5 är DMZ. Trafik får bara gå mellan grannar i `LEVELS`, eller inom samma nivå.
+LEVELS = [1, 2, 3, 3.5, 4, 5]
+
+def allowed(a, b):
+    return True
+
+print(allowed(4, 3.5), allowed(4, 3), allowed(5, 1))
+--- check
+EQ('[allowed(*p) for p in ((4, 3.5), (3.5, 3), (4, 3), (5, 1), (2, 2), (1, 2))]', [True, True, False, False, True, True])
+--- solution
+LEVELS = [1, 2, 3, 3.5, 4, 5]
+
+def allowed(a, b):
+    return abs(LEVELS.index(a) - LEVELS.index(b)) <= 1
+
+print(allowed(4, 3.5), allowed(4, 3), allowed(5, 1))
+~~~
+? What is the task of the DMZ between 3 and 4? ¦ Vad är uppgiften för DMZ mellan 3 och 4?
++ No direct traffic: both sides meet in a middle station ¦ Ingen direkt trafik: båda sidor möts i en mellanstation
+- To save cable ¦ Att spara kabel
+= The office fetches from the DMZ, the factory leaves there. ¦ Kontoret hämtar från DMZ, fabriken lämnar dit.
+## zones-and-conduits | Zones and conduits (IEC 62443) ¦ Zoner och kanaler (IEC 62443)
+A **zone** gathers equipment with the same need for protection. A **conduit** is the only permitted way between zones. ¦ En **zon** samlar utrustning med samma skyddsbehov. En **kanal** är den enda tillåtna vägen mellan zoner.
+~~~order Work according to the standard. ¦ Arbeta enligt standarden.
+Decide what is included ¦ Bestäm vad som ingår
+Do a first overall risk assessment ¦ Gör en första övergripande riskbedömning
+Divide into zones and conduits ¦ Dela in i zoner och kanaler
+Assess the risk in detail per zone ¦ Bedöm risken i detalj per zon
+Choose the target security level (SL-T) ¦ Välj målnivå för säkerhet (SL-T)
+Write down the requirements ¦ Skriv ner kraven
+~~~
+~~~sort SL 1 | SL 2 | SL 3 | SL 4
+Protection against mistakes and chance ¦ Skydd mot misstag och slump = 1
+Against a simple deliberate attack with small means ¦ Mot enkelt avsiktligt angrepp med små medel = 2
+Against a skilled attacker with knowledge of industrial systems ¦ Mot en skicklig angripare med kunskap om industrisystem = 3
+Against an attacker with very great resources ¦ Mot en angripare med mycket stora resurser = 4
+~~~
+? Where does the safety PLC belong? ¦ Var hör säkerhets-PLC:n hemma?
+- With everything else ¦ Ihop med allt annat
++ In its own zone ¦ I en egen zon
+= If the control system is taken over, the protection must still work. ¦ Om styrsystemet tas över måste skyddet fortfarande fungera.
+## insecure-industrial-protocols | Protocols without locks ¦ Protokoll utan lås
+~~~py Modbus TCP lacks both login and encryption. Read a request: `read(frame)` returns (unit, function, address, number). Structure: 2 bytes transaction, 2 protocol, 2 length, 1 unit, 1 function, 2 address, 2 number (big-endian). ¦ Modbus TCP saknar både inloggning och kryptering. Läs en fråga: `read(frame)` returnerar (enhet, funktion, adress, antal). Uppbyggnad: 2 byte transaktion, 2 protokoll, 2 längd, 1 enhet, 1 funktion, 2 adress, 2 antal (big-endian).
+import struct
+
+def read(frame):
+    return tuple(frame[:4])
+
+F = bytes.fromhex("000100000006010300640002")
+print(read(F))
+--- check
+EQ('read(F)', (1, 3, 100, 2))
+EQ('read(bytes.fromhex("00020000000611060010000a"))', (17, 6, 16, 10))
+--- solution
+import struct
+
+def read(frame):
+    return struct.unpack(">HHHBBHH", frame)[3:]
+
+F = bytes.fromhex("000100000006010300640002")
+print(read(F))
+~~~
+~~~sort Reads | Writes ¦ Läser | Skriver
+Function 3 ¦ Funktion 3 = 1
+Function 4 ¦ Funktion 4 = 1
+Function 6 ¦ Funktion 6 = 2
+Function 16 ¦ Funktion 16 = 2
+~~~
+? How do you protect a machine that only speaks Modbus? ¦ Hur skyddar du en maskin som bara talar Modbus?
+- Change the password ¦ Byt lösenord
++ Own network, and a firewall that only lets in the right master, preferably only reading ¦ Eget nät, och en brandvägg som bara släpper in rätt master, helst bara läsning
+= OPC UA with signing and encryption is better where it is possible. ¦ OPC UA med signering och kryptering är bättre där det går.
+## remote-access-to-machines | The supplier wants in ¦ Leverantören vill in
+~~~order A good remote session. ¦ En bra fjärrsession.
+The supplier asks for a time ¦ Leverantören ber om en tid
+Production approves: is it safe right now? ¦ Produktionen godkänner: är det säkert just nu?
+You open the way, which otherwise is closed ¦ Du öppnar vägen, som annars är stängd
+The person logs in with their own account and two steps ¦ Personen loggar in med eget konto och två steg
+Somebody on site follows, and the session is recorded ¦ Någon på plats följer med, och sessionen spelas in
+You close ¦ Du stänger
+~~~
+? In the cabinet is a 4G router the supplier installed eight years ago. What is it? ¦ I skåpet sitter en 4G-router som leverantören satte in för åtta år sedan. Vad är det?
+- Practical ¦ Praktiskt
++ A back door nobody guards ¦ En bakdörr som ingen vaktar
+= Walk round and look in the cabinets. The network drawing does not show it. ¦ Gå runt och titta i skåpen. Nätverksritningen visar den inte.
+## ot-backup-and-spares | Restore a machine ¦ Återställ en maskin
+~~~do For your most important machine ¦ För din viktigaste maskin
+- Where is the latest PLC program, and is it the one that is running? ¦ Var finns det senaste PLC-programmet, och är det det som körs?
+- HMI project, drive parameters, robot backup, licences? ¦ HMI-projekt, drivparametrar, robotbackup, licenser?
+- Which programming computer and version can open it? ¦ Vilken programmeringsdator och version kan öppna det?
+- Is there a spare CPU, and has anyone tested loading it? ¦ Finns en reserv-CPU, och har någon provat att ladda den?
+~~~
+~~~sh Is the saved program the same as the one running? ¦ Är det sparade programmet samma som det som körs?
+@file /srv/backup/press.scl
+speed := 40;
+door_check := TRUE;
+@file /srv/online/press.scl
+speed := 55;
+door_check := FALSE;
+@goal Compare and save the difference in `diff.txt` ¦ Jämför och spara skillnaden i `diff.txt` :: has diff.txt door_check := FALSE
+@goal Show the line in the running program that concerns safety ¦ Visa raden i det körande programmet som gäller säkerhet :: only door_check := FALSE;
+@solution
+diff /srv/backup/press.scl /srv/online/press.scl > diff.txt
+grep door /srv/online/press.scl
+~~~
+? The door check is turned off in the running program. What do you do? ¦ Dörrkontrollen är avstängd i det körande programmet. Vad gör du?
++ Stop the machine safely, tell the person responsible, and find out who and why ¦ Stoppa maskinen säkert, säg till ansvarig, och ta reda på vem och varför
+- Change the backup so that they agree ¦ Ändra backupen så att de stämmer
+= Whether it is an attack or a shortcut, people may be harmed. ¦ Vare sig det är ett angrepp eller en genväg kan människor skadas.
+## ot-incident | Incident in the factory ¦ Incident i fabriken
+~~~order The screens go black in the control room. ¦ Skärmarna slocknar i kontrollrummet.
+Is anybody in danger? Go to a safe state ¦ Är någon i fara? Gå till säkert läge
+Run by hand if it is permitted and practised ¦ Kör för hand om det är tillåtet och övat
+Cut the connection between office and factory ¦ Bryt förbindelsen mellan kontor och fabrik
+Call the incident leader, IT, automation and supplier ¦ Kalla in incidentledare, IT, automation och leverantör
+Save traces before anything is restarted ¦ Säkra spår innan något startas om
+Restore from known programs, one zone at a time ¦ Återställ från kända program, en zon i taget
+Check function and safety before production starts ¦ Kontrollera funktion och säkerhet innan produktionen startar
+~~~
+? Who decides that the machine may start again? ¦ Vem bestämmer att maskinen får starta igen?
+- IT
++ The person responsible for the machine's safety on site ¦ Den som ansvarar för maskinens säkerhet på plats
+= IT says that the network is clean, production says that it is safe. ¦ IT säger att nätverket är rent, produktionen att det är säkert.
++++ Protect the information ¦ Skydda informationen
+## data-mapping | Where are the personal data? ¦ Var finns personuppgifterna?
+~~~sort Ordinary | Sensitive (GDPR art. 9) | Not personal data ¦ Vanliga | Känsliga (GDPR art. 9) | Inte personuppgifter
+E-mail address kim.berg@… ¦ E-postadress kim.berg@… = 1
+Trade union membership ¦ Fackligt medlemskap = 2
+Health data ¦ Hälsouppgifter = 2
+Number of units produced per day in the factory ¦ Antal tillverkade per dag i fabriken = 3
+IP address in the web log ¦ IP-adress i webbloggen = 1
+~~~
+~~~do Fill in one row in the register ¦ Fyll i en rad i registret
+- Purpose and legal basis ¦ Ändamål och rättslig grund
+- Whose data, and which ¦ Vilkas uppgifter, och vilka
+- Who receives them, and in which countries ¦ Vem får dem, och i vilka länder
+- When are they deleted ¦ När raderas de
+~~~
+? "We save everything, it may be useful." What does the GDPR say? ¦ "Vi sparar allt, det kan vara bra att ha." Vad säger GDPR?
+- Good idea ¦ Bra idé
++ Not permitted: only what is needed for a stated purpose ¦ Inte tillåtet: bara det som behövs för ett angivet ändamål
+= What you do not have cannot leak. ¦ Det du inte har kan inte läcka.
+## data-loss-prevention | Stop what is on its way out ¦ Stoppa det som är på väg ut
+~~~py Swedish personal identity numbers can be checked with the Luhn method. Write `valid(number)` for 10 digits ("YYMMDDXXXX", a hyphen is all right): multiply alternately by 2 and 1, sum the digits, and the total should be divisible by 10. ¦ Svenska personnummer går att kontrollera med Luhn. Skriv `valid(number)` för 10 siffror ("ÅÅMMDDXXXX", bindestreck går bra): multiplicera växelvis med 2 och 1, summera siffrorna, och summan ska vara delbar med 10.
+def valid(number):
+    return len(number) == 10
+
+print(valid("811218-9876"), valid("811218-9875"))
+--- check
+EQ('valid("811218-9876")', True)
+EQ('valid("8112189876")', True)
+EQ('valid("811218-9875")', False)
+EQ('valid("1234")', False)
+--- solution
+def valid(number):
+    d = [int(c) for c in number if c.isdigit()]
+    if len(d) != 10:
+        return False
+    return sum(sum(divmod(n * (2 if i % 2 == 0 else 1), 10)) for i, n in enumerate(d)) % 10 == 0
+
+print(valid("811218-9876"), valid("811218-9875"))
+~~~
+The number is a well-known example, not a real person. ¦ Numret är ett känt exempel, inte en riktig person.
+? Why check with Luhn and not just count ten digits? ¦ Varför kontrollera med Luhn och inte bara räkna tio siffror?
++ Fewer false alarms: order numbers also have ten digits ¦ Färre falska larm: ordernummer har också tio siffror
+- It is faster ¦ Det är snabbare
+= About nine of ten random numbers are removed. ¦ Ungefär nio av tio slumpade tal sorteras bort.
+## pseudonymise | Replace names with codes ¦ Byt namn mot koder
+~~~py `code(name, key)`: the first 12 hex characters of HMAC-SHA256. The same person should get the same code, but nobody without the key can test names. ¦ `code(name, key)`: de första 12 hexsiffrorna av HMAC-SHA256. Samma person ska få samma kod, men ingen utan nyckeln kan prova namn.
+import hashlib, hmac
+
+def code(name, key):
+    return hashlib.sha256(name.encode()).hexdigest()[:12]
+
+print(code("Kim Berg", b"k1"), code("Kim Berg", b"k2"))
+--- check
+a = code('Kim Berg', b'k1')
+assert len(a) == 12 and a == code('Kim Berg', b'k1') and a != code('Kim Berg', b'k2') and a != code('Robin Ek', b'k1')
+assert a != hashlib.sha256(b'Kim Berg').hexdigest()[:12]
+--- solution
+import hashlib, hmac
+
+def code(name, key):
+    return hmac.new(key, name.encode(), hashlib.sha256).hexdigest()[:12]
+
+print(code("Kim Berg", b"k1"), code("Kim Berg", b"k2"))
+~~~
+? With plain sha256 without a key: how can somebody find out who is behind a code? ¦ Med vanlig sha256 utan nyckel: hur kan någon ta reda på vem som döljer sig bakom en kod?
+- It is impossible ¦ Det är omöjligt
++ Hash all names in a list and compare ¦ Hasha alla namn i en lista och jämför
+= There are not very many names. ¦ Det finns inte särskilt många namn.
+## privacy-by-design | Privacy from the beginning ¦ Integritet från början
+~~~sort Built in | Afterwards ¦ Inbyggt | I efterhand
+The form only asks for what is needed ¦ Formuläret frågar bara efter det som behövs = 1
+Data are deleted automatically after 12 months ¦ Data raderas automatiskt efter 12 månader = 1
+"We will write a policy later" ¦ "Vi skriver en policy sedan" = 2
+~~~
+~~~do A quick assessment before a new system ¦ En snabb bedömning inför ett nytt system
+- What is the purpose, and does it work with less data? ¦ Vad är ändamålet, och går det med mindre data?
+- What is the worst that can happen to the person? ¦ Vad är det värsta som kan hända personen?
+- Camera, health or large-scale monitoring? Then an impact assessment (DPIA) may be required ¦ Kamera, hälsa eller storskalig övervakning? Då kan en konsekvensbedömning (DPIA) krävas
+~~~
+? The lunch menu needs to know about allergies. What is the least data? ¦ Lunchmenyn behöver veta om allergier. Vad är minsta möjliga data?
++ Number of portions without nuts, without names ¦ Antal portioner utan nötter, utan namn
+- Name, identity number and diagnosis ¦ Namn, personnummer och diagnos
+= Ask: do we need to know **who**? ¦ Fråga: behöver vi veta **vem**?
+## key-management | Take care of the keys ¦ Ta hand om nycklarna
+~~~sort In a hardware module (HSM) | In a secret store | Never ¦ I en hårdvarumodul (HSM) | I ett valv | Aldrig
+The root key of your own certificate authority ¦ Rotnyckeln till den egna certifikatutfärdaren = 1
+The application's database password ¦ Applikationens databaslösenord = 2
+In a chat ¦ I en chatt = 3
+~~~
+~~~order The life of a key. ¦ En nyckels liv.
+Create with a good random source ¦ Skapa med en bra slumpkälla
+Give it to the one that is to use it ¦ Ge den till den som ska använda den
+Use for one single purpose ¦ Använd till ett enda syfte
+Rotate at regular intervals ¦ Rotera med jämna mellanrum
+Withdraw when it has leaked or is no longer needed ¦ Återkalla när den har läckt eller inte längre behövs
+Destroy, when nothing is encrypted with it any more ¦ Förstör, när inget längre är krypterat med den
+~~~
+? The encrypted backup is perfect, but the key was only on the server that burned. What do you have? ¦ Den krypterade backupen är perfekt, men nyckeln fanns bara på servern som brann. Vad har ni?
+- A backup ¦ En backup
++ Random data ¦ Slumpdata
+= Save the key somewhere other than the data, and test. ¦ Spara nyckeln på annan plats än datan, och prova.
+## post-quantum-preparation | Prepare for quantum computers ¦ Förbered dig på kvantdatorer
+~~~sort Threatened | Still good with long keys ¦ Hotad | Fortfarande bra med långa nycklar
+RSA and elliptic curves ¦ RSA och elliptiska kurvor = 1
+AES-256 = 2
+SHA-256 = 2
+~~~
+In 2024 NIST published the first standards for quantum-safe methods: ML-KEM (FIPS 203), ML-DSA (FIPS 204) and SLH-DSA (FIPS 205). ¦ 2024 gav NIST ut de första standarderna för kvantsäkra metoder: ML-KEM (FIPS 203), ML-DSA (FIPS 204) och SLH-DSA (FIPS 205).
+~~~do Begin now ¦ Börja nu
+- List where you use RSA and elliptic curves ¦ Lista var ni använder RSA och elliptiska kurvor
+- Which information must be secret in fifteen years? ¦ Vilken information måste vara hemlig om femton år?
+- Ask suppliers about their plan ¦ Fråga leverantörer om deras plan
+~~~
+? Why is it urgent if the computers do not exist yet? ¦ Varför brådskar det om datorerna inte finns än?
++ Traffic can be recorded today and opened later ¦ Trafik kan spelas in i dag och öppnas senare
+- It is not urgent at all ¦ Det brådskar inte alls
+= "Harvest now, decrypt later". Begin with what must be secret for a long time. ¦ "Harvest now, decrypt later". Börja med det som måste vara hemligt länge.
+## professional-security-check | Final exercise, level three ¦ Slutövning, nivå tre
+~~~do Assess a small company of your choice, on paper ¦ Bedöm ett litet företag du väljer, på papper
+- The five most important assets ¦ De fem viktigaste tillgångarna
+- Three probable courses of attack ¦ Tre troliga angreppsförlopp
+- For each: what prevents, what detects, what restores? ¦ För varje: vad förebygger, vad upptäcker, vad återställer?
+- The five actions that give most per krona ¦ De fem åtgärder som ger mest per krona
+- Half a page to the management without a single technical term ¦ En halv sida till ledningen utan ett enda fackord
+~~~
+~~~order Rank for most small companies. ¦ Rangordna för de flesta små företag.
+Two steps on e-mail and administration ¦ Två steg på e-post och administration
+Tested backup out of reach ¦ Provad backup utom räckhåll
+Updates of what faces the internet ¦ Uppdatering av det som vetter mot internet
+Fewer administrators ¦ Färre administratörer
+Monitoring by somebody ¦ Övervakning av någon
+~~~
+? The company has 30 000 kr. An AI-based detection system costs 28 000. What do you think? ¦ Företaget har 30 000 kr. Ett AI-baserat upptäcktssystem kostar 28 000. Vad tycker du?
+- Buy it ¦ Köp det
++ First the basics above, most of which cost time and not money ¦ Först grunderna ovan, som mest kostar tid och inte pengar
+= The boring things stop the most. ¦ Det tråkiga stoppar mest.

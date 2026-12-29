@@ -1,0 +1,467 @@
++++ Robots that learn ¦ Robotar som lär sig
+## reinforcement-basics | Learn from reward ¦ Lär av belöning
+In **reinforcement learning** the robot tests, gets a reward, and changes its behaviour. Q-learning remembers how good each action is in each state. ¦ I **förstärkningsinlärning** provar roboten, får belöning och ändrar beteende. Q-inlärning minns hur bra varje handling är i varje tillstånd.
+~~~py Write the update: `Q ← Q + lr · (reward + gamma · best_next − Q)`. Then the program finds the way in a corridor with squares 0–5, with the goal at 5. ¦ Skriv uppdateringen: `Q ← Q + lr · (belöning + gamma · bästa_nästa − Q)`. Sedan hittar programmet vägen i en korridor med rutorna 0–5, med målet på 5.
+import random
+
+def update(q, reward, best_next, lr=0.5, gamma=0.9):
+    return q
+
+def train(rounds=300, seed=1):
+    rnd = random.Random(seed)
+    Q = [[0, 0] for _ in range(6)]          # left, right ¦ vänster, höger
+    for _ in range(rounds):
+        s = 0
+        for _ in range(50):
+            a = rnd.randint(0, 1) if rnd.random() < 0.3 or Q[s][0] == Q[s][1] else int(Q[s][1] > Q[s][0])
+            n = max(0, s + (1 if a else -1))
+            goal = n == 5
+            Q[s][a] = update(Q[s][a], 1 if goal else 0, 0 if goal else max(Q[n]))
+            s = n
+            if goal:
+                break
+    return Q
+
+Q = train()
+print(["right" if r > l else "left" for l, r in Q[:5]])
+--- check
+EQ('update(0, 1, 0)', 0.5)
+EQ('round(update(1, 0, 1), 3)', 0.95)
+Q = train()
+assert all(r > l for l, r in Q[:5]), 'The robot should have learned to go right everywhere'
+assert abs(Q[0][1] - 0.9 ** 4) < 0.01, f'Q[0][right] = {Q[0][1]:.3f}, should be 0.656'
+--- solution
+import random
+
+def update(q, reward, best_next, lr=0.5, gamma=0.9):
+    return q + lr * (reward + gamma * best_next - q)
+
+def train(rounds=300, seed=1):
+    rnd = random.Random(seed)
+    Q = [[0, 0] for _ in range(6)]          # left, right ¦ vänster, höger
+    for _ in range(rounds):
+        s = 0
+        for _ in range(50):
+            a = rnd.randint(0, 1) if rnd.random() < 0.3 or Q[s][0] == Q[s][1] else int(Q[s][1] > Q[s][0])
+            n = max(0, s + (1 if a else -1))
+            goal = n == 5
+            Q[s][a] = update(Q[s][a], 1 if goal else 0, 0 if goal else max(Q[n]))
+            s = n
+            if goal:
+                break
+    return Q
+
+Q = train()
+print(["right" if r > l else "left" for l, r in Q[:5]])
+~~~
+? A robot gets a reward for "the box is not on the floor". What may it learn? ¦ En robot får belöning för "lådan är inte på golvet". Vad kan den lära sig?
+- To stack well ¦ Att stapla bra
++ Never to let go of the box ¦ Att aldrig släppa lådan
+= You get what you measure, not what you meant. ¦ Du får det du mäter, inte det du menade.
+## imitation | Show how it is done ¦ Visa hur man gör
+In **imitation learning** the robot copies a person's movements. It learns quickly, but has never seen what to do when it has ended up a little wrong. ¦ I **imitationsinlärning** härmar roboten en människas rörelser. Den lär sig snabbt, men har aldrig sett vad den ska göra när det har blivit lite fel.
+~~~py The simplest imitation: do what the person did in the **most similar** situation. `demos` is a list of (state, action). Return the action and the distance rounded to two decimals. ¦ Den enklaste imitationen: gör som människan gjorde i den **mest liknande** situationen. `demos` är en lista med (tillstånd, handling). Returnera handlingen och avståndet avrundat till två decimaler.
+import math
+
+def act(demos, state):
+    return demos[0][1], 0
+
+D = [((0, 0), "down"), ((0, 5), "grip"), ((5, 5), "lift")]
+print(act(D, (1, 4)))
+print(act(D, (40, 40)))      # should the robot trust this? ¦ ska roboten lita på det här?
+--- check
+EQ('act(D, (1, 4))', ('grip', 1.41))
+EQ('act(D, (0, 0))', ('down', 0.0))
+EQ('act(D, (40, 40))', ('lift', 49.5))
+--- solution
+import math
+
+def act(demos, state):
+    s, a = min(demos, key=lambda d: math.dist(d[0], state))
+    return a, round(math.dist(s, state), 2)
+
+D = [((0, 0), "down"), ((0, 5), "grip"), ((5, 5), "lift")]
+print(act(D, (1, 4)))
+print(act(D, (40, 40)))      # should the robot trust this? ¦ ska roboten lita på det här?
+~~~
+? How do you use the distance? ¦ Hur använder du avståndet?
++ If it is large, stop and ask instead of guessing ¦ Är det stort, stanna och fråga i stället för att gissa
+- Not at all ¦ Inte alls
+= A robot that knows when it does not know is much safer. ¦ En robot som vet när den inte vet är mycket säkrare.
+## precision-and-recall | Measure a detector ¦ Mät en detektor
+~~~py `score(tp, fp, fn)` gives precision, recall and F1, rounded to three decimals. If a denominator is 0 the value is 0. ¦ `score(tp, fp, fn)` ger precision, täckning (recall) och F1, avrundat till tre decimaler. Är en nämnare 0 blir värdet 0.
+def score(tp, fp, fn):
+    return 0, 0, 0
+
+print(score(90, 10, 30))
+--- check
+EQ('score(90, 10, 30)', (0.9, 0.75, 0.818))
+EQ('score(0, 0, 5)', (0, 0, 0))
+EQ('score(5, 0, 0)', (1.0, 1.0, 1.0))
+--- solution
+def score(tp, fp, fn):
+    p = tp / (tp + fp) if tp + fp else 0
+    r = tp / (tp + fn) if tp + fn else 0
+    f = 2 * p * r / (p + r) if p + r else 0
+    return round(p, 3), round(r, 3), round(f, 3)
+
+print(score(90, 10, 30))
+~~~
+~~~sort Precision matters most | Recall matters most ¦ Precision är viktigast | Täckning är viktigast
+Find a person in front of the truck ¦ Hitta en människa framför trucken = 2
+Pick only ripe strawberries, unripe ones cannot be put back ¦ Plocka bara mogna jordgubbar, omogna går inte att sätta tillbaka = 1
+Find cracks in brake discs ¦ Hitta sprickor i bromsskivor = 2
+~~~
+? 1 part in 1 000 is faulty. A detector always says "good". How often is it right? ¦ 1 del på 1 000 är felaktig. En detektor säger alltid "bra". Hur ofta har den rätt?
+- 50 percent ¦ 50 procent
++ 99.9 percent, and it is still worthless ¦ 99,9 procent, och den är ändå värdelös
+= Accuracy says nothing when the classes are unbalanced. ¦ Träffsäkerhet säger inget när klasserna är ojämna.
+## good-training-data | Data decide ¦ Datan avgör
+~~~py No part should be both in training and in test. `split(images, share)`: images are (image, part number). Put whole parts in the test, in alphabetical order, until at least the share (0–1) of the images has been reached. Return (training, test) as lists of image names, in the original order. ¦ Ingen del får finnas både i träning och i test. `split(images, share)`: bilder är (bild, delnummer). Lägg hela delar i testet, i bokstavsordning, tills minst andelen (0–1) av bilderna är nådd. Returnera (träning, test) som listor med bildnamn, i ursprunglig ordning.
+def split(images, share):
+    n = int(len(images) * share)
+    return [i for i, p in images[n:]], [i for i, p in images[:n]]
+
+I = [("a1", "A"), ("b1", "B"), ("a2", "A"), ("c1", "C"), ("c2", "C")]
+print(split(I, 0.3))
+--- check
+EQ('split(I, 0.3)', (['b1', 'c1', 'c2'], ['a1', 'a2']))
+EQ('split(I, 0.5)', (['c1', 'c2'], ['a1', 'b1', 'a2']))
+EQ('split(I, 0)', (['a1', 'b1', 'a2', 'c1', 'c2'], []))
+--- solution
+def split(images, share):
+    test, count = set(), 0
+    for part in sorted({p for i, p in images}):
+        if count >= share * len(images):
+            break
+        test.add(part)
+        count += sum(p == part for i, p in images)
+    return [i for i, p in images if p not in test], [i for i, p in images if p in test]
+
+I = [("a1", "A"), ("b1", "B"), ("a2", "A"), ("c1", "C"), ("c2", "C")]
+print(split(I, 0.3))
+~~~
+? 99 percent on the test, 70 percent in the factory. What is the most likely cause? ¦ 99 procent på testet, 70 procent i fabriken. Vad är troligaste orsaken?
++ The test pictures resembled the training pictures more than reality ¦ Testbilderna liknade träningsbilderna mer än verkligheten
+- The computer is slower ¦ Datorn är långsammare
+= Other light, other parts, dirt. Gather data where the robot works. ¦ Annat ljus, andra delar, smuts. Samla data där roboten arbetar.
+## simulation-to-reality | From simulator to workshop ¦ Från simulator till verkstad
+**Domain randomisation**: vary friction, mass, light and delays so much in the simulator that reality becomes one variant among others. ¦ **Domänslumpning**: variera friktion, massa, ljus och fördröjning så mycket i simulatorn att verkligheten blir en variant bland andra.
+~~~py Choose the gain that works **best in the worst case**. `result[gain]` is a list of scores in different simulated worlds. ¦ Välj den förstärkning som är **bäst i sämsta fall**. `result[gain]` är en lista med poäng i olika simulerade världar.
+def robust(result):
+    return max(result, key=lambda g: sum(result[g]) / len(result[g]))
+
+R = {5: [70, 72, 71], 10: [95, 99, 20], 7: [80, 85, 60]}
+print(robust(R))
+--- check
+EQ('robust(R)', 5)
+EQ('robust({1: [5, 5], 2: [6, 9]})', 2)
+--- solution
+def robust(result):
+    return max(result, key=lambda g: min(result[g]))
+
+R = {5: [70, 72, 71], 10: [95, 99, 20], 7: [80, 85, 60]}
+print(robust(R))
+~~~
+? The average was best for another choice. When is the worst case more important? ¦ Medelvärdet var bäst för ett annat val. När är sämsta fallet viktigare?
+- Never ¦ Aldrig
++ When a failure costs much more than a good result gives ¦ När ett misslyckande kostar mycket mer än vad ett bra resultat ger
+= A robot that is brilliant nine times and crashes the tenth is not useful. ¦ En robot som är lysande nio gånger och kraschar den tionde är inte användbar.
+## language-and-robots | Large models in small robots ¦ Stora modeller i små robotar
+Language and vision models can translate "put the red one in the box" into steps. They can also be wrong with great confidence. Therefore a strict program stands between the model and the motors. ¦ Språk- och bildmodeller kan översätta "lägg den röda i lådan" till steg. De kan också ha fel med stor säkerhet. Därför står ett strikt program mellan modellen och motorerna.
+~~~py Check a plan from a model. Allowed: `pick NAME`, `place NAME` (names in `known`), `home`. `place` is only allowed when that very thing is held, and `pick` only with an empty gripper. Return "ok" or "step N" for the first forbidden step (from 1). ¦ Kontrollera en plan från en modell. Tillåtet: `pick NAMN`, `place NAMN` (namn i `known`), `home`. `place` är bara tillåtet när just den saken hålls, och `pick` bara med tomt gripdon. Returnera "ok" eller "step N" för det första förbjudna steget (från 1).
+def check(plan, known):
+    return "ok"
+
+print(check(["pick red", "place red", "home"], {"red", "blue"}))
+print(check(["pick red", "pick blue"], {"red", "blue"}))
+--- check
+EQ('check(["pick red", "place red", "home"], {"red"})', 'ok')
+EQ('check(["pick red", "pick blue"], {"red", "blue"})', 'step 2')
+EQ('check(["place red"], {"red"})', 'step 1')
+EQ('check(["pick operator"], {"red"})', 'step 1')
+EQ('check(["home", "speed 9999"], {"red"})', 'step 2')
+--- solution
+def check(plan, known):
+    held = None
+    for n, step in enumerate(plan, 1):
+        word, _, name = step.partition(" ")
+        if step == "home":
+            continue
+        if word == "pick" and name in known and held is None:
+            held = name
+        elif word == "place" and name in known and held == name:
+            held = None
+        else:
+            return f"step {n}"
+    return "ok"
+
+print(check(["pick red", "place red", "home"], {"red", "blue"}))
+print(check(["pick red", "pick blue"], {"red", "blue"}))
+~~~
+? May the model be the one that decides whether a person is in the way? ¦ Får modellen vara det som avgör om en människa är i vägen?
++ No, that is a safety function and needs certified technology ¦ Nej, det är en säkerhetsfunktion och kräver certifierad teknik
+- Yes, if it is large enough ¦ Ja, om den är stor nog
+= Let AI choose the task. Let safety technology protect people. ¦ Låt AI välja uppgiften. Låt säkerhetstekniken skydda människor.
+## watch-the-model | A model in operation ¦ En modell i drift
+~~~py Drift: compare the mean of the last `n` values with the mean and standard deviation of the reference. Return True if it differs by more than `limit` standard **errors** (standard deviation / √n). ¦ Drift: jämför medelvärdet av de senaste `n` värdena med referensens medelvärde och standardavvikelse. Returnera True om det skiljer mer än `limit` standard**fel** (standardavvikelsen / √n).
+import math
+
+def drift(values, mean, sd, n=25, limit=3):
+    return False
+
+print(drift([0.93] * 25, 0.95, 0.02))
+--- check
+EQ('drift([0.93] * 25, 0.95, 0.02)', True)
+EQ('drift([0.945] * 25, 0.95, 0.02)', False)
+EQ('drift([0.5] * 100 + [0.95] * 25, 0.95, 0.02)', False)
+--- solution
+import math
+
+def drift(values, mean, sd, n=25, limit=3):
+    last = values[-n:]
+    m = sum(last) / len(last)
+    return abs(m - mean) > limit * sd / math.sqrt(len(last))
+
+print(drift([0.93] * 25, 0.95, 0.02))
+~~~
+~~~sort Save | Do not save ¦ Spara | Spara inte
+Model version for each decision ¦ Modellversion för varje beslut = 1
+Images where the model was uncertain ¦ Bilder där modellen var osäker = 1
+Faces of the operators ¦ Operatörernas ansikten = 2
+~~~
+? A new model is better on average. How do you introduce it? ¦ En ny modell är bättre i snitt. Hur inför du den?
+- Replace everywhere on Friday ¦ Byt överallt på fredag
++ Run it alongside without control, compare, then one cell at a time with a way back ¦ Kör den bredvid utan att styra, jämför, sedan en cell i taget med väg tillbaka
+= It is called shadow mode. ¦ Det kallas skuggläge.
++++ Robot software that lasts ¦ Robotprogram som håller
+## state-machine-class | State machines that explain themselves ¦ Tillståndsmaskiner som förklarar sig
+~~~py The table gives allowed changes: (state, event) → state. Write `Machine` with `send(event)`. An unknown event must not change the state, but be saved in `ignored`. ¦ Tabellen ger tillåtna byten: (tillstånd, händelse) → tillstånd. Skriv `Machine` med `send(event)`. En okänd händelse ska inte ändra tillståndet, utan sparas i `ignored`.
+TABLE = {("idle", "start"): "running", ("running", "stop"): "idle", ("running", "fault"): "fault", ("fault", "reset"): "idle"}
+
+class Machine:
+    def __init__(self, table, state):
+        self.state = state
+        self.ignored = []
+    def send(self, event):
+        self.state = "running"
+
+m = Machine(TABLE, "idle")
+for e in ("start", "fault", "start", "reset"):
+    m.send(e)
+    print(e, m.state)
+--- check
+m = Machine(TABLE, 'idle')
+seen = []
+for e in ('start', 'fault', 'start', 'reset', 'stop'):
+    m.send(e); seen.append(m.state)
+assert seen == ['running', 'fault', 'fault', 'idle', 'idle'], seen
+assert m.ignored == [('fault', 'start'), ('idle', 'stop')], f'ignored should hold (state, event): {m.ignored}'
+--- solution
+TABLE = {("idle", "start"): "running", ("running", "stop"): "idle", ("running", "fault"): "fault", ("fault", "reset"): "idle"}
+
+class Machine:
+    def __init__(self, table, state):
+        self.table = table
+        self.state = state
+        self.ignored = []
+    def send(self, event):
+        key = (self.state, event)
+        if key in self.table:
+            self.state = self.table[key]
+        else:
+            self.ignored.append(key)
+
+m = Machine(TABLE, "idle")
+for e in ("start", "fault", "start", "reset"):
+    m.send(e)
+    print(e, m.state)
+~~~
+? Why can the machine not go from fault to running directly? ¦ Varför kan maskinen inte gå från fault till running direkt?
++ Somebody must acknowledge that the fault is solved ¦ Någon måste kvittera att felet är löst
+- It was forgotten ¦ Det glömdes bort
+= The table makes such rules visible, and they can be discussed with the operators. ¦ Tabellen gör sådana regler synliga, och de kan diskuteras med operatörerna.
+## behaviour-trees | Behaviour trees ¦ Beteendeträd
+A **sequence** does everything until something fails. A **fallback** tries until something succeeds. With those two you can build robust behaviour. ¦ En **sekvens** gör allt tills något misslyckas. En **fallback** provar tills något lyckas. Med de två kan du bygga robusta beteenden.
+~~~py Write `run(node, world)`. A node is ("seq", …), ("fallback", …) or a name that is True/False in `world`. ¦ Skriv `run(node, world)`. En nod är ("seq", …), ("fallback", …) eller ett namn som är True/False i `world`.
+def run(node, world):
+    return False
+
+TREE = ("seq", "battery ok", ("fallback", "door open", ("seq", "button found", "press button")), "drive")
+print(run(TREE, {"battery ok": True, "door open": False, "button found": True, "press button": True, "drive": True}))
+--- check
+W = {'battery ok': True, 'door open': False, 'button found': True, 'press button': True, 'drive': True}
+EQ('run(TREE, W)', True)
+W2 = dict(W, **{'button found': False})
+EQ('run(TREE, W2)', False)
+W3 = dict(W2, **{'door open': True})
+EQ('run(TREE, W3)', True)
+--- solution
+def run(node, world):
+    if isinstance(node, str):
+        return world[node]
+    kind, *children = node
+    if kind == "seq":
+        return all(run(c, world) for c in children)
+    return any(run(c, world) for c in children)
+
+TREE = ("seq", "battery ok", ("fallback", "door open", ("seq", "button found", "press button")), "drive")
+print(run(TREE, {"battery ok": True, "door open": False, "button found": True, "press button": True, "drive": True}))
+~~~
+? What is the advantage over a large state machine? ¦ Vad är fördelen mot en stor tillståndsmaskin?
+- It is always faster ¦ Den är alltid snabbare
++ Branches can be moved and reused without drawing all transitions again ¦ Grenar kan flyttas och återanvändas utan att rita om alla övergångar
+= That is why Nav2 uses behaviour trees. ¦ Därför använder Nav2 beteendeträd.
+## real-time | In time, every time ¦ I tid, varje gång
+**Real time** does not mean fast, but **predictable**. A loop of 1 ms that sometimes takes 30 ms can shake the arm. ¦ **Realtid** betyder inte snabbt, utan **förutsägbart**. En slinga på 1 ms som ibland tar 30 ms kan få armen att skaka.
+~~~py From start times in ms and the period: return (greatest delay, number of times later than `limit`). ¦ Från starttider i ms och perioden: returnera (största försening, antal gånger senare än `limit`).
+def jitter(times, period, limit):
+    return 0, 0
+
+print(jitter([0, 1.0, 2.1, 3.0, 9.0, 9.1], 1, 0.5))
+--- check
+EQ('jitter([0, 1.0, 2.1, 3.0, 9.0, 9.1], 1, 0.5)', (5.0, 2))
+EQ('jitter([0, 1, 2], 1, 0.5)', (0, 0))
+--- solution
+def jitter(times, period, limit):
+    late = [round(t - times[0] - i * period, 6) for i, t in enumerate(times)]
+    return max(late), sum(x > limit for x in late)
+
+print(jitter([0, 1.0, 2.1, 3.0, 9.0, 9.1], 1, 0.5))
+~~~
+~~~sort May be in the control loop | Must be outside ¦ Får vara i reglerslingan | Måste vara utanför
+Read the encoder ¦ Läs pulsgivaren = 1
+Write a log file to disk ¦ Skriv en loggfil till disk = 2
+Calculate the PID ¦ Räkna ut PID:n = 1
+Ask a database ¦ Fråga en databas = 2
+~~~
+? How do you log from the loop without disturbing it? ¦ Hur loggar du från slingan utan att störa den?
++ Put the values in a memory queue that another thread writes to disk ¦ Lägg värdena i en minneskö som en annan tråd skriver till disk
+- Write quickly ¦ Skriv snabbt
+= The disk can suddenly take 50 ms, no matter how fast your code is. ¦ Disken kan plötsligt ta 50 ms, hur snabb din kod än är.
+## testing-robot-code | Test without a robot ¦ Testa utan robot
+~~~py The function `pick` uses a robot. Write a **fake** robot that remembers the calls, and whose `vacuum()` gives the answers in the list one by one. Then the test runs in a millisecond. ¦ Funktionen `pick` använder en robot. Skriv en **låtsasrobot** som minns anropen, och vars `vacuum()` ger svaren i listan ett i taget. Då går testet på en millisekund.
+def pick(robot, tries=3):
+    for n in range(tries):
+        robot.move("down")
+        if robot.vacuum():
+            robot.move("up")
+            return True
+        robot.move("up")
+    robot.alarm("no part")
+    return False
+
+class Fake:
+    def __init__(self, answers):
+        pass
+
+f = Fake([False, True])
+print(pick(f), f.calls)
+--- check
+f = Fake([False, True])
+assert pick(f) is True and f.calls == ['down', 'up', 'down', 'up'], f.calls
+g = Fake([False, False, False])
+assert pick(g) is False and g.calls[-1] == 'alarm: no part', g.calls
+--- solution
+def pick(robot, tries=3):
+    for n in range(tries):
+        robot.move("down")
+        if robot.vacuum():
+            robot.move("up")
+            return True
+        robot.move("up")
+    robot.alarm("no part")
+    return False
+
+class Fake:
+    def __init__(self, answers):
+        self.answers = list(answers)
+        self.calls = []
+    def move(self, where):
+        self.calls.append(where)
+    def vacuum(self):
+        return self.answers.pop(0)
+    def alarm(self, text):
+        self.calls.append("alarm: " + text)
+
+f = Fake([False, True])
+print(pick(f), f.calls)
+~~~
+~~~order From cheap to expensive tests. ¦ Från billiga till dyra tester.
+Unit tests with a fake robot ¦ Enhetstester med låtsasrobot
+Simulation with physics ¦ Simulering med fysik
+Real controller without a motor ¦ Riktigt styrsystem utan motor
+Real robot at low speed ¦ Riktig robot i låg fart
+Production ¦ Produktion
+~~~
+? Where should most tests be? ¦ Var ska de flesta testerna vara?
+- On the real robot ¦ På den riktiga roboten
++ At the beginning, where a fault costs seconds ¦ I början, där ett fel kostar sekunder
+= The later a fault is found, the more it costs. ¦ Ju senare ett fel hittas, desto dyrare är det.
+## time-and-logs | Logs that can be replayed ¦ Loggar som går att spela upp
+~~~sh A robot stopped at 10:15:22. Find what happened during that minute. ¦ En robot stannade 10:15:22. Ta reda på vad som hände under den minuten.
+@file /home/student/robot.log
+10:14:58 nav INFO goal received dock_3
+10:15:03 laser WARN 12 beams invalid
+10:15:11 laser WARN 85 beams invalid
+10:15:19 laser ERROR 340 beams invalid
+10:15:22 nav ERROR no valid scan, stopping
+10:16:40 operator INFO lens cleaned
+@goal Show the lines from 10:15 ¦ Visa raderna från 10:15 :: ran grep .*10:15
+@goal Which node first gave an ERROR? Write its name in `answer.txt` ¦ Vilken nod gav först ERROR? Skriv dess namn i `answer.txt` :: is answer.txt laser
+@goal Count the warnings (WARN) ¦ Räkna varningarna (WARN) :: only 2
+@solution
+grep "^10:15" robot.log
+echo laser > answer.txt
+grep -c WARN robot.log
+~~~
+? What was the first sign? ¦ Vad var det första tecknet?
++ 12 invalid beams, 19 seconds before the stop ¦ 12 ogiltiga strålar, 19 sekunder före stoppet
+- The operator ¦ Operatören
+= An alarm for a dirty lens at 50 beams would have avoided the stop. ¦ Ett larm för smutsig lins vid 50 strålar hade undvikit stoppet.
+## deploy-to-robots | Update a hundred robots ¦ Uppdatera hundra robotar
+~~~py Roll out in stages. `stages(robots, sizes)`: divide the list into stages with the given sizes, and the rest in the last one. ¦ Rulla ut i etapper. `stages(robots, sizes)`: dela listan i etapper med de givna storlekarna, och resten i den sista.
+def stages(robots, sizes):
+    return [robots]
+
+print(stages(list(range(1, 11)), [1, 3]))
+--- check
+EQ('stages(list(range(1, 11)), [1, 3])', [[1], [2, 3, 4], [5, 6, 7, 8, 9, 10]])
+EQ('stages([1, 2], [1, 3])', [[1], [2]])
+EQ('stages([], [1])', [])
+--- solution
+def stages(robots, sizes):
+    out, i = [], 0
+    for n in sizes:
+        out.append(robots[i:i + n])
+        i += n
+    out.append(robots[i:])
+    return [s for s in out if s]
+
+print(stages(list(range(1, 11)), [1, 3]))
+~~~
+~~~order One robot. ¦ En robot.
+Wait until it is charging and empty ¦ Vänta tills den laddar och är tom
+Save the present version ¦ Spara nuvarande version
+Install and check the signature ¦ Installera och kontrollera signaturen
+Self-test without moving ¦ Självtest utan rörelse
+Drive a test round ¦ Kör en provrunda
+Return it to the fleet, or go back to the saved version ¦ Släpp in den i flottan, eller gå tillbaka till den sparade versionen
+~~~
+? The first robot after the update works perfectly for five minutes. Is it time for the rest? ¦ Den första roboten efter uppdateringen fungerar perfekt i fem minuter. Är det dags för resten?
+- Yes ¦ Ja
++ No, let it work a full day with everything that normally happens ¦ Nej, låt den arbeta ett helt dygn med allt som normalt händer
+= Charging, shift changes and night light are also part of the test. ¦ Laddning, skiftbyte och nattljus hör också till provet.
+## secure-robots | Protect the robot ¦ Skydda roboten
+~~~sort Protects | Opens the door ¦ Skyddar | Öppnar dörren
+Own network for the robots, with a firewall ¦ Eget nätverk för robotarna, med brandvägg = 1
+The controller's default password ¦ Styrsystemets standardlösenord = 2
+Remote access that is opened when needed and logged ¦ Fjärråtkomst som öppnas vid behov och loggas = 1
+A USB port for everybody ¦ En USB-port för alla = 2
+Signed updates ¦ Signerade uppdateringar = 1
+~~~
+The Machinery Regulation from 2027 also requires protection against corruption: nobody should be able to change the safety functions unnoticed. ¦ Maskinförordningen från 2027 kräver också skydd mot manipulation: ingen ska kunna ändra säkerhetsfunktionerna obemärkt.
+? Why is an ordinary virus scan rarely enough for a robot controller? ¦ Varför räcker sällan ett vanligt virusskydd för ett robotstyrsystem?
++ It often may not be installed there, so the protection must be around it ¦ Det får ofta inte installeras där, så skyddet måste finnas runt omkring
+- Robots cannot be attacked ¦ Robotar kan inte angripas
+= Segment, limit and monitor. The cybersecurity course shows how. ¦ Segmentera, begränsa och övervaka. Kursen i cybersäkerhet visar hur.

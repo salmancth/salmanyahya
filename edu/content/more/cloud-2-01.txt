@@ -1,0 +1,339 @@
++++ Containers every day ¦ Containrar till vardags
+## images-and-layers | An image is made of layers ¦ En avbild består av lager
+Every instruction in a Dockerfile makes a **layer**. Layers that have not changed are reused. Put what seldom changes first. ¦ Varje instruktion i en Dockerfile gör ett **lager**. Lager som inte har ändrats återanvänds. Lägg det som sällan ändras först.
+~~~order A Dockerfile that builds quickly after a small code change. ¦ En Dockerfile som bygger snabbt efter en liten kodändring.
+FROM python:3.13-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+CMD ["python", "main.py"]
+~~~
+? What happens if `COPY . .` comes before `pip install`? ¦ Vad händer om `COPY . .` kommer före `pip install`?
++ Every small change in the code installs all packages again ¦ Varje liten ändring i koden installerar alla paket igen
+- Nothing ¦ Inget
+= When one layer changes, all the following ones are rebuilt. ¦ När ett lager ändras byggs alla efterföljande om.
+## run-a-container | Start, look, stop ¦ Starta, titta, stoppa
+~~~sh Start a web server in a container and test it. ¦ Starta en webbserver i en container och prova den.
+@cmd docker run (?=.*-d)(?=.*-p 8080:80)(?:-d |-p 8080:80 |--name \w+ |--rm )+nginx(?::[\w.-]+)?
+4f1d2c3b9a77
+@cmd docker ps | after docker run
+CONTAINER ID  IMAGE  STATUS        PORTS                 NAMES
+4f1d2c3b9a77  nginx  Up 4 seconds  0.0.0.0:8080->80/tcp  web
+@cmd curl (?:-s?I )?(?:http://)?localhost:8080/? | after docker run
+HTTP/1.1 200 OK
+Welcome to nginx!
+@cmd docker stop (?:web|4f1d\w*) | after docker run
+web
+@goal Start in the background on port 8080: `docker run -d --name web -p 8080:80 nginx` ¦ Starta i bakgrunden på port 8080: `docker run -d --name web -p 8080:80 nginx` :: ran docker run
+@goal Is it running? `docker ps` ¦ Körs den? `docker ps` :: out 8080->80
+@goal Visit it with `curl localhost:8080` ¦ Besök den med `curl localhost:8080` :: out Welcome to nginx
+@goal Stop it ¦ Stoppa den :: ran docker stop
+@solution
+docker run -d --name web -p 8080:80 nginx
+docker ps
+curl localhost:8080
+docker stop web
+~~~
+? In `-p 8080:80`, which number is on your computer? ¦ I `-p 8080:80`, vilket tal är på din dator?
++ 8080 ¦ 8080
+- 80 ¦ 80
+= Outside:inside. ¦ Utanför:inuti.
+## tags-and-versions | Never trust "latest" ¦ Lita aldrig på "latest"
+~~~sort Predictable | Can change by itself ¦ Förutsägbart | Kan ändras av sig självt
+postgres:17.2 = 1
+postgres:latest = 2
+postgres = 2
+myapp@sha256:9c1f… = 1
+~~~
+~~~fill Which tag is meant? ¦ Vilken tagg menas?
+If you write only `nginx`, which tag is used? ¦ Skriver du bara `nginx`, vilken tagg används? = latest
+Major version in 17.2 ¦ Huvudversion i 17.2 = 17
+~~~
+? Yesterday it worked, today it does not, and nobody has changed the code. The Dockerfile begins with `FROM node`. What do you suspect? ¦ I går fungerade det, i dag inte, och ingen har ändrat koden. Dockerfilen börjar med `FROM node`. Vad misstänker du?
+- The computer ¦ Datorn
++ A new main version of node has been fetched ¦ En ny huvudversion av node har hämtats
+= Lock the version, and update on purpose. ¦ Lås versionen, och uppdatera med avsikt.
+## container-data | Data that survive ¦ Data som överlever
+What is written inside a container disappears with it. Put data in a **volume**. ¦ Det som skrivs inne i en container försvinner med den. Lägg data i en **volym**.
+~~~sh The database is empty after each restart. Start it correctly. ¦ Databasen är tom efter varje omstart. Starta den rätt.
+@cmd docker volume create dbdata
+dbdata
+@cmd docker run -d --name db -v dbdata:/var/lib/postgresql/data (?:-e \S+ )?postgres:17
+a81c55
+@cmd docker volume ls | after docker volume create
+DRIVER  VOLUME NAME
+local   dbdata
+@goal Create the volume `dbdata` ¦ Skapa volymen `dbdata` :: ran volume create
+@goal Start `db` with `-v dbdata:/var/lib/postgresql/data` and the image `postgres:17` ¦ Starta `db` med `-v dbdata:/var/lib/postgresql/data` och avbilden `postgres:17` :: ran docker run .*dbdata
+@solution
+docker volume create dbdata
+docker run -d --name db -v dbdata:/var/lib/postgresql/data postgres:17
+docker volume ls
+~~~
+~~~sort Volume | Inside the image | Not saved ¦ Volym | I avbilden | Sparas inte
+The customers' orders ¦ Kundernas beställningar = 1
+The program code ¦ Programkoden = 2
+Temporary files ¦ Tillfälliga filer = 3
+~~~
+? Is a volume a backup? ¦ Är en volym en backup?
++ No, it is on the same disk and can be deleted ¦ Nej, den ligger på samma disk och kan raderas
+- Yes ¦ Ja
+= Copy it away on a schedule. ¦ Kopiera bort den enligt schema.
+## container-names-and-networks | Containers that find each other ¦ Containrar som hittar varandra
+In the same Docker network containers reach each other **by name**: `db:5432`. `localhost` means the container itself. ¦ I samma Dockernätverk når containrar varandra **med namn**: `db:5432`. `localhost` betyder containern själv.
+~~~sh The app says "connection refused localhost:5432". ¦ Appen säger "connection refused localhost:5432".
+@cmd docker network create shop
+c2f1
+@cmd docker network connect shop db | after network create
+@cmd docker run -d --name app --network shop -e DB_HOST=db app:1\.4 | after network connect
+77aa
+@cmd docker logs app | after docker run
+connected to db:5432
+@goal Create the network `shop` ¦ Skapa nätverket `shop` :: ran network create shop
+@goal Connect `db` to it ¦ Koppla `db` till det :: ran network connect
+@goal Start `app:1.4` in the network with `-e DB_HOST=db` ¦ Starta `app:1.4` i nätverket med `-e DB_HOST=db` :: ran docker run .*DB_HOST=db
+@goal Check the log ¦ Kontrollera loggen :: out connected to db
+@solution
+docker network create shop
+docker network connect shop db
+docker run -d --name app --network shop -e DB_HOST=db app:1.4
+docker logs app
+~~~
+? Must the database have `-p 5432:5432`? ¦ Måste databasen ha `-p 5432:5432`?
+- Yes, otherwise the app cannot reach it ¦ Ja, annars når appen den inte
++ No, not for containers in the same network. Leave it closed ¦ Nej, inte för containrar i samma nätverk. Låt den vara stängd
+= An open database port is one of the most common mistakes. ¦ En öppen databasport är ett av de vanligaste misstagen.
+## smaller-images | Smaller images ¦ Mindre avbilder
+A **multi-stage build** compiles in one stage and copies only the result to a small final image. ¦ Ett **flerstegsbygge** kompilerar i ett steg och kopierar bara resultatet till en liten slutlig avbild.
+```
+FROM node:22 AS build
+WORKDIR /src
+COPY . .
+RUN npm ci && npm run build
+
+FROM nginx:1.27-alpine
+COPY --from=build /src/dist /usr/share/nginx/html
+```
+~~~sort In the final image | Left behind ¦ I slutliga avbilden | Blir kvar
+The finished files in dist ¦ De färdiga filerna i dist = 1
+node_modules = 2
+The source code ¦ Källkoden = 2
+nginx = 1
+~~~
+~~~calc
+1.2 GB becomes 48 MB. How many percent smaller? (1.2 GB = 1200 MB) ¦ 1,2 GB blir 48 MB. Hur många procent mindre? (1,2 GB = 1200 MB) = 96 ± 0 %
+~~~
+? Besides size, what do you gain? ¦ Vad vinner du förutom storlek?
++ Fewer programs that can have security holes ¦ Färre program som kan ha säkerhetshål
+- Nicer names ¦ Finare namn
+= What is not there cannot be attacked. ¦ Det som inte finns kan inte angripas.
+## container-user | Not as root ¦ Inte som root
+~~~sh Which user does the container run as? Improve the Dockerfile. ¦ Vilken användare kör containern som? Förbättra Dockerfilen.
+@file /home/student/Dockerfile
+FROM python:3.13-slim
+WORKDIR /app
+COPY . .
+CMD ["python", "main.py"]
+@cmd docker exec app whoami
+root
+@goal See who the container runs as: `docker exec app whoami` ¦ Se vem containern kör som: `docker exec app whoami` :: ran docker exec app whoami
+@goal Add `USER 1000` **before** CMD ¦ Lägg till `USER 1000` **före** CMD :: has Dockerfile USER 1000
+@solution
+docker exec app whoami
+sed -i 's/^CMD/USER 1000\nCMD/' Dockerfile
+cat Dockerfile
+~~~
+~~~sort Safer | More dangerous ¦ Säkrare | Farligare
+`--read-only` = 1
+`--privileged` = 2
+`-v /var/run/docker.sock:/var/run/docker.sock` = 2
+`--memory 512m` = 1
+~~~
+? Why is access to `docker.sock` dangerous? ¦ Varför är åtkomst till `docker.sock` farlig?
+- It uses a lot of memory ¦ Den drar mycket minne
++ Whoever has it can control the whole computer ¦ Den som har den kan styra hela datorn
+= It is the same as being root on the host. ¦ Det är samma sak som att vara root på värden.
++++ Several services together ¦ Flera tjänster ihop
+## compose-file | Everything in one file ¦ Allt i en fil
+```
+services:
+  web:
+    image: shop:1.4
+    ports: ["8080:3000"]
+    environment:
+      DB_HOST: db
+    depends_on: [db]
+  db:
+    image: postgres:17
+    volumes: ["dbdata:/var/lib/postgresql/data"]
+volumes:
+  dbdata:
+```
+~~~fill Read the file. ¦ Läs filen.
+How many services? ¦ Hur många tjänster? = 2
+Which port do you open in your browser? ¦ Vilken port öppnar du i webbläsaren? = 8080
+What does web call the database? ¦ Vad kallar web databasen? = db
+~~~
+? Is the database reachable from the internet in this file? ¦ Går databasen att nå från internet i den här filen?
++ No, it has no ports ¦ Nej, den har inga ports
+- Yes ¦ Ja
+= Only `web` is published. ¦ Bara `web` är publicerad.
+## compose-commands | The commands of compose ¦ Kommandona i compose
+~~~sh One service keeps restarting. Find it and read why. ¦ En tjänst startar om hela tiden. Hitta den och läs varför.
+@cmd docker compose up -d
+[+] Running 3/3
+@cmd docker compose ps | after compose up
+NAME    STATUS
+web     Up 20 seconds
+worker  Restarting (1) 3 seconds ago
+db      Up 21 seconds (healthy)
+@cmd docker compose logs (?:-f )?(?:--tail[ =]\d+ )?worker | after compose up
+worker  | KeyError: 'QUEUE_URL'
+@goal Start everything in the background ¦ Starta allt i bakgrunden :: ran compose up -d
+@goal Which service is restarting? ¦ Vilken tjänst startar om? :: out Restarting
+@goal Read its log ¦ Läs dess logg :: out QUEUE_URL
+@solution
+docker compose up -d
+docker compose ps
+docker compose logs worker
+~~~
+~~~sort Safe | Deletes data ¦ Säkert | Raderar data
+`docker compose restart web` = 1
+`docker compose down` = 1
+`docker compose down -v` = 2
+~~~
+? What does KeyError: 'QUEUE_URL' mean here? ¦ Vad betyder KeyError: 'QUEUE_URL' här?
+- The queue is full ¦ Kön är full
++ An environment variable is missing ¦ En miljövariabel saknas
+= Add it under `environment`. ¦ Lägg till den under `environment`.
+## health-and-order | Started is not ready ¦ Startad är inte redo
+`depends_on` waits until the container has **started**. The database may need another ten seconds. Use a health check, and let the app try again. ¦ `depends_on` väntar tills containern har **startat**. Databasen kan behöva tio sekunder till. Använd en hälsokontroll, och låt appen försöka igen.
+~~~py `connect` fails the first times. Write `wait_for(connect, tries)` that returns the number of attempts needed, or raises the last error if none succeed. ¦ `connect` misslyckas de första gångerna. Skriv `wait_for(connect, tries)` som returnerar antalet försök som behövdes, eller lyfter det sista felet om inget lyckas.
+class Database:
+    def __init__(self, ready_after):
+        self.left = ready_after
+    def connect(self):
+        if self.left > 0:
+            self.left -= 1
+            raise ConnectionError("not ready")
+
+def wait_for(connect, tries):
+    connect()
+    return 1
+
+print(wait_for(Database(0).connect, 5))
+--- check
+EQ('wait_for(Database(0).connect, 5)', 1)
+EQ('wait_for(Database(3).connect, 5)', 4)
+RAISES('wait_for(Database(9).connect, 5)', ConnectionError)
+--- solution
+class Database:
+    def __init__(self, ready_after):
+        self.left = ready_after
+    def connect(self):
+        if self.left > 0:
+            self.left -= 1
+            raise ConnectionError("not ready")
+
+def wait_for(connect, tries):
+    for n in range(1, tries + 1):
+        try:
+            connect()
+            return n
+        except ConnectionError:
+            if n == tries:
+                raise
+
+print(wait_for(Database(3).connect, 5))
+~~~
+? What is missing here for real use? ¦ Vad saknas här för verklig användning?
++ A pause between the attempts, which grows ¦ En paus mellan försöken, som växer
+- A prettier printout ¦ En snyggare utskrift
+= Otherwise five attempts are over in a millisecond. ¦ Annars är fem försök slut på en millisekund.
+## settings-per-environment | Same image, different settings ¦ Samma avbild, olika inställningar
+~~~py Read settings from the environment `env` (a dictionary). `PORT` is a number (default 3000), `DEBUG` is true only for "1" or "true", `DB_URL` is required: raise `ValueError` if it is missing or empty. ¦ Läs inställningar ur miljön `env` (en ordbok). `PORT` är ett tal (standard 3000), `DEBUG` är sant bara för "1" eller "true", `DB_URL` krävs: lyft `ValueError` om den saknas eller är tom.
+def settings(env):
+    return {"port": env.get("PORT", 3000), "debug": bool(env.get("DEBUG")), "db": env.get("DB_URL")}
+
+print(settings({"DB_URL": "postgres://db/shop", "DEBUG": "false"}))
+--- check
+EQ('settings({"DB_URL": "x"})', {'port': 3000, 'debug': False, 'db': 'x'})
+EQ('settings({"DB_URL": "x", "PORT": "8080", "DEBUG": "true"})', {'port': 8080, 'debug': True, 'db': 'x'})
+EQ('settings({"DB_URL": "x", "DEBUG": "false"})', {'port': 3000, 'debug': False, 'db': 'x'})
+RAISES('settings({"DB_URL": ""})', ValueError)
+--- solution
+def settings(env):
+    if not env.get("DB_URL"):
+        raise ValueError("DB_URL is missing")
+    return {"port": int(env.get("PORT", 3000)), "debug": env.get("DEBUG", "") in ("1", "true"), "db": env["DB_URL"]}
+
+print(settings({"DB_URL": "postgres://db/shop", "DEBUG": "false"}))
+~~~
+? Why stop at start if a setting is missing? ¦ Varför stanna vid start om en inställning saknas?
+- To be strict ¦ För att vara sträng
++ The fault is then seen at once, not at night when the function is used ¦ Då syns felet direkt, inte på natten när funktionen används
+= It is called fail fast. ¦ Det kallas fail fast.
+## resource-limits | Limits for hungry containers ¦ Gränser för hungriga containrar
+~~~sh The server becomes slow. Who is taking the memory? ¦ Servern blir långsam. Vem tar minnet?
+@cmd docker stats --no-stream
+NAME     CPU %   MEM USAGE / LIMIT
+web      2.1%    180MiB / 15.5GiB
+reports  98.7%   11.2GiB / 15.5GiB
+db       4.0%    900MiB / 15.5GiB
+@cmd docker update --memory 1g (?:--memory-swap 1g )?reports
+reports
+@goal See the use: `docker stats --no-stream` ¦ Se användningen: `docker stats --no-stream` :: out 11.2GiB
+@goal Give `reports` at most 1 GB: `docker update --memory 1g reports` ¦ Ge `reports` högst 1 GB: `docker update --memory 1g reports` :: ran docker update
+@solution
+docker stats --no-stream
+docker update --memory 1g reports
+~~~
+? The container is stopped with exit code 137. What does it mean? ¦ Containern stannar med slutkod 137. Vad betyder det?
++ It was killed, often because it exceeded the memory limit ¦ Den dödades, ofta för att den överskred minnesgränsen
+- Everything went well ¦ Allt gick bra
+= 137 = 128 + signal 9. ¦ 137 = 128 + signal 9.
+## container-logs | Where do the logs go? ¦ Vart tar loggarna vägen?
+A container should write its log to **standard output**, not to a file. Then the platform can collect them. ¦ En container ska skriva sin logg till **standard ut**, inte till en fil. Då kan plattformen samla in dem.
+~~~py Write one JSON line per event with `time`, `level` and `message` plus extra fields, sorted by key. ¦ Skriv en JSON-rad per händelse med `time`, `level` och `message` plus extra fält, sorterat på nyckel.
+import json
+
+def log(time, level, message, **extra):
+    return f"{time} {level} {message}"
+
+print(log("08:30:01", "INFO", "order created", order=17))
+--- check
+EQ('log("1", "INFO", "x")', '{"level": "INFO", "message": "x", "time": "1"}')
+EQ('log("1", "ERROR", "y", order=17)', '{"level": "ERROR", "message": "y", "order": 17, "time": "1"}')
+--- solution
+import json
+
+def log(time, level, message, **extra):
+    return json.dumps({"time": time, "level": level, "message": message, **extra}, sort_keys=True)
+
+print(log("08:30:01", "INFO", "order created", order=17))
+~~~
+~~~sort May be logged | Must never be logged ¦ Får loggas | Får aldrig loggas
+Order number ¦ Beställningsnummer = 1
+Password ¦ Lösenord = 2
+How long the request took ¦ Hur lång tid anropet tog = 1
+Card number ¦ Kortnummer = 2
+~~~
+? Why JSON instead of ordinary text? ¦ Varför JSON i stället för vanlig text?
+- It is prettier ¦ Det är snyggare
++ A program can search by field, for example all errors for order 17 ¦ Ett program kan söka på fält, till exempel alla fel för order 17
+= Structured logs save hours when it is urgent. ¦ Strukturerade loggar sparar timmar när det är bråttom.
+## update-containers | Update without fear ¦ Uppdatera utan rädsla
+~~~order Move `web` from 1.4 to 1.5. ¦ Byt `web` från 1.4 till 1.5.
+Read what has changed ¦ Läs vad som har ändrats
+Take a backup of the database ¦ Ta en backup av databasen
+Change the version in the compose file and commit ¦ Ändra versionen i compose-filen och committa
+`docker compose pull`
+`docker compose up -d`
+Check health and logs ¦ Kontrollera hälsa och loggar
+If there are errors: put back 1.4 and run up again ¦ Vid fel: sätt tillbaka 1.4 och kör up igen
+~~~
+? 1.5 changed the tables in the database. Is it enough to go back to the image 1.4? ¦ 1.5 ändrade tabellerna i databasen. Räcker det att gå tillbaka till avbilden 1.4?
+- Always ¦ Alltid
++ Perhaps not: the old version may not understand the new tables ¦ Kanske inte: den gamla versionen kanske inte förstår de nya tabellerna
+= That is why the backup was taken first. ¦ Därför togs backupen först.

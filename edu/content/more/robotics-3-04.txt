@@ -1,0 +1,304 @@
++++ Vision in production ¦ Kamera i produktion
+## camera-resolution | How small can it see? ¦ Hur smått kan den se?
+Resolution = field of view ÷ number of pixels. A detail should cover at least 3–5 pixels to be found reliably. ¦ Upplösning = synfält ÷ antal bildpunkter. En detalj bör täcka minst 3–5 bildpunkter för att hittas säkert.
+~~~calc
+Field of view 400 mm, 2000 pixels. How many mm per pixel? ¦ Synfält 400 mm, 2000 bildpunkter. Hur många mm per bildpunkt? = 0.2 ± 0 mm
+Smallest scratch that covers 4 pixels? ¦ Minsta repa som täcker 4 bildpunkter? = 0.8 ± 0 mm
+How many pixels are needed to see 0.3 mm over 400 mm, with 4 pixels per detail? ¦ Hur många bildpunkter behövs för att se 0,3 mm över 400 mm, med 4 punkter per detalj? = 5333 ± 1
+~~~
+? The camera has enough pixels but the image is blurred at the edges. What do you change? ¦ Kameran har nog med bildpunkter men bilden är suddig i kanterna. Vad ändrar du?
++ The lens or the focus ¦ Objektivet eller skärpan
+- The program ¦ Programmet
+= More pixels of a blurred image is only a larger blurred image. ¦ Fler bildpunkter av en suddig bild är bara en större suddig bild.
+## lens-and-exposure | Lens, aperture and exposure ¦ Objektiv, bländare och exponering
+Focal length ≈ sensor width × distance ÷ field of view. A part that moves needs a short exposure, otherwise it is smeared. ¦ Brännvidd ≈ sensorbredd × avstånd ÷ synfält. En del som rör sig behöver kort exponering, annars smetas den ut.
+~~~calc
+Sensor 8.8 mm wide, distance 1000 mm, field of view 400 mm. Focal length? ¦ Sensor 8,8 mm bred, avstånd 1000 mm, synfält 400 mm. Brännvidd? = 22 ± 0.1 mm
+Conveyor 500 mm/s and 0.2 mm per pixel. Longest exposure for at most one pixel of blur, in ms? ¦ Band 500 mm/s och 0,2 mm per bildpunkt. Längsta exponering för högst en bildpunkts oskärpa, i ms? = 0.4 ± 0 ms
+~~~
+~~~sort Brighter image | Darker image ¦ Ljusare bild | Mörkare bild
+Larger aperture opening ¦ Större bländaröppning = 1
+Shorter exposure ¦ Kortare exponering = 2
+Flash at the right moment ¦ Blixt i rätt ögonblick = 1
+~~~
+? What does a smaller aperture opening give, besides less light? ¦ Vad ger en mindre bländaröppning, förutom mindre ljus?
+- Faster pictures ¦ Snabbare bilder
++ Greater depth of field: high and low parts are both sharp ¦ Större skärpedjup: höga och låga delar är båda skarpa
+= Everything is a trade between light, depth and motion blur. ¦ Allt är en avvägning mellan ljus, djup och rörelseoskärpa.
+## lighting-techniques | Light decides everything ¦ Ljuset avgör allt
+~~~sort Backlight | Dome light | Low angle light ¦ Bakljus | Kupolljus | Släpljus
+Measure the outline of a part exactly ¦ Mäta en dels kontur exakt = 1
+Read text on a shiny curved tin ¦ Läsa text på en blank rund burk = 2
+Find scratches and engraved text ¦ Hitta repor och graverad text = 3
+~~~
+~~~do Test with a phone and a lamp ¦ Prova med en mobil och en lampa
+- Photograph a coin with light from above ¦ Fotografera ett mynt med ljus uppifrån
+- Lay the lamp down beside it and take a new picture ¦ Lägg lampan bredvid och ta en ny bild
+- Put the coin on a bright screen: only the outline remains ¦ Lägg myntet på en ljus skärm: bara konturen syns
+- Which picture would you give a program that reads the year? ¦ Vilken bild skulle du ge ett program som läser årtalet?
+~~~
+? The result changes when somebody opens the door. What helps most? ¦ Resultatet ändras när någon öppnar porten. Vad hjälper mest?
++ Shield the ambient light and use your own strong light ¦ Skärma av omgivningens ljus och använd eget starkt ljus
+- Retrain the program every day ¦ Träna om programmet varje dag
+= Control the light, then the program becomes simple. ¦ Styr ljuset, så blir programmet enkelt.
+## threshold-and-blobs | From image to parts ¦ Från bild till delar
+~~~py Count the parts: connected groups of 1 (up, down, left, right) with at least `smallest` pixels. ¦ Räkna delarna: sammanhängande grupper av 1 (upp, ner, vänster, höger) med minst `smallest` bildpunkter.
+def blobs(image, smallest):
+    return sum(map(sum, image))
+
+I = [[1, 1, 0, 0, 1],
+     [1, 0, 0, 0, 0],
+     [0, 0, 1, 1, 0],
+     [0, 0, 1, 1, 0]]
+print(blobs(I, 2))
+--- check
+EQ('blobs(I, 2)', 2)
+EQ('blobs(I, 1)', 3)
+EQ('blobs(I, 4)', 1)
+EQ('blobs([[0]], 1)', 0)
+--- solution
+def blobs(image, smallest):
+    left = {(r, c) for r, row in enumerate(image) for c, v in enumerate(row) if v}
+    count = 0
+    while left:
+        stack, size = [left.pop()], 0
+        while stack:
+            r, c = stack.pop()
+            size += 1
+            for n in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                if n in left:
+                    left.remove(n)
+                    stack.append(n)
+        count += size >= smallest
+    return count
+
+I = [[1, 1, 0, 0, 1],
+     [1, 0, 0, 0, 0],
+     [0, 0, 1, 1, 0],
+     [0, 0, 1, 1, 0]]
+print(blobs(I, 2))
+~~~
+? Two parts that touch are counted as one. What do you try first? ¦ Två delar som rör varandra räknas som en. Vad provar du först?
+- Lower the smallest size ¦ Sänka minsta storleken
++ Separate them mechanically, or check the area ¦ Skilja dem mekaniskt, eller kontrollera arean
+= An area twice the normal means two parts: then skip both this time. ¦ En area som är dubbelt så stor betyder två delar: hoppa över båda den här gången.
+## camera-calibration | From pixels to millimetres ¦ Från bildpunkter till millimeter
+~~~py The camera is parallel to the table. From two known points, make a function that translates (u, v) in pixels to (x, y) in mm, with scale, rotation and offset. Hint: treat the points as complex numbers: `w = a·p + b`. Round to one decimal. ¦ Kameran är parallell med bordet. Gör, utifrån två kända punkter, en funktion som översätter (u, v) i bildpunkter till (x, y) i mm, med skala, vridning och förskjutning. Tips: se punkterna som komplexa tal: `w = a·p + b`. Avrunda till en decimal.
+def calibrate(p1, w1, p2, w2):
+    def convert(u, v):
+        return u, v
+    return convert
+
+f = calibrate((100, 100), (500, 0), (300, 100), (500, 100))
+print(f(200, 100), f(100, 200))
+--- check
+f = calibrate((100, 100), (500, 0), (300, 100), (500, 100))
+def near(g, w): return all(abs(a - b) < 0.05 for a, b in zip(g, w))
+assert near(f(100, 100), (500, 0)), f'(100, 100) should give (500, 0), not {f(100, 100)}'
+assert near(f(200, 100), (500, 50)), f'(200, 100) should give (500, 50), not {f(200, 100)}'
+assert near(f(100, 200), (450, 0)), f'(100, 200) should give (450, 0), not {f(100, 200)}'
+--- solution
+def calibrate(p1, w1, p2, w2):
+    p1, w1, p2, w2 = (complex(*z) for z in (p1, w1, p2, w2))
+    a = (w2 - w1) / (p2 - p1)
+    b = w1 - a * p1
+    def convert(u, v):
+        w = a * complex(u, v) + b
+        return round(w.real, 1), round(w.imag, 1)
+    return convert
+
+f = calibrate((100, 100), (500, 0), (300, 100), (500, 100))
+print(f(200, 100), f(100, 200))
+~~~
+? The calibration was made at the table surface. The part is 80 mm high. What happens? ¦ Kalibreringen gjordes i bordets yta. Delen är 80 mm hög. Vad händer?
++ The position becomes wrong, most at the edge of the image ¦ Positionen blir fel, mest i bildens kant
+- Nothing ¦ Inget
+= Calibrate at the height where you measure. Real calibration also corrects lens distortion and a mirrored image axis. ¦ Kalibrera på den höjd där du mäter. Riktig kalibrering rättar också objektivets förvrängning och en spegelvänd bildaxel.
+## hand-eye | Camera on the arm or on a stand? ¦ Kamera på armen eller på stativ?
+~~~sort On the arm | On a stand ¦ På armen | På stativ
+Can take pictures from several directions ¦ Kan ta bilder från flera håll = 1
+Can take a picture while the robot is working somewhere else ¦ Kan ta bild medan roboten arbetar på annat ställe = 2
+The cable is bent all the time ¦ Kabeln böjs hela tiden = 1
+Knocked out of place if a truck hits the stand ¦ Hamnar fel om en truck kör på stativet = 2
+~~~
+**Hand–eye calibration** finds where the camera sits in relation to the flange. The robot looks at the same calibration plate from ten to twenty postures. ¦ **Hand–öga-kalibrering** tar reda på var kameran sitter i förhållande till flänsen. Roboten tittar på samma kalibreringsplatta från tio till tjugo ställningar.
+? Why must the postures have different **angles**, not only different positions? ¦ Varför måste ställningarna ha olika **vinklar**, inte bara olika positioner?
+- It looks better ¦ Det ser bättre ut
++ Without rotation the position of the camera on the arm cannot be calculated ¦ Utan vridning går det inte att räkna ut kamerans plats på armen
+= Pure translations give no information about the offset. ¦ Rena förflyttningar ger ingen information om förskjutningen.
+## codes-and-traceability | Codes and traceability ¦ Koder och spårbarhet
+~~~py The last digit of an EAN-13 is a check digit. The twelve first are multiplied by 1, 3, 1, 3 … The check digit makes the sum divisible by ten. Write `valid(code)`. ¦ Sista siffran i en EAN-13 är en kontrollsiffra. De tolv första multipliceras med 1, 3, 1, 3 … Kontrollsiffran gör summan delbar med tio. Skriv `valid(code)`.
+def valid(code):
+    return len(code) == 13
+
+print(valid("4006381333931"), valid("4006381333932"))
+--- check
+EQ('valid("4006381333931")', True)
+EQ('valid("4006381333932")', False)
+EQ('valid("400638133393")', False)
+EQ('valid("40063813339AB")', False)
+--- solution
+def valid(code):
+    if len(code) != 13 or not code.isdigit():
+        return False
+    return sum(int(d) * (3 if i % 2 else 1) for i, d in enumerate(code)) % 10 == 0
+
+print(valid("4006381333931"), valid("4006381333932"))
+~~~
+? The code cannot be read on one part in five hundred. What should the cell do? ¦ Koden går inte att läsa på en del av femhundra. Vad ska cellen göra?
++ Try again with other light, and then place the part aside with a clear message ¦ Prova igen med annat ljus, och lägg sedan delen åt sidan med ett tydligt meddelande
+- Use the previous code ¦ Använda förra koden
+= A wrong history is worse than none. ¦ Fel historik är värre än ingen.
++++ From start-up to long life ¦ Från idrifttagning till långt liv
+## factory-acceptance | Test before delivery ¦ Prova före leverans
+**FAT** is done at the supplier, **SAT** where the cell will work. What is to be tested is decided **in the contract**, not on the day. ¦ **FAT** görs hos leverantören, **SAT** där cellen ska arbeta. Vad som ska provas bestäms **i avtalet**, inte samma dag.
+~~~sort FAT | SAT
+Test all alarms with simulated faults ¦ Prova alla larm med simulerade fel = 1
+Together with the customer's real conveyor ¦ Ihop med kundens riktiga band = 2
+Run 200 of the customer's parts ¦ Kör 200 av kundens delar = 1
+Stopping time measured after installation on the final floor ¦ Stopptid mätt efter montering på det slutliga golvet = 2
+~~~
+~~~calc
+Requirement: at most 1 percent faults. 200 cycles, 1 fault. Fault rate in percent? ¦ Krav: högst 1 procent fel. 200 cykler, 1 fel. Andel fel i procent? = 0.5 ± 0 %
+With no faults in n cycles you can roughly say "fewer than 3/n". How many fault-free cycles show fewer than 1 percent? ¦ Med noll fel på n cykler kan man grovt säga "färre än 3/n". Hur många felfria cykler visar färre än 1 procent? = 300 ± 0
+~~~
+? The supplier wants to use its own test parts at the FAT. What do you say? ¦ Leverantören vill använda egna provdelar vid FAT. Vad säger du?
+- Fine ¦ Det går bra
++ We need ours, including the worst ones ¦ Vi behöver våra, även de sämsta
+= Otherwise you have only tested that the supplier's parts work. ¦ Annars har ni bara provat att leverantörens delar fungerar.
+## ramp-up | The first weeks ¦ De första veckorna
+~~~order A calm start. ¦ En lugn start.
+Run without parts at low speed ¦ Kör utan delar i låg fart
+Run with parts, one cycle at a time ¦ Kör med delar, en cykel i taget
+One shift with the programmer beside it ¦ Ett skift med programmeraren bredvid
+All shifts, with a list of every stop ¦ Alla skift, med en lista över varje stopp
+Fix the three most common stops each week ¦ Åtgärda de tre vanligaste stoppen varje vecka
+Full speed and hand over to operation ¦ Full fart och överlämning till driften
+~~~
+~~~py From a list of stops `(reason, minutes)`: return the three reasons that cost most time, longest first. ¦ Från en lista med stopp `(orsak, minuter)`: returnera de tre orsaker som kostar mest tid, längst först.
+def worst(stops):
+    return [r for r, m in stops][:3]
+
+S = [("cup", 2), ("gate", 15), ("cup", 3), ("sensor", 4), ("cup", 4), ("code", 1), ("sensor", 6)]
+print(worst(S))
+--- check
+EQ('worst(S)', ['gate', 'sensor', 'cup'])
+EQ('worst([("a", 1)])', ['a'])
+--- solution
+def worst(stops):
+    total = {}
+    for reason, minutes in stops:
+        total[reason] = total.get(reason, 0) + minutes
+    return sorted(total, key=total.get, reverse=True)[:3]
+
+S = [("cup", 2), ("gate", 15), ("cup", 3), ("sensor", 4), ("cup", 4), ("code", 1), ("sensor", 6)]
+print(worst(S))
+~~~
+? The cell works, but the operators do not trust it. What helps? ¦ Cellen fungerar, men operatörerna litar inte på den. Vad hjälper?
++ That they are involved, can solve simple stops themselves, and see that their list is acted on ¦ Att de är med, kan lösa enkla stopp själva och ser att deras lista åtgärdas
+- More meetings about how good it is ¦ Fler möten om hur bra den är
+= Trust comes from experience, not from information. ¦ Förtroende kommer av erfarenhet, inte av information.
+## spare-parts | Which spare parts at home? ¦ Vilka reservdelar hemma?
+~~~py Expected cost per year of **not** keeping the part: failures per year × delivery time (h) × cost per hour. Return the names of the parts where it is greater than the price per year of keeping it. Data: (name, failures/year, delivery h, storage cost/year). ¦ Förväntad kostnad per år för att **inte** ha delen: fel per år × leveranstid (h) × kostnad per timme. Returnera namnen på de delar där den är större än årskostnaden för att ha den hemma. Data: (namn, fel/år, leverans h, lagerkostnad/år).
+def keep(parts, per_hour):
+    return []
+
+P = [("motor axis 2", 0.05, 72, 9000), ("teach pendant", 0.1, 48, 6000), ("suction cup", 20, 24, 50), ("base casting", 0.0001, 900, 40000)]
+print(keep(P, 3000))
+--- check
+EQ('keep(P, 3000)', ['motor axis 2', 'teach pendant', 'suction cup'])
+EQ('keep(P, 1000)', ['suction cup'])
+--- solution
+def keep(parts, per_hour):
+    return [n for n, f, h, cost in parts if f * h * per_hour > cost]
+
+P = [("motor axis 2", 0.05, 72, 9000), ("teach pendant", 0.1, 48, 6000), ("suction cup", 20, 24, 50), ("base casting", 0.0001, 900, 40000)]
+print(keep(P, 3000))
+~~~
+? A spare part has lain on the shelf for six years. What must you know? ¦ En reservdel har legat på hyllan i sex år. Vad måste du veta?
+- Its colour ¦ Dess färg
++ That it works, has the right version, and that rubber and batteries have not aged ¦ Att den fungerar, har rätt version och att gummi och batterier inte har åldrats
+= Swap the part in at a planned stop: then you know. ¦ Byt in delen vid ett planerat stopp: då vet du.
+## predictive-maintenance | See it coming ¦ Se det komma
+~~~py Fit a straight line to the measurements (day, torque) and calculate on which day the line reaches the limit. Round to a whole day. Return `None` if the line does not rise. ¦ Anpassa en rät linje till mätningarna (dag, moment) och räkna ut vilken dag linjen når gränsen. Avrunda till hel dag. Returnera `None` om linjen inte stiger.
+def day_at(values, limit):
+    return None
+
+print(day_at([(0, 50), (30, 51), (60, 52.5), (90, 53.5)], 60))
+--- check
+EQ('day_at([(0, 50), (10, 51), (20, 52)], 60)', 100)
+EQ('day_at([(0, 50), (30, 51), (60, 52.5), (90, 53.5)], 60)', 251)
+EQ('day_at([(0, 50), (10, 50)], 60)', None)
+--- solution
+def day_at(values, limit):
+    n = len(values)
+    mx = sum(x for x, y in values) / n
+    my = sum(y for x, y in values) / n
+    k = sum((x - mx) * (y - my) for x, y in values) / sum((x - mx) ** 2 for x, y in values)
+    if k <= 0:
+        return None
+    return round(mx + (limit - my) / k)
+
+print(day_at([(0, 50), (30, 51), (60, 52.5), (90, 53.5)], 60))
+~~~
+? The torque is always measured in the same slow test movement. Why? ¦ Momentet mäts alltid i samma långsamma provrörelse. Varför?
++ Otherwise you compare different loads and temperatures instead of wear ¦ Annars jämför du olika laster och temperaturer i stället för slitage
+- It is easier to program ¦ Det är lättare att programmera
+= Same movement, same load and a warm robot give comparable numbers. ¦ Samma rörelse, samma last och en varm robot ger jämförbara tal.
+## root-cause | Ask why until it helps ¦ Fråga varför tills det hjälper
+~~~order Five whys, from symptom to cause. ¦ Fem varför, från symtom till orsak.
+The robot dropped the box ¦ Roboten tappade lådan
+The vacuum was too low ¦ Vakuumet var för lågt
+A suction cup was cracked ¦ En sugkopp var sprucken
+It had not been replaced ¦ Den hade inte bytts
+Nobody owns the list of wear parts ¦ Ingen äger listan över slitdelar
+~~~
+~~~sort Fixes the symptom | Fixes the cause ¦ Åtgärdar symtomet | Åtgärdar orsaken
+Lift the box back ¦ Lyft tillbaka lådan = 1
+Change the cups every month, with a name in the calendar ¦ Byt kopparna varje månad, med ett namn i kalendern = 2
+Restart ¦ Starta om = 1
+Alarm when the vacuum builds up more slowly than usual ¦ Larm när vakuumet byggs upp långsammare än vanligt = 2
+~~~
+? The answer to the last "why" is "Kim was careless". What do you do? ¦ Svaret på sista "varför" är "Kim var slarvig". Vad gör du?
+- Write it in the report ¦ Skriver det i rapporten
++ Ask one more why: what made the mistake easy to make? ¦ Frågar ett varför till: vad gjorde felet lätt att göra?
+= People make mistakes. The system should tolerate it. ¦ Människor gör fel. Systemet ska tåla det.
+## version-control-for-robots | Which version is running? ¦ Vilken version körs?
+~~~sh Compare the program in the robot with the version you believe is running, and save the difference. ¦ Jämför programmet i roboten med den version du tror körs, och spara skillnaden.
+@file /home/student/approved/main.mod
+MODULE main
+  CONST num nSpeed := 800;
+  CONST num nLayers := 4;
+ENDMODULE
+@file /home/student/robot/main.mod
+MODULE main
+  CONST num nSpeed := 1200;
+  CONST num nLayers := 4;
+ENDMODULE
+@goal Compare with `diff` and save the difference in `change.txt` ¦ Jämför med `diff` och spara skillnaden i `change.txt` :: has change.txt nSpeed := 1200
+@goal Show `change.txt` ¦ Visa `change.txt` :: out 1200
+@solution
+diff approved/main.mod robot/main.mod > change.txt
+cat change.txt
+~~~
+? Somebody raised the speed without telling anyone. What do you do with the change? ¦ Någon höjde farten utan att berätta. Vad gör du med ändringen?
++ Find out why, test it, and either approve it or go back ¦ Tar reda på varför, provar den och godkänner den eller går tillbaka
+- Overwrite it at once ¦ Skriver över den direkt
+= It may have solved a real problem that you do not know about. ¦ Den kan ha löst ett verkligt problem som du inte känner till.
+## documentation-that-is-used | Papers that are read ¦ Papper som blir lästa
+~~~sort At the cell, one page | In the binder | In the program ¦ Vid cellen, en sida | I pärmen | I programmet
+How to clear the five most common stops ¦ Så åtgärdas de fem vanligaste stoppen = 1
+Electrical drawings and risk assessment ¦ Elritningar och riskbedömning = 2
+Why the approach is 120 and not 100 mm ¦ Varför inkörningen är 120 och inte 100 mm = 3
+Certificate for the light curtain ¦ Intyg för ljusridån = 2
+~~~
+~~~do Make a one-page guide for something you know ¦ Gör en ensidig guide för något du kan
+- A picture for each step ¦ En bild för varje steg
+- At most seven steps ¦ Högst sju steg
+- What does it look like when it is right? ¦ Hur ser det ut när det är rätt?
+- Let a beginner follow it without your help ¦ Låt en nybörjare följa den utan din hjälp
+~~~
+? The beginner got stuck at step 3. Whose fault is it? ¦ Nybörjaren fastnade på steg 3. Vems fel är det?
+- The beginner's ¦ Nybörjarens
++ The guide's: improve step 3 ¦ Guidens: förbättra steg 3
+= That is precisely why it is tested. ¦ Det är just därför den provas.

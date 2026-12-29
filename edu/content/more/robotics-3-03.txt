@@ -1,0 +1,280 @@
++++ Processes with robots ¦ Processer med robot
+## arc-welding | Arc welding ¦ Bågsvetsning
+The robot moves the torch evenly. The power source feeds wire and controls current. The quality is decided by **heat per millimetre**. ¦ Roboten för pistolen jämnt. Strömkällan matar tråd och styr strömmen. Kvaliteten avgörs av **värme per millimeter**.
+~~~calc
+200 A, 22 V, 8 mm/s and efficiency 0.8. Heat input in kJ/mm? (U × I × 0.8 ÷ speed ÷ 1000) ¦ 200 A, 22 V, 8 mm/s och verkningsgrad 0,8. Sträckenergi i kJ/mm? (U × I × 0,8 ÷ fart ÷ 1000) = 0.44 ± 0.005 kJ/mm
+The seam is 1.2 m. How many seconds does the arc burn? ¦ Fogen är 1,2 m. Hur många sekunder brinner bågen? = 150 ± 0 s
+~~~
+~~~sort Travel speed too high | Too low | No shielding gas ¦ För hög framföringsfart | För låg | Ingen skyddsgas
+Narrow weld that has not melted in ¦ Smal svets som inte har smält in = 1
+Burnt through ¦ Genombränt = 2
+Holes like a sponge ¦ Hål som en tvättsvamp = 3
+~~~
+? The part is pressed in slightly different positions. How does the robot find the seam? ¦ Delen ligger i lite olika läge. Hur hittar roboten fogen?
+- It feels where it is hot ¦ Den känner var det är varmt
++ It touches the plate with the wire, or uses a laser sensor in front of the torch ¦ Den nuddar plåten med tråden, eller har en lasergivare framför pistolen
+= But a better fixture is usually cheaper. ¦ Men en bättre fixtur är oftast billigare.
+## spot-welding | Spot welding ¦ Punktsvetsning
+Two electrodes squeeze the sheets together, and a very strong current melts a spot. A car body has several thousand. ¦ Två elektroder klämmer ihop plåtarna, och en mycket stark ström smälter en punkt. En bilkaross har flera tusen.
+~~~order One spot. ¦ En punkt.
+Close and build up the force ¦ Stäng och bygg upp kraften
+Turn on the current ¦ Slå på strömmen
+Hold while the metal hardens ¦ Håll medan metallen stelnar
+Open ¦ Öppna
+Move to the next spot ¦ Gå till nästa punkt
+~~~
+~~~calc
+9 000 A for 0.2 s through 100 µΩ. How many joules (I² · R · t)? ¦ 9 000 A i 0,2 s genom 100 µΩ. Hur många joule (I² · R · t)? = 1620 ± 1 J
+~~~
+? The spots become weaker during the shift. What is the usual cause? ¦ Punkterna blir svagare under skiftet. Vad är den vanliga orsaken?
++ The electrode tips become flat, so the current is spread out ¦ Elektrodspetsarna blir platta, så strömmen sprids ut
+- The robot gets tired ¦ Roboten blir trött
+= That is why the tips are milled every so many spots. ¦ Därför fräses spetsarna med jämna mellanrum.
+## painting | Painting ¦ Målning
+Paint robots are explosion protected, since solvents in the air can catch fire. The arm keeps a constant distance and speed, and the gun is opened **outside** the part. ¦ Målningsrobotar är explosionsskyddade, eftersom lösningsmedel i luften kan antändas. Armen håller konstant avstånd och fart, och pistolen öppnas **utanför** delen.
+~~~sort Thicker layer | Thinner layer ¦ Tjockare skikt | Tunnare skikt
+Lower speed ¦ Lägre fart = 1
+Greater distance ¦ Större avstånd = 2
+More overlap between the rows ¦ Mer överlapp mellan raderna = 1
+Smaller paint flow ¦ Mindre färgflöde = 2
+~~~
+~~~calc
+The gun gives 300 ml/min with 50 percent solids. 60 percent hits. Speed 500 mm/s, new width per row 200 mm. Dry thickness in µm? ¦ Pistolen ger 300 ml/min med 50 procent torrhalt. 60 procent träffar. Fart 500 mm/s, ny bredd per rad 200 mm. Torr tjocklek i µm? = 15 ± 0.1 µm
+~~~
+? Why is the gun opened before the edge? ¦ Varför öppnas pistolen före kanten?
+- To paint the floor ¦ För att måla golvet
++ The spray needs a moment to become even ¦ Strålen behöver en stund för att bli jämn
+= The beginning lands outside the part, where it does no harm. ¦ Början hamnar utanför delen, där den inte gör skada.
+## machine-tending | Tend a machine ¦ Betjäna en maskin
+A **double gripper** holds the new part in one hand and takes out the finished one with the other. The machine door is open for a much shorter time. ¦ Ett **dubbelgripdon** håller den nya delen i ena handen och tar ut den färdiga med den andra. Maskinens lucka är öppen mycket kortare tid.
+~~~order Change parts with a double gripper. ¦ Byt del med dubbelgripdon.
+Wait outside the door with a new part ¦ Vänta utanför luckan med en ny del
+Door open and spindle stopped ¦ Luckan öppen och spindeln stoppad
+Grip the finished part, and then open the chuck ¦ Grip den färdiga delen, och öppna sedan chucken
+Turn the gripper and put in the new part ¦ Vrid gripdonet och sätt in den nya delen
+Close the chuck and check, and then let go ¦ Stäng chucken och kontrollera, och släpp sedan
+Out and signal clear ¦ Ut och signalera fritt
+~~~
+~~~calc
+Machining takes 50 s. Changing takes 20 s with a single gripper and 8 s with a double. How many more parts per hour? ¦ Bearbetningen tar 50 s. Bytet tar 20 s med enkelt gripdon och 8 s med dubbelt. Hur många fler delar per timme? = 10.6 ± 0.2
+~~~
+? In "grip, then open the chuck": what happens in the reverse order? ¦ I "grip, öppna sedan chucken": vad händer i omvänd ordning?
++ The part falls into the machine ¦ Delen faller ner i maskinen
+- Nothing ¦ Inget
+= At every handover both must hold for a moment. ¦ Vid varje överlämning måste båda hålla en stund.
+## palletising-patterns | Patterns on a pallet ¦ Mönster på en pall
+~~~rap Two layers with two boxes in each, side by side in y (350 mm apart). Pick from the row at `pPick`, 350 mm between the boxes. Write the calculation for the place: `i MOD 2` and `i DIV 2`. ¦ Två lager med två lådor i varje, sida vid sida i y (350 mm mellan). Hämta från raden vid `pPick`, 350 mm mellan lådorna. Skriv uträkningen för platsen: `i MOD 2` och `i DIV 2`.
+@point pPick 2000 -525 200
+@point pPal 1200 -175 200
+@box A 2000 -525
+@box B 2000 -175
+@box C 2000 175
+@box D 2000 525
+@goal Layer 1, place 1 ¦ Lager 1, plats 1 :: at A 1200 -175 0
+@goal Layer 1, place 2 ¦ Lager 1, plats 2 :: at B 1200 175 0
+@goal Layer 2, place 1 ¦ Lager 2, plats 1 :: at C 1200 -175 200
+@goal Layer 2, place 2 ¦ Lager 2, plats 2 :: at D 1200 175 200
+FOR i FROM 0 TO 3 DO
+  MoveJ Offs(pPick,0,i*350,500), v2500, z50, tVacuum;
+  MoveL Offs(pPick,0,i*350,0), v800, fine, tVacuum;
+  Set doVacuum;
+  MoveL Offs(pPick,0,i*350,500), v1500, z50, tVacuum;
+  MoveJ Offs(pPal,0,i*350,500), v2500, z50, tVacuum;
+  MoveL Offs(pPal,0,i*350,0), v800, fine, tVacuum;
+  Reset doVacuum;
+  MoveL Offs(pPal,0,i*350,500), v1500, z50, tVacuum;
+ENDFOR
+--- solution
+FOR i FROM 0 TO 3 DO
+  MoveJ Offs(pPick,0,i*350,500), v2500, z50, tVacuum;
+  MoveL Offs(pPick,0,i*350,0), v800, fine, tVacuum;
+  Set doVacuum;
+  MoveL Offs(pPick,0,i*350,500), v1500, z50, tVacuum;
+  MoveJ Offs(pPal,0,(i MOD 2)*350,(i DIV 2)*200+500), v2500, z50, tVacuum;
+  MoveL Offs(pPal,0,(i MOD 2)*350,(i DIV 2)*200), v800, fine, tVacuum;
+  Reset doVacuum;
+  MoveL Offs(pPal,0,(i MOD 2)*350,(i DIV 2)*200+500), v1500, z50, tVacuum;
+ENDFOR
+~~~
+? Why is every other layer often turned? ¦ Varför vrids ofta vartannat lager?
++ The boxes lock each other like bricks, so the pallet is more stable ¦ Lådorna låser varandra som tegelstenar, så pallen blir stabilare
+- It looks better ¦ Det ser bättre ut
+= But stacked straight, corner on corner, cardboard carries more weight. Test with the real product. ¦ Men staplade rakt, hörn på hörn, bär kartong mer tyngd. Prova med den riktiga produkten.
+## screwdriving | Screws and tightening ¦ Skruvar och åtdragning
+A robot does not only tighten to the right torque. It also checks the **angle**. Right torque after too small an angle means that the screw has gone in crooked. ¦ En robot drar inte bara till rätt moment. Den kontrollerar också **vinkeln**. Rätt moment efter för liten vinkel betyder att skruven har gått snett.
+~~~py `judge(torque, angle)`: the torque should be 4.5–5.5 Nm and the angle 900–1200 degrees. Return "ok", "cross-threaded" (torque ok, angle too small), "stripped" (torque too low, angle too large) or "check". ¦ `judge(torque, angle)`: momentet ska vara 4,5–5,5 Nm och vinkeln 900–1200 grader. Returnera "ok", "cross-threaded" (momentet ok, vinkeln för liten), "stripped" (momentet för lågt, vinkeln för stor) eller "check".
+def judge(torque, angle):
+    return "ok"
+
+print(judge(5.0, 400))
+--- check
+EQ('judge(5.0, 1000)', 'ok')
+EQ('judge(5.0, 400)', 'cross-threaded')
+EQ('judge(2.0, 1500)', 'stripped')
+EQ('judge(7.0, 1000)', 'check')
+EQ('judge(5.0, 1500)', 'check')
+--- solution
+def judge(torque, angle):
+    right = 4.5 <= torque <= 5.5
+    if right and 900 <= angle <= 1200:
+        return "ok"
+    if right and angle < 900:
+        return "cross-threaded"
+    if torque < 4.5 and angle > 1200:
+        return "stripped"
+    return "check"
+
+print(judge(5.0, 400))
+~~~
+? Six screws in a circle. In which order? ¦ Sex skruvar i en cirkel. I vilken ordning?
+- One after the other around ¦ En efter en runt
++ Crosswise, and preferably in two steps ¦ Korsvis, och gärna i två steg
+= Then the lid lies flat, just like a car wheel. ¦ Då ligger locket plant, precis som ett bilhjul.
+## grinding-polishing | Grinding and polishing ¦ Slipning och polering
+Here it is not the position that must be right but the **force**. A position-controlled robot either presses too hard or loses contact. ¦ Här är det inte positionen som ska stämma utan **kraften**. En positionsstyrd robot trycker antingen för hårt eller tappar kontakten.
+~~~sort Position control | Force control ¦ Positionsreglering | Kraftreglering
+Place a box on a pallet ¦ Ställa en låda på en pall = 1
+Polish a tap ¦ Polera en kran = 2
+Drive an axle into a tight hole ¦ Föra in en axel i ett trångt hål = 2
+Cut with laser ¦ Skära med laser = 1
+~~~
+~~~calc
+Removed amount is proportional to force × time. 20 N for 6 s removes 0.03 mm. How long with 15 N for the same result? ¦ Avverkningen är proportionell mot kraft × tid. 20 N i 6 s tar bort 0,03 mm. Hur lång tid med 15 N för samma resultat? = 8 ± 0 s
+~~~
+? The belt is worn during the day. How do you keep the quality? ¦ Bandet slits under dagen. Hur håller du kvaliteten?
++ Raise the force or time according to the number of parts, and change the belt in time ¦ Höj kraften eller tiden efter antalet delar, och byt band i tid
+- Do nothing ¦ Gör inget
+= Measure the surface now and then, and let the numbers decide the change. ¦ Mät ytan då och då, och låt siffrorna styra bytet.
++++ Safety for professionals ¦ Säkerhet för proffs
+## safety-standards | Laws and standards ¦ Lagar och standarder
+In the EU a complete cell is a **machine** that must be CE marked. The machinery directive 2006/42/EC is replaced by the **Machinery Regulation (EU) 2023/1230**, which applies from 20 January 2027. Standards show a recognised way to meet the law. ¦ I EU är en komplett cell en **maskin** som ska CE-märkas. Maskindirektivet 2006/42/EG ersätts av **maskinförordningen (EU) 2023/1230**, som gäller från den 20 januari 2027. Standarder visar ett erkänt sätt att uppfylla lagen.
+| Standard | About | ¦ | Standard | Om |
+| ISO 12100 | risk assessment | ¦ | ISO 12100 | riskbedömning |
+| ISO 10218-1, -2 | robots and robot cells | ¦ | ISO 10218-1, -2 | robotar och robotceller |
+| ISO 13849-1 | safety functions, performance level | ¦ | ISO 13849-1 | säkerhetsfunktioner, prestandanivå |
+| ISO 13855 | distance to light curtains and the like | ¦ | ISO 13855 | avstånd till ljusridåer och liknande |
+~~~fill Which standard? Write the number only. ¦ Vilken standard? Skriv bara numret.
+How is the performance level calculated? ¦ Hur räknas prestandanivån ut? = 13849-1|ISO 13849-1|13849
+How far from the danger should the light curtain be? ¦ Hur långt från faran ska ljusridån sitta? = 13855|ISO 13855
+How is a robot cell built? ¦ Hur byggs en robotcell? = 10218-2|ISO 10218-2|10218
+~~~
+? The robot arm is delivered with a declaration of incorporation, not a CE mark for the whole. Who is responsible for the finished cell? ¦ Robotarmen levereras med en försäkran för inbyggnad, inte CE-märkning för helheten. Vem ansvarar för den färdiga cellen?
+- The robot manufacturer ¦ Robottillverkaren
++ Whoever puts the cell together ¦ Den som sätter ihop cellen
+= It can be your own company, if you build it yourselves. ¦ Det kan vara ditt eget företag, om ni bygger själva.
+## three-step-method | Remove, protect, warn ¦ Ta bort, skydda, varna
+The order is decided by law: first **construct away** the danger, then **protect**, and last **inform**. A sign is never a replacement for a guard. ¦ Ordningen är bestämd i lag: först **konstruera bort** faran, sedan **skydda**, och sist **informera**. En skylt ersätter aldrig ett skydd.
+~~~sort 1 Construct away | 2 Protect | 3 Inform ¦ 1 Konstruera bort | 2 Skydda | 3 Informera
+Fence with an interlocked gate ¦ Stängsel med förreglad grind = 2
+Lower the force so that nobody can be hurt ¦ Sänk kraften så att ingen kan skadas = 1
+Sign: wear protective glasses ¦ Skylt: använd skyddsglasögon = 3
+Move the loading place outside the robot's reach ¦ Flytta lastplatsen utanför robotens räckvidd = 1
+Training for the operators ¦ Utbildning för operatörerna = 3
+Light curtain ¦ Ljusridå = 2
+~~~
+? The guard makes the work 20 seconds slower. What will probably happen? ¦ Skyddet gör arbetet 20 sekunder långsammare. Vad händer troligen?
++ Somebody will bypass it. Design it so that the safe way is also the easy one ¦ Någon kommer att kringgå det. Konstruera så att det säkra sättet också är det enkla
+- Nothing ¦ Inget
+= The law requires you to think about foreseeable misuse. ¦ Lagen kräver att du tänker på förutsebar felanvändning.
+## performance-level | Required performance level ¦ Krävd prestandanivå
+Three questions give the required level PLr, from a (low) to e (high). ¦ Tre frågor ger den krävda nivån PLr, från a (låg) till e (hög).
+| Question | 1 | 2 | ¦ | Fråga | 1 | 2 |
+| S: injury | slight | serious | ¦ | S: skada | lindrig | allvarlig |
+| F: exposure | seldom or short | often or long | ¦ | F: exponering | sällan eller kort | ofta eller länge |
+| P: avoid the danger | possible | hardly possible | ¦ | P: undvika faran | möjligt | knappt möjligt |
+~~~py Write `plr(s, f, p)`. From S1F1P1 = a it goes up one step each time, in the order below, up to S2F2P2 = e: S1F1P1 a, S1F1P2 b, S1F2P1 b, S1F2P2 c, S2F1P1 c, S2F1P2 d, S2F2P1 d, S2F2P2 e. Find the pattern and avoid eight if-statements. ¦ Skriv `plr(s, f, p)`. Från S1F1P1 = a till S2F2P2 = e enligt: S1F1P1 a, S1F1P2 b, S1F2P1 b, S1F2P2 c, S2F1P1 c, S2F1P2 d, S2F2P1 d, S2F2P2 e. Hitta mönstret och undvik åtta if-satser.
+def plr(s, f, p):
+    return "a"
+
+print(plr(2, 1, 2))
+--- check
+W = dict(zip([(1,1,1),(1,1,2),(1,2,1),(1,2,2),(2,1,1),(2,1,2),(2,2,1),(2,2,2)], 'abbccdde'))
+for k, w in W.items(): assert plr(*k) == w, f'plr{k} = {w}, not {plr(*k)}'
+--- solution
+def plr(s, f, p):
+    return "abcde"[2 * (s - 1) + (f - 1) + (p - 1)]
+
+print(plr(2, 1, 2))
+~~~
+? A robot that can crush a person, entered once a week, and it is fast: S2, F1, P2. What is required? ¦ En robot som kan krossa en människa, besöks en gång i veckan, och den är snabb: S2, F1, P2. Vad krävs?
+- PL b ¦ PL b
++ PL d ¦ PL d
+= PL d is the usual requirement for robot cells. ¦ PL d är det vanliga kravet för robotceller.
+## safety-distance | The distance to a light curtain ¦ Avståndet till en ljusridå
+A hand moves at about 2 m/s. The machine must have stopped before the hand arrives: `S = K × T + C`. K is 2000 mm/s for hands (1600 for walking), T the total stopping time, and C an addition for how far a finger gets through. ¦ En hand rör sig ungefär 2 m/s. Maskinen måste ha stannat innan handen är framme: `S = K × T + C`. K är 2000 mm/s för händer (1600 för gång), T den totala stopptiden och C ett tillägg för hur långt ett finger hinner igenom.
+~~~calc
+Curtain 20 ms, relay 15 ms, robot stop 165 ms. T in seconds? ¦ Ridå 20 ms, relä 15 ms, robotens stopp 165 ms. T i sekunder? = 0.2 ± 0 s
+14 mm resolution gives C = 0. Distance with K = 2000? ¦ 14 mm upplösning ger C = 0. Avstånd med K = 2000? = 400 ± 0 mm
+30 mm resolution gives C = 8 × (30 − 14). Distance? ¦ 30 mm upplösning ger C = 8 × (30 − 14). Avstånd? = 528 ± 0 mm
+~~~
+? The robot gets a heavier gripper. Does it affect the light curtain? ¦ Roboten får ett tyngre gripdon. Påverkar det ljusridån?
+- No ¦ Nej
++ Yes, the stopping time can become longer. Measure again ¦ Ja, stopptiden kan bli längre. Mät om
+= This is one of the most common things forgotten in rebuilds. The numbers here are for practice: the standard decides. ¦ Det här är bland det vanligaste som glöms vid ombyggnad. Talen här är för övning: standarden bestämmer.
+## collaborative-modes | Close to people ¦ Nära människor
+| Way | How | ¦ | Sätt | Hur |
+| Safety stop | the robot stands still while somebody is inside | ¦ | Säkert stopp | roboten står still medan någon är inne |
+| Hand guiding | the person leads the arm with a handle | ¦ | Handstyrning | personen leder armen med ett handtag |
+| Speed and separation | slower the closer you are | ¦ | Fart och avstånd | långsammare ju närmare du är |
+| Power and force limiting | it may touch you, but gently | ¦ | Begränsad kraft | den får röra dig, men mjukt |
+~~~py Speed and separation. `speed(distance)`: 0 below 500 mm, 250 mm/s up to 1000, then rising evenly to 1500 at 2500 mm and above. ¦ Fart och avstånd. `speed(distance)`: 0 under 500 mm, 250 mm/s upp till 1000, sedan jämnt stigande till 1500 vid 2500 mm och uppåt.
+def speed(distance):
+    return 1500
+
+for d in (300, 700, 1000, 1750, 3000):
+    print(d, speed(d))
+--- check
+EQ('speed(300)', 0)
+EQ('speed(500)', 250)
+EQ('speed(1000)', 250)
+EQ('speed(1750)', 875.0)
+EQ('speed(3000)', 1500)
+--- solution
+def speed(distance):
+    if distance < 500:
+        return 0
+    if distance <= 1000:
+        return 250
+    if distance >= 2500:
+        return 1500
+    return 250 + (distance - 1000) * 1250 / 1500
+
+for d in (300, 700, 1000, 1750, 3000):
+    print(d, speed(d))
+~~~
+? A collaborative robot carries a knife. Is it safe without a fence? ¦ En kollaborativ robot bär en kniv. Är den säker utan stängsel?
++ No, the whole application is assessed: tool, part and speed ¦ Nej, hela tillämpningen bedöms: verktyg, del och fart
+- Yes, it is a cobot ¦ Ja, det är en cobot
+= There are no safe robots, only safe applications. ¦ Det finns inga säkra robotar, bara säkra tillämpningar.
+## lockout | Lock before you go in ¦ Lås innan du går in
+**Lockout–tagout**: everybody who goes in puts their own lock on the main switch and keeps the key in their pocket. ¦ **Bryt och lås**: alla som går in sätter sitt eget lås på huvudbrytaren och har nyckeln i fickan.
+~~~order Before work inside the cell. ¦ Före arbete inne i cellen.
+Tell those who are affected ¦ Berätta för dem som berörs
+Stop the cell in the normal way ¦ Stoppa cellen på vanligt sätt
+Turn off electricity, air and other energy ¦ Bryt el, luft och annan energi
+Put on your own lock and a tag with your name ¦ Sätt dit ditt eget lås och en lapp med ditt namn
+Release stored energy: air, springs, raised arms ¦ Töm lagrad energi: luft, fjädrar, upplyfta armar
+Try to start, to show that it is dead ¦ Försök starta, för att visa att den är död
+~~~
+? A colleague's lock is still there after the shift, and they have gone home. What do you do? ¦ En kollegas lås sitter kvar efter skiftet, och personen har gått hem. Vad gör du?
+- Cut it off ¦ Klipper av det
++ Follow the routine: reach the person, check the cell, and only the responsible manager may remove it ¦ Följer rutinen: få tag i personen, kontrollera cellen, och bara ansvarig chef får ta bort det
+= The lock might be there because somebody is still inside. ¦ Låset kan sitta där för att någon fortfarande är inne.
+## validate-safety | Prove that the safety works ¦ Bevisa att säkerheten fungerar
+**Verification:** have we built it according to the drawing? **Validation:** does it protect in reality? Test every function, also with a fault built in. ¦ **Verifiering:** har vi byggt enligt ritningen? **Validering:** skyddar det i verkligheten? Prova varje funktion, även med ett inbyggt fel.
+~~~sort Tests the function | Tests what happens at a fault ¦ Provar funktionen | Provar vad som händer vid ett fel
+Open the gate at full speed and measure the stop ¦ Öppna grinden i full fart och mät stoppet = 1
+Take off one of the two wires from the gate switch ¦ Lossa en av de två ledarna från grindbrytaren = 2
+Press each emergency stop ¦ Tryck på varje nödstopp = 1
+Short-circuit the channels according to the plan ¦ Kortslut kanalerna enligt planen = 2
+~~~
+~~~do Write a test record for one safety function ¦ Skriv ett provprotokoll för en säkerhetsfunktion
+- What should happen, and within what time? ¦ Vad ska hända, och inom vilken tid?
+- How do you do the test, step by step? ¦ Hur gör du provet, steg för steg?
+- Result, date and signature ¦ Resultat, datum och underskrift
+- What makes the test need to be repeated? ¦ Vad gör att provet måste göras om?
+~~~
+? One of the two gate channels breaks, and the robot still stops. Is everything all right? ¦ En av de två grindkanalerna går sönder, och roboten stannar ändå. Är allt bra?
++ Only if the fault is also **discovered**, so that it cannot be started again ¦ Bara om felet också **upptäcks**, så att den inte går att starta igen
+- Yes ¦ Ja
+= Otherwise the next fault makes the protection disappear completely. ¦ Annars försvinner skyddet helt vid nästa fel.

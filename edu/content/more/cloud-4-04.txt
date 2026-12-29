@@ -1,0 +1,264 @@
++++ Law, contracts and leadership ¦ Juridik, avtal och ledarskap
+## gdpr-roles-cloud | Who is responsible for personal data? ¦ Vem ansvarar för personuppgifter?
+The **controller** decides why and how. The **processor** acts on instruction, for example a cloud provider. A written agreement is required (GDPR article 28). ¦ Den **personuppgiftsansvariga** bestämmer varför och hur. **Biträdet** agerar på instruktion, till exempel en molnleverantör. Ett skriftligt avtal krävs (GDPR artikel 28).
+~~~sort Controller | Processor | Sub-processor ¦ Ansvarig | Biträde | Underbiträde
+The shop that sells shoes and has customers ¦ Butiken som säljer skor och har kunder = 1
+The company that runs the shop's web system ¦ Företaget som driver butikens webbsystem = 2
+The cloud that the web company rents ¦ Molnet som webbföretaget hyr = 3
+~~~
+? The cloud provider leaks data. Can the shop say "not our responsibility"? ¦ Molnleverantören läcker data. Kan butiken säga "inte vårt ansvar"?
+- Yes ¦ Ja
++ No, the controller remains responsible towards the customers ¦ Nej, den ansvariga är fortfarande ansvarig mot kunderna
+= Serious leaks must be reported to IMY within 72 hours. ¦ Allvarliga läckor ska anmälas till IMY inom 72 timmar.
+## where-is-the-data | Where are the data, and who can reach them? ¦ Var finns datan, och vem når den?
+~~~sort Check | Not enough ¦ Kontrollera | Räcker inte
+In which region are data and backups stored? ¦ I vilken region lagras data och backup? = 1
+From which countries can support log in? ¦ Från vilka länder kan supporten logga in? = 1
+"We have an office in Sweden" ¦ "Vi har kontor i Sverige" = 2
+Which country's laws apply to the owner? ¦ Vilket lands lagar gäller för ägaren? = 1
+~~~
+Transfers outside the EU/EEA need a legal basis, for example a decision on adequate protection or standard contractual clauses. The rules have changed several times: check what applies today. ¦ Överföring utanför EU/EES kräver en rättslig grund, till exempel ett beslut om adekvat skyddsnivå eller standardavtalsklausuler. Reglerna har ändrats flera gånger: kontrollera vad som gäller i dag.
+? Data are in Stockholm, but an administrator in another part of the world reads them. Is it a transfer? ¦ Datan ligger i Stockholm, men en administratör i en annan världsdel läser den. Är det en överföring?
++ It can be: access from outside counts ¦ Det kan det vara: åtkomst utifrån räknas
+- No, the disk is in Sweden ¦ Nej, disken är i Sverige
+= Ask about access, not only about storage. ¦ Fråga om åtkomst, inte bara om lagring.
+## read-an-sla | Read the small print ¦ Läs det finstilta
+~~~calc
+The SLA promises 99.95 percent per month (30 days). How many minutes may it be gone? ¦ SLA:t lovar 99,95 procent per månad (30 dagar). Hur många minuter får det vara borta? = 21.6 ± 0 min
+It was gone for 5 hours. You get 10 percent back of 8 000 kr, but lost 60 000 kr. How much are you left with as a loss? ¦ Det var borta i 5 timmar. Du får tillbaka 10 procent av 8 000 kr, men förlorade 60 000 kr. Hur stor förlust står du kvar med? = 59200 ± 0 kr
+~~~
+~~~sort Usually in the SLA | Usually not ¦ Brukar ingå i SLA | Brukar inte ingå
+Credit on the next bill ¦ Avdrag på nästa räkning = 1
+Compensation for lost sales ¦ Ersättning för förlorad försäljning = 2
+Requires that you use several zones ¦ Kräver att du använder flera zoner = 1
+~~~
+? What protects your business, then? ¦ Vad skyddar då din verksamhet?
+- The SLA ¦ SLA:t
++ Your own architecture and your own plan ¦ Din egen arkitektur och din egen plan
+= The SLA is a price, not a parachute. ¦ SLA:t är en prislapp, inte en fallskärm.
+## exit-plan | A plan for leaving ¦ En plan för att lämna
+~~~order An exit in reasonable order. ¦ En flytt i rimlig ordning.
+List what you use and what is special to the provider ¦ Lista vad ni använder och vad som är speciellt för leverantören
+Test exporting data in an open format ¦ Prova att exportera data i öppet format
+Build the smallest version somewhere else ¦ Bygg den minsta versionen någon annanstans
+Move the data and compare ¦ Flytta datan och jämför
+Switch the traffic ¦ Växla trafiken
+Delete at the old one and get it confirmed ¦ Radera hos den gamla och få det bekräftat
+~~~
+The EU Data Act (2023/2854) contains rules that make it easier to switch cloud provider. ¦ EU:s dataförordning (2023/2854) innehåller regler som gör det lättare att byta molnleverantör.
+? Should you avoid everything that is special to one cloud? ¦ Ska man undvika allt som är speciellt för ett moln?
++ No, weigh the benefit now against the cost of leaving ¦ Nej, väg nyttan nu mot kostnaden för att lämna
+- Yes, always ¦ Ja, alltid
+= The data is most important: keep it in a form that can be moved. ¦ Datan är viktigast: ha den i en form som går att flytta.
+## choose-a-provider | Choose with open eyes ¦ Välj med öppna ögon
+~~~py Weighted points: `best(weights, scores, must)`. Remove those with 0 points on any criterion in `must`, and return the name with the highest sum, or `None`. ¦ Viktade poäng: `best(weights, scores, must)`. Ta bort dem med 0 poäng på något kriterium i `must`, och returnera namnet med högst summa, eller `None`.
+def best(weights, scores, must):
+    return max(scores)
+
+W = {"price": 3, "security": 5, "skills": 4}
+S = {"A": {"price": 5, "security": 4, "skills": 2}, "B": {"price": 3, "security": 4, "skills": 5}, "C": {"price": 5, "security": 0, "skills": 5}}
+print(best(W, S, ["security"]))
+--- check
+EQ('best(W, S, ["security"])', 'B')
+EQ('best({"price": 1}, {"A": {"price": 5}, "C": {"price": 9}}, [])', 'C')
+EQ('best({"p": 1}, {"A": {"p": 0}}, ["p"])', None)
+--- solution
+def best(weights, scores, must):
+    ok = {n: sum(weights[k] * s[k] for k in weights) for n, s in scores.items() if all(s[m] > 0 for m in must)}
+    return max(ok, key=ok.get) if ok else None
+
+W = {"price": 3, "security": 5, "skills": 4}
+S = {"A": {"price": 5, "security": 4, "skills": 2}, "B": {"price": 3, "security": 4, "skills": 5}, "C": {"price": 5, "security": 0, "skills": 5}}
+print(best(W, S, ["security"]))
+~~~
+? Two are almost equal in points. What decides? ¦ Två är nästan lika i poäng. Vad avgör?
+- A coin ¦ Ett mynt
++ Try both for a week with a real task ¦ Prova båda i en vecka med en riktig uppgift
+= The table removes bad ones, the test chooses the good one. ¦ Tabellen tar bort dåliga, provet väljer den bra.
+## lead-a-cloud-team | Lead the people ¦ Led människorna
+~~~sort Strengthens the team | Wears it out ¦ Stärker teamet | Sliter ut det
+On-call duty that is shared, paid and followed up ¦ Jour som delas, betalas och följs upp = 1
+One person who knows everything ¦ En person som kan allt = 2
+Time each week to remove recurring work ¦ Tid varje vecka för att ta bort återkommande arbete = 1
+Praise for the one who rescues every night ¦ Beröm till den som räddar varje natt = 2
+~~~
+~~~do Measure the on-call duty for a month ¦ Mät jouren under en månad
+- How many times is somebody woken? ¦ Hur många gånger väcks någon?
+- How many of them needed a human? ¦ Hur många av dem krävde en människa?
+- Which single alarm gives the most disturbance? ¦ Vilket enskilt larm stör mest?
+- What are you doing about it, and by when? ¦ Vad gör ni åt det, och när är det klart?
+~~~
+? A colleague is the only one who can restore the database. First step? ¦ En kollega är den enda som kan återställa databasen. Första steget?
++ Somebody else does it next time, with the colleague beside ¦ Någon annan gör det nästa gång, med kollegan bredvid
+- Raise the colleague's pay ¦ Höj kollegans lön
+= Knowledge that only exists in one head is a risk for both. ¦ Kunskap som bara finns i ett huvud är en risk för båda.
+## explain-to-management | Speak in money and risk ¦ Tala i pengar och risk
+~~~calc
+A stop costs 40 000 kr per hour. On average 6 hours per year. Expected cost per year? ¦ Ett stopp kostar 40 000 kr per timme. I snitt 6 timmar per år. Förväntad kostnad per år? = 240000 ± 0 kr
+A second zone costs 90 000 kr per year and removes 80 percent of the stops. Net gain per year? ¦ En andra zon kostar 90 000 kr per år och tar bort 80 procent av stoppen. Nettovinst per år? = 102000 ± 0 kr
+~~~
+~~~sort Understood by management | Not understood ¦ Ledningen förstår | Ledningen förstår inte
+"We lose about 240 000 kr a year on stops" ¦ "Vi förlorar ungefär 240 000 kr om året på stopp" = 1
+"We need multi-AZ with synchronous replication" ¦ "Vi behöver multi-AZ med synkron replikering" = 2
+"Three choices, what they cost and what risk remains" ¦ "Tre val, vad de kostar och vilken risk som är kvar" = 1
+~~~
+? You are unsure of the figures. What do you do? ¦ Du är osäker på siffrorna. Vad gör du?
+- Hide it ¦ Döljer det
++ Give an interval and say what it is based on ¦ Ger ett intervall och säger vad det bygger på
+= "Between 100 000 and 400 000" is more honest than "240 000". ¦ "Mellan 100 000 och 400 000" är ärligare än "240 000".
++++ Cases for experts ¦ Fall för experter
+## case-region-down | Case: the region is gone ¦ Fall: regionen är borta
+~~~order You are the incident leader. The provider confirms a fault in the whole region. ¦ Du leder incidenten. Leverantören bekräftar fel i hela regionen.
+Establish what the customers notice ¦ Fastställ vad kunderna märker
+Tell the customers and set a time for the next message ¦ Informera kunderna och ange tid för nästa besked
+Check how old the copy in the other region is ¦ Kontrollera hur gammal kopian i den andra regionen är
+Decide: wait or move, considering the data lost ¦ Besluta: vänta eller flytta, med hänsyn till förlorad data
+Prevent the old region from writing ¦ Hindra den gamla regionen från att skriva
+Start the other region and switch the traffic ¦ Starta den andra regionen och växla trafiken
+Reconcile data when the old one returns ¦ Stäm av data när den gamla kommer tillbaka
+~~~
+? Why must the old region be prevented from writing? ¦ Varför måste den gamla regionen hindras från att skriva?
++ Otherwise two "truths" arise when it wakes up ¦ Annars uppstår två "sanningar" när den vaknar
+- To save electricity ¦ För att spara el
+= Called split brain. It takes days to sort out. ¦ Kallas split brain. Det tar dagar att reda ut.
+## case-slow-every-monday | Case: slow every Monday ¦ Fall: långsamt varje måndag
+~~~sh Find the cause in the log. ¦ Hitta orsaken i loggen.
+@file /home/student/slow.log
+Mon 08:01 412ms SELECT * FROM orders WHERE customer = ?
+Mon 08:02 9120ms SELECT * FROM report_view
+Mon 08:03 8877ms SELECT * FROM report_view
+Mon 08:04 398ms SELECT * FROM orders WHERE customer = ?
+Mon 08:05 9340ms SELECT * FROM report_view
+Tue 08:02 21ms SELECT * FROM orders WHERE customer = ?
+@goal How many lines concern `report_view`? Answer with only the number ¦ Hur många rader gäller `report_view`? Svara med bara talet :: only 3
+@goal Show the orders question on Tuesday: how fast is it without the report? ¦ Visa orderfrågan på tisdagen: hur snabb är den utan rapporten? :: out Tue 08:02 21ms
+@solution
+grep -c report_view slow.log
+grep Tue slow.log
+~~~
+? What is the best solution? ¦ Vad är den bästa lösningen?
+- A database twice as large ¦ En dubbelt så stor databas
++ Calculate the report at night, or against a replica ¦ Räkna rapporten på natten, eller mot en replik
+= One heavy question makes all the light ones slow. ¦ En tung fråga gör alla lätta långsamma.
+## case-bill-explodes | Case: 14 times higher bill ¦ Fall: 14 gånger högre räkning
+~~~py Compare two months per service. Return those that rose by at least 1 000 kr as (name, increase), largest first. A service that is new counts from 0. ¦ Jämför två månader per tjänst. Returnera dem som steg med minst 1 000 kr som (namn, ökning), störst först. En ny tjänst räknas från 0.
+def risen(before, now):
+    return []
+
+B = {"compute": 4200, "database": 3100, "logs": 300}
+N = {"compute": 4350, "database": 3100, "logs": 41200, "gpu": 9000}
+print(risen(B, N))
+--- check
+EQ('risen(B, N)', [('logs', 40900), ('gpu', 9000)])
+EQ('risen(B, B)', [])
+--- solution
+def risen(before, now):
+    d = [(n, c - before.get(n, 0)) for n, c in now.items()]
+    return sorted([x for x in d if x[1] >= 1000], key=lambda x: -x[1])
+
+B = {"compute": 4200, "database": 3100, "logs": 300}
+N = {"compute": 4350, "database": 3100, "logs": 41200, "gpu": 9000}
+print(risen(B, N))
+~~~
+? The logs: somebody left debug level on. The GPU: nobody knows whose it is. Which is more serious? ¦ Loggarna: någon lämnade debugnivå på. GPU:n: ingen vet vems den är. Vilket är allvarligast?
++ The GPU. It may be an intruder: investigate as a security incident ¦ GPU:n. Det kan vara en inkräktare: utred som en säkerhetshändelse
+- The logs, it is more money ¦ Loggarna, det är mer pengar
+= Unknown machines are the most common sign of stolen cloud keys. ¦ Okända maskiner är det vanligaste tecknet på stulna molnnycklar.
+## case-factory-offline | Case: the factory loses its line ¦ Fall: fabriken tappar linan
+The internet is gone for 9 hours. Production must continue, and no measured values may be lost. ¦ Internet är borta i 9 timmar. Produktionen måste fortsätta, och inga mätvärden får försvinna.
+~~~calc
+300 values per second, 40 bytes each. How many MB per 9 hours (10⁶ bytes per MB)? ¦ 300 värden per sekund, 40 byte styck. Hur många MB på 9 timmar (10⁶ byte per MB)? = 388.8 ± 0.1 MB
+When the line returns, 1 500 values per second can be sent, while 300 new ones come in. How many hours until the queue is empty? ¦ När linan är tillbaka kan 1 500 värden per sekund skickas, medan 300 nya kommer in. Hur många timmar tills kön är tom? = 2.25 ± 0.01 h
+~~~
+~~~sort Must be on site | Can wait for the cloud ¦ Måste finnas på plats | Kan vänta på molnet
+Control and safety ¦ Styrning och säkerhet = 1
+The operator screens ¦ Operatörsbilderna = 1
+Monthly report ¦ Månadsrapport = 2
+Buffer for measured values ¦ Buffert för mätvärden = 1
+~~~
+? How do you know that the buffer works? ¦ Hur vet du att bufferten fungerar?
+- It is in the manual ¦ Det står i manualen
++ Pull out the cable a calm day and count the values afterwards ¦ Dra ur kabeln en lugn dag och räkna värdena efteråt
+= Agree with production first. ¦ Kom överens med produktionen först.
+## case-privacy-request | Case: a test copy with real customers ¦ Fall: en testkopia med riktiga kunder
+~~~order A developer has copied the production database to a test machine open to the internet. ¦ En utvecklare har kopierat produktionsdatabasen till en testmaskin som är öppen mot internet.
+Close access to the machine ¦ Stäng åtkomsten till maskinen
+Save logs of who has connected ¦ Spara loggar över vilka som har anslutit
+Contact the data protection officer or the person responsible ¦ Kontakta dataskyddsombudet eller ansvarig
+Assess the risk for the people concerned ¦ Bedöm risken för de berörda
+Report to IMY within 72 hours if required ¦ Anmäl till IMY inom 72 timmar om det krävs
+Make synthetic test data and forbid the shortcut ¦ Gör syntetisk testdata och stäng genvägen
+~~~
+~~~py `mask(row)`: replace the name with "Person <id>", the e-mail with "user<id>@example.com" and keep the rest. ¦ `mask(row)`: byt namnet mot "Person <id>", e-posten mot "user<id>@example.com" och behåll resten.
+def mask(row):
+    return row
+
+print(mask({"id": 7, "name": "Kim Berg", "email": "kim@shop.example", "city": "Umeå"}))
+--- check
+EQ('mask({"id": 7, "name": "Kim Berg", "email": "k@x.y", "city": "Umeå"})', {'id': 7, 'name': 'Person 7', 'email': 'user7@example.com', 'city': 'Umeå'})
+r = {'id': 1, 'name': 'A', 'email': 'b'}; mask(r); assert r['name'] == 'A', 'Do not change the original'
+--- solution
+def mask(row):
+    return {**row, "name": f"Person {row['id']}", "email": f"user{row['id']}@example.com"}
+
+print(mask({"id": 7, "name": "Kim Berg", "email": "kim@shop.example", "city": "Umeå"}))
+~~~
+? Is the row anonymous now? ¦ Är raden anonym nu?
++ Not certainly. City and purchases can still point out somebody ¦ Inte säkert. Stad och köp kan fortfarande peka ut någon
+- Yes ¦ Ja
+= That is why invented data is safer than masked data. ¦ Därför är påhittad data säkrare än maskerad.
+## design-interview | Design: ticket sales ¦ Design: biljettsläpp
+100 000 people want 5 000 tickets at 10:00. ¦ 100 000 personer vill ha 5 000 biljetter klockan 10:00.
+~~~calc
+Everybody reloads every five seconds. How many calls per second? ¦ Alla laddar om var femte sekund. Hur många anrop per sekund? = 20000 ± 0
+The payment handles 50 per second. How many seconds until all tickets are sold? ¦ Betalningen klarar 50 per sekund. Hur många sekunder tills alla biljetter är sålda? = 100 ± 0 s
+~~~
+~~~py No ticket may be sold twice. Write `reserve(db, buyer)`: take one free ticket in one single SQL statement, return its number, or `None`. ¦ Ingen biljett får säljas två gånger. Skriv `reserve(db, buyer)`: ta en ledig biljett i en enda SQL-sats, returnera numret, eller `None`.
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE tickets (nr INTEGER PRIMARY KEY, buyer TEXT)")
+db.executemany("INSERT INTO tickets (nr) VALUES (?)", [(1,), (2,)])
+
+def reserve(db, buyer):
+    return 1
+
+print(reserve(db, "Kim"), reserve(db, "Robin"), reserve(db, "Sam"))
+--- check
+db.execute('UPDATE tickets SET buyer = NULL')
+got = [reserve(db, b) for b in ('Kim', 'Robin', 'Sam')]
+assert sorted(got[:2]) == [1, 2] and got[2] is None, got
+assert db.execute('SELECT count(*) FROM tickets WHERE buyer IS NOT NULL').fetchone()[0] == 2
+--- solution
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE tickets (nr INTEGER PRIMARY KEY, buyer TEXT)")
+db.executemany("INSERT INTO tickets (nr) VALUES (?)", [(1,), (2,)])
+
+def reserve(db, buyer):
+    row = db.execute("UPDATE tickets SET buyer = ? WHERE nr = (SELECT nr FROM tickets WHERE buyer IS NULL LIMIT 1) RETURNING nr", (buyer,)).fetchone()
+    return row[0] if row else None
+
+print(reserve(db, "Kim"), reserve(db, "Robin"), reserve(db, "Sam"))
+~~~
+? What is put in front of everything? ¦ Vad ställs framför allt det andra?
+- More databases ¦ Fler databaser
++ A waiting room that lets in as many as the payment can handle ¦ Ett väntrum som släpper in så många som betalningen klarar
+= A fair queue is better than an unfair collapse. ¦ En rättvis kö är bättre än en orättvis kollaps.
+## expert-cloud-check | Can you lead the work? ¦ Kan du leda arbetet?
+~~~do Final task: a one-page plan for a real or invented service ¦ Slutuppgift: en ensidig plan för en riktig eller påhittad tjänst
+- Goal in figures (SLO, RTO, RPO) and why ¦ Mål i siffror (SLO, RTO, RPO) och varför
+- A sketch with the way of a call and the way of the data ¦ En skiss med anropets väg och datans väg
+- What happens when each part disappears ¦ Vad som händer när varje del försvinner
+- Cost per month and per customer ¦ Kostnad per månad och per kund
+- The three greatest risks, with owner ¦ De tre största riskerna, med ägare
+- How you leave the provider ¦ Hur ni lämnar leverantören
+~~~
+~~~sort Do yourself | Delegate | Ask an expert ¦ Gör själv | Delegera | Fråga en expert
+Decide which risk is acceptable, together with the business ¦ Besluta vilken risk som är godtagbar, ihop med verksamheten = 1
+Upgrade the test cluster ¦ Uppgradera testklustret = 2
+Interpret a clause on data transfer ¦ Tolka en klausul om dataöverföring = 3
+~~~
+? What is the sign of a mature cloud operation? ¦ Vad är tecknet på en mogen molndrift?
++ That changes are small, frequent and boring ¦ Att ändringar är små, ofta och tråkiga
+- That it uses the newest services ¦ Att den använder de nyaste tjänsterna
+= Boring is the highest praise operations can get. ¦ Tråkigt är det finaste beröm driften kan få.

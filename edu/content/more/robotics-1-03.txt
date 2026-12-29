@@ -1,0 +1,295 @@
++++ Mathematics for robots ¦ Matematik för robotar
+## directions | Forwards, left, up ¦ Framåt, vänster, uppåt
+Hold up your right hand: index finger forwards (x), middle finger to the left (y), thumb up (z). It is called the **right-hand rule**, and all robots use it. ¦ Håll upp höger hand: pekfingret framåt (x), långfingret åt vänster (y), tummen uppåt (z). Det kallas **högerhandsregeln**, och alla robotar använder den.
+~~~sort x | y | z ¦ x | y | z
+The robot leans out over the table ¦ Roboten sträcker sig ut över bordet = 1
+The gripper is lowered to the floor ¦ Gripdonet sänks mot golvet = 3
+The tool moves sideways to the right ¦ Verktyget rör sig i sidled åt höger = 2
+The box is lifted ¦ Lådan lyfts = 3
+~~~
+~~~fill The robot is in (500, 200, 300). Write the new position as x, y, z with commas. ¦ Roboten är i (500, 200, 300). Skriv den nya positionen som x, y, z med komma.
+100 mm forwards ¦ 100 mm framåt = 600, 200, 300|600,200,300
+50 mm to the right ¦ 50 mm åt höger = 500, 150, 300|500,150,300
+300 mm down ¦ 300 mm nedåt = 500, 200, 0|500,200,0
+~~~
+? You stand facing the robot. Is its left the same as yours? ¦ Du står vänd mot roboten. Är dess vänster samma som din?
+- Yes ¦ Ja
++ No, its left is on your right ¦ Nej, dess vänster är till höger om dig
+= Many crashes have begun there. Always think from the robot's base. ¦ Många krockar har börjat där. Tänk alltid från robotens fot.
+## distance-between-points | How far is it? ¦ Hur långt är det?
+Pythagoras helps. Take the difference in x, y and z, square them, add, and take the square root. ¦ Pythagoras hjälper dig. Ta skillnaden i x, y och z, kvadrera dem, lägg ihop och dra roten ur.
+~~~calc
+From (0, 0) to (300, 400)? ¦ Från (0, 0) till (300, 400)? = 500 ± 0.5 mm
+From (1000, 200) to (1600, 1000)? ¦ Från (1000, 200) till (1600, 1000)? = 1000 ± 0.5 mm
+~~~
+~~~py Write `distance(a, b)` for points with three numbers. ¦ Skriv `distance(a, b)` för punkter med tre tal.
+def distance(a, b):
+    return 0
+
+print(distance((0, 0, 0), (300, 400, 0)))
+--- check
+EQ('distance((0, 0, 0), (300, 400, 0))', 500.0)
+EQ('distance((100, 100, 100), (100, 100, 40))', 60.0)
+EQ('distance((1, 2, 3), (3, 5, 9))', 7.0)
+--- solution
+def distance(a, b):
+    total = 0
+    for p, q in zip(a, b):
+        total += (p - q) ** 2
+    return total ** 0.5
+
+print(distance((0, 0, 0), (300, 400, 0)))
+~~~
+? A minus sign: does it matter if you take a − b or b − a? ¦ Ett minustecken: spelar det någon roll om du tar a − b eller b − a?
+- Yes ¦ Ja
++ No, the square is always positive ¦ Nej, kvadraten är alltid positiv
+= (−3)² and 3² are both 9. ¦ (−3)² och 3² är båda 9.
+## angles-and-turns | Turns and degrees ¦ Varv och grader
+A turn is 360°. Anticlockwise is **plus**, clockwise is minus, seen from above. After 360° you are back: 370° is the same direction as 10°. ¦ Ett varv är 360°. Moturs är **plus**, medurs är minus, sett uppifrån. Efter 360° är du tillbaka: 370° är samma riktning som 10°.
+~~~calc
+The base stands at 30° and turns 45° clockwise. New angle? ¦ Basen står på 30° och vrids 45° medurs. Ny vinkel? = -15 ± 0 °
+What is 450° as an angle between 0 and 360? ¦ Vad är 450° som vinkel mellan 0 och 360? = 90 ± 0 °
+A corner in a regular hexagon: how much do you turn at each corner? ¦ En regelbunden sexhörning: hur mycket svänger du i varje hörn? = 60 ± 0 °
+~~~
+~~~py `shortest(a, b)` tells how much to turn to come from angle a to angle b by the shortest way, between −180 and 180. ¦ `shortest(a, b)` talar om hur mycket man ska vrida för att komma från vinkel a till vinkel b den kortaste vägen, mellan −180 och 180.
+def shortest(a, b):
+    return b - a
+
+print(shortest(350, 10))   # 20, not -340 ¦ 20, inte -340
+--- check
+EQ('shortest(350, 10)', 20)
+EQ('shortest(10, 350)', -20)
+EQ('shortest(0, 90)', 90)
+EQ('shortest(90, 0)', -90)
+--- solution
+def shortest(a, b):
+    return (b - a + 180) % 360 - 180
+
+print(shortest(350, 10))   # 20, not -340 ¦ 20, inte -340
+~~~
+? A robot has a limit at ±170° for the base. It stands at 160° and is going to −160°. Which way? ¦ En robot har en gräns vid ±170° för basen. Den står på 160° och ska till −160°. Vilken väg?
+- 40° the short way ¦ 40° kortaste vägen
++ 320° the long way, because the short one passes 180° ¦ 320° långa vägen, för den korta passerar 180°
+= The cables inside cannot be twisted for ever. ¦ Kablarna inuti kan inte snurras hur länge som helst.
+## turtle-robot | A robot that draws ¦ En robot som ritar
+A small robot on wheels has a position and a direction. `forward` moves it, `turn` turns it. ¦ En liten robot på hjul har en position och en riktning. `forward` flyttar den, `turn` vrider den.
+~~~py Complete `run`. The robot begins in (0, 0) and looks along x. The commands are pairs such as `("forward", 100)` and `("turn", 90)`. Return the position rounded to whole numbers. ¦ Gör klart `run`. Roboten börjar i (0, 0) och tittar längs x. Kommandona är par som `("forward", 100)` och `("turn", 90)`. Returnera positionen avrundad till heltal.
+import math
+
+def run(commands):
+    x, y, angle = 0, 0, 0
+    for word, value in commands:
+        if word == "turn":
+            angle += value
+        # what should happen at forward? ¦ vad ska hända vid forward?
+    return round(x), round(y)
+
+print(run([("forward", 100), ("turn", 90), ("forward", 50)]))
+--- check
+EQ('run([("forward", 100)])', (100, 0))
+EQ('run([("forward", 100), ("turn", 90), ("forward", 50)])', (100, 50))
+EQ('run([("forward", 100), ("turn", 120)] * 3)', (0, 0))
+--- solution
+import math
+
+def run(commands):
+    x, y, angle = 0, 0, 0
+    for word, value in commands:
+        if word == "turn":
+            angle += value
+        else:
+            x += value * math.cos(math.radians(angle))
+            y += value * math.sin(math.radians(angle))
+    return round(x), round(y)
+
+print(run([("forward", 100), ("turn", 90), ("forward", 50)]))
+~~~
+? How much should the robot turn in each corner to draw a triangle with equal sides? ¦ Hur mycket ska roboten svänga i varje hörn för att rita en liksidig triangel?
+- 60° ¦ 60°
++ 120° ¦ 120°
+= It turns the **outer** angle. All corners together are always 360°. ¦ Den svänger **yttervinkeln**. Alla hörn tillsammans är alltid 360°.
+## robot-units | Units that crash robots ¦ Enheter som kraschar robotar
+| Quantity | The robot counts in | Watch out for | ¦ | Storhet | Roboten räknar i | Se upp med |
+| Length | mm | cm, m, inches | ¦ | Längd | mm | cm, m, tum |
+| Speed | mm/s | m/min, km/h | ¦ | Fart | mm/s | m/min, km/h |
+| Angle | degrees in the program | radians in mathematics | ¦ | Vinkel | grader i programmet | radianer i matematiken |
+| Weight | kg | grams | ¦ | Vikt | kg | gram |
+~~~calc
+A conveyor belt moves 12 m per minute. How many mm/s? ¦ Ett transportband går 12 m per minut. Hur många mm/s? = 200 ± 0.1 mm/s
+2 inches in mm (1 inch = 25.4 mm)? ¦ 2 tum i mm (1 tum = 25,4 mm)? = 50.8 ± 0.05 mm
+180 degrees in radians? ¦ 180 grader i radianer? = 3.14 ± 0.01 rad
+~~~
+? The drawing says 1.5 and the robot goes 1.5 mm. What was it meant to be? ¦ På ritningen står det 1,5 och roboten går 1,5 mm. Vad var det tänkt att vara?
++ Probably metres. The unit was missing ¦ Troligen meter. Enheten saknades
+- 1.5 degrees ¦ 1,5 grader
+= Write the unit every time. In 1999 a space probe was lost at Mars because of mixed units. ¦ Skriv enheten varje gång. År 1999 förlorades en rymdsond vid Mars på grund av blandade enheter.
+## accuracy-words | Hit the same place ¦ Träffa samma ställe
+**Repeatability:** does the robot come back to the same place? **Accuracy:** is it the place you asked for? Think of darts: tightly together but beside the bull's eye is good repeatability and poor accuracy. ¦ **Repeterbarhet:** kommer roboten tillbaka till samma ställe? **Noggrannhet:** är det stället du bad om? Tänk på pil: tätt ihop men bredvid mitten är bra repeterbarhet och dålig noggrannhet.
+~~~py Measurements of the same point. Return the mean, and the largest distance from the mean, both rounded to two decimals. ¦ Mätningar av samma punkt. Returnera medelvärdet och det största avståndet från medelvärdet, båda avrundade till två decimaler.
+def check(values):
+    return 0, 0
+
+print(check([100.02, 100.04, 100.03, 100.07]))
+--- check
+EQ('check([100.02, 100.04, 100.03, 100.07])', (100.04, 0.03))
+EQ('check([5, 5, 5])', (5, 0))
+EQ('check([1, 2, 6])', (3, 3))
+--- solution
+def check(values):
+    mean = sum(values) / len(values)
+    worst = max(abs(v - mean) for v in values)
+    return round(mean, 2), round(worst, 2)
+
+print(check([100.02, 100.04, 100.03, 100.07]))
+~~~
+? The robot is taught points by driving it there by hand. Which one matters most? ¦ Roboten lärs punkter genom att köras dit för hand. Vilken är viktigast?
+- Accuracy ¦ Noggrannheten
++ Repeatability ¦ Repeterbarheten
+= It only has to find its way back. If the points come from a drawing, accuracy matters too. ¦ Den behöver bara hitta tillbaka. Kommer punkterna från en ritning är även noggrannheten viktig.
+## grid-of-points | Rows and columns ¦ Rader och kolumner
+Egg cartons, pallets and chessboards are grids. Two numbers are enough: which row and which column. ¦ Äggkartonger, pallar och schackbräden är rutnät. Två tal räcker: vilken rad och vilken kolumn.
+~~~py `place(n, columns, dx, dy)` gives (x, y) for part number n, counted from 0. Fill a whole row (along y) before going to the next (along x). ¦ `place(n, columns, dx, dy)` ger (x, y) för del nummer n, räknat från 0. Fyll en hel rad (längs y) innan du går till nästa (längs x).
+def place(n, columns, dx, dy):
+    return 0, n * dy
+
+for n in range(6):
+    print(n, place(n, 3, 400, 300))
+--- check
+EQ('place(0, 3, 400, 300)', (0, 0))
+EQ('place(2, 3, 400, 300)', (0, 600))
+EQ('place(3, 3, 400, 300)', (400, 0))
+EQ('place(7, 2, 100, 50)', (300, 50))
+--- solution
+def place(n, columns, dx, dy):
+    return n // columns * dx, n % columns * dy
+
+for n in range(6):
+    print(n, place(n, 3, 400, 300))
+~~~
+? What do // and % give? ¦ Vad ger // och %?
++ The number of whole rows, and what is left over ¦ Antalet hela rader, och det som blir över
+- Percent and division ¦ Procent och division
+= In RAPID the same thing is called DIV and MOD. ¦ I RAPID heter samma sak DIV och MOD.
++++ Electricity and senses ¦ El och sinnen
+## simple-electricity | Voltage, current, resistance ¦ Spänning, ström, resistans
+Think of a water hose. **Voltage** (V) is the pressure, **current** (A) is how much flows, **resistance** (Ω) is how narrow the hose is. Voltage = resistance × current. ¦ Tänk på en vattenslang. **Spänning** (V) är trycket, **ström** (A) är hur mycket som rinner, **resistans** (Ω) är hur trång slangen är. Spänning = resistans × ström.
+~~~calc
+9 V over 450 Ω. How many mA? ¦ 9 V över 450 Ω. Hur många mA? = 20 ± 0.1 mA
+A lamp takes 0.5 A at 12 V. How many watts? ¦ En lampa tar 0,5 A vid 12 V. Hur många watt? = 6 ± 0.01 W
+~~~
+~~~drill ohm
+~~~
+? Why do control circuits for robots use 24 V and not 230 V? ¦ Varför använder styrkretsar till robotar 24 V och inte 230 V?
++ It is much less dangerous to touch ¦ Det är mycket mindre farligt att röra vid
+- It is cheaper per volt ¦ Det är billigare per volt
+= The motors have dangerous voltage. Only trained electricians work with that. ¦ Motorerna har farlig spänning. Bara utbildade elektriker arbetar med den.
+## robot-senses | The robot's senses ¦ Robotens sinnen
+| Sense | Sensor | Example | ¦ | Sinne | Givare | Exempel |
+| Touch | switch, bumper | the vacuum robot hits a chair | ¦ | Känsel | brytare, stötfångare | dammsugarroboten stöter i en stol |
+| Sight | camera, light sensor | find a line on the floor | ¦ | Syn | kamera, ljusgivare | hitta en linje på golvet |
+| Hearing, almost | ultrasound | distance to the wall | ¦ | Hörsel, nästan | ultraljud | avstånd till väggen |
+| Balance | gyro | the drone stays level | ¦ | Balans | gyro | drönaren håller sig rak |
+| Knows its body | encoder | how far has the joint turned? | ¦ | Känner sin kropp | pulsgivare | hur långt har leden vridits? |
+~~~sort Encoder | Ultrasound | Switch | Gyro ¦ Pulsgivare | Ultraljud | Brytare | Gyro
+Count the turns of the wheel ¦ Räkna hjulets varv = 1
+Stop before the wall ¦ Stanna före väggen = 2
+Is the door closed? ¦ Är dörren stängd? = 3
+Is the robot about to fall over? ¦ Håller roboten på att välta? = 4
+~~~
+? An ultrasonic sensor sends a sound and waits for the echo. What does it measure? ¦ En ultraljudsgivare skickar ett ljud och väntar på ekot. Vad mäter den?
+- How loud the echo is ¦ Hur starkt ekot är
++ The time, which becomes a distance ¦ Tiden, som blir ett avstånd
+= Sound travels about 343 m per second. Do not forget to halve: it goes there **and** back. ¦ Ljudet går ungefär 343 m per sekund. Glöm inte att halvera: det går dit **och** tillbaka.
+## echo-distance | From echo to distance ¦ Från eko till avstånd
+~~~py `distance_cm(ms)` gives the distance in cm for an echo time in milliseconds. The speed of sound is 343 m/s. Round to one decimal. ¦ `distance_cm(ms)` ger avståndet i cm för en ekotid i millisekunder. Ljudets fart är 343 m/s. Avrunda till en decimal.
+def distance_cm(ms):
+    return 0
+
+print(distance_cm(2))
+--- check
+EQ('distance_cm(2)', 34.3)
+EQ('distance_cm(10)', 171.5)
+EQ('distance_cm(0)', 0.0)
+--- solution
+def distance_cm(ms):
+    seconds = ms / 1000
+    metres = 343 * seconds / 2
+    return round(metres * 100, 1)
+
+print(distance_cm(2))
+~~~
+~~~sort Gives a good echo | Difficult for ultrasound ¦ Ger bra eko | Svårt för ultraljud
+A flat wall straight ahead ¦ En plan vägg rakt fram = 1
+A thick curtain ¦ En tjock gardin = 2
+A wall at a sharp angle ¦ En vägg i skarp vinkel = 2
+A cardboard box ¦ En kartong = 1
+~~~
+? The robot drives into the curtain although the sensor works. Why? ¦ Roboten kör in i gardinen fast givaren fungerar. Varför?
+- The curtain is too light in colour ¦ Gardinen är för ljus
++ Soft cloth swallows the sound, so there is no echo ¦ Mjukt tyg sväljer ljudet, så det kommer inget eko
+= Use two kinds of sensors that are fooled by different things. ¦ Använd två sorters givare som luras av olika saker.
+## on-off-or-value | On and off, or a value ¦ Av och på, eller ett värde
+A **digital** signal is 0 or 1. An **analogue** one can be anything in between. A computer turns it into steps: with 10 bits there are 1024 steps, from 0 to 1023. ¦ En **digital** signal är 0 eller 1. En **analog** kan vara allt däremellan. En dator gör om den till steg: med 10 bitar finns 1024 steg, från 0 till 1023.
+~~~sort Digital | Analogue ¦ Digital | Analog
+Button pressed or not ¦ Knapp intryckt eller inte = 1
+Temperature ¦ Temperatur = 2
+Is there a part in the gripper? ¦ Finns det en del i gripdonet? = 1
+Weight on a scale ¦ Vikt på en våg = 2
+~~~
+~~~calc
+A sensor gives 0–5 V. The computer reads 512 of 1023. How many volts, approximately? ¦ En givare ger 0–5 V. Datorn läser 512 av 1023. Hur många volt ungefär? = 2.5 ± 0.01 V
+~~~
+? The value jumps between 510 and 514 although nothing moves. What is it? ¦ Värdet hoppar mellan 510 och 514 fast inget rör sig. Vad är det?
++ Noise. Take the mean of several readings ¦ Brus. Ta medelvärdet av flera läsningar
+- A broken sensor ¦ En trasig givare
+= All real sensors shake a little. ¦ Alla riktiga givare skakar lite.
+## motors-for-robots | Three kinds of motors ¦ Tre sorters motorer
+| Motor | Good for | Weakness | ¦ | Motor | Bra till | Svaghet |
+| DC motor | wheels | does not know where it is | ¦ | Likströmsmotor | hjul | vet inte var den är |
+| Stepper motor | 3D printers | loses steps if it is overloaded | ¦ | Stegmotor | 3D-skrivare | tappar steg om den överbelastas |
+| Servo motor | robot arms | costs more | ¦ | Servomotor | robotarmar | kostar mer |
+A **servo** measures its own position and corrects itself all the time. ¦ En **servo** mäter sin egen position och rättar sig hela tiden.
+~~~calc
+A stepper motor takes 200 steps per turn. How many degrees is one step? ¦ En stegmotor tar 200 steg per varv. Hur många grader är ett steg? = 1.8 ± 0 °
+It turns a screw that moves 8 mm per turn. How many steps for 100 mm? ¦ Den vrider en skruv som flyttar 8 mm per varv. Hur många steg för 100 mm? = 2500 ± 0
+~~~
+? The 3D printer was bumped and the rest of the print became crooked. Why? ¦ 3D-skrivaren fick en stöt och resten av utskriften blev sned. Varför?
+- The plastic ran out ¦ Plasten tog slut
++ The stepper motor lost steps and does not know it ¦ Stegmotorn tappade steg och vet inte om det
+= It only counts, it does not measure. A servo would have noticed. ¦ Den räknar bara, den mäter inte. En servo hade märkt det.
+## gears-trade | Gears: fast or strong ¦ Växlar: snabbt eller starkt
+A small gear that drives a large one gives **more force and less speed**. You never get both. It is like the gears on a bicycle. ¦ Ett litet kugghjul som driver ett stort ger **mer kraft och mindre fart**. Du får aldrig båda. Det är som växlarna på en cykel.
+~~~calc
+10 teeth drive 50 teeth. The motor turns 300 rpm. How fast does the large one turn? ¦ 10 kuggar driver 50 kuggar. Motorn går 300 varv per minut. Hur fort går det stora? = 60 ± 0 rpm
+The motor gives 0.2 Nm. How strong is the turning force after the gear, without losses? ¦ Motorn ger 0,2 Nm. Hur stort är vridmomentet efter växeln, utan förluster? = 1 ± 0.001 Nm
+~~~
+? A robot joint has gearing 100:1. What does it mean for the motor? ¦ En robotled har utväxling 100:1. Vad betyder det för motorn?
++ It turns 100 times for one turn of the joint ¦ Den går 100 varv för ett varv på leden
+- It weighs 100 kg ¦ Den väger 100 kg
+= A small fast motor can then lift a heavy arm. ¦ En liten snabb motor kan då lyfta en tung arm.
+## robot-battery | How long does the battery last? ¦ Hur länge räcker batteriet?
+Battery capacity is given in **watt-hours**: volts × amp-hours. Divide by the power the robot uses. ¦ Ett batteris storlek anges i **wattimmar**: volt × amperetimmar. Dela med effekten som roboten använder.
+~~~py `hours(volt, ah, watt)` gives the running time. Only 80 percent of the battery may be used. Round to one decimal. ¦ `hours(volt, ah, watt)` ger drifttiden. Bara 80 procent av batteriet får användas. Avrunda till en decimal.
+def hours(volt, ah, watt):
+    return 0
+
+print(hours(24, 20, 60))
+--- check
+EQ('hours(24, 20, 60)', 6.4)
+EQ('hours(12, 10, 48)', 2.0)
+--- solution
+def hours(volt, ah, watt):
+    return round(volt * ah * 0.8 / watt, 1)
+
+print(hours(24, 20, 60))
+~~~
+~~~sort Right | Dangerous ¦ Rätt | Farligt
+Charge with the charger made for the battery ¦ Ladda med laddaren som hör till batteriet = 1
+Go on using a swollen lithium battery ¦ Fortsätta använda ett svullet litiumbatteri = 2
+Drill a hole in a battery ¦ Borra hål i ett batteri = 2
+Hand in old batteries for recycling ¦ Lämna gamla batterier till återvinning = 1
+~~~
+? Why not use the last 20 percent? ¦ Varför inte använda de sista 20 procenten?
+- They are weaker ¦ De är svagare
++ The battery lasts for more years, and the robot can always get home ¦ Batteriet håller i fler år, och roboten kan alltid ta sig hem
+= A dead robot in the corridor has to be carried. ¦ En urladdad robot i korridoren måste bäras.

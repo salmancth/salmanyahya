@@ -1,0 +1,252 @@
++++ Build the programme ¦ Bygg programmet
+## first-90-days | The first 90 days ¦ De första 90 dagarna
+~~~order New security manager. ¦ Ny säkerhetschef.
+Listen: talk with 15 people outside IT ¦ Lyssna: prata med 15 personer utanför IT
+Find out what the organisation lives on, and what exists ¦ Ta reda på vad verksamheten lever på, och vad som finns
+Close the open doors that cannot wait ¦ Stäng de öppna dörrar som inte kan vänta
+Show a quick, visible improvement ¦ Visa en snabb, synlig förbättring
+Present a plan for one year with a budget ¦ Lägg fram en plan för ett år med budget
+~~~
+? You have found 140 faults in the first week. What do you do? ¦ Du har hittat 140 fel första veckan. Vad gör du?
+- Send the list to everybody ¦ Skickar listan till alla
++ Choose the five that threaten the business, and ask who can help ¦ Väljer de fem som hotar verksamheten, och frågar vem som kan hjälpa
+= A list of 140 paralyses. Five give results. ¦ En lista på 140 förlamar. Fem ger resultat.
+## maturity-model | Where are we? ¦ Var står vi?
+~~~sort 1 Ad hoc | 2 Described | 3 Measured | 4 Improves by itself ¦ 1 Efter hand | 2 Beskrivet | 3 Mäts | 4 Förbättras av sig självt
+"Kim usually fixes it" ¦ "Kim brukar fixa det" = 1
+There is a routine that most people follow ¦ Det finns en rutin som de flesta följer = 2
+We know that 96 percent are updated within 14 days ¦ Vi vet att 96 procent är uppdaterade inom 14 dagar = 3
+Every deviation leads to a change in the routine ¦ Varje avvikelse leder till en ändring i rutinen = 4
+~~~
+~~~py `gap(now, goal, weights)`: areas with the largest weighted gap first, as (area, gap × weight). Leave out those that have reached the goal. ¦ `gap(now, goal, weights)`: områden med störst viktat gap först, som (område, gap × vikt). Utelämna dem som nått målet.
+def gap(now, goal, weights):
+    return []
+
+print(gap({"backup": 1, "access": 2, "logs": 3}, {"backup": 3, "access": 3, "logs": 3}, {"backup": 5, "access": 4, "logs": 2}))
+--- check
+EQ('gap({"backup": 1, "access": 2, "logs": 3}, {"backup": 3, "access": 3, "logs": 3}, {"backup": 5, "access": 4, "logs": 2})', [('backup', 10), ('access', 4)])
+--- solution
+def gap(now, goal, weights):
+    g = [(a, (goal[a] - now[a]) * weights[a]) for a in now if goal[a] > now[a]]
+    return sorted(g, key=lambda x: -x[1])
+
+print(gap({"backup": 1, "access": 2, "logs": 3}, {"backup": 3, "access": 3, "logs": 3}, {"backup": 5, "access": 4, "logs": 2}))
+~~~
+? Must every area reach level 4? ¦ Måste varje område nå nivå 4?
++ No, choose the level according to the risk ¦ Nej, välj nivå efter risken
+- Yes ¦ Ja
+= Level 4 in the wrong area is waste. ¦ Nivå 4 på fel område är slöseri.
+## policy-that-works | A policy people read ¦ En policy som folk läser
+~~~sort Good text | Bad text ¦ Bra text | Dålig text
+"Lock the screen when you leave the desk" ¦ "Lås skärmen när du lämnar skrivbordet" = 1
+"Users should strive for adequate protection of information assets" ¦ "Användare bör eftersträva adekvat skydd av informationstillgångar" = 2
+"Suspect something? Call 1234, day and night" ¦ "Misstänker du något? Ring 1234, dygnet runt" = 1
+~~~
+~~~do Rewrite a policy ¦ Skriv om en policy
+- Take one page of your present policy ¦ Ta en sida av er nuvarande policy
+- Remove everything that does not say what somebody should do ¦ Ta bort allt som inte säger vad någon ska göra
+- Let a newly employed person read it and say what they should do ¦ Låt en nyanställd läsa och berätta vad hen ska göra
+~~~
+? The policy forbids something everybody does every day. What do you change? ¦ Policyn förbjuder något alla gör varje dag. Vad ändrar du?
+- The people ¦ Människorna
++ The way of working or the policy, after asking why ¦ Arbetssättet eller policyn, efter att ha frågat varför
+= A rule that is broken daily teaches that rules do not apply. ¦ En regel som bryts dagligen lär ut att regler inte gäller.
+## training-that-sticks | Training that sticks ¦ Utbildning som fastnar
+~~~sort Works | Works badly ¦ Fungerar | Fungerar dåligt
+Five minutes a month with a real example ¦ Fem minuter i månaden med ett verkligt exempel = 1
+Two hours of slides once a year ¦ Två timmar bilder en gång om året = 2
+Finance practises on false invoices ¦ Ekonomi övar på falska fakturor = 1
+Same course for everybody ¦ Samma kurs för alla = 2
+~~~
+~~~calc
+120 employees, 2 hours a year at 450 kr per hour. What does the time cost? ¦ 120 anställda, 2 timmar om året à 450 kr. Vad kostar tiden? = 108000 ± 0 kr
+~~~
+? How do you measure whether it has worked? ¦ Hur mäter du om det har fungerat?
++ How many report, and how quickly, before and after ¦ Hur många som rapporterar, och hur snabbt, före och efter
+- How many have clicked "finished" ¦ Hur många som har klickat "klar"
+= Measure behaviour, not attendance. ¦ Mät beteende, inte närvaro.
+## security-champions | Friends in every team ¦ Vänner i varje team
+~~~order Build a network. ¦ Bygg ett nätverk.
+Get a yes from the managers: some hours a month ¦ Få ett ja från cheferna: några timmar i månaden
+Find those who are already interested ¦ Hitta dem som redan är intresserade
+Give them training and a direct way to you ¦ Ge dem utbildning och en direkt väg till dig
+Let them solve problems in their own team ¦ Låt dem lösa problem i sitt eget team
+Show what they achieve ¦ Visa vad de åstadkommer
+~~~
+? What should they **not** be? ¦ Vad ska de **inte** vara?
+- Colleagues ¦ Kollegor
++ Police officers who inform on others ¦ Poliser som anger andra
+= Then nobody will tell them anything. ¦ Då berättar ingen något för dem.
+## continuity-plan | When everything is down ¦ När allt ligger nere
+~~~do For each important process ¦ För varje viktig process
+- How long can we manage without? ¦ Hur länge klarar vi oss utan?
+- How do we work with pen and paper? ¦ Hur arbetar vi med papper och penna?
+- Which list must be printed out already now? ¦ Vilken lista måste vara utskriven redan nu?
+- Who decides, and who is the deputy? ¦ Vem beslutar, och vem är ersättare?
+~~~
+~~~py Which processes do not hold? `broken(processes, restore)`: processes {name: (tolerated hours, [systems])}, restore {system: hours}. Return those where the slowest system takes longer than is tolerated, with the hours missing. ¦ Vilka processer håller inte? `broken(processes, restore)`: processer {namn: (tålda timmar, [system])}, restore {system: timmar}. Returnera dem där det långsammaste systemet tar längre tid än vad som tåls, med antal timmar som fattas.
+def broken(processes, restore):
+    return {}
+
+P = {"orders": (8, ["erp", "network"]), "wages": (72, ["erp", "bank"]), "web": (4, ["web"])}
+R = {"erp": 24, "network": 2, "bank": 1, "web": 3}
+print(broken(P, R))
+--- check
+EQ('broken(P, R)', {'orders': 16})
+EQ('broken({"x": (1, [])}, {})', {})
+--- solution
+def broken(processes, restore):
+    out = {}
+    for name, (limit, systems) in processes.items():
+        need = max((restore[s] for s in systems), default=0)
+        if need > limit:
+            out[name] = need - limit
+    return out
+
+P = {"orders": (8, ["erp", "network"]), "wages": (72, ["erp", "bank"]), "web": (4, ["web"])}
+R = {"erp": 24, "network": 2, "bank": 1, "web": 3}
+print(broken(P, R))
+~~~
+? Orders lack 16 hours. Which are the two ways? ¦ Ordrar saknar 16 timmar. Vilka är de två vägarna?
+- Hope or insurance ¦ Hopp eller försäkring
++ Restore faster, or be able to take orders in another way for 24 hours ¦ Återställ snabbare, eller kunna ta emot ordrar på annat sätt i 24 timmar
+= The second is often cheaper. ¦ Den andra är ofta billigare.
+## merge-two-companies | Buying a company ¦ Köpa ett företag
+~~~order Before the networks are joined. ¦ Innan nätverken kopplas ihop.
+Ask about incidents, permissions and laws before the purchase ¦ Fråga om incidenter, behörigheter och lagar före köpet
+Look for signs of an ongoing intrusion ¦ Leta efter tecken på pågående intrång
+Turn on two steps for the new colleagues ¦ Slå på två steg för de nya kollegorna
+Open only the traffic that is needed ¦ Öppna bara den trafik som behövs
+Join the identities ¦ Slå ihop identiteterna
+Close what is left over ¦ Stäng det som blir över
+~~~
+? The seller says that the networks "must" be connected on day one. Why? ¦ Säljaren säger att näten "måste" kopplas ihop dag ett. Varför?
++ Ask which need: mail and one application can be solved without connecting the networks ¦ Fråga vilket behov: mejl och en applikation går att lösa utan att koppla ihop näten
+- Because it is a law ¦ För att det är lag
+= Otherwise you buy the seller's intruder too. ¦ Annars köper ni säljarens inkräktare också.
++++ Cases for experts ¦ Fall för experter
+## case-supplier-breach | Case: the supplier is hacked ¦ Fall: leverantören är hackad
+Friday 16:40. A supplier with remote access to 30 of your machines writes: "We have had an incident." ¦ Fredag 16:40. En leverantör med fjärråtkomst till 30 av era maskiner skriver: "Vi har haft en incident."
+~~~order Your next hours. ¦ Dina närmaste timmar.
+Close their access ¦ Stäng deras åtkomst
+Call them on a known number: what do they know, since when? ¦ Ring dem på ett känt nummer: vad vet de, sedan när?
+Look through their logins with you for that period ¦ Gå igenom deras inloggningar hos er under den perioden
+Change passwords and keys they have known ¦ Byt lösenord och nycklar som de har känt till
+Check the machines they have reached ¦ Kontrollera maskinerna de har nått
+Decide on reporting and inform the management ¦ Besluta om anmälan och informera ledningen
+~~~
+? Production needs the supplier on Saturday morning. What do you do? ¦ Produktionen behöver leverantören lördag morgon. Vad gör du?
+- Leave it open ¦ Lämnar öppet
++ Let them in on site, or in a supervised session with new accounts ¦ Släpper in dem på plats, eller i en övervakad session med nya konton
+= Find the third way between yes and no. ¦ Hitta den tredje vägen mellan ja och nej.
+## case-insider | Case: the colleague who left ¦ Fall: kollegan som slutade
+~~~sh What did the user take? ¦ Vad tog användaren?
+@file /home/student/dlp.csv
+date,user,action,file,mb
+12-01,alex,download,menu.pdf,1
+12-14,alex,download,customers_all.xlsx,48
+12-14,alex,download,drawings.zip,2100
+12-14,alex,upload_private_cloud,drawings.zip,2100
+12-15,alex,last_day,-,0
+@goal Show what happened on 12-14 ¦ Visa vad som hände 12-14 :: out upload_private_cloud
+@goal How many MB did alex download in all? Only the number ¦ Hur många MB laddade alex ner totalt? Bara talet :: only 2149
+@solution
+grep ^12-14 dlp.csv
+grep "alex,download" dlp.csv | awk -F, '{s+=$5} END {print s}'
+~~~
+~~~sort Do | Do not ¦ Gör | Gör inte
+Contact HR and a lawyer ¦ Kontakta HR och jurist = 1
+Secure the logs ¦ Säkra loggarna = 1
+Log in to the person's private cloud with a guessed password ¦ Logga in på personens privata moln med ett gissat lösenord = 2
+Accuse them in the staff chat ¦ Anklaga personen i personalchatten = 2
+~~~
+? Is it proved that Alex stole? ¦ Är det bevisat att Alex stal?
++ No. The log shows what the account did. Ask before you judge ¦ Nej. Loggen visar vad kontot gjorde. Fråga innan ni dömer
+- Yes ¦ Ja
+= It may have been a handover the manager asked for. ¦ Det kan ha varit en överlämning som chefen bad om.
+## case-old-machine | Case: Windows XP in production ¦ Fall: Windows XP i produktionen
+A machine for 9 million kr is controlled by Windows XP. The supplier does not exist any longer. ¦ En maskin för 9 miljoner kr styrs av Windows XP. Leverantören finns inte längre.
+~~~order A reasonable way. ¦ En rimlig väg.
+Take a disk image and test it on a spare computer ¦ Ta en diskavbild och prova den på en reservdator
+Put the machine in its own network ¦ Ställ maskinen i ett eget nät
+Allow only the file transfer that is needed, through a middle station with a virus check ¦ Tillåt bara den filöverföring som behövs, genom en mellanstation med viruskontroll
+Block USB and mail ¦ Stäng USB och mejl
+Write the exception, with owner and date ¦ Skriv undantaget, med ägare och datum
+Plan a new control system in the next investment ¦ Planera ett nytt styrsystem i nästa investering
+~~~
+? "It must be updated according to the policy." What do you answer? ¦ "Den måste uppdateras enligt policyn." Vad svarar du?
+- Then we throw it away ¦ Då slänger vi den
++ The policy needs a way for exceptions with other protection ¦ Policyn behöver en väg för undantag med annat skydd
+= The goal is reduced risk, not a tick in a box. ¦ Målet är minskad risk, inte en bock i en ruta.
+## case-false-alarm-storm | Case: 4 000 alarms a day ¦ Fall: 4 000 larm om dagen
+~~~py Which rules give the most work for nothing? From (rule, genuine): return the rules with at least `n` alarms and a share of genuine under 1 percent, the most alarms first. ¦ Vilka regler ger mest arbete för inget? Från (regel, äkta): returnera regler med minst `n` larm och andel äkta under 1 procent, flest larm först.
+def tune(alarms, n):
+    return []
+
+A = [("scan", False)] * 900 + [("mac", False)] * 300 + [("admin", True)] * 3 + [("admin", False)] * 40 + [("rare", False)] * 5
+print(tune(A, 40))
+--- check
+EQ('tune(A, 40)', ['scan', 'mac'])
+EQ('tune(A, 1)', ['scan', 'mac', 'rare'])
+--- solution
+from collections import Counter
+
+def tune(alarms, n):
+    every, good = Counter(r for r, _ in alarms), Counter(r for r, g in alarms if g)
+    return [r for r, c in every.most_common() if c >= n and good[r] / c < 0.01]
+
+A = [("scan", False)] * 900 + [("mac", False)] * 300 + [("admin", True)] * 3 + [("admin", False)] * 40 + [("rare", False)] * 5
+print(tune(A, 40))
+~~~
+? What do you do with "scan"? ¦ Vad gör du med "scan"?
+- Employ more people ¦ Anställer fler
++ Turn it from an alarm into a weekly report ¦ Gör om den från larm till en veckorapport
+= The attention of people is the most expensive thing you have. ¦ Människors uppmärksamhet är det dyraste ni har.
+## case-privacy-vs-security | Case: monitor the staff? ¦ Fall: övervaka personalen?
+The management wants to log everything employees write, "for security". ¦ Ledningen vill logga allt de anställda skriver, "för säkerhets skull".
+~~~sort Proportionate | Goes too far ¦ Proportionerligt | Går för långt
+Log logins and access to sensitive systems, with information to the staff ¦ Logga inloggningar och åtkomst till känsliga system, med information till personalen = 1
+Record all keystrokes ¦ Spela in alla tangenttryckningar = 2
+Alarm at very large transfers of customer data ¦ Larma vid mycket stora överföringar av kunddata = 1
+Read private messages ¦ Läsa privata meddelanden = 2
+~~~
+~~~do Before you decide ¦ Innan ni beslutar
+- Which risk is to be reduced? ¦ Vilken risk ska minskas?
+- Is there a milder way? ¦ Finns ett mildare sätt?
+- Legal basis, information and, if there is one, the union ¦ Rättslig grund, information och, om det finns, facket
+- Who may look in the log, and when is it deleted? ¦ Vem får titta i loggen, och när raderas den?
+~~~
+? What is your task as the one responsible for security? ¦ Vad är din uppgift som säkerhetsansvarig?
+- Do as the management says ¦ Göra som ledningen säger
++ Say what the law and trust allow, and propose a better way to the same goal ¦ Säga vad lagen och förtroendet tillåter, och föreslå en bättre väg till samma mål
+= Security without trust protects nothing. ¦ Säkerhet utan förtroende skyddar ingenting.
+## case-board-says-no | Case: the board says no ¦ Fall: styrelsen säger nej
+~~~order Your proposal for 2 million kr was refused. ¦ Ditt förslag på 2 miljoner kr avslogs.
+Ask what made them hesitate ¦ Fråga vad som fick dem att tveka
+Write down which risk they have accepted, and have it confirmed ¦ Skriv ner vilken risk de har accepterat, och få det bekräftat
+Do what can be done for free ¦ Gör det som går att göra gratis
+Divide the proposal into smaller parts ¦ Dela upp förslaget i mindre delar
+Return with figures from an exercise ¦ Kom tillbaka med siffror från en övning
+~~~
+? Why should the accepted risk be written down? ¦ Varför ska den accepterade risken skrivas ner?
++ So that it is a decision and not a forgotten question ¦ För att det ska vara ett beslut och inte en bortglömd fråga
+- To be able to say "I told you so" ¦ För att kunna säga "vad var det jag sa"
+= And because the decision can be tried again when the world changes. ¦ Och för att beslutet kan prövas igen när världen ändras.
+## expert-security-check | Can you lead security? ¦ Kan du leda säkerheten?
+~~~do Final task ¦ Slutuppgift
+- Choose an organisation (yours, or an invented one) and describe what it lives on ¦ Välj en verksamhet (din, eller en påhittad) och beskriv vad den lever på
+- Top five risks in kronor and days ¦ De fem största riskerna i kronor och dagar
+- A plan for one year within a budget you choose ¦ En plan för ett år inom en budget du väljer
+- How you detect, handle and learn from an incident ¦ Hur ni upptäcker, hanterar och lär av en incident
+- Which laws apply, and how you show that you follow them ¦ Vilka lagar som gäller, och hur ni visar att ni följer dem
+- Give the plan to somebody critical, and improve it ¦ Ge planen till någon kritisk, och förbättra den
+~~~
+~~~sort Today | This year | Accept ¦ I dag | I år | Acceptera
+Administrator without two steps ¦ Administratör utan två steg = 1
+Divide the factory network ¦ Dela upp fabriksnätet = 2
+A burglar steals the coffee machine ¦ En tjuv stjäl kaffemaskinen = 3
+~~~
+? What is the mark of good leadership in security? ¦ Vad kännetecknar gott ledarskap inom säkerhet?
+- That nothing ever happens ¦ Att inget någonsin händer
++ That the organisation can work, dares to tell, and gets up again ¦ Att verksamheten kan arbeta, vågar berätta och reser sig igen
+= You have come to the end of the course. Go back to the first lesson, and teach somebody else. ¦ Du har kommit till kursens slut. Gå tillbaka till första lektionen, och lär någon annan.

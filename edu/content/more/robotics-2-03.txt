@@ -1,0 +1,283 @@
++++ Grippers in depth ¦ Gripdon på djupet
+## gripper-force | How hard should it squeeze? ¦ Hur hårt ska det klämma?
+Two fingers hold a part with **friction**. Force per finger = m × (g + a) × safety ÷ (2 × friction). The friction for steel against steel is about 0.15, with rubber perhaps 0.6. ¦ Två fingrar håller en del med **friktion**. Kraft per finger = m × (g + a) × säkerhet ÷ (2 × friktion). Friktionen för stål mot stål är ungefär 0,15, med gummi kanske 0,6.
+~~~py Write `force(m, a, friction, safety)` with g = 9.81. Round upwards to whole newtons. ¦ Skriv `force(m, a, friction, safety)` med g = 9,81. Avrunda uppåt till hela newton.
+import math
+
+def force(m, a, friction, safety):
+    return m * 9.81
+
+print(force(2, 5, 0.4, 2))
+--- check
+EQ('force(2, 5, 0.4, 2)', 75)
+EQ('force(2, 5, 0.15, 2)', 198)
+EQ('force(0.5, 0, 0.5, 1.5)', 8)
+--- solution
+import math
+
+def force(m, a, friction, safety):
+    return math.ceil(m * (9.81 + a) * safety / (2 * friction))
+
+print(force(2, 5, 0.4, 2))
+~~~
+? The force needed would crush the part. What do you do? ¦ Kraften som behövs skulle krossa delen. Vad gör du?
++ Shape the fingers after the part, so that they carry it instead of squeezing it ¦ Forma fingrarna efter delen, så att de bär den i stället för att klämma
+- Squeeze a little anyway ¦ Kläm lite ändå
+= Holding by shape is safer than holding by friction. ¦ Att hålla med form är säkrare än att hålla med friktion.
+## vacuum-calculations | Calculate suction cups ¦ Räkna på sugkoppar
+Force = pressure difference × area. 0.6 bar gives 6 N per cm². Divide by a safety factor: 2 when the cups are above the part, 4 when they hold it from the side. ¦ Kraft = tryckskillnad × yta. 0,6 bar ger 6 N per cm². Dela med en säkerhetsfaktor: 2 när kopparna är ovanför delen, 4 när de håller från sidan.
+~~~calc
+A cup with a diameter of 40 mm at 0.6 bar. Theoretical force? ¦ En kopp med diametern 40 mm vid 0,6 bar. Teoretisk kraft? = 75 ± 1 N
+A sheet of 25 kg is lifted with an acceleration of 3 m/s². Force needed, with g = 9.8? ¦ En plåt på 25 kg lyfts med accelerationen 3 m/s². Kraft som behövs, med g = 9,8? = 320 ± 1 N
+How many such cups are needed with safety factor 2? ¦ Hur många sådana koppar behövs med säkerhetsfaktor 2? = 9 ± 0
+~~~
+? Why is 0.6 bar used and not 1 bar? ¦ Varför används 0,6 bar och inte 1 bar?
+- Because it is quieter ¦ För att det är tystare
++ A perfect vacuum is never reached, and going deeper takes much more time and air ¦ Perfekt vakuum nås aldrig, och djupare kräver mycket mer tid och luft
+= On cardboard, which leaks, 0.3 to 0.4 bar and a large flow is common. ¦ På kartong, som läcker, är 0,3 till 0,4 bar och stort flöde vanligt.
+## finger-design | Design the fingers ¦ Konstruera fingrarna
+~~~sort Good design | Weak design ¦ Bra konstruktion | Svag konstruktion
+A chamfer that leads the part in ¦ En fas som leder in delen = 1
+Long thin fingers for a heavy part ¦ Långa tunna fingrar till en tung del = 2
+A V-shape for round bars ¦ En V-form till runda stänger = 1
+Fingers that hide the part from the sensor ¦ Fingrar som skymmer delen för givaren = 2
+Finger tips that can be changed when worn ¦ Fingertoppar som kan bytas när de är slitna = 1
+~~~
+~~~calc
+The part is 40 mm wide ±0.5, and lies up to 2 mm wrong. How wide must the fingers open, at least, with 1 mm free on each side? ¦ Delen är 40 mm bred ±0,5 och ligger upp till 2 mm fel åt vardera hållet. Hur brett måste fingrarna öppna minst, med 1 mm fritt på varje sida? = 46.5 ± 0.1 mm
+~~~
+? The fingers move 3 mm sideways when they close, because the part lies wrong. What gives way? ¦ Fingrarna flyttar 3 mm i sidled när de stänger, för att delen ligger fel. Vad ger efter?
++ Whatever is weakest: the part, the fixture or the robot's joints. Let the gripper float ¦ Det svagaste: delen, fixturen eller robotens leder. Låt gripdonet flyta
+- Nothing ¦ Inget
+= A compensation unit gives a few millimetres of play in exactly the right place. ¦ En kompensationsenhet ger några millimeters rörlighet på precis rätt ställe.
+## tool-changer | Change tools by itself ¦ Byta verktyg själv
+With a **tool changer** the robot parks one tool and fetches another. The tool stays locked mechanically even if the air disappears. ¦ Med en **verktygsväxlare** parkerar roboten ett verktyg och hämtar ett annat. Verktyget sitter mekaniskt låst även om luften försvinner.
+~~~order Change from gripper to screwdriver. ¦ Byt från gripdon till skruvdragare.
+Check that the gripper is empty ¦ Kontrollera att gripdonet är tomt
+Go down into the gripper's place in the rack ¦ Gå ner i gripdonets plats i stället
+Unlock, and wait for the signal unlocked ¦ Lås upp, och vänta på signalen upplåst
+Go up and over to the screwdriver ¦ Gå upp och bort till skruvdragaren
+Dock, lock and wait for the signal locked ¦ Docka, lås och vänta på signalen låst
+Change tool data in the program ¦ Byt verktygsdata i programmet
+~~~
+? The robot must never unlock a tool outside the rack. How do you make sure? ¦ Roboten får aldrig låsa upp ett verktyg utanför stället. Hur säkerställer du det?
+- By programming carefully ¦ Genom att programmera noga
++ A sensor in the rack that must be active, checked by safety technology ¦ En givare i stället som måste vara aktiv, kontrollerad med säkerhetsteknik
+= A falling tool of 30 kg is a serious danger. Care in the code is not enough. ¦ Ett fallande verktyg på 30 kg är en allvarlig fara. Försiktig kod räcker inte.
+## air-supply | Air: the forgotten energy ¦ Luft: den glömda energin
+Compressed air is convenient but expensive. A leak hisses all year round. ¦ Tryckluft är bekvämt men dyrt. Ett läckage väser året runt.
+~~~calc
+A leak of 3 mm at 6 bar costs about 3.5 kW of compressor power. How many kWh per year (8 760 h)? ¦ Ett läckage på 3 mm vid 6 bar kostar ungefär 3,5 kW kompressoreffekt. Hur många kWh per år (8 760 h)? = 30660 ± 1 kWh
+At 1 SEK per kWh, how much is that per month? ¦ Vid 1 krona per kWh, hur mycket är det per månad? = 2555 ± 1 kr
+~~~
+~~~sort Prevents a dropped part when the air disappears | Does not help ¦ Hindrar att delen tappas när luften försvinner | Hjälper inte
+Spring that closes the gripper ¦ Fjäder som stänger gripdonet = 1
+Check valve near the cylinder ¦ Backventil nära cylindern = 1
+Longer hose ¦ Längre slang = 2
+Vacuum tank with check valve ¦ Vakuumtank med backventil = 1
+~~~
+? What should the program do when the pressure switch says low pressure? ¦ Vad ska programmet göra när tryckvakten säger lågt tryck?
++ Not begin a new pick, finish or stop in a controlled way, and say why ¦ Inte börja en ny hämtning, avsluta eller stanna kontrollerat, och säga varför
+- Go faster while there is air ¦ Köra fortare medan det finns luft
+= It is a good example of a condition you check before every cycle. ¦ Det är ett bra exempel på ett villkor du kontrollerar före varje cykel.
+## check-the-grip | Trust, but check ¦ Lita på, men kontrollera
+~~~rap One of the three places is empty. Pick up what is there, and put the boxes in a row from `pPlace` **without gaps**. ¦ En av de tre platserna är tom. Hämta det som finns och ställ lådorna i rad från `pPlace` **utan luckor**.
+@point pPick 2000 -500 200
+@point pPlace 1200 -500 200
+@box A 2000 -500
+@box C 2000 500
+@goal The first box ¦ Första lådan :: at A 1200 -500 0
+@goal The next right beside ¦ Nästa direkt bredvid :: at C 1200 -150 0
+@goal Says that place 1 is empty ¦ Säger att plats 1 är tom :: say Empty: 1
+VAR num n:=0;
+PROC main()
+  FOR i FROM 0 TO 2 DO
+    MoveJ Offs(pPick,0,i*500,300), v2000, z50, tVacuum;
+    MoveL Offs(pPick,0,i*500,0), v500, fine, tVacuum;
+    Set doVacuum;
+    WaitTime 0.5;
+    MoveL Offs(pPick,0,i*500,300), v1000, z50, tVacuum;
+    MoveJ Offs(pPlace,0,i*350,300), v2000, z50, tVacuum;
+    MoveL Offs(pPlace,0,i*350,0), v500, fine, tVacuum;
+    Reset doVacuum;
+    MoveL Offs(pPlace,0,i*350,300), v1000, z50, tVacuum;
+  ENDFOR
+ENDPROC
+--- solution
+VAR num n:=0;
+PROC main()
+  FOR i FROM 0 TO 2 DO
+    MoveJ Offs(pPick,0,i*500,300), v2000, z50, tVacuum;
+    MoveL Offs(pPick,0,i*500,0), v500, fine, tVacuum;
+    Set doVacuum;
+    WaitTime 0.5;
+    MoveL Offs(pPick,0,i*500,300), v1000, z50, tVacuum;
+    IF diVacuumOK = 1 THEN
+      MoveJ Offs(pPlace,0,n*350,300), v2000, z50, tVacuum;
+      MoveL Offs(pPlace,0,n*350,0), v500, fine, tVacuum;
+      Reset doVacuum;
+      MoveL Offs(pPlace,0,n*350,300), v1000, z50, tVacuum;
+      n := n + 1;
+    ELSE
+      Reset doVacuum;
+      TPWrite "Empty: " \Num:=i;
+    ENDIF
+  ENDFOR
+ENDPROC
+~~~
+? The check is made at the pick. Is it enough? ¦ Kontrollen görs vid hämtningen. Räcker det?
+- Yes ¦ Ja
++ No, the part can be lost on the way. Check before you put it down too ¦ Nej, delen kan tappas på vägen. Kontrollera även innan du ställer ner den
+= Then you know that something lies on the floor in the cell. ¦ Då vet du att något ligger på golvet i cellen.
+## soft-and-difficult | Soft, wet and slippery ¦ Mjukt, vått och halt
+~~~sort Soft fingers | Bernoulli gripper | Needle gripper | Magnet ¦ Mjuka fingrar | Bernoulligripdon | Nålgripdon | Magnet
+Tomatoes ¦ Tomater = 1
+Thin glass that must not be touched ¦ Tunt glas som inte får vidröras = 2
+Carpet and textile ¦ Matta och textil = 3
+Steel plate with holes ¦ Stålplåt med hål = 4
+~~~
+A **Bernoulli gripper** blows air sideways over the part. The fast air has lower pressure, and the part floats just below. ¦ Ett **Bernoulligripdon** blåser luft i sidled över delen. Den snabba luften har lägre tryck, och delen svävar precis under.
+? Two oily sheets of metal stick together. What helps? ¦ Två oljiga plåtar klibbar ihop. Vad hjälper?
++ Bend the corner, blow air between them and check the thickness ¦ Böj hörnet, blås in luft emellan och kontrollera tjockleken
+- A stronger magnet ¦ En starkare magnet
+= A press tool that gets two sheets can break. That is why there is a double sheet detector. ¦ Ett pressverktyg som får två plåtar kan gå sönder. Därför finns dubbelplåtsgivare.
++++ Sensors in the cell ¦ Givare i cellen
+## choose-proximity-sensor | Inductive, capacitive, optical ¦ Induktiv, kapacitiv, optisk
+| Sensor | Sees | Distance | ¦ | Givare | Ser | Avstånd |
+| Inductive | metal | a few mm | ¦ | Induktiv | metall | några mm |
+| Capacitive | almost everything, also liquid through plastic | a few mm | ¦ | Kapacitiv | nästan allt, även vätska genom plast | några mm |
+| Photoelectric | what breaks or reflects light | up to many metres | ¦ | Fotocell | det som bryter eller reflekterar ljus | upp till många meter |
+| Ultrasonic | everything hard, also transparent | up to metres | ¦ | Ultraljud | allt hårt, även genomskinligt | upp till meter |
+~~~sort Inductive | Capacitive | Photoelectric | Ultrasonic ¦ Induktiv | Kapacitiv | Fotocell | Ultraljud
+Is the steel cylinder in its end position? ¦ Är stålcylindern i ändläget? = 1
+Level in a plastic tank, from outside ¦ Nivå i en plasttank, utifrån = 2
+A box on a conveyor, 1 m away ¦ En låda på ett band, 1 m bort = 3
+Distance to a clear glass sheet ¦ Avstånd till en klar glasskiva = 4
+~~~
+? An inductive sensor is rated 8 mm for steel. It only sees the aluminium part at 3 mm. Why? ¦ En induktiv givare är märkt 8 mm för stål. Den ser aluminiumdelen först vid 3 mm. Varför?
+- It is broken ¦ Den är trasig
++ Other metals give a shorter distance ¦ Andra metaller ger kortare avstånd
+= Aluminium gives roughly 0.4 of the distance. ¦ Aluminium ger ungefär 0,4 av avståndet.
+## pnp-npn | PNP, NPN and three wires ¦ PNP, NPN och tre ledare
+Brown is +24 V, blue is 0 V, black is the signal. A **PNP** sensor gives out +24 V when it is active, which is most common in Europe. **NPN** pulls down to 0 V. ¦ Brun är +24 V, blå är 0 V, svart är signalen. En **PNP**-givare ger ut +24 V när den är aktiv, vilket är vanligast i Europa. **NPN** drar ner till 0 V.
+~~~fill Answer briefly. ¦ Svara kort.
+Which colour is the signal wire? ¦ Vilken färg har signalledaren? = {{black¦svart}}
+How many volts are there between black and blue when a PNP sensor is active? ¦ Hur många volt är det mellan svart och blå när en PNP-givare är aktiv? = 24|24 V
+Which type is most common in Europe? ¦ Vilken typ är vanligast i Europa? = PNP
+~~~
+~~~sort Normally open (NO) | Normally closed (NC) ¦ Normalt öppen (NO) | Normalt sluten (NC)
+Is there a part? A broken cable should mean no part ¦ Finns en del? Ett kabelbrott ska betyda ingen del = 1
+Is the door closed? A broken cable should mean stop ¦ Är dörren stängd? Ett kabelbrott ska betyda stopp = 2
+~~~
+? The sensor's lamp is lit but the robot's input stays at 0. What do you measure? ¦ Givarens lampa lyser men robotens ingång är 0. Vad mäter du?
++ The voltage at the input terminal, between the signal and 0 V ¦ Spänningen vid ingångsplinten, mellan signalen och 0 V
+- The temperature ¦ Temperaturen
+= 24 V there means a fault in the input card or configuration. 0 V means a wire or an NPN sensor by mistake. ¦ 24 V där betyder fel på ingångskortet eller konfigurationen. 0 V betyder ledare eller en NPN-givare av misstag.
+## debounce-signals | Signals that flutter ¦ Signaler som fladdrar
+A part that vibrates past a sensor can give five pulses instead of one. Require that the signal is steady for a while before you believe it. ¦ En del som vibrerar förbi en givare kan ge fem pulser i stället för en. Kräv att signalen är stadig en stund innan du tror på den.
+~~~py `count(samples, steady)` counts parts. A part is counted when the signal has been 1 for `steady` samples in a row, and only once until it has been 0 for `steady` samples in a row. ¦ `count(samples, steady)` räknar delar. En del räknas när signalen har varit 1 i `steady` prov i rad, och bara en gång tills den har varit 0 i `steady` prov i rad.
+def count(samples, steady):
+    return sum(1 for a, b in zip([0] + samples, samples) if b > a)
+
+signal = [0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1]
+print(count(signal, 3))
+--- check
+EQ('count([0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1], 3)', 2)
+EQ('count([1, 0, 1, 0, 1], 2)', 0)
+EQ('count([0, 1, 0, 1], 1)', 2)
+EQ('count([], 3)', 0)
+--- solution
+def count(samples, steady):
+    state, last, run, parts = 0, 0, 0, 0
+    for s in samples:
+        run = run + 1 if s == last else 1
+        last = s
+        if run >= steady and s != state:
+            state = s
+            parts += s
+    return parts
+
+signal = [0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1]
+print(count(signal, 3))
+~~~
+? What does the filter cost? ¦ Vad kostar filtret?
+- Nothing ¦ Inget
++ A delay. On a fast conveyor the part has moved on ¦ En fördröjning. På ett snabbt band har delen hunnit vidare
+= 30 ms at 500 mm/s is 15 mm. ¦ 30 ms vid 500 mm/s är 15 mm.
+## encoder-basics | Encoders count ¦ Pulsgivare räknar
+An **incremental** encoder gives pulses while it turns, and must find its zero after a power cut. An **absolute** one always knows its angle. Two channels, A and B, show the direction. ¦ En **inkrementell** pulsgivare ger pulser medan den vrids, och måste hitta sin nolla efter strömavbrott. En **absolut** vet alltid sin vinkel. Två kanaler, A och B, visar riktningen.
+~~~calc
+An encoder gives 1024 pulses per turn, and all edges on A and B are counted (× 4). How many counts per turn? ¦ En pulsgivare ger 1024 pulser per varv, och alla flanker på A och B räknas (× 4). Hur många steg per varv? = 4096 ± 0
+It sits on a wheel with a circumference of 200 mm. Millimetres per count? ¦ Den sitter på ett hjul med omkretsen 200 mm. Millimeter per steg? = 0.049 ± 0.001 mm
+~~~
+? Why do modern robots have absolute encoders? ¦ Varför har moderna robotar absoluta pulsgivare?
++ The arm must know its posture directly at start, without moving ¦ Armen måste veta sin ställning direkt vid start, utan att röra sig
+- They are cheaper ¦ De är billigare
+= Searching for zero with a gripper full of parts would be dangerous. ¦ Att leta efter nollan med ett fullt gripdon skulle vara farligt.
+## force-sensor | Feel with the wrist ¦ Känn med handleden
+A **force sensor** between flange and tool measures force and torque in six directions. Then the robot can press evenly, find a hole and notice when it touches. ¦ En **kraftgivare** mellan fläns och verktyg mäter kraft och moment i sex riktningar. Då kan roboten trycka jämnt, hitta ett hål och märka när den nuddar.
+~~~py Contact is when the force has exceeded the rest value by more than `limit`. The rest value is the mean of the first `n` samples. Return the position (index) of the first contact, or `None`. ¦ Kontakt är när kraften har överstigit vilovärdet med mer än `limit`. Vilovärdet är medelvärdet av de första `n` proven. Returnera platsen (index) för första kontakten, eller `None`.
+def contact(force, n, limit):
+    return None
+
+print(contact([5.1, 4.9, 5.0, 5.2, 5.1, 9.8, 14.0], 3, 3))
+--- check
+EQ('contact([5.1, 4.9, 5.0, 5.2, 5.1, 9.8, 14.0], 3, 3)', 5)
+EQ('contact([0, 0, 0, 1, 1], 3, 3)', None)
+EQ('contact([10, 10, 14], 2, 3)', 2)
+--- solution
+def contact(force, n, limit):
+    rest = sum(force[:n]) / n
+    for i, f in enumerate(force):
+        if i >= n and f - rest > limit:
+            return i
+    return None
+
+print(contact([5.1, 4.9, 5.0, 5.2, 5.1, 9.8, 14.0], 3, 3))
+~~~
+? Why must the rest value be measured again when the tool is turned? ¦ Varför måste vilovärdet mätas om när verktyget vrids?
++ The tool's own weight then pulls in another direction ¦ Verktygets egen vikt drar då åt ett annat håll
+- The sensor gets warm ¦ Givaren blir varm
+= That is why force control also needs correct load data. ¦ Därför behöver kraftreglering också rätt lastdata.
+## sensor-placement | Where should the sensor be? ¦ Var ska givaren sitta?
+~~~sort Good | Will cause trouble ¦ Bra | Kommer att ge problem
+The lens points slightly downwards so that dust falls off ¦ Linsen pekar lite nedåt så att damm faller av = 1
+In front of a shiny surface at a right angle ¦ Rakt framför en blank yta = 2
+Protected behind a plate, visible to the operator ¦ Skyddad bakom en plåt, synlig för operatören = 1
+Where the sun shines in through the window in the afternoon ¦ Där solen lyser in genom fönstret på eftermiddagen = 2
+The cable in a loop so that water drips off before the connector ¦ Kabeln i en båge så att vatten droppar av före kontakten = 1
+~~~
+? A photocell works in the morning but not at three o'clock. What do you suspect first? ¦ En fotocell fungerar på morgonen men inte klockan tre. Vad misstänker du först?
+- The program ¦ Programmet
++ The sunlight ¦ Solljuset
+= The time of day is one of the best clues there is. ¦ Tid på dygnet är en av de bästa ledtrådarna som finns.
+## sensor-truth | When sensors disagree ¦ När givare säger emot varandra
+Gripper open and gripper closed can never both be 1. Let the program check such impossible combinations. ¦ Gripdon öppet och gripdon stängt kan aldrig båda vara 1. Låt programmet kontrollera sådana omöjliga kombinationer.
+~~~py `gripper_state(is_open, is_closed, part)` gives `"open"`, `"holding"`, `"closed empty"`, `"moving"` (neither) or `"sensor fault"`. With both end sensors on, or a part while it is open, it is a fault. ¦ `gripper_state(is_open, is_closed, part)` ger `"open"`, `"holding"`, `"closed empty"`, `"moving"` (ingetdera) eller `"sensor fault"`. Båda ändlägesgivarna på, eller en del medan det är öppet, är ett fel.
+def gripper_state(is_open, is_closed, part):
+    return "open" if is_open else "holding"
+
+print(gripper_state(0, 1, 1))
+--- check
+EQ('gripper_state(1, 0, 0)', 'open')
+EQ('gripper_state(0, 1, 1)', 'holding')
+EQ('gripper_state(0, 1, 0)', 'closed empty')
+EQ('gripper_state(0, 0, 0)', 'moving')
+EQ('gripper_state(1, 1, 0)', 'sensor fault')
+EQ('gripper_state(1, 0, 1)', 'sensor fault')
+--- solution
+def gripper_state(is_open, is_closed, part):
+    if is_open and (is_closed or part):
+        return "sensor fault"
+    if is_open:
+        return "open"
+    if is_closed:
+        return "holding" if part else "closed empty"
+    return "moving"
+
+print(gripper_state(0, 1, 1))
+~~~
+? "Moving" lasts for more than two seconds. What does it mean? ¦ "Moving" varar i mer än två sekunder. Vad betyder det?
++ Something is stuck, or a sensor has moved. Raise an alarm ¦ Något har fastnat, eller en givare har flyttat sig. Larma
+- That it is working ¦ Att det arbetar
+= Every movement should have a longest time. ¦ Varje rörelse ska ha en längsta tid.

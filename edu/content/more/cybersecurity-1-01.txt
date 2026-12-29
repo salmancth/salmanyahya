@@ -1,0 +1,197 @@
++++ Think securely ¦ Tänk säkert
+## three-goals-cia | Three things to protect ¦ Tre saker att skydda
+Security protects **confidentiality** (only the right people see it), **integrity** (nobody has changed it) and **availability** (it is there when needed). ¦ Säkerhet skyddar **konfidentialitet** (bara rätt personer ser det), **riktighet** (ingen har ändrat det) och **tillgänglighet** (det finns när det behövs).
+~~~sort Confidentiality | Integrity | Availability ¦ Konfidentialitet | Riktighet | Tillgänglighet
+Somebody reads your medical record ¦ Någon läser din journal = 1
+Somebody changes a grade in the school's system ¦ Någon ändrar ett betyg i skolans system = 2
+The bank's site is down on payday ¦ Bankens sida ligger nere på lönedagen = 3
+An invoice has got the wrong account number ¦ En faktura har fått fel kontonummer = 2
+A lost phone without a lock ¦ En borttappad telefon utan lås = 1
+~~~
+? You drop your only copy of the holiday photos in the lake. Which one was harmed? ¦ Du tappar den enda kopian av semesterbilderna i sjön. Vilken drabbades?
++ Availability ¦ Tillgänglighet
+- Confidentiality ¦ Konfidentialitet
+= Security is not only about hackers. ¦ Säkerhet handlar inte bara om hackare.
+## who-attacks | Who attacks, and why? ¦ Vem angriper, och varför?
+~~~sort Money | Chance | Anger | Politics ¦ Pengar | Slump | Ilska | Politik
+A group locks all files and demands payment ¦ En grupp låser alla filer och kräver betalning = 1
+A program tries every address on the internet ¦ Ett program provar varje adress på internet = 2
+A dismissed employee deletes a folder ¦ En uppsagd anställd raderar en mapp = 3
+A state spies on a power company ¦ En stat spionerar på ett elbolag = 4
+~~~
+? "We are too small to be attacked." What is wrong? ¦ "Vi är för små för att bli angripna." Vad är fel?
+- Nothing ¦ Inget
++ Most attacks are automatic and do not choose by size ¦ De flesta angrepp är automatiska och väljer inte efter storlek
+= The program does not know who you are, only that the door is open. ¦ Programmet vet inte vem du är, bara att dörren är öppen.
+## threat-vulnerability-risk | Threat, vulnerability, risk ¦ Hot, sårbarhet, risk
+A **threat** is what can happen. A **vulnerability** is the weakness. **Risk** is how probable it is and how bad it would be. ¦ Ett **hot** är det som kan hända. En **sårbarhet** är svagheten. **Risk** är hur troligt det är och hur illa det skulle bli.
+~~~sort Threat | Vulnerability ¦ Hot | Sårbarhet
+A thief ¦ En tjuv = 1
+A door without a lock ¦ En dörr utan lås = 2
+Ransomware ¦ Utpressningsprogram = 1
+A program that has not been updated for three years ¦ Ett program som inte uppdaterats på tre år = 2
+~~~
+~~~calc
+Probability 1–5 times consequence 1–5. Probability 4, consequence 5: how great is the risk? ¦ Sannolikhet 1–5 gånger konsekvens 1–5. Sannolikhet 4, konsekvens 5: hur stor är risken? = 20 ± 0
+You add two-step login and the probability falls to 1. The risk now? ¦ Du lägger till tvåstegsinloggning och sannolikheten sjunker till 1. Risken nu? = 5 ± 0
+~~~
+? Which can you change yourself most easily? ¦ Vad kan du själv lättast ändra?
++ The vulnerability ¦ Sårbarheten
+- The threat ¦ Hotet
+= You cannot remove all thieves, but you can lock the door. ¦ Du kan inte ta bort alla tjuvar, men du kan låsa dörren.
+## defence-in-depth | Several locks ¦ Flera lås
+~~~order One mail with malware meets many layers. ¦ Ett mejl med skadlig kod möter många lager.
+The spam filter stops most ¦ Skräppostfiltret stoppar de flesta
+The person hesitates and does not click ¦ Människan tvekar och klickar inte
+The updated computer does not let the code in ¦ Den uppdaterade datorn släpper inte in koden
+The account lacks administrator rights ¦ Kontot saknar administratörsrätt
+The backup brings the files back ¦ Backupen ger tillbaka filerna
+~~~
+~~~calc
+Each of three independent layers stops 90 percent. How many of 1 000 attacks pass all three? ¦ Vart och ett av tre oberoende lager stoppar 90 procent. Hur många av 1 000 angrepp passerar alla tre? = 1 ± 0
+~~~
+? You have the best firewall. May you skip the backup? ¦ Du har den bästa brandväggen. Får du hoppa över backupen?
+- Yes ¦ Ja
++ No. Every layer has holes ¦ Nej. Varje lager har hål
+= The question is not whether, but what happens when one fails. ¦ Frågan är inte om, utan vad som händer när ett brister.
+## weigh-security | Enough, not everything ¦ Lagom, inte allt
+~~~sort Reasonable | Too much | Too little ¦ Rimligt | För mycket | För lite
+Two-step login on the e-mail ¦ Tvåstegsinloggning på e-posten = 1
+Change password every day ¦ Byta lösenord varje dag = 2
+Same password for the bank and a quiz site ¦ Samma lösenord till banken och en frågesport = 3
+Automatic updates ¦ Automatiska uppdateringar = 1
+~~~
+? The rule is so hard that everybody goes round it. What is the effect? ¦ Regeln är så krånglig att alla går runt den. Vad blir effekten?
++ Worse security than with a simpler rule ¦ Sämre säkerhet än med en enklare regel
+- Better security ¦ Bättre säkerhet
+= Security must be possible to live with. ¦ Säkerhet måste gå att leva med.
+## law-and-ethics | What may you do? ¦ Vad får du göra?
+Testing somebody else's system without permission is **data intrusion**, a crime in Sweden (Criminal Code chapter 4, section 9 c), even if you only look. ¦ Att prova någon annans system utan tillåtelse är **dataintrång**, ett brott i Sverige (brottsbalken 4 kap. 9 c §), även om du bara tittar.
+~~~sort Permitted | Forbidden ¦ Tillåtet | Förbjudet
+Practise on your own computer ¦ Öva på din egen dator = 1
+Guess a friend's password "as a joke" ¦ Gissa en kompis lösenord "på skoj" = 2
+Test a company that has given written permission, within the limits ¦ Testa ett företag som har gett skriftligt tillstånd, inom gränserna = 1
+Look in the school's system because the door was open ¦ Titta i skolans system för att dörren var öppen = 2
+~~~
+? You happen to find a hole in a shop's website. What do you do? ¦ Du råkar hitta ett hål på en butiks webbplats. Vad gör du?
+- Test how far you get ¦ Provar hur långt du kommer
++ Stop, and tell the shop calmly what you saw ¦ Slutar, och berättar lugnt för butiken vad du såg
+= Look for `security.txt` or a contact for security. ¦ Leta efter `security.txt` eller en kontakt för säkerhet.
+## security-words | Words in the news ¦ Ord i nyheterna
+~~~sort Ransomware | Phishing | DDoS | Data leak ¦ Utpressningsprogram | Nätfiske | Överbelastning (DDoS) | Dataläcka
+The files are locked and a note demands money ¦ Filerna är låsta och en lapp kräver pengar = 1
+A false text message from "the post office" ¦ Ett falskt sms från "posten" = 2
+Thousands of computers fill the site with calls ¦ Tusentals datorer fyller sidan med anrop = 3
+Customers' addresses are found on the internet ¦ Kunders adresser hittas på nätet = 4
+~~~
+~~~fill Write the word. ¦ Skriv ordet.
+Program that harms, one word in English ¦ Program som skadar, ett engelskt ord = malware
+A hole that the manufacturer has not yet fixed: …-day ¦ Ett hål som tillverkaren ännu inte lagat: …-day = zero|0
+~~~
+? During a DDoS attack the site is slow. Have the intruders got in? ¦ Under en överbelastningsattack är sidan långsam. Har angriparna kommit in?
++ Not necessarily: they stand in the way, they have not opened the door ¦ Inte nödvändigtvis: de står i vägen, de har inte öppnat dörren
+- Yes, always ¦ Ja, alltid
+= But check: sometimes it is a diversion. ¦ Men kontrollera: ibland är det en avledning.
++++ Passwords and login ¦ Lösenord och inloggning
+## strong-passphrase | Long beats difficult ¦ Långt slår krångligt
+~~~py How many years does it take to try everything at 10 billion guesses per second? `years(symbols, length)`, rounded to whole years. ¦ Hur många år tar det att prova allt med 10 miljarder gissningar per sekund? `years(symbols, length)`, avrundat till hela år.
+def years(symbols, length):
+    return 0
+
+print("8 mixed characters:", years(94, 8))
+print("5 random words of 7776:", years(7776, 5))
+--- check
+EQ('years(94, 8)', 0)
+EQ('years(7776, 5)', 90)
+EQ('years(26, 16)', 138282)
+--- solution
+def years(symbols, length):
+    return round(symbols ** length / 10e9 / (365 * 24 * 3600))
+
+print("8 mixed characters:", years(94, 8))
+print("5 random words of 7776:", years(7776, 5))
+~~~
+? Which password is best? ¦ Vilket lösenord är bäst?
+- P@ssw0rd!
+- Summer2026 ¦ Sommar2026
++ Five words chosen by dice ¦ Fem ord valda med tärning
+= The words must be random, not a quotation. ¦ Orden måste vara slumpade, inte ett citat.
+## one-password-each | One password per place ¦ Ett lösenord per plats
+~~~order How one leak becomes many. ¦ Så blir en läcka många.
+A small shop loses its customer list ¦ En liten butik förlorar sin kundlista
+The list is spread among criminals ¦ Listan sprids bland kriminella
+Programs try the same e-mail and password at the bank, the mail and social media ¦ Program provar samma e-post och lösenord på banken, mejlen och sociala medier
+The mail opens, because the password was the same ¦ Mejlen öppnas, för lösenordet var detsamma
+"Forgotten password" on everything else is sent to that mail ¦ "Glömt lösenord" på allt annat skickas till den mejlen
+~~~
+? Which account is the most important to protect? ¦ Vilket konto är viktigast att skydda?
++ The e-mail, it is the key to the others ¦ E-posten, den är nyckeln till de andra
+- The game account ¦ Spelkontot
+= Unique, long password and two steps. ¦ Unikt, långt lösenord och två steg.
+## use-a-manager | Let a program remember ¦ Låt ett program minnas
+~~~sort True | False ¦ Sant | Falskt
+You only need to remember one long password ¦ Du behöver bara minnas ett långt lösenord = 1
+It fills in only on the right address, which reveals false pages ¦ Det fyller bara i på rätt adress, vilket avslöjar falska sidor = 1
+All eggs in one basket makes it worse than the same password everywhere ¦ Alla ägg i en korg gör det sämre än samma lösenord överallt = 2
+~~~
+~~~do Get started ¦ Kom igång
+- Choose a known password manager ¦ Välj en känd lösenordshanterare
+- Make a main password of at least five random words ¦ Gör ett huvudlösenord på minst fem slumpade ord
+- Turn on two steps, and write the recovery code on paper ¦ Slå på två steg, och skriv återställningskoden på papper
+- Move the e-mail and the bank first ¦ Flytta e-posten och banken först
+~~~
+? The manager refuses to fill in on "bank-login.example". What should you think? ¦ Hanteraren vill inte fylla i på "bank-login.example". Vad ska du tänka?
+- Copy the password by hand ¦ Kopiera lösenordet för hand
++ The address is probably false ¦ Adressen är troligen falsk
+= It compares letter by letter, better than the eye. ¦ Den jämför bokstav för bokstav, bättre än ögat.
+## two-steps-compared | Which second step? ¦ Vilket andra steg?
+~~~sort Best | Good | Better than nothing ¦ Bäst | Bra | Bättre än inget
+Passkey or security key ¦ Passkey eller säkerhetsnyckel = 1
+Code in an app ¦ Kod i en app = 2
+Code by text message ¦ Kod via sms = 3
+~~~
+? Why is a passkey stronger than a code? ¦ Varför är en passkey starkare än en kod?
++ It only works on the right website, so it cannot be fished out of you ¦ Den fungerar bara på rätt webbplats, så den går inte att lura av dig
+- It is longer ¦ Den är längre
+= A code can be typed into a false page. ¦ En kod går att skriva in på en falsk sida.
+## login-notifications | "Is it you?" ¦ "Är det du?"
+~~~order A question about login appears, but you are not logging in. ¦ En fråga om inloggning dyker upp, men du loggar inte in.
+Answer no ¦ Svara nej
+Do not log in through a link in a message ¦ Logga inte in via en länk i ett meddelande
+Go to the site yourself and change the password ¦ Gå själv till sidan och byt lösenord
+Log out all devices ¦ Logga ut alla enheter
+Check phone number and recovery address ¦ Kontrollera telefonnummer och återställningsadress
+~~~
+? You get the question 20 times in a row at night. What is happening? ¦ Du får frågan 20 gånger i rad på natten. Vad händer?
+- A technical fault ¦ Ett tekniskt fel
++ Somebody has your password and hopes that you tire and press yes ¦ Någon har ditt lösenord och hoppas att du tröttnar och trycker ja
+= At work: tell IT at once. ¦ På jobbet: säg till IT direkt.
+## bankid-safety | BankID and similar ¦ BankID och liknande
+~~~sort Safe | Fraud ¦ Tryggt | Bedrägeri
+You go to the bank's app yourself and sign ¦ Du går själv till bankens app och signerar = 1
+"The bank" calls and asks you to sign to stop a payment ¦ "Banken" ringer och ber dig signera för att stoppa en betalning = 2
+Read the text: it says exactly what you are doing ¦ Läs texten: den säger precis det du gör = 1
+A relative by text message from a new number wants a quick transfer ¦ En släkting via sms från nytt nummer vill ha en snabb överföring = 2
+~~~
+? Somebody has got you to sign. What first? ¦ Någon har fått dig att signera. Vad först?
++ Call the bank's blocking service at once, then the police 114 14 ¦ Ring bankens spärrtjänst direkt, sedan polisen 114 14
+- Wait and see ¦ Vänta och se
+= Minutes decide. It is not shameful, the fraudsters are professionals. ¦ Minuter avgör. Det är inte skamligt, bedragarna är proffs.
+## lost-phone-plan | If the phone disappears ¦ Om telefonen försvinner
+~~~do Prepare today ¦ Förbered i dag
+- Screen lock with at least six digits ¦ Skärmlås med minst sex siffror
+- Turn on "find my phone" and test it ¦ Slå på "hitta min telefon" och prova
+- Know how you block BankID and the SIM card ¦ Vet hur du spärrar BankID och SIM-kortet
+- Have recovery codes for two-step login on paper ¦ Ha återställningskoder för tvåstegsinloggning på papper
+~~~
+~~~order It is gone. ¦ Den är borta.
+Lock it from another device ¦ Lås den från en annan enhet
+Block BankID and the cards in it ¦ Spärra BankID och korten i den
+Block the SIM card at the operator ¦ Spärra SIM-kortet hos operatören
+Log out the e-mail from the phone ¦ Logga ut e-posten från telefonen
+Report to the police ¦ Gör polisanmälan
+~~~
+? Why the screen lock if everything important has its own code? ¦ Varför skärmlås om allt viktigt har egen kod?
+- It is not needed ¦ Det behövs inte
++ The mail and the text messages are open, and with them others can be reset ¦ Mejlen och sms:en är öppna, och med dem kan annat återställas
+= The phone is the master key. ¦ Telefonen är huvudnyckeln.
