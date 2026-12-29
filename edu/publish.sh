@@ -8,7 +8,7 @@ one() { h=$([ "$1" = edu ] && echo edu || echo "$1.edu").salmanyahya.com
   (cd "$1" && find . -type f | sed 's|^\./||' | sort > "../$1.list" && tar --mode=644 --owner=0 --group=0 -czf - -T "../$1.list") | $S "cd ~/$h && tar --no-same-owner --no-overwrite-dir -xzf -" &&
   (cd "$1" && xargs md5sum < "../$1.list" | tr -d '*' | tr -s ' ') > "$1.md5" && $S "cd ~/$h && xargs md5sum | tr -s ' '" < "$1.list" > "$1.live"
   [ -s "$1.md5" ] && cmp -s "$1.md5" "$1.live" && echo "$h: $(wc -l < "$1.list") files, all the same as here" || echo "$h: DIFFERENT, look at $1.md5 and $1.live"; }
-# The server sometimes refuses a connection, so each address gets three tries. Name addresses to send only those: publish.sh edu it
+# The server sometimes refuses a connection, so each address gets four tries, half a minute apart. Name addresses to send only those: publish.sh edu it
 for d in ${@:-edu it python linux automation robotics cloud cybersecurity}; do
-  for try in 1 2 3; do r=$(one "$d"); case "$r" in *DIFFERENT*) sleep 5;; *) break;; esac; done; echo "$r"
+  for try in 1 2 3 4; do r=$(one "$d"); case "$r" in *DIFFERENT*) sleep 30;; *) break;; esac; done; echo "$r"
 done
