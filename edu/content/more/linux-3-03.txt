@@ -1,0 +1,292 @@
++++ Protect the server ¦ Skydda servern
+## ssh-hardening | Harden SSH ¦ Härda SSH
+~~~sh Only keys, no root, and only the group `ssh-users`. ¦ Bara nycklar, ingen root, och bara gruppen `ssh-users`.
+@file /etc/ssh/sshd_config 0644 root
+#PasswordAuthentication yes
+PermitRootLogin yes
+@rootcmd sshd -t
+@rootcmd systemctl reload ssh | after sshd -t
+@goal `PasswordAuthentication no` without # ¦ `PasswordAuthentication no` utan # :: lacks /etc/ssh/sshd_config #PasswordAuthentication
+@goal `PermitRootLogin no` ¦ `PermitRootLogin no` :: has /etc/ssh/sshd_config PermitRootLogin no
+@goal Add `AllowGroups ssh-users` ¦ Lägg till `AllowGroups ssh-users` :: has /etc/ssh/sshd_config AllowGroups ssh-users
+@goal Test the file with `sudo sshd -t`, and only then reload ¦ Testa filen med `sudo sshd -t`, och ladda först därefter om :: ran systemctl reload ssh
+@solution
+sudo sed -i 's/^#PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config
+sudo sed -i 's/^PermitRootLogin yes/PermitRootLogin no/' /etc/ssh/sshd_config
+echo 'AllowGroups ssh-users' | sudo tee -a /etc/ssh/sshd_config
+sudo sshd -t
+sudo systemctl reload ssh
+~~~
+? What must you check before you turn off passwords? ¦ Vad måste du kontrollera innan du stänger av lösenord?
+- That the password is long ¦ Att lösenordet är långt
++ That your key works, and that you are in the group ¦ Att din nyckel fungerar, och att du är med i gruppen
+= Test in a second window. ¦ Testa i ett andra fönster.
+## fail2ban | Shut out those who guess ¦ Stäng ute dem som gissar
+fail2ban reads the log and blocks addresses that fail too many times. ¦ fail2ban läser loggen och blockerar adresser som misslyckas för många gånger.
+~~~sh Kim cannot get in since this morning. ¦ Kim kommer inte in sedan i morse.
+@rootcmd fail2ban-client status sshd
+Status for the jail: sshd
+|- Currently failed: 2
+|- Total banned: 311
+`- Banned IP list: 203.0.113.9 198.51.100.44 192.0.2.17
+@rootcmd fail2ban-client set sshd unbanip 192\.0\.2\.17
+1
+@goal See who is blocked: `sudo fail2ban-client status sshd` ¦ Se vilka som är blockerade: `sudo fail2ban-client status sshd` :: out Banned IP list
+@goal Kim's address is 192.0.2.17. Release it: `sudo fail2ban-client set sshd unbanip 192.0.2.17` ¦ Kims adress är 192.0.2.17. Släpp den: `sudo fail2ban-client set sshd unbanip 192.0.2.17` :: ran unbanip 192.0.2.17
+@solution
+sudo fail2ban-client status sshd
+sudo fail2ban-client set sshd unbanip 192.0.2.17
+~~~
+? Is fail2ban enough if passwords are allowed? ¦ Räcker fail2ban om lösenord är tillåtna?
+- Yes ¦ Ja
++ No, an attacker can use thousands of addresses ¦ Nej, en angripare kan använda tusentals adresser
+= Keys are the protection. fail2ban makes the log quieter. ¦ Nycklar är skyddet. fail2ban gör loggen lugnare.
+## apparmor-selinux | AppArmor and SELinux ¦ AppArmor och SELinux
+Even root's processes get limits: Nginx may read the website, but not `/home`. Ubuntu uses **AppArmor** and Red Hat **SELinux**. ¦ Även roots processer får gränser: Nginx får läsa webbplatsen, men inte `/home`. Ubuntu använder **AppArmor** och Red Hat **SELinux**.
+~~~sh On a Red Hat server Nginx gets 403, although the rights are correct. ¦ På en Red Hat-server får Nginx 403, trots att rättigheterna är rätt.
+@cmd getenforce
+Enforcing
+@cmd ls -Z /srv/web
+unconfined_u:object_r:user_home_t:s0 index.html
+@rootcmd restorecon -Rv /srv/web | after semanage
+Relabeled /srv/web/index.html from user_home_t to httpd_sys_content_t
+@rootcmd semanage fcontext -a -t httpd_sys_content_t "?/srv/web\(/\.\*\)\?"?
+@cmd ls -Z /srv/web | after restorecon
+system_u:object_r:httpd_sys_content_t:s0 index.html
+@goal Is it on? `getenforce` ¦ Är det på? `getenforce` :: only Enforcing
+@goal See the label: `ls -Z /srv/web` ¦ Se etiketten: `ls -Z /srv/web` :: out user_home_t
+@goal Teach the system the right one: `sudo semanage fcontext -a -t httpd_sys_content_t "/srv/web(/.*)?"` ¦ Lär systemet rätt: `sudo semanage fcontext -a -t httpd_sys_content_t "/srv/web(/.*)?"` :: ran semanage fcontext
+@goal Set it (`sudo restorecon -Rv /srv/web`) and check ¦ Sätt den (`sudo restorecon -Rv /srv/web`) och kontrollera :: out httpd_sys_content_t:s0
+@solution
+getenforce
+ls -Z /srv/web
+sudo semanage fcontext -a -t httpd_sys_content_t "/srv/web(/.*)?"
+sudo restorecon -Rv /srv/web
+ls -Z /srv/web
+~~~
+? A forum says setenforce 0. What do you say? ¦ Ett forum säger setenforce 0. Vad säger du?
+- Good tip ¦ Bra tips
++ It turns off the protection for the whole server to solve one label ¦ Det stänger av skyddet för hela servern för att lösa en etikett
+= Use it for a minute to find out if it is SELinux, and then turn it on again. ¦ Använd det en minut för att ta reda på om det är SELinux, och slå sedan på igen.
+## file-integrity | Discover changed files ¦ Upptäck ändrade filer
+~~~sh Take checksums now, so that you can discover a change later. ¦ Ta kontrollsummor nu, så att du kan upptäcka en ändring senare.
+@file /home/student/base.txt
+a1b2  /usr/bin/ssh
+c3d4  /usr/bin/sudo
+e5f6  /etc/passwd
+@file /home/student/today.txt
+a1b2  /usr/bin/ssh
+ffff  /usr/bin/sudo
+e5f6  /etc/passwd
+0909  /usr/bin/.hidden
+@goal Compare the lists ¦ Jämför listorna :: ran ^diff
+@goal Write the paths that are changed or new in `alarm.txt`, one per line: `diff base.txt today.txt | grep '^>' | awk '{print $3}'` ¦ Skriv sökvägarna som är ändrade eller nya i `alarm.txt`, en per rad: `diff base.txt today.txt | grep '^>' | awk '{print $3}'` :: is alarm.txt /usr/bin/sudo\n/usr/bin/.hidden
+@solution
+diff base.txt today.txt; true
+diff base.txt today.txt | grep '^>' | awk '{print $3}' > alarm.txt
+~~~
+? Where should the base list be? ¦ Var ska grundlistan ligga?
+- On the same server ¦ På samma server
++ Somewhere the server cannot write ¦ Någonstans där servern inte kan skriva
+= Whoever changes sudo can also change the list. AIDE is a finished tool for this. ¦ Den som ändrar sudo kan också ändra listan. AIDE är ett färdigt verktyg för det här.
+## auditd | Who did what? ¦ Vem gjorde vad?
+~~~sh Somebody changed `/etc/shadow`. Let the kernel tell. ¦ Någon ändrade `/etc/shadow`. Låt kärnan berätta.
+@rootcmd auditctl -w /etc/shadow -p wa -k shadow
+@rootcmd ausearch -k shadow -i | after auditctl -w
+type=SYSCALL exe=/usr/sbin/usermod auid=kim uid=root key=shadow
+@goal Watch the file: `sudo auditctl -w /etc/shadow -p wa -k shadow` ¦ Bevaka filen: `sudo auditctl -w /etc/shadow -p wa -k shadow` :: ran auditctl -w
+@goal Search: `sudo ausearch -k shadow -i` ¦ Sök: `sudo ausearch -k shadow -i` :: out auid=kim
+@solution
+sudo auditctl -w /etc/shadow -p wa -k shadow
+sudo ausearch -k shadow -i
+~~~
+? uid=root but auid=kim. What does it mean? ¦ uid=root men auid=kim. Vad betyder det?
+- Two people ¦ Två personer
++ Kim signed in and became root with sudo ¦ Kim loggade in och blev root med sudo
+= That is why everybody should have an account of their own. ¦ Därför ska alla ha ett eget konto.
+## nftables | Under ufw: nftables ¦ Under ufw: nftables
+```
+table inet filter {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    iif lo accept
+    ct state established,related accept
+    ip saddr 10.20.0.0/24 tcp dport 22 accept
+    tcp dport { 80, 443 } accept
+    icmp type echo-request limit rate 5/second accept
+  }
+}
+```
+~~~sort Let in | Thrown away ¦ Släpps in | Kastas
+A new visitor on port 443 ¦ En ny besökare på port 443 = 1
+SSH from 203.0.113.9 ¦ SSH från 203.0.113.9 = 2
+The answer to a question the server itself sent ¦ Svaret på en fråga som servern själv skickade = 1
+A new connection to port 5432 ¦ En ny anslutning till port 5432 = 2
+~~~
+? What happens if the line with established is forgotten? ¦ Vad händer om raden med established glöms?
+- Nothing ¦ Inget
++ The server can send questions but never gets any answers ¦ Servern kan skicka frågor men får aldrig några svar
+= DNS, updates and all else outwards stop. ¦ DNS, uppdateringar och allt annat utåt slutar fungera.
+## security-review | A security review in ten minutes ¦ En säkerhetsgenomgång på tio minuter
+~~~sh Go through a new server and write down what is wrong in `findings.txt`. ¦ Gå igenom en ny server och skriv ner det som är fel i `findings.txt`.
+@file /etc/passwd 0644 root
+root:x:0:0:root:/root:/bin/bash
+toor:x:0:0::/root:/bin/bash
+student:x:1000:1000:Student:/home/student:/bin/bash
+@file /etc/ssh/sshd_config 0644 root
+PasswordAuthentication yes
+PermitRootLogin no
+@cmd ss -tlnp
+LISTEN 0.0.0.0:22     sshd
+LISTEN 0.0.0.0:3306   mysqld
+LISTEN 127.0.0.1:6379 redis-server
+@goal Who has the number 0, besides root? `awk -F: '$3==0 {print $1}' /etc/passwd`. Write the name ¦ Vem har nummer 0, förutom root? `awk -F: '$3==0 {print $1}' /etc/passwd`. Skriv namnet :: has findings.txt toor
+@goal Which setting for SSH is weak? Write the word ¦ Vilken inställning för SSH är svag? Skriv ordet :: has findings.txt PasswordAuthentication
+@goal Which port is open that should not be? Write the number ¦ Vilken port är öppen men borde inte vara det? Skriv numret :: has findings.txt 3306
+@solution
+awk -F: '$3==0 {print $1}' /etc/passwd
+cat /etc/ssh/sshd_config
+ss -tlnp
+echo toor > findings.txt
+echo PasswordAuthentication >> findings.txt
+echo 3306 >> findings.txt
+~~~
+? Which one is the most urgent? ¦ Vilket är mest bråttom?
++ toor, a hidden extra root ¦ toor, en dold extra root
+- The database port ¦ Databasporten
+= It may be the trace of a break-in. The others are weaknesses. ¦ Det kan vara spåret av ett intrång. De andra är svagheter.
++++ Backups that hold ¦ Backup som håller
+## backup-321-linux | 3-2-1 on Linux ¦ 3-2-1 på Linux
+Three copies, two kinds of storage, one somewhere else. And one that cannot be changed from the server. ¦ Tre kopior, två sorters lagring, en på annan plats. Och en som inte går att ändra från servern.
+~~~sort Counts as a backup | Does not ¦ Räknas som backup | Räknas inte
+RAID 1 ¦ RAID 1 = 2
+An encrypted copy in the cloud with locked versions ¦ En krypterad kopia i molnet med låsta versioner = 1
+A copy on the same disk ¦ En kopia på samma disk = 2
+A backup server that fetches from the servers ¦ En backupserver som hämtar från servrarna = 1
+~~~
+~~~do What is to be included? ¦ Vad ska med?
+- `/etc`, all settings ¦ `/etc`, alla inställningar
+- `/home` and `/srv` ¦ `/home` och `/srv`
+- Dumps of databases, not their files ¦ Dumpar av databaser, inte deras filer
+- The list of packages: `dpkg --get-selections` ¦ Listan med paket: `dpkg --get-selections`
+- Cron jobs and own services ¦ Cron-jobb och egna tjänster
+~~~
+? Why should the backup server fetch, and not the servers send? ¦ Varför ska backupservern hämta, och inte servrarna skicka?
+- It is quicker ¦ Det går fortare
++ Then an attacker on a server has no key to the backups ¦ Då har en angripare på en server ingen nyckel till backuperna
+= Think about who can delete what. ¦ Tänk på vem som kan radera vad.
+## restic | Encrypted backup with restic ¦ Krypterad backup med restic
+**restic** encrypts, only saves what is new, and can check itself. ¦ **restic** krypterar, sparar bara det som är nytt, och kan kontrollera sig självt.
+~~~sh Back up `/srv/shop`, list, and restore. ¦ Säkerhetskopiera `/srv/shop`, lista och återställ.
+@cmd export RESTIC_REPOSITORY=\S+
+@cmd restic backup /srv/shop
+Files:  12 new, 3 changed, 1840 unmodified
+Added to the repository: 4.112 MiB
+snapshot 7c1f9a02 saved
+@cmd restic snapshots | after restic backup
+ID        Time                 Host      Paths
+5b02ee11  2026-12-28 02:00:01  training  /srv/shop
+7c1f9a02  2026-12-29 09:30:00  training  /srv/shop
+@cmd restic restore (?:latest|7c1f9a02) --target /tmp/test | after restic backup
+Summary: Restored 1855 files/dirs (212.4 MiB) in 0:03
+@cmd restic check
+no errors were found
+@goal Take a copy: `restic backup /srv/shop` ¦ Ta en kopia: `restic backup /srv/shop` :: out snapshot 7c1f9a02 saved
+@goal List: `restic snapshots` ¦ Lista: `restic snapshots` :: out 5b02ee11
+@goal Restore the latest to `/tmp/test`: `restic restore latest --target /tmp/test` ¦ Återställ den senaste till `/tmp/test`: `restic restore latest --target /tmp/test` :: out Restored 1855 files
+@goal Check the whole store: `restic check` ¦ Kontrollera hela förrådet: `restic check` :: out no errors were found
+@solution
+restic backup /srv/shop
+restic snapshots
+restic restore latest --target /tmp/test
+restic check
+~~~
+? You lose restic's password. What happens? ¦ Du förlorar lösenordet till restic. Vad händer?
+- The support helps you ¦ Supporten hjälper dig
++ All the backups are worthless ¦ Alla backuper är värdelösa
+= Keep it in two places outside the server. ¦ Ha det på två ställen utanför servern.
+## retention | How many copies? ¦ Hur många kopior?
+`restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune`. ¦ `restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune`.
+~~~calc
+7 daily, 4 weekly and 12 monthly. At most how many copies? ¦ 7 dagliga, 4 veckovisa och 12 månadsvisa. Högst hur många kopior? = 23 ± 0
+The first copy is 200 GB, and each of the other 22 adds 3 GB on average. Total GB? ¦ Den första kopian är 200 GB, och var och en av de andra 22 lägger till 3 GB i snitt. Totalt GB? = 266 ± 0 GB
+~~~
+? Ransomware has been in the system for five weeks. Which copy do you need? ¦ Utpressningsprogram har funnits i systemet i fem veckor. Vilken kopia behöver du?
+- Last night's ¦ Gårdagens
++ A monthly one, from before that ¦ En månadskopia, från tiden innan
+= That is why you do not only save a week. ¦ Därför sparar man inte bara en vecka.
+## snapshots-lvm | Freeze with a snapshot ¦ Frys med en ögonblicksbild
+A copy of files that are changing at the same time can become inconsistent. Take a **snapshot**, copy from it, and remove it. ¦ En kopia av filer som ändras samtidigt kan bli inkonsekvent. Ta en **ögonblicksbild**, kopiera från den, och ta bort den.
+~~~order With LVM ¦ Med LVM
+Let the database write everything to disk ¦ Låt databasen skriva allt till disk
+lvcreate -s -L 5G -n snap /dev/vg0/data ¦ lvcreate -s -L 5G -n snap /dev/vg0/data
+mount -o ro /dev/vg0/snap /mnt/snap ¦ mount -o ro /dev/vg0/snap /mnt/snap
+Copy from /mnt/snap ¦ Kopiera från /mnt/snap
+umount /mnt/snap ¦ umount /mnt/snap
+lvremove /dev/vg0/snap ¦ lvremove /dev/vg0/snap
+~~~
+? What happens if the snapshot is left behind and its 5 GB run out? ¦ Vad händer om ögonblicksbilden blir kvar och dess 5 GB tar slut?
+- The disk grows ¦ Disken växer
++ The snapshot becomes unusable ¦ Ögonblicksbilden blir oanvändbar
+= And meanwhile it slows down all writing. ¦ Och under tiden gör den all skrivning långsammare.
+## restore-test-script | A test that runs by itself ¦ Ett test som körs av sig självt
+~~~sh The script restores and checks. Read it, run it, and find what is wrong with last night's copy. ¦ Skriptet återställer och kontrollerar. Läs det, kör det, och hitta vad som är fel med nattens kopia.
+@file /home/student/test-restore.sh 0755
+#!/bin/bash
+[ -s restore/db.sql ] && echo "db: ok" || echo "db: EMPTY"
+[ -f restore/etc/nginx.conf ] && echo "etc: ok" || echo "etc: MISSING"
+grep -q "orders" restore/db.sql && echo "orders: ok" || echo "orders: MISSING"
+@file /home/student/restore/db.sql
+create table customers;
+@file /home/student/restore/etc/nginx.conf
+worker_processes auto;
+@cmd ./test-restore.sh
+db: ok
+etc: ok
+orders: MISSING
+@goal Read the script ¦ Läs skriptet :: ran ^cat .*test-restore
+@goal Run it ¦ Kör det :: out orders: MISSING
+@goal Write what is missing in `ticket.txt` ¦ Skriv vad som saknas i `ticket.txt` :: has ticket.txt orders
+@solution
+cat test-restore.sh
+./test-restore.sh
+echo "backup: the table orders is missing" > ticket.txt
+~~~
+? The backup has reported "OK" every night. Why was it not enough? ¦ Backupen har rapporterat "OK" varje natt. Varför räckte det inte?
+- It lied ¦ Den ljög
++ It only says that the program ended without an error, not that the right things were included ¦ Det säger bara att programmet slutade utan fel, inte att rätt saker var med
+= Test the content, not the exit code. ¦ Testa innehållet, inte felkoden.
+## rebuild-a-server | Build up a server from nothing ¦ Bygg upp en server från ingenting
+~~~order The disk is broken. The new server is empty. ¦ Disken är trasig. Den nya servern är tom.
+Install the same version of the system ¦ Installera samma version av systemet
+Set address, name and time ¦ Ställ in adress, namn och tid
+Install the packages from the list ¦ Installera paketen från listan
+Restore users and /etc, one part at a time ¦ Återställ användare och /etc, en del i taget
+Restore data and databases ¦ Återställ data och databaser
+Start the services in the right order ¦ Starta tjänsterna i rätt ordning
+Test as a user ¦ Testa som en användare
+Turn on the backup again ¦ Slå på backupen igen
+~~~
+? Why not copy the whole of the old /etc on top of the new one? ¦ Varför inte kopiera hela gamla /etc över den nya?
+- It is too large ¦ Den är för stor
++ fstab, network and user numbers can be different, and then it does not start ¦ fstab, nätverk och användarnummer kan skilja, och då startar den inte
+= Take what you need, and compare the rest with `diff`. ¦ Ta det du behöver, och jämför resten med `diff`.
+## backup-monitoring | An alarm for what did not happen ¦ Larm för det som inte hände
+The most dangerous error is silent: the job is not run any longer. Let each successful backup leave a mark, and alarm when the mark is **old**. ¦ Det farligaste felet är tyst: jobbet körs inte längre. Låt varje lyckad backup lämna ett märke, och larma när märket är **gammalt**.
+~~~sh Which servers have no backup from today (2026-12-29)? ¦ Vilka servrar har ingen backup från i dag (2026-12-29)?
+@file /home/student/last.txt
+web1 2026-12-29
+web2 2026-12-29
+db1 2026-12-11
+mail1 2026-12-29
+nas1 2026-12-27
+@goal Show the names of those with another date ¦ Visa namnen på dem med ett annat datum :: only db1|nas1
+@goal Save them in `alarm.txt` ¦ Spara dem i `alarm.txt` :: is alarm.txt db1\nnas1
+@solution
+awk '$2!="2026-12-29" {print $1}' last.txt
+awk '$2!="2026-12-29" {print $1}' last.txt > alarm.txt
+~~~
+? db1 has not been backed up for 18 days. What do you do first? ¦ db1 har inte säkerhetskopierats på 18 dagar. Vad gör du först?
+- Look for the cause ¦ Letar efter orsaken
++ Take a backup by hand now, and then look for the cause ¦ Tar en backup för hand nu, och letar sedan efter orsaken
+= Protection first. ¦ Skyddet först.

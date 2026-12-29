@@ -1,0 +1,307 @@
++++ Linux in industry ¦ Linux i industrin
+## real-time-linux | Real time ¦ Realtid
+Real time does not mean fast, but **never late**. The kernel's PREEMPT_RT lets an important task interrupt almost everything else. ¦ Realtid betyder inte snabbt, utan **aldrig för sent**. Kärnans PREEMPT_RT låter en viktig uppgift avbryta nästan allt annat.
+~~~sh How late does the computer wake up in the worst case? (microseconds) ¦ Hur sent vaknar datorn i värsta fall? (mikrosekunder)
+@cmd uname -v
+#1 SMP PREEMPT_RT Mon Dec 1 2026
+@rootcmd cyclictest -m -p ?80 -i ?1000 -l ?100000
+T: 0 ( 2210) P:80 I:1000 C: 100000 Min: 3 Act: 5 Avg: 6 Max: 41
+@goal Is it a real-time kernel? `uname -v` ¦ Är det en realtidskärna? `uname -v` :: out PREEMPT_RT
+@goal Measure: `sudo cyclictest -m -p 80 -i 1000 -l 100000` ¦ Mät: `sudo cyclictest -m -p 80 -i 1000 -l 100000` :: out Max: 41
+@solution
+uname -v
+sudo cyclictest -m -p 80 -i 1000 -l 100000
+~~~
+~~~sort Real time is needed | An ordinary kernel is enough ¦ Realtid behövs | Vanlig kärna räcker
+Controlling a servo every millisecond ¦ Styra en servo varje millisekund = 1
+Sending temperatures to the cloud every ten seconds ¦ Skicka temperaturer till molnet var tionde sekund = 2
+Showing a web page with the machine's status ¦ Visa en webbsida med maskinens läge = 2
+~~~
+? Which number do you look at? ¦ Vilket tal tittar du på?
+- The average ¦ Snittet
++ The maximum, measured for a long time and under load ¦ Det högsta, mätt länge och under belastning
+= Safety functions still belong in a safety controller, not here. ¦ Säkerhetsfunktioner hör ändå hemma i en säkerhetsstyrning, inte här.
+## edge-computer | The computer beside the machine ¦ Datorn bredvid maskinen
+An **edge** computer collects, saves for a while and sends on. It must cope with dust, heat, power cuts and a missing network. ¦ En **edge**-dator samlar in, sparar en stund och skickar vidare. Den måste klara damm, värme, strömavbrott och saknat nät.
+~~~sh The network has been gone. How many measurements are waiting, and does the sending work now? ¦ Nätet har varit borta. Hur många mätvärden väntar, och fungerar sändningen nu?
+@file /home/student/queue/0901.json
+{"t":21.4}
+@file /home/student/queue/0902.json
+{"t":21.6}
+@file /home/student/queue/0903.json
+{"t":21.5}
+@cmd \./send\.sh queue/\S+\.json
+sent
+@goal Count the files in `queue` ¦ Räkna filerna i `queue` :: only 3
+@goal Send each one with `./send.sh`, and delete it only if it went well (`&&`) ¦ Skicka var och en med `./send.sh`, och ta bort den bara om det gick bra (`&&`) :: gone queue/0903.json
+@solution
+ls queue | wc -l
+for f in queue/*.json; do ./send.sh $f && rm $f; done
+~~~
+? Why && and not ;? ¦ Varför && och inte ;?
+- It is quicker ¦ Det är snabbare
++ With ; the measurement would be deleted even if the sending failed ¦ Med ; skulle mätvärdet raderas även om sändningen misslyckades
+= Data that is not received somewhere else must not be deleted. ¦ Data som inte har tagits emot någon annanstans får inte raderas.
+## read-only-root | Survive a power cut ¦ Överlev ett strömavbrott
+Mount the system read-only, and only one small part for writing. Then nothing is damaged when someone pulls the plug. ¦ Montera systemet för bara läsning, och bara en liten del för skrivning. Då skadas inget när någon drar ur kontakten.
+~~~sh Is the root protected, and where may the program write? ¦ Är roten skyddad, och var får programmet skriva?
+@cmd findmnt -no OPTIONS /
+ro,relatime
+@cmd findmnt -no OPTIONS /data
+rw,noatime,commit=5
+@cmd findmnt -no FSTYPE /var/log
+tmpfs
+@goal The root: `findmnt -no OPTIONS /` ¦ Roten: `findmnt -no OPTIONS /` :: out ro,relatime
+@goal The data part: `/data` ¦ Datadelen: `/data` :: out rw,noatime
+@goal What kind is `/var/log`? `findmnt -no FSTYPE /var/log` ¦ Vilken sort är `/var/log`? `findmnt -no FSTYPE /var/log` :: only tmpfs
+@solution
+findmnt -no OPTIONS /
+findmnt -no OPTIONS /data
+findmnt -no FSTYPE /var/log
+~~~
+? /var/log is in memory. What is the disadvantage? ¦ /var/log ligger i minnet. Vad är nackdelen?
+- It is slow ¦ Det är långsamt
++ The logs disappear at a power cut, so send them to another computer ¦ Loggarna försvinner vid strömavbrott, så skicka dem till en annan dator
+= The advantage: the memory card lasts much longer. ¦ Fördelen: minneskortet håller mycket längre.
+## mqtt-on-linux | Messages with MQTT ¦ Meddelanden med MQTT
+Devices **publish** to a topic, others **subscribe**. The broker (for example Mosquitto) is in the middle. ¦ Enheter **publicerar** till ett ämne, andra **prenumererar**. Förmedlaren (till exempel Mosquitto) står i mitten.
+~~~sh Is the sensor sending? ¦ Skickar givaren?
+@cmd mosquitto_sub -h broker -t '?line1/#'? -v(?: -C ?\d+)?
+line1/temp 21.6
+line1/pressure 4.02
+line1/status online
+@cmd mosquitto_pub -h broker -t line1/cmd -m \w+(?: -q ?1)?
+@goal Listen to everything from line1: `mosquitto_sub -h broker -t 'line1/#' -v` ¦ Lyssna på allt från line1: `mosquitto_sub -h broker -t 'line1/#' -v` :: out line1/temp 21.6
+@goal Send `test` to `line1/cmd` with certain delivery: `mosquitto_pub -h broker -t line1/cmd -m test -q 1` ¦ Skicka `test` till `line1/cmd` med säker leverans: `mosquitto_pub -h broker -t line1/cmd -m test -q 1` :: ran mosquitto_pub .*-q ?1
+@solution
+mosquitto_sub -h broker -t 'line1/#' -v
+mosquitto_pub -h broker -t line1/cmd -m test -q 1
+~~~
+? How do others notice that a device has lost its power? ¦ Hur märker andra att en enhet har blivit strömlös?
+- They do not ¦ Det gör de inte
++ The broker sends the device's "last will" when it goes quiet ¦ Förmedlaren skickar enhetens "last will" när den tystnar
+= For example `line1/status offline`. ¦ Till exempel `line1/status offline`.
+## kiosk | A screen that only shows one thing ¦ En skärm som bara visar en sak
+~~~order Make an operator's screen with Linux ¦ Gör en operatörsskärm med Linux
+Install a minimal system ¦ Installera ett minimalt system
+Create a user without a password for sudo or SSH ¦ Skapa en användare utan rätt till sudo eller SSH
+Let that user be signed in automatically ¦ Låt den användaren loggas in automatiskt
+Start the browser in full screen with the right address ¦ Starta webbläsaren i helskärm med rätt adress
+Let systemd start it again if it crashes ¦ Låt systemd starta den igen om den kraschar
+Pull the plug and see that it comes back by itself ¦ Dra ur kontakten och se att den kommer tillbaka av sig själv
+~~~
+? What must an operator's screen show when the connection is lost? ¦ Vad måste en operatörsskärm visa när anslutningen bryts?
+- The last values, as usual ¦ De senaste värdena, som vanligt
++ Clearly that the values are old ¦ Tydligt att värdena är gamla
+= Frozen numbers that look alive are dangerous. ¦ Frusna siffror som ser levande ut är farliga.
+## time-in-the-factory | The same time everywhere ¦ Samma tid överallt
+~~~sh Two logs disagree by minutes. Which computer is wrong? ¦ Två loggar skiljer minuter. Vilken dator har fel?
+@cmd ssh edge1 chronyc tracking
+Reference ID : 0A140001 (ntp.lab)
+System time  : 0.000021 seconds fast of NTP time
+Leap status  : Normal
+@cmd ssh edge2 chronyc tracking
+Reference ID : 00000000 ()
+System time  : 184.220000 seconds slow of NTP time
+Leap status  : Not synchronised
+@cmd ssh edge2 chronyc sources
+^? ntp.lab   0  8  0  -  +0ns
+@goal Compare with `ssh edge1 chronyc tracking` and `ssh edge2 chronyc tracking` ¦ Jämför med `ssh edge1 chronyc tracking` och `ssh edge2 chronyc tracking` :: out Not synchronised
+@goal Can edge2 reach the time server? `ssh edge2 chronyc sources` ¦ Når edge2 tidsservern? `ssh edge2 chronyc sources` :: out ^? ntp.lab
+@solution
+ssh edge1 chronyc tracking
+ssh edge2 chronyc tracking
+ssh edge2 chronyc sources
+~~~
+? The question mark means no answer. What do you check? ¦ Frågetecknet betyder inget svar. Vad kontrollerar du?
++ Whether UDP port 123 is open to ntp.lab ¦ Om UDP-port 123 är öppen till ntp.lab
+- Whether the clock is broken ¦ Om klockan är trasig
+= Machines that move together often use PTP, which is much more exact. ¦ Maskiner som rör sig tillsammans använder ofta PTP, som är mycket noggrannare.
+## remote-updates | Update a thousand devices ¦ Uppdatera tusen enheter
+Two system parts, **A** and **B**: the new one is written to the one not in use, and tried. If it does not start properly, the device goes back by itself. ¦ Två systemdelar, **A** och **B**: den nya skrivs till den som inte används, och provas. Om den inte startar ordentligt går enheten tillbaka av sig själv.
+~~~order One update ¦ En uppdatering
+Fetch the new image ¦ Hämta den nya avbilden
+Check the signature ¦ Kontrollera signaturen
+Write it to part B ¦ Skriv den till del B
+Restart from B, on trial ¦ Starta om från B, på prov
+Run the health check ¦ Kör hälsokontrollen
+Mark B as good ¦ Märk B som bra
+~~~
+~~~calc
+1,000 devices. First 1 percent, and then 10 percent of all. How many have the update after two rounds? ¦ 1 000 enheter. Först 1 procent, och sedan 10 procent av alla. Hur många har uppdateringen efter två omgångar? = 110 ± 0
+~~~
+? When must a machine not be updated? ¦ När får en maskin inte uppdateras?
+- On Mondays ¦ På måndagar
++ While it is running ¦ Medan den är i gång
+= Ask the production for a time, always. ¦ Fråga alltid produktionen om en tid.
++++ Inside the kernel ¦ Inuti kärnan
+## system-calls | The door to the kernel ¦ Dörren till kärnan
+Programs cannot touch disks or networks themselves. They ask through **system calls**: `openat`, `read`, `write`, `connect`. ¦ Program kan inte själva röra diskar eller nät. De frågar genom **systemanrop**: `openat`, `read`, `write`, `connect`.
+~~~sh What does the program ask for most often? ¦ Vad frågar programmet efter oftast?
+@cmd strace -c \./copy-slow
+% time  calls    syscall
+ 61.02  1048576  write
+ 38.80  1048577  read
+  0.18  12       openat
+@cmd strace -c \./copy-fast
+% time  calls    syscall
+ 52.10  16       write
+ 47.20  17       read
+  0.70  12       openat
+@goal `strace -c ./copy-slow` ¦ `strace -c ./copy-slow` :: out 1048576
+@goal `strace -c ./copy-fast` ¦ `strace -c ./copy-fast` :: out 16       write
+@solution
+strace -c ./copy-slow
+strace -c ./copy-fast
+~~~
+~~~calc
+The file is 1 MB (1,048,576 bytes). How many bytes does copy-fast write per call? ¦ Filen är 1 MB (1 048 576 byte). Hur många byte skriver copy-fast per anrop? = 65536 ± 0
+~~~
+? Why is one byte at a time slow? ¦ Varför är en byte i taget långsamt?
+- The disk is small ¦ Disken är liten
++ Every question to the kernel costs, however small it is ¦ Varje fråga till kärnan kostar, hur liten den än är
+= Buffers collect many small ones into one large. ¦ Buffertar samlar många små till en stor.
+## namespaces | What a container really is ¦ Vad en container egentligen är
+There is no "container" in the kernel. It is an ordinary process with its own view of processes, networks and files: **namespaces**. ¦ Det finns ingen "container" i kärnan. Det är en vanlig process med en egen bild av processer, nät och filer: **namnrymder** (namespaces).
+~~~sh See that the web server in the container is an ordinary process on the computer. ¦ Se att webbservern i containern är en vanlig process på datorn.
+@cmd docker exec web ps
+PID  USER  COMMAND
+  1  root  nginx: master process
+@cmd docker inspect -f '\{\{\.State\.Pid\}\}' web
+48211
+@cmd ps -fp 48211
+UID   PID    PPID   CMD
+root  48211  48190  nginx: master process
+@goal Inside: `docker exec web ps` ¦ Inifrån: `docker exec web ps` :: out 1  root  nginx
+@goal Outside: which number? `docker inspect -f '{{.State.Pid}}' web` ¦ Utifrån: vilket nummer? `docker inspect -f '{{.State.Pid}}' web` :: only 48211
+@goal See it with `ps -fp` ¦ Se den med `ps -fp` :: out 48190
+@solution
+docker exec web ps
+docker inspect -f '{{.State.Pid}}' web
+ps -fp 48211
+~~~
+? What do all containers on a computer share? ¦ Vad delar alla containrar på en dator?
+- The files ¦ Filerna
++ The kernel ¦ Kärnan
+= A hole in the kernel therefore concerns all of them. Virtual machines have one each. ¦ Ett hål i kärnan berör därför alla. Virtuella maskiner har varsin.
+## cgroups | Limits and accounting ¦ Gränser och räkning
+Namespaces decide what a process **sees**, cgroups how much it **may use**. systemd uses them for every service. ¦ Namnrymder bestämmer vad en process **ser**, cgroups hur mycket den **får använda**. systemd använder dem för varje tjänst.
+~~~sh The service `report` is killed now and then. ¦ Tjänsten `report` stoppas då och då.
+@file /sys/fs/cgroup/system.slice/report.service/memory.max 0644 root
+536870912
+@file /sys/fs/cgroup/system.slice/report.service/memory.events 0644 root
+low 0
+high 0
+max 1841
+oom 7
+oom_kill 7
+@goal Go to `/sys/fs/cgroup/system.slice/report.service` ¦ Gå till `/sys/fs/cgroup/system.slice/report.service` :: cwd /sys/fs/cgroup/system.slice/report.service
+@goal How many times has it been killed? Look at `memory.events` ¦ Hur många gånger har den stoppats? Titta på `memory.events` :: out oom_kill 7
+@goal The limit in MB: `awk '{print $1/1024/1024}' memory.max` ¦ Gränsen i MB: `awk '{print $1/1024/1024}' memory.max` :: only 512
+@solution
+cd /sys/fs/cgroup/system.slice/report.service
+cat memory.events
+awk '{print $1/1024/1024}' memory.max
+~~~
+? The computer has 20 GB free. Why is the service killed? ¦ Datorn har 20 GB ledigt. Varför stoppas tjänsten?
+- An error in Linux ¦ Ett fel i Linux
++ It hits its own ceiling ¦ Den slår i sitt eget tak
+= Raise MemoryMax, or find out why it needs so much. ¦ Höj MemoryMax, eller ta reda på varför den behöver så mycket.
+## kernel-modules | Modules ¦ Moduler
+~~~sh The new network card is not seen. ¦ Det nya nätverkskortet syns inte.
+@cmd lspci -k
+03:00.0 Ethernet controller: Example NIC 2500
+	Kernel modules: ex2500
+@cmd lsmod
+Module     Size    Used by
+ext4       983040  2
+@rootcmd modprobe ex2500
+@cmd lsmod | after modprobe ex2500
+Module     Size    Used by
+ex2500     245760  1
+ext4       983040  2
+@cmd ip -br l(?:ink)? | after modprobe ex2500
+lo    UNKNOWN
+eth0  UP
+eth1  DOWN
+@goal Which module does the card want? `lspci -k` ¦ Vilken modul vill kortet ha? `lspci -k` :: out ex2500
+@goal Is it loaded? `lsmod`. Load it with `sudo modprobe ex2500` ¦ Är den laddad? `lsmod`. Ladda den med `sudo modprobe ex2500` :: ran modprobe ex2500
+@goal Is there a new card? `ip -br link` ¦ Finns det ett nytt kort? `ip -br link` :: out eth1
+@solution
+lspci -k
+lsmod
+sudo modprobe ex2500
+ip -br link
+~~~
+? How do you prevent a module from ever being loaded? ¦ Hur hindrar du att en modul någonsin laddas?
+- Delete the computer card ¦ Ta bort kortet
++ A line in /etc/modprobe.d/ ¦ En rad i /etc/modprobe.d/
+= For example `install usb-storage /bin/false` on a server where USB sticks are forbidden. ¦ Till exempel `install usb-storage /bin/false` på en server där USB-minnen är förbjudna.
+## proc-and-sys | Ask the kernel through files ¦ Fråga kärnan genom filer
+~~~sh Find facts about process 1200 without `ps`. ¦ Hitta fakta om process 1200 utan `ps`.
+@file /proc/1200/status 0444 root
+Name:	api
+State:	S (sleeping)
+VmRSS:	  812340 kB
+Threads:	48
+@file /proc/1200/limits 0444 root
+Max open files            1024                 1024                 files
+@cmd ls /proc/1200/fd \| wc -l
+1019
+@goal The number of threads: `grep Threads /proc/1200/status` ¦ Antal trådar: `grep Threads /proc/1200/status` :: out 48
+@goal The limit for open files: `cat /proc/1200/limits` ¦ Gränsen för öppna filer: `cat /proc/1200/limits` :: out Max open files
+@goal How many are open: `ls /proc/1200/fd | wc -l` ¦ Hur många är öppna: `ls /proc/1200/fd | wc -l` :: only 1019
+@solution
+grep Threads /proc/1200/status
+cat /proc/1200/limits
+ls /proc/1200/fd | wc -l
+~~~
+? What will soon happen? ¦ Vad händer snart?
+- The disk becomes full ¦ Disken blir full
++ "Too many open files" ¦ "Too many open files"
+= Raise LimitNOFILE in the service, and check that files are really closed. ¦ Höj LimitNOFILE i tjänsten, och kontrollera att filer verkligen stängs.
+## capabilities | A little bit of root ¦ En liten bit av root
+Root's power is divided into about 40 **capabilities**. Give a program only the one it needs. ¦ Roots makt är uppdelad i ungefär 40 **förmågor** (capabilities). Ge ett program bara den som behövs.
+~~~sh The program wants to use port 80 without being root. ¦ Programmet vill använda port 80 utan att vara root.
+@fail \./webapp --port 80
+bind: permission denied
+@rootcmd setcap cap_net_bind_service=\+ep (?:\./)?webapp
+@cmd getcap (?:\./)?webapp | after setcap
+webapp cap_net_bind_service=ep
+@cmd \./webapp --port 80 | after setcap
+listening on port 80
+@goal Give it: `sudo setcap cap_net_bind_service=+ep ./webapp` ¦ Ge den: `sudo setcap cap_net_bind_service=+ep ./webapp` :: ran setcap cap_net_bind
+@goal See: `getcap ./webapp` ¦ Se: `getcap ./webapp` :: out cap_net_bind_service=ep
+@goal Start: `./webapp --port 80` ¦ Starta: `./webapp --port 80` :: out listening on port 80
+@solution
+./webapp --port 80
+sudo setcap cap_net_bind_service=+ep ./webapp
+getcap ./webapp
+./webapp --port 80
+~~~
+? What is the danger of cap_sys_admin? ¦ Vad är faran med cap_sys_admin?
+- It is slow ¦ Den är långsam
++ It includes so much that it is almost the same as root ¦ Den rymmer så mycket att den nästan är samma sak som root
+= Always look for a smaller one. ¦ Leta alltid efter en mindre.
+## ebpf | Look inside with eBPF ¦ Titta in med eBPF
+eBPF lets you put small, checked programs into the running kernel. Tools such as `opensnoop` and `execsnoop` use it, with much less load than `strace`. ¦ Med eBPF kan du lägga små, kontrollerade program i den körande kärnan. Verktyg som `opensnoop` och `execsnoop` använder det, med mycket mindre belastning än `strace`.
+~~~sh Something short-lived uses the processor, but `top` never manages to see it. ¦ Något kortlivat använder processorn, men `top` hinner aldrig se det.
+@rootcmd execsnoop(?:-bpfcc)?
+PCOMM   PID    PPID   ARGS
+date    51001  5120   /bin/date +%s
+date    51002  5120   /bin/date +%s
+date    51003  5120   /bin/date +%s
+date    51004  5120   /bin/date +%s
+@cmd ps -fp 5120
+UID   PID   CMD
+app   5120  /bin/bash /opt/app/wait-for-file.sh
+@goal See all new processes: `sudo execsnoop` ¦ Se alla nya processer: `sudo execsnoop` :: out /bin/date
+@goal Who starts them? Look at PPID, with `ps -fp` ¦ Vem startar dem? Titta på PPID, med `ps -fp` :: out wait-for-file.sh
+@solution
+sudo execsnoop
+ps -fp 5120
+~~~
+? The script waits in a loop without a pause. What do you write in the ticket? ¦ Skriptet väntar i en loop utan paus. Vad skriver du i ärendet?
+- Buy a faster processor ¦ Köp en snabbare processor
++ Add a sleep, or let systemd wait for the file with a path unit ¦ Lägg till en sleep, eller låt systemd vänta på filen med en path-enhet
+= Thousands of tiny processes cost more than one large. ¦ Tusentals små processer kostar mer än en stor.

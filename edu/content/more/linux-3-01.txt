@@ -1,0 +1,375 @@
++++ Web servers for professionals ¦ Webbservrar för proffs
+## nginx-server-blocks | Several sites on one server ¦ Flera webbplatser på en server
+Nginx chooses the **server block** by the name in the request. The files are in `sites-available`, and a link in `sites-enabled` turns them on. ¦ Nginx väljer **serverblock** efter namnet i anropet. Filerna ligger i `sites-available`, och en länk i `sites-enabled` slår på dem.
+~~~sh Turn on the site `shop`. ¦ Slå på webbplatsen `shop`.
+@file /etc/nginx/sites-available/shop 0644 root
+server {
+  listen 80;
+  server_name shop.example.com;
+  root /var/www/shop;
+}
+@rootcmd ln -s /etc/nginx/sites-available/shop /etc/nginx/sites-enabled/?
+@rootcmd nginx -t | after ln -s
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+@rootcmd systemctl reload nginx | after nginx -t
+@cmd curl -sI -H "?Host: shop\.example\.com"? localhost | after systemctl reload
+HTTP/1.1 200 OK
+@goal Link it into `sites-enabled` ¦ Länka in den i `sites-enabled` :: ran ln -s
+@goal Test the configuration, and then reload ¦ Testa konfigurationen, och ladda sedan om :: ran systemctl reload nginx
+@goal Test without DNS: `curl -sI -H "Host: shop.example.com" localhost` ¦ Testa utan DNS: `curl -sI -H "Host: shop.example.com" localhost` :: out 200 OK
+@solution
+sudo ln -s /etc/nginx/sites-available/shop /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl reload nginx
+curl -sI -H "Host: shop.example.com" localhost
+~~~
+? Someone visits with a name that no block has. What is shown? ¦ Någon besöker med ett namn som inget block har. Vad visas?
+- An error from DNS ¦ Ett fel från DNS
++ The first block, or the one marked default_server ¦ Det första blocket, eller det som är märkt default_server
+= Make a default_server that answers `return 444;`. ¦ Gör en default_server som svarar `return 444;`.
+## reverse-proxy | Nginx in front of an application ¦ Nginx framför en applikation
+```
+location / {
+  proxy_pass http://127.0.0.1:3000;
+  proxy_set_header Host $host;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+Nginx takes care of TLS, static files and slow visitors. The application only has to listen on 127.0.0.1. ¦ Nginx sköter TLS, statiska filer och långsamma besökare. Applikationen behöver bara lyssna på 127.0.0.1.
+~~~sh Visitors see "502 Bad Gateway". ¦ Besökarna ser "502 Bad Gateway".
+@cmd (?:sudo )?tail (?:-n ?\d+ |-\d+ )?/var/log/nginx/error\.log
+connect() failed (111: Connection refused) while connecting to upstream, upstream: "http://127.0.0.1:3000/"
+@cmd ss -tlnp
+LISTEN 0.0.0.0:80      nginx
+LISTEN 127.0.0.1:3001  node
+@file /etc/nginx/sites-available/app 0644 root
+location / { proxy_pass http://127.0.0.1:3000; }
+@rootcmd systemctl reload nginx
+@goal Read the error log ¦ Läs felloggen :: out Connection refused
+@goal Which port does the application use? ¦ Vilken port använder applikationen? :: out 127.0.0.1:3001
+@goal Correct the port in `/etc/nginx/sites-available/app` and reload ¦ Rätta porten i `/etc/nginx/sites-available/app` och ladda om :: has /etc/nginx/sites-available/app 127.0.0.1:3001
+@solution
+tail -n 5 /var/log/nginx/error.log
+ss -tlnp
+sudo sed -i 's/3000/3001/' /etc/nginx/sites-available/app
+sudo systemctl reload nginx
+~~~
+? What is the difference between 502 and 504? ¦ Vad är skillnaden mellan 502 och 504?
++ 502: the application refuses or answers nonsense. 504: it does not answer in time ¦ 502: applikationen nekar eller svarar nonsens. 504: den svarar inte i tid
+- None ¦ Ingen
+= At 504 look for slow database questions. ¦ Vid 504, leta efter långsamma databasfrågor.
+## tls-certificates | HTTPS that renews itself ¦ HTTPS som förnyar sig självt
+Let's Encrypt gives free certificates that are valid for a short time. That is why renewal has to be automatic, and be tested. ¦ Let's Encrypt ger gratis certifikat som gäller en kort tid. Därför måste förnyelsen vara automatisk, och testad.
+~~~sh The certificate runs out in 6 days. Why has it not been renewed? ¦ Certifikatet går ut om 6 dagar. Varför har det inte förnyats?
+@rootcmd certbot certificates
+Certificate Name: shop.example.com
+  Expiry Date: 2027-01-04 (VALID: 6 days)
+@rootcmd certbot renew --dry-run
+Failed to renew shop.example.com: Timeout during connect (likely firewall problem) on port 80
+@cmd (?:sudo )?ufw status
+443/tcp  ALLOW  Anywhere
+22/tcp   ALLOW  10.20.0.0/24
+@rootcmd ufw allow 80(?:/tcp)?
+Rule added
+@rootcmd certbot renew --dry-run | after ufw allow 80
+Congratulations, all simulated renewals succeeded
+@goal List: `sudo certbot certificates` ¦ Lista: `sudo certbot certificates` :: out 6 days
+@goal Test the renewal: `sudo certbot renew --dry-run` ¦ Testa förnyelsen: `sudo certbot renew --dry-run` :: out port 80
+@goal Correct the firewall ¦ Rätta brandväggen :: ran ufw allow 80
+@goal Test again ¦ Testa igen :: out simulated renewals succeeded
+@solution
+sudo certbot certificates
+sudo certbot renew --dry-run
+sudo ufw status
+sudo ufw allow 80/tcp
+sudo certbot renew --dry-run
+~~~
+? The certificate is renewed but visitors still see the old one. What is missing? ¦ Certifikatet är förnyat men besökarna ser ändå det gamla. Vad saknas?
+- A new domain ¦ En ny domän
++ Nginx must be reloaded, use --deploy-hook ¦ Nginx måste laddas om, använd --deploy-hook
+= The certificate is read when the service starts or is reloaded. ¦ Certifikatet läses när tjänsten startar eller laddas om.
+## access-log-analysis | What the access log tells ¦ Vad åtkomstloggen berättar
+~~~sh Something is loading the server heavily. (address, status, seconds, path) ¦ Något belastar servern hårt. (adress, status, sekunder, sökväg)
+@file /home/student/access.log
+10.0.0.4 200 0.03 /
+203.0.113.8 200 2.90 /search?q=a
+203.0.113.8 200 3.10 /search?q=b
+10.0.0.7 500 0.20 /cart
+203.0.113.8 200 3.00 /search?q=c
+10.0.0.4 200 0.05 /style.css
+@goal Requests per address, most first ¦ Anrop per adress, flest först :: out 3 203.0.113.8
+@goal The number of 5xx answers: `awk '$2>=500' access.log | wc -l` ¦ Antal svar med 5xx: `awk '$2>=500' access.log | wc -l` :: only 1
+@goal Total seconds per address: `awk '{t[$1]+=$3} END {for (a in t) print t[a], a}' access.log` ¦ Totala sekunder per adress: `awk '{t[$1]+=$3} END {for (a in t) print t[a], a}' access.log` :: out 9 203.0.113.8
+@solution
+awk '{print $1}' access.log | sort | uniq -c | sort -rn
+awk '$2>=500' access.log | wc -l
+awk '{t[$1]+=$3} END {for (a in t) print t[a], a}' access.log
+~~~
+? Three requests, but nine seconds of work. What do you do? ¦ Tre anrop, men nio sekunders arbete. Vad gör du?
+- Buy a bigger server ¦ Köper en större server
++ Limit how often one address may search, and make the search faster ¦ Begränsar hur ofta en adress får söka, och gör sökningen snabbare
+= `limit_req` in Nginx sets the limit. ¦ `limit_req` i Nginx sätter gränsen.
+## load-balancing | Share the load ¦ Dela på lasten
+```
+upstream app {
+  least_conn;
+  server 10.0.0.11:3000 max_fails=3 fail_timeout=10s;
+  server 10.0.0.12:3000 max_fails=3 fail_timeout=10s;
+  server 10.0.0.13:3000 backup;
+}
+```
+~~~fill Read the block. ¦ Läs blocket.
+Which address is only used when the others are down? ¦ Vilken adress används bara när de andra är nere? = 10.0.0.13|10.0.0.13:3000
+Which word chooses the one with the fewest connections? ¦ Vilket ord väljer den med minst antal anslutningar? = least_conn
+~~~
+~~~calc
+Two servers can each take 400 requests per second. How many can you promise if one must be able to stop? ¦ Två servrar klarar 400 anrop per sekund var. Hur många kan du lova om en ska kunna stanna? = 400 ± 0
+~~~
+? Users are signed out now and then after you have added server number two. Why? ¦ Användare loggas ut då och då efter att du har lagt till server nummer två. Varför?
+- The network is slow ¦ Nätet är segt
++ The session is saved in one server's memory ¦ Sessionen sparas i en servers minne
+= Save sessions in a common place, such as Redis or the database. ¦ Spara sessioner på en gemensam plats, som Redis eller databasen.
+## caching-and-headers | Cache and security headers ¦ Cache och säkerhetshuvuden
+| Header | Does | ¦ | Huvud | Gör |
+| `Cache-Control: max-age=31536000` | the browser saves for one year | ¦ | `Cache-Control: max-age=31536000` | webbläsaren sparar i ett år |
+| `Cache-Control: no-store` | never save, for personal pages | ¦ | `Cache-Control: no-store` | spara aldrig, för personliga sidor |
+| `Strict-Transport-Security` | only HTTPS from now on | ¦ | `Strict-Transport-Security` | bara HTTPS från och med nu |
+| `Content-Security-Policy` | which scripts may run | ¦ | `Content-Security-Policy` | vilka skript som får köras |
+| `X-Content-Type-Options: nosniff` | do not guess the file type | ¦ | `X-Content-Type-Options: nosniff` | gissa inte filtypen |
+~~~sort One year | Never | A short time ¦ Ett år | Aldrig | En kort stund
+logo.8f3a2c.png, with a fingerprint in its name ¦ logo.8f3a2c.png, med ett fingeravtryck i namnet = 1
+The page "My account" ¦ Sidan "Mitt konto" = 2
+The start page with news ¦ Startsidan med nyheter = 3
+~~~
+? Everyone sees Kim's account page. What had been done wrong? ¦ Alla ser Kims kontosida. Vad hade gjorts fel?
+- Kim's password was weak ¦ Kims lösenord var svagt
++ A personal page was saved in a shared cache ¦ En personlig sida sparades i en delad cache
+= Always begin with no-store, and open up for what is really public. ¦ Börja alltid med no-store, och öppna för det som verkligen är publikt.
+## deploy-without-stop | Release without a stop ¦ Släpp nytt utan avbrott
+~~~order Releases with links ¦ Versioner med länkar
+Copy the new version to /srv/app/releases/42 ¦ Kopiera den nya versionen till /srv/app/releases/42
+Install what it needs there ¦ Installera det den behöver där
+Test it on another port ¦ Testa den på en annan port
+Move the link current to 42 ¦ Flytta länken current till 42
+Reload the service ¦ Ladda om tjänsten
+Check the health page ¦ Kontrollera hälsosidan
+Delete all but the last five versions ¦ Ta bort alla utom de fem senaste versionerna
+~~~
+~~~sh Version 42 has an error. Go back to 41. ¦ Version 42 har ett fel. Gå tillbaka till 41.
+@cmd readlink /srv/app/current
+releases/42
+@cmd curl -s localhost/health
+{"status":"error"}
+@rootcmd ln -sfn releases/41 /srv/app/current
+@rootcmd systemctl reload app
+@cmd curl -s localhost/health | after ln -sfn releases/41
+{"status":"ok","version":41}
+@goal See what is running: `readlink /srv/app/current` ¦ Se vad som körs: `readlink /srv/app/current` :: out releases/42
+@goal Move the link: `sudo ln -sfn releases/41 /srv/app/current` ¦ Flytta länken: `sudo ln -sfn releases/41 /srv/app/current` :: ran ln -sfn releases/41
+@goal Reload `app` and check with `curl -s localhost/health` ¦ Ladda om `app` och kontrollera med `curl -s localhost/health` :: out "version":41
+@solution
+readlink /srv/app/current
+sudo ln -sfn releases/41 /srv/app/current
+sudo systemctl reload app
+curl -s localhost/health
+~~~
+? What can make it impossible to go back? ¦ Vad kan göra det omöjligt att gå tillbaka?
+- The link ¦ Länken
++ A change in the database that the old version does not understand ¦ En ändring i databasen som den gamla versionen inte förstår
+= Change the database in two steps: first add, and only later remove. ¦ Ändra databasen i två steg: först lägga till, och först senare ta bort.
++++ Services behind the scenes ¦ Tjänster bakom kulisserna
+## postgres-basics | Look after PostgreSQL ¦ Sköt PostgreSQL
+~~~sh Create a user and a database for the shop. ¦ Skapa en användare och en databas för butiken.
+@rootcmd -u postgres createuser shop
+@rootcmd -u postgres createdb -O shop shop | after createuser shop
+@rootcmd -u postgres psql -l | after createdb
+   Name    |  Owner
+-----------+----------
+ postgres  | postgres
+ shop      | shop
+@goal `sudo -u postgres createuser shop` ¦ `sudo -u postgres createuser shop` :: ran createuser shop
+@goal The database `shop` with owner `shop`: `sudo -u postgres createdb -O shop shop` ¦ Databasen `shop` med ägaren `shop`: `sudo -u postgres createdb -O shop shop` :: ran createdb -O shop shop
+@goal List the databases: `sudo -u postgres psql -l` ¦ Lista databaserna: `sudo -u postgres psql -l` :: out shop      | shop
+@solution
+sudo -u postgres createuser shop
+sudo -u postgres createdb -O shop shop
+sudo -u postgres psql -l
+~~~
+? Why its own user and not postgres? ¦ Varför en egen användare och inte postgres?
+- It is quicker ¦ Det är snabbare
++ If the shop is broken into, only its own database is reached ¦ Om butiken får intrång nås bara dess egen databas
+= One user per application. ¦ En användare per applikation.
+## database-backup | Back up a database ¦ Säkerhetskopiera en databas
+Never copy the files of a running database. Use its own tool, and check the result. ¦ Kopiera aldrig filerna för en databas som är i gång. Använd dess eget verktyg, och kontrollera resultatet.
+~~~sh Take a copy and check that it can be restored. ¦ Ta en kopia och kontrollera att den går att återställa.
+@cmd pg_dump -Fc -f shop\.dump shop
+@cmd ls -lh shop\.dump | after pg_dump
+-rw-r--r-- student 48M shop.dump
+@cmd createdb shop_test
+@cmd pg_restore -d shop_test shop\.dump | after createdb shop_test
+@cmd psql -d shop_test -c "?select count\(\*\) from orders;?"? | after pg_restore
+ count
+-------
+ 18204
+@goal `pg_dump -Fc -f shop.dump shop` ¦ `pg_dump -Fc -f shop.dump shop` :: ran pg_dump
+@goal Restore to a test database: `createdb shop_test` and `pg_restore -d shop_test shop.dump` ¦ Återställ till en testdatabas: `createdb shop_test` och `pg_restore -d shop_test shop.dump` :: ran pg_restore -d shop_test
+@goal Count the orders: `psql -d shop_test -c "select count(*) from orders"` ¦ Räkna ordrarna: `psql -d shop_test -c "select count(*) from orders"` :: out 18204
+@solution
+pg_dump -Fc -f shop.dump shop
+createdb shop_test
+pg_restore -d shop_test shop.dump
+psql -d shop_test -c "select count(*) from orders"
+~~~
+? The dump is taken at 02:00 and the disk breaks at 17:00. What is lost? ¦ Kopian tas kl. 02:00 och disken går sönder kl. 17:00. Vad förloras?
+- Nothing ¦ Inget
++ 15 hours of orders ¦ 15 timmars ordrar
+= Continuous archiving (WAL) lets you go back to any minute. ¦ Kontinuerlig arkivering (WAL) låter dig gå tillbaka till valfri minut.
+## redis-basics | Redis: fast and in memory ¦ Redis: snabbt och i minnet
+Redis keeps data in memory: cache, sessions, queues. Set a limit (`maxmemory`) and what should be thrown out first (`maxmemory-policy`). ¦ Redis håller data i minnet: cache, sessioner, köer. Sätt en gräns (`maxmemory`) och vad som ska kastas först (`maxmemory-policy`).
+~~~sh Is Redis full? ¦ Är Redis fullt?
+@cmd redis-cli ping
+PONG
+@cmd redis-cli info memory
+used_memory_human:1.98G
+maxmemory_human:2.00G
+maxmemory_policy:noeviction
+@cmd redis-cli config set maxmemory-policy allkeys-lru
+OK
+@goal Is it alive? `redis-cli ping` ¦ Lever det? `redis-cli ping` :: only PONG
+@goal See the memory: `redis-cli info memory` ¦ Se minnet: `redis-cli info memory` :: out noeviction
+@goal It is only a cache. Let the least recently used be thrown out: `redis-cli config set maxmemory-policy allkeys-lru` ¦ Det är bara en cache. Låt det som inte använts på längst tid kastas: `redis-cli config set maxmemory-policy allkeys-lru` :: ran allkeys-lru
+@solution
+redis-cli ping
+redis-cli info memory
+redis-cli config set maxmemory-policy allkeys-lru
+~~~
+? When would allkeys-lru be wrong? ¦ När vore allkeys-lru fel?
+- Never ¦ Aldrig
++ If Redis holds a queue of jobs that must not disappear ¦ Om Redis håller en kö med jobb som inte får försvinna
+= Never mix cache and important data in the same Redis. ¦ Blanda aldrig cache och viktig data i samma Redis.
+## own-dns-server | Your own DNS server ¦ En egen DNS-server
+| Record | Means | ¦ | Post | Betyder |
+| A, AAAA | name to IPv4, IPv6 | ¦ | A, AAAA | namn till IPv4, IPv6 |
+| CNAME | another name for a name | ¦ | CNAME | ett annat namn på ett namn |
+| MX | who receives e-mail | ¦ | MX | vem som tar emot mejl |
+| TXT | text, for example SPF | ¦ | TXT | text, till exempel SPF |
+| PTR | address to name | ¦ | PTR | adress till namn |
+~~~sh You have added `print1` but nobody finds it. ¦ Du har lagt till `print1` men ingen hittar den.
+@file /etc/bind/db.lab 0644 root
+lab. IN SOA ns.lab. admin.lab. ( 2026122801 3600 900 604800 300 )
+web1   IN A 10.0.0.11
+print1 IN A 10.0.0.40
+@cmd (?:sudo )?named-checkzone lab /etc/bind/db\.lab
+zone lab/IN: loaded serial 2026122801
+OK
+@cmd dig \+short SOA lab @ns2
+ns.lab. admin.lab. 2026122801 3600 900 604800 300
+@rootcmd rndc reload(?: lab)? | after 2026122901
+zone reload queued
+@goal Which number has the other server? `dig +short SOA lab @ns2` ¦ Vilket nummer har den andra servern? `dig +short SOA lab @ns2` :: out 2026122801
+@goal The number is the same, so ns2 does not fetch. Change it to 2026122901 ¦ Numret är detsamma, så ns2 hämtar inte. Ändra till 2026122901 :: has /etc/bind/db.lab 2026122901
+@goal Reload: `sudo rndc reload lab` ¦ Ladda om: `sudo rndc reload lab` :: ran rndc reload
+@solution
+dig +short SOA lab @ns2
+sudo sed -i 's/2026122801/2026122901/' /etc/bind/db.lab
+sudo rndc reload lab
+~~~
+? What is the serial number for? ¦ Vad är serienumret till för?
+- It counts visitors ¦ Det räknar besökare
++ It shows the other servers that something is new ¦ Det visar de andra servrarna att något är nytt
+= Date plus two digits is a common habit. ¦ Datum plus två siffror är en vanlig vana.
+## outgoing-mail | Let the server send e-mail ¦ Låt servern skicka mejl
+Do not run a mail server of your own just for alarms. Let Postfix send on through a mail provider (**relayhost**) on port 587. ¦ Kör inte en egen mejlserver bara för larm. Låt Postfix skicka vidare genom en mejlleverantör (**relayhost**) på port 587.
+~~~sh The alarms do not arrive. ¦ Larmen kommer inte fram.
+@cmd mailq
+A1B2C3  812 Tue Dec 29 02:31  root@training
+   (connect to mx.example.org[203.0.113.25]:25: Connection timed out)
+                               ops@example.org
+@cmd postconf relayhost
+relayhost =
+@rootcmd postconf -e '?relayhost ?= ?\[smtp\.example\.org\]:587'?
+@rootcmd systemctl reload postfix
+@rootcmd postqueue -f | after postconf -e
+@cmd mailq | after postqueue -f
+Mail queue is empty
+@goal See the queue: `mailq` ¦ Se kön: `mailq` :: out Connection timed out
+@goal Set the relay: `sudo postconf -e 'relayhost = [smtp.example.org]:587'` ¦ Sätt vidaresändning: `sudo postconf -e 'relayhost = [smtp.example.org]:587'` :: ran postconf -e
+@goal Reload postfix and send the queue: `sudo postqueue -f` ¦ Ladda om postfix och skicka kön: `sudo postqueue -f` :: ran postqueue -f
+@goal Is the queue empty? ¦ Är kön tom? :: out Mail queue is empty
+@solution
+mailq
+sudo postconf -e 'relayhost = [smtp.example.org]:587'
+sudo systemctl reload postfix
+sudo postqueue -f
+mailq
+~~~
+? E-mail from your own server lands in junk mail. What is often missing? ¦ Mejl från din egen server hamnar i skräpposten. Vad saknas ofta?
+- A nicer text ¦ En finare text
++ SPF, DKIM, and a PTR record that agrees ¦ SPF, DKIM och en PTR-post som stämmer
+= The receivers want to see that you may send for the domain. ¦ Mottagarna vill se att du får skicka för domänen.
+## samba-share | Share files with Windows ¦ Dela filer med Windows
+```
+[projects]
+  path = /srv/projects
+  valid users = @staff
+  read only = no
+  create mask = 0660
+  directory mask = 2770
+```
+~~~sh Kim can see the share but not write there. ¦ Kim ser utdelningen men kan inte skriva där.
+@cmd testparm -s
+[projects]
+	path = /srv/projects
+	read only = No
+	valid users = @staff
+@cmd id kim
+uid=1001(kim) gid=1001(kim) groups=1001(kim),50(staff)
+@cmd ls -ld /srv/projects
+drwxr-xr-x root staff 4096 /srv/projects
+@rootcmd chmod 2770 /srv/projects
+@cmd ls -ld /srv/projects | after chmod 2770
+drwxrws--- root staff 4096 /srv/projects
+@goal Is Samba's setting right? `testparm -s` ¦ Är Sambas inställning rätt? `testparm -s` :: out read only = No
+@goal Is Kim in the group? `id kim` ¦ Är Kim med i gruppen? `id kim` :: out 50(staff)
+@goal What does the folder say? `ls -ld /srv/projects` ¦ Vad säger mappen? `ls -ld /srv/projects` :: out drwxr-xr-x
+@goal Give the group the right to write (2770) and check ¦ Ge gruppen skrivrätt (2770) och kontrollera :: out drwxrws---
+@solution
+testparm -s
+id kim
+ls -ld /srv/projects
+sudo chmod 2770 /srv/projects
+ls -ld /srv/projects
+~~~
+? Two gates again. Which one applies? ¦ Två grindar igen. Vilken gäller?
+- Samba's ¦ Sambas
++ The strictest one ¦ Den strängaste
+= Both Samba and the file system must say yes. ¦ Både Samba och filsystemet måste säga ja.
+## queue-workers | Work in the background ¦ Arbete i bakgrunden
+The web page answers at once and puts heavy work in a queue. **Workers** take one job at a time. With systemd's template you can start as many as you want: `worker@1`, `worker@2`. ¦ Webbsidan svarar direkt och lägger tungt arbete i en kö. **Arbetare** tar ett jobb i taget. Med systemds mall startar du så många du vill: `worker@1`, `worker@2`.
+~~~sh The queue is growing. Start one more worker. ¦ Kön växer. Starta en arbetare till.
+@cmd redis-cli llen jobs
+1840
+@cmd systemctl list-units '?worker@\*'?
+worker@1.service loaded active running
+@rootcmd systemctl enable --now worker@2
+Created symlink worker@2.service
+@cmd systemctl list-units '?worker@\*'? | after enable --now worker@2
+worker@1.service loaded active running
+worker@2.service loaded active running
+@goal The length: `redis-cli llen jobs` ¦ Längden: `redis-cli llen jobs` :: only 1840
+@goal Which are running? `systemctl list-units 'worker@*'` ¦ Vilka körs? `systemctl list-units 'worker@*'` :: out worker@1
+@goal Start number two and check ¦ Starta nummer två och kontrollera :: out worker@2.service loaded active running
+@solution
+redis-cli llen jobs
+systemctl list-units 'worker@*'
+sudo systemctl enable --now worker@2
+systemctl list-units 'worker@*'
+~~~
+~~~calc
+1,840 jobs at 3 seconds each, and two workers. How many minutes, if nothing new comes in? ¦ 1 840 jobb à 3 sekunder och två arbetare. Hur många minuter, om inget nytt kommer in? = 46 ± 0 min
+~~~
+? A job is run twice since the worker crashed at the end. What must hold? ¦ Ett jobb körs två gånger eftersom arbetaren kraschade på slutet. Vad måste gälla?
+- Workers must never crash ¦ Arbetare får aldrig krascha
++ The job must be possible to run twice without harm ¦ Jobbet måste gå att köra två gånger utan skada
+= Check first whether the invoice has already been sent. ¦ Kontrollera först om fakturan redan är skickad.

@@ -28,6 +28,16 @@ Every page exists in English (`/first-program`) and Swedish (`/sv/first-program`
 - Code, variable names, program output and the answers of the practice terminal stay in English, as at work. Explanations, comments, goals and feedback are translated.
 - `python -X utf8 edu/test.py sv python` runs the Swedish exercises. Change both files when you change a lesson.
 
+## The large courses: `content/more/`
+
+Python, IT and Linux have about 250 lessons each. Apart from the core lessons above, their lessons are in `content/more/<course>-<level>-<number>.txt`, with both languages in the same file. `mix.py` splits them.
+
+- `English ¦ Svenska` on one line. A line without the sign is the same in both languages. Inside a line: `{{English¦Svenska}}`.
+- `+++ Module ¦ Modul` starts a group of lessons, and `## address | Title ¦ Titel` starts a lesson.
+- Exercises: `py` (Python), `sh` (terminal), `sort`, `calc`, `order` (put lines in order), `fill` (write a short answer), `do` (a task away from the screen), `drill`.
+- In a `sh` exercise, `@cmd` is a command with a fixed answer, `@fail` one that goes wrong, and `@rootcmd` one that needs sudo. `| after ...` makes the answer depend on an earlier command.
+- `bash edu/check.sh linux` tests one course in both languages at the same time. Do not change the address of a lesson that is online: the learner's progress is stored under it.
+
 ## Files
 
 - `content/<course>.md` the material. `build.py` reads it, and also brings in the older lessons from `../courses.py` where a line says `@old <course> <number> <address>`.

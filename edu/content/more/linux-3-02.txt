@@ -1,0 +1,304 @@
++++ Containers ¦ Containrar
+## first-container | Run a container ¦ Kör en container
+An **image** is the recipe with everything ready. A **container** is one running copy of it. `docker` and `podman` have the same commands. ¦ En **avbild** (image) är receptet med allt klart. En **container** är en körande kopia av den. `docker` och `podman` har samma kommandon.
+~~~sh Start a web server and look inside. ¦ Starta en webbserver och titta in.
+@cmd docker run -d --name web -p 8080:80 nginx(?::\S+)?
+f2a81c0d9e77
+@cmd docker ps | after docker run
+CONTAINER ID  IMAGE        STATUS         PORTS                 NAMES
+f2a81c0d9e77  nginx:1.27   Up 4 seconds   0.0.0.0:8080->80/tcp  web
+@cmd curl -sI localhost:8080 | after docker run
+HTTP/1.1 200 OK
+Server: nginx/1.27.3
+@cmd docker logs web | after docker run
+172.17.0.1 - "HEAD / HTTP/1.1" 200
+@goal Start: `docker run -d --name web -p 8080:80 nginx:1.27` ¦ Starta: `docker run -d --name web -p 8080:80 nginx:1.27` :: ran ^docker run
+@goal See it: `docker ps` ¦ Se den: `docker ps` :: out 0.0.0.0:8080->80/tcp
+@goal Test with `curl -sI localhost:8080` and read `docker logs web` ¦ Testa med `curl -sI localhost:8080` och läs `docker logs web` :: ran docker logs web
+@solution
+docker run -d --name web -p 8080:80 nginx:1.27
+docker ps
+curl -sI localhost:8080
+docker logs web
+~~~
+? In -p 8080:80, which one is on your computer? ¦ I -p 8080:80, vilken är på din dator?
++ 8080 ¦ 8080
+- 80 ¦ 80
+= Outside first, inside after the colon. ¦ Utsidan först, insidan efter kolonet.
+## write-a-dockerfile | Write a Dockerfile ¦ Skriv en Dockerfile
+Each line becomes a layer that is saved. Put what seldom changes at the top, then building goes quickly. ¦ Varje rad blir ett lager som sparas. Lägg det som sällan ändras överst, så går bygget fort.
+~~~order Put the lines in a good order. ¦ Sätt raderna i bra ordning.
+FROM python:3.13-slim ¦ FROM python:3.13-slim
+WORKDIR /app ¦ WORKDIR /app
+COPY requirements.txt . ¦ COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt ¦ RUN pip install --no-cache-dir -r requirements.txt
+COPY . . ¦ COPY . .
+USER 1000 ¦ USER 1000
+CMD ["python", "app.py"] ¦ CMD ["python", "app.py"]
+~~~
+? Why is requirements.txt copied separately, before the rest? ¦ Varför kopieras requirements.txt separat, före resten?
+- It is the largest file ¦ Det är den största filen
++ Then the installation is not repeated each time the code is changed ¦ Då görs inte installationen om varje gång koden ändras
+= A layer is only rebuilt if something above it has changed. ¦ Ett lager byggs bara om när något ovanför har ändrats.
+## volumes | Data that survives ¦ Data som överlever
+A container is thrown away. Anything to be kept goes in a **volume** or a mounted folder. ¦ En container kastas. Det som ska sparas läggs i en **volym** eller en monterad mapp.
+~~~sh Replace the database's container without losing the data. ¦ Byt databasens container utan att förlora datan.
+@cmd docker volume create dbdata
+dbdata
+@cmd docker run -d --name db -v dbdata:/var/lib/postgresql/data postgres:16 | after volume create
+91aa0c
+@cmd docker rm -f db | after docker run
+db
+@cmd docker run -d --name db -v dbdata:/var/lib/postgresql/data postgres:16 | after docker rm
+c07d11
+@cmd docker exec db psql -U postgres -c "?select count\(\*\) from orders"? | after docker rm -f db
+ count
+-------
+   512
+@goal Create the volume `dbdata` ¦ Skapa volymen `dbdata` :: ran volume create dbdata
+@goal Start: `docker run -d --name db -v dbdata:/var/lib/postgresql/data postgres:16` ¦ Starta: `docker run -d --name db -v dbdata:/var/lib/postgresql/data postgres:16` :: ran docker run .*-v dbdata
+@goal Throw it away (`docker rm -f db`) and start a new one with the same command ¦ Kasta den (`docker rm -f db`) och starta en ny med samma kommando :: ran docker rm -f db
+@goal Is the data still there? `docker exec db psql -U postgres -c "select count(*) from orders"` ¦ Finns datan kvar? `docker exec db psql -U postgres -c "select count(*) from orders"` :: out 512
+@solution
+docker volume create dbdata
+docker run -d --name db -v dbdata:/var/lib/postgresql/data postgres:16
+docker rm -f db
+docker run -d --name db -v dbdata:/var/lib/postgresql/data postgres:16
+docker exec db psql -U postgres -c "select count(*) from orders"
+~~~
+? Which command can delete the data for good? ¦ Vilket kommando kan radera datan för gott?
+- docker stop ¦ docker stop
++ docker volume prune -a ¦ docker volume prune -a
+= Take a backup of volumes too. ¦ Ta backup även av volymer.
+## container-networks | Containers that talk ¦ Containrar som pratar
+In the same network containers find each other by **name**. `localhost` inside a container is the container itself. ¦ I samma nät hittar containrar varandra med **namn**. `localhost` inuti en container är containern själv.
+~~~sh `app` cannot reach the database on `localhost:5432`. ¦ `app` når inte databasen på `localhost:5432`.
+@fail docker exec app nc -zv localhost 5432
+nc: connect to localhost port 5432 (tcp) failed: Connection refused
+@fail docker exec app nc -zv db 5432
+nc: getaddrinfo for host "db" port 5432: Name or service not known
+@cmd docker network create shop
+9f21
+@cmd docker network connect shop (?:app|db) | after network create shop
+@cmd docker exec app nc -zv db 5432 | after network connect shop db
+Connection to db 5432 port [tcp/postgresql] succeeded!
+@goal Create the network `shop` ¦ Skapa nätet `shop` :: ran network create shop
+@goal Connect `app` and `db` with `docker network connect shop …` ¦ Anslut `app` och `db` med `docker network connect shop …` :: ran network connect shop app
+@goal Test with the name: `docker exec app nc -zv db 5432` ¦ Testa med namnet: `docker exec app nc -zv db 5432` :: out succeeded
+@solution
+docker network create shop
+docker network connect shop app
+docker network connect shop db
+docker exec app nc -zv db 5432
+~~~
+? Does the database need -p 5432:5432 for the application to reach it? ¦ Behöver databasen -p 5432:5432 för att applikationen ska nå den?
+- Yes ¦ Ja
++ No, only if something outside should reach it ¦ Nej, bara om något utanför ska nå den
+= Docker's `-p` can also go past ufw. Do not open more than needed. ¦ Dockers `-p` kan dessutom gå förbi ufw. Öppna inte mer än nödvändigt.
+## docker-compose | Everything in one file ¦ Allt i en fil
+```
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      DB_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: pg_isready -U postgres
+      interval: 5s
+volumes:
+  dbdata:
+```
+~~~fill Read the file. ¦ Läs filen.
+Which name does the app use to reach the database? ¦ Vilket namn använder appen för att nå databasen? = db
+Which command starts everything in the background? ¦ Vilket kommando startar allt i bakgrunden? = docker compose up -d|docker-compose up -d
+What is the volume called? ¦ Vad heter volymen? = dbdata
+~~~
+? What does docker compose down -v do? ¦ Vad gör docker compose down -v?
+- Shows more text ¦ Visar mer text
++ Stops everything **and deletes the volumes** ¦ Stoppar allt **och raderar volymerna**
+= Without -v, the data remains. ¦ Utan -v finns datan kvar.
+## slim-images | Small and safe images ¦ Små och säkra avbilder
+Less content gives fewer holes. **Multi-stage** builds use one image for building and only move the result to a small one. ¦ Mindre innehåll ger färre hål. **Flerstegsbyggen** använder en avbild för att bygga och flyttar bara resultatet till en liten.
+```
+FROM golang:1.23 AS build
+WORKDIR /src
+COPY . .
+RUN CGO_ENABLED=0 go build -o /app
+
+FROM gcr.io/distroless/static
+COPY --from=build /app /app
+USER nonroot
+ENTRYPOINT ["/app"]
+```
+~~~sort Good | Bad ¦ Bra | Dåligt
+postgres:16.4 ¦ postgres:16.4 = 1
+postgres:latest in operation ¦ postgres:latest i drift = 2
+COPY .env . ¦ COPY .env . = 2
+A .dockerignore with .git and .env ¦ En .dockerignore med .git och .env = 1
+USER 1000 ¦ USER 1000 = 1
+~~~
+? You deleted a password in a later line of the Dockerfile. Is it gone? ¦ Du tog bort ett lösenord på en senare rad i Dockerfile. Är det borta?
+- Yes ¦ Ja
++ No, it is still in the earlier layer ¦ Nej, det finns kvar i det tidigare lagret
+= Change the password. It is no longer a secret. ¦ Byt lösenordet. Det är inte längre hemligt.
+## container-debugging | When the container dies at once ¦ När containern dör direkt
+~~~sh `api` starts and stops again and again. ¦ `api` startar och stannar om och om igen.
+@cmd docker ps -a
+CONTAINER ID  IMAGE     STATUS                        NAMES
+aa01          api:2.3   Restarting (1) 5 seconds ago  api
+bb02          redis:7   Up 3 days                     cache
+@cmd docker logs(?: --tail \d+)? api
+KeyError: 'DB_HOST'
+@cmd docker inspect -f '?\{\{\.Config\.Env\}\}'? api
+[PATH=/usr/local/bin DB_HOTS=db]
+@goal See the status, also of stopped ones: `docker ps -a` ¦ Se läget, även för stoppade: `docker ps -a` :: out Restarting (1)
+@goal Read the log ¦ Läs loggen :: out KeyError
+@goal Which variables did it get? `docker inspect -f '{{.Config.Env}}' api` ¦ Vilka variabler fick den? `docker inspect -f '{{.Config.Env}}' api` :: out DB_HOTS
+@solution
+docker ps -a
+docker logs api
+docker inspect -f '{{.Config.Env}}' api
+~~~
+? What was wrong? ¦ Vad var fel?
+- The database ¦ Databasen
++ A spelling mistake in the variable's name ¦ Ett stavfel i variabelns namn
+= STATUS, logs, settings: always in that order. ¦ STATUS, loggar, inställningar: alltid i den ordningen.
++++ Watch over systems ¦ Övervaka system
+## logrotate | Logs that do not fill the disk ¦ Loggar som inte fyller disken
+```
+/var/log/app/*.log {
+  daily
+  rotate 14
+  compress
+  delaycompress
+  missingok
+  notifempty
+  copytruncate
+}
+```
+~~~fill Which word? ¦ Vilket ord?
+Keep 14 old ones ¦ Behåll 14 gamla = rotate 14
+Do not complain if the file is missing ¦ Klaga inte om filen saknas = missingok
+Copy and empty the file, for programs that cannot open a new one ¦ Kopiera och töm filen, för program som inte kan öppna en ny = copytruncate
+~~~
+~~~calc
+The log grows by 600 MB a day and is compressed to 5 percent. How many GB do 14 days take, approximately, if all are compressed? ¦ Loggen växer med 600 MB per dag och komprimeras till 5 procent. Hur många GB tar 14 dagar ungefär, om alla är komprimerade? = 0.42 ± 0.02 GB
+~~~
+? How do you test a new rule without waiting a day? ¦ Hur testar du en ny regel utan att vänta ett dygn?
++ logrotate -d file, which only tells what it would do ¦ logrotate -d fil, som bara berättar vad den skulle göra
+- Change the clock ¦ Ändra klockan
+= `-f` forces a real rotation. ¦ `-f` tvingar fram en riktig rotation.
+## load-average | Understand the load ¦ Förstå belastningen
+Load average is the number of processes that run **or wait**, on average over 1, 5 and 15 minutes. Compare with the number of cores. ¦ Belastningen (load average) är antalet processer som körs **eller väntar**, i snitt under 1, 5 och 15 minuter. Jämför med antalet kärnor.
+~~~sort Calm | Under heavy pressure | It is getting better ¦ Lugnt | Hårt pressad | På väg att bli bättre
+4 cores, load 0.8 0.9 0.7 ¦ 4 kärnor, belastning 0.8 0.9 0.7 = 1
+4 cores, load 16.2 15.8 14.9 ¦ 4 kärnor, belastning 16.2 15.8 14.9 = 2
+4 cores, load 2.1 9.5 14.0 ¦ 4 kärnor, belastning 2.1 9.5 14.0 = 3
+64 cores, load 20 21 20 ¦ 64 kärnor, belastning 20 21 20 = 1
+~~~
+? The load is 12 on 4 cores but the processor is 5 percent used. How is it possible? ¦ Belastningen är 12 på 4 kärnor men processorn används till 5 procent. Hur är det möjligt?
+- top is wrong ¦ top har fel
++ They are waiting for the disk or network storage ¦ De väntar på disken eller nätverkslagringen
+= Linux also counts processes in state D. ¦ Linux räknar även processer i läge D.
+## memory-in-depth | Where does the memory go? ¦ Vart tar minnet vägen?
+~~~sh The server slows down every afternoon. Follow the memory of `api` (time, MB). ¦ Servern blir seg varje eftermiddag. Följ minnet för `api` (tid, MB).
+@file /home/student/mem.log
+08:00 310
+10:00 540
+12:00 770
+14:00 1000
+16:00 1230
+@cmd (?:sudo )?dmesg(?: -T)?
+[Tue Dec 29 17:58:02] Out of memory: Killed process 1200 (api) total-vm:2410000kB
+[Tue Dec 29 18:00:00] eth0: link is up
+@goal Growth per hour: `awk 'NR==1{a=$2} END{print ($2-a)/8}' mem.log` ¦ Ökning per timme: `awk 'NR==1{a=$2} END{print ($2-a)/8}' mem.log` :: only 115
+@goal What did the kernel say? `dmesg -T | grep -i "out of memory"` ¦ Vad sa kärnan? `dmesg -T | grep -i "out of memory"` :: out Killed process 1200
+@solution
+awk 'NR==1{a=$2} END{print ($2-a)/8}' mem.log
+dmesg -T | grep -i "out of memory"
+~~~
+? The memory grows evenly and never goes down. What is it called? ¦ Minnet växer jämnt och går aldrig ner. Vad kallas det?
+- A cache ¦ En cache
++ A memory leak ¦ En minnesläcka
+= A nightly restart hides it. Let the developers find the cause meanwhile. ¦ En nattlig omstart döljer den. Låt utvecklarna hitta orsaken under tiden.
+## disk-latency | Is it the disk? ¦ Är det disken?
+~~~sh Look at how long the disk makes others wait. ¦ Titta på hur länge disken låter andra vänta.
+@cmd iostat -x(?: \d+)*
+Device  r/s   w/s   r_await  w_await  aqu-sz  %util
+sda     12    8     0.4      0.6      0.01    2.1
+sdb     210   890   38.2     95.7     92.10   99.8
+@rootcmd iotop -o -b -n ?1
+  PID USER      DISK READ  DISK WRITE  COMMAND
+ 5120 root      1.2 M/s    88.4 M/s    rsync --archive /data /backup
+@goal `iostat -x` ¦ `iostat -x` :: out 99.8
+@goal Who writes? `sudo iotop -o -b -n 1` ¦ Vem skriver? `sudo iotop -o -b -n 1` :: out rsync
+@solution
+iostat -x
+sudo iotop -o -b -n 1
+~~~
+? The backup is needed. What do you do? ¦ Backupen behövs. Vad gör du?
+- Delete it ¦ Tar bort den
++ Run it at night with ionice -c 3 or rsync --bwlimit ¦ Kör den på natten med ionice -c 3 eller rsync --bwlimit
+= Await of a few ms is good for an SSD. Almost 100 is like syrup. ¦ Await på några få ms är bra för en SSD. Nästan 100 är som sirap.
+## prometheus-basics | Collect measurements ¦ Samla mätvärden
+**Prometheus** fetches numbers from each server every 15 seconds. **node_exporter** shows the numbers, **Grafana** draws them, **Alertmanager** wakes you. ¦ **Prometheus** hämtar tal från varje server var 15:e sekund. **node_exporter** visar talen, **Grafana** ritar dem, **Alertmanager** väcker dig.
+~~~sh See what is measured, and how full the disk is. ¦ Se vad som mäts, och hur full disken är.
+@cmd curl -s (?:http://)?localhost:9100/metrics
+node_load1 0.42
+node_filesystem_size_bytes{mountpoint="/"} 40000000000
+node_filesystem_avail_bytes{mountpoint="/"} 6000000000
+node_memory_MemAvailable_bytes 4400000000
+@goal Show the lines about the file system: `curl -s localhost:9100/metrics | grep filesystem` ¦ Visa raderna om filsystemet: `curl -s localhost:9100/metrics | grep filesystem` :: only node_filesystem_size_bytes{mountpoint="/"} 40000000000|node_filesystem_avail_bytes{mountpoint="/"} 6000000000
+@solution
+curl -s localhost:9100/metrics | grep filesystem
+~~~
+~~~calc
+How many percent of the disk are free? ¦ Hur många procent av disken är lediga? = 15 ± 0 %
+~~~
+? Alarm at 90 percent full, or "full within 4 hours at this speed"? ¦ Larm vid 90 procent fullt, eller "fullt inom 4 timmar i den här farten"?
+- 90 percent, it is simplest ¦ 90 procent, det är enklast
++ The forecast, since it says whether it is urgent ¦ Prognosen, eftersom den säger om det är bråttom
+= `predict_linear()` does the calculation in Prometheus. ¦ `predict_linear()` gör beräkningen i Prometheus.
+## central-logs | All logs in one place ¦ Alla loggar på ett ställe
+When something happens on eight servers you do not want to sign in to eight. **rsyslog**, **Loki** or **Elastic** collect everything, and the time must be the same everywhere (chrony). ¦ När något händer på åtta servrar vill du inte logga in på åtta. **rsyslog**, **Loki** eller **Elastic** samlar allt, och tiden måste vara lika överallt (chrony).
+~~~sh Follow the request `r-77` through all the servers. ¦ Följ anropet `r-77` genom alla servrar.
+@file /srv/logs/web1.log
+10:00:01.100 r-76 GET /cart 200
+10:00:01.200 r-77 GET /pay
+10:00:04.900 r-77 504 timeout
+@file /srv/logs/app1.log
+10:00:01.250 r-77 start payment
+10:00:01.300 r-77 ask db1
+@file /srv/logs/db1.log
+10:00:01.310 r-77 waiting for lock on orders
+10:00:31.000 r-77 lock released
+@goal All lines, sorted by time and without file names: `grep -h r-77 /srv/logs/*.log | sort` ¦ Alla rader, sorterade efter tid och utan filnamn: `grep -h r-77 /srv/logs/*.log | sort` :: ran grep -h
+@goal Write the name of the server where it got stuck in `answer.txt` ¦ Skriv namnet på servern där det fastnade i `answer.txt` :: is answer.txt db1
+@solution
+grep -h r-77 /srv/logs/*.log | sort
+echo db1 > answer.txt
+~~~
+? What makes it possible to follow one request? ¦ Vad gör det möjligt att följa ett anrop?
+- Luck ¦ Tur
++ That the same number is sent along and written in all logs ¦ Att samma nummer skickas med och skrivs i alla loggar
+= Let Nginx create a number, and let all services write it. ¦ Låt Nginx skapa ett nummer, och låt alla tjänster skriva det.
+## health-checks | A health page that tells the truth ¦ En hälsosida som talar sanning
+| Question | For | ¦ | Fråga | Till för |
+| Am I alive? (`/live`) | restart if no | ¦ | Lever jag? (`/live`) | starta om vid nej |
+| Can I receive visitors? (`/ready`) | take out of the load balancing if no | ¦ | Kan jag ta emot besökare? (`/ready`) | ta ur lastbalanseringen vid nej |
+~~~sort /live | /ready ¦ /live | /ready
+The program has got stuck in an endless loop ¦ Programmet har fastnat i en evig loop = 1
+The database is not reachable right now ¦ Databasen nås inte just nu = 2
+The cache is still being filled after start ¦ Cachen fylls fortfarande efter start = 2
+~~~
+? Why should /live not check the database? ¦ Varför ska /live inte kontrollera databasen?
+- It takes too long to write ¦ Det tar för lång tid att skriva
++ If the database is down all the servers are restarted, and it becomes worse ¦ Om databasen ligger nere startas alla servrar om, och det blir värre
+= A restart does not help against someone else's fault. ¦ En omstart hjälper inte mot någon annans fel.

@@ -1,0 +1,306 @@
++++ Difficult troubleshooting ¦ Svår felsökning
+## boot-process | When it does not start ¦ När den inte startar
+~~~order From power on to sign-in ¦ Från ström till inloggning
+UEFI finds the boot disk ¦ UEFI hittar startdisken
+GRUB shows the menu and loads the kernel ¦ GRUB visar menyn och laddar kärnan
+The kernel starts with initramfs ¦ Kärnan startar med initramfs
+The root file system is mounted ¦ Rotfilsystemet monteras
+systemd starts as process 1 ¦ systemd startar som process 1
+Services start ¦ Tjänster startar
+The sign-in prompt is shown ¦ Inloggningen visas
+~~~
+~~~sort GRUB | initramfs or disk | systemd ¦ GRUB | initramfs eller disk | systemd
+"error: no such partition" ¦ "error: no such partition" = 1
+"Unable to mount root fs" ¦ "Unable to mount root fs" = 2
+"Dependency failed for /data. You are in emergency mode" ¦ "Dependency failed for /data. You are in emergency mode" = 3
+~~~
+? It stopped working right after a kernel update. The quickest way up? ¦ Det slutade fungera precis efter en uppdatering av kärnan. Snabbaste vägen upp?
+- Reinstall ¦ Installera om
++ Choose the previous kernel in the GRUB menu ¦ Välj den tidigare kärnan i GRUB-menyn
+= That is why old kernels are kept. ¦ Därför sparas gamla kärnor.
+## rescue-mode | Rescue a system ¦ Rädda ett system
+Emergency mode: the root disk is mounted read-only. Make it writable, correct and restart. ¦ Nödläge: rotdisken är monterad för bara läsning. Gör den skrivbar, rätta och starta om.
+~~~sh You are in emergency mode. "Dependency failed for /data". ¦ Du är i nödläge. "Dependency failed for /data".
+@file /etc/fstab 0644 root
+UUID=aaaa-1111 / ext4 defaults 0 1
+UUID=dead-0000 /data ext4 defaults 0 2
+@cmd (?:sudo )?blkid
+/dev/sda2: UUID="aaaa-1111" TYPE="ext4"
+/dev/sdb1: UUID="bbbb-2222" TYPE="ext4"
+@rootcmd mount -o remount,rw /
+@rootcmd mount -a | after remount,rw
+@goal Compare `cat /etc/fstab` with `blkid` ¦ Jämför `cat /etc/fstab` med `blkid` :: out bbbb-2222
+@goal Make the disk writable: `sudo mount -o remount,rw /` ¦ Gör disken skrivbar: `sudo mount -o remount,rw /` :: ran remount,rw
+@goal Correct the UUID ¦ Rätta UUID :: has /etc/fstab UUID=bbbb-2222 /data
+@goal Test with `sudo mount -a` ¦ Testa med `sudo mount -a` :: ran mount -a
+@solution
+cat /etc/fstab
+blkid
+sudo mount -o remount,rw /
+sudo sed -i 's/dead-0000/bbbb-2222/' /etc/fstab
+sudo mount -a
+~~~
+? What would have prevented the stop? ¦ Vad hade förhindrat stoppet?
+- A larger disk ¦ En större disk
++ The option nofail, and mount -a after the change ¦ Valet nofail, och mount -a efter ändringen
+= /data was not needed for the server to start. ¦ /data behövdes inte för att servern skulle starta.
+## strace | See what a program asks for ¦ Se vad ett program frågar efter
+`strace` shows each question from a program to the kernel. Gold when the error message says nothing. ¦ `strace` visar varje fråga från ett program till kärnan. Guld när felmeddelandet inte säger något.
+~~~sh The program only says "Error 5". ¦ Programmet säger bara "Error 5".
+@cmd report-tool
+Error 5
+@cmd strace -f -e (?:trace=)?(?:openat|file|%file) report-tool(?: 2>&1)?
+openat(AT_FDCWD, "/etc/report/report.conf", O_RDONLY) = 3
+openat(AT_FDCWD, "/var/lib/report/template.odt", O_RDONLY) = -1 ENOENT (No such file or directory)
+write(1, "Error 5\n", 8) = 8
+@goal Run it: `report-tool` ¦ Kör det: `report-tool` :: out Error 5
+@goal Look at which files it opens: `strace -f -e openat report-tool` ¦ Se vilka filer det öppnar: `strace -f -e openat report-tool` :: out ENOENT
+@goal Write the missing file's path in `answer.txt` ¦ Skriv den saknade filens sökväg i `answer.txt` :: has answer.txt /var/lib/report/template.odt
+@solution
+report-tool
+strace -f -e openat report-tool
+echo /var/lib/report/template.odt > answer.txt
+~~~
+? What do you have to be careful with? ¦ Vad ska du vara försiktig med?
+- It deletes files ¦ Det raderar filer
++ It makes the program much slower, and shows passwords that are read ¦ Det gör programmet mycket långsammare, och visar lösenord som läses
+= Do not leave it on in operation. ¦ Lämna det inte på i drift.
+## lsof | Who uses the file or port? ¦ Vem använder filen eller porten?
+~~~sh The service does not start: "Address already in use" (port 8080). ¦ Tjänsten startar inte: "Address already in use" (port 8080).
+@rootcmd lsof -i :8080
+COMMAND  PID  USER     TYPE  NAME
+python3  5521 student  IPv4  *:8080 (LISTEN)
+@cmd ps -fp 5521
+UID      PID   STIME CMD
+student  5521  Dec24 python3 -m http.server 8080
+@cmd kill 5521
+@rootcmd systemctl start app | after kill 5521
+@cmd systemctl is-active app | after systemctl start app
+active
+@goal Who has the port? `sudo lsof -i :8080` ¦ Vem har porten? `sudo lsof -i :8080` :: out 5521
+@goal What is it? `ps -fp 5521` ¦ Vad är det? `ps -fp 5521` :: out http.server
+@goal A forgotten test. Stop it, start `app` and check with `systemctl is-active app` ¦ Ett bortglömt test. Stoppa det, starta `app` och kontrollera med `systemctl is-active app` :: only active
+@solution
+sudo lsof -i :8080
+ps -fp 5521
+kill 5521
+sudo systemctl start app
+systemctl is-active app
+~~~
+? The forgotten server shared a folder with the whole network since Christmas Eve. What more do you do? ¦ Den bortglömda servern delade ut en mapp till hela nätet sedan julafton. Vad mer gör du?
+- Nothing, it is off ¦ Inget, den är av
++ Find out what was in the folder and who fetched it ¦ Tar reda på vad som låg i mappen och vem som hämtade det
+= Troubleshooting sometimes becomes a security matter. ¦ Felsökning blir ibland en säkerhetsfråga.
+## kernel-messages | What the kernel says ¦ Vad kärnan säger
+~~~sh Files are damaged now and then. Ask the kernel. ¦ Filer blir skadade då och då. Fråga kärnan.
+@cmd (?:sudo )?dmesg -T --level=err,warn|(?:sudo )?dmesg -T(?: --level=\S+)?
+[Tue Dec 29 03:11:07] ata3.00: failed command: READ FPDMA QUEUED
+[Tue Dec 29 03:11:07] I/O error, dev sdc, sector 81920321
+[Tue Dec 29 03:11:09] EXT4-fs warning (device sdc1): reading directory
+@rootcmd smartctl -H /dev/sdc
+SMART overall-health self-assessment test result: FAILED!
+Drive failure expected in less than 24 hours. SAVE ALL DATA.
+@goal Errors and warnings: `sudo dmesg -T --level=err,warn` ¦ Fel och varningar: `sudo dmesg -T --level=err,warn` :: out I/O error, dev sdc
+@goal The disk's own opinion: `sudo smartctl -H /dev/sdc` ¦ Diskens egen åsikt: `sudo smartctl -H /dev/sdc` :: out FAILED!
+@solution
+sudo dmesg -T --level=err,warn
+sudo smartctl -H /dev/sdc
+~~~
+? What do you do **not** do? ¦ Vad gör du **inte**?
+- Copy the data ¦ Kopierar datan
++ Run fsck on the dying disk ¦ Kör fsck på den döende disken
+= Copy with `ddrescue` first, and repair the copy. ¦ Kopiera med `ddrescue` först, och reparera kopian.
+## intermittent-faults | Faults that come and go ¦ Fel som kommer och går
+Make the fault visible: collect numbers all the time, and compare the moments when it happens with the others. ¦ Gör felet synligt: samla siffror hela tiden, och jämför stunderna när det händer med de andra.
+~~~sh The site is slow "sometimes". (time, seconds, backup running) ¦ Webbplatsen är seg "ibland". (tid, sekunder, backup pågår)
+@file /home/student/samples.txt
+09:00 0.2 no
+09:05 3.1 yes
+09:10 2.9 yes
+09:15 0.3 no
+09:20 0.2 no
+10:05 3.4 yes
+@goal Average when the backup runs: `awk '$3=="yes" {s+=$2; n++} END {print s/n}' samples.txt` ¦ Snitt när backupen pågår: `awk '$3=="yes" {s+=$2; n++} END {print s/n}' samples.txt` :: out 3.13
+@goal The average for the others ¦ Snittet för de andra :: out 0.233
+@solution
+awk '$3=="yes" {s+=$2; n++} END {print s/n}' samples.txt
+awk '$3=="no" {s+=$2; n++} END {print s/n}' samples.txt
+~~~
+? Is it proven that the backup is the cause? ¦ Är det bevisat att backupen är orsaken?
+- Yes ¦ Ja
++ Not quite. Pause it for a day and see whether the fault disappears ¦ Inte riktigt. Pausa den en dag och se om felet försvinner
+= Two things that happen at the same time can have a third cause. ¦ Två saker som händer samtidigt kan ha en tredje orsak.
+## troubleshooting-method | A method that holds under pressure ¦ En metod som håller under press
+~~~order Work like this ¦ Arbeta så här
+Describe the fault exactly, with a time ¦ Beskriv felet exakt, med tid
+What was changed last? ¦ Vad ändrades senast?
+Is it reachable, does it run, does it answer? ¦ Går det att nå, körs det, svarar det?
+Read the logs around the time ¦ Läs loggarna runt tidpunkten
+Write one guess that can be tested ¦ Skriv en gissning som går att testa
+Change one thing ¦ Ändra en sak
+Check, and write down ¦ Kontrollera, och skriv ner
+~~~
+~~~do Five commands for the first minute ¦ Fem kommandon för den första minuten
+- `uptime`, load and time since boot ¦ `uptime`, belastning och tid sedan start
+- `df -h`, is something full? ¦ `df -h`, är något fullt?
+- `free -h`, is the memory out? ¦ `free -h`, är minnet slut?
+- `systemctl --failed`, has something stopped? ¦ `systemctl --failed`, har något stannat?
+- `journalctl -p err --since "1 hour ago"` ¦ `journalctl -p err --since "1 hour ago"`
+~~~
+? After an hour you are stuck. What do you do? ¦ Efter en timme sitter du fast. Vad gör du?
+- Change several things at once ¦ Ändrar flera saker på en gång
++ Explain the problem aloud to a colleague ¦ Förklarar problemet högt för en kollega
+= Often you find it in the middle of the explanation. ¦ Ofta hittar du det mitt i förklaringen.
++++ Bash for professionals ¦ Bash för proffs
+## strict-mode | Strict mode ¦ Strikt läge
+```
+#!/bin/bash
+set -euo pipefail
+```
+`-e` stops at errors, `-u` at unknown variables, and `pipefail` lets a fault in the middle of a pipe be seen. ¦ `-e` stannar vid fel, `-u` vid okända variabler, och `pipefail` låter ett fel mitt i ett rör synas.
+~~~fill Which option would have stopped this? ¦ Vilket val hade stoppat det här?
+`rm -rf "$BACKUP_DRI/old"` (spelling mistake) ¦ `rm -rf "$BACKUP_DRI/old"` (stavfel) = -u|set -u|nounset
+`pg_dump shop | gzip > shop.gz` where pg_dump fails ¦ `pg_dump shop | gzip > shop.gz` där pg_dump misslyckas = pipefail|-o pipefail|set -o pipefail
+`cd /missing` followed by `rm *` ¦ `cd /missing` följt av `rm *` = -e|set -e|errexit
+~~~
+? grep finds nothing and the script with -e stops. Why? ¦ grep hittar inget och skriptet med -e stannar. Varför?
+- grep crashed ¦ grep kraschade
++ grep gives exit code 1 when there is no hit ¦ grep ger felkod 1 när det inte finns någon träff
+= Write `grep x file || true` when it is fine to find nothing. ¦ Skriv `grep x fil || true` när det är okej att inte hitta något.
+## trap-cleanup | Always clean up with trap ¦ Städa alltid med trap
+```
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+```
+Runs when the script ends, also at errors and Ctrl C. ¦ Körs när skriptet slutar, även vid fel och Ctrl C.
+~~~order Put the script in order. ¦ Sätt skriptet i ordning.
+set -euo pipefail ¦ set -euo pipefail
+tmp=$(mktemp -d) ¦ tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT ¦ trap 'rm -rf "$tmp"' EXIT
+curl -fsS "$URL" -o "$tmp/data.zip" ¦ curl -fsS "$URL" -o "$tmp/data.zip"
+unzip -q "$tmp/data.zip" -d "$tmp/new" ¦ unzip -q "$tmp/data.zip" -d "$tmp/new"
+mv "$tmp/new" /srv/data.new ¦ mv "$tmp/new" /srv/data.new
+~~~
+? Why mktemp and not /tmp/work? ¦ Varför mktemp och inte /tmp/work?
+- It is shorter ¦ Det är kortare
++ Two that run at the same time do not collide, and nobody can prepare the name in advance ¦ Två som körs samtidigt krockar inte, och ingen kan förbereda namnet i förväg
+= Fixed names in /tmp have been the cause of many security holes. ¦ Fasta namn i /tmp har orsakat många säkerhetshål.
+## locking | Only one at a time ¦ Bara en i taget
+```
+exec 9> /run/lock/import.lock
+flock -n 9 || { echo "already running"; exit 0; }
+```
+~~~sh An old-fashioned lock file is left behind after a crash. ¦ En gammaldags låsfil blev kvar efter en krasch.
+@file /home/student/import.lock
+4120
+@cmd ps -p 4120(?: \S+)*
+  PID TTY  TIME CMD
+@cmd \./import\.sh
+imported 340 rows
+@goal Which process owns it? `cat import.lock` ¦ Vilken process äger den? `cat import.lock` :: only 4120
+@goal Is it alive? `ps -p 4120` ¦ Lever den? `ps -p 4120` :: ran ps -p 4120
+@goal Remove the lock and run `./import.sh` ¦ Ta bort låset och kör `./import.sh` :: gone import.lock
+@goal The import has run ¦ Importen har körts :: out imported 340 rows
+@solution
+cat import.lock
+ps -p 4120
+rm import.lock
+./import.sh
+~~~
+? Why is flock better than an ordinary file? ¦ Varför är flock bättre än en vanlig fil?
+- It is encrypted ¦ Den är krypterad
++ The kernel releases the lock by itself if the script dies ¦ Kärnan släpper låset av sig själv om skriptet dör
+= Then there is nothing to clean up. ¦ Då finns inget att städa.
+## getopts | Options like a real command ¦ Flaggor som ett riktigt kommando
+```
+verbose=0; out=report.txt
+while getopts "vo:h" opt; do
+  case "$opt" in
+    v) verbose=1 ;;
+    o) out="$OPTARG" ;;
+    h) echo "usage: $0 [-v] [-o file] folder"; exit 0 ;;
+    *) exit 2 ;;
+  esac
+done
+shift $((OPTIND - 1))
+folder="${1:?a folder is missing}"
+```
+~~~fill Read the script. ¦ Läs skriptet.
+Which option needs a value? ¦ Vilken flagga kräver ett värde? = -o|o
+What is the file called if -o is not given? ¦ Vad heter filen om -o inte anges? = report.txt
+Which exit code comes from a wrong option? ¦ Vilken felkod ger en felaktig flagga? = 2
+~~~
+? What does the colon after o mean in "vo:h"? ¦ Vad betyder kolonet efter o i "vo:h"?
++ That -o takes a value ¦ Att -o tar ett värde
+- That -o is forbidden ¦ Att -o är förbjuden
+= The value is put in `$OPTARG`. ¦ Värdet hamnar i `$OPTARG`.
+## bash-arrays | Lists in bash ¦ Listor i bash
+```
+servers=(web1 web2 db1)
+servers+=(mail1)
+echo "${#servers[@]}"            # 4
+for s in "${servers[@]}"; do echo "$s"; done
+
+declare -A port=([web1]=443 [db1]=5432)
+echo "${port[db1]}"              # 5432
+
+args=(-a --delete)
+[ "$dry" = 1 ] && args+=(-n)
+rsync "${args[@]}" src/ dest/
+```
+~~~fill Write the expression. ¦ Skriv uttrycket.
+All elements in `files`, safely with spaces ¦ Alla element i `files`, säkert med mellanslag = "${files[@]}"
+The number of elements in `files` ¦ Antalet element i `files` = ${#files[@]}|"${#files[@]}"
+The first element ¦ Det första elementet = ${files[0]}|"${files[0]}"
+~~~
+? Why is args as a list better than args="-a --delete"? ¦ Varför är args som lista bättre än args="-a --delete"?
+- It is newer ¦ Det är nyare
++ Values with spaces are kept whole ¦ Värden med mellanslag hålls ihop
+= With text, `--exclude=My files` would become two arguments. ¦ Med text skulle `--exclude=My files` bli två argument.
+## script-logging | Scripts that tell what they do ¦ Skript som berättar vad de gör
+```
+log() { printf '%s %-5s %s\n' "$(date -Is)" "$1" "${*:2}" >&2; }
+log INFO "starts"
+log ERROR "the disk is full"
+```
+Run by systemd, everything ends up in the journal. Send an exit code other than 0 when something went wrong. ¦ När systemd kör skriptet hamnar allt i journalen. Lämna en annan felkod än 0 när något gick fel.
+~~~sh Which of the nightly jobs failed, and how long did they take? (name start end code, minutes) ¦ Vilka av nattens jobb misslyckades, och hur lång tid tog de? (namn start slut kod, minuter)
+@file /home/student/jobs.txt
+backup 120 163 0
+report 180 181 1
+cleanup 200 204 0
+import 210 298 2
+@goal Names and codes for those that failed ¦ Namn och kod för dem som misslyckades :: only report 1|import 2
+@goal Name and time for each one: `awk '{print $1, $3-$2}' jobs.txt` ¦ Namn och tid för var och en: `awk '{print $1, $3-$2}' jobs.txt` :: out import 88
+@solution
+awk '$4!=0 {print $1, $4}' jobs.txt
+awk '{print $1, $3-$2}' jobs.txt
+~~~
+? What should a log line never contain? ¦ Vad ska en loggrad aldrig innehålla?
+- The time ¦ Tiden
++ Passwords and tokens ¦ Lösenord och tokens
+= Be careful with `set -x`, which prints everything. ¦ Var försiktig med `set -x`, som skriver ut allt.
+## shellcheck-and-tests | Check and test scripts ¦ Kontrollera och testa skript
+`shellcheck` finds most classic errors before they happen. Test with a temporary folder and fake data. ¦ `shellcheck` hittar de flesta klassiska felen innan de händer. Testa med en tillfällig mapp och låtsasdata.
+~~~sh Let shellcheck read the script, and correct it. ¦ Låt shellcheck läsa skriptet, och rätta det.
+@file /home/student/clean.sh 0755
+#!/bin/bash
+rm -rf $1/tmp
+@fail shellcheck clean\.sh
+In clean.sh line 2:
+rm -rf $1/tmp
+       ^-- SC2115: Use "${var:?}" to ensure this never expands to / .
+@cmd shellcheck clean\.sh | after sed -i
+@cmd bash -n clean\.sh
+@goal Run `bash -n clean.sh`, which only checks the syntax ¦ Kör `bash -n clean.sh`, som bara kontrollerar syntaxen :: ran ^bash -n
+@goal Correct the line to `rm -rf "${1:?}/tmp"`: `sed -i 's|rm -rf .*|rm -rf "${1:?}/tmp"|' clean.sh` ¦ Rätta raden till `rm -rf "${1:?}/tmp"`: `sed -i 's|rm -rf .*|rm -rf "${1:?}/tmp"|' clean.sh` :: has clean.sh "${1:?}/tmp"
+@goal Run `shellcheck clean.sh`. Silence means that it is fine ¦ Kör `shellcheck clean.sh`. Tystnad betyder att det är bra :: ran ^shellcheck
+@solution
+bash -n clean.sh
+sed -i 's|rm -rf .*|rm -rf "${1:?}/tmp"|' clean.sh
+shellcheck clean.sh
+~~~
+? What did the script do without an argument, before the correction? ¦ Vad gjorde skriptet utan argument, före rättningen?
+- Nothing ¦ Inget
++ Deleted /tmp ¦ Tog bort /tmp
+= `$1` was empty, so the path became `/tmp`. ¦ `$1` var tom, så sökvägen blev `/tmp`.

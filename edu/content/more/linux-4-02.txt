@@ -1,0 +1,281 @@
++++ High availability ¦ Hög tillgänglighet
+## single-points | What can fail alone? ¦ Vad kan fallera ensamt?
+Draw the whole way from visitor to data. Everything there is only one of is a **single point of failure**. ¦ Rita hela vägen från besökare till data. Allt det bara finns ett av är en **enskild felpunkt**.
+~~~sort One point of failure | Doubled ¦ En enskild felpunkt | Dubblerat
+Two web servers in the same rack on the same power strip (the power) ¦ Två webbservrar i samma skåp på samma grenuttag (strömmen) = 1
+Two DNS servers with different suppliers ¦ Två DNS-servrar hos olika leverantörer = 2
+One load balancer in front of five servers ¦ En lastbalanserare framför fem servrar = 1
+A database with a copy that takes over by itself ¦ En databas med en kopia som tar över själv = 2
+Only Kim knows the password ¦ Bara Kim kan lösenordet = 1
+~~~
+~~~calc
+Each server is up 99 percent of the time, independently. How many percent for two, if one is enough? ¦ Varje server är uppe 99 procent av tiden, oberoende. Hur många procent för två, om det räcker med en? = 99.99 ± 0.001 %
+~~~
+? Why is reality worse than 99.99? ¦ Varför är verkligheten sämre än 99,99?
+- Mathematics is wrong ¦ Matematiken är fel
++ Faults are often shared: power, network, and the same bad update ¦ Fel är ofta gemensamma: ström, nät, och samma dåliga uppdatering
+= Independence has to be built. ¦ Oberoende måste byggas.
+## floating-address | An address that moves ¦ En adress som flyttar
+**keepalived** lets two servers share an address. The master has it. When it goes quiet, the other takes over within a few seconds. ¦ **keepalived** låter två servrar dela på en adress. Huvudservern har den. När den tystnar tar den andra över inom några sekunder.
+~~~sh Test the failover before reality does. ¦ Testa övertagandet innan verkligheten gör det.
+@cmd ssh lb1 ip -br a
+eth0  UP  10.20.0.11/24 10.20.0.10/24
+@cmd ssh lb2 ip -br a
+eth0  UP  10.20.0.12/24
+@cmd ssh lb1 sudo systemctl stop nginx
+@cmd ssh lb2 ip -br a | after stop nginx
+eth0  UP  10.20.0.12/24 10.20.0.10/24
+@cmd curl -sI 10\.20\.0\.10
+HTTP/1.1 200 OK
+@goal Who has 10.20.0.10 now? `ssh lb1 ip -br a` ¦ Vem har 10.20.0.10 nu? `ssh lb1 ip -br a` :: out 10.20.0.11/24 10.20.0.10/24
+@goal Stop nginx on lb1: `ssh lb1 sudo systemctl stop nginx` ¦ Stoppa nginx på lb1: `ssh lb1 sudo systemctl stop nginx` :: ran ssh lb1 sudo systemctl stop nginx
+@goal Look at lb2, and test the address with `curl -sI 10.20.0.10` ¦ Titta på lb2, och testa adressen med `curl -sI 10.20.0.10` :: out 10.20.0.12/24 10.20.0.10/24
+@solution
+ssh lb1 ip -br a
+ssh lb1 sudo systemctl stop nginx
+ssh lb2 ip -br a
+curl -sI 10.20.0.10
+~~~
+? The whole of lb1 was running, only nginx stopped. Why was the address moved? ¦ Hela lb1 var i gång, bara nginx stannade. Varför flyttades adressen?
+- By chance ¦ Av en slump
++ keepalived was set to check nginx with a script ¦ keepalived var inställt på att kontrollera nginx med ett skript
+= Without such a check the address remains on a server that cannot do anything. ¦ Utan en sådan kontroll ligger adressen kvar på en server som inte kan göra något.
+## haproxy | HAProxy ¦ HAProxy
+```
+backend app
+  balance leastconn
+  option httpchk GET /ready
+  server app1 10.20.0.21:3000 check inter 2s fall 3 rise 2
+  server app2 10.20.0.22:3000 check inter 2s fall 3 rise 2
+```
+~~~calc
+How many seconds pass at most before app1 is taken out (fall 3, inter 2s)? ¦ Hur många sekunder går det som mest innan app1 tas ur (fall 3, inter 2s)? = 6 ± 0 s
+~~~
+~~~sh Take app1 out in a nice way before maintenance. ¦ Ta ur app1 på ett snyggt sätt före underhåll.
+@rootcmd haproxyctl show servers
+app1 UP    sessions=212
+app2 UP    sessions=208
+@rootcmd haproxyctl set server app/app1 state drain
+@rootcmd haproxyctl show servers | after state drain
+app1 DRAIN sessions=0
+app2 UP    sessions=420
+@goal `sudo haproxyctl show servers` ¦ `sudo haproxyctl show servers` :: out sessions=212
+@goal Drain: `sudo haproxyctl set server app/app1 state drain` ¦ Töm: `sudo haproxyctl set server app/app1 state drain` :: ran state drain
+@goal Wait until there are 0 sessions ¦ Vänta tills det är 0 sessioner :: out DRAIN sessions=0
+@solution
+sudo haproxyctl show servers
+sudo haproxyctl set server app/app1 state drain
+sudo haproxyctl show servers
+~~~
+(`haproxyctl` here is a small helper in our practice computer. In reality the same words are sent to HAProxy's socket with `socat`.) ¦ (`haproxyctl` är här en liten hjälpreda i vår övningsdator. I verkligheten skickas samma ord till HAProxys socket med `socat`.)
+? What is the difference between drain and turning off at once? ¦ Vad är skillnaden mellan drain och att stänga av direkt?
+- None ¦ Ingen
++ Those who are already in are allowed to finish ¦ De som redan är inne får bli klara
+= New visitors go to app2 meanwhile. ¦ Nya besökare går till app2 under tiden.
+## postgres-replication | A copy of the database ¦ En kopia av databasen
+The **primary** writes. The **replica** receives everything and can answer questions. **Asynchronous**: fast, but the last second can be lost. **Synchronous**: nothing is lost, but it is slower. ¦ Den **primära** skriver. **Repliken** får allt och kan svara på frågor. **Asynkront**: snabbt, men sista sekunden kan förloras. **Synkront**: inget förloras, men det är långsammare.
+~~~sh How far behind is the replica? ¦ Hur långt efter ligger repliken?
+@rootcmd -u postgres psql -c "?select client_addr, state, replay_lag from pg_stat_replication;?"?
+ client_addr | state     | replay_lag
+-------------+-----------+-----------------
+ 10.20.0.32  | streaming | 00:14:02.118
+@cmd ssh db2 df -h /var/lib/postgresql
+/dev/sdb1  200G  200G  0  100%  /var/lib/postgresql
+@goal Ask: `sudo -u postgres psql -c "select client_addr, state, replay_lag from pg_stat_replication"` ¦ Fråga: `sudo -u postgres psql -c "select client_addr, state, replay_lag from pg_stat_replication"` :: out 00:14:02
+@goal 14 minutes is a lot. Look at the disk on db2: `ssh db2 df -h /var/lib/postgresql` ¦ 14 minuter är mycket. Titta på disken på db2: `ssh db2 df -h /var/lib/postgresql` :: out 100%
+@solution
+sudo -u postgres psql -c "select client_addr, state, replay_lag from pg_stat_replication"
+ssh db2 df -h /var/lib/postgresql
+~~~
+? Somebody deletes a table by mistake. Does the replica help? ¦ Någon raderar en tabell av misstag. Hjälper repliken?
+- Yes ¦ Ja
++ No, the deletion is copied too. That needs a backup ¦ Nej, raderingen kopieras också. Till det behövs backup
+= Replication protects against broken machines, not against people. ¦ Replikering skyddar mot trasiga maskiner, inte mot människor.
+## split-brain | Two that both believe they are in charge ¦ Två som båda tror att de bestämmer
+If the network between two servers breaks, both can take over and write different things. The solution is a **majority**: at least three votes, and only the side with most may continue. ¦ Om nätet mellan två servrar går av kan båda ta över och skriva olika saker. Lösningen är **majoritet**: minst tre röster, och bara den sida som har flest får fortsätta.
+~~~calc
+How many of 5 must be able to talk to each other? ¦ Hur många av 5 måste kunna prata med varandra? = 3 ± 0
+How many of 5 can disappear? ¦ Hur många av 5 kan försvinna? = 2 ± 0
+How many of 4 can disappear? ¦ Hur många av 4 kan försvinna? = 1 ± 0
+~~~
+? Why are 4 not better than 3? ¦ Varför är 4 inte bättre än 3?
+- They are ¦ Det är de
++ Both only cope with losing one ¦ Båda klarar bara att förlora en
+= That is why odd numbers are used. ¦ Därför används udda antal.
+## zero-downtime-database | Change the database while in use ¦ Ändra databasen under drift
+~~~order Rename the column `name` to `full_name` without a stop ¦ Byt namn på kolumnen `name` till `full_name` utan stopp
+Add the column full_name, empty ¦ Lägg till kolumnen full_name, tom
+Release code that writes to both and reads the old one ¦ Släpp kod som skriver till båda och läser den gamla
+Fill in the old rows, a thousand at a time ¦ Fyll i de gamla raderna, tusen i taget
+Check that both agree ¦ Kontrollera att båda stämmer överens
+Release code that reads the new one ¦ Släpp kod som läser den nya
+Release code that no longer writes the old one ¦ Släpp kod som inte längre skriver den gamla
+Delete the column name ¦ Ta bort kolumnen name
+~~~
+? Why a thousand at a time? ¦ Varför tusen i taget?
+- It is a nice number ¦ Det är en fin siffra
++ One large change can lock the table for all visitors ¦ En enda stor ändring kan låsa tabellen för alla besökare
+= Small bites, with short breaks. ¦ Små tuggor, med korta pauser.
+## plan-the-capacity | Will it last until spring? ¦ Räcker det till våren?
+~~~sh Disk per month in GB. When is 1000 GB reached? ¦ Disk per månad i GB. När nås 1000 GB?
+@file /home/student/disk.txt
+2026-08 520
+2026-09 580
+2026-10 640
+2026-11 700
+2026-12 760
+@goal Average increase: `awk 'NR==1{a=$2} {b=$2} END{print (b-a)/(NR-1)}' disk.txt` ¦ Ökning i snitt: `awk 'NR==1{a=$2} {b=$2} END{print (b-a)/(NR-1)}' disk.txt` :: only 60
+@goal Whole months left, in `answer.txt`: (1000 - 760) / 60 ¦ Antal månader kvar, i `answer.txt`: (1000 - 760) / 60 :: is answer.txt 4
+@solution
+awk 'NR==1{a=$2} {b=$2} END{print (b-a)/(NR-1)}' disk.txt
+echo 4 > answer.txt
+~~~
+~~~calc
+A new disk takes 6 weeks to get. You have 17 weeks. In how many weeks must you order at the latest? ¦ En ny disk tar 6 veckor att få hem. Du har 17 veckor. Om hur många veckor måste du senast beställa? = 11 ± 0
+~~~
+? The increase was even for five months. What can change it suddenly? ¦ Ökningen var jämn i fem månader. Vad kan ändra den plötsligt?
+- Nothing ¦ Inget
++ A new customer, a campaign or a log set to debug ¦ En ny kund, en kampanj eller en logg som ställts på debug
+= Ask the business what they are planning, not only the graph. ¦ Fråga verksamheten vad de planerar, inte bara grafen.
++++ Performance ¦ Prestanda
+## use-method | The USE method ¦ USE-metoden
+For each resource, ask about **U**tilization, **S**aturation (queue) and **E**rrors. Then you do not forget anything. ¦ Fråga för varje resurs om **U**tnyttjande, **S**aturation (kö) och **E**rrors (fel). Då glömmer du inget.
+| Resource | Used | Queue | Errors | ¦ | Resurs | Utnyttjat | Kö | Fel |
+| Processor | `mpstat` | `vmstat`, column r | rare | ¦ | Processor | `mpstat` | `vmstat`, kolumn r | sällsynt |
+| Memory | `free -h` | `vmstat`, si and so | `dmesg`, OOM | ¦ | Minne | `free -h` | `vmstat`, si och so | `dmesg`, OOM |
+| Disk | `iostat -x`, %util | aqu-sz | `smartctl` | ¦ | Disk | `iostat -x`, %util | aqu-sz | `smartctl` |
+| Network | `sar -n DEV 1` | `ss -ti` | `ip -s link` | ¦ | Nätverk | `sar -n DEV 1` | `ss -ti` | `ip -s link` |
+~~~fill Which command? ¦ Vilket kommando?
+Errors on network cards ¦ Fel på nätverkskort = ip -s link
+How long the disk's queue is ¦ Hur lång diskens kö är = iostat -x
+Whether memory is moved to swap right now ¦ Om minne flyttas till swap just nu = vmstat|vmstat 1
+~~~
+? The processor is at 100 percent but the queue is empty. Is it a problem? ¦ Processorn är på 100 procent men kön är tom. Är det ett problem?
+- Always ¦ Alltid
++ Not necessarily, nobody is waiting ¦ Inte nödvändigtvis, ingen väntar
+= Utilization without a queue is a well-used server. ¦ Utnyttjande utan kö är en välanvänd server.
+## cpu-profiling | Where does the time go? ¦ Vart går tiden?
+~~~sh `app` uses a whole core. In what? ¦ `app` använder en hel kärna. Till vad?
+@cmd top -b -n ?1
+  PID USER  %CPU %MEM COMMAND
+ 1200 app   99.3  4.1 app
+@rootcmd perf record -g -p 1200(?: -- sleep \d+| sleep \d+)?
+[ perf record: Captured and wrote 2.1 MB perf.data ]
+@rootcmd perf report --stdio | after perf record
+ 71.20%  app  libpcre.so  match_regex
+  9.80%  app  app         parse_header
+  4.10%  app  libc.so     malloc
+@goal Find the process ¦ Hitta processen :: out 99.3
+@goal Record for ten seconds: `sudo perf record -g -p 1200 -- sleep 10` ¦ Spela in i tio sekunder: `sudo perf record -g -p 1200 -- sleep 10` :: ran perf record
+@goal Look: `sudo perf report --stdio` ¦ Titta: `sudo perf report --stdio` :: out match_regex
+@solution
+top -b -n 1
+sudo perf record -g -p 1200 -- sleep 10
+sudo perf report --stdio
+~~~
+~~~calc
+You make match_regex free (0 seconds). How many percent of the time remain? ¦ Du gör match_regex gratis (0 sekunder). Hur många procent av tiden är kvar? = 28.8 ± 0.1 %
+~~~
+? A colleague wants to optimise malloc. What do you say? ¦ En kollega vill optimera malloc. Vad säger du?
+- Good idea ¦ Bra idé
++ It can give 4 percent at the most, take the pattern matching first ¦ Det kan ge högst 4 procent, ta mönstermatchningen först
+= Always measure before you improve. ¦ Mät alltid innan du förbättrar.
+## page-cache | Memory as a fast disk ¦ Minne som snabb disk
+Linux keeps files it has read in free memory. The first read goes to the disk, the second comes from memory. ¦ Linux behåller filer som lästs i ledigt minne. Första läsningen går till disken, den andra kommer från minnet.
+~~~sh Which is the real speed of the disk? ¦ Vilken är diskens verkliga fart?
+@cmd dd if=big\.bin of=/dev/null bs=1M
+1073741824 bytes (1.1 GB) copied, 5.1 s, 210 MB/s
+@cmd dd if=big\.bin of=/dev/null bs=1M | after dd if
+1073741824 bytes (1.1 GB) copied, 0.09 s, 11.9 GB/s
+@cmd dd if=big\.bin of=/dev/null bs=1M iflag=direct
+1073741824 bytes (1.1 GB) copied, 5.0 s, 214 MB/s
+@goal Read the file twice: `dd if=big.bin of=/dev/null bs=1M` ¦ Läs filen två gånger: `dd if=big.bin of=/dev/null bs=1M` :: out 11.9 GB/s
+@goal Go past the cache: add `iflag=direct` ¦ Gå förbi cachen: lägg till `iflag=direct` :: out 214 MB/s
+@solution
+dd if=big.bin of=/dev/null bs=1M
+dd if=big.bin of=/dev/null bs=1M
+dd if=big.bin of=/dev/null bs=1M iflag=direct
+~~~
+? A database becomes slow after each restart. Why? ¦ En databas blir långsam efter varje omstart. Varför?
+- It has forgotten the data ¦ Den har glömt datan
++ The cache is empty, everything has to be read from the disk ¦ Cachen är tom, allt måste läsas från disken
+= Therefore do not restart to "clean up" a server. ¦ Starta därför inte om för att "städa" en server.
+## io-tuning | Many small or few large ¦ Många små eller få stora
+~~~calc
+A hard disk manages 150 random reads per second. How many seconds do 30,000 small reads take? ¦ En hårddisk klarar 150 slumpmässiga läsningar per sekund. Hur många sekunder tar 30 000 små läsningar? = 200 ± 0 s
+The same on an SSD with 60,000 per second. How many seconds? ¦ Samma sak på en SSD med 60 000 per sekund. Hur många sekunder? = 0.5 ± 0 s
+~~~
+~~~sort Helps | Does not help ¦ Hjälper | Hjälper inte
+An index in the database, so fewer rows are read ¦ Ett index i databasen, så att färre rader läses = 1
+More memory for the cache ¦ Mer minne till cachen = 1
+A faster processor when the disk is at 100 percent ¦ En snabbare processor när disken är på 100 procent = 2
+The option noatime, fewer writes ¦ Valet noatime, färre skrivningar = 1
+~~~
+? 30,000 reads for one web page. What do you do first? ¦ 30 000 läsningar för en webbsida. Vad gör du först?
+- Buy an SSD ¦ Köper en SSD
++ Ask why so many are needed ¦ Frågar varför det behövs så många
+= The fastest read is the one that is not made. ¦ Den snabbaste läsningen är den som inte görs.
+## network-tuning | When the network feels slow ¦ När nätet känns långsamt
+~~~sh The transfer to the other office is slow, and the line is 1 Gbit/s. ¦ Överföringen till det andra kontoret är långsam, och linjen är 1 Gbit/s.
+@cmd ping -c ?\d+ office2
+rtt min/avg/max = 39.8/40.1/41.0 ms, 0% packet loss
+@cmd ip -s link(?: show)?(?: eth0)?
+eth0: RX: packets 9120011 errors 0 dropped 0
+      TX: packets 7101922 errors 0 dropped 0
+@cmd iperf3 -c office2
+[  5] 0.00-10.00 sec  15.6 MBytes  13.1 Mbits/sec
+@cmd iperf3 -c office2 -P 8
+[SUM] 0.00-10.00 sec  124 MBytes  104 Mbits/sec
+@goal The delay: `ping -c 4 office2` ¦ Fördröjningen: `ping -c 4 office2` :: out 40.1
+@goal Errors? `ip -s link` ¦ Fel? `ip -s link` :: ran ip -s link
+@goal One stream, and then eight: `iperf3 -c office2 -P 8` ¦ En ström, och sedan åtta: `iperf3 -c office2 -P 8` :: out 104 Mbits/sec
+@solution
+ping -c 4 office2
+ip -s link
+iperf3 -c office2
+iperf3 -c office2 -P 8
+~~~
+~~~calc
+Buffer 64 KB (65,536 bytes) per round of 0.04 s. How many Mbit/s at the most? (bytes × 8 / s / 1,000,000) ¦ Buffert 64 KB (65 536 byte) per varv på 0,04 s. Hur många Mbit/s som mest? (byte × 8 / s / 1 000 000) = 13.1 ± 0.1 Mbit/s
+~~~
+? What does it show? ¦ Vad visar det?
+- The line is broken ¦ Linjen är trasig
++ One stream is limited by the buffer and the delay, not by the line ¦ En ström begränsas av bufferten och fördröjningen, inte av linjen
+= A larger TCP buffer (`tcp_rmem`, `tcp_wmem`) lets each stream send more on the way. ¦ En större TCP-buffert (`tcp_rmem`, `tcp_wmem`) låter varje ström ha mer på väg.
+## sysctl | Kernel settings with care ¦ Kärninställningar med eftertanke
+~~~sh The log says "connection dropped: queue full". ¦ Loggen säger "connection dropped: queue full".
+@cmd sysctl net\.core\.somaxconn
+net.core.somaxconn = 128
+@rootcmd sysctl -w net\.core\.somaxconn=4096
+net.core.somaxconn = 4096
+@goal Read: `sysctl net.core.somaxconn` ¦ Läs: `sysctl net.core.somaxconn` :: out = 128
+@goal Test now: `sudo sysctl -w net.core.somaxconn=4096` ¦ Testa nu: `sudo sysctl -w net.core.somaxconn=4096` :: ran sysctl -w
+@goal Make it permanent: the line `net.core.somaxconn = 4096` in `/etc/sysctl.d/90-web.conf` ¦ Gör det permanent: raden `net.core.somaxconn = 4096` i `/etc/sysctl.d/90-web.conf` :: is /etc/sysctl.d/90-web.conf net.core.somaxconn = 4096
+@solution
+sysctl net.core.somaxconn
+sudo sysctl -w net.core.somaxconn=4096
+sudo mkdir -p /etc/sysctl.d
+echo 'net.core.somaxconn = 4096' | sudo tee /etc/sysctl.d/90-web.conf
+~~~
+? You find a list with "50 sysctl settings for a faster server". What do you do? ¦ Du hittar en lista med "50 sysctl-inställningar för en snabbare server". Vad gör du?
+- Use all ¦ Använder alla
++ Nothing, unless a measurement shows that one of them is needed ¦ Inget, om inte en mätning visar att någon av dem behövs
+= The defaults are good. Change one, measure, and write down why. ¦ Standardvärdena är bra. Ändra en, mät, och skriv ner varför.
+## load-test | Test the load before the visitors do ¦ Testa lasten innan besökarna gör det
+~~~sh Increase until it bends. (users, requests per s, 95th percentile in ms) ¦ Öka tills det viker. (användare, anrop per s, 95:e percentilen i ms)
+@file /home/student/load.txt
+10 98 45
+50 490 48
+100 960 61
+200 1150 340
+400 1140 1900
+@goal The highest number of requests per second, alone: with `awk`, `sort -n` and `tail -1` ¦ Det högsta antalet anrop per sekund, ensamt: med `awk`, `sort -n` och `tail -1` :: only 1150
+@goal The largest number of users with less than 200 ms, alone ¦ Det största antalet användare med under 200 ms, ensamt :: only 100
+@solution
+awk '{print $2}' load.txt | sort -n | tail -1
+awk '$3<200 {print $1}' load.txt | sort -n | tail -1
+~~~
+? 200 users give more requests per second than 100. Why do you still promise 100? ¦ 200 användare ger fler anrop per sekund än 100. Varför lovar du ändå 100?
+- It is a round number ¦ Det är ett jämnt tal
++ After that everybody has to wait much longer ¦ Efter det får alla vänta mycket längre
+= Only test systems you are responsible for, and tell the others first. ¦ Testa bara system som du ansvarar för, och säg till de andra först.

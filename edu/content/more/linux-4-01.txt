@@ -1,0 +1,338 @@
++++ Ansible for many servers ¦ Ansible för många servrar
+## ansible-inventory | The list of servers ¦ Listan över servrar
+```
+[web]
+web1.lab
+web2.lab
+
+[db]
+db1.lab ansible_port=2222
+
+[stockholm:children]
+web
+db
+
+[web:vars]
+http_port=80
+```
+~~~sh Ask before you change: who is included, and do they answer? ¦ Fråga innan du ändrar: vilka är med, och svarar de?
+@cmd ansible(?: -i \S+)? web --list-hosts
+  hosts (2):
+    web1.lab
+    web2.lab
+@cmd ansible(?: -i \S+)? all -m ping
+web1.lab | SUCCESS => "ping": "pong"
+web2.lab | SUCCESS => "ping": "pong"
+db1.lab | UNREACHABLE! => "msg": "Connection refused"
+@goal Who is in the group: `ansible web --list-hosts` ¦ Vilka är med i gruppen: `ansible web --list-hosts` :: out hosts (2)
+@goal Test the connection to all of them: `ansible all -m ping` ¦ Testa anslutningen till alla: `ansible all -m ping` :: out UNREACHABLE
+@goal Write the name of the one that does not answer in `answer.txt` ¦ Skriv namnet på den som inte svarar i `answer.txt` :: is answer.txt db1.lab
+@solution
+ansible web --list-hosts
+ansible all -m ping
+echo db1.lab > answer.txt
+~~~
+? What does ansible's ping test? ¦ Vad testar Ansibles ping?
+- That the network answers ¦ Att nätet svarar
++ That you can sign in and that Python works there ¦ Att det går att logga in och att Python fungerar där
+= It has nothing to do with the ordinary `ping`. ¦ Den har inget med vanliga `ping` att göra.
+## ansible-idempotence | Run it twice without harm ¦ Kör två gånger utan skada
+A playbook describes **how it should be**, not what is to be done. If it already is so, nothing happens. Prefer modules (`apt`, `copy`, `service`) to `shell`. ¦ En playbook beskriver **hur det ska vara**, inte vad som ska göras. Om det redan är så händer inget. Välj hellre moduler (`apt`, `copy`, `service`) än `shell`.
+~~~sort The same result every time | Changes something every time ¦ Samma resultat varje gång | Ändrar något varje gång
+apt: name=nginx state=present ¦ apt: name=nginx state=present = 1
+shell: echo "x" >> /etc/hosts ¦ shell: echo "x" >> /etc/hosts = 2
+lineinfile: path=/etc/hosts line="x" ¦ lineinfile: path=/etc/hosts line="x" = 1
+service: name=nginx state=restarted ¦ service: name=nginx state=restarted = 2
+service: name=nginx state=started ¦ service: name=nginx state=started = 1
+~~~
+? The second run says changed=0. What does it show? ¦ Den andra körningen säger changed=0. Vad visar det?
+- That nothing works ¦ Att inget fungerar
++ That the servers are already as described ¦ Att servrarna redan är som beskrivet
+= Run your playbooks twice as a test. ¦ Kör dina playbooks två gånger som test.
+## ansible-check-first | See the change first ¦ Se ändringen först
+~~~sh Change the web servers: look first, then one server, then the rest. ¦ Ändra webbservrarna: titta först, sedan en server, sedan resten.
+@cmd ansible-playbook web\.yml --check --diff
+/etc/nginx/nginx.conf
+-worker_connections 512;
++worker_connections 4096;
+web1.lab : ok=6 changed=1 failed=0
+web2.lab : ok=6 changed=1 failed=0
+@cmd ansible-playbook web\.yml --limit web1\.lab | after --check
+web1.lab : ok=6 changed=1 failed=0
+@cmd ansible-playbook web\.yml | after --limit
+web1.lab : ok=6 changed=0 failed=0
+web2.lab : ok=6 changed=1 failed=0
+@goal Look: `ansible-playbook web.yml --check --diff` ¦ Titta: `ansible-playbook web.yml --check --diff` :: out worker_connections 4096
+@goal Only the first: `ansible-playbook web.yml --limit web1.lab` ¦ Bara den första: `ansible-playbook web.yml --limit web1.lab` :: ran --limit web1
+@goal Then all of them ¦ Sedan alla :: ran ^ansible-playbook web.yml$
+@solution
+ansible-playbook web.yml --check --diff
+ansible-playbook web.yml --limit web1.lab
+ansible-playbook web.yml
+~~~
+? Is --check always completely truthful? ¦ Är --check alltid helt sann?
+- Yes ¦ Ja
++ No, `shell` tasks are skipped and later steps can depend on them ¦ Nej, `shell`-uppgifter hoppas över och senare steg kan bero på dem
+= That is why you also take one server first. ¦ Därför tar man också en server först.
+## ansible-templates | Templates ¦ Mallar
+A template is a file with holes that are filled in for each server. ¦ En mall är en fil med hål som fylls i för varje server.
+```
+# nginx.conf.j2
+worker_processes {{ ansible_processor_vcpus }};
+listen {{ http_port }};
+{% for h in groups['web'] %}
+server {{ h }}:3000;
+{% endfor %}
+```
+~~~fill The group web has web1.lab and web2.lab, http_port is 80 and the server has 4 processors. What will the lines be? ¦ Gruppen web har web1.lab och web2.lab, http_port är 80 och servern har 4 processorer. Vad blir raderna?
+The first line ¦ Den första raden = worker_processes 4;|worker_processes 4
+The second line ¦ Den andra raden = listen 80;|listen 80
+The last line ¦ Den sista raden = server web2.lab:3000;|server web2.lab:3000
+~~~
+? What should be written at the top of the finished file? ¦ Vad bör stå överst i den färdiga filen?
+- The password ¦ Lösenordet
++ That it is made by Ansible, and changes by hand will disappear ¦ Att den är gjord av Ansible, och att ändringar för hand försvinner
+= `# {{ ansible_managed }}` does it for you. ¦ `# {{ ansible_managed }}` gör det åt dig.
+## ansible-handlers | Restart only when needed ¦ Starta bara om vid behov
+```
+tasks:
+  - name: Nginx settings
+    template: src=nginx.conf.j2 dest=/etc/nginx/nginx.conf validate='nginx -t -c %s'
+    notify: reload nginx
+handlers:
+  - name: reload nginx
+    service: name=nginx state=reloaded
+```
+~~~order What happens when the template has changed? ¦ Vad händer när mallen har ändrats?
+Ansible fills in the template to a temporary file ¦ Ansible fyller i mallen till en tillfällig fil
+nginx -t tests it ¦ nginx -t testar den
+The file is moved into place ¦ Filen flyttas på plats
+The handler is noted ¦ Hanteraren (handler) noteras
+The rest of the tasks are run ¦ Resten av uppgifterna körs
+Nginx is reloaded, once ¦ Nginx laddas om, en gång
+~~~
+? The template is wrong and nginx -t fails. What happens to the server? ¦ Mallen är fel och nginx -t misslyckas. Vad händer med servern?
+- Nginx stops ¦ Nginx stannar
++ Nothing, the old file is still there ¦ Inget, den gamla filen finns kvar
+= `validate` is one of the most useful words in Ansible. ¦ `validate` är ett av de nyttigaste orden i Ansible.
+## ansible-vault | Secrets in the code ¦ Hemligheter i koden
+~~~sh Somebody has put a password in plain text in the repository. ¦ Någon har lagt ett lösenord i klartext i kodförrådet.
+@file /home/student/infra/group_vars/db.yml
+db_user: shop
+db_password: ExamplePassword1
+@cmd ansible-vault encrypt group_vars/db\.yml
+New Vault password:
+Encryption successful
+@cmd git log --oneline -- group_vars/db\.yml
+9c1e2f0 Database settings
+@goal Go to `~/infra` and search for `password` in all files with `grep -r` ¦ Gå till `~/infra` och sök efter `password` i alla filer med `grep -r` :: ran grep .*-r
+@goal Encrypt: `ansible-vault encrypt group_vars/db.yml` ¦ Kryptera: `ansible-vault encrypt group_vars/db.yml` :: out Encryption successful
+@goal Has it been in the history? `git log --oneline -- group_vars/db.yml` ¦ Har det funnits i historiken? `git log --oneline -- group_vars/db.yml` :: out 9c1e2f0
+@solution
+cd ~/infra
+grep -r password .
+ansible-vault encrypt group_vars/db.yml
+git log --oneline -- group_vars/db.yml
+~~~
+? The file is encrypted now. Are you finished? ¦ Filen är krypterad nu. Är du klar?
+- Yes ¦ Ja
++ No, the old one is in the history, so change the password ¦ Nej, den gamla finns i historiken, så byt lösenordet
+= Encrypting afterwards protects only the next password. ¦ Att kryptera i efterhand skyddar bara nästa lösenord.
+## ansible-rolling | One part at a time ¦ En del i taget
+```
+- hosts: web
+  serial: 2
+  max_fail_percentage: 0
+  pre_tasks:
+    - name: Take out of the load balancing
+  tasks:
+    - name: Update
+  post_tasks:
+    - name: Check the health page
+    - name: Put back in
+```
+~~~calc
+10 servers, serial: 2, and each round takes 4 minutes. How many minutes? ¦ 10 servrar, serial: 2, och varje omgång tar 4 minuter. Hur många minuter? = 20 ± 0 min
+At most how many percent of the capacity is missing at the same time? ¦ Högst hur många procent av kapaciteten saknas samtidigt? = 20 ± 0 %
+~~~
+? The health page fails in the first round. What happens? ¦ Hälsosidan misslyckas i första omgången. Vad händer?
+- All ten are updated anyway ¦ Alla tio uppdateras ändå
++ Ansible stops, and eight servers are untouched ¦ Ansible stannar, och åtta servrar är orörda
+= The check in post_tasks is what makes this safe. ¦ Kontrollen i post_tasks är det som gör det här säkert.
++++ Kubernetes in practice ¦ Kubernetes i praktiken
+## kubernetes-idea | What Kubernetes does ¦ Vad Kubernetes gör
+You write down how it should be ("three copies of the shop"), and Kubernetes works the whole time to keep it so. ¦ Du skriver ner hur det ska vara ("tre kopior av butiken"), och Kubernetes arbetar hela tiden för att hålla det så.
+| Word | Is | ¦ | Ord | Är |
+| Pod | one or more containers that live together | ¦ | Pod | en eller flera containrar som lever ihop |
+| Deployment | keeps the number of pods, and changes version | ¦ | Deployment | håller antalet poddar, och byter version |
+| Service | a fixed name and address for the pods | ¦ | Service | ett fast namn och en fast adress för poddarna |
+| Ingress | web traffic from outside | ¦ | Ingress | webbtrafik utifrån |
+| ConfigMap, Secret | settings | ¦ | ConfigMap, Secret | inställningar |
+| Node | a server | ¦ | Node | en server |
+~~~sort Kubernetes is reasonable | Too much ¦ Kubernetes är rimligt | För mycket
+40 services, 6 teams, and traffic that varies a lot ¦ 40 tjänster, 6 team och trafik som varierar mycket = 1
+A website for an association ¦ En webbplats för en förening = 2
+Two servers and one administrator ¦ Två servrar och en administratör = 2
+~~~
+? A server with four pods dies. What happens? ¦ En server med fyra poddar dör. Vad händer?
+- Somebody has to start them again ¦ Någon måste starta dem igen
++ They are started on other servers after a while ¦ De startas på andra servrar efter en stund
+= Provided that there is room there. Plan for it. ¦ Förutsatt att det finns plats där. Planera för det.
+## kubectl-basics | Look around with kubectl ¦ Se dig omkring med kubectl
+~~~sh Is the shop working? ¦ Fungerar butiken?
+@cmd kubectl config current-context
+lab
+@cmd kubectl get pods(?: -n shop)?
+NAME                   READY  STATUS            RESTARTS  AGE
+web-6d5f-abc12         1/1    Running           0         3d
+web-6d5f-def34         1/1    Running           0         3d
+worker-77c9-xyz98      0/1    CrashLoopBackOff  41        3h
+@cmd kubectl logs worker-77c9-xyz98(?: --previous)?(?: -n shop)?
+FATAL: cannot reach queue at redis:6379
+@goal Which cluster are you in? `kubectl config current-context` ¦ Vilket kluster är du i? `kubectl config current-context` :: only lab
+@goal List the pods ¦ Lista poddarna :: out CrashLoopBackOff
+@goal Read the log of the one that crashes, with `--previous` ¦ Läs loggen för den som kraschar, med `--previous` :: ran logs .*--previous
+@solution
+kubectl config current-context
+kubectl get pods
+kubectl logs worker-77c9-xyz98 --previous
+~~~
+? Why check the context first? ¦ Varför kontrollera kontexten först?
+- It makes it quicker ¦ Det går snabbare
++ The same command can hit the test or the live environment ¦ Samma kommando kan träffa testmiljön eller den riktiga
+= Many put the cluster's name in the prompt. ¦ Många har klustrets namn i prompten.
+## deployment-yaml | Read a Deployment ¦ Läs en Deployment
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: web}
+  template:
+    metadata:
+      labels: {app: web}
+    spec:
+      containers:
+        - name: web
+          image: registry.lab/web:2.4
+          ports: [{containerPort: 3000}]
+```
+~~~fill Read the file. ¦ Läs filen.
+How many copies? ¦ Hur många kopior? = 3
+Which version of the image? ¦ Vilken version av avbilden? = 2.4
+Which label connects the pods to the Deployment? ¦ Vilken etikett kopplar poddarna till Deployment? = app: web|app=web
+Which command applies the file web.yaml? ¦ Vilket kommando tillämpar filen web.yaml? = kubectl apply -f web.yaml
+~~~
+? You delete one of the pods by hand. What happens? ¦ Du tar bort en av poddarna för hand. Vad händer?
+- There are two left ¦ Det är två kvar
++ A new one is started at once ¦ En ny startas direkt
+= To have two, change `replicas`. ¦ För att ha två, ändra `replicas`.
+## rollout-and-rollback | New version, and back ¦ Ny version, och tillbaka
+~~~sh Release 2.5. It does not become ready. Go back. ¦ Släpp 2.5. Den blir inte klar. Gå tillbaka.
+@cmd kubectl set image deployment/web web=registry\.lab/web:2\.5
+deployment.apps/web image updated
+@cmd kubectl rollout status deployment/web(?: --timeout=\S+)? | after set image
+Waiting for rollout to finish: 1 out of 3 new replicas have been updated...
+error: timed out waiting for the condition
+@cmd kubectl rollout undo deployment/web | after set image
+deployment.apps/web rolled back
+@cmd kubectl rollout status deployment/web(?: --timeout=\S+)? | after rollout undo
+deployment "web" successfully rolled out
+@goal `kubectl set image deployment/web web=registry.lab/web:2.5` ¦ `kubectl set image deployment/web web=registry.lab/web:2.5` :: ran set image
+@goal Follow it: `kubectl rollout status deployment/web --timeout=60s` ¦ Följ den: `kubectl rollout status deployment/web --timeout=60s` :: out timed out
+@goal Go back: `kubectl rollout undo deployment/web`, and check the status ¦ Gå tillbaka: `kubectl rollout undo deployment/web`, och kontrollera läget :: out successfully rolled out
+@solution
+kubectl set image deployment/web web=registry.lab/web:2.5
+kubectl rollout status deployment/web --timeout=60s
+kubectl rollout undo deployment/web
+kubectl rollout status deployment/web
+~~~
+? Did the visitors notice the faulty version? ¦ Märkte besökarna den felaktiga versionen?
+- Yes, everything was down ¦ Ja, allt låg nere
++ Probably not: the old pods remain until the new ones are ready ¦ Troligen inte: de gamla poddarna finns kvar tills de nya är klara
+= Only if there is a readiness check that tells the truth. ¦ Bara om det finns en readiness-kontroll som talar sanning.
+## service-not-reached | The service has no pods ¦ Tjänsten har inga poddar
+~~~sh All the pods are running but the service does not answer. ¦ Alla poddar körs men tjänsten svarar inte.
+@cmd kubectl get endpoints web
+NAME  ENDPOINTS  AGE
+web   <none>     3d
+@cmd kubectl get service web -o wide
+NAME  TYPE       CLUSTER-IP   PORT(S)  SELECTOR
+web   ClusterIP  10.96.4.20   80/TCP   app=website
+@cmd kubectl get pods --show-labels
+NAME            READY  STATUS   LABELS
+web-6d5f-abc12  1/1    Running  app=web
+web-6d5f-def34  1/1    Running  app=web
+@cmd kubectl set selector service web app=web
+service/web selector updated
+@cmd kubectl get endpoints web | after set selector
+NAME  ENDPOINTS                          AGE
+web   10.244.1.5:3000,10.244.2.8:3000    3d
+@goal Which pods has the service found? `kubectl get endpoints web` ¦ Vilka poddar har tjänsten hittat? `kubectl get endpoints web` :: out <none>
+@goal What is it looking for (`kubectl get service web -o wide`), and what do the pods have (`kubectl get pods --show-labels`)? ¦ Vad letar den efter (`kubectl get service web -o wide`), och vad har poddarna (`kubectl get pods --show-labels`)? :: ran --show-labels
+@goal Correct: `kubectl set selector service web app=web`, and look at the endpoints again ¦ Rätta: `kubectl set selector service web app=web`, och titta på endpoints igen :: out 10.244.1.5:3000
+@solution
+kubectl get endpoints web
+kubectl get service web -o wide
+kubectl get pods --show-labels
+kubectl set selector service web app=web
+kubectl get endpoints web
+~~~
+? Endpoints is empty although the labels agree. What do you check then? ¦ Endpoints är tomt fast etiketterna stämmer. Vad kontrollerar du då?
++ Whether the pods are READY ¦ Om poddarna är READY
+- The colour of the text ¦ Färgen på texten
+= A pod that is not ready gets no traffic. ¦ En podd som inte är redo får ingen trafik.
+## resources-and-limits | Requests and limits ¦ Begäran och gräns
+**requests** is what is reserved when a place is chosen. **limits** is the ceiling: too much memory and the pod is killed (OOMKilled), too much processor and it is slowed down. ¦ **requests** är det som reserveras när en plats väljs. **limits** är taket: för mycket minne och podden stoppas (OOMKilled), för mycket processor och den bromsas.
+~~~calc
+A node has 16 GB, of which 2 are for the system. Each pod asks for 512 MB (0.5 GB). How many fit? ¦ En nod har 16 GB, varav 2 är till systemet. Varje podd begär 512 MB (0.5 GB). Hur många får plats? = 28 ± 0
+Three such nodes, and one must be able to die. How many pods can you have at most? ¦ Tre sådana noder, och en ska kunna dö. Hur många poddar kan du ha som mest? = 56 ± 0
+~~~
+~~~sh A pod does not start: Pending. ¦ En podd startar inte: Pending.
+@cmd kubectl get pods
+NAME       READY  STATUS   RESTARTS
+report-1   0/1    Pending  0
+@cmd kubectl describe pod report-1
+Requests:
+  memory:  64Gi
+Events:
+  Warning  FailedScheduling  0/3 nodes are available: 3 Insufficient memory.
+@goal Ask why: `kubectl describe pod report-1` ¦ Fråga varför: `kubectl describe pod report-1` :: out Insufficient memory
+@solution
+kubectl get pods
+kubectl describe pod report-1
+~~~
+? Somebody wrote 64Gi instead of 64Mi. What is the difference? ¦ Någon skrev 64Gi i stället för 64Mi. Vad är skillnaden?
+- None ¦ Ingen
++ 1,024 times ¦ 1 024 gånger
+= Read the events at the bottom of describe first. ¦ Läs händelserna längst ner i describe först.
+## config-and-secrets | Settings outside the image ¦ Inställningar utanför avbilden
+The same image is run in test and in operation, with different settings. A **Secret** is only base64, not encrypted: limit who can read it. ¦ Samma avbild körs i test och drift, med olika inställningar. En **Secret** är bara base64, inte krypterad: begränsa vilka som kan läsa den.
+~~~sh Change a setting, and see that the pods get it. ¦ Ändra en inställning, och se att poddarna får den.
+@cmd kubectl get configmap web -o yaml
+data:
+  LOG_LEVEL: debug
+@cmd kubectl create configmap web --from-literal=LOG_LEVEL=info --dry-run=client -o yaml \| kubectl apply -f -
+configmap/web configured
+@cmd kubectl exec deploy/web -- printenv LOG_LEVEL
+debug
+@cmd kubectl rollout restart deployment/web
+deployment.apps/web restarted
+@cmd kubectl exec deploy/web -- printenv LOG_LEVEL | after rollout restart
+info
+@goal Change: `kubectl create configmap web --from-literal=LOG_LEVEL=info --dry-run=client -o yaml | kubectl apply -f -` ¦ Ändra: `kubectl create configmap web --from-literal=LOG_LEVEL=info --dry-run=client -o yaml | kubectl apply -f -` :: out configmap/web configured
+@goal What does the pod have? `kubectl exec deploy/web -- printenv LOG_LEVEL` ¦ Vad har podden? `kubectl exec deploy/web -- printenv LOG_LEVEL` :: ran printenv LOG_LEVEL
+@goal Restart the pods: `kubectl rollout restart deployment/web`, and ask again ¦ Starta om poddarna: `kubectl rollout restart deployment/web`, och fråga igen :: only info
+@solution
+kubectl create configmap web --from-literal=LOG_LEVEL=info --dry-run=client -o yaml | kubectl apply -f -
+kubectl exec deploy/web -- printenv LOG_LEVEL
+kubectl rollout restart deployment/web
+kubectl exec deploy/web -- printenv LOG_LEVEL
+~~~
+? Why was it still debug after the change? ¦ Varför var det fortfarande debug efter ändringen?
+- The change failed ¦ Ändringen misslyckades
++ Environment variables are read only when the pod starts ¦ Miljövariabler läses bara när podden startar
+= Mounted files are updated after a while, but the program must read them again. ¦ Monterade filer uppdateras efter en stund, men programmet måste läsa dem igen.
