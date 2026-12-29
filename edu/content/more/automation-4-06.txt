@@ -1,0 +1,306 @@
++++ Secure and resilient systems ¦ Säkra och tåliga system
+## ot-vs-it | OT is not IT ¦ OT är inte IT
+~~~sort Most important in IT | Most important in OT ¦ Viktigast i IT | Viktigast i OT
+Nobody reads the salaries ¦ Ingen läser lönerna = 1
+Nobody is hurt and the process goes on ¦ Ingen skadas och processen går vidare = 2
+~~~
+| Question | IT | OT | ¦ | Fråga | IT | OT |
+| Service life | 3–5 years | 15–25 years | ¦ | Livslängd | 3–5 år | 15–25 år |
+| Updates | every month | at a planned stop | ¦ | Uppdateringar | varje månad | vid planerat stopp |
+| Restart | in the evening | may cost a million | ¦ | Omstart | på kvällen | kan kosta en miljon |
+? The IT department wants to scan all networks for weaknesses. What do you say? ¦ IT-avdelningen vill skanna alla nät efter svagheter. Vad säger du?
+- Go ahead ¦ Kör på
++ Not in the machine network during operation: old PLCs may stop ¦ Inte i maskinnätet under drift: gamla PLC:er kan stanna
+= Do it together, at a stop, or listen passively. ¦ Gör det tillsammans, vid ett stopp, eller lyssna passivt.
+## zones-conduits | Zones and conduits ¦ Zoner och ledningar
+IEC 62443 divides the plant into **zones** with the same need of protection. Between them there are only a few guarded **conduits**. ¦ IEC 62443 delar in anläggningen i **zoner** med samma skyddsbehov. Mellan dem finns bara några få bevakade **ledningar**.
+~~~sort Office | DMZ | Control network | Safety system ¦ Kontor | DMZ | Styrnät | Säkerhetssystem
+E-mail ¦ E-post = 1
+Copy of the history that the office may read ¦ Kopia av historiken som kontoret får läsa = 2
+PLC and HMI ¦ PLC och HMI = 3
+Safety PLC ¦ Säkerhets-PLC = 4
+~~~
+~~~py Write `allowed(src, dst, port)`: only what is in the list. Everything else is refused. ¦ Skriv `allowed(src, dst, port)`: bara det som finns i listan. Allt annat nekas.
+RULES = {("office", "dmz", 443), ("control", "dmz", 4840), ("control", "control", 502)}
+
+def allowed(src, dst, port):
+    return True
+
+print(allowed("office", "control", 502))
+--- check
+EQ('allowed("office", "dmz", 443)', True)
+EQ('allowed("office", "control", 502)', False)
+EQ('allowed("control", "dmz", 4840)', True)
+EQ('allowed("dmz", "control", 4840)', False)
+--- solution
+RULES = {("office", "dmz", 443), ("control", "dmz", 4840), ("control", "control", 502)}
+
+def allowed(src, dst, port):
+    return (src, dst, port) in RULES
+
+print(allowed("office", "control", 502))
+~~~
+? Why should the control network send out to the DMZ, and not the other way? ¦ Varför ska styrnätet skicka ut till DMZ, och inte tvärtom?
++ Then no door needs to be open inwards ¦ Då behöver ingen dörr stå öppen inåt
+- It is faster ¦ Det går fortare
+= Whoever takes over the DMZ is still outside. ¦ Den som tar över DMZ står fortfarande utanför.
+## security-levels | How strong a lock? ¦ Hur starkt lås?
+| SL | Protects against | ¦ | SL | Skyddar mot |
+| 1 | mistakes | ¦ | 1 | misstag |
+| 2 | simple attacks with ordinary tools | ¦ | 2 | enkla angrepp med vanliga verktyg |
+| 3 | skilled attackers with knowledge of plants | ¦ | 3 | kunniga angripare som kan anläggningar |
+| 4 | those with great resources | ¦ | 4 | de med stora resurser |
+~~~sort SL 1–2 | SL 3 or more ¦ SL 1–2 | SL 3 eller mer
+Packing machine in a small company ¦ Packmaskin i ett litet företag = 1
+Control of a dam ¦ Styrning av en damm = 2
+Drinking water for a large town ¦ Dricksvatten till en stor stad = 2
+~~~
+? The dearest lock is on the door while the window is open. What is the lesson? ¦ Det dyraste låset sitter på dörren medan fönstret är öppet. Vad är lärdomen?
+- Buy another lock ¦ Köp ett lås till
++ Look at the whole zone, and at the easiest way in ¦ Se till hela zonen, och till den enklaste vägen in
+= Often it is remote access, USB sticks or an old password. ¦ Ofta är det fjärråtkomst, USB-minnen eller ett gammalt lösenord.
+## asset-inventory | You cannot protect what you do not know ¦ Du kan inte skydda det du inte känner till
+~~~py Compare the list with what was seen in the network. Write `compare(known, seen)` that gives (unknown, disappeared), both sorted. ¦ Jämför listan med vad som setts i nätet. Skriv `compare(known, seen)` som ger (okända, försvunna), båda sorterade.
+def compare(known, seen):
+    return [], []
+
+print(compare({"10.0.0.1", "10.0.0.2"}, {"10.0.0.2", "10.0.0.99"}))
+--- check
+EQ('compare({"10.0.0.1", "10.0.0.2"}, {"10.0.0.2", "10.0.0.99"})', (['10.0.0.99'], ['10.0.0.1']))
+EQ('compare({"a"}, {"a"})', ([], []))
+--- solution
+def compare(known, seen):
+    return sorted(seen - known), sorted(known - seen)
+
+print(compare({"10.0.0.1", "10.0.0.2"}, {"10.0.0.2", "10.0.0.99"}))
+~~~
+~~~do Make a list for one machine ¦ Gör en lista för en maskin
+- Everything with an address: type, version, place, owner ¦ Allt med en adress: typ, version, plats, ägare
+- What it talks to ¦ Vad den pratar med
+- When support ends ¦ När supporten tar slut
+~~~
+? An unknown address turns up at night. What do you do first? ¦ En okänd adress dyker upp på natten. Vad gör du först?
++ Find out which port in the switch it is, and who was there ¦ Ta reda på vilken port i switchen det är, och vem som var där
+- Restart the PLC ¦ Startar om PLC:n
+= Often a supplier's laptop. Not always. ¦ Ofta en leverantörs dator. Inte alltid.
+## secure-remote-access | A safe way in for the supplier ¦ En säker väg in för leverantören
+~~~sort Good | Bad ¦ Bra | Dåligt
+Opened when needed, closed after two hours ¦ Öppnas vid behov, stängs efter två timmar = 1
+Personal login with two factors ¦ Personlig inloggning med två faktorer = 1
+A modem in the cabinet that nobody told you about ¦ Ett modem i skåpet som ingen berättat om = 2
+One password shared by the whole supplier ¦ Ett lösenord som hela leverantören delar = 2
+Everything done is recorded ¦ Allt som görs spelas in = 1
+~~~
+~~~st Let the access be opened with a key switch on site: at the edge of `xKey`, open for 2 h (here 10 s), closed at once if the key is turned back. `xOpen`. ¦ Låt åtkomsten öppnas med en nyckelbrytare på plats: vid flank på `xKey`, öppen i 2 h (här 10 s), stängs direkt om nyckeln vrids tillbaka. `xOpen`.
+@in xKey BOOL | key switch ¦ nyckelbrytare
+@out xOpen BOOL | the way in is open ¦ vägen in är öppen
+@goal Opens ¦ Öppnar :: xKey:=1 100ms xOpen=1
+@goal Closes by itself although the key remains ¦ Stänger av sig själv fast nyckeln sitter kvar :: xKey:=1 9.9s xOpen=1 200ms xOpen=0 5s xOpen=0
+@goal Closes with the key ¦ Stänger med nyckeln :: xKey:=1 3s xKey:=0 20ms xOpen=0
+xOpen := xKey;
+--- solution
+VAR
+  fbTime : TON;
+END_VAR
+fbTime(IN := xKey, PT := T#10s);
+xOpen := xKey AND NOT fbTime.Q;
+~~~
+? Why a physical key? ¦ Varför en fysisk nyckel?
+- It is cosier ¦ Det är mysigare
++ Someone on site knows that somebody is coming in, and can say no ¦ Någon på plats vet att någon kommer in, och kan säga nej
+= And nobody on the internet can turn it. ¦ Och ingen på internet kan vrida på den.
+## plc-hardening | Close what is not used ¦ Stäng det som inte används
+~~~order Harden a PLC ¦ Härda en PLC
+Change the default password ¦ Byt standardlösenordet
+Switch off services that are not used (web, FTP) ¦ Stäng av tjänster som inte används (webb, FTP)
+Allow writing only for those who need it ¦ Tillåt skrivning bara för dem som behöver
+Protect the program with access level ¦ Skydda programmet med åtkomstnivå
+Turn the key switch to RUN if there is one ¦ Vrid nyckelvredet till RUN om det finns
+Lock the cabinet ¦ Lås skåpet
+~~~
+~~~sort Attacker needs the network | Needs to stand by the machine ¦ Angriparen behöver nätverket | Måste stå vid maskinen
+Open web server on the PLC ¦ Öppen webbserver på PLC:n = 1
+USB port on the panel ¦ USB-port på panelen = 2
+Unlocked cabinet ¦ Olåst skåp = 2
+Modbus port open to the office ¦ Modbus-port öppen mot kontoret = 1
+~~~
+? What if the hardening makes maintenance difficult? ¦ Och om härdningen gör underhållet svårt?
++ Practise the way in with those who need it, day and night ¦ Öva vägen in med dem som behöver den, dag som natt
+- Take everything away again ¦ Ta bort allt igen
+= A safe system that nobody can repair is not safe. ¦ Ett säkert system som ingen kan laga är inte säkert.
+## backup-ot | Backups that can be restored ¦ Säkerhetskopior som går att återställa
+~~~sort Often forgotten | Usually remembered ¦ Ofta bortglömt | Brukar kommas ihåg
+Drive parameters ¦ Omriktarparametrar = 1
+The PLC project ¦ PLC-projektet = 2
+The switch's configuration ¦ Switchens konfiguration = 1
+Licences and the installation files of the tool ¦ Licenser och verktygets installationsfiler = 1
+Robot programs with positions ¦ Robotprogram med positioner = 1
+~~~
+~~~py Write `late(backups, today)`: names of those older than 30 days, or never tested. Backups: name → (day, tested). ¦ Skriv `late(backups, today)`: namnen på dem som är äldre än 30 dagar, eller aldrig testade. Backups: namn → (dag, testad).
+def late(backups, today):
+    return []
+
+print(late({"plc1": (100, True), "hmi": (60, True), "robot": (99, False)}, 105))
+--- check
+EQ('late({"plc1": (100, True), "hmi": (60, True), "robot": (99, False)}, 105)', ['hmi', 'robot'])
+EQ('late({"a": (75, True)}, 105)', [])
+--- solution
+def late(backups, today):
+    return [n for n, (day, tested) in backups.items() if today - day > 30 or not tested]
+
+print(late({"plc1": (100, True), "hmi": (60, True), "robot": (99, False)}, 105))
+~~~
+? When is a backup worth anything? ¦ När är en säkerhetskopia värd något?
+- When it has been saved ¦ När den har sparats
++ When you have restored it once, on other hardware ¦ När du har återställt den en gång, på annan hårdvara
+= And one copy should lie where no ransomware can reach it. ¦ Och en kopia ska ligga där inget utpressningsvirus når den.
+## update-a-plant | Update a plant ¦ Uppdatera en anläggning
+~~~sort Now | At the next stop | Protect in another way ¦ Nu | Vid nästa stopp | Skydda på annat sätt
+Hole being used by attackers, the panel is reachable from the office ¦ Hål som utnyttjas, panelen nås från kontoret = 1
+Hole in a PLC deep inside a closed network ¦ Hål i en PLC långt inne i ett slutet nät = 2
+Windows XP that cannot be updated ¦ Windows XP som inte går att uppdatera = 3
+~~~
+~~~order Update safely ¦ Uppdatera säkert
+Read what the supplier has approved ¦ Läs vad leverantören har godkänt
+Test on a spare or in a virtual machine ¦ Testa på en reserv eller i en virtuell maskin
+Take a backup ¦ Ta en säkerhetskopia
+Do it at a stop, with a plan for going back ¦ Gör det vid ett stopp, med en plan för att gå tillbaka
+Test the functions of the machine ¦ Prova maskinens funktioner
+~~~
+? What protects an old computer that cannot be updated? ¦ Vad skyddar en gammal dator som inte går att uppdatera?
++ Isolation: its own zone, only the necessary traffic, no USB ¦ Isolering: egen zon, bara nödvändig trafik, inget USB
+- Hope ¦ Hopp
+= And a date when it should be replaced. ¦ Och ett datum då den ska bytas.
+## detect-strange-traffic | Notice what is unusual ¦ Märk det ovanliga
+Machine traffic is monotonous: the same addresses, the same questions, day after day. That makes the unusual easy to see. ¦ Maskintrafik är enformig: samma adresser, samma frågor, dag efter dag. Det gör det ovanliga lätt att se.
+~~~py Write `new_talks(normal, today)`: talks (from, to, function) that are not in the normal ones. Writing functions (5, 6, 15, 16) should come first. ¦ Skriv `new_talks(normal, today)`: samtal (från, till, funktion) som inte finns i de normala. Skrivande funktioner (5, 6, 15, 16) ska komma först.
+def new_talks(normal, today):
+    return []
+
+normal = {("hmi", "plc", 3)}
+print(new_talks(normal, [("hmi", "plc", 3), ("pc7", "plc", 3), ("pc7", "plc", 16)]))
+--- check
+EQ('new_talks({("hmi", "plc", 3)}, [("hmi", "plc", 3), ("pc7", "plc", 3), ("pc7", "plc", 16)])', [('pc7', 'plc', 16), ('pc7', 'plc', 3)])
+EQ('new_talks({("hmi", "plc", 3)}, [("hmi", "plc", 3)])', [])
+--- solution
+def new_talks(normal, today):
+    new = [t for t in today if t not in normal]
+    return sorted(new, key=lambda t: t[2] not in (5, 6, 15, 16))
+
+normal = {("hmi", "plc", 3)}
+print(new_talks(normal, [("hmi", "plc", 3), ("pc7", "plc", 3), ("pc7", "plc", 16)]))
+~~~
+? A new computer **writes** to the PLC at 02:14. What do you do? ¦ En ny dator **skriver** till PLC:n 02:14. Vad gör du?
+- Wait until Monday ¦ Väntar till måndag
++ Follow the incident plan: ring the person on call, separate the network without stopping the process dangerously ¦ Följer incidentplanen: ring jouren, skilj av nätet utan att stoppa processen farligt
+= Decide beforehand who may pull which cable. ¦ Bestäm i förväg vem som får dra vilken kabel.
+## incident-plan-ot | When it happens ¦ När det händer
+~~~order The first hour ¦ Första timmen
+Is anyone in danger? Go to a safe state ¦ Är någon i fara? Gå till säkert läge
+Call according to the list ¦ Ring enligt listan
+Separate the infected zone ¦ Skilj av den drabbade zonen
+Run by hand if possible ¦ Kör för hand om det går
+Write down times and what you see ¦ Skriv upp tider och vad du ser
+Save logs before anything is restarted ¦ Spara loggar innan något startas om
+Restore from a clean backup ¦ Återställ från en ren säkerhetskopia
+~~~
+~~~do Practise ¦ Öva
+- Gather four people for one hour ¦ Samla fyra personer i en timme
+- "All screens are black and show a ransom demand. It is 02:00." ¦ "Alla skärmar är svarta och visar ett krav på lösensumma. Klockan är 02:00."
+- What does each do? Where is the telephone list if the network is down? ¦ Vad gör var och en? Var finns telefonlistan om nätet är nere?
+- Write down three things to improve ¦ Skriv upp tre saker att förbättra
+~~~
+? Where should the plan be kept? ¦ Var ska planen förvaras?
++ Also on paper ¦ Även på papper
+- Only on the server ¦ Bara på servern
+= The server is what has been encrypted. ¦ Det är servern som har krypterats.
+## nis2-for-plants | NIS2 for those who run plants ¦ NIS2 för den som driver anläggningar
+NIS2 sets requirements on organisations in sectors such as energy, water, transport and parts of manufacturing. In Sweden it applies through the Cybersecurity Act. The board is responsible. ¦ NIS2 ställer krav på verksamheter i sektorer som energi, vatten, transport och delar av tillverkningsindustrin. I Sverige gäller det genom cybersäkerhetslagen. Ledningen har ansvaret.
+~~~fill Reporting of a serious incident ¦ Rapportering av en allvarlig incident
+Early warning within how many hours? ¦ Tidig varning inom hur många timmar? = 24
+Notification within how many hours? ¦ Anmälan inom hur många timmar? = 72
+Final report within how many months? ¦ Slutrapport inom hur många månader? = 1|one|en
+~~~
+~~~sort You can contribute with | Others decide ¦ Du kan bidra med | Andra bestämmer
+List of the equipment ¦ Lista över utrustningen = 1
+Tested backups ¦ Testade säkerhetskopior = 1
+Whether the company is covered ¦ Om företaget omfattas = 2
+Requirements in purchases of machines ¦ Krav vid inköp av maskiner = 1
+~~~
+? The machine builder is not covered by the law but the customer is. Does it matter? ¦ Maskinbyggaren omfattas inte av lagen men kunden gör det. Spelar det någon roll?
+- No ¦ Nej
++ Yes, the customer has to put requirements on its suppliers ¦ Ja, kunden måste ställa krav på sina leverantörer
+= Check the present rules for your own sector: this is an orientation, not legal advice. ¦ Kontrollera aktuella regler för din egen sektor: det här är en orientering, inte juridisk rådgivning.
+## redundancy-control | Two of the most important ¦ Två av det viktigaste
+~~~st Three level sensors: choose the middle value. If one differs more than 10 from the middle: `nBad` = its number (0 = none). ¦ Tre nivågivare: välj det mittersta värdet. Skiljer en mer än 10 från det: `nBad` = dess nummer (0 = ingen).
+@in rA REAL 50 | sensor 1 ¦ givare 1
+@in rB REAL 51 | sensor 2 ¦ givare 2
+@in rC REAL 49 | sensor 3 ¦ givare 3
+@out rMid REAL | middle value ¦ mittvärde
+@out nBad INT | faulty sensor ¦ felaktig givare
+@goal All healthy ¦ Alla friska :: 20ms rMid=50 nBad=0
+@goal One falls to 0 ¦ En faller till 0 :: rB:=0 20ms rMid=49 nBad=2
+@goal One runs to 100 ¦ En rusar till 100 :: rC:=100 20ms rMid=51 nBad=3
+rMid := (rA + rB + rC) / 3.0;
+--- solution
+rMid := MAX(MIN(rA, rB), MIN(MAX(rA, rB), rC));
+nBad := 0;
+IF ABS(rA - rMid) > 10.0 THEN nBad := 1;
+ELSIF ABS(rB - rMid) > 10.0 THEN nBad := 2;
+ELSIF ABS(rC - rMid) > 10.0 THEN nBad := 3;
+END_IF
+~~~
+~~~calc
+One sensor fails with probability 1 % per year. Both of two independent ones, in %? ¦ En givare går sönder med sannolikhet 1 % per år. Båda av två oberoende, i %? = 0.01 ± 0.0001 %
+~~~
+? Two sensors on the same cable. Are they independent? ¦ Två givare på samma kabel. Är de oberoende?
++ No, one broken cable takes both ¦ Nej, en trasig kabel tar båda
+- Yes ¦ Ja
+= Common causes are the enemy of redundancy: the same supply, the same dirt, the same program. ¦ Gemensamma orsaker är redundansens fiende: samma matning, samma smuts, samma program.
+## ups-and-shutdown | When the power fails ¦ När strömmen försvinner
+~~~calc UPS with a 24 V battery of 7 Ah. The load is 5 A. ¦ UPS med 24 V-batteri på 7 Ah. Lasten är 5 A.
+Minutes in theory ¦ Minuter i teorin = 84 ± 0
+With half the capacity left after some years ¦ Med halva kapaciteten kvar efter några år = 42 ± 0
+~~~
+~~~st At a power cut: go on for 5 s in case it comes back. Then `xShutdown` to the computer, and after 3 s more `yCutUps`. If the power returns before `xShutdown` nothing happens. ¦ Vid strömavbrott: fortsätt i 5 s ifall den kommer tillbaka. Sedan `xShutdown` till datorn, och efter 3 s till `yCutUps`. Kommer strömmen före `xShutdown` händer inget.
+@in xMains BOOL 1 | mains present ¦ nätspänning finns
+@out xShutdown BOOL | shut down the computer ¦ stäng av datorn
+@out yCutUps BOOL | switch off the UPS ¦ slå av UPS
+@goal A short dip ¦ En kort dipp :: 100ms xMains:=0 3s xMains:=1 10s xShutdown=0 yCutUps=0
+@goal Long cut ¦ Långt avbrott :: 100ms xMains:=0 5.2s xShutdown=1 yCutUps=0 3.2s yCutUps=1
+@goal The power returns in the middle: the shutdown is completed ¦ Strömmen kommer mitt i: avstängningen görs klar :: 100ms xMains:=0 5.2s xMains:=1 3.2s yCutUps=1
+VAR
+  fbWait, fbCut : TON;
+END_VAR
+xShutdown := NOT xMains;
+--- solution
+VAR
+  fbWait, fbCut : TON;
+END_VAR
+fbWait(IN := NOT xMains, PT := T#5s);
+IF fbWait.Q THEN xShutdown := TRUE; END_IF
+fbCut(IN := xShutdown, PT := T#3s);
+yCutUps := fbCut.Q;
+~~~
+? Why complete the shutdown when the power has come back? ¦ Varför göra klart avstängningen när strömmen har kommit tillbaka?
+- To save electricity ¦ För att spara el
++ The computer is already on its way down. Cutting the UPS makes it start again ¦ Datorn är redan på väg ner. Att bryta UPS:en får den att starta igen
+= Otherwise it stays switched off until someone drives there. ¦ Annars blir den avstängd tills någon åker dit.
+## security-mission | Mission: protect a water works ¦ Uppdrag: skydda ett vattenverk
+~~~do Draw and decide ¦ Rita och bestäm
+- Zones and conduits, with the least possible traffic ¦ Zoner och ledningar, med så lite trafik som möjligt
+- How the supplier gets in, and who opens ¦ Hur leverantören kommer in, och vem som öppnar
+- Three backups: what, where, and when they were last tested ¦ Tre säkerhetskopior: vad, var, och när de senast provades
+- The first hour of an attack, for the person on call at night ¦ Den första timmen av ett angrepp, för den som har jour på natten
+- What can be run by hand, and has it been practised? ¦ Vad som kan köras för hand, och har det övats?
+~~~
+~~~sort Cheap and effective | Expensive, later ¦ Billigt och verksamt | Dyrt, senare
+Change default passwords ¦ Byt standardlösenord = 1
+List of equipment ¦ Lista över utrustning = 1
+System for monitoring all traffic ¦ System som övervakar all trafik = 2
+Test one restore ¦ Prova en återställning = 1
+~~~
+? What is the first thing you do on Monday? ¦ Vad är det första du gör på måndag?
++ Something small from the left column ¦ Något litet ur den vänstra kolumnen
+- Order the most expensive ¦ Beställer det dyraste
+= Security is a habit, not a purchase. ¦ Säkerhet är en vana, inte ett inköp.

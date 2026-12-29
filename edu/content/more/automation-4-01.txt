@@ -1,0 +1,373 @@
++++ Architecture ¦ Arkitektur
+## isa-88-levels | A machine in levels ¦ En maskin i nivåer
+ISA-88 divides the equipment: **process cell**, **unit**, **equipment module**, **control module**. Orders go down, status goes up. ¦ ISA-88 delar in utrustningen: **processcell**, **enhet**, **utrustningsmodul**, **styrmodul**. Order går ner, status går upp.
+~~~sort Unit | Equipment module | Control module ¦ Enhet | Utrustningsmodul | Styrmodul
+Reactor 1 ¦ Reaktor 1 = 1
+Dosing with pump, valve and flow meter ¦ Dosering med pump, ventil och flödesmätare = 2
+One valve ¦ En ventil = 3
+One motor ¦ En motor = 3
+The heating system of the reactor ¦ Reaktorns värmesystem = 2
+~~~
+? Which level knows the recipe? ¦ Vilken nivå kan receptet?
+- The control module ¦ Styrmodulen
++ The unit, or above ¦ Enheten, eller ovanför
+= A valve that knows about bread can only be used in a bakery. ¦ En ventil som känner till bröd går bara att använda i ett bageri.
+## packml-states | PackML: the same states everywhere ¦ PackML: samma tillstånd överallt
+PackML gives all packing machines the same states: Stopped, Resetting, Idle, Starting, **Execute**, Holding, Held, Aborting and others. ¦ PackML ger alla packmaskiner samma tillstånd: Stopped, Resetting, Idle, Starting, **Execute**, Holding, Held, Aborting med flera.
+~~~st Build a small, simplified part: Aborted (0) → Reset → Idle (1) → Start → Execute (2) → Hold → Held (3) → Unhold → Execute. Stop gives 4 (Stopped), Reset → 1. `xAbort` always gives 0. ¦ Bygg en liten, förenklad del: Aborted (0) → Reset → Idle (1) → Start → Execute (2) → Hold → Held (3) → Unhold → Execute. Stop ger 4 (Stopped), Reset → 1. `xAbort` ger alltid 0.
+@in nCmd INT | 1 reset, 2 start, 3 stop, 4 hold, 5 unhold ¦ 1 reset, 2 start, 3 stopp, 4 hold, 5 unhold
+@in xAbort BOOL | abort ¦ avbryt
+@out nState INT | state ¦ tillstånd
+@goal Reset and start ¦ Reset och start :: nCmd:=1 20ms nState=1 nCmd:=2 20ms nState=2
+@goal Hold and back ¦ Hold och tillbaka :: nCmd:=1 20ms nCmd:=2 20ms nCmd:=4 20ms nState=3 nCmd:=5 20ms nState=2
+@goal Cannot start without reset ¦ Kan inte starta utan reset :: nCmd:=2 50ms nState=0
+@goal Stop from held, then reset ¦ Stopp från held, sedan reset :: nCmd:=1 20ms nCmd:=2 20ms nCmd:=4 20ms nCmd:=3 20ms nState=4 nCmd:=2 20ms nState=4 nCmd:=1 20ms nState=1
+@goal Abort wins ¦ Avbryt vinner :: nCmd:=1 20ms nCmd:=2 xAbort:=1 50ms nState=0
+nState := nCmd;
+--- solution
+CASE nState OF
+  0, 4: IF nCmd = 1 THEN nState := 1; END_IF
+  1: IF nCmd = 2 THEN nState := 2; ELSIF nCmd = 3 THEN nState := 4; END_IF
+  2: IF nCmd = 4 THEN nState := 3; ELSIF nCmd = 3 THEN nState := 4; END_IF
+  3: IF nCmd = 5 THEN nState := 2; ELSIF nCmd = 3 THEN nState := 4; END_IF
+END_CASE
+IF xAbort THEN nState := 0; END_IF
+~~~
+? What does the factory gain? ¦ Vad vinner fabriken?
++ All machines can be compared, started and measured in the same way ¦ Alla maskiner kan jämföras, startas och mätas på samma sätt
+- Prettier colours ¦ Finare färger
+= The OEE system does not need to know who built the machine. ¦ OEE-systemet behöver inte veta vem som byggt maskinen.
+## layers-of-software | Layers in the program ¦ Lager i programmet
+~~~order From the wire inwards ¦ Från ledaren och inåt
+I/O mapping: address to name ¦ I/O-koppling: adress till namn
+Modules: motor, valve, sensor ¦ Moduler: motor, ventil, givare
+Stations: sequences ¦ Stationer: sekvenser
+Machine: modes and orders ¦ Maskin: lägen och order
+Communication: HMI, SCADA, MES ¦ Kommunikation: HMI, SCADA, MES
+~~~
+~~~sort Follows the rule | Breaks it ¦ Följer regeln | Bryter mot den
+A station calls a valve module ¦ En station anropar en ventilmodul = 1
+A valve module reads the recipe ¦ En ventilmodul läser receptet = 2
+The HMI writes directly to an output ¦ HMI:t skriver direkt till en utgång = 2
+Only one place knows that the button is %I0.3 ¦ Bara ett ställe vet att knappen är %I0.3 = 1
+~~~
+? You change the PLC brand. Which layer has to be rewritten? ¦ Du byter PLC-märke. Vilket lager måste skrivas om?
+- All ¦ Alla
++ Mostly the outermost ones: I/O and communication ¦ Mest de yttersta: I/O och kommunikation
+= That is how you know that the layers are right. ¦ Det är så du vet att lagren är rätt.
+## io-mapping-layer | One layer for I/O ¦ Ett lager för I/O
+~~~st Map raw inputs to clean signals: `xRawStop` is NC, `xRawPart` flickers and needs 20 ms, and with `xSim` = 1 the simulated values are used instead. ¦ Koppla råa ingångar till rena signaler: `xRawStop` är NC, `xRawPart` flimrar och behöver 20 ms, och med `xSim` = 1 används simulerade värden i stället.
+@in xRawStop BOOL 1 | terminal, NC ¦ plint, NC
+@in xRawPart BOOL | terminal ¦ plint
+@in xSim BOOL | simulate ¦ simulera
+@in xSimPart BOOL | simulated part ¦ simulerad detalj
+@out xStop BOOL | 1 = stop pressed ¦ 1 = stopp tryckt
+@out xPart BOOL | clean signal ¦ ren signal
+@goal The stop is turned round ¦ Stoppet vänds :: 20ms xStop=0 xRawStop:=0 20ms xStop=1
+@goal Flicker is filtered ¦ Flimmer filtreras :: xRawPart:=1 10ms xRawPart:=0 50ms xPart=0 xRawPart:=1 40ms xPart=1
+@goal Simulation ¦ Simulering :: xSim:=1 xSimPart:=1 40ms xPart=1 xSimPart:=0 xRawPart:=1 50ms xPart=0
+@goal The real stop works in simulation too ¦ Riktigt stopp fungerar även i simulering :: xSim:=1 xRawStop:=0 20ms xStop=1
+xStop := xRawStop;
+xPart := xRawPart;
+--- solution
+VAR
+  fbPart : TON;
+END_VAR
+xStop := NOT xRawStop;
+fbPart(IN := xRawPart, PT := T#20ms);
+xPart := SEL(xSim, fbPart.Q, xSimPart);
+~~~
+? What is the danger of the simulation switch? ¦ Vad är faran med simuleringsbrytaren?
++ That it is left on in production. Show it in large letters ¦ Att den blir kvar på i produktion. Visa den med stora bokstäver
+- None ¦ Ingen
+= Best of all: let it work only when the outputs are switched off. ¦ Allra bäst: låt den fungera bara när utgångarna är frånslagna.
+## event-driven-state | A generic step engine ¦ En generell stegmotor
+~~~st Write `FB_Seq`: it advances when `xDone`, gives `xNew` for one cycle at each new step, and a fault if the step takes longer than `tMax`. ¦ Skriv `FB_Seq`: den går vidare vid `xDone`, ger `xNew` i en cykel vid varje nytt steg, och fel om steget tar längre än `tMax`.
+@in xRun BOOL | run ¦ kör
+@in xDone BOOL | step finished ¦ steget klart
+@out nStep INT | step (0–3) ¦ steg (0–3)
+@out xNew BOOL | new step ¦ nytt steg
+@out xLate BOOL | too slow ¦ för långsamt
+@goal Moves on ¦ Går vidare :: xRun:=1 20ms nStep=1 xDone:=1 10ms xDone:=0 10ms nStep=2
+@goal A new-pulse per step ¦ En ny-puls per steg :: xRun:=1 100ms xDone:=1 10ms xDone:=0 100ms xNew#2 xNew=0
+@goal Starts over after 3 ¦ Börjar om efter 3 :: xRun:=1 20ms xDone:=1 10ms xDone:=0 20ms xDone:=1 10ms xDone:=0 20ms nStep=3 xDone:=1 10ms xDone:=0 20ms nStep=1
+@goal Too slow after 1 s ¦ För långsamt efter 1 s :: xRun:=1 900ms xLate=0 200ms xLate=1
+@goal Stop gives 0 ¦ Stopp ger 0 :: xRun:=1 100ms xRun:=0 20ms nStep=0 xLate=0
+FUNCTION_BLOCK FB_Seq
+VAR_INPUT xRun, xDone : BOOL; nLast : INT; tMax : TIME; END_VAR
+VAR_OUTPUT nStep : INT; xNew, xLate : BOOL; END_VAR
+VAR nOld : INT; fbT : TON; END_VAR
+IF xRun THEN nStep := 1; END_IF
+END_FUNCTION_BLOCK
+
+VAR fbSeq : FB_Seq; END_VAR
+fbSeq(xRun := xRun, xDone := xDone, nLast := 3, tMax := T#1s, nStep => nStep, xNew => xNew, xLate => xLate);
+--- solution
+FUNCTION_BLOCK FB_Seq
+VAR_INPUT xRun, xDone : BOOL; nLast : INT; tMax : TIME; END_VAR
+VAR_OUTPUT nStep : INT; xNew, xLate : BOOL; END_VAR
+VAR nOld : INT; fbT : TON; END_VAR
+IF NOT xRun THEN
+  nStep := 0;
+ELSIF nStep = 0 THEN
+  nStep := 1;
+ELSIF xDone THEN
+  nStep := nStep + 1;
+  IF nStep > nLast THEN nStep := 1; END_IF
+END_IF
+xNew := nStep <> nOld AND nStep > 0;
+fbT(IN := nStep > 0 AND nStep = nOld, PT := tMax);
+nOld := nStep;
+xLate := fbT.Q;
+END_FUNCTION_BLOCK
+
+VAR fbSeq : FB_Seq; END_VAR
+fbSeq(xRun := xRun, xDone := xDone, nLast := 3, tMax := T#1s, nStep => nStep, xNew => xNew, xLate => xLate);
+~~~
+? What is the gain of a common step engine? ¦ Vad är vinsten med en gemensam stegmotor?
+- Fewer steps ¦ Färre steg
++ Time limits, logging and stop work the same in every sequence ¦ Tidsgränser, loggning och stopp fungerar likadant i varje sekvens
+= Tested once, used in forty places. ¦ Testad en gång, använd på fyrtio ställen.
+## configuration-over-code | Configure instead of programming ¦ Konfigurera i stället för att programmera
+~~~st The same program for all machines: `aHas` says which stations exist. The product passes only those that exist. `nNext` = next station after `nNow`, 0 = finished. ¦ Samma program för alla maskiner: `aHas` säger vilka stationer som finns. Produkten passerar bara de som finns. `nNext` = nästa station efter `nNow`, 0 = klar.
+@in aHas ARRAY[1..5] OF BOOL | station exists ¦ stationen finns
+@in nNow INT | present station ¦ nuvarande station
+@out nNext INT | next station ¦ nästa station
+@goal Skips those missing ¦ Hoppar över de som saknas :: aHas.1:=1 aHas.4:=1 nNow:=1 20ms nNext=4
+@goal The first one ¦ Den första :: aHas.2:=1 nNow:=0 20ms nNext=2
+@goal Finished ¦ Klar :: aHas.1:=1 aHas.4:=1 nNow:=4 20ms nNext=0
+nNext := nNow + 1;
+--- solution
+VAR
+  i : INT;
+END_VAR
+nNext := 0;
+FOR i := nNow + 1 TO 5 DO
+  IF aHas[i] THEN
+    nNext := i;
+    EXIT;
+  END_IF
+END_FOR
+~~~
+? Twenty variants of the machine. What is the alternative to this? ¦ Tjugo varianter av maskinen. Vad är alternativet till det här?
++ Twenty projects that slowly become different ¦ Tjugo projekt som sakta blir olika
+- There is none ¦ Det finns inget
+= A fault corrected in one should be corrected in all. ¦ Ett fel som rättas i en ska rättas i alla.
+## data-contracts | Agree on the data ¦ Kom överens om datan
+~~~py A message to MES must have `id`, `time` and `ok`, of the right type. Write `errors(msg)` that gives a list such as `["time missing", "ok wrong type"]`. ¦ Ett meddelande till MES måste ha `id`, `time` och `ok`, av rätt typ. Skriv `errors(msg)` som ger en lista som `["time missing", "ok wrong type"]`.
+RULES = {"id": str, "time": str, "ok": bool}
+
+def errors(msg):
+    return []
+
+print(errors({"id": "A1", "ok": "yes"}))
+--- check
+EQ('errors({"id": "A1", "ok": "yes"})', ['time missing', 'ok wrong type'])
+EQ('errors({"id": "A1", "time": "2026-03-01T06:00Z", "ok": True})', [])
+EQ('errors({})', ['id missing', 'time missing', 'ok missing'])
+--- solution
+RULES = {"id": str, "time": str, "ok": bool}
+
+def errors(msg):
+    out = []
+    for name, kind in RULES.items():
+        if name not in msg:
+            out.append(f"{name} missing")
+        elif not isinstance(msg[name], kind):
+            out.append(f"{name} wrong type")
+    return out
+
+print(errors({"id": "A1", "ok": "yes"}))
+~~~
+? You need to add a field. How do you avoid breaking the receiver? ¦ Du behöver lägga till ett fält. Hur undviker du att förstöra för mottagaren?
+- Rename the old ones too ¦ Byta namn på de gamla också
++ Add it, leave the old ones, and raise the version ¦ Lägga till det, låta de gamla vara och höja versionen
+= New receivers use it, old ones ignore it. ¦ Nya mottagare använder det, gamla struntar i det.
+## isa-95-levels | From sensor to office ¦ Från givare till kontor
+| Level | What | Time | ¦ | Nivå | Vad | Tid |
+| 4 | ERP: orders, purchasing | days | ¦ | 4 | ERP: order, inköp | dagar |
+| 3 | MES: what is made where | minutes to hours | ¦ | 3 | MES: vad görs var | minuter till timmar |
+| 2 | SCADA, HMI | seconds | ¦ | 2 | SCADA, HMI | sekunder |
+| 1 | PLC | milliseconds | ¦ | 1 | PLC | millisekunder |
+| 0 | the process | – | ¦ | 0 | processen | – |
+~~~sort Level 1 | Level 2 | Level 3 | Level 4 ¦ Nivå 1 | Nivå 2 | Nivå 3 | Nivå 4
+Stop the motor at overload ¦ Stoppa motorn vid överlast = 1
+Trend for the last day ¦ Trend för senaste dygnet = 2
+Which order is run on line 2 now? ¦ Vilken order körs på linje 2 nu? = 3
+Invoice ¦ Faktura = 4
+~~~
+? The network to level 3 goes down. What should line 2 do? ¦ Nätverket till nivå 3 går ner. Vad ska linje 2 göra?
++ Finish the current order and store the results locally ¦ Köra klart aktuell order och spara resultaten lokalt
+- Stop at once ¦ Stanna direkt
+= Every level should survive a while without the one above. ¦ Varje nivå ska klara sig en stund utan den ovanför.
+## order-from-mes | An order from above ¦ En order uppifrån
+~~~st Accept a new order when `nOrder` ≠ 0 and the machine is empty. Count to `nWanted`, then `xFinished` until the order is taken away (0). ¦ Ta emot en ny order när `nOrder` ≠ 0 och maskinen är tom. Räkna till `nWanted`, sedan `xFinished` tills ordern tas bort (0).
+@in nOrder INT | order from MES, 0 = none ¦ order från MES, 0 = ingen
+@in nWanted INT | number ¦ antal
+@in xPart BOOL | a part finished ¦ en detalj klar
+@out nActive INT | active order ¦ aktiv order
+@out nMade INT | made ¦ gjorda
+@out xFinished BOOL | order finished ¦ order klar
+@goal Takes the order ¦ Tar ordern :: nOrder:=501 nWanted:=3 20ms nActive=501 nMade=0 xFinished=0
+@goal Counts and finishes ¦ Räknar och blir klar :: nOrder:=501 nWanted:=2 20ms xPart:=1 20ms xPart:=0 20ms nMade=1 xPart:=1 20ms xPart:=0 20ms nMade=2 xFinished=1
+@goal A changed number in the middle does not disturb ¦ Ändrat ordernummer mitt i stör inte :: nOrder:=501 nWanted:=3 20ms xPart:=1 20ms xPart:=0 nOrder:=777 50ms nActive=501 nMade=1
+@goal Ready for the next one ¦ Klar för nästa :: nOrder:=501 nWanted:=1 20ms xPart:=1 20ms xPart:=0 20ms nOrder:=0 20ms xFinished=0 nActive=0 nOrder:=502 20ms nActive=502 nMade=0
+VAR
+  fbP : R_TRIG;
+  nGoal : INT;
+END_VAR
+nActive := nOrder;
+fbP(CLK := xPart);
+IF fbP.Q THEN nMade := nMade + 1; END_IF
+xFinished := nMade >= nWanted;
+--- solution
+VAR
+  fbP : R_TRIG;
+  nGoal : INT;
+END_VAR
+fbP(CLK := xPart);
+IF nActive = 0 THEN
+  IF nOrder <> 0 THEN
+    nActive := nOrder;
+    nGoal := nWanted;
+    nMade := 0;
+  END_IF
+ELSIF xFinished THEN
+  IF nOrder = 0 THEN
+    xFinished := FALSE;
+    nActive := 0;
+  END_IF
+ELSIF fbP.Q THEN
+  nMade := nMade + 1;
+  xFinished := nMade >= nGoal;
+END_IF
+~~~
+? Why copy `nWanted` to `nGoal`? ¦ Varför kopiera `nWanted` till `nGoal`?
+- To save memory ¦ För att spara minne
++ So that nobody changes the order while it is running ¦ Så att ingen ändrar ordern medan den körs
+= If it should be changeable, make it a clear function with a log. ¦ Ska den gå att ändra, gör det till en tydlig funktion med logg.
+## code-review-plc | Read each other's code ¦ Läs varandras kod
+~~~sort Serious | Ask | Taste ¦ Allvarligt | Fråga | Smaksak
+An output is written in two places ¦ En utgång skrivs på två ställen = 1
+No time limit in step 30 ¦ Ingen tidsgräns i steg 30 = 1
+Why 1.37? ¦ Varför 1,37? = 2
+I would have put the bracket on another row ¦ Jag hade satt parentesen på en annan rad = 3
+~~~
+~~~st Find the faults that the reviewer saw: `xManual` must not get past the dry-running protection, and the pump should be off after start. ¦ Hitta felen som granskaren såg: `xManual` får inte gå förbi torrkörningsskyddet, och pumpen ska vara av efter start.
+@in rLevel REAL 50 | level ¦ nivå
+@in xManual BOOL | manual run ¦ manuell körning
+@out yPump BOOL | pump
+@goal Off after start at 50 ¦ Av efter start vid 50 :: 50ms yPump=0
+@goal Starts above 80, stops below 20 ¦ Startar över 80, stannar under 20 :: rLevel:=85 20ms yPump=1 rLevel:=50 20ms yPump=1 rLevel:=15 20ms yPump=0
+@goal Manual runs ¦ Manuellt kör :: xManual:=1 20ms yPump=1
+@goal But not below 10 ¦ Men inte under 10 :: xManual:=1 20ms rLevel:=5 20ms yPump=0
+VAR
+  xAuto : BOOL := TRUE;
+END_VAR
+IF rLevel > 80.0 THEN xAuto := TRUE; END_IF
+IF rLevel < 20.0 THEN xAuto := FALSE; END_IF
+yPump := xAuto AND rLevel > 10.0 OR xManual;
+--- solution
+VAR
+  xAuto : BOOL := FALSE;
+END_VAR
+IF rLevel > 80.0 THEN xAuto := TRUE; END_IF
+IF rLevel < 20.0 THEN xAuto := FALSE; END_IF
+yPump := (xAuto OR xManual) AND rLevel > 10.0;
+~~~
+? How do you give good criticism? ¦ Hur ger man bra kritik?
++ Of the code, not the person, and with a reason ¦ På koden, inte personen, och med ett skäl
+- As short as possible: "Wrong" ¦ Så kort som möjligt: "Fel"
+= "What happens here if the sensor breaks?" is a good sentence. ¦ "Vad händer här om givaren går sönder?" är en bra mening.
+## performance-budget | How much time does the program take? ¦ Hur mycket tid tar programmet?
+~~~calc Task 10 ms, the program takes 6 ms. ¦ Task 10 ms, programmet tar 6 ms.
+Load in percent ¦ Belastning i procent = 60 ± 0 %
+A new station adds 1.5 ms. Load? ¦ En ny station ger 1,5 ms till. Belastning? = 75 ± 0 %
+How many such stations fit below 90 %? ¦ Hur många sådana stationer får plats under 90 %? = 2 ± 0
+~~~
+~~~sort Saves time | Hardly matters ¦ Sparar tid | Spelar knappt någon roll
+Search in a list of 5000 only when something is new ¦ Sök i en lista på 5000 bara när något är nytt = 1
+Shorter variable names ¦ Kortare variabelnamn = 2
+Text handling in a slow task ¦ Texthantering i en långsam task = 1
+Fewer comments ¦ Färre kommentarer = 2
+~~~
+? Why not plan for 95 percent? ¦ Varför inte planera för 95 procent?
+- It looks bad ¦ Det ser dåligt ut
++ The longest cycle is longer than the average, and changes always come ¦ Den längsta cykeln är längre än den genomsnittliga, och ändringar kommer alltid
+= Look at the **maximum** cycle time, not the average. ¦ Titta på **längsta** cykeltiden, inte medelvärdet.
+## split-long-work | Divide up heavy work ¦ Dela upp tungt arbete
+~~~st Add up 50 values, but at most 10 per cycle. `xStart` begins (edge), `xDone` when finished, `nSum` the result. ¦ Summera 50 värden, men högst 10 per cykel. `xStart` börjar (flank), `xDone` när det är klart, `nSum` resultatet.
+@in xStart BOOL | start
+@out xDone BOOL | finished ¦ klar
+@out nSum DINT | sum of 1 to 50 ¦ summan av 1 till 50
+@goal The right sum: 1275 ¦ Rätt summa: 1275 :: xStart:=1 100ms xDone=1 nSum=1275
+@goal Not finished in one cycle ¦ Inte klar på en cykel :: xStart:=1 20ms xDone=0
+@goal A second time gives the same ¦ En andra gång ger samma :: xStart:=1 100ms xStart:=0 20ms xStart:=1 100ms xDone=1 nSum=1275
+VAR
+  aData : ARRAY[1..50] OF INT;
+  i, nPos : INT;
+  fbS : R_TRIG;
+  xWork : BOOL;
+END_VAR
+FOR i := 1 TO 50 DO aData[i] := i; END_FOR
+fbS(CLK := xStart);
+IF fbS.Q THEN
+  FOR i := 1 TO 50 DO nSum := nSum + aData[i]; END_FOR
+  xDone := TRUE;
+END_IF
+--- solution
+VAR
+  aData : ARRAY[1..50] OF INT;
+  i, nPos : INT;
+  fbS : R_TRIG;
+  xWork : BOOL;
+END_VAR
+FOR i := 1 TO 50 DO aData[i] := i; END_FOR
+fbS(CLK := xStart);
+IF fbS.Q THEN
+  xWork := TRUE; xDone := FALSE; nPos := 0; nSum := 0;
+END_IF
+IF xWork THEN
+  FOR i := nPos + 1 TO nPos + 10 DO nSum := nSum + aData[i]; END_FOR
+  nPos := nPos + 10;
+  IF nPos >= 50 THEN xWork := FALSE; xDone := TRUE; END_IF
+END_IF
+~~~
+? What else is divided like this? ¦ Vad mer delas upp så här?
++ Files, database calls and all communication ¦ Filer, databasanrop och all kommunikation
+- Lamps ¦ Lampor
+= The cycle never waits. It asks, goes on, and looks for the answer next time. ¦ Cykeln väntar aldrig. Den frågar, går vidare och letar efter svaret nästa gång.
+## technical-debt | Quick fixes that remain ¦ Snabba lösningar som blir kvar
+~~~sort Pay now | Can wait ¦ Betala nu | Kan vänta
+A timer hides a sensor fault on the bottleneck ¦ En timer döljer ett givarfel på flaskhalsen = 1
+Old names in a machine that will be scrapped in autumn ¦ Gamla namn i en maskin som skrotas i höst = 2
+Nobody dares touch the block that all lines use ¦ Ingen vågar röra blocket som alla linjer använder = 1
+~~~
+~~~do Make a debt list ¦ Gör en skuldlista
+- Three things in your code that you are not proud of ¦ Tre saker i din kod som du inte är stolt över
+- What each costs per month, in time or stops ¦ Vad var och en kostar per månad, i tid eller stopp
+- What it would take to correct them ¦ Vad det skulle kräva att rätta dem
+- Choose one, and do it this week ¦ Välj en, och gör den den här veckan
+~~~
+? How do you explain it to a manager? ¦ Hur förklarar du det för en chef?
+- "The code is ugly" ¦ "Koden är ful"
++ "This costs us four hours every month and takes two days to correct" ¦ "Det här kostar oss fyra timmar varje månad och tar två dagar att rätta"
+= Hours and money are a common language. ¦ Timmar och pengar är ett gemensamt språk.
+## architecture-mission | Mission: architecture for a line ¦ Uppdrag: arkitektur för en linje
+~~~do A line with filling, capping, labelling and palletising ¦ En linje med fyllning, kapsylering, etikettering och palletering
+- Draw the levels according to ISA-88 ¦ Rita nivåerna enligt ISA-88
+- Decide which modules are common ¦ Bestäm vilka moduler som är gemensamma
+- Describe the interface between line and station in one table ¦ Beskriv gränssnittet mellan linje och station i en tabell
+- Say what happens when one station, the network or MES is down ¦ Säg vad som händer när en station, nätet eller MES är nere
+- Let a colleague ask three hard questions ¦ Låt en kollega ställa tre svåra frågor
+~~~
+~~~sort Decide early | Decide later ¦ Bestäm tidigt | Bestäm senare
+Interfaces between the stations ¦ Gränssnitt mellan stationerna = 1
+Colour of a button ¦ Färg på en knapp = 2
+State model ¦ Tillståndsmodell = 1
+Exact time of a timer ¦ Exakt tid i en timer = 2
+~~~
+? What is architecture? ¦ Vad är arkitektur?
++ The decisions that are expensive to change afterwards ¦ Besluten som är dyra att ändra i efterhand
+- The drawing in the hall ¦ Ritningen i hallen
+= Spend your thinking there. ¦ Lägg tankemödan där.

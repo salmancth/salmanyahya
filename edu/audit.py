@@ -42,7 +42,7 @@ for (h, p), t in P.items():
         r = look(h, u)
         if r: say(h, p, r, u)
     if re.search(r'\*\*\S|~~~|\{x\[', re.sub(r'<(pre|textarea|code).*?</\1>|data-\w+="[^"]*"', '', body, flags=re.S)): say(h, p, 'leftover markup')
-    if re.search(r'[\w.+-]+@(?!example|ns1)[\w-]+\.\w+', body) and 'evil.test' not in body: say(h, p, 'e-mail?', re.search(r'[\w.+-]+@[\w-]+\.\w+', body)[0])
+    if re.search(r'(?<![\w.+-])[\w.+-]+@(?!example|ns1)[\w-]+\.\w+', body) and 'evil.test' not in body: say(h, p, 'e-mail?', re.search(r'[\w.+-]+@[\w-]+\.\w+', body)[0])
 for t, n in T.items():
     if n > 1: say('same title', n, t)
 print(len(P), 'pages,', bad, 'remarks'); print(len(main), 'links to the main site:', *sorted(main))

@@ -1,0 +1,313 @@
++++ Modernise and renew ¦ Modernisera och förnya
+## lifecycle-parts | When parts disappear ¦ När delar försvinner
+~~~sort Active | Being phased out | Only used ones ¦ Aktiv | Fasas ut | Bara begagnat
+Can be ordered as usual ¦ Kan beställas som vanligt = 1
+Last order date has been announced ¦ Sista beställningsdatum är meddelat = 2
+Found only at auctions ¦ Finns bara på auktioner = 3
+~~~
+~~~py Write `risk(parts)`: name → (status 1–3, number of spares, critical?). Points = status × 2 for critical, minus spares; at least 0. Give the names in order, highest first, without those with 0. ¦ Skriv `risk(parts)`: namn → (status 1–3, antal reserver, kritisk?). Poäng = status × 2 för kritisk, minus reserver; minst 0. Ge namnen i ordning, högst först, utan dem med 0.
+def risk(parts):
+    return list(parts)
+
+print(risk({"cpu": (3, 1, True), "lamp": (1, 5, False), "drive": (2, 0, True)}))
+--- check
+EQ('risk({"cpu": (3, 1, True), "lamp": (1, 5, False), "drive": (2, 0, True)})', ['cpu', 'drive'])
+EQ('risk({"a": (3, 0, False), "b": (3, 0, True)})', ['b', 'a'])
+--- solution
+def risk(parts):
+    points = {n: max(0, s * (2 if c else 1) - spares) for n, (s, spares, c) in parts.items()}
+    return sorted((n for n in points if points[n]), key=lambda n: -points[n])
+
+print(risk({"cpu": (3, 1, True), "lamp": (1, 5, False), "drive": (2, 0, True)}))
+~~~
+? A used CPU in the storeroom. What must you do with it? ¦ En begagnad CPU i förrådet. Vad måste du göra med den?
+- Leave it in the box ¦ Låta den ligga i kartongen
++ Test it with the right program, and know that the battery and firmware are right ¦ Prova den med rätt program, och veta att batteri och firmware stämmer
+= A spare part that has never been tested is a hope. ¦ En reservdel som aldrig har provats är en förhoppning.
+## migration-strategies | Four ways to migrate ¦ Fyra sätt att migrera
+~~~sort Everything at once | Station by station | New beside old | Only replace the CPU ¦ Allt på en gång | Station för station | Nytt bredvid gammalt | Byt bara CPU
+Four weeks' summer stop ¦ Fyra veckors sommarstopp = 1
+Long line that can only stop at weekends ¦ Lång linje som bara kan stå på helger = 2
+Must be able to return within ten minutes ¦ Måste kunna gå tillbaka inom tio minuter = 3
+The I/O is healthy and supported by the new one ¦ I/O:t är friskt och stöds av den nya = 4
+~~~
+~~~calc
+200 I/O points, 6 minutes each to move and test, 4 fitters. Hours? ¦ 200 I/O-punkter, 6 minuter var för flytt och prov, 4 montörer. Timmar? = 5 ± 0 h
+With 50 % margin ¦ Med 50 % marginal = 7.5 ± 0 h
+~~~
+? What must every plan have? ¦ Vad måste varje plan ha?
++ A point where you decide: go on or go back ¦ En punkt där man bestämmer: gå vidare eller gå tillbaka
+- A party ¦ En fest
+= Write the time: "At 14:00 on Sunday 80 % must be tested, otherwise we go back." ¦ Skriv tiden: "Klockan 14 på söndag ska 80 % vara provat, annars går vi tillbaka."
+## translate-old-code | Translate old code ¦ Översätt gammal kod
+~~~st An old block in STL says: `A I0.0; AN I0.1; S M10.0; A I0.2; R M10.0; A M10.0; = Q0.0`. Write the same in ST with names. ¦ Ett gammalt block i STL säger: `A I0.0; AN I0.1; S M10.0; A I0.2; R M10.0; A M10.0; = Q0.0`. Skriv samma i ST med namn.
+@in I00 BOOL | I0.0
+@in I01 BOOL | I0.1
+@in I02 BOOL | I0.2
+@out Q00 BOOL | Q0.0
+@goal Sets with I0.0 and not I0.1 ¦ Sätter med I0.0 och inte I0.1 :: I00:=1 20ms Q00=1 I00:=0 100ms Q00=1
+@goal I0.1 blocks the setting ¦ I0.1 hindrar sättningen :: I01:=1 I00:=1 20ms Q00=0
+@goal But does not reset ¦ Men nollställer inte :: I00:=1 20ms I01:=1 100ms Q00=1
+@goal I0.2 resets, and wins ¦ I0.2 nollställer, och vinner :: I00:=1 20ms Q00=1 I02:=1 20ms Q00=0
+Q00 := I00 AND NOT I01 AND NOT I02;
+--- solution
+VAR
+  xM10 : BOOL;
+END_VAR
+IF I00 AND NOT I01 THEN xM10 := TRUE; END_IF
+IF I02 THEN xM10 := FALSE; END_IF
+Q00 := xM10;
+~~~
+? Is it right to copy the old behaviour exactly? ¦ Är det rätt att kopiera det gamla beteendet exakt?
+- Always ¦ Alltid
++ First yes, so that it can be compared. Then improve one thing at a time ¦ Först ja, så att det går att jämföra. Sedan förbättra en sak i taget
+= Old machines have oddities that somebody depends on. ¦ Gamla maskiner har egenheter som någon är beroende av.
+## compare-old-new | Prove that new = old ¦ Bevisa att ny = gammal
+~~~py Record inputs and outputs of the old machine and feed the new program with the same. Write `differ(old, new)`: a list of (time, name, old, new) where the outputs differ. Each is a list of dictionaries per time step. ¦ Spela in in- och utgångar på den gamla maskinen och mata det nya programmet med samma. Skriv `differ(old, new)`: lista med (tid, namn, gammalt, nytt) där utgångarna skiljer sig. Var och en är en lista med ordböcker per tidssteg.
+def differ(old, new):
+    return []
+
+print(differ([{"Q1": 0}, {"Q1": 1}], [{"Q1": 0}, {"Q1": 0}]))
+--- check
+EQ('differ([{"Q1": 0}, {"Q1": 1}], [{"Q1": 0}, {"Q1": 0}])', [(1, 'Q1', 1, 0)])
+EQ('differ([{"Q1": 0, "Q2": 1}], [{"Q1": 0, "Q2": 1}])', [])
+--- solution
+def differ(old, new):
+    return [(t, n, a[n], b[n]) for t, (a, b) in enumerate(zip(old, new)) for n in a if a[n] != b[n]]
+
+print(differ([{"Q1": 0}, {"Q1": 1}], [{"Q1": 0}, {"Q1": 0}]))
+~~~
+? The recording covers an ordinary Tuesday. What is missing? ¦ Inspelningen är från en vanlig tisdag. Vad saknas?
++ Faults, start-up, change of product and emergency stop ¦ Fel, uppstart, produktbyte och nödstopp
+- Nothing ¦ Inget
+= The rare things are what gives trouble at the first start. ¦ Det sällsynta är det som krånglar vid första starten.
+## virtual-commissioning | Start the machine before it exists ¦ Starta maskinen innan den finns
+~~~order Virtual commissioning ¦ Virtuell driftsättning
+Get the 3D model from the mechanics ¦ Få 3D-modellen från mekaniken
+Give the parts movement and sensors ¦ Ge delarna rörelse och givare
+Connect to a simulated PLC ¦ Koppla till en simulerad PLC
+Run the sequence and correct ¦ Kör sekvensen och rätta
+Test faults: jams, broken sensors ¦ Prova fel: stopp, trasiga givare
+Let the operators try the HMI ¦ Låt operatörerna prova HMI:t
+~~~
+~~~sort Found here | Only found on site ¦ Hittas här | Hittas först på plats
+Collision between gripper and belt ¦ Kollision mellan gripdon och band = 1
+Wrong order in the sequence ¦ Fel ordning i sekvensen = 1
+A screw that is not tightened ¦ En skruv som inte är dragen = 2
+Noise in a cable ¦ Störning i en kabel = 2
+~~~
+~~~calc
+A fault costs 1 h to correct in the model and 10 h on site. 40 faults are found early. Hours saved? ¦ Ett fel kostar 1 h att rätta i modellen och 10 h på plats. 40 fel hittas tidigt. Sparade timmar? = 360 ± 0 h
+~~~
+? When does it not pay? ¦ När lönar det sig inte?
+- Never ¦ Aldrig
++ For a small, simple machine, when the model takes longer than the machine ¦ För en liten, enkel maskin, när modellen tar längre tid än maskinen
+= Then simulate just the difficult station. ¦ Simulera då bara den svåra stationen.
+## redundant-plc | Two PLCs, one plant ¦ Två PLC:er, en anläggning
+~~~st Two controllers with heartbeats. A is in charge as long as its counter changes; if it has stood still for 200 ms B takes over. When A returns, B keeps control until `xBackToA`. ¦ Två styrsystem med livstecken. A bestämmer så länge dess räknare ändras; har den stått still i 200 ms tar B över. När A kommer tillbaka behåller B kontrollen tills `xBackToA`.
+@in nBeatA INT | counter from A ¦ räknare från A
+@in xBackToA BOOL | return to A ¦ tillbaka till A
+@out xAactive BOOL | A in charge ¦ A bestämmer
+@out xBactive BOOL | B in charge ¦ B bestämmer
+@sim xDead BOOL
+@plant IF NOT xDead THEN nBeatA := (nBeatA + 1) MOD 1000; END_IF;
+@goal A in charge ¦ A bestämmer :: 1s xAactive=1 xBactive=0
+@goal B takes over ¦ B tar över :: 1s xDead:=1 300ms xAactive=0 xBactive=1
+@goal Does not jump back by itself ¦ Hoppar inte tillbaka själv :: 1s xDead:=1 300ms xDead:=0 1s xBactive=1
+@goal Back when you say so ¦ Tillbaka när du säger till :: 1s xDead:=1 300ms xDead:=0 1s xBackToA:=1 20ms xAactive=1 xBactive=0
+@goal Not to a dead A ¦ Inte till en död A :: 1s xDead:=1 500ms xBackToA:=1 100ms xBactive=1
+VAR
+  nOld : INT;
+  fbDead : TON;
+END_VAR
+xBactive := nBeatA = nOld;
+nOld := nBeatA;
+xAactive := NOT xBactive;
+--- solution
+VAR
+  nOld : INT;
+  fbDead : TON;
+END_VAR
+fbDead(IN := nBeatA = nOld, PT := T#200ms);
+nOld := nBeatA;
+IF fbDead.Q THEN
+  xBactive := TRUE;
+ELSIF xBackToA THEN
+  xBactive := FALSE;
+END_IF
+xAactive := NOT xBactive;
+~~~
+? Why not back automatically? ¦ Varför inte tillbaka automatiskt?
++ If A comes and goes, control would jump back and forth ¦ Om A kommer och går skulle kontrollen hoppa fram och tillbaka
+- B is offended ¦ B blir sur
+= And someone has to understand why A died first. ¦ Och någon måste först förstå varför A dog.
+## availability-math | Work out availability ¦ Räkna ut tillgänglighet
+~~~calc MTBF 2000 h, MTTR 8 h. ¦ MTBF 2000 h, MTTR 8 h.
+Availability % ¦ Tillgänglighet % = 99.6 ± 0.01 %
+Hours down per year (8760 h) ¦ Timmar nere per år (8760 h) = 34.9 ± 0.2 h
+Two in series, both 99 %. Together? ¦ Två i serie, båda 99 %. Tillsammans? = 98.01 ± 0.01 %
+Two in parallel, both 99 % ¦ Två parallellt, båda 99 % = 99.99 ± 0.001 %
+~~~
+~~~sort Raises MTBF | Lowers MTTR ¦ Höjer MTBF | Sänker MTTR
+Better filters against dust ¦ Bättre filter mot damm = 1
+Spare part and guide beside the machine ¦ Reservdel och guide bredvid maskinen = 2
+Clear alarm texts ¦ Tydliga larmtexter = 2
+Less load on the motor ¦ Lägre last på motorn = 1
+~~~
+? Ten machines in a row, each 99 %. What is the best measure? ¦ Tio maskiner i rad, var och en 99 %. Vad är bästa åtgärden?
+- An eleventh ¦ En elfte
++ Buffers between them, so that a stop does not spread ¦ Buffertar mellan dem, så att ett stopp inte sprider sig
+= 0.99¹⁰ is only 90 %. ¦ 0,99¹⁰ är bara 90 %.
+## online-change-risk | Change without stopping ¦ Ändra utan att stanna
+~~~sort Reasonable online | Wait for a stop ¦ Rimligt online | Vänta på stopp
+Change the text in an alarm ¦ Ändra texten i ett larm = 1
+New step in the sequence that is running ¦ Nytt steg i sekvensen som körs = 2
+Changed structure in retained data ¦ Ändrad struktur i kvarhållen data = 2
+Longer filter time on an indicator ¦ Längre filtertid på en indikering = 1
+~~~
+~~~order Before you press "download" ¦ Innan du trycker "ladda ner"
+Compare: does the project match the machine? ¦ Jämför: stämmer projektet med maskinen?
+Take a backup of program **and** values ¦ Ta kopia på program **och** värden
+Think: what happens in the first cycle? ¦ Tänk: vad händer i första cykeln?
+Tell the operator ¦ Säg till operatören
+Download while you can see the machine ¦ Ladda ner när du kan se maskinen
+Watch it for a whole round ¦ Se på ett helt varv
+Save and write down what you did ¦ Spara och skriv ner vad du gjort
+~~~
+? You are at home and the machine is 300 km away. May you change? ¦ Du är hemma och maskinen står 300 km bort. Får du ändra?
++ Only if someone on site can see it, has agreed and can stop it ¦ Bara om någon på plats ser den, har sagt ja och kan stoppa den
+- Yes, it is practical ¦ Ja, det är praktiskt
+= You cannot see whether somebody is standing in the machine. ¦ Du ser inte om någon står i maskinen.
+## retrofit-sensors | Give an old machine new senses ¦ Ge en gammal maskin nya sinnen
+~~~sort No change in the control | Changes the control ¦ Ingen ändring i styrningen | Ändrar styrningen
+Clamp-on current sensor on the motor cable ¦ Klämströmgivare på motorkabeln = 1
+Vibration sensor with a magnet ¦ Vibrationsgivare med magnet = 1
+New sensor connected in the stop circuit ¦ Ny givare inkopplad i stoppkretsen = 2
+Light sensor on the lamp tower ¦ Ljusgivare på ljuspelaren = 1
+~~~
+~~~st From the motor current alone: above 2 A = idling, above 5 A = cutting. Count parts: one cut that lasts at least 1 s and then ends. ¦ Bara ur motorströmmen: över 2 A = tomgång, över 5 A = skär. Räkna detaljer: ett skär som varar minst 1 s och sedan tar slut.
+@in rAmp REAL | motor current ¦ motorström
+@out nState INT | 0 off, 1 idling, 2 cutting ¦ 0 av, 1 tomgång, 2 skär
+@out nParts INT | parts ¦ detaljer
+@goal States ¦ Tillstånd :: 20ms nState=0 rAmp:=3 20ms nState=1 rAmp:=8 20ms nState=2
+@goal One part ¦ En detalj :: rAmp:=8 2s nParts=0 rAmp:=3 50ms nParts=1
+@goal A short peak is not a part ¦ En kort topp är ingen detalj :: rAmp:=8 200ms rAmp:=3 1s nParts=0
+IF rAmp > 5.0 THEN nState := 2; nParts := nParts + 1; END_IF
+--- solution
+VAR
+  fbCut : TON;
+  xReal : BOOL;
+END_VAR
+nState := 0;
+IF rAmp > 5.0 THEN nState := 2;
+ELSIF rAmp > 2.0 THEN nState := 1;
+END_IF
+fbCut(IN := nState = 2, PT := T#1s);
+IF fbCut.Q THEN xReal := TRUE; END_IF
+IF nState <> 2 AND xReal THEN
+  nParts := nParts + 1;
+  xReal := FALSE;
+END_IF
+~~~
+? What is the charm of this method? ¦ Vad är det fina med metoden?
+- It is precise to the millisecond ¦ Den är exakt på millisekunden
++ A machine from 1985 can report without anyone touching its control ¦ En maskin från 1985 kan rapportera utan att någon rör dess styrning
+= A cheap way to get OEE for old machines. ¦ Ett billigt sätt att få OEE på gamla maskiner.
+## standard-for-factory | One standard for the whole factory ¦ En standard för hela fabriken
+~~~sort Belongs in the standard | Leave free ¦ Hör till standarden | Lämna fritt
+Names and tag structure ¦ Namn och taggstruktur = 1
+Approved PLC and drive families ¦ Godkända PLC- och omriktarfamiljer = 1
+Alarm levels and colours ¦ Larmnivåer och färger = 1
+Exactly how a supplier solves its sequence ¦ Exakt hur en leverantör löser sin sekvens = 2
+~~~
+~~~do Write the first page ¦ Skriv första sidan
+- Ten rules, each one line long ¦ Tio regler, en rad var
+- One example for each: right and wrong ¦ Ett exempel på varje: rätt och fel
+- Who may grant exceptions? ¦ Vem får ge undantag?
+- When will it be looked at again? ¦ När ska den ses över?
+~~~
+? A standard of 200 pages. What is the risk? ¦ En standard på 200 sidor. Vad är risken?
++ Nobody reads it ¦ Ingen läser den
+- It gets too good ¦ Den blir för bra
+= Ten rules that are followed are worth more than two hundred that are not. ¦ Tio regler som följs är värda mer än tvåhundra som inte följs.
+## legacy-protocols | Old and new must talk ¦ Gammalt och nytt måste prata
+~~~sort Gateway | Extra card | Replace ¦ Gateway | Extra kort | Byt ut
+PROFIBUS drives that work well, new PLC with PROFINET ¦ PROFIBUS-omriktare som fungerar bra, ny PLC med PROFINET = 1
+The new PLC family has a PROFIBUS module ¦ Den nya PLC-familjen har en PROFIBUS-modul = 2
+A protocol nobody understands any more, on a worn-out device ¦ Ett protokoll ingen längre förstår, på en utsliten enhet = 3
+~~~
+~~~st The old system sends the value in tenths, bytes swapped, and −1 means "no value". Give `rValue` and `xValid`. `wRaw` has been read in the wrong byte order. ¦ Det gamla systemet skickar värdet i tiondelar, med omkastade byte, och −1 betyder "inget värde". Ge `rValue` och `xValid`. `wRaw` är läst i fel byteordning.
+@in wRaw WORD | raw value ¦ råvärde
+@out rValue REAL | value ¦ värde
+@out xValid BOOL | valid ¦ giltigt
+@goal 16#E700 is 23.1 ¦ 16#E700 är 23,1 :: wRaw:=59136 20ms rValue>23.05 rValue<23.15 xValid=1
+@goal 16#FFFF is no value ¦ 16#FFFF är inget värde :: wRaw:=65535 20ms xValid=0
+@goal 16#0A00 is 1.0 ¦ 16#0A00 är 1,0 :: wRaw:=2560 20ms rValue=1 xValid=1
+rValue := INT_TO_REAL(WORD_TO_INT(wRaw)) / 10.0;
+xValid := TRUE;
+--- solution
+VAR
+  nVal : INT;
+END_VAR
+nVal := WORD_TO_INT(SHL(wRaw, 8) OR SHR(wRaw, 8));
+xValid := nVal <> -1;
+IF xValid THEN rValue := INT_TO_REAL(nVal) / 10.0; END_IF
+~~~
+? What does the gateway add to your list of risks? ¦ Vad lägger gatewayen till på din risklista?
+- Nothing ¦ Inget
++ One more box with its own configuration, firmware and power supply ¦ En låda till med egen konfiguration, firmware och matning
+= Keep a spare that is already configured. ¦ Ha en reserv som redan är konfigurerad.
+## people-and-change | Bring people along ¦ Få med människorna
+~~~order Introduce something new ¦ Inför något nytt
+Listen to what is hard today ¦ Lyssna på vad som är svårt i dag
+Show an early version ¦ Visa en tidig version
+Change according to what they say ¦ Ändra efter vad de säger
+Train on the real panel, with faults ¦ Träna på den riktiga panelen, med fel
+Be present in the first weeks ¦ Var med de första veckorna
+Follow up after a month ¦ Följ upp efter en månad
+~~~
+~~~sort Works | Works badly ¦ Fungerar | Fungerar dåligt
+Let them press themselves ¦ Låt dem trycka själva = 1
+Two hours of slides ¦ Två timmar bilder = 2
+Short guide with pictures at the machine ¦ Kort guide med bilder vid maskinen = 1
+"It is in the manual" ¦ "Det står i manualen" = 2
+~~~
+? The operators have their own paper note taped to the new screen. What do you do? ¦ Operatörerna har tejpat en egen lapp på den nya skärmen. Vad gör du?
++ Read it: it says what the screen is missing ¦ Läser den: den säger vad skärmen saknar
+- Tear it down ¦ River ner den
+= Each note is a free improvement suggestion. ¦ Varje lapp är ett gratis förbättringsförslag.
+## decommission | Take a machine out of use ¦ Ta en maskin ur bruk
+~~~order The last journey ¦ Sista resan
+Save program, drawings and history ¦ Spara program, ritningar och historik
+Decide what may be spare parts ¦ Bestäm vad som kan bli reservdelar
+Disconnect and lock: electricity, air, hydraulics ¦ Koppla från och lås: el, luft, hydraulik
+Empty oil and chemicals ¦ Töm olja och kemikalier
+Remove its addresses, accounts and remote access ¦ Ta bort dess adresser, konton och fjärråtkomst
+Erase data in the panel and the PLC ¦ Radera data i panel och PLC
+Sort batteries and electronics ¦ Sortera batterier och elektronik
+Update the drawings ¦ Uppdatera ritningarna
+~~~
+~~~sort Forgotten risk | Usually remembered ¦ Glömd risk | Brukar kommas ihåg
+VPN account for the supplier remains ¦ VPN-konto för leverantören finns kvar = 1
+A cable without an owner is still live ¦ En kabel utan ägare är fortfarande spänningssatt = 1
+The machine is unscrewed from the floor ¦ Maskinen skruvas loss från golvet = 2
+~~~
+? A panel is sold with the recipes left in it. What has leaked? ¦ En panel säljs med recepten kvar. Vad har läckt?
+- Nothing ¦ Inget
++ The company's knowledge, perhaps passwords too ¦ Företagets kunnande, kanske lösenord också
+= Erase, and check that it is empty. ¦ Radera, och kontrollera att den är tom.
+## modernise-mission | Mission: a 25-year-old line ¦ Uppdrag: en 25 år gammal linje
+~~~do An S5 PLC, three drives, relays and a panel without spare parts ¦ En S5-PLC, tre omriktare, reläer och en panel utan reservdelar
+- Rank the risks and write what happens if each breaks tomorrow ¦ Rangordna riskerna och skriv vad som händer om var och en går sönder i morgon
+- Choose a strategy and explain why ¦ Välj strategi och förklara varför
+- Make a plan with a point of return ¦ Gör en plan med återgångspunkt
+- What do you test before the stop, during it and afterwards? ¦ Vad provar du före stoppet, under det och efteråt?
+- What do you do **not** change this time? ¦ Vad ändrar du **inte** den här gången?
+~~~
+~~~calc
+Stop cost 30 000 kr/h. An unplanned stop of 72 h with 20 % probability per year. Expected cost per year? ¦ Stoppkostnad 30 000 kr/h. Ett oplanerat stopp på 72 h med 20 % sannolikhet per år. Förväntad kostnad per år? = 432000 ± 0 kr
+~~~
+? The management says "it has always worked". What do you answer? ¦ Ledningen säger "den har alltid fungerat". Vad svarar du?
++ With the expected cost, and a plan with a price ¦ Med den förväntade kostnaden, och en plan med pris
+- "It is old" ¦ "Den är gammal"
+= Then it is a decision and not an opinion. ¦ Då är det ett beslut och inte en åsikt.

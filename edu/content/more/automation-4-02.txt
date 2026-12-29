@@ -1,0 +1,425 @@
++++ Software craft in PLC ¦ Mjukvaruhantverk i PLC
+## oop-in-plc | Objects in the PLC ¦ Objekt i PLC:n
+CODESYS and TwinCAT let a function block have **methods** and **properties**. `fbPump.Start()` reads like a sentence. ¦ CODESYS och TwinCAT låter ett funktionsblock ha **metoder** och **egenskaper**. `fbPump.Start()` läses som en mening.
+```
+FUNCTION_BLOCK FB_Pump
+METHOD Start : BOOL
+METHOD Stop
+PROPERTY Running : BOOL
+```
+~~~sort Method | Property | Inside variable ¦ Metod | Egenskap | Intern variabel
+Do something: Start ¦ Gör något: Start = 1
+Is it running? ¦ Går den? = 2
+Timer for the monitoring ¦ Timer för bevakningen = 3
+~~~
+~~~py The same idea in Python. Write the class `Pump`: `start()` works only when there is no fault, `trip()` stops and sets the fault. ¦ Samma idé i Python. Skriv klassen `Pump`: `start()` fungerar bara utan fel, `trip()` stoppar och sätter fel.
+class Pump:
+    def __init__(self):
+        self.running = False
+        self.fault = False
+
+p = Pump()
+--- check
+p = Pump(); p.start()
+assert p.running, "start() should run the pump"
+p.trip()
+assert not p.running and p.fault, "trip() stops and sets fault"
+p.start()
+assert not p.running, "start() must not work with a fault"
+--- solution
+class Pump:
+    def __init__(self):
+        self.running = False
+        self.fault = False
+
+    def start(self):
+        if not self.fault:
+            self.running = True
+
+    def trip(self):
+        self.running = False
+        self.fault = True
+
+p = Pump()
+~~~
+? Why should the outside not write `running` directly? ¦ Varför ska omvärlden inte skriva `running` direkt?
+- It is slower ¦ Det är långsammare
++ Then the rule about faults can be bypassed ¦ Då går regeln om fel att gå runt
+= The object guards its own rules. ¦ Objektet vaktar sina egna regler.
+## interfaces-plc | One interface, many brands ¦ Ett gränssnitt, många märken
+~~~py The line should run any motor. Both classes have `set_speed(p)` and `text()`. Write `Servo` so that `run_all` works with both. ¦ Linjen ska kunna köra vilken motor som helst. Båda klasserna har `set_speed(p)` och `text()`. Skriv `Servo` så att `run_all` fungerar med båda.
+class Drive:
+    def set_speed(self, percent):
+        self.hz = percent / 2
+    def text(self):
+        return f"{self.hz} Hz"
+
+class Servo:
+    pass   # 100 % = 3000 rpm ¦ # 100 % = 3000 varv/min
+
+def run_all(motors, percent):
+    for m in motors:
+        m.set_speed(percent)
+    return [m.text() for m in motors]
+--- check
+EQ('run_all([Drive(), Servo()], 50)', ['25.0 Hz', '1500 rpm'])
+EQ('run_all([Servo()], 100)', ['3000 rpm'])
+--- solution
+class Drive:
+    def set_speed(self, percent):
+        self.hz = percent / 2
+    def text(self):
+        return f"{self.hz} Hz"
+
+class Servo:
+    def set_speed(self, percent):
+        self.rpm = percent * 30
+    def text(self):
+        return f"{self.rpm} rpm"
+
+def run_all(motors, percent):
+    for m in motors:
+        m.set_speed(percent)
+    return [m.text() for m in motors]
+~~~
+? A new brand of drive is bought. How much of the sequence changes? ¦ Ett nytt märke av omriktare köps in. Hur mycket av sekvensen ändras?
++ Nothing, only a new block with the same interface ¦ Inget, bara ett nytt block med samma gränssnitt
+- Everything ¦ Allt
+= In CODESYS and TwinCAT this is written with `INTERFACE` and `IMPLEMENTS`. ¦ I CODESYS och TwinCAT skrivs det med `INTERFACE` och `IMPLEMENTS`.
+## composition-inheritance | Contain or inherit? ¦ Innehålla eller ärva?
+~~~sort Contains | Is a kind of ¦ Innehåller | Är en sorts
+A station and its cylinders ¦ En station och dess cylindrar = 1
+A reversible motor and a motor ¦ En vändbar motor och en motor = 2
+A pump with a flow meter ¦ En pump med en flödesmätare = 1
+A control valve and a valve ¦ En reglerventil och en ventil = 2
+~~~
+Inheritance (`EXTENDS`) in many layers is hard to follow at night with a laptop on your knee. Contain first, inherit when it is really the same thing. ¦ Arv (`EXTENDS`) i många lager är svårt att följa på natten med datorn i knät. Innehåll först, ärv när det verkligen är samma sak.
+? How many layers of inheritance are reasonable in a PLC? ¦ Hur många lager arv är rimligt i en PLC?
+- As many as possible ¦ Så många som möjligt
++ One, perhaps two ¦ Ett, kanske två
+= The one who searches for faults must be able to see where the code is. ¦ Den som felsöker måste kunna se var koden finns.
+## unit-test-in-st | A test that runs by itself ¦ Ett test som körs av sig självt
+~~~st Write a test in ST: feed `FC_Clamp` with three cases, count errors in `nErrors`, and correct the function that is being tested. ¦ Skriv ett test i ST: mata `FC_Clamp` med tre fall, räkna fel i `nErrors`, och rätta funktionen som testas.
+@out nTests INT | tests run ¦ körda tester
+@out nErrors INT | errors ¦ fel
+@goal Three tests without errors ¦ Tre tester utan fel :: 20ms nTests=3 nErrors=0
+@goal The high case is tested ¦ Det höga fallet testas :: code:FC_Clamp\(\s*1[0-9][0-9]
+FUNCTION FC_Clamp : REAL
+VAR_INPUT rIn : REAL; END_VAR
+FC_Clamp := MIN(rIn, 100.0);
+END_FUNCTION
+
+FUNCTION FC_Check : INT
+VAR_INPUT rGot, rWant : REAL; END_VAR
+FC_Check := SEL(ABS(rGot - rWant) < 0.001, 1, 0);
+END_FUNCTION
+
+nTests := 2;
+nErrors := FC_Check(FC_Clamp(50.0), 50.0) + FC_Check(FC_Clamp(-5.0), 0.0);
+--- solution
+FUNCTION FC_Clamp : REAL
+VAR_INPUT rIn : REAL; END_VAR
+FC_Clamp := LIMIT(0.0, rIn, 100.0);
+END_FUNCTION
+
+FUNCTION FC_Check : INT
+VAR_INPUT rGot, rWant : REAL; END_VAR
+FC_Check := SEL(ABS(rGot - rWant) < 0.001, 1, 0);
+END_FUNCTION
+
+nTests := 3;
+nErrors := FC_Check(FC_Clamp(50.0), 50.0) + FC_Check(FC_Clamp(-5.0), 0.0) + FC_Check(FC_Clamp(150.0), 100.0);
+~~~
+? Why compare with < 0.001 and not with `=`? ¦ Varför jämföra med < 0,001 och inte med `=`?
++ Decimal numbers are rarely exactly equal ¦ Decimaltal är sällan exakt lika
+- It is a tradition ¦ Det är tradition
+= 0.1 + 0.2 is not exactly 0.3 in a computer. ¦ 0,1 + 0,2 är inte exakt 0,3 i en dator.
+## tests-for-time | Test things that take time ¦ Testa sådant som tar tid
+~~~st The test program must check `FB_Delay` (should switch on after 100 ms) **by itself**. `nResult`: 0 = running, 1 = passed, 2 = failed. ¦ Testprogrammet ska kontrollera `FB_Delay` (ska slå till efter 100 ms) **av sig självt**. `nResult`: 0 = pågår, 1 = godkänt, 2 = underkänt.
+@out nResult INT | result ¦ resultat
+@goal Not finished at once ¦ Inte klart direkt :: 30ms nResult=0
+@goal Passed within 200 ms ¦ Godkänt inom 200 ms :: 250ms nResult=1
+@goal It really looks before 100 ms too ¦ Den tittar verkligen före 100 ms också :: code:nMs\s*(=|<|<=|>|>=)\s*\d+.*nMs\s*(=|<|<=|>|>=)\s*\d+
+FUNCTION_BLOCK FB_Delay
+VAR_INPUT xIn : BOOL; END_VAR
+VAR_OUTPUT xOut : BOOL; END_VAR
+VAR fbT : TON; END_VAR
+fbT(IN := xIn, PT := T#100ms);
+xOut := fbT.Q;
+END_FUNCTION_BLOCK
+
+VAR
+  fbDut : FB_Delay;   // device under test ¦ det som testas
+  nMs : INT;
+END_VAR
+fbDut(xIn := TRUE);
+nMs := nMs + 10;
+nResult := SEL(fbDut.xOut, 2, 1);
+--- solution
+FUNCTION_BLOCK FB_Delay
+VAR_INPUT xIn : BOOL; END_VAR
+VAR_OUTPUT xOut : BOOL; END_VAR
+VAR fbT : TON; END_VAR
+fbT(IN := xIn, PT := T#100ms);
+xOut := fbT.Q;
+END_FUNCTION_BLOCK
+
+VAR
+  fbDut : FB_Delay;   // device under test ¦ det som testas
+  nMs : INT;
+END_VAR
+fbDut(xIn := TRUE);
+IF nMs < 1000 THEN nMs := nMs + 10; END_IF
+IF nResult = 0 THEN
+  IF nMs <= 80 AND fbDut.xOut THEN
+    nResult := 2;
+  ELSIF nMs >= 130 THEN
+    nResult := SEL(fbDut.xOut, 2, 1);
+  END_IF
+END_IF
+~~~
+? What does a test need in order to be worth something? ¦ Vad måste ett test kunna för att vara värt något?
+- Be long ¦ Vara långt
++ Fail when the code is wrong ¦ Bli rött när koden är fel
+= Break the block on purpose once and see that the test complains. ¦ Förstör blocket med flit en gång och se att testet klagar.
+## git-for-plc | Git and PLC code ¦ Git och PLC-kod
+~~~sort Good in Git | Poor in Git ¦ Bra i Git | Dåligt i Git
+ST exported as text ¦ ST exporterad som text = 1
+TwinCAT's files (XML with ST inside) ¦ TwinCATs filer (XML med ST i) = 1
+One large binary project file ¦ En stor binär projektfil = 2
+Compiled files ¦ Kompilerade filer = 2
+~~~
+~~~order A change in a branch ¦ En ändring i en gren
+Create a branch: `fix/pump-dry-run` ¦ Skapa en gren: `fix/pump-dry-run`
+Change and test in simulation ¦ Ändra och testa i simulering
+Commit with a reason ¦ Commit med ett skäl
+Have it reviewed ¦ Låt någon granska
+Merge ¦ Slå ihop
+Download to the machine ¦ Ladda ner till maskinen
+Tag what is running: `line2-2026-03-14` ¦ Tagga det som kör: `line2-2026-03-14`
+~~~
+? Why a tag for what is running? ¦ Varför en tagg för det som kör?
++ In a year you can get out exactly what is in the machine ¦ Om ett år kan du plocka fram exakt det som finns i maskinen
+- For decoration ¦ Till prydnad
+= "Which version does line 2 have?" should have an answer. ¦ "Vilken version har linje 2?" ska ha ett svar.
+## continuous-integration-plc | Tests at every change ¦ Tester vid varje ändring
+~~~order What the server does after a push ¦ Vad servern gör efter en push
+Fetches the code ¦ Hämtar koden
+Builds the project ¦ Bygger projektet
+Starts a simulated PLC ¦ Startar en simulerad PLC
+Runs all tests ¦ Kör alla tester
+Reports red or green ¦ Rapporterar rött eller grönt
+Stores the finished package with version ¦ Sparar färdigt paket med version
+~~~
+~~~py Write `gate(results)`: (ok, message). `results` is test → True/False. Red if anything fails **or** if no tests were run. ¦ Skriv `gate(results)`: (ok, meddelande). `results` är test → True/False. Rött om något faller **eller** om inga tester kördes.
+def gate(results):
+    return all(results.values()), ""
+
+print(gate({}))
+--- check
+EQ('gate({"motor": True, "valve": True})', (True, '2 passed'))
+EQ('gate({"motor": True, "valve": False})', (False, 'failed: valve'))
+EQ('gate({})', (False, 'no tests were run'))
+--- solution
+def gate(results):
+    if not results:
+        return False, "no tests were run"
+    bad = [n for n, ok in results.items() if not ok]
+    if bad:
+        return False, "failed: " + ", ".join(bad)
+    return True, f"{len(results)} passed"
+
+print(gate({}))
+~~~
+? Should the server also download to the real machine? ¦ Ska servern också ladda ner till den riktiga maskinen?
+- Yes, at once ¦ Ja, direkt
++ No, a person chooses when, and stands by the machine ¦ Nej, en människa väljer när, och står vid maskinen
+= A web page may update itself. A press may not. ¦ En webbsida får uppdatera sig själv. En press får inte.
+## static-analysis | Let a program look for faults ¦ Låt ett program leta fel
+~~~py Write `lint(code)`: a list of (row, message) for `TODO` ("todo left") and for comparison of a REAL with `= 0.0` or another decimal number ("real compared with ="). ¦ Skriv `lint(code)`: lista med (rad, meddelande) för `TODO` ("todo left") och för jämförelse av REAL med `=` och ett decimaltal ("real compared with =").
+import re
+
+def lint(code):
+    return []
+
+print(lint("x := 1; // TODO\nIF r = 0.5 THEN"))
+--- check
+EQ('lint("x := 1; // TODO\\nIF r = 0.5 THEN")', [(1, 'todo left'), (2, 'real compared with =')])
+EQ('lint("r := 0.5;\\nIF r >= 0.5 THEN")', [])
+--- solution
+import re
+
+def lint(code):
+    out = []
+    for n, row in enumerate(code.split("\n"), 1):
+        if "TODO" in row:
+            out.append((n, "todo left"))
+        if re.search(r"[^:<>]=\s*\d+\.\d", row):
+            out.append((n, "real compared with ="))
+    return out
+
+print(lint("x := 1; // TODO\nIF r = 0.5 THEN"))
+~~~
+? What is a tool like this good at? ¦ Vad är ett sådant verktyg bra på?
++ Boring faults that people get tired of looking for ¦ Tråkiga fel som människor tröttnar på att leta efter
+- Knowing whether the machine is safe ¦ Att veta om maskinen är säker
+= It does not replace a colleague. It gives them time for the hard questions. ¦ Det ersätter inte en kollega. Det ger dem tid för de svåra frågorna.
+## simulation-plant-model | A machine made of code ¦ En maskin av kod
+~~~st Write the model: when `yHeat` is on the water rises 0.5 °C per second per kW (6 kW = 3 °C/s), and always loses 0.01 × (temperature − 20) per second. The cycle is 10 ms. ¦ Skriv modellen: när `yHeat` är på stiger vattnet 0,5 °C per sekund och kW (6 kW = 3 °C/s), och förlorar alltid 0,01 × (temperatur − 20) per sekund. Cykeln är 10 ms.
+@in yHeat BOOL | heater 6 kW ¦ värmare 6 kW
+@out rTemp REAL 20 | simulated temperature ¦ simulerad temperatur
+@goal About 23 after one second ¦ Ungefär 23 efter en sekund :: yHeat:=1 1s rTemp>22.8 rTemp<23.1
+@goal Cools down slowly ¦ Svalnar långsamt :: rTemp:=80 1s rTemp>79.3 rTemp<79.5
+@goal Does not go below the room ¦ Går inte under rummet :: 10s rTemp=20
+@goal Levels out ¦ Planar ut :: yHeat:=1 60s rTemp>145 rTemp<165
+IF yHeat THEN
+  rTemp := rTemp + 3.0;
+END_IF
+--- solution
+VAR CONSTANT
+  DT : REAL := 0.01;
+END_VAR
+IF yHeat THEN
+  rTemp := rTemp + 3.0 * DT;
+END_IF
+rTemp := rTemp - 0.01 * (rTemp - 20.0) * DT;
+~~~
+? How exact must a model be? ¦ Hur exakt måste en modell vara?
+- Exactly like reality ¦ Exakt som verkligheten
++ Good enough for the question you ask ¦ Tillräckligt bra för frågan du ställer
+= To test a time limit you need no thermodynamics. ¦ För att prova en tidsgräns behövs ingen termodynamik.
+## fault-injection | Faults on purpose ¦ Fel med flit
+~~~st The program should handle all these simulated faults. `nFault`: 1 = sensor stuck, 2 = value out of range. Stop the heater in both cases. A value that has not changed the least bit for 2 s while the heater is on = stuck. ¦ Programmet ska klara alla simulerade fel. `nFault`: 1 = givaren har fastnat, 2 = värde utanför området. Stäng av värmen i båda fallen. Ett värde som inte ändrats det minsta på 2 s medan värmen är på = fastnat.
+@in rTemp REAL 20 | temperature ¦ temperatur
+@in xOn BOOL | heat ¦ värm
+@out yHeat BOOL | heater ¦ värmare
+@out nFault INT | fault code ¦ felkod
+@sim xStuck BOOL
+@plant IF yHeat AND NOT xStuck THEN rTemp := rTemp + 0.02; END_IF;
+@goal Ordinary heating ¦ Vanlig uppvärmning :: xOn:=1 5s yHeat=1 nFault=0
+@goal Stuck sensor ¦ Fastnad givare :: xOn:=1 1s xStuck:=1 2.3s nFault=1 yHeat=0
+@goal Out of range ¦ Utanför området :: xOn:=1 1s rTemp:=-200 30ms nFault=2 yHeat=0
+@goal No fault when it is off ¦ Inget fel när den är av :: 5s nFault=0
+yHeat := xOn;
+--- solution
+VAR
+  rOld : REAL;
+  fbStuck : TON;
+END_VAR
+fbStuck(IN := yHeat AND rTemp = rOld, PT := T#2s);
+rOld := rTemp;
+IF rTemp < -50.0 OR rTemp > 200.0 THEN
+  nFault := 2;
+ELSIF fbStuck.Q THEN
+  nFault := 1;
+END_IF
+yHeat := xOn AND nFault = 0;
+~~~
+? What do you call testing where you create faults on purpose? ¦ Vad kallas testning där man skapar fel med flit?
++ Fault injection ¦ Felinjicering
+- Sabotage
+= The question is not whether a sensor breaks but when. ¦ Frågan är inte om en givare går sönder, utan när.
+## logging-in-plc | A log in the PLC ¦ En logg i PLC:n
+~~~st Store the latest 5 events in a ring. `nEvent` ≠ 0 is stored when it changes. `nLatest` shows the latest and `nBefore` the one before. ¦ Spara de 5 senaste händelserna i en ring. `nEvent` ≠ 0 sparas när den ändras. `nLatest` visar den senaste och `nBefore` den före.
+@in nEvent INT | event code, 0 = none ¦ händelsekod, 0 = ingen
+@out nLatest INT | latest ¦ senaste
+@out nBefore INT | the one before ¦ den före
+@out nTotal INT | total number ¦ totalt antal
+@goal Two events ¦ Två händelser :: nEvent:=11 50ms nEvent:=0 20ms nEvent:=22 50ms nLatest=22 nBefore=11 nTotal=2
+@goal Same code held is stored once ¦ Samma kod som ligger kvar sparas en gång :: nEvent:=11 1s nTotal=1
+@goal More than five works ¦ Fler än fem fungerar :: nEvent:=1 20ms nEvent:=2 20ms nEvent:=3 20ms nEvent:=4 20ms nEvent:=5 20ms nEvent:=6 20ms nLatest=6 nBefore=5 nTotal=6
+VAR
+  aLog : ARRAY[0..4] OF INT;
+  nOld : INT;
+END_VAR
+nBefore := nLatest;
+nLatest := nEvent;
+--- solution
+VAR
+  aLog : ARRAY[0..4] OF INT;
+  nOld : INT;
+END_VAR
+IF nEvent <> nOld AND nEvent <> 0 THEN
+  aLog[nTotal MOD 5] := nEvent;
+  nTotal := nTotal + 1;
+END_IF
+nOld := nEvent;
+IF nTotal >= 1 THEN nLatest := aLog[(nTotal - 1) MOD 5]; END_IF
+IF nTotal >= 2 THEN nBefore := aLog[(nTotal - 2) MOD 5]; END_IF
+~~~
+? What more should each row contain? ¦ Vad mer ska varje rad innehålla?
+- The mood of the operator ¦ Operatörens humör
++ Time, state of the machine and one or two values ¦ Tid, maskinens tillstånd och ett par värden
+= Then the log answers "what was it doing when it happened?" ¦ Då svarar loggen på "vad höll den på med när det hände?"
+## refactoring-safely | Rebuild without stopping ¦ Bygg om utan att stanna
+~~~order A block of 1200 lines ¦ Ett block på 1200 rader
+Write tests that describe how it behaves today ¦ Skriv tester som beskriver hur det beter sig i dag
+Move one function out ¦ Flytta ut en funktion
+Run the tests ¦ Kör testerna
+Commit
+Repeat until the block is understandable ¦ Upprepa tills blocket går att förstå
+~~~
+~~~sort Refactoring | Change of behaviour ¦ Refaktorering | Ändrat beteende
+New names ¦ Nya namn = 1
+A shorter delay ¦ En kortare fördröjning = 2
+Split into three blocks ¦ Delat i tre block = 1
+One more condition for start ¦ Ett villkor till för start = 2
+~~~
+? Why never both in the same commit? ¦ Varför aldrig båda i samma commit?
++ If something goes wrong you do not know which one it was ¦ Om något går fel vet du inte vilket av dem det var
+- Git does not allow it ¦ Git tillåter det inte
+= One reason at a time. ¦ Ett skäl i taget.
+## generate-code | Let a script write the code ¦ Låt ett skript skriva koden
+~~~py Write `motors(names)` that gives one call per motor: `fbM1(xCmd := stCmd.M1, yMotor => yM1);` for "M1". ¦ Skriv `motors(names)` som ger ett anrop per motor: `fbM1(xCmd := stCmd.M1, yMotor => yM1);` för "M1".
+def motors(names):
+    return ""
+
+print(motors(["M1", "M2"]))
+--- check
+EQ('motors(["M1"])', 'fbM1(xCmd := stCmd.M1, yMotor => yM1);')
+EQ('motors(["M1", "M7"]).split("\\n")[1]', 'fbM7(xCmd := stCmd.M7, yMotor => yM7);')
+--- solution
+def motors(names):
+    return "\n".join(f"fb{n}(xCmd := stCmd.{n}, yMotor => y{n});" for n in names)
+
+print(motors(["M1", "M2"]))
+~~~
+~~~sort Generate | Write by hand ¦ Generera | Skriv för hand
+200 calls that look alike ¦ 200 likadana anrop = 1
+The sequence of the machine ¦ Maskinens sekvens = 2
+Alarm texts from a table ¦ Larmtexter från en tabell = 1
+~~~
+? The generated file must never be... ¦ Den genererade filen får aldrig...
+- read ¦ läsas
++ changed by hand ¦ ändras för hand
+= The change disappears at the next run. Write that on the first line. ¦ Ändringen försvinner vid nästa körning. Skriv det på första raden.
+## ai-assistant-code | Use AI with care ¦ Använd AI med omdöme
+~~~sort Good use | Bad use ¦ Bra användning | Dålig användning
+Explain an old STL block ¦ Förklara ett gammalt STL-block = 1
+Suggest test cases ¦ Föreslå testfall = 1
+Download untested code to a press ¦ Ladda ner otestad kod till en press = 2
+Paste the customer's secret recipe into a public service ¦ Klistra in kundens hemliga recept i en öppen tjänst = 2
+~~~
+~~~st An assistant wrote this. It looks right but has two faults. Find them with the goals. ¦ En assistent skrev det här. Det ser rätt ut men har två fel. Hitta dem med målen.
+@in xStart BOOL | start
+@in xStopOk BOOL 1 | stop, NC ¦ stopp, NC
+@out yMotor BOOL | motor
+@goal Starts after 500 ms ¦ Startar efter 500 ms :: xStart:=1 400ms yMotor=0 200ms yMotor=1
+@goal Goes on when start is released ¦ Går vidare när start släpps :: xStart:=1 600ms xStart:=0 1s yMotor=1
+@goal Stops ¦ Stannar :: xStart:=1 600ms xStart:=0 xStopOk:=0 20ms yMotor=0
+VAR
+  fbDelay : TON;
+END_VAR
+fbDelay(IN := xStart, PT := T#5s);
+yMotor := fbDelay.Q OR yMotor AND NOT xStopOk;
+--- solution
+VAR
+  fbDelay : TON;
+END_VAR
+fbDelay(IN := xStart, PT := T#500ms);
+yMotor := (fbDelay.Q OR yMotor) AND xStopOk;
+~~~
+? Who is responsible for code that an AI has written? ¦ Vem ansvarar för kod som en AI har skrivit?
++ You who put it into the machine ¦ Du som lägger in den i maskinen
+- The AI ¦ AI:n
+= So demand the same as of your own code: tests, review and understanding. ¦ Kräv därför samma sak som av din egen kod: tester, granskning och förståelse.

@@ -1,0 +1,275 @@
++++ Panels and SCADA ¦ Paneler och SCADA
+## hmi-or-scada | Panel, SCADA or something else? ¦ Panel, SCADA eller något annat?
+~~~sort HMI panel | SCADA | MES ¦ HMI-panel | SCADA | MES
+Touch screen on the machine ¦ Pekskärm på maskinen = 1
+Shows the whole water works and stores history ¦ Visar hela vattenverket och sparar historik = 2
+Knows which orders are to be made this week ¦ Vet vilka order som ska göras i veckan = 3
+Must work even if the server is down ¦ Måste fungera även om servern är nere = 1
+~~~
+| Product | Maker | ¦ | Produkt | Tillverkare |
+| WinCC | Siemens | ¦ | WinCC | Siemens |
+| Ignition | Inductive Automation | ¦ | Ignition | Inductive Automation |
+| Citect, System Platform | AVEVA | ¦ | Citect, System Platform | AVEVA |
+| zenon | COPA-DATA | ¦ | zenon | COPA-DATA |
+? The SCADA server restarts for updates. What happens to the machine? ¦ SCADA-servern startar om för uppdateringar. Vad händer med maskinen?
+- It stops ¦ Den stannar
++ It goes on. The PLC controls, SCADA watches ¦ Den går vidare. PLC:n styr, SCADA tittar på
+= If the machine does stop, someone has put logic in the wrong place. ¦ Om maskinen ändå stannar har någon lagt logik på fel ställe.
+## screen-hierarchy | From overview to detail ¦ Från överblick till detalj
+~~~order Four levels, from the top ¦ Fyra nivåer, uppifrån
+The whole plant: is anything wrong? ¦ Hela anläggningen: är något fel?
+One area: which machine? ¦ Ett område: vilken maskin?
+One machine: control it ¦ En maskin: kör den
+One component: details and fault-finding ¦ En komponent: detaljer och felsökning
+~~~
+~~~calc
+Level 1 has 6 areas, each with 8 machines, each with 12 components. Components in all? ¦ Nivå 1 har 6 områden, vart och ett med 8 maskiner, var och en med 12 komponenter. Komponenter totalt? = 576 ± 0
+Clicks from the overview to any one of them ¦ Klick från överblicken till vilken som helst = 3 ± 0
+~~~
+? What should be seen from five metres away? ¦ Vad ska synas på fem meters håll?
++ Whether everything is normal or not ¦ Om allt är normalt eller inte
+- The serial numbers ¦ Serienumren
+= The overview has one job: to say where to look. ¦ Överblicken har ett jobb: att säga var man ska titta.
+## calm-graphics | Grey is good ¦ Grått är bra
+In modern screens (ISA-101) normal is **grey and calm**. Colour is saved for what needs attention. ¦ I moderna bilder (ISA-101) är normalt **grått och lugnt**. Färg sparas till det som kräver uppmärksamhet.
+~~~sort Good | Bad ¦ Bra | Dåligt
+Running pump: light grey. Stopped: dark grey ¦ Pump i drift: ljusgrå. Stoppad: mörkgrå = 1
+Everything that runs shines bright green ¦ Allt som går lyser klargrönt = 2
+Red only for an alarm of the highest priority ¦ Rött bara för larm med högsta prioritet = 1
+Rotating fans and flowing water ¦ Snurrande fläktar och rinnande vatten = 2
+Number with a small bar that shows normal ¦ Siffra med en liten stapel som visar normalt = 1
+~~~
+? About 8 percent of men have difficulty telling red and green apart. What follows from that? ¦ Ungefär 8 procent av män har svårt att skilja rött och grönt. Vad följer av det?
+- Use blue only ¦ Använd bara blått
++ Always add shape or text to the colour ¦ Lägg alltid till form eller text till färgen
+= A triangle with a "1" is understood by everyone. ¦ En triangel med en "1" förstår alla.
+## numbers-with-context | Numbers need context ¦ Siffror behöver sammanhang
+"72.4" says nothing. Is that much? A bar with the normal range says it in a tenth of a second. ¦ "72,4" säger ingenting. Är det mycket? En stapel med normalområdet säger det på en tiondels sekund.
+~~~st Give the colour code for the bar: 0 = normal (60–80), 1 = outside, 2 = far outside (below 50 or above 90). A bad sensor gives 3. ¦ Ge stapelns färgkod: 0 = normalt (60–80), 1 = utanför, 2 = långt utanför (under 50 eller över 90). Trasig givare ger 3.
+@in rValue REAL 70 | value ¦ värde
+@in xBad BOOL | sensor fault ¦ givarfel
+@out nColour INT | colour code ¦ färgkod
+@goal Normal, with the limits ¦ Normalt, med gränserna :: rValue:=60 20ms nColour=0 rValue:=80 20ms nColour=0
+@goal Outside ¦ Utanför :: rValue:=55 20ms nColour=1 rValue:=85 20ms nColour=1
+@goal Far outside ¦ Långt utanför :: rValue:=40 20ms nColour=2 rValue:=95 20ms nColour=2
+@goal A sensor fault goes first ¦ Givarfel går först :: rValue:=95 xBad:=1 20ms nColour=3
+IF rValue < 60.0 OR rValue > 80.0 THEN nColour := 1;
+ELSIF rValue < 50.0 OR rValue > 90.0 THEN nColour := 2;
+ELSE nColour := 0;
+END_IF
+--- solution
+IF xBad THEN nColour := 3;
+ELSIF rValue < 50.0 OR rValue > 90.0 THEN nColour := 2;
+ELSIF rValue < 60.0 OR rValue > 80.0 THEN nColour := 1;
+ELSE nColour := 0;
+END_IF
+~~~
+? Why did code 2 never come in the first version? ¦ Varför kom aldrig kod 2 i första versionen?
++ 40 is already below 60, so the first row took it ¦ 40 är redan under 60, så första raden tog den
+- 40 is not below 50 ¦ 40 är inte under 50
+= Test the strictest condition first. ¦ Testa det strängaste villkoret först.
+## faceplates | One picture for all motors ¦ En bild för alla motorer
+A **faceplate** is a small window made once and linked to a motor's structure. Click on any motor and the same window opens. ¦ En **faceplate** är ett litet fönster som görs en gång och kopplas till en motors struktur. Klicka på vilken motor som helst och samma fönster öppnas.
+~~~sort In the faceplate | Not there ¦ I faceplaten | Inte där
+Start, stop, manual/auto ¦ Starta, stoppa, manuellt/auto = 1
+Why it cannot start ¦ Varför den inte kan starta = 1
+Running hours ¦ Drifttimmar = 1
+The status of all other motors ¦ Status för alla andra motorer = 2
+~~~
+~~~calc
+80 motors, 25 minutes per picture by hand. Hours saved with one faceplate that took 6 h? ¦ 80 motorer, 25 minuter per bild för hand. Sparade timmar med en faceplate som tog 6 h? = 27.3 ± 0.1 h
+~~~
+? What does it require from the PLC program? ¦ Vad kräver det av PLC-programmet?
+- Nothing ¦ Inget
++ That all motors use the same block and structure ¦ Att alla motorer använder samma block och struktur
+= Good modules give cheap screens. ¦ Bra moduler ger billiga bilder.
+## interlock-display | Why will it not start? ¦ Varför startar den inte?
+~~~st Give the first missing condition as a number for the panel: 1 emergency stop, 2 guard, 3 air, 4 not at home. 0 = ready. `xReady` when all is well. ¦ Ge det första villkoret som saknas som nummer till panelen: 1 nödstopp, 2 skydd, 3 luft, 4 inte hemma. 0 = klar. `xReady` när allt är bra.
+@in xEstopOk BOOL 1 | emergency stop ok ¦ nödstopp ok
+@in xGuardOk BOOL 1 | guard closed ¦ skydd stängt
+@in xAirOk BOOL 1 | air ok ¦ luft ok
+@in xHome BOOL 1 | at home ¦ hemma
+@out nWhy INT | why not ¦ varför inte
+@out xReady BOOL | ready ¦ klar
+@goal Ready ¦ Klar :: 20ms nWhy=0 xReady=1
+@goal Air is missing ¦ Luft saknas :: xAirOk:=0 20ms nWhy=3 xReady=0
+@goal Emergency stop is shown first ¦ Nödstoppet visas först :: xAirOk:=0 xHome:=0 xEstopOk:=0 20ms nWhy=1
+@goal Goes on to the next one ¦ Går vidare till nästa :: xAirOk:=0 xHome:=0 20ms xAirOk:=1 20ms nWhy=4
+xReady := xEstopOk AND xGuardOk AND xAirOk AND xHome;
+--- solution
+IF NOT xEstopOk THEN nWhy := 1;
+ELSIF NOT xGuardOk THEN nWhy := 2;
+ELSIF NOT xAirOk THEN nWhy := 3;
+ELSIF NOT xHome THEN nWhy := 4;
+ELSE nWhy := 0;
+END_IF
+xReady := nWhy = 0;
+~~~
+? How many telephone calls does such a line save? ¦ Hur många telefonsamtal sparar en sådan rad?
++ Many. "It won't start" becomes "the guard on station 2 is open" ¦ Många. "Den startar inte" blir "skyddet på station 2 är öppet"
+- None ¦ Inga
+= The machine knows why. Let it say so. ¦ Maskinen vet varför. Låt den berätta det.
+## confirmation-dialogs | Are you sure? ¦ Är du säker?
+~~~sort Ask first | Just do it ¦ Fråga först | Gör det bara
+Empty the tank into the drain ¦ Tömma tanken i avloppet = 1
+Reset an alarm that has gone ¦ Kvittera ett larm som är borta = 2
+Overwrite a recipe ¦ Skriva över ett recept = 1
+Change picture ¦ Byta bild = 2
+Stop a pump ¦ Stoppa en pump = 2
+~~~
+A good question says what will happen: "Empty tank 3 (4 200 litres)?" with the buttons **Empty** and **Cancel**, not Yes and No. ¦ En bra fråga säger vad som kommer att hända: "Tömma tank 3 (4 200 liter)?" med knapparna **Töm** och **Avbryt**, inte Ja och Nej.
+? What happens if every click asks "Are you sure?" ¦ Vad händer om varje klick frågar "Är du säker?"
+- It becomes safer ¦ Det blir säkrare
++ People press Yes without reading ¦ Folk trycker Ja utan att läsa
+= Save the question for what cannot be undone. Never put it in front of a stop. ¦ Spara frågan till det som inte går att ångra. Sätt den aldrig framför ett stopp.
+## user-levels | Levels of access ¦ Behörighetsnivåer
+~~~sort Operator | Maintenance | Administrator ¦ Operatör | Underhåll | Administratör
+Start and stop ¦ Starta och stoppa = 1
+Change limits within an allowed range ¦ Ändra gränser inom tillåtet område = 1
+Run a valve by hand past the sequence ¦ Köra en ventil för hand förbi sekvensen = 2
+Create users ¦ Skapa användare = 3
+~~~
+~~~py Write `allowed(role, action)`. A higher role may do everything a lower one may. An unknown action is never allowed. ¦ Skriv `allowed(role, action)`. En högre roll får göra allt en lägre får. En okänd handling är aldrig tillåten.
+ROLES = ["operator", "maintenance", "admin"]
+NEEDS = {"start": "operator", "force": "maintenance", "add user": "admin"}
+
+def allowed(role, action):
+    return True
+
+print(allowed("operator", "force"))
+--- check
+EQ('allowed("operator", "start")', True)
+EQ('allowed("operator", "force")', False)
+EQ('allowed("admin", "force")', True)
+EQ('allowed("admin", "launch rocket")', False)
+--- solution
+ROLES = ["operator", "maintenance", "admin"]
+NEEDS = {"start": "operator", "force": "maintenance", "add user": "admin"}
+
+def allowed(role, action):
+    if action not in NEEDS:
+        return False
+    return ROLES.index(role) >= ROLES.index(NEEDS[action])
+
+print(allowed("operator", "force"))
+~~~
+? The whole shift uses the same login. What is lost? ¦ Hela skiftet använder samma inloggning. Vad går förlorat?
++ The log no longer says who did what ¦ Loggen säger inte längre vem som gjorde vad
+- Nothing ¦ Inget
+= Cards or tags make it easy to be yourself. ¦ Kort eller brickor gör det lätt att vara sig själv.
+## tag-structure | Tags in order ¦ Taggar i ordning
+`Site/Area/Line/Machine/Value`, for example `Goteborg/Packing/Line2/M04/Speed`. ¦ `Plats/Område/Linje/Maskin/Värde`, till exempel `Goteborg/Packning/Linje2/M04/Hastighet`.
+~~~py Write `tree(tags)` that counts how many tags each area (part 2) has. ¦ Skriv `tree(tags)` som räknar hur många taggar varje område (del 2) har.
+tags = ["Gbg/Pack/L1/M1/Speed", "Gbg/Pack/L2/M4/Speed", "Gbg/Mix/T1/A/Level"]
+
+def tree(tags):
+    return {}
+
+print(tree(tags))
+--- check
+EQ('tree(["Gbg/Pack/L1/M1/Speed", "Gbg/Pack/L2/M4/Speed", "Gbg/Mix/T1/A/Level"])', {'Pack': 2, 'Mix': 1})
+EQ('tree([])', {})
+--- solution
+tags = ["Gbg/Pack/L1/M1/Speed", "Gbg/Pack/L2/M4/Speed", "Gbg/Mix/T1/A/Level"]
+
+def tree(tags):
+    out = {}
+    for t in tags:
+        area = t.split("/")[1]
+        out[area] = out.get(area, 0) + 1
+    return out
+
+print(tree(tags))
+~~~
+? A tag is called `DB12.DBW46`. What is the problem? ¦ En tagg heter `DB12.DBW46`. Vad är problemet?
+- It is too long ¦ Den är för lång
++ Nobody knows what it is, and it changes when the program does ¦ Ingen vet vad det är, och den ändras när programmet ändras
+= Names should describe the plant, not the memory. ¦ Namn ska beskriva anläggningen, inte minnet.
+## scan-rate-load | Not everything every second ¦ Inte allt varje sekund
+~~~calc
+5000 tags every 500 ms. Values per second? ¦ 5000 taggar var 500:e ms. Värden per sekund? = 10000 ± 0
+4000 of them every 10 s and 1000 every second. Values per second? ¦ 4000 av dem var 10:e s och 1000 varje sekund. Värden per sekund? = 1400 ± 0
+~~~
+~~~sort Every second or quicker | Every 10 s or slower | Only on change ¦ Varje sekund eller snabbare | Var 10:e s eller långsammare | Bara vid ändring
+Speed of the machine on the open picture ¦ Maskinens fart på den öppna bilden = 1
+Outdoor temperature ¦ Utetemperatur = 2
+Door open/closed ¦ Dörr öppen/stängd = 3
+~~~
+? What is gained by reading a block of 100 registers instead of 100 separate ones? ¦ Vad vinner man på att läsa ett block med 100 register i stället för 100 enskilda?
++ One question instead of a hundred ¦ En fråga i stället för hundra
+- Nothing ¦ Inget
+= Lay out the data for SCADA together in one area. ¦ Lägg data till SCADA samlat i ett område.
+## stale-data | Old value or new? ¦ Gammalt värde eller nytt?
+Every value should have a **quality** and a **time**. If the connection dies the picture must show it, otherwise the operator looks at last week. ¦ Varje värde ska ha en **kvalitet** och en **tid**. Dör förbindelsen måste bilden visa det, annars tittar operatören på förra veckan.
+~~~py Write `show(value, age, good)`: "—" if the quality is bad, "72.4 (old)" if it is older than 10 s, otherwise "72.4". ¦ Skriv `show(value, age, good)`: "—" om kvaliteten är dålig, "72.4 (old)" om det är äldre än 10 s, annars "72.4".
+def show(value, age, good):
+    return str(value)
+
+print(show(72.4, 25, True))
+--- check
+EQ('show(72.4, 2, True)', '72.4')
+EQ('show(72.4, 25, True)', '72.4 (old)')
+EQ('show(72.4, 2, False)', '—')
+--- solution
+def show(value, age, good):
+    if not good:
+        return "—"
+    return f"{value} (old)" if age > 10 else str(value)
+
+print(show(72.4, 25, True))
+~~~
+? Why not show 0 when the connection is lost? ¦ Varför inte visa 0 när förbindelsen är borta?
+- It takes longer ¦ Det tar längre tid
++ 0 is a real value and can lead to a wrong decision ¦ 0 är ett riktigt värde och kan leda till fel beslut
+= "I don't know" is an honest answer. ¦ "Jag vet inte" är ett ärligt svar.
+## trend-reading | Read a trend ¦ Läs en trend
+~~~sort Slow drift | Step | Swinging | Noise ¦ Långsam drift | Steg | Svängning | Brus
+The filter gets clogged over two weeks ¦ Filtret sätts igen på två veckor = 1
+Someone changed the setpoint ¦ Någon ändrade börvärdet = 2
+Badly tuned controller ¦ Dåligt inställd regulator = 3
+Unscreened signal cable ¦ Oskärmad signalkabel = 4
+~~~
+~~~do Look at a trend of your own ¦ Titta på en egen trend
+- Take the indoor temperature or your electricity use for a week ¦ Ta innetemperaturen eller din elförbrukning under en vecka
+- Find the pattern of the day ¦ Hitta dygnets mönster
+- Find one thing that deviates, and explain it ¦ Hitta en sak som avviker, och förklara den
+~~~
+? What is best to put in the same trend as the temperature? ¦ Vad är bäst att lägga i samma trend som temperaturen?
++ The setpoint and the controller's output ¦ Börvärdet och regulatorns utsignal
+- The outdoor temperature in Paris ¦ Utetemperaturen i Paris
+= Then you see cause and effect together. ¦ Då ser du orsak och verkan ihop.
+## operator-interviews | Ask those who will use it ¦ Fråga dem som ska använda den
+~~~sort Good question | Leading question ¦ Bra fråga | Ledande fråga
+"Show me what you do when it stops" ¦ "Visa mig vad du gör när den stannar" = 1
+"You like the new picture, don't you?" ¦ "Visst gillar du den nya bilden?" = 2
+"What do you look at first in the morning?" ¦ "Vad tittar du på först på morgonen?" = 1
+"What do you write on notes?" ¦ "Vad skriver du på lappar?" = 1
+~~~
+~~~do Test a screen ¦ Prova en bild
+- Draw it on paper ¦ Rita den på papper
+- Ask someone to solve three tasks by pointing ¦ Be någon lösa tre uppgifter genom att peka
+- Say nothing and note where they hesitate ¦ Säg inget och notera var de tvekar
+- Change and test again ¦ Ändra och prova igen
+~~~
+? There are yellow notes all around the panel. What are they? ¦ Det sitter gula lappar runt hela panelen. Vad är de?
+- Litter ¦ Skräp
++ A list of what your screen lacks ¦ En lista över vad din bild saknar
+= Photograph them and build it in. ¦ Fotografera dem och bygg in det.
+## scada-mission | Mission: a picture for a pump station ¦ Uppdrag: en bild för en pumpstation
+~~~do Draw it on paper or in any tool ¦ Rita den på papper eller i valfritt verktyg
+- One overview with level, two pumps and one status line ¦ En överblick med nivå, två pumpar och en statusrad
+- A faceplate for a pump ¦ En faceplate för en pump
+- A trend with level and flow for 24 hours ¦ En trend med nivå och flöde för 24 timmar
+- What it looks like when the connection is broken ¦ Hur det ser ut när förbindelsen är bruten
+- Show it to someone who does not know pumps: can they say if all is well? ¦ Visa den för någon som inte kan pumpar: kan de säga om allt är bra?
+~~~
+~~~sort Needed on the overview | One click away ¦ Behövs i överblicken | Ett klick bort
+Level with normal range ¦ Nivå med normalområde = 1
+Is a pump in fault? ¦ Är en pump i fel? = 1
+Running hours of pump 2 ¦ Drifttimmar för pump 2 = 2
+Alarm limits ¦ Larmgränser = 2
+~~~
+? How do you know it is finished? ¦ Hur vet du att den är klar?
++ When nothing more can be taken away ¦ När inget mer går att ta bort
+- When the screen is full ¦ När skärmen är full
+= Every number that nobody uses hides one that is needed. ¦ Varje siffra som ingen använder gömmer en som behövs.

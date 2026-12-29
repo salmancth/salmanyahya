@@ -1,0 +1,320 @@
++++ Analogue signals in practice ¦ Analoga signaler i praktiken
+## scale-with-offset | Scale with a start value ¦ Skala med ett startvärde
+Not every range begins at 0. A sensor with 4–20 mA may mean −20 to 80 °C. ¦ Alla områden börjar inte på 0. En givare med 4–20 mA kan betyda −20 till 80 °C.
+value = low + (raw / 27648) × (high − low) ¦ värde = lägsta + (råvärde / 27648) × (högsta − lägsta)
+~~~st Write the function so that it works for any range. ¦ Skriv funktionen så att den fungerar för vilket område som helst.
+@in nRaw INT | raw value 0–27648 ¦ råvärde 0–27648
+@out rTemp REAL | −20 to 80 °C ¦ −20 till 80 °C
+@out rFlow REAL | 10 to 60 l/min ¦ 10 till 60 l/min
+@goal Lowest ¦ Lägst :: nRaw:=0 20ms rTemp=-20 rFlow=10
+@goal Middle ¦ Mitten :: nRaw:=13824 20ms rTemp=30 rFlow=35
+@goal Highest ¦ Högst :: nRaw:=27648 20ms rTemp=80 rFlow=60
+FUNCTION FC_Scale : REAL
+VAR_INPUT nRaw : INT; rLow : REAL; rHigh : REAL; END_VAR
+FC_Scale := INT_TO_REAL(nRaw) / 27648.0 * rHigh;
+END_FUNCTION
+
+rTemp := FC_Scale(nRaw, -20.0, 80.0);
+rFlow := FC_Scale(nRaw, 10.0, 60.0);
+--- solution
+FUNCTION FC_Scale : REAL
+VAR_INPUT nRaw : INT; rLow : REAL; rHigh : REAL; END_VAR
+FC_Scale := rLow + INT_TO_REAL(nRaw) / 27648.0 * (rHigh - rLow);
+END_FUNCTION
+
+rTemp := FC_Scale(nRaw, -20.0, 80.0);
+rFlow := FC_Scale(nRaw, 10.0, 60.0);
+~~~
+~~~drill analog
+~~~
+? The display shows exactly −20 °C all day. What do you suspect? ¦ Displayen visar exakt −20 °C hela dagen. Vad misstänker du?
+- It is cold ¦ Det är kallt
++ The sensor gives 4 mA or less: a fault, or no signal ¦ Givaren ger 4 mA eller mindre: ett fel, eller ingen signal
+= A value that never moves is always suspicious. ¦ Ett värde som aldrig rör sig är alltid misstänkt.
+## raw-values-by-brand | Raw values in different brands ¦ Råvärden i olika fabrikat
+| Maker (common cards) | 20 mA or 10 V gives | ¦ | Tillverkare (vanliga kort) | 20 mA eller 10 V ger |
+| Siemens | 27648 | ¦ | Siemens | 27648 |
+| Beckhoff | 32767 | ¦ | Beckhoff | 32767 |
+| WAGO | often 32767, check the module | ¦ | WAGO | ofta 32767, kontrollera modulen |
+~~~calc Beckhoff, 0–10 V gives 0–32767. ¦ Beckhoff, 0–10 V ger 0–32767.
+Raw value at 5 V ¦ Råvärde vid 5 V = 16384 ± 2
+Voltage at raw value 8192 ¦ Spänning vid råvärde 8192 = 2.5 ± 0.01 V
+~~~
+? You move a program from Siemens to Beckhoff and everything shows 18 percent too much. Why? ¦ Du flyttar ett program från Siemens till Beckhoff och allt visar 18 procent för mycket. Varför?
++ The code divides by 27648 although full scale is 32767 ¦ Koden delar med 27648 fast fullt utslag är 32767
+- Beckhoff is stronger ¦ Beckhoff är starkare
+= 32767 / 27648 = 1.185. A constant with a name would have saved you. ¦ 32767 / 27648 = 1,185. En konstant med ett namn hade räddat dig.
+## signal-resolution | How fine is the signal? ¦ Hur fin är signalen?
+A 12-bit card divides the range into 4096 steps, a 16-bit card into 65 536. ¦ Ett 12-bitars kort delar området i 4096 steg, ett 16-bitars i 65 536.
+~~~calc
+0–400 °C with 12 bits. Size of a step? ¦ 0–400 °C med 12 bitar. Hur stort är ett steg? = 0.098 ± 0.002 °C
+0–10 m with 12 bits, in mm ¦ 0–10 m med 12 bitar, i mm = 2.44 ± 0.05 mm
+0–10 m with 16 bits, in mm ¦ 0–10 m med 16 bitar, i mm = 0.153 ± 0.005 mm
+~~~
+? Is a value with many decimals accurate? ¦ Är ett värde med många decimaler noggrant?
+- Yes ¦ Ja
++ Not necessarily. Resolution is not the same as accuracy ¦ Inte säkert. Upplösning är inte samma sak som noggrannhet
+= A clock with milliseconds can still be ten minutes slow. ¦ En klocka med millisekunder kan ändå gå tio minuter efter.
+## accuracy-chain | Faults that add up ¦ Fel som läggs ihop
+Sensor ±0.5 %, transmitter ±0.2 %, card ±0.3 %. Worst case they are added. More likely the total is the root of the sum of the squares. ¦ Givare ±0,5 %, transmitter ±0,2 %, kort ±0,3 %. I värsta fall läggs de ihop. Troligare är att det totala blir roten ur summan av kvadraterna.
+~~~calc
+Worst case ¦ Värsta fall = 1 ± 0.01 %
+Probable: √(0.5² + 0.2² + 0.3²) ¦ Troligt: √(0,5² + 0,2² + 0,3²) = 0.616 ± 0.01 %
+Range 0–200 °C, 1 % of that ¦ Område 0–200 °C, 1 % av det = 2 ± 0.01 °C
+~~~
+? The customer wants to control to ±0.1 °C with this chain. What do you say? ¦ Kunden vill styra på ±0,1 °C med den här kedjan. Vad säger du?
++ Narrower range or better sensor, otherwise it cannot be proved ¦ Smalare område eller bättre givare, annars går det inte att bevisa
+- No problem, we show two decimals ¦ Inga problem, vi visar två decimaler
+= A range of 60–100 °C instead of 0–200 gives five times better figures. ¦ Ett område på 60–100 °C i stället för 0–200 ger fem gånger bättre siffror.
+## low-pass-filter | Calm a restless signal ¦ Lugna en orolig signal
+A simple filter: move a small part of the way towards the new value in every cycle. ¦ Ett enkelt filter: flytta en liten del av vägen mot det nya värdet i varje cykel.
+~~~st `rOut` should move 5 percent of the difference per cycle. ¦ `rOut` ska flytta sig 5 procent av skillnaden per cykel.
+@in rIn REAL | measured ¦ uppmätt
+@out rOut REAL | filtered ¦ filtrerat
+@goal Halfway after about 14 cycles ¦ Halvvägs efter ungefär 14 cykler :: rIn:=100 140ms rOut>48 rOut<55
+@goal Nearly there after a second ¦ Nästan framme efter en sekund :: rIn:=100 1s rOut>99 rOut<=100
+@goal A short spike of 100 is damped to less than 10 ¦ En kort spik på 100 dämpas till under 10 :: rIn:=100 10ms rIn:=0 10ms rOut<10 rOut>1
+rOut := rIn;
+--- solution
+VAR CONSTANT
+  K : REAL := 0.05;
+END_VAR
+rOut := rOut + K * (rIn - rOut);
+~~~
+? The task is changed from 10 ms to 100 ms. What happens to the filter? ¦ Tasken ändras från 10 ms till 100 ms. Vad händer med filtret?
+- Nothing ¦ Inget
++ It becomes ten times slower ¦ Det blir tio gånger långsammare
+= The factor belongs to the cycle time. Good filter blocks take the time as an input. ¦ Faktorn hör ihop med cykeltiden. Bra filterblock har tiden som ingång.
+## moving-average | Moving average or filter? ¦ Glidande medel eller filter?
+~~~py Write `moving(values, n)`: each point is the average of the latest up to `n` values. ¦ Skriv `moving(values, n)`: varje punkt är medel av de senaste högst `n` värdena.
+def moving(values, n):
+    return values
+
+print(moving([10, 10, 40, 10, 10], 3))
+--- check
+EQ('moving([10, 20, 30], 2)', [10.0, 15.0, 25.0])
+EQ('moving([10, 10, 40, 10, 10], 3)', [10.0, 10.0, 20.0, 20.0, 20.0])
+EQ('moving([5], 4)', [5.0])
+--- solution
+def moving(values, n):
+    out = []
+    for i in range(len(values)):
+        part = values[max(0, i - n + 1):i + 1]
+        out.append(sum(part) / len(part))
+    return out
+
+print(moving([10, 10, 40, 10, 10], 3))
+~~~
+? What is better at removing a single wild value? ¦ Vad är bättre på att ta bort ett enstaka vilt värde?
++ The **median** of the last values ¦ **Medianen** av de senaste värdena
+- The average ¦ Medelvärdet
+= The median of 10, 40, 10 is 10. The spike disappears completely. ¦ Medianen av 10, 40, 10 är 10. Spiken försvinner helt.
+## rate-of-change | How fast is it changing? ¦ Hur snabbt ändras det?
+~~~st `rPerSecond` should show how many degrees per second it is rising. Measure once a second. Alarm above 5 °C/s. ¦ `rPerSecond` ska visa hur många grader per sekund det stiger. Mät en gång i sekunden. Larm över 5 °C/s.
+@in rTemp REAL 20 | temperature ¦ temperatur
+@out rPerSecond REAL | °C/s
+@out xTooFast BOOL | rising too fast ¦ stiger för fort
+@sim rSpeed REAL
+@plant rTemp := rTemp + rSpeed * 0.01;
+@goal Steady: 0 ¦ Stadigt: 0 :: 3s rPerSecond=0 xTooFast=0
+@goal 3 degrees per second ¦ 3 grader per sekund :: 1.5s rSpeed:=3 3s rPerSecond>2.9 rPerSecond<3.1 xTooFast=0
+@goal 8 degrees per second: alarm ¦ 8 grader per sekund: larm :: 1.5s rSpeed:=8 3s xTooFast=1
+VAR
+  fbSec : TON;
+  rOld : REAL := 20.0;
+END_VAR
+rPerSecond := rTemp - rOld;
+rOld := rTemp;
+xTooFast := rPerSecond > 5.0;
+--- solution
+VAR
+  fbSec : TON;
+  rOld : REAL := 20.0;
+END_VAR
+fbSec(IN := NOT fbSec.Q, PT := T#990ms);
+IF fbSec.Q THEN
+  rPerSecond := rTemp - rOld;
+  rOld := rTemp;
+END_IF
+xTooFast := rPerSecond > 5.0;
+~~~
+? Why is the rise a better warning than a limit? ¦ Varför är stigningen en bättre varning än en gräns?
+- It sounds cooler ¦ Det låter häftigare
++ It is seen minutes before the limit is reached ¦ Den syns minuter innan gränsen nås
+= Used for example for exothermic reactions and hot bearings. ¦ Används till exempel vid exoterma reaktioner och varma lager.
+## totalizer | From flow to amount ¦ Från flöde till mängd
+Litres per minute become litres if you add a little in every cycle: flow / 60 × cycle time in seconds. ¦ Liter per minut blir liter om du lägger till lite i varje cykel: flöde / 60 × cykeltiden i sekunder.
+~~~st Cycle 10 ms. `rTotal` in litres. Below 0.5 l/min nothing is counted, since it is noise. ¦ Cykel 10 ms. `rTotal` i liter. Under 0,5 l/min räknas inget, eftersom det är brus.
+@in rFlow REAL | litres per minute ¦ liter per minut
+@in xReset BOOL | reset ¦ nollställ
+@out rTotal REAL | litres ¦ liter
+@goal 60 l/min for 5 s is 5 litres ¦ 60 l/min i 5 s är 5 liter :: rFlow:=60 5s rTotal>4.98 rTotal<5.02
+@goal Noise is not counted ¦ Brus räknas inte :: rFlow:=0.3 10s rTotal=0
+@goal Reset ¦ Nollställning :: rFlow:=60 2s rFlow:=0 xReset:=1 20ms rTotal=0
+rTotal := rTotal + rFlow;
+--- solution
+IF rFlow >= 0.5 THEN
+  rTotal := rTotal + rFlow / 60.0 * 0.01;
+END_IF
+IF xReset THEN
+  rTotal := 0.0;
+END_IF
+~~~
+? After a year `rTotal` stops increasing although water flows. Why? ¦ Efter ett år slutar `rTotal` att öka fast vatten flödar. Varför?
++ A REAL has about 7 digits, and the small addition no longer fits ¦ En REAL har ungefär 7 siffror, och det lilla tillskottet får inte plats längre
+- The water is finished ¦ Vattnet är slut
+= Use LREAL, or count whole litres in a DINT and only the remainder in a REAL. ¦ Använd LREAL, eller räkna hela liter i en DINT och bara resten i en REAL.
+## two-wire-four-wire | Two, three or four wires ¦ Två, tre eller fyra ledare
+A **two-wire** transmitter lives on the loop current itself: it takes its power from the 4 mA. A **four-wire** one has its own supply. The input card must be set for the right kind. ¦ En **tvåtrådig** transmitter lever på själva slingströmmen: den tar sin kraft ur de 4 mA. En **fyrtrådig** har egen matning. Ingångskortet måste ställas in för rätt sort.
+~~~sort Two-wire | Four-wire ¦ Tvåtrådig | Fyrtrådig
+Pressure transmitter with only two terminals ¦ Tryckgivare med bara två plintar = 1
+Magnetic flow meter with 230 V supply ¦ Magnetisk flödesmätare med 230 V matning = 2
+Card gives 24 V out to the sensor ¦ Kortet ger 24 V ut till givaren = 1
+~~~
+~~~calc
+Supply 24 V, the transmitter needs 12 V. Largest resistance in the loop at 20 mA? ¦ Matning 24 V, transmittern behöver 12 V. Största resistans i slingan vid 20 mA? = 600 ± 1 Ω
+~~~
+? How do you measure the loop current without breaking anything? ¦ Hur mäter du slingströmmen utan att störa?
+- With the ohm range ¦ Med ohmområdet
++ With the ammeter in series, or a clamp for mA ¦ Med amperemetern i serie, eller en tång för mA
+= In series the loop is opened for a moment. Tell the operator, since an alarm may come. ¦ I serie bryts slingan ett ögonblick. Säg till operatören, eftersom det kan komma larm.
+## wire-break-detection | Notice a broken wire ¦ Märk ett kabelbrott
+| Current (NAMUR NE 43) | Means | ¦ | Ström (NAMUR NE 43) | Betyder |
+| below 3.6 mA | fault | ¦ | under 3,6 mA | fel |
+| 3.8–20.5 mA | measured value | ¦ | 3,8–20,5 mA | mätvärde |
+| above 21 mA | fault | ¦ | över 21 mA | fel |
+~~~st Work with mA. `rLevel` 0–100 %. At a fault keep the last good value and set `xFault`. ¦ Arbeta med mA. `rLevel` 0–100 %. Vid fel behåll senaste goda värde och sätt `xFault`.
+@in rmA REAL 4 | loop current in mA ¦ slingström i mA
+@out rLevel REAL | percent ¦ procent
+@out xFault BOOL | sensor fault ¦ givarfel
+@goal 12 mA is 50 percent ¦ 12 mA är 50 procent :: rmA:=12 20ms rLevel=50 xFault=0
+@goal A broken wire keeps the last value ¦ Kabelbrott behåller senaste värdet :: rmA:=12 20ms rmA:=0 20ms rLevel=50 xFault=1
+@goal 22 mA is a fault too ¦ 22 mA är också ett fel :: rmA:=16 20ms rmA:=22 20ms rLevel=75 xFault=1
+@goal 3.9 mA is just 0 ¦ 3,9 mA är bara 0 :: rmA:=3.9 20ms rLevel=0 xFault=0
+rLevel := (rmA - 4.0) / 16.0 * 100.0;
+--- solution
+xFault := rmA < 3.6 OR rmA > 21.0;
+IF NOT xFault THEN
+  rLevel := LIMIT(0.0, (rmA - 4.0) / 16.0 * 100.0, 100.0);
+END_IF
+~~~
+? The level is used to start a filling pump. Which value is safest at a fault? ¦ Nivån används för att starta en fyllpump. Vilket värde är säkrast vid fel?
+- 0 percent ¦ 0 procent
++ None: the pump should stop and a person be called ¦ Inget: pumpen ska stanna och en människa larmas
+= 0 would fill until it overflows. ¦ 0 skulle fylla tills det rinner över.
+## linearize | A tank that is not straight ¦ En tank som inte är rak
+A lying cylinder does not hold half as much at a quarter of the height. Use a table and draw straight lines between the points. ¦ En liggande cylinder rymmer inte hälften så mycket vid en fjärdedel av höjden. Använd en tabell och dra raka linjer mellan punkterna.
+~~~st Height 0, 25, 50, 75, 100 % gives volume 0, 20, 50, 80, 100 %. Find the right interval and calculate between the points. ¦ Höjd 0, 25, 50, 75, 100 % ger volym 0, 20, 50, 80, 100 %. Hitta rätt intervall och räkna mellan punkterna.
+@in rHeight REAL | height in % ¦ höjd i %
+@out rVolume REAL | volume in % ¦ volym i %
+@goal On a point ¦ På en punkt :: rHeight:=25 20ms rVolume=20 rHeight:=100 20ms rVolume=100
+@goal Between two points ¦ Mellan två punkter :: rHeight:=12.5 20ms rVolume=10 rHeight:=60 20ms rVolume=62
+@goal At the bottom ¦ I botten :: rHeight:=0 20ms rVolume=0
+VAR
+  aX : ARRAY[0..4] OF REAL := [0.0, 25.0, 50.0, 75.0, 100.0];
+  aY : ARRAY[0..4] OF REAL := [0.0, 20.0, 50.0, 80.0, 100.0];
+  i : INT;
+END_VAR
+FOR i := 0 TO 3 DO
+  IF rHeight >= aX[i] THEN
+    rVolume := aY[i];
+  END_IF
+END_FOR
+--- solution
+VAR
+  aX : ARRAY[0..4] OF REAL := [0.0, 25.0, 50.0, 75.0, 100.0];
+  aY : ARRAY[0..4] OF REAL := [0.0, 20.0, 50.0, 80.0, 100.0];
+  i : INT;
+END_VAR
+FOR i := 0 TO 3 DO
+  IF rHeight >= aX[i] THEN
+    rVolume := aY[i] + (rHeight - aX[i]) / (aX[i + 1] - aX[i]) * (aY[i + 1] - aY[i]);
+  END_IF
+END_FOR
+~~~
+? How do you get the table for an odd tank? ¦ Hur får du tabellen för en udda tank?
++ Fill it with a known amount at a time and write down the height ¦ Fyll den med en känd mängd i taget och skriv upp höjden
+- Guess ¦ Gissa
+= It is called strapping the tank. ¦ Det kallas att litrera tanken.
+## analog-output | Send out a value ¦ Skicka ut ett värde
+~~~st `rSpeed` 0–100 % should become a raw value 0–27648. Below 5 % it is 0, since the motor cannot run that slowly, and never more than 27648. ¦ `rSpeed` 0–100 % ska bli råvärdet 0–27648. Under 5 % blir det 0, eftersom motorn inte kan gå så sakta, och aldrig mer än 27648.
+@in rSpeed REAL | percent ¦ procent
+@out nOut INT | to the analogue output ¦ till analoga utgången
+@goal 50 % :: rSpeed:=50 20ms nOut=13824
+@goal 3 % becomes 0 ¦ 3 % blir 0 :: rSpeed:=50 20ms rSpeed:=3 20ms nOut=0
+@goal 130 % is limited ¦ 130 % begränsas :: rSpeed:=130 20ms nOut=27648
+nOut := REAL_TO_INT(rSpeed * 276.48);
+--- solution
+IF rSpeed < 5.0 THEN
+  nOut := 0;
+ELSE
+  nOut := REAL_TO_INT(MIN(rSpeed, 100.0) * 276.48);
+END_IF
+~~~
+? What would 130 % have become without the limit in an INT? ¦ Vad hade 130 % blivit utan gränsen i en INT?
+- 27648
++ A negative number, since 35942 does not fit ¦ Ett negativt tal, eftersom 35942 inte får plats
+= Full speed ahead turned into full speed backwards. ¦ Full fart framåt blev full fart bakåt.
+## ramp | Gently up and down ¦ Mjukt upp och ner
+~~~st `rOut` follows `rSet` but by at most 20 percent per second (0.2 per cycle). ¦ `rOut` följer `rSet` men med högst 20 procent per sekund (0,2 per cykel).
+@in rSet REAL | setpoint ¦ börvärde
+@out rOut REAL | to the motor ¦ till motorn
+@goal 20 after one second ¦ 20 efter en sekund :: rSet:=100 1s rOut=20
+@goal There after 5 s, and stops at 100 ¦ Framme efter 5 s, och stannar på 100 :: rSet:=100 6s rOut=100
+@goal Down as gently ¦ Ner lika mjukt :: rSet:=100 6s rSet:=0 1s rOut=80
+@goal Reaches a value in between exactly ¦ Når ett värde däremellan exakt :: rSet:=33.3 5s rOut=33.3
+VAR CONSTANT
+  STEP : REAL := 0.2;
+END_VAR
+IF rOut < rSet THEN
+  rOut := rOut + STEP;
+END_IF
+--- solution
+VAR CONSTANT
+  STEP : REAL := 0.2;
+END_VAR
+rOut := rOut + LIMIT(-STEP, rSet - rOut, STEP);
+~~~
+? Why ramp even when the drive has a ramp? ¦ Varför rampa även om omriktaren har en ramp?
++ Valves, heaters and setpoints need it too ¦ Ventiler, värme och börvärden behöver det också
+- It is required by law ¦ Det krävs enligt lag
+= A setpoint that jumps gives a control loop a shock. ¦ Ett börvärde som hoppar ger en reglerkrets en chock.
+## analog-mission | Mission: a complete level block ¦ Uppdrag: ett komplett nivåblock
+~~~st Write `FB_Level`: scales mA to %, notices a fault, filters 10 % per cycle, gives high alarm above 90 and lets it go below 85. ¦ Skriv `FB_Level`: skalar mA till %, märker fel, filtrerar 10 % per cykel, ger höglarm över 90 och släpper det under 85.
+@in rmA REAL 4 | loop current ¦ slingström
+@out rLevel REAL | filtered level ¦ filtrerad nivå
+@out xHigh BOOL | high alarm ¦ höglarm
+@out xFault BOOL | sensor fault ¦ givarfel
+@goal 12 mA becomes 50 % ¦ 12 mA blir 50 % :: rmA:=12 2s rLevel>49.9 rLevel<50.1 xHigh=0 xFault=0
+@goal Filtered: not there at once ¦ Filtrerat: inte framme direkt :: rmA:=20 30ms rLevel>20 rLevel<35
+@goal High alarm with hysteresis ¦ Höglarm med hysteres :: rmA:=19 2s xHigh=1 rmA:=18 2s xHigh=1 rmA:=17 2s xHigh=0
+@goal Fault keeps the level ¦ Fel behåller nivån :: rmA:=12 2s rmA:=0 1s xFault=1 rLevel>49 rLevel<51
+FUNCTION_BLOCK FB_Level
+VAR_INPUT rmA : REAL; END_VAR
+VAR_OUTPUT rLevel : REAL; xHigh, xFault : BOOL; END_VAR
+VAR rRaw : REAL; END_VAR
+rLevel := (rmA - 4.0) / 16.0 * 100.0;
+END_FUNCTION_BLOCK
+
+VAR fbTank : FB_Level; END_VAR
+fbTank(rmA := rmA, rLevel => rLevel, xHigh => xHigh, xFault => xFault);
+--- solution
+FUNCTION_BLOCK FB_Level
+VAR_INPUT rmA : REAL; END_VAR
+VAR_OUTPUT rLevel : REAL; xHigh, xFault : BOOL; END_VAR
+VAR rRaw : REAL; END_VAR
+xFault := rmA < 3.6 OR rmA > 21.0;
+IF NOT xFault THEN
+  rRaw := (rmA - 4.0) / 16.0 * 100.0;
+  rLevel := rLevel + 0.1 * (rRaw - rLevel);
+END_IF
+xHigh := rLevel > 90.0 OR (xHigh AND rLevel > 85.0);
+END_FUNCTION_BLOCK
+
+VAR fbTank : FB_Level; END_VAR
+fbTank(rmA := rmA, rLevel => rLevel, xHigh => xHigh, xFault => xFault);
+~~~
+? What more would you add before it goes into your library? ¦ Vad mer skulle du lägga till innan det hamnar i ditt bibliotek?
++ Range and limits as inputs, and a short description ¦ Område och gränser som ingångar, och en kort beskrivning
+- The colour of the tank ¦ Tankens färg
+= Then it works for the next hundred tanks. ¦ Då fungerar det för de nästa hundra tankarna.

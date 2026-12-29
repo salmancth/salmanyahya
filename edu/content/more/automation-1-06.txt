@@ -1,0 +1,285 @@
++++ Numbers in a PLC ¦ Tal i en PLC
+## bits-and-bytes | Bit, byte and word ¦ Bit, byte och ord
+A **bit** is 0 or 1. Eight bits are a **byte**, sixteen are a **word**. A PLC packs signals this way: one input card with 16 channels is one word. ¦ En **bit** är 0 eller 1. Åtta bitar är en **byte**, sexton är ett **ord** (WORD). En PLC packar signaler så: ett ingångskort med 16 kanaler är ett ord.
+~~~calc
+How many values can a byte have? ¦ Hur många värden kan en byte ha? = 256 ± 0
+How many values can a word have? ¦ Hur många värden kan ett ord ha? = 65536 ± 0
+Bytes needed for 40 signals ¦ Byte som behövs för 40 signaler = 5 ± 0
+~~~
+~~~drill binary
+~~~
+? The highest value in a byte is ¦ Det högsta värdet i en byte är
+- 256
++ 255
+= The first value is 0, so 256 values end at 255. ¦ Första värdet är 0, så 256 värden slutar på 255.
+## hexadecimal | Hexadecimal numbers ¦ Hexadecimala tal
+Four bits fit in one hexadecimal digit: 0–9 and then A–F for 10–15. In PLC code they are written `16#FF`. Error codes from drives are nearly always hexadecimal. ¦ Fyra bitar får plats i en hexadecimal siffra: 0–9 och sedan A–F för 10–15. I PLC-kod skrivs de `16#FF`. Felkoder från omriktare är nästan alltid hexadecimala.
+~~~fill Write in ordinary numbers. ¦ Skriv med vanliga tal.
+`16#A` = 10
+`16#10` = 16
+`16#FF` = 255
+`2#1010` = 10
+~~~
+? The manual says error 0x001F. What will you see on a display that shows ordinary numbers? ¦ Manualen säger fel 0x001F. Vad ser du på en display som visar vanliga tal?
+- 1F
++ 31
+= 1 × 16 + 15. Always check which kind of number the display shows. ¦ 1 × 16 + 15. Kontrollera alltid vilken sorts tal displayen visar.
+## plc-data-types | Types of values ¦ Typer av värden
+| Type | Holds | Used for | ¦ | Typ | Rymmer | Används till |
+| `BOOL` | TRUE or FALSE | buttons, valves | ¦ | `BOOL` | TRUE eller FALSE | knappar, ventiler |
+| `INT` | −32768 to 32767 | counts, raw values | ¦ | `INT` | −32768 till 32767 | antal, råvärden |
+| `DINT` | about ±2 billion | totals | ¦ | `DINT` | ungefär ±2 miljarder | totaler |
+| `REAL` | decimals | temperature, level | ¦ | `REAL` | decimaltal | temperatur, nivå |
+| `TIME` | a duration, `T#2s` | delays | ¦ | `TIME` | en tid, `T#2s` | fördröjningar |
+| `STRING` | text | recipe names | ¦ | `STRING` | text | receptnamn |
+~~~sort BOOL | INT | REAL | TIME
+Is the door closed? ¦ Är dörren stängd? = 1
+Number of parts in the box ¦ Antal delar i lådan = 2
+Temperature 71.8 °C ¦ Temperatur 71,8 °C = 3
+How long the glue dries ¦ Hur länge limmet torkar = 4
+~~~
+? A machine makes 50 000 parts a week. The total is an INT. What happens? ¦ En maskin gör 50 000 delar i veckan. Totalen är en INT. Vad händer?
++ It jumps to a large negative number before the week is over ¦ Den hoppar till ett stort negativt tal innan veckan är slut
+- It stops at 32767 ¦ Den stannar på 32767
+= It is called overflow. Use DINT for totals. ¦ Det kallas överspill. Använd DINT till totaler.
+## overflow-in-practice | See a number overflow ¦ Se ett tal spilla över
+~~~st Every cycle 100 is added, and `nTotal` turns negative after a few seconds. Change the type so that it holds. ¦ Varje cykel läggs 100 till, och `nTotal` blir negativ efter några sekunder. Ändra typen så att den räcker.
+@out xNegative BOOL | something is wrong ¦ något är fel
+@goal 100 000 after ten seconds ¦ 100 000 efter tio sekunder :: 10s nTotal=100000
+@goal Never negative ¦ Aldrig negativ :: never:xNegative 20s xNegative=0
+VAR
+  nTotal : INT;
+END_VAR
+nTotal := nTotal + 100;
+xNegative := nTotal < 0;
+--- solution
+VAR
+  nTotal : DINT;
+END_VAR
+nTotal := nTotal + 100;
+xNegative := nTotal < 0;
+~~~
+? How long does a DINT last at 100 parts per second? ¦ Hur länge räcker en DINT vid 100 delar i sekunden?
++ More than 200 days ¦ Mer än 200 dagar
+- One hour ¦ En timme
+= 2 147 483 647 / 100 is 21 million seconds. ¦ 2 147 483 647 / 100 är 21 miljoner sekunder.
+## integer-division | Division that loses decimals ¦ Division som tappar decimaler
+`7 / 2` with two integers gives **3**. What is left over is given by `MOD`: `7 MOD 2` is 1. If you want decimals one of the numbers must be a REAL. ¦ `7 / 2` med två heltal ger **3**. Det som blir över ger `MOD`: `7 MOD 2` är 1. Vill du ha decimaler måste ett av talen vara REAL.
+~~~fill Which result? ¦ Vilket resultat?
+`10 / 4` = 2
+`10 MOD 4` = 2
+`10.0 / 4` = 2.5|2,5
+`3 / 4 * 100` = 0
+~~~
+~~~st Show how full the pallet is, in percent. 7 of 20 boxes should give 35. ¦ Visa hur full pallen är i procent. 7 av 20 lådor ska ge 35.
+@in nBoxes INT | boxes on the pallet ¦ lådor på pallen
+@out nPercent INT | percent ¦ procent
+@goal 7 boxes: 35 percent ¦ 7 lådor: 35 procent :: nBoxes:=7 20ms nPercent=35
+@goal 20 boxes: 100 percent ¦ 20 lådor: 100 procent :: nBoxes:=20 20ms nPercent=100
+nPercent := nBoxes / 20 * 100;
+--- solution
+nPercent := nBoxes * 100 / 20;
+~~~
+? Why did the first version show 0? ¦ Varför visade första versionen 0?
+- 20 is too large ¦ 20 är för stort
++ 7 / 20 is 0 with integers, and 0 × 100 is 0 ¦ 7 / 20 är 0 med heltal, och 0 × 100 är 0
+= Multiply first, divide last. ¦ Multiplicera först, dividera sist.
+## status-word | A word full of signals ¦ Ett ord fullt av signaler
+A drive sends its status as a word where every bit means something. In code you read one bit with a point: `wStatus.3` is bit 3. The first is bit **0**. ¦ En omriktare skickar sin status som ett ord där varje bit betyder något. I kod läser du en bit med punkt: `wStatus.3` är bit 3. Den första är bit **0**.
+~~~st Bit 0 is ready, bit 2 is running and bit 3 is fault. ¦ Bit 0 är klar, bit 2 är i drift och bit 3 är fel.
+@in wStatus WORD | from the drive ¦ från omriktaren
+@out xReady BOOL | ready ¦ klar
+@out xRunning BOOL | running ¦ i drift
+@out xFault BOOL | fault ¦ fel
+@goal 5 means ready and running ¦ 5 betyder klar och i drift :: wStatus:=5 20ms xReady=1 xRunning=1 xFault=0
+@goal 8 means fault ¦ 8 betyder fel :: wStatus:=8 20ms xReady=0 xRunning=0 xFault=1
+@goal 2 means none of them ¦ 2 betyder ingen av dem :: wStatus:=2 20ms xReady=0 xRunning=0 xFault=0
+xReady := wStatus.0;
+xRunning := wStatus.1;
+xFault := wStatus.2;
+--- solution
+xReady := wStatus.0;
+xRunning := wStatus.2;
+xFault := wStatus.3;
+~~~
+? The status word is 16#0009. Which bits are set? ¦ Statusordet är 16#0009. Vilka bitar är satta?
++ 0 and 3 ¦ 0 och 3
+- 9
+= 9 is 8 + 1. ¦ 9 är 8 + 1.
++++ Logic for machines ¦ Logik för maskiner
+## truth-table | Make a truth table ¦ Gör en sanningstabell
+With two signals there are 4 cases, with three 8, with four 16. A table with all the cases shows what you have forgotten. ¦ Med två signaler finns 4 fall, med tre 8, med fyra 16. En tabell med alla fall visar vad du har glömt.
+~~~py Write `cases(n)` that gives a list of all combinations of `n` signals, for example `cases(1)` is `[(0,), (1,)]`. ¦ Skriv `cases(n)` som ger en lista med alla kombinationer av `n` signaler, till exempel är `cases(1)` `[(0,), (1,)]`.
+from itertools import product
+
+def cases(n):
+    return []
+
+print(len(cases(3)))
+--- check
+EQ('cases(1)', [(0,), (1,)])
+EQ('len(cases(3))', 8)
+EQ('cases(2)', [(0, 0), (0, 1), (1, 0), (1, 1)])
+--- solution
+from itertools import product
+
+def cases(n):
+    return list(product((0, 1), repeat=n))
+
+print(len(cases(3)))
+~~~
+? A machine has 10 inputs. How many cases? ¦ En maskin har 10 ingångar. Hur många fall?
+- 20
+- 100
++ 1024
+= 2 to the power of 10. That is why machines are divided into small parts that can be tested. ¦ 2 upphöjt till 10. Därför delar man maskiner i små delar som går att testa.
+## xor-two-switches | XOR and the staircase lamp ¦ XOR och trapplampan
+`XOR` is TRUE when the two are **different**. That is how the lamp in a staircase works: either switch changes it. ¦ `XOR` är TRUE när de två är **olika**. Så fungerar lampan i en trappa: vilken strömbrytare som helst ändrar den.
+~~~st Make the staircase lamp. ¦ Gör trapplampan.
+@in xUp BOOL | switch upstairs ¦ brytare uppe
+@in xDown BOOL | switch downstairs ¦ brytare nere
+@out xLamp BOOL | lamp ¦ lampa
+@goal One switch changes the lamp ¦ En brytare ändrar lampan :: 20ms xLamp=0 xUp:=1 20ms xLamp=1
+@goal The other changes it back ¦ Den andra ändrar tillbaka :: xUp:=1 20ms xDown:=1 20ms xLamp=0 xUp:=0 20ms xLamp=1
+xLamp := xUp OR xDown;
+--- solution
+xLamp := xUp XOR xDown;
+~~~
+? Two sensors should always be opposite, one NO and one NC. How do you find a fault? ¦ Två givare ska alltid vara tvärtom, en NO och en NC. Hur hittar du ett fel?
++ Fault when `NOT (a XOR b)` ¦ Fel när `NOT (a XOR b)`
+- Fault when `a XOR b` ¦ Fel när `a XOR b`
+= If they are equal, one of them is lying. ¦ Är de lika ljuger en av dem.
+## and-before-or | Which comes first? ¦ Vad räknas först?
+`NOT` is done first, then `AND`, then `OR`. If you are the least unsure, use brackets. They cost nothing. ¦ `NOT` görs först, sedan `AND`, sedan `OR`. Är du det minsta osäker, använd parenteser. De kostar inget.
+~~~st The fan should run in auto when it is warm **or** damp, and in manual with the button. The brackets are missing. ¦ Fläkten ska gå i auto när det är varmt **eller** fuktigt, och i manuellt med knappen. Parenteserna saknas.
+@in xAuto BOOL | auto mode ¦ autoläge
+@in xWarm BOOL | warm ¦ varmt
+@in xDamp BOOL | damp ¦ fuktigt
+@in xButton BOOL | button ¦ knapp
+@out xFan BOOL | fan ¦ fläkt
+@goal Auto and warm ¦ Auto och varmt :: xAuto:=1 xWarm:=1 20ms xFan=1
+@goal Auto and damp ¦ Auto och fuktigt :: xAuto:=1 xDamp:=1 20ms xFan=1
+@goal Damp but not auto ¦ Fuktigt men inte auto :: xDamp:=1 20ms xFan=0
+@goal Manual with the button, not the button in auto ¦ Manuellt med knappen, men inte knappen i auto :: xButton:=1 20ms xFan=1 xAuto:=1 20ms xFan=0
+xFan := xAuto AND xWarm OR xDamp;
+--- solution
+xFan := (xAuto AND (xWarm OR xDamp)) OR (NOT xAuto AND xButton);
+~~~
+? `TRUE OR TRUE AND FALSE` gives ¦ `TRUE OR TRUE AND FALSE` ger
++ TRUE
+- FALSE
+= AND first: TRUE AND FALSE is FALSE. TRUE OR FALSE is TRUE. ¦ AND först: TRUE AND FALSE är FALSE. TRUE OR FALSE är TRUE.
+## de-morgan | Turn conditions round ¦ Vänd på villkor
+"Not (door closed and air on)" is the same as "door not closed, or air not on". When NOT moves into the brackets, AND becomes OR and the other way round. ¦ "Inte (dörr stängd och luft på)" är samma som "dörr inte stängd, eller luft inte på". När NOT flyttar in i parentesen blir AND till OR och tvärtom.
+~~~sort Same as NOT (A AND B) | Same as NOT (A OR B) ¦ Samma som NOT (A AND B) | Samma som NOT (A OR B)
+`NOT A OR NOT B` = 1
+`NOT A AND NOT B` = 2
+At least one is off ¦ Minst en är av = 1
+Both are off ¦ Båda är av = 2
+~~~
+? "The machine may not start if a door is open or the air is off." Which is right? ¦ "Maskinen får inte starta om en dörr är öppen eller luften är av." Vilken är rätt?
++ `xMayStart := xDoorClosed AND xAirOn;`
+- `xMayStart := xDoorClosed OR xAirOn;`
+= Turn it round: it may start when the door is closed AND the air is on. ¦ Vänd på det: den får starta när dörren är stängd OCH luften är på.
+## memory-bit | A bit that remembers ¦ En bit som minns
+Ordinary logic forgets as soon as the button is released. A **memory** is made with set and reset. Decide which one wins if both come at once. For machines **reset wins**. ¦ Vanlig logik glömmer så fort knappen släpps. Ett **minne** görs med sätt och återställ. Bestäm vilken som vinner om båda kommer samtidigt. För maskiner **vinner återställ**.
+~~~st `xCall` should light the lamp until somebody presses `xDone`. If both are pressed the lamp should be off. ¦ `xCall` ska tända lampan tills någon trycker på `xDone`. Trycks båda ska lampan vara släckt.
+@in xCall BOOL | call button ¦ anropsknapp
+@in xDone BOOL | done ¦ klart
+@out xLamp BOOL | lamp ¦ lampa
+@goal The lamp stays on when the button is released ¦ Lampan fortsätter lysa när knappen släpps :: xCall:=1 20ms xCall:=0 200ms xLamp=1
+@goal Done switches it off ¦ Klart släcker den :: xCall:=1 20ms xCall:=0 xDone:=1 20ms xLamp=0 xDone:=0 50ms xLamp=0
+@goal Done wins ¦ Klart vinner :: xCall:=1 xDone:=1 50ms xLamp=0
+IF xDone THEN
+  xLamp := FALSE;
+END_IF
+IF xCall THEN
+  xLamp := TRUE;
+END_IF
+--- solution
+IF xCall THEN
+  xLamp := TRUE;
+END_IF
+IF xDone THEN
+  xLamp := FALSE;
+END_IF
+~~~
+? Why does the order of the lines matter? ¦ Varför spelar radernas ordning roll?
++ The last line that writes in the cycle decides ¦ Den sista raden som skriver i cykeln bestämmer
+- Short lines are faster ¦ Korta rader är snabbare
+= The output is not written until the cycle is over. ¦ Utgången skrivs inte förrän cykeln är slut.
+## majority-two-of-three | Two out of three ¦ Två av tre
+In important places there are three sensors. If one breaks the other two still agree. The control trusts the majority. ¦ På viktiga ställen sitter tre givare. Går en sönder är de andra två ändå överens. Styrningen litar på majoriteten.
+~~~st `xHigh` should be TRUE when at least two are. `xDiffer` should be TRUE when they do not all agree. ¦ `xHigh` ska vara TRUE när minst två är det. `xDiffer` ska vara TRUE när inte alla är överens.
+@in a BOOL | sensor 1 ¦ givare 1
+@in b BOOL | sensor 2 ¦ givare 2
+@in c BOOL | sensor 3 ¦ givare 3
+@out xHigh BOOL | level is high ¦ nivån är hög
+@out xDiffer BOOL | sensors differ ¦ givarna skiljer sig
+@goal One is not enough ¦ En räcker inte :: a:=1 20ms xHigh=0 xDiffer=1
+@goal Two are enough ¦ Två räcker :: b:=1 c:=1 20ms xHigh=1 xDiffer=1 b:=0 a:=1 20ms xHigh=1
+@goal All agree ¦ Alla överens :: a:=1 b:=1 c:=1 20ms xHigh=1 xDiffer=0 a:=0 b:=0 c:=0 20ms xHigh=0 xDiffer=0
+xHigh := a OR b OR c;
+xDiffer := FALSE;
+--- solution
+xHigh := (a AND b) OR (a AND c) OR (b AND c);
+xDiffer := (a OR b OR c) AND NOT (a AND b AND c);
+~~~
+? Why is `xDiffer` important when everything still works? ¦ Varför är `xDiffer` viktig när allt ändå fungerar?
+- It is not ¦ Det är den inte
++ Otherwise nobody notices that only two are left ¦ Annars märker ingen att bara två är kvar
+= The next fault would be the last. ¦ Nästa fel skulle bli det sista.
+## conditions-to-start | All conditions for start ¦ Alla villkor för start
+Collect everything that is needed in one signal with a good name. Show on the display which condition is missing. ¦ Samla allt som behövs i en signal med ett bra namn. Visa på displayen vilket villkor som saknas.
+~~~st `xReady` when everything is right. `nMissing` says the first that is missing: 1 door, 2 air, 3 material, 0 nothing. ¦ `xReady` när allt stämmer. `nMissing` säger det första som saknas: 1 dörr, 2 luft, 3 material, 0 inget.
+@in xDoor BOOL | door closed ¦ dörr stängd
+@in xAir BOOL | air on ¦ luft på
+@in xMaterial BOOL | material in place ¦ material på plats
+@out xReady BOOL | ready ¦ klar
+@out nMissing INT | what is missing ¦ vad som saknas
+@goal All in place ¦ Allt på plats :: xDoor:=1 xAir:=1 xMaterial:=1 20ms xReady=1 nMissing=0
+@goal Door first ¦ Dörren först :: 20ms xReady=0 nMissing=1
+@goal Then the air, then the material ¦ Sedan luften, sedan materialet :: xDoor:=1 20ms nMissing=2 xAir:=1 20ms nMissing=3 xReady=0
+xReady := xDoor AND xAir AND xMaterial;
+nMissing := 0;
+--- solution
+IF NOT xDoor THEN
+  nMissing := 1;
+ELSIF NOT xAir THEN
+  nMissing := 2;
+ELSIF NOT xMaterial THEN
+  nMissing := 3;
+ELSE
+  nMissing := 0;
+END_IF
+xReady := nMissing = 0;
+~~~
+? What does the operator see without `nMissing`? ¦ Vad ser operatören utan `nMissing`?
++ A machine that does not start, with no reason given ¦ En maskin som inte startar, utan förklaring
+- Everything needed ¦ Allt som behövs
+= "Why does it not start?" is the most common question in a factory. ¦ "Varför startar den inte?" är den vanligaste frågan i en fabrik.
+## logic-puzzle | Puzzle: the farmer's gate ¦ Pussel: bondens grind
+~~~st The gate may open if the farmer presses, **and** either the cows are inside **or** the dog is outside, **but never** when a car is coming. ¦ Grinden får öppna om bonden trycker, **och** antingen korna är inne **eller** hunden är ute, **men aldrig** när en bil kommer.
+@in xPress BOOL | the farmer presses ¦ bonden trycker
+@in xCowsIn BOOL | the cows are inside ¦ korna är inne
+@in xDogOut BOOL | the dog is outside ¦ hunden är ute
+@in xCar BOOL | a car is coming ¦ en bil kommer
+@out xOpen BOOL | open the gate ¦ öppna grinden
+@goal Cows inside ¦ Korna inne :: xPress:=1 xCowsIn:=1 20ms xOpen=1
+@goal Dog outside ¦ Hunden ute :: xPress:=1 xDogOut:=1 20ms xOpen=1
+@goal Neither ¦ Ingendera :: xPress:=1 20ms xOpen=0
+@goal Never with a car ¦ Aldrig med bil :: never:xOpen&xCar xPress:=1 xCowsIn:=1 xDogOut:=1 xCar:=1 50ms xOpen=0
+@goal Nobody presses ¦ Ingen trycker :: xCowsIn:=1 xDogOut:=1 20ms xOpen=0
+
+--- solution
+xOpen := xPress AND (xCowsIn OR xDogOut) AND NOT xCar;
+~~~
+~~~do Make your own puzzle ¦ Gör ett eget pussel
+- Write a rule with and, or and never ¦ Skriv en regel med och, eller och aldrig
+- Make the truth table ¦ Gör sanningstabellen
+- Let a friend write the line of code ¦ Låt en kompis skriva kodraden
+~~~
+? Which word is hardest to translate into logic? ¦ Vilket ord är svårast att översätta till logik?
++ "Or", since people sometimes mean one or the other but not both ¦ "Eller", eftersom människor ibland menar det ena eller det andra men inte båda
+- "Not" ¦ "Inte"
+= Ask: is both allowed? Then it is OR, otherwise XOR. ¦ Fråga: får båda gälla? Då är det OR, annars XOR.

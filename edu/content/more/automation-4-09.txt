@@ -1,0 +1,343 @@
++++ Lead and complete ¦ Led och slutför
+## requirements-good | Requirements that can be tested ¦ Krav som går att prova
+~~~sort Can be tested | Cannot be tested ¦ Går att prova | Går inte att prova
+"At least 30 parts per minute for one hour with product A" ¦ "Minst 30 detaljer per minut i en timme med produkt A" = 1
+"The machine should be user-friendly" ¦ "Maskinen ska vara användarvänlig" = 2
+"Change of product in at most 5 minutes by one person" ¦ "Produktbyte på högst 5 minuter av en person" = 1
+"Fast start" ¦ "Snabb start" = 2
+~~~
+~~~do Improve ¦ Förbättra
+- Rewrite "The machine should be quiet" with number, place and method of measurement ¦ Skriv om "Maskinen ska vara tyst" med siffra, plats och mätmetod
+- Rewrite "Alarms should be clear" ¦ Skriv om "Larm ska vara tydliga"
+- Write a requirement for what should happen at a power cut ¦ Skriv ett krav för vad som ska hända vid strömavbrott
+~~~
+? Two requirements say different things. What do you do? ¦ Två krav säger olika saker. Vad gör du?
+- Choose the easiest ¦ Väljer det enklaste
++ Ask, and get the answer in writing ¦ Frågar, och får svaret skriftligt
+= A question costs a minute now and a week later on. ¦ En fråga kostar en minut nu och en vecka senare.
+## functional-description | The functional description ¦ Funktionsbeskrivningen
+~~~order The contents ¦ Innehållet
+What the machine does, on half a page ¦ Vad maskinen gör, på en halv sida
+Modes and what is allowed in each ¦ Lägen och vad som får göras i vart och ett
+The sequence step by step, with conditions ¦ Sekvensen steg för steg, med villkor
+Faults: what is detected, what happens, how you go on ¦ Fel: vad som upptäcks, vad som händer, hur man går vidare
+Settings with limits ¦ Inställningar med gränser
+Interfaces to others ¦ Gränssnitt mot andra
+~~~
+~~~fill Which part answers? Write the number (1–6 in the list above) ¦ Vilken del svarar? Skriv numret (1–6 i listan ovan)
+May the cylinder be moved by hand when the gate is open? ¦ Får cylindern köras för hand när grinden är öppen? = 2
+How long may step 30 take? ¦ Hur länge får steg 30 ta? = 3|4
+What does the line before us send? ¦ Vad skickar linjen före oss? = 6
+~~~
+? Who should approve it before you program? ¦ Vem ska godkänna den innan du programmerar?
++ The customer, and someone who will run the machine ¦ Kunden, och någon som ska köra maskinen
+- Nobody, it is internal ¦ Ingen, den är intern
+= A misunderstanding on paper is cheap. ¦ Ett missförstånd på papper är billigt.
+## estimate-work | How long will it take? ¦ Hur lång tid tar det?
+~~~py Three-point estimate: (optimistic + 4 × likely + pessimistic) / 6. Write `plan(tasks)`: the sum for a list of (o, l, p), one decimal. ¦ Trepunktsuppskattning: (optimistisk + 4 × trolig + pessimistisk) / 6. Skriv `plan(tasks)`: summan för en lista med (o, t, p), en decimal.
+def plan(tasks):
+    return 0
+
+print(plan([(2, 4, 12), (1, 2, 3)]))
+--- check
+EQ('plan([(2, 4, 12), (1, 2, 3)])', 7.0)
+EQ('plan([])', 0)
+--- solution
+def plan(tasks):
+    return round(sum((o + 4 * l + p) / 6 for o, l, p in tasks), 1)
+
+print(plan([(2, 4, 12), (1, 2, 3)]))
+~~~
+~~~sort Often forgotten | Usually included ¦ Ofta bortglömt | Brukar vara med
+Test and correction ¦ Prov och rättning = 1
+Writing the program ¦ Skriva programmet = 2
+Waiting for others ¦ Vänta på andra = 1
+Documentation ¦ Dokumentation = 1
+~~~
+? The answer is 40 hours and the boss wants 25. What do you say? ¦ Svaret är 40 timmar och chefen vill ha 25. Vad säger du?
+- "All right, 25" ¦ "Okej, 25"
++ "What should we leave out to reach 25?" ¦ "Vad ska vi ta bort för att nå 25?"
+= The time follows the content. Change the content, not the numbers. ¦ Tiden följer innehållet. Ändra innehållet, inte siffrorna.
+## critical-path | What decides the end date? ¦ Vad avgör slutdatum?
+~~~py `tasks`: name → (days, [must be finished before]). Write `finish(tasks)`: the total number of days if everything that can be done in parallel is. ¦ `tasks`: namn → (dagar, [måste vara klara före]). Skriv `finish(tasks)`: totalt antal dagar om allt som går görs parallellt.
+def finish(tasks):
+    return sum(d for d, _ in tasks.values())
+
+plan = {"draw": (5, []), "cabinet": (10, ["draw"]), "code": (8, ["draw"]), "test": (4, ["cabinet", "code"])}
+print(finish(plan))
+--- check
+EQ('finish({"draw": (5, []), "cabinet": (10, ["draw"]), "code": (8, ["draw"]), "test": (4, ["cabinet", "code"])})', 19)
+EQ('finish({"a": (3, []), "b": (7, [])})', 7)
+--- solution
+def finish(tasks):
+    def end(name):
+        days, before = tasks[name]
+        return days + max((end(b) for b in before), default=0)
+    return max(end(n) for n in tasks)
+
+plan = {"draw": (5, []), "cabinet": (10, ["draw"]), "code": (8, ["draw"]), "test": (4, ["cabinet", "code"])}
+print(finish(plan))
+~~~
+? The code becomes 2 days late in the example. What happens to the end date? ¦ Koden blir 2 dagar sen i exemplet. Vad händer med slutdatumet?
++ Nothing: the cabinet takes 10 days anyway ¦ Inget: skåpet tar 10 dagar ändå
+- 2 days later ¦ 2 dagar senare
+= The critical path is draw, cabinet, test. Watch that one. ¦ Kritiska linjen är rita, skåp, prov. Håll ögonen på den.
+## risk-register | A list of worries ¦ En lista över bekymmer
+~~~py Write `ranked(risks)`: `risks` is name → (probability 1–5, consequence 1–5). Give the names whose product is at least 8, highest first. ¦ Skriv `ranked(risks)`: `risks` är namn → (sannolikhet 1–5, konsekvens 1–5). Ge namnen vars produkt är minst 8, högst först.
+def ranked(risks):
+    return []
+
+print(ranked({"late drives": (4, 4), "rain": (5, 1), "wrong drawings": (2, 5)}))
+--- check
+EQ('ranked({"late drives": (4, 4), "rain": (5, 1), "wrong drawings": (2, 5)})', ['late drives', 'wrong drawings'])
+EQ('ranked({})', [])
+--- solution
+def ranked(risks):
+    points = {n: p * c for n, (p, c) in risks.items()}
+    return sorted((n for n in points if points[n] >= 8), key=lambda n: -points[n])
+
+print(ranked({"late drives": (4, 4), "rain": (5, 1), "wrong drawings": (2, 5)}))
+~~~
+~~~sort Avoid | Reduce | Accept ¦ Undvik | Minska | Acceptera
+Choose a component that is in stock ¦ Välj en komponent som finns i lager = 1
+Order drives two months early ¦ Beställ omriktare två månader tidigare = 2
+It may rain on the day of delivery ¦ Det kan regna på leveransdagen = 3
+~~~
+? What does each risk on the list need? ¦ Vad behöver varje risk på listan?
+- A colour ¦ En färg
++ A person who watches it, and a date ¦ En person som bevakar den, och ett datum
+= Without a name it is nobody's worry. ¦ Utan namn är det ingens bekymmer.
+## change-orders | "Could you also…" ¦ "Kan du inte också…"
+~~~order When the customer wants more ¦ När kunden vill ha mer
+Listen, and write down the wish ¦ Lyssna, och skriv ner önskemålet
+Find out what it affects ¦ Ta reda på vad det påverkar
+Give time and price ¦ Ge tid och pris
+Get a yes in writing ¦ Få ett ja skriftligt
+Do it, and update the description and the tests ¦ Gör det, och uppdatera beskrivning och prov
+~~~
+~~~sort Included | Change order ¦ Ingår | Ändringsorder
+The start button did not work according to the description ¦ Startknappen fungerade inte enligt beskrivningen = 1
+A new report every morning ¦ En ny rapport varje morgon = 2
+One more type of product ¦ En produktsort till = 2
+A misspelt alarm ¦ Ett felstavat larm = 1
+~~~
+? "It's just a small thing", the tenth time. What is the danger? ¦ "Det är bara en liten sak", för tionde gången. Vad är faran?
++ Ten small things are a big one, and none has been tested ¦ Tio små saker är en stor, och ingen är provad
+- None ¦ Ingen
+= Be friendly **and** write them down. ¦ Var vänlig **och** skriv upp dem.
+## site-work | Work on site ¦ Arbete på plats
+~~~do Before you leave home ¦ Innan du åker hemifrån
+- Computer with the right versions, licences and cables, tested ¦ Dator med rätt versioner, licenser och kablar, provade
+- The project, drawings and backup, also without internet ¦ Projekt, ritningar och kopia, även utan internet
+- Shoes, glasses, padlock for lock-out, permits ¦ Skor, glasögon, hänglås för frånskiljning, tillstånd
+- Telephone numbers: customer, mechanic, support ¦ Telefonnummer: kund, mekaniker, support
+- What should be finished before you go home? ¦ Vad ska vara klart innan du åker hem?
+~~~
+~~~sort First day | Last day ¦ Första dagen | Sista dagen
+Safety walk with the customer ¦ Säkerhetsrunda med kunden = 1
+Save the program from the machine as it was ¦ Spara programmet ur maskinen som det var = 1
+Go through remaining points ¦ Gå igenom restpunkter = 2
+Hand over the final backup ¦ Lämna över sista kopian = 2
+~~~
+? It is 23:00, you are tired and there is "just one thing left". What do you do? ¦ Klockan är 23, du är trött och det är "bara en sak kvar". Vad gör du?
+- Carry on ¦ Fortsätter
++ Leave the machine in a safe state and continue tomorrow ¦ Lämnar maskinen i säkert läge och fortsätter i morgon
+= The most expensive faults are made after ten at night. ¦ De dyraste felen görs efter tio på kvällen.
+## handover-docs | Hand over so that it lives on ¦ Lämna över så att det lever vidare
+~~~sort Must be included | Nice to have ¦ Måste med | Trevligt att ha
+Program with comments and passwords in a safe place ¦ Program med kommentarer och lösenord på säkert ställe = 1
+Drawings as built ¦ Ritningar som det blev = 1
+List of settings ¦ Lista över inställningar = 1
+Film of the machine ¦ Film av maskinen = 2
+~~~
+~~~do The test ¦ Provet
+- Give the folder to someone who was not there ¦ Ge mappen till någon som inte var med
+- Ask that person to find: a fuse, an alarm, a setting ¦ Be personen hitta: en säkring, ett larm, en inställning
+- Note where they get stuck, and correct it ¦ Notera var det tar stopp, och rätta
+~~~
+? Who is the documentation for? ¦ Vem är dokumentationen till för?
++ Someone who has never met you, at three in the morning ¦ Någon som aldrig har träffat dig, klockan tre på natten
+- The archive ¦ Arkivet
+= It may be you in five years. ¦ Det kan vara du om fem år.
+## lessons-learned | What did we learn? ¦ Vad lärde vi oss?
+~~~do One hour after the project ¦ En timme efter projektet
+- What went well and should be repeated? ¦ Vad gick bra och bör upprepas?
+- What took longer than planned, and why? ¦ Vad tog längre tid än planerat, och varför?
+- Which fault could have been found earlier? ¦ Vilket fel kunde ha hittats tidigare?
+- Choose **two** things to change, and write who does it ¦ Välj **två** saker att ändra, och skriv vem som gör det
+~~~
+~~~sort Good question | Bad question ¦ Bra fråga | Dålig fråga
+"What made it possible for the fault to get through?" ¦ "Vad gjorde att felet kunde slinka igenom?" = 1
+"Whose fault was it?" ¦ "Vems fel var det?" = 2
+"What would we have needed to know in March?" ¦ "Vad hade vi behövt veta i mars?" = 1
+~~~
+? Why only two things? ¦ Varför bara två saker?
+- There are never more ¦ Det finns aldrig fler
++ Two get done. Twenty become a list in a drawer ¦ Två blir gjorda. Tjugo blir en lista i en låda
+= Next time you take the next two. ¦ Nästa gång tar ni nästa två.
+## teach-others | Teach someone else ¦ Lär någon annan
+~~~order Show a new colleague ¦ Visa en ny kollega
+You do it and explain ¦ Du gör och förklarar
+You do it and the colleague explains ¦ Du gör och kollegan förklarar
+The colleague does it and explains ¦ Kollegan gör och förklarar
+The colleague does it alone, you are nearby ¦ Kollegan gör själv, du finns i närheten
+~~~
+~~~do Choose one thing you know ¦ Välj en sak du kan
+- Explain it in five sentences without technical terms ¦ Förklara den i fem meningar utan facktermer
+- Draw it ¦ Rita den
+- Let someone explain it back ¦ Låt någon förklara tillbaka
+- Correct your explanation where it went wrong ¦ Rätta din förklaring där det blev fel
+~~~
+? Someone asks the same question a third time. What is the likely reason? ¦ Någon ställer samma fråga en tredje gång. Vad är troligt?
++ Your explanation does not work. Try another picture ¦ Din förklaring fungerar inte. Prova en annan bild
+- They are not listening ¦ De lyssnar inte
+= You notice what you really understand when you have to teach it. ¦ Man märker vad man verkligen förstår när man ska lära ut det.
+## keep-learning | Go on learning ¦ Fortsätt lära dig
+~~~sort Free or cheap | Costs, but gives certificates ¦ Gratis eller billigt | Kostar, men ger intyg
+CODESYS or TwinCAT with a trial licence on your own computer ¦ CODESYS eller TwinCAT med provlicens på egen dator = 1
+Used PLC and a few buttons ¦ Begagnad PLC och några knappar = 1
+The manufacturers' own courses ¦ Tillverkarnas egna kurser = 2
+Training in machine safety ¦ Utbildning i maskinsäkerhet = 2
+~~~
+~~~do A plan for three months ¦ En plan för tre månader
+- One thing to become good at ¦ En sak att bli bra på
+- One small project that can be shown ¦ Ett litet projekt som går att visa
+- One person to ask ¦ En person att fråga
+- Two hours a week in the calendar ¦ Två timmar i veckan i kalendern
+~~~
+? What do employers want to see? ¦ Vad vill arbetsgivare se?
+- A long list of words ¦ En lång lista med ord
++ Something you have built, and that you can tell what went wrong ¦ Något du har byggt, och att du kan berätta vad som gick fel
+= A drawing, a program and a test report from a small project say a lot. ¦ En ritning, ett program och ett provprotokoll från ett litet projekt säger mycket.
+## capstone-batch | Final task: a batch plant ¦ Slutuppgift: en satsanläggning
+~~~st Write the whole thing. `xStart` (edge): fill A until `rLevel` ≥ 40, fill B until ≥ 80, stir for 3 s, empty until ≤ 1, ready for the next. `xStop` closes everything and pauses; `xStart` continues at the same step. Never fill and empty at once. `nBatches` counts finished ones. ¦ Skriv allt. `xStart` (flank): fyll A tills `rLevel` ≥ 40, fyll B tills ≥ 80, rör i 3 s, töm tills ≤ 1, klar för nästa. `xStop` stänger allt och pausar; `xStart` fortsätter i samma steg. Aldrig fylla och tömma samtidigt. `nBatches` räknar färdiga.
+@in xStart BOOL | start
+@in xStop BOOL | stop, pause ¦ stopp, paus
+@in rLevel REAL | level ¦ nivå
+@out yA BOOL | valve A ¦ ventil A
+@out yB BOOL | valve B ¦ ventil B
+@out yMix BOOL | stirrer ¦ omrörare
+@out yEmpty BOOL | drain valve ¦ tömningsventil
+@out nBatches INT | finished ¦ färdiga
+@plant IF yA THEN rLevel := rLevel + 0.2; END_IF; IF yB THEN rLevel := rLevel + 0.2; END_IF; IF yEmpty THEN rLevel := MAX(0.0, rLevel - 0.4); END_IF;
+@goal A first ¦ A först :: xStart:=1 50ms xStart:=0 1s yA=1 yB=0 yEmpty=0
+@goal Then B, then the stirrer ¦ Sedan B, sedan omröraren :: xStart:=1 50ms xStart:=0 3s yA=0 yB=1 1.5s yB=0 yMix=1
+@goal The whole batch ¦ Hela satsen :: xStart:=1 50ms xStart:=0 12s nBatches=1 yA=0 yB=0 yMix=0 yEmpty=0
+@goal Pause and continue ¦ Paus och fortsätt :: xStart:=1 50ms xStart:=0 1s xStop:=1 50ms xStop:=0 yA=0 2s yA=0 xStart:=1 50ms xStart:=0 yA=1 12s nBatches=1
+@goal Never in and out at once ¦ Aldrig in och ut samtidigt :: never:yA&yEmpty never:yB&yEmpty xStart:=1 50ms xStart:=0 12s
+VAR
+  nStep : INT;      // 0 wait, 10 A, 20 B, 30 mix, 40 empty ¦ 0 vänta, 10 A, 20 B, 30 rör, 40 töm
+  xRun : BOOL;
+  fbS : R_TRIG;
+  fbMix : TON;
+END_VAR
+fbS(CLK := xStart);
+yA := xStart;
+--- solution
+VAR
+  nStep : INT;      // 0 wait, 10 A, 20 B, 30 mix, 40 empty ¦ 0 vänta, 10 A, 20 B, 30 rör, 40 töm
+  xRun : BOOL;
+  fbS : R_TRIG;
+  fbMix : TON;
+END_VAR
+fbS(CLK := xStart);
+IF xStop THEN
+  xRun := FALSE;
+ELSIF fbS.Q THEN
+  xRun := TRUE;
+  IF nStep = 0 THEN nStep := 10; END_IF
+END_IF
+fbMix(IN := nStep = 30 AND xRun, PT := T#3s);
+IF xRun THEN
+  CASE nStep OF
+    10: IF rLevel >= 40.0 THEN nStep := 20; END_IF
+    20: IF rLevel >= 80.0 THEN nStep := 30; END_IF
+    30: IF fbMix.Q THEN nStep := 40; END_IF
+    40: IF rLevel <= 1.0 THEN
+          nStep := 0;
+          xRun := FALSE;
+          nBatches := nBatches + 1;
+        END_IF
+  END_CASE
+END_IF
+yA := xRun AND nStep = 10;
+yB := xRun AND nStep = 20;
+yMix := xRun AND nStep = 30;
+yEmpty := xRun AND nStep = 40;
+~~~
+? What would you add before it is allowed to run for real? ¦ Vad skulle du lägga till innan den får köras på riktigt?
++ Time limits, overfilling protection, modes and alarms ¦ Tidsgränser, överfyllnadsskydd, lägen och larm
+- Nothing ¦ Inget
+= The sequence is a third of the work. ¦ Sekvensen är en tredjedel av arbetet.
+## capstone-cell | Final task: a sorting cell ¦ Slutuppgift: en sorteringscell
+~~~st The belt runs when `xRun` and no fault. A part passes `xEye` and is tall or short (`xTall` at the same time). Tall ones should be pushed off 1 s later with a 200 ms push. Several parts may be on the way at once (at least 0.3 s apart). Three tall in a row: stop with `xFault` until `xAck`. ¦ Bandet går när `xRun` och inget fel. En detalj passerar `xEye` och är hög eller låg (`xTall` samtidigt). Höga ska knuffas av 1 s senare med en 200 ms knuff. Flera kan vara på väg samtidigt (minst 0,3 s emellan). Tre höga i rad: stopp med `xFault` tills `xAck`.
+@in xRun BOOL 1 | run ¦ kör
+@in xEye BOOL | part at the sensor ¦ detalj vid givaren
+@in xTall BOOL | tall ¦ hög
+@in xAck BOOL | acknowledge ¦ kvittera
+@out yBelt BOOL | belt ¦ band
+@out yPush BOOL | pusher ¦ utstötare
+@out xFault BOOL | three tall in a row ¦ tre höga i rad
+@goal A tall one is pushed off after 1 s ¦ En hög knuffas av efter 1 s :: xEye:=1 xTall:=1 50ms xEye:=0 xTall:=0 800ms yPush=0 250ms yPush=1 300ms yPush=0
+@goal A short one passes ¦ En låg passerar :: xEye:=1 50ms xEye:=0 2s yPush#0
+@goal Two on the way at once ¦ Två på väg samtidigt :: xEye:=1 xTall:=1 50ms xEye:=0 xTall:=0 400ms xEye:=1 xTall:=1 50ms xEye:=0 xTall:=0 2s yPush#2
+@goal Three in a row: stop ¦ Tre i rad: stopp :: xEye:=1 xTall:=1 50ms xEye:=0 400ms xEye:=1 50ms xEye:=0 400ms xEye:=1 50ms xEye:=0 50ms xFault=1 yBelt=0 xAck:=1 50ms xFault=0 yBelt=1
+@goal A short one in between resets the count ¦ En låg emellan nollar räkningen :: xEye:=1 xTall:=1 50ms xEye:=0 400ms xEye:=1 50ms xEye:=0 400ms xTall:=0 xEye:=1 50ms xEye:=0 400ms xTall:=1 xEye:=1 50ms xEye:=0 50ms xFault=0
+VAR
+  aTrack : ARRAY[0..100] OF BOOL;   // one place per cycle ¦ en plats per cykel
+  i, nRow : INT;
+  fbE : R_TRIG;
+  fbP : TP;
+END_VAR
+yBelt := xRun;
+fbE(CLK := xEye);
+fbP(IN := fbE.Q AND xTall, PT := T#200ms);
+yPush := fbP.Q;
+--- solution
+VAR
+  aTrack : ARRAY[0..100] OF BOOL;   // one place per cycle ¦ en plats per cykel
+  i, nRow : INT;
+  fbE : R_TRIG;
+  fbP : TP;
+END_VAR
+fbE(CLK := xEye);
+IF fbE.Q THEN
+  IF xTall THEN nRow := nRow + 1; ELSE nRow := 0; END_IF
+END_IF
+IF nRow >= 3 THEN xFault := TRUE; END_IF
+IF xAck THEN xFault := FALSE; nRow := 0; END_IF
+yBelt := xRun AND NOT xFault;
+IF yBelt THEN
+  FOR i := 100 TO 1 BY -1 DO aTrack[i] := aTrack[i - 1]; END_FOR
+  aTrack[0] := FALSE;
+END_IF
+IF fbE.Q THEN aTrack[0] := xTall; END_IF
+fbP(IN := aTrack[100], PT := T#200ms);
+yPush := fbP.Q;
+~~~
+? Why does the track stand still when the belt does? ¦ Varför står spåret still när bandet gör det?
+- To save time ¦ För att spara tid
++ The parts do too, so they are still at the same distance ¦ Det gör detaljerna också, så de är kvar på samma avstånd
+= With an encoder instead of time it is right even when the speed changes. ¦ Med en pulsgivare i stället för tid stämmer det även när farten ändras.
+## capstone-portfolio | Final task: show what you can do ¦ Slutuppgift: visa vad du kan
+~~~do Build a small project from start to finish ¦ Bygg ett litet projekt från början till slut
+- Choose a machine: a car wash, a lift, a greenhouse ¦ Välj en maskin: en biltvätt, en hiss, ett växthus
+- Requirements and functional description ¦ Krav och funktionsbeskrivning
+- I/O list, schematic for the inputs and one motor ¦ I/O-lista, schema för ingångarna och en motor
+- Program with modes, sequence, alarms and a simulated plant ¦ Program med lägen, sekvens, larm och simulerad anläggning
+- One HMI picture ¦ En HMI-bild
+- Test report with at least ten tests, three of them faults ¦ Provprotokoll med minst tio prov, tre av dem fel
+- One page: what went wrong, and what you would do differently ¦ En sida: vad som gick fel, och vad du skulle göra annorlunda
+~~~
+~~~order Work in this order ¦ Arbeta i den här ordningen
+Understand the problem ¦ Förstå problemet
+Describe the solution ¦ Beskriv lösningen
+Write the tests ¦ Skriv proven
+Program
+Test, also with faults ¦ Prova, även med fel
+Show someone and improve ¦ Visa någon och förbättra
+~~~
+? When is an automation engineer finished? ¦ När är en automationsingenjör färdig?
++ When the machine runs well without them ¦ När maskinen går bra utan dem
+- When the program compiles ¦ När programmet kompilerar
+= Well done for coming all this way. Now build something. ¦ Bra jobbat som kommit ända hit. Bygg något nu.

@@ -1,0 +1,499 @@
++++ Structured text in depth ¦ Strukturerad text på djupet
+## enumerations | Names instead of numbers ¦ Namn i stället för nummer
+`nState = 30` says nothing. `eState = Drill` says everything. An **enumeration** is a type of your own with named values. ¦ `nState = 30` säger ingenting. `eState = Drill` säger allt. En **uppräkning** är en egen typ med namngivna värden.
+~~~st Write the enumeration `E_Door` with `Closed`, `Opening` and `Open`. The code is ready. ¦ Skriv uppräkningen `E_Door` med `Closed`, `Opening` och `Open`. Koden är klar.
+@in xButton BOOL | button ¦ knapp
+@in xIsOpen BOOL | sensor: open ¦ givare: öppen
+@out yMotor BOOL | motor
+@goal Opens when the button is pressed ¦ Öppnar när knappen trycks :: xButton:=1 50ms yMotor=1
+@goal Stops when it is open ¦ Stannar när den är öppen :: xButton:=1 50ms xButton:=0 xIsOpen:=1 30ms yMotor=0
+@goal The type is an enumeration ¦ Typen är en uppräkning :: code:TYPE\s+E_Door\s*:\s*\(
+VAR
+  eDoor : E_Door;
+END_VAR
+CASE eDoor OF
+  Closed:  IF xButton THEN eDoor := Opening; END_IF
+  Opening: IF xIsOpen THEN eDoor := Open; END_IF
+  Open:    ;
+END_CASE
+yMotor := eDoor = Opening;
+--- solution
+TYPE E_Door : (Closed, Opening, Open);
+END_TYPE
+VAR
+  eDoor : E_Door;
+END_VAR
+CASE eDoor OF
+  Closed:  IF xButton THEN eDoor := Opening; END_IF
+  Opening: IF xIsOpen THEN eDoor := Open; END_IF
+  Open:    ;
+END_CASE
+yMotor := eDoor = Opening;
+~~~
+? What does the first name get for a number? ¦ Vilket nummer får det första namnet?
++ 0
+- 1
+= That is why the first should be a safe resting state. ¦ Därför ska det första vara ett säkert viloläge.
+## structures | Things that belong together ¦ Saker som hör ihop
+A **structure** gathers values under one name: `stTank.rLevel`, `stTank.rMax`. ¦ En **struktur** samlar värden under ett namn: `stTank.rLevel`, `stTank.rMax`.
+~~~st Make `ST_Recipe` with `rTemp` and `tTime`, and let `stBread` have 220.0 and T#3s. The oven should be on for that time after start. ¦ Gör `ST_Recipe` med `rTemp` och `tTime`, och låt `stBread` ha 220.0 och T#3s. Ugnen ska vara på så länge efter start.
+@in xStart BOOL | start
+@out rSetpoint REAL | setpoint ¦ börvärde
+@out yOven BOOL | oven ¦ ugn
+@goal Setpoint 220 ¦ Börvärde 220 :: 20ms rSetpoint=220
+@goal On for three seconds ¦ På i tre sekunder :: xStart:=1 50ms xStart:=0 2.5s yOven=1 700ms yOven=0
+VAR
+  stBread : ST_Recipe;
+  fbTime : TP;
+END_VAR
+stBread.rTemp := 220.0;
+stBread.tTime := T#3s;
+rSetpoint := stBread.rTemp;
+fbTime(IN := xStart, PT := stBread.tTime);
+yOven := fbTime.Q;
+--- solution
+TYPE ST_Recipe :
+STRUCT
+  rTemp : REAL;
+  tTime : TIME;
+END_STRUCT
+END_TYPE
+VAR
+  stBread : ST_Recipe;
+  fbTime : TP;
+END_VAR
+stBread.rTemp := 220.0;
+stBread.tTime := T#3s;
+rSetpoint := stBread.rTemp;
+fbTime(IN := xStart, PT := stBread.tTime);
+yOven := fbTime.Q;
+~~~
+? What is best about sending one structure instead of eight variables? ¦ Vad är bäst med att skicka en struktur i stället för åtta variabler?
+- It is faster ¦ Det är snabbare
++ When a ninth is needed you change one place ¦ När en nionde behövs ändrar du på ett ställe
+= The same thing goes for HMI and SCADA. ¦ Samma sak gäller för HMI och SCADA.
+## arrays-plc | Many of the same: ARRAY ¦ Många likadana: ARRAY
+~~~st Ten boxes have places 1–10 in `aWeight`. Add them up in `rTotal` and count how many places have more than 0 in `nUsed`. ¦ Tio lådor har plats 1–10 i `aWeight`. Lägg ihop dem i `rTotal` och räkna hur många platser som har mer än 0 i `nUsed`.
+@in aWeight ARRAY[1..10] OF REAL | weights ¦ vikter
+@out rTotal REAL | total ¦ totalt
+@out nUsed INT | used places ¦ använda platser
+@goal Three boxes ¦ Tre lådor :: aWeight.1:=2.5 aWeight.4:=3 aWeight.10:=1.5 30ms rTotal=7 nUsed=3
+@goal Empty ¦ Tomt :: 100ms rTotal=0 nUsed=0
+VAR
+  i : INT;
+END_VAR
+FOR i := 1 TO 9 DO
+  rTotal := rTotal + aWeight[i];
+END_FOR
+--- solution
+VAR
+  i : INT;
+END_VAR
+rTotal := 0.0;
+nUsed := 0;
+FOR i := 1 TO 10 DO
+  rTotal := rTotal + aWeight[i];
+  IF aWeight[i] > 0.0 THEN
+    nUsed := nUsed + 1;
+  END_IF
+END_FOR
+~~~
+? What was the first fault you saw in the curves? ¦ Vilket var det första felet du såg i kurvorna?
++ `rTotal` just kept growing, since it was never set to zero ¦ `rTotal` bara växte, eftersom den aldrig nollades
+- The boxes were too heavy ¦ Lådorna var för tunga
+= Variables remember from cycle to cycle. Start every sum at zero. ¦ Variabler minns från cykel till cykel. Börja varje summa på noll.
+## loops-and-cycle-time | Loops take time ¦ Slingor tar tid
+A FOR loop runs to the end **within one cycle**. 10 000 turns can make the cycle too long, and then the **watchdog** stops the PLC. ¦ En FOR-slinga körs klart **inom en cykel**. 10 000 varv kan göra cykeln för lång, och då stoppar **watchdog** PLC:n.
+~~~st The loop looks for the first empty place (0) and never ends if the rack is full. Make it safe: `nPlace` should be 0 when it is full. ¦ Slingan letar efter första tomma plats (0) och tar aldrig slut om hyllan är full. Gör den säker: `nPlace` ska vara 0 när det är fullt.
+@in aRack ARRAY[1..5] OF INT | article number, 0 = empty ¦ artikelnummer, 0 = tom
+@out nPlace INT | first empty place ¦ första tomma plats
+@goal First empty is 3 ¦ Första tomma är 3 :: aRack.1:=7 aRack.2:=9 30ms nPlace=3
+@goal Full rack: 0 ¦ Full hylla: 0 :: aRack.1:=1 aRack.2:=1 aRack.3:=1 aRack.4:=1 aRack.5:=1 30ms nPlace=0
+@goal All empty: 1 ¦ Allt tomt: 1 :: 30ms nPlace=1
+VAR
+  i : INT;
+END_VAR
+i := 1;
+WHILE aRack[i] <> 0 DO
+  i := i + 1;
+END_WHILE
+nPlace := i;
+--- solution
+VAR
+  i : INT;
+END_VAR
+nPlace := 0;
+FOR i := 1 TO 5 DO
+  IF aRack[i] = 0 THEN
+    nPlace := i;
+    EXIT;
+  END_IF
+END_FOR
+~~~
+? Why is FOR safer than WHILE in a PLC? ¦ Varför är FOR säkrare än WHILE i en PLC?
+- It is shorter ¦ Den är kortare
++ It always has an end ¦ Den har alltid ett slut
+= A loop that waits for a sensor never sees it change: inputs are read between the cycles. ¦ En slinga som väntar på en givare ser den aldrig ändras: ingångar läses mellan cyklerna.
+## functions-plc | Your own functions ¦ Egna funktioner
+A **function** gives one answer and remembers nothing. The same input always gives the same answer. ¦ En **funktion** ger ett svar och minns ingenting. Samma indata ger alltid samma svar.
+~~~st Write `FC_Scale` that turns a raw value 0–27648 into 0 to `rMax`. It is used for two sensors. ¦ Skriv `FC_Scale` som gör om råvärdet 0–27648 till 0 till `rMax`. Den används för två givare.
+@in nRaw1 INT | level, 0–5 m ¦ nivå, 0–5 m
+@in nRaw2 INT | pressure, 0–16 bar ¦ tryck, 0–16 bar
+@out rLevel REAL | metres ¦ meter
+@out rPressure REAL | bar
+@goal Half scale ¦ Halvt utslag :: nRaw1:=13824 nRaw2:=13824 20ms rLevel=2.5 rPressure=8
+@goal Full scale ¦ Fullt utslag :: nRaw1:=27648 nRaw2:=27648 20ms rLevel=5 rPressure=16
+FUNCTION FC_Scale : REAL
+VAR_INPUT
+  nRaw : INT;
+  rMax : REAL;
+END_VAR
+FC_Scale := 0.0;
+END_FUNCTION
+
+rLevel := FC_Scale(nRaw1, 5.0);
+rPressure := FC_Scale(nRaw2, 16.0);
+--- solution
+FUNCTION FC_Scale : REAL
+VAR_INPUT
+  nRaw : INT;
+  rMax : REAL;
+END_VAR
+FC_Scale := INT_TO_REAL(nRaw) / 27648.0 * rMax;
+END_FUNCTION
+
+rLevel := FC_Scale(nRaw1, 5.0);
+rPressure := FC_Scale(nRaw2, 16.0);
+~~~
+? Can a function contain a timer? ¦ Kan en funktion innehålla en timer?
++ No, a timer has to remember ¦ Nej, en timer måste minnas
+- Yes ¦ Ja
+= Whatever needs memory belongs in a function block. ¦ Det som behöver minne hör hemma i ett funktionsblock.
+## function-block-instances | One block, many motors ¦ Ett block, många motorer
+~~~st Write the body of `FB_Motor`: start, hold, stop, and count the starts. Two instances must not disturb each other. ¦ Skriv innehållet i `FB_Motor`: starta, håll, stoppa, och räkna starterna. Två instanser får inte störa varandra.
+@in xS1 BOOL | start 1
+@in xS2 BOOL | start 2
+@in xStopOk BOOL 1 | common stop, NC ¦ gemensamt stopp, NC
+@out yM1 BOOL | motor 1
+@out yM2 BOOL | motor 2
+@out nStarts1 INT | starts of motor 1 ¦ starter motor 1
+@goal Motor 1 starts alone and holds ¦ Motor 1 startar ensam och håller :: xS1:=1 50ms xS1:=0 200ms yM1=1 yM2=0
+@goal Stop takes both ¦ Stopp tar båda :: xS1:=1 xS2:=1 50ms xS1:=0 xS2:=0 xStopOk:=0 20ms yM1=0 yM2=0
+@goal Counts two starts ¦ Räknar två starter :: xS1:=1 100ms xS1:=0 xStopOk:=0 50ms xStopOk:=1 xS1:=1 100ms nStarts1=2
+FUNCTION_BLOCK FB_Motor
+VAR_INPUT
+  xStart, xStopOk : BOOL;
+END_VAR
+VAR_OUTPUT
+  yRun : BOOL;
+  nStarts : INT;
+END_VAR
+VAR
+  fbUp : R_TRIG;
+END_VAR
+// write here ¦ // skriv här
+END_FUNCTION_BLOCK
+
+VAR
+  fbM1, fbM2 : FB_Motor;
+END_VAR
+fbM1(xStart := xS1, xStopOk := xStopOk, yRun => yM1);
+fbM2(xStart := xS2, xStopOk := xStopOk, yRun => yM2);
+nStarts1 := fbM1.nStarts;
+--- solution
+FUNCTION_BLOCK FB_Motor
+VAR_INPUT
+  xStart, xStopOk : BOOL;
+END_VAR
+VAR_OUTPUT
+  yRun : BOOL;
+  nStarts : INT;
+END_VAR
+VAR
+  fbUp : R_TRIG;
+END_VAR
+yRun := (xStart OR yRun) AND xStopOk;
+fbUp(CLK := yRun);
+IF fbUp.Q THEN
+  nStarts := nStarts + 1;
+END_IF
+END_FUNCTION_BLOCK
+
+VAR
+  fbM1, fbM2 : FB_Motor;
+END_VAR
+fbM1(xStart := xS1, xStopOk := xStopOk, yRun => yM1);
+fbM2(xStart := xS2, xStopOk := xStopOk, yRun => yM2);
+nStarts1 := fbM1.nStarts;
+~~~
+? You find a fault in FB_Motor. The machine has 40 motors. How many places do you correct? ¦ Du hittar ett fel i FB_Motor. Maskinen har 40 motorer. På hur många ställen rättar du?
+- 40
++ 1
+= That is the whole point. It also means that a new fault hits 40 motors. Test well. ¦ Det är hela poängen. Det betyder också att ett nytt fel drabbar 40 motorer. Testa noga.
+## in-out-parameters | VAR_IN_OUT: work on the original ¦ VAR_IN_OUT: arbeta på originalet
+An input is a copy. With `VAR_IN_OUT` the block gets the variable **itself** and can change it. ¦ En ingång är en kopia. Med `VAR_IN_OUT` får blocket **själva** variabeln och kan ändra den.
+~~~st `FB_Take` should take one part from the stock when `xTake` goes on. Two machines share the same stock of 5. It never goes below 0. ¦ `FB_Take` ska ta en del från lagret när `xTake` går till. Två maskiner delar samma lager på 5. Det blir aldrig under 0.
+@in xA BOOL | machine A takes ¦ maskin A tar
+@in xB BOOL | machine B takes ¦ maskin B tar
+@out nLeft INT 5 | left in stock ¦ kvar i lager
+@goal Both take from the same stock ¦ Båda tar från samma lager :: xA:=1 50ms xB:=1 50ms nLeft=3
+@goal Holding does not take more ¦ Att hålla inne tar inte fler :: xA:=1 1s nLeft=4
+@goal Never below 0 ¦ Aldrig under 0 :: xA:=1 20ms xA:=0 20ms xA:=1 20ms xA:=0 20ms xA:=1 20ms xA:=0 20ms xA:=1 20ms xA:=0 20ms xA:=1 20ms xA:=0 20ms xA:=1 20ms nLeft=0
+FUNCTION_BLOCK FB_Take
+VAR_INPUT
+  xTake : BOOL;
+END_VAR
+VAR_IN_OUT
+  nStock : INT;
+END_VAR
+nStock := nStock - 1;
+END_FUNCTION_BLOCK
+
+VAR
+  fbA, fbB : FB_Take;
+END_VAR
+fbA(xTake := xA, nStock := nLeft);
+fbB(xTake := xB, nStock := nLeft);
+--- solution
+FUNCTION_BLOCK FB_Take
+VAR_INPUT
+  xTake : BOOL;
+END_VAR
+VAR_IN_OUT
+  nStock : INT;
+END_VAR
+VAR
+  fbUp : R_TRIG;
+END_VAR
+fbUp(CLK := xTake);
+IF fbUp.Q AND nStock > 0 THEN
+  nStock := nStock - 1;
+END_IF
+END_FUNCTION_BLOCK
+
+VAR
+  fbA, fbB : FB_Take;
+END_VAR
+fbA(xTake := xA, nStock := nLeft);
+fbB(xTake := xB, nStock := nLeft);
+~~~
+? What is the danger with VAR_IN_OUT? ¦ Vad är faran med VAR_IN_OUT?
++ You do not see in the call that the variable may be changed ¦ Man ser inte i anropet att variabeln kan ändras
+- It is slow ¦ Det är långsamt
+= Use it for shared data and large structures, not out of habit. ¦ Använd det för delad data och stora strukturer, inte av vana.
+## type-conversion | Change type on purpose ¦ Byt typ med flit
+~~~st The average should have decimals, and `nRounded` should be a rounded integer. ¦ Medelvärdet ska ha decimaler, och `nRounded` ska vara ett avrundat heltal.
+@in nSum INT | sum ¦ summa
+@in nCount INT 1 | number ¦ antal
+@out rMean REAL | average ¦ medelvärde
+@out nRounded INT | rounded ¦ avrundat
+@goal 7 / 2 = 3.5, rounded 4 ¦ 7 / 2 = 3,5, avrundat 4 :: nSum:=7 nCount:=2 20ms rMean=3.5 nRounded=4
+@goal 10 / 4 = 2.5 :: nSum:=10 nCount:=4 20ms rMean=2.5
+@goal No stop when `nCount` is 0 ¦ Inget stopp när `nCount` är 0 :: nSum:=7 nCount:=0 20ms rMean=0
+rMean := nSum / nCount;
+nRounded := nSum / nCount;
+--- solution
+IF nCount > 0 THEN
+  rMean := INT_TO_REAL(nSum) / INT_TO_REAL(nCount);
+ELSE
+  rMean := 0.0;
+END_IF
+nRounded := REAL_TO_INT(rMean);
+~~~
+? What happens in many PLCs at division by zero? ¦ Vad händer i många PLC:er vid division med noll?
+- The answer is 0 ¦ Svaret blir 0
++ The CPU goes to stop, or the result becomes unusable ¦ CPU:n går till stopp, eller så blir resultatet oanvändbart
+= Every division needs a check of the number below the line. ¦ Varje division behöver en kontroll av talet under strecket.
+## strings-in-plc | Texts ¦ Texter
+~~~st Make a text for the display such as `Box 12: 8 kg`. ¦ Gör en text till displayen som `Box 12: 8 kg`.
+@in nBox INT | box number ¦ lådans nummer
+@in nKg INT | weight ¦ vikt
+@out sText STRING | text on the display ¦ text på displayen
+@goal Box 12 with 8 kg ¦ Låda 12 med 8 kg :: nBox:=12 nKg:=8 20ms sText=Box_12:_8_kg
+@goal Box 3 with 15 kg ¦ Låda 3 med 15 kg :: nBox:=3 nKg:=15 20ms sText=Box_3:_15_kg
+sText := CONCAT('Box ', INT_TO_STRING(nBox));
+--- solution
+sText := CONCAT('Box ', INT_TO_STRING(nBox));
+sText := CONCAT(sText, ': ');
+sText := CONCAT(sText, INT_TO_STRING(nKg));
+sText := CONCAT(sText, ' kg');
+~~~
+? An article number is `007315`. Which type? ¦ Ett artikelnummer är `007315`. Vilken typ?
++ STRING, since the zeros matter ¦ STRING, eftersom nollorna spelar roll
+- DINT
+= You never calculate with an article number. ¦ Man räknar aldrig med ett artikelnummer.
+## shift-register | Remember what is on the belt ¦ Minns vad som ligger på bandet
+~~~st Five places in a row. At each `xStep` everything moves one place, and `xBadHere` goes in at place 1. The ejector `yEject` works at place 4. ¦ Fem platser i rad. Vid varje `xStep` flyttar allt en plats, och `xBadHere` går in på plats 1. Utkastaren `yEject` sitter vid plats 4.
+@in xStep BOOL | the belt moves one place ¦ bandet flyttar en plats
+@in xBadHere BOOL | bad part at the camera ¦ dålig detalj vid kameran
+@out yEject BOOL | eject ¦ kasta ut
+@goal The bad part is ejected at place 4 ¦ Den dåliga kastas ut vid plats 4 :: xBadHere:=1 xStep:=1 20ms xStep:=0 xBadHere:=0 20ms yEject=0 xStep:=1 20ms xStep:=0 20ms xStep:=1 20ms xStep:=0 20ms yEject=0 xStep:=1 20ms yEject=1
+@goal The next one is not ¦ Nästa gör det inte :: xBadHere:=1 xStep:=1 20ms xStep:=0 xBadHere:=0 20ms xStep:=1 20ms xStep:=0 20ms xStep:=1 20ms xStep:=0 20ms xStep:=1 20ms xStep:=0 20ms xStep:=1 20ms yEject=0
+VAR
+  aBad : ARRAY[1..5] OF BOOL;
+  fbStep : R_TRIG;
+  i : INT;
+END_VAR
+fbStep(CLK := xStep);
+IF fbStep.Q THEN
+  FOR i := 1 TO 4 DO
+    aBad[i + 1] := aBad[i];
+  END_FOR
+  aBad[1] := xBadHere;
+END_IF
+yEject := aBad[4];
+--- solution
+VAR
+  aBad : ARRAY[1..5] OF BOOL;
+  fbStep : R_TRIG;
+  i : INT;
+END_VAR
+fbStep(CLK := xStep);
+IF fbStep.Q THEN
+  FOR i := 5 TO 2 BY -1 DO
+    aBad[i] := aBad[i - 1];
+  END_FOR
+  aBad[1] := xBadHere;
+END_IF
+yEject := aBad[4];
+~~~
+? Why must the loop go backwards? ¦ Varför måste slingan gå baklänges?
+- It is prettier ¦ Det är snyggare
++ Otherwise place 1 is copied to all the others ¦ Annars kopieras plats 1 till alla de andra
+= Like a queue: the one at the front has to move first. ¦ Som en kö: den längst fram måste flytta sig först.
+## ring-buffer | The latest ten values ¦ De tio senaste värdena
+~~~st At each `xSample` the value is stored. When there is no more room the oldest is overwritten. `rMean` is the average of the last 4. ¦ Vid varje `xSample` sparas värdet. När det är fullt skrivs det äldsta över. `rMean` är medel av de senaste 4.
+@in xSample BOOL | store now ¦ spara nu
+@in rValue REAL | value ¦ värde
+@out rMean REAL | average ¦ medelvärde
+@goal Average of 4 values ¦ Medel av 4 värden :: rValue:=10 xSample:=1 20ms xSample:=0 20ms rValue:=20 xSample:=1 20ms xSample:=0 20ms rValue:=30 xSample:=1 20ms xSample:=0 20ms rValue:=40 xSample:=1 20ms xSample:=0 20ms rMean=25
+@goal The fifth pushes out the first ¦ Det femte knuffar ut det första :: rValue:=10 xSample:=1 20ms xSample:=0 20ms rValue:=20 xSample:=1 20ms xSample:=0 20ms rValue:=30 xSample:=1 20ms xSample:=0 20ms rValue:=40 xSample:=1 20ms xSample:=0 20ms rValue:=50 xSample:=1 20ms xSample:=0 20ms rMean=35
+VAR
+  aLast : ARRAY[0..3] OF REAL;
+  nNext : INT;
+  fbUp : R_TRIG;
+END_VAR
+fbUp(CLK := xSample);
+IF fbUp.Q THEN
+  aLast[nNext] := rValue;
+  nNext := nNext + 1;
+END_IF
+rMean := (aLast[0] + aLast[1] + aLast[2] + aLast[3]) / 4.0;
+--- solution
+VAR
+  aLast : ARRAY[0..3] OF REAL;
+  nNext : INT;
+  fbUp : R_TRIG;
+END_VAR
+fbUp(CLK := xSample);
+IF fbUp.Q THEN
+  aLast[nNext] := rValue;
+  nNext := (nNext + 1) MOD 4;
+END_IF
+rMean := (aLast[0] + aLast[1] + aLast[2] + aLast[3]) / 4.0;
+~~~
+? What did the first version do at the fifth value? ¦ Vad gjorde den första versionen vid det femte värdet?
++ Wrote outside the array ¦ Skrev utanför arrayen
+- Took the average of 5 ¦ Tog medel av 5
+= Here you get an error. Some real PLCs overwrite the memory next to it without saying so. ¦ Här får du ett fel. Vissa riktiga PLC:er skriver över minnet bredvid utan att säga något.
+## first-in-first-out | A queue of orders ¦ En kö av order
+~~~st `xPut` puts `nOrder` last in the queue, `xGet` takes out the first to `nNow`. Room for 5. `nInQueue` shows how many are waiting. ¦ `xPut` lägger `nOrder` sist i kön, `xGet` tar ut den första till `nNow`. Plats för 5. `nInQueue` visar hur många som väntar.
+@in xPut BOOL | put in ¦ lägg in
+@in xGet BOOL | take out ¦ ta ut
+@in nOrder INT | order number ¦ ordernummer
+@out nNow INT | order now ¦ aktuell order
+@out nInQueue INT | waiting ¦ väntar
+@goal First in is first out ¦ Först in är först ut :: nOrder:=71 xPut:=1 20ms xPut:=0 20ms nOrder:=72 xPut:=1 20ms xPut:=0 20ms nInQueue=2 xGet:=1 20ms nNow=71 nInQueue=1
+@goal Then the second ¦ Sedan den andra :: nOrder:=71 xPut:=1 20ms xPut:=0 20ms nOrder:=72 xPut:=1 20ms xPut:=0 20ms xGet:=1 20ms xGet:=0 20ms xGet:=1 20ms nNow=72 nInQueue=0
+@goal An empty queue is no problem ¦ En tom kö är inget problem :: xGet:=1 20ms nInQueue=0
+VAR
+  aQ : ARRAY[1..5] OF INT;
+  fbPut, fbGet : R_TRIG;
+  i : INT;
+END_VAR
+fbPut(CLK := xPut);
+fbGet(CLK := xGet);
+IF fbPut.Q AND nInQueue < 5 THEN
+  nInQueue := nInQueue + 1;
+  aQ[nInQueue] := nOrder;
+END_IF
+--- solution
+VAR
+  aQ : ARRAY[1..5] OF INT;
+  fbPut, fbGet : R_TRIG;
+  i : INT;
+END_VAR
+fbPut(CLK := xPut);
+fbGet(CLK := xGet);
+IF fbPut.Q AND nInQueue < 5 THEN
+  nInQueue := nInQueue + 1;
+  aQ[nInQueue] := nOrder;
+END_IF
+IF fbGet.Q AND nInQueue > 0 THEN
+  nNow := aQ[1];
+  FOR i := 1 TO 4 DO
+    aQ[i] := aQ[i + 1];
+  END_FOR
+  nInQueue := nInQueue - 1;
+END_IF
+~~~
+? What happens to the sixth order? ¦ Vad händer med den sjätte ordern?
+- It replaces the first ¦ Den ersätter den första
++ It is not accepted, and the sender should be told ¦ Den tas inte emot, och avsändaren bör få veta det
+= An order that disappears in silence is worse than an error. ¦ En order som försvinner i tysthet är värre än ett fel.
+## guard-against-bad-data | Do not trust what comes in ¦ Lita inte på det som kommer in
+~~~st The recipe number comes from another system. Accept 1–3 only, otherwise keep the old one and set `xRejected`. ¦ Receptnumret kommer från ett annat system. Godta bara 1–3, behåll annars det gamla och sätt `xRejected`.
+@in nAsked INT | recipe asked for ¦ begärt recept
+@out nRecipe INT 1 | recipe in use ¦ recept som används
+@out rAmount REAL | amount ¦ mängd
+@out xRejected BOOL | rejected ¦ avvisat
+@goal Recipe 2 is accepted ¦ Recept 2 godtas :: nAsked:=2 30ms nRecipe=2 rAmount=2.5 xRejected=0
+@goal Recipe 9 is rejected and 2 stays ¦ Recept 9 avvisas och 2 står kvar :: nAsked:=2 30ms nAsked:=9 30ms nRecipe=2 xRejected=1
+@goal −1 does not stop the PLC ¦ −1 stoppar inte PLC:n :: nAsked:=-1 30ms nRecipe=1 xRejected=1
+VAR
+  aAmount : ARRAY[1..3] OF REAL := [1.0, 2.5, 4.0];
+END_VAR
+nRecipe := nAsked;
+rAmount := aAmount[nRecipe];
+--- solution
+VAR
+  aAmount : ARRAY[1..3] OF REAL := [1.0, 2.5, 4.0];
+END_VAR
+xRejected := nAsked < 1 OR nAsked > 3;
+IF NOT xRejected THEN
+  nRecipe := nAsked;
+END_IF
+rAmount := aAmount[nRecipe];
+~~~
+? Which values should be checked? ¦ Vilka värden ska kontrolleras?
++ All that come from outside: panels, networks, files ¦ Alla som kommer utifrån: paneler, nät, filer
+- Only those from strangers ¦ Bara de från främlingar
+= The check costs three lines. The stop costs a night. ¦ Kontrollen kostar tre rader. Stoppet kostar en natt.
+## tidy-the-code | Tidy up a messy program ¦ Städa ett rörigt program
+~~~st The program works but nobody understands it. Rewrite it with one line per output and with constants. The behaviour must stay the same. ¦ Programmet fungerar men ingen förstår det. Skriv om det med en rad per utgång och med konstanter. Beteendet ska vara detsamma.
+@in a BOOL | auto mode ¦ autoläge
+@in t REAL | temperature ¦ temperatur
+@out h BOOL | heater ¦ värme
+@out f BOOL | fan ¦ fläkt
+@goal Cold in auto: heat ¦ Kallt i auto: värme :: a:=1 t:=15 20ms h=1 f=0
+@goal Hot in auto: fan ¦ Varmt i auto: fläkt :: a:=1 t:=30 20ms h=0 f=1
+@goal In between: nothing ¦ Däremellan: inget :: a:=1 t:=20 20ms h=0 f=0
+@goal Not auto: nothing ¦ Inte auto: inget :: a:=0 t:=30 20ms h=0 f=0 t:=5 20ms h=0
+@goal No IF, and constants ¦ Inga IF, och konstanter :: code:^(?!.*\bIF\b).*CONSTANT
+IF a = TRUE THEN
+  IF t < 18.0 THEN h := TRUE; f := FALSE;
+  ELSE IF t > 25.0 THEN h := FALSE; f := TRUE;
+  ELSE h := FALSE; f := FALSE; END_IF END_IF
+ELSE h := FALSE; f := FALSE; END_IF
+--- solution
+VAR CONSTANT
+  HEAT_BELOW : REAL := 18.0;
+  COOL_ABOVE : REAL := 25.0;
+END_VAR
+h := a AND t < HEAT_BELOW;
+f := a AND t > COOL_ABOVE;
+~~~
+? What makes it safe to rewrite code that works? ¦ Vad gör det säkert att skriva om kod som fungerar?
+- Courage ¦ Mod
++ Tests that show that the behaviour is unchanged ¦ Tester som visar att beteendet är oförändrat
+= You just did it: the goals were the tests. ¦ Du gjorde det nyss: målen var testerna.

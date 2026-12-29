@@ -1,7 +1,7 @@
 """Runs every exercise: the solution must pass, and the starting code must not. python edu/test.py [sv] [course ...]"""
 import asyncio, json, pathlib, subprocess, sys, tempfile
 HERE = pathlib.Path(__file__).parent; sys.path.insert(0, str(HERE)); import build, harness; print = __import__('functools').partial(print, flush=True)
-import os; from concurrent.futures import ProcessPoolExecutor
+import os; from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 def one(job):   # runs in its own process, a few at the same time
     where, d, lang = job; cwd = os.getcwd(); say = []
     go = lambda s: asyncio.run(harness.lab_run(s, d.get('check', ''), lang))
@@ -16,15 +16,19 @@ def one(job):   # runs in its own process, a few at the same time
     os.chdir(cwd); return say
 js = '''const {Shell}=require(process.argv[2]);let bad=0;for(const [w,d,x] of JSON.parse(require('fs').readFileSync(0,'utf8'))){const mk=()=>{const s=new Shell({files:d.files,cmds:d.cmds.map(c=>({...c,rx:RegExp(c.rx),after:c.after&&RegExp(c.after)}))});if(d.cwd)s.cwd=d.cwd;return s};let s=mk();d.goals.forEach(g=>{if(s.met(g)){bad++;console.log('GOAL MET FROM START',w,g)}});let log='';const met=d.goals.map(()=>false);for(const l of x.split('\\n').filter(l=>l.trim()&&!l.startsWith('#'))){const r=s.run(l);log+='$ '+l+'\\n'+(r.out||'')+(r.err||'');d.goals.forEach((g,i)=>{if(s.met(g))met[i]=true})}d.goals.forEach((g,i)=>{if(!met[i]){bad++;console.log('GOAL NOT MET',w,'|',g,'\\n'+log)}})}process.exit(bad?1:0)'''
 rap = '''require(process.argv[2]);require(process.argv[3]);let bad=0;for(const [w,s,b,x] of JSON.parse(require('fs').readFileSync(0,'utf8'))){const go=c=>{const r=Cell.run(c,s);return [r,s.goals.filter(g=>!Cell.met(g,r,c))]};const [r,no]=go(x);if(r.error||no.length){bad++;console.log('ROBOT SOLUTION FAILS',w,r.line,r.error,no,'time',r.time.toFixed(2),JSON.stringify(r.boxes),r.said,r.frames[r.frames.length-1].p)}const [q,n2]=go(b);if(!n2.length&&!q.error){bad++;console.log('ROBOT START ALREADY PASSES',w)}}process.exit(bad?1:0)'''
+plc = '''require(process.argv[2]);let bad=0;for(const [w,s,b,x] of JSON.parse(require('fs').readFileSync(0,'utf8'))){try{const r=Plc.run(x,s);if(r.error||r.ok.includes(false)){bad++;console.log('PLC SOLUTION FAILS',w,r.line||'',r.error||'',r.ok,r.why)}const q=Plc.run(b,s);if(!q.error&&!q.ok.includes(false)){bad++;console.log('PLC START ALREADY PASSES',w)}}catch(e){bad++;console.log('PLC TASK BROKEN',w,e.message)}}process.exit(bad?1:0)'''
 def main():
     args = sys.argv[1:]; lang = 'sv' if 'sv' in args else 'en'; build.set_lang(lang)
     for k in [a for a in args if a != 'sv'] or build.ORDER: build.C[k] = build.load(k)
-    f = pathlib.Path(tempfile.mkdtemp()) / 't.js'; f.write_text(js, encoding='utf-8')
-    bad = 0
-    with ProcessPoolExecutor(4) as pool:
-        for say in pool.map(one, [(w, d, lang) for w, d in build.Lab.py], chunksize=8):
+    d = pathlib.Path(tempfile.mkdtemp()); st = HERE / 'static'; bad = 0
+    def node(name, code, files, jobs):   # the simulators, at the same time as the Python tasks
+        f = d / name; f.write_text(code, encoding='utf-8'); return subprocess.run(['node', str(f), *map(str, files)], input=json.dumps(jobs), capture_output=True, text=True, encoding='utf-8')
+    with ProcessPoolExecutor(min(6, max(3, (os.cpu_count() or 4) // 2 - 1))) as pool, ThreadPoolExecutor(3) as sims:
+        runs = [sims.submit(node, 't.js', js, [st / 'shell.js'], build.Lab.sh), sims.submit(node, 'r.js', rap, [HERE.parent / 'site/js/rapid.js', st / 'cell.js'], build.Lab.rap), sims.submit(node, 'p.js', plc, [st / 'plc.js'], build.Lab.st)]
+        for say in pool.map(one, [(w, x, lang) for w, x in build.Lab.py], chunksize=3):
             for x in say: print(*x); bad += not x[0].startswith('note')
-    r = subprocess.run(['node', str(f), str(HERE / 'static/shell.js')], input=json.dumps(build.Lab.sh), capture_output=True, text=True, encoding='utf-8'); print(r.stdout, r.stderr[-1500:])
-    f.write_text(rap, encoding='utf-8'); r2 = subprocess.run(['node', str(f), str(HERE.parent / 'site/js/rapid.js'), str(HERE / 'static/cell.js')], input=json.dumps(build.Lab.rap), capture_output=True, text=True, encoding='utf-8'); print(r2.stdout, r2.stderr[-1500:]); bad += r2.returncode
-    print(len(build.Lab.rap), 'robot tasks', 'ok.' if not r2.returncode else 'PROBLEMS.', len(build.Lab.py), 'Python tasks,', len(build.Lab.sh), 'terminal tasks,', bad, 'Python problems, terminal', 'ok' if r.returncode == 0 else 'PROBLEMS'); sys.exit(bool(bad or r.returncode))
+        r, r2, r3 = [x.result() for x in runs]
+    for x in (r, r2, r3): print(x.stdout, x.stderr[-1500:])
+    bad += r2.returncode + r3.returncode
+    print(len(build.Lab.st), 'PLC tasks', 'ok.' if not r3.returncode else 'PROBLEMS.', len(build.Lab.rap), 'robot tasks', 'ok.' if not r2.returncode else 'PROBLEMS.', len(build.Lab.py), 'Python tasks,', len(build.Lab.sh), 'terminal tasks,', bad, 'Python problems, terminal', 'ok' if r.returncode == 0 else 'PROBLEMS'); sys.exit(bool(bad or r.returncode))
 if __name__ == '__main__': main()

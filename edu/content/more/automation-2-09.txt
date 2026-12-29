@@ -1,0 +1,436 @@
++++ Build small machines ¦ Bygg små maskiner
+## car-wash | A car wash ¦ En biltvätt
+~~~st After `xStart`: soap 2 s, brush 3 s, rinse 2 s. If the car leaves (`xCar` off) everything stops. ¦ Efter `xStart`: tvål 2 s, borste 3 s, sköljning 2 s. Åker bilen (`xCar` av) stannar allt.
+@in xCar BOOL | a car is here ¦ en bil är här
+@in xStart BOOL | start
+@out ySoap BOOL | soap ¦ tvål
+@out yBrush BOOL | brush ¦ borste
+@out yRinse BOOL | rinse ¦ skölj
+@goal Soap first ¦ Tvål först :: xCar:=1 xStart:=1 50ms xStart:=0 1s ySoap=1 yBrush=0 yRinse=0
+@goal Then brush, then rinse ¦ Sedan borste, sedan skölj :: xCar:=1 xStart:=1 50ms xStart:=0 3s yBrush=1 ySoap=0 3s yRinse=1 yBrush=0
+@goal Finished after 7 s ¦ Klar efter 7 s :: xCar:=1 xStart:=1 50ms xStart:=0 7.3s ySoap=0 yBrush=0 yRinse=0
+@goal Stops when the car leaves ¦ Stannar när bilen åker :: xCar:=1 xStart:=1 50ms xStart:=0 3s xCar:=0 50ms yBrush=0 xCar:=1 1s yBrush=0
+@goal No start without a car ¦ Ingen start utan bil :: xStart:=1 100ms ySoap=0
+VAR
+  nStep : INT;
+  fbT : TON;
+END_VAR
+CASE nStep OF
+  0: IF xStart AND xCar THEN nStep := 1; END_IF
+END_CASE
+ySoap := nStep = 1;
+--- solution
+VAR
+  nStep : INT;
+  fbT : TON;
+END_VAR
+CASE nStep OF
+  0: IF xStart AND xCar THEN nStep := 1; END_IF
+  1, 2: IF fbT.Q THEN nStep := nStep + 1; END_IF
+  3: IF fbT.Q THEN nStep := 0; END_IF
+END_CASE
+IF NOT xCar THEN nStep := 0; END_IF
+fbT(IN := nStep > 0 AND NOT fbT.Q, PT := SEL(nStep = 2, T#2s, T#3s));
+ySoap := nStep = 1;
+yBrush := nStep = 2;
+yRinse := nStep = 3;
+~~~
+? What would you add for a real car wash? ¦ Vad skulle du lägga till för en riktig biltvätt?
++ Emergency stop, door guard and overload of the brush ¦ Nödstopp, dörrskydd och överlast för borsten
+- Music ¦ Musik
+= The sequence is the easy half. ¦ Sekvensen är den lätta halvan.
+## lift-two-floors | A lift for two floors ¦ En hiss för två våningar
+~~~st Buttons `xCall1`, `xCall2` and sensors `xAt1`, `xAt2`. Drive towards the call and stop at the sensor. The door `xDoorOk` must be closed. ¦ Knappar `xCall1`, `xCall2` och givare `xAt1`, `xAt2`. Kör mot anropet och stanna vid givaren. Dörren `xDoorOk` måste vara stängd.
+@in xCall1 BOOL | call from floor 1 ¦ anrop från våning 1
+@in xCall2 BOOL | call from floor 2 ¦ anrop från våning 2
+@in xAt1 BOOL 1 | at floor 1 ¦ vid våning 1
+@in xAt2 BOOL | at floor 2 ¦ vid våning 2
+@in xDoorOk BOOL 1 | door closed ¦ dörr stängd
+@out yUp BOOL | up ¦ upp
+@out yDown BOOL | down ¦ ner
+@goal Goes up and remembers the call ¦ Går upp och minns anropet :: xCall2:=1 50ms xCall2:=0 xAt1:=0 500ms yUp=1
+@goal Stops at the top ¦ Stannar uppe :: xCall2:=1 50ms xCall2:=0 xAt1:=0 500ms xAt2:=1 30ms yUp=0 yDown=0
+@goal And down again ¦ Och ner igen :: xCall2:=1 50ms xCall2:=0 xAt1:=0 200ms xAt2:=1 100ms xCall1:=1 50ms xCall1:=0 xAt2:=0 200ms yDown=1 xAt1:=1 30ms yDown=0
+@goal The door stops it ¦ Dörren stoppar :: xCall2:=1 50ms xCall2:=0 xAt1:=0 200ms xDoorOk:=0 20ms yUp=0
+@goal Never both ways ¦ Aldrig åt båda hållen :: never:yUp&yDown xCall1:=1 xCall2:=1 xAt1:=0 500ms
+yUp := xCall2 AND NOT xAt2;
+yDown := xCall1 AND NOT xAt1;
+--- solution
+VAR
+  nTarget : INT;
+END_VAR
+IF nTarget = 0 THEN
+  IF xCall2 AND NOT xAt2 THEN nTarget := 2;
+  ELSIF xCall1 AND NOT xAt1 THEN nTarget := 1;
+  END_IF
+END_IF
+IF (nTarget = 2 AND xAt2) OR (nTarget = 1 AND xAt1) THEN nTarget := 0; END_IF
+yUp := nTarget = 2 AND xDoorOk;
+yDown := nTarget = 1 AND xDoorOk;
+~~~
+? What must a real lift have that this one lacks? ¦ Vad måste en riktig hiss ha som den här saknar?
+- A mirror ¦ En spegel
++ End limits and brakes that work even if the PLC fails ¦ Gränslägen och bromsar som fungerar även om PLC:n går sönder
+= Lifts for people have their own laws and approved safety parts. ¦ Hissar för människor har egna lagar och godkända säkerhetsdelar.
+## parking-garage | A parking garage ¦ Ett parkeringshus
+~~~st Room for 5 cars. `nFree` counts, `yFull` lights the sign, and the entrance gate opens only if there is room. ¦ Plats för 5 bilar. `nFree` räknar, `yFull` tänder skylten, och infartsbommen öppnar bara om det finns plats.
+@in xWantIn BOOL | a car at the entrance ¦ bil vid infarten
+@in xPassedIn BOOL | has driven in ¦ har kört in
+@in xPassedOut BOOL | has driven out ¦ har kört ut
+@out nFree INT 5 | free places ¦ lediga platser
+@out yFull BOOL | sign: full ¦ skylt: fullt
+@out yGate BOOL | entrance gate ¦ infartsbom
+@goal Counts in and out ¦ Räknar in och ut :: xPassedIn:=1 50ms xPassedIn:=0 50ms xPassedIn:=1 50ms xPassedIn:=0 50ms nFree=3 xPassedOut:=1 50ms xPassedOut:=0 50ms nFree=4
+@goal Opens when there is room ¦ Öppnar när det finns plats :: xWantIn:=1 50ms yGate=1
+@goal Closed when full ¦ Stängd när det är fullt :: nFree:=0 xWantIn:=1 50ms yGate=0 yFull=1
+@goal Never more than 5 free ¦ Aldrig fler än 5 lediga :: xPassedOut:=1 50ms xPassedOut:=0 50ms nFree=5
+IF xPassedIn THEN nFree := nFree - 1; END_IF
+IF xPassedOut THEN nFree := nFree + 1; END_IF
+yFull := nFree <= 0;
+yGate := xWantIn;
+--- solution
+VAR
+  fbIn, fbOut : R_TRIG;
+END_VAR
+fbIn(CLK := xPassedIn);
+fbOut(CLK := xPassedOut);
+IF fbIn.Q THEN nFree := nFree - 1; END_IF
+IF fbOut.Q THEN nFree := nFree + 1; END_IF
+nFree := LIMIT(0, nFree, 5);
+yFull := nFree = 0;
+yGate := xWantIn AND NOT yFull;
+~~~
+? The counter becomes wrong after some months. Why, and what helps? ¦ Räknaren blir fel efter några månader. Varför, och vad hjälper?
++ Every counter misses now and then. Let staff correct it at night when it is empty ¦ Varje räknare missar då och då. Låt personalen rätta den på natten när det är tomt
+- Cars shrink ¦ Bilar krymper
+= Plan for correction from the beginning. ¦ Planera för rättning från början.
+## elevator-of-water | Pumping station with two pumps ¦ Pumpstation med två pumpar
+~~~st `rLevel` in %. Pump 1 starts at 60 and stops at 20. Pump 2 helps above 80 and stops at 40. Alarm above 95. ¦ `rLevel` i %. Pump 1 startar vid 60 och stannar vid 20. Pump 2 hjälper till över 80 och stannar vid 40. Larm över 95.
+@in rLevel REAL | level ¦ nivå
+@out yP1 BOOL | pump 1
+@out yP2 BOOL | pump 2
+@out xAlarm BOOL | high level ¦ hög nivå
+@goal One pump at 70 ¦ En pump vid 70 :: rLevel:=70 50ms yP1=1 yP2=0
+@goal Two at 85 ¦ Två vid 85 :: rLevel:=85 50ms yP1=1 yP2=1 xAlarm=0
+@goal Pump 2 stops first ¦ Pump 2 stannar först :: rLevel:=85 50ms rLevel:=50 50ms yP2=1 rLevel:=35 50ms yP2=0 yP1=1 rLevel:=15 50ms yP1=0
+@goal Does not start at 40 on the way up ¦ Startar inte vid 40 på väg upp :: rLevel:=15 50ms rLevel:=40 50ms yP1=0
+@goal Alarm ¦ Larm :: rLevel:=96 50ms xAlarm=1
+yP1 := rLevel > 60.0;
+yP2 := rLevel > 80.0;
+xAlarm := rLevel > 95.0;
+--- solution
+yP1 := rLevel > 60.0 OR (yP1 AND rLevel > 20.0);
+yP2 := rLevel > 80.0 OR (yP2 AND rLevel > 40.0);
+xAlarm := rLevel > 95.0;
+~~~
+? Which one line pattern is used twice? ¦ Vilket enradsmönster används två gånger?
+- Edge ¦ Flank
++ Latching with hysteresis: start OR (running AND not finished) ¦ Självhållning med hysteres: start OR (går AND inte klar)
+= Learn it by heart. It is in half of all plants. ¦ Lär dig det utantill. Det finns i hälften av alla anläggningar.
+## alternate-pumps | Share the wear ¦ Dela på slitaget
+~~~st Every time `xNeed` goes on, take the other pump. If one has a fault (`xOk1`, `xOk2`) the other should always go. ¦ Varje gång `xNeed` går till, ta den andra pumpen. Har den ena fel (`xOk1`, `xOk2`) ska den andra alltid gå.
+@in xNeed BOOL | pumping needed ¦ pumpning behövs
+@in xOk1 BOOL 1 | pump 1 healthy ¦ pump 1 hel
+@in xOk2 BOOL 1 | pump 2 healthy ¦ pump 2 hel
+@out yP1 BOOL | pump 1
+@out yP2 BOOL | pump 2
+@goal Takes turns ¦ Turas om :: xNeed:=1 100ms yP1=1 yP2=0 xNeed:=0 100ms xNeed:=1 100ms yP1=0 yP2=1 xNeed:=0 100ms xNeed:=1 100ms yP1=1
+@goal Fault during operation: the other takes over ¦ Fel under drift: den andra tar över :: xNeed:=1 100ms yP1=1 xOk1:=0 50ms yP1=0 yP2=1
+@goal Pump 2 broken: 1 goes every time ¦ Pump 2 trasig: 1 går varje gång :: xOk2:=0 xNeed:=1 100ms xNeed:=0 100ms xNeed:=1 100ms yP1=1 yP2=0
+yP1 := xNeed AND xOk1;
+yP2 := xNeed AND NOT xOk1;
+--- solution
+VAR
+  fbNeed : R_TRIG;
+  xUse2 : BOOL := TRUE;
+END_VAR
+fbNeed(CLK := xNeed);
+IF fbNeed.Q THEN xUse2 := NOT xUse2; END_IF
+yP1 := xNeed AND xOk1 AND (NOT xUse2 OR NOT xOk2);
+yP2 := xNeed AND xOk2 AND (xUse2 OR NOT xOk1);
+~~~
+? Another way of choosing the pump? ¦ Ett annat sätt att välja pump?
++ The one with the fewest running hours ¦ Den med minst drifttimmar
+- The red one ¦ Den röda
+= Some let one pump run a little more, so that both do not wear out in the same week. ¦ En del låter en pump gå lite mer, så att inte båda slits ut samma vecka.
+## mixing-tank | A mixing tank ¦ En blandningstank
+~~~st Fill water to 60 %, then syrup to 80 %, stir for 3 s, empty until 2 %. The tank is simulated. ¦ Fyll vatten till 60 %, sedan sirap till 80 %, rör i 3 s, töm till 2 %. Tanken är simulerad.
+@in xStart BOOL | start
+@in rLevel REAL | level in % (simulated) ¦ nivå i % (simulerad)
+@out yWater BOOL | water ¦ vatten
+@out ySyrup BOOL | syrup ¦ sirap
+@out yStir BOOL | stirrer ¦ omrörare
+@out yEmpty BOOL | empty ¦ töm
+@plant IF yWater OR ySyrup THEN rLevel := rLevel + 0.2; END_IF; IF yEmpty THEN rLevel := rLevel - 0.2; END_IF;
+@goal Water first ¦ Vatten först :: xStart:=1 50ms xStart:=0 1s yWater=1 ySyrup=0
+@goal Syrup between 60 and 80 ¦ Sirap mellan 60 och 80 :: xStart:=1 50ms xStart:=0 3.5s ySyrup=1 yWater=0 rLevel>60 rLevel<80
+@goal Stirs ¦ Rör om :: xStart:=1 50ms xStart:=0 5s yStir=1 ySyrup=0 yEmpty=0
+@goal Empties and is ready ¦ Tömmer och är klar :: xStart:=1 50ms xStart:=0 8s yEmpty=1 yStir=0 6s yEmpty=0 rLevel<=2.3
+VAR
+  nStep : INT;
+  fbStir : TON;
+END_VAR
+CASE nStep OF
+  0:  IF xStart THEN nStep := 10; END_IF
+  10: IF rLevel >= 60.0 THEN nStep := 20; END_IF
+END_CASE
+yWater := nStep = 10;
+--- solution
+VAR
+  nStep : INT;
+  fbStir : TON;
+END_VAR
+CASE nStep OF
+  0:  IF xStart THEN nStep := 10; END_IF
+  10: IF rLevel >= 60.0 THEN nStep := 20; END_IF
+  20: IF rLevel >= 80.0 THEN nStep := 30; END_IF
+  30: IF fbStir.Q THEN nStep := 40; END_IF
+  40: IF rLevel <= 2.0 THEN nStep := 0; END_IF
+END_CASE
+fbStir(IN := nStep = 30, PT := T#3s);
+yWater := nStep = 10;
+ySyrup := nStep = 20;
+yStir := nStep = 30;
+yEmpty := nStep = 40;
+~~~
+? Why do the steps count in tens? ¦ Varför räknas stegen i tiotal?
+- It is faster ¦ Det är snabbare
++ There is room for new steps in between ¦ Det finns plats för nya steg emellan
+= Step 15, "wait until the surface is calm", will come. ¦ Steg 15, "vänta tills ytan är lugn", kommer att komma.
+## greenhouse | A greenhouse ¦ Ett växthus
+~~~st Heater on below 18, off at 20. Window open above 26, closed at 24. Never open the window while it rains or while the heater is on. ¦ Värme på under 18, av vid 20. Fönster öppet över 26, stängt vid 24. Öppna aldrig fönstret när det regnar eller när värmen är på.
+@in rTemp REAL 21 | temperature ¦ temperatur
+@in xRain BOOL | rain ¦ regn
+@out yHeat BOOL | heater ¦ värme
+@out yWindow BOOL | window open ¦ fönster öppet
+@goal Heats when cold, to 20 ¦ Värmer när det är kallt, till 20 :: rTemp:=17 50ms yHeat=1 rTemp:=19 50ms yHeat=1 rTemp:=20.5 50ms yHeat=0
+@goal Does not heat at 19 on the way down ¦ Värmer inte vid 19 på väg ner :: rTemp:=19 50ms yHeat=0
+@goal Opens when hot, to 24 ¦ Öppnar när det är varmt, till 24 :: rTemp:=27 50ms yWindow=1 rTemp:=25 50ms yWindow=1 rTemp:=23.5 50ms yWindow=0
+@goal Rain closes ¦ Regn stänger :: rTemp:=30 50ms xRain:=1 20ms yWindow=0
+yHeat := rTemp < 20.0;
+yWindow := rTemp > 24.0;
+--- solution
+yHeat := rTemp < 18.0 OR (yHeat AND rTemp < 20.0);
+yWindow := (rTemp > 26.0 OR (yWindow AND rTemp > 24.0)) AND NOT xRain AND NOT yHeat;
+~~~
+? The rain sensor flickers. What do you do? ¦ Regngivaren flimrar. Vad gör du?
++ Close at once, but open only when it has been dry for some minutes ¦ Stänger direkt, men öppnar först när det varit torrt några minuter
+- Remove the sensor ¦ Tar bort givaren
+= Quick to the safe side, slow back. ¦ Snabbt åt det säkra hållet, långsamt tillbaka.
+## coffee-machine | A coffee machine ¦ En kaffemaskin
+~~~st A cup costs 10 kr. Coins of 5 and 10 (`xC5`, `xC10`). With enough money and `xButton` it brews for 2 s, and the change stays as credit in `nMoney`. ¦ En kopp kostar 10 kr. Mynt på 5 och 10 (`xC5`, `xC10`). Med tillräckligt med pengar och `xButton` brygger den i 2 s, och växeln finns kvar i `nMoney`.
+@in xC5 BOOL | coin 5 ¦ mynt 5
+@in xC10 BOOL | coin 10 ¦ mynt 10
+@in xButton BOOL | button ¦ knapp
+@out nMoney INT | credit ¦ tillgodo
+@out yBrew BOOL | brews ¦ brygger
+@goal 5 + 10 leaves 5 ¦ 5 + 10 ger 5 kvar :: xC5:=1 50ms xC5:=0 50ms xC10:=1 50ms xC10:=0 nMoney=15 xButton:=1 50ms yBrew=1 nMoney=5
+@goal Too little money: nothing ¦ För lite pengar: inget :: xC5:=1 50ms xC5:=0 xButton:=1 50ms yBrew=0 nMoney=5
+@goal Brews for 2 s ¦ Brygger i 2 s :: xC10:=1 50ms xC10:=0 xButton:=1 1.9s yBrew=1 200ms yBrew=0
+@goal Holding the button gives one cup ¦ Att hålla in ger en kopp :: xC10:=1 50ms xC10:=0 50ms xC10:=1 50ms xC10:=0 xButton:=1 5s nMoney=10 yBrew#1
+VAR
+  fb5, fb10, fbBtn : R_TRIG;
+  fbBrew : TP;
+END_VAR
+IF xC5 THEN nMoney := nMoney + 5; END_IF
+IF xC10 THEN nMoney := nMoney + 10; END_IF
+--- solution
+VAR
+  fb5, fb10, fbBtn : R_TRIG;
+  fbBrew : TP;
+  xGo : BOOL;
+END_VAR
+fb5(CLK := xC5);
+fb10(CLK := xC10);
+fbBtn(CLK := xButton);
+IF fb5.Q THEN nMoney := nMoney + 5; END_IF
+IF fb10.Q THEN nMoney := nMoney + 10; END_IF
+xGo := fbBtn.Q AND nMoney >= 10 AND NOT yBrew;
+IF xGo THEN nMoney := nMoney - 10; END_IF
+fbBrew(IN := xGo, PT := T#2s);
+yBrew := fbBrew.Q;
+~~~
+? The machine has no cups. When must it notice that? ¦ Automaten har slut på muggar. När måste den märka det?
+- After brewing ¦ Efter bryggningen
++ Before it takes the money ¦ Innan den tar pengarna
+= Check all the conditions first, then take payment, then act. ¦ Kontrollera alla villkor först, ta sedan betalt, agera sedan.
+## conveyor-gap | Keep the distance ¦ Håll avståndet
+~~~st Belt A feeds belt B. A box may only leave A when the previous one has left `xBFree` for at least 1 s. Belt B always goes. ¦ Band A matar band B. En låda får lämna A först när den förra har lämnat platsen, och `xBFree` har varit till i minst 1 s. Band B går alltid.
+@in xAtEnd BOOL | a box at the end of A ¦ låda i slutet av A
+@in xBFree BOOL 1 | beginning of B is free ¦ början av B är fri
+@out yBeltA BOOL | belt A ¦ band A
+@out yBeltB BOOL | belt B ¦ band B
+@goal A goes when the end is empty ¦ A går när slutet är tomt :: 50ms yBeltA=1 yBeltB=1
+@goal Waits when B is occupied ¦ Väntar när B är upptaget :: xBFree:=0 xAtEnd:=1 500ms yBeltA=0
+@goal Waits for a second of free space ¦ Väntar på en sekunds fritt utrymme :: xBFree:=0 xAtEnd:=1 500ms xBFree:=1 800ms yBeltA=0 300ms yBeltA=1
+@goal Goes on although B is occupied, if there is nothing at the end ¦ Går vidare fast B är upptaget, om slutet är tomt :: xBFree:=0 xAtEnd:=0 500ms yBeltA=1
+yBeltA := xBFree;
+yBeltB := TRUE;
+--- solution
+VAR
+  fbGap : TON;
+END_VAR
+fbGap(IN := xBFree, PT := T#1s);
+yBeltA := NOT xAtEnd OR fbGap.Q;
+yBeltB := TRUE;
+~~~
+~~~calc
+Belt B goes at 0.4 m/s. Which gap does one second give? ¦ Band B går 0,4 m/s. Vilket avstånd ger en sekund? = 0.4 ± 0.01 m
+~~~
+? What is this called on a long line? ¦ Vad kallas det här på en lång linje?
++ Accumulation without pressure ¦ Ackumulering utan tryck
+- Traffic jam ¦ Bilkö
+= Each zone asks the next: are you free? ¦ Varje zon frågar nästa: är du ledig?
+## traffic-with-pedestrian | Traffic light with a pedestrian button ¦ Trafikljus med gångknapp
+~~~st Cars have green until someone presses. Then: yellow 1 s, red with walk 3 s, back to green. After that at least 2 s green before the next time. The press is remembered. ¦ Bilarna har grönt tills någon trycker. Sedan: gult 1 s, rött med gå 3 s, tillbaka till grönt. Därefter minst 2 s grönt före nästa gång. Trycket kommer ihåg.
+@in xButton BOOL | pedestrian ¦ gående
+@out yGreen BOOL | cars green ¦ bil grönt
+@out yYellow BOOL | cars yellow ¦ bil gult
+@out yWalk BOOL | walk (cars red) ¦ gå (bil rött)
+@goal Green when nobody presses ¦ Grönt när ingen trycker :: 5s yGreen=1 yWalk=0
+@goal Yellow, then walk, then green ¦ Gult, sedan gå, sedan grönt :: 3s xButton:=1 50ms xButton:=0 500ms yYellow=1 1s yWalk=1 yGreen=0 3s yGreen=1 yWalk=0
+@goal A new press waits for 2 s of green ¦ Ett nytt tryck väntar på 2 s grönt :: 3s xButton:=1 50ms xButton:=0 4.2s xButton:=1 50ms xButton:=0 1s yGreen=1 1.2s yYellow=1
+@goal Never green and walk ¦ Aldrig grönt och gå :: never:yGreen&yWalk 3s xButton:=1 6s
+VAR
+  nStep : INT;
+  xAsked : BOOL;
+  fbT : TON;
+END_VAR
+yGreen := nStep = 0;
+yYellow := nStep = 1;
+yWalk := nStep = 2;
+--- solution
+VAR
+  nStep, nOld : INT;
+  xAsked : BOOL;
+  fbT : TON;
+END_VAR
+IF xButton THEN xAsked := TRUE; END_IF
+fbT(IN := nStep = nOld, PT := T#1h);
+nOld := nStep;
+CASE nStep OF
+  0: IF xAsked AND fbT.ET >= T#2s THEN nStep := 1; END_IF
+  1: IF fbT.ET >= T#1s THEN nStep := 2; xAsked := FALSE; END_IF
+  2: IF fbT.ET >= T#3s THEN nStep := 0; END_IF
+END_CASE
+yGreen := nStep = 0;
+yYellow := nStep = 1;
+yWalk := nStep = 2;
+~~~
+? Why is `xAsked` cleared when the walk light begins? ¦ Varför nollställs `xAsked` när gå-ljuset börjar?
+- By chance ¦ Av en slump
++ Everyone who has pressed until then gets across now ¦ Alla som tryckt fram till dess kommer över nu
+= Think about when a wish has been fulfilled. ¦ Tänk på när en önskan är uppfylld.
+## oven-with-door | An oven that is safe to open ¦ En ugn som är säker att öppna
+~~~st The heater holds 180–190. The door lock `yLock` releases only when the heater is off and it is below 60. `xOpenWish` switches the heating off. ¦ Värmen håller 180–190. Dörrlåset `yLock` släpper bara när värmen är av och det är under 60. `xOpenWish` stänger av uppvärmningen.
+@in xOn BOOL | oven on ¦ ugn på
+@in xOpenWish BOOL | wants to open ¦ vill öppna
+@in rTemp REAL 20 | temperature ¦ temperatur
+@out yHeat BOOL | heater ¦ värme
+@out yLock BOOL | door locked ¦ dörr låst
+@goal Heats and locks ¦ Värmer och låser :: xOn:=1 50ms yHeat=1 yLock=1
+@goal Holds 180–190 ¦ Håller 180–190 :: xOn:=1 rTemp:=191 50ms yHeat=0 rTemp:=185 50ms yHeat=0 rTemp:=179 50ms yHeat=1
+@goal Wish: heater off, but locked while hot ¦ Önskan: värme av, men låst medan varm :: xOn:=1 rTemp:=170 50ms xOpenWish:=1 50ms yHeat=0 yLock=1 rTemp:=55 50ms yLock=0
+@goal Locked when hot although it is switched off ¦ Låst när den är varm fast den är avslagen :: xOn:=0 rTemp:=150 50ms yLock=1
+yHeat := xOn AND rTemp < 190.0;
+yLock := xOn;
+--- solution
+yHeat := xOn AND NOT xOpenWish AND (rTemp < 180.0 OR (yHeat AND rTemp < 190.0));
+yLock := yHeat OR rTemp >= 60.0;
+~~~
+? The temperature sensor breaks and shows 0. What does the lock do? ¦ Temperaturgivaren går sönder och visar 0. Vad gör låset?
++ It opens a hot oven: the program needs a check of the sensor ¦ Det öppnar en het ugn: programmet behöver en kontroll av givaren
+- It works as usual ¦ Det fungerar som vanligt
+= Ask that question about every sensor. ¦ Ställ den frågan om varje givare.
+## barrier-with-hold | A gate that does not hit ¦ En bom som inte slår till
+~~~st `xCard` opens. The gate stays open while the loop `xCar` sees a car and closes 2 s after it has gone. If a car comes while closing it opens again. ¦ `xCard` öppnar. Bommen står öppen medan slingan `xCar` ser en bil och stänger 2 s efter att den har åkt. Kommer en bil medan den stänger öppnar den igen.
+@in xCard BOOL | valid card ¦ giltigt kort
+@in xCar BOOL | car under the gate ¦ bil under bommen
+@in xIsUp BOOL | is up ¦ är uppe
+@in xIsDown BOOL 1 | is down ¦ är nere
+@out yUp BOOL | motor up ¦ motor upp
+@out yDown BOOL | motor down ¦ motor ner
+@goal Opens to the top ¦ Öppnar till toppen :: xCard:=1 50ms xCard:=0 xIsDown:=0 500ms yUp=1 xIsUp:=1 20ms yUp=0
+@goal Stands open while the car is there ¦ Står öppen medan bilen är kvar :: xCard:=1 50ms xCard:=0 xIsDown:=0 xIsUp:=1 xCar:=1 10s yDown=0
+@goal Closes 2 s after the car ¦ Stänger 2 s efter bilen :: xCard:=1 50ms xCard:=0 xIsDown:=0 xIsUp:=1 xCar:=1 1s xCar:=0 1.8s yDown=0 400ms yDown=1
+@goal A car while closing: up again ¦ Bil medan den stänger: upp igen :: xCard:=1 50ms xCard:=0 xIsDown:=0 xIsUp:=1 xCar:=1 1s xCar:=0 2.2s xIsUp:=0 100ms xCar:=1 30ms yDown=0 yUp=1
+@goal Never both ¦ Aldrig båda :: never:yUp&yDown xCard:=1 50ms xCard:=0 xIsDown:=0 xIsUp:=1 xCar:=1 1s xCar:=0 3s
+VAR
+  xOpen : BOOL;
+  fbClear : TON;
+END_VAR
+IF xCard THEN xOpen := TRUE; END_IF
+yUp := xOpen AND NOT xIsUp;
+yDown := NOT xOpen AND NOT xIsDown;
+--- solution
+VAR
+  xOpen : BOOL;
+  fbClear : TON;
+END_VAR
+IF xCard OR (xCar AND NOT xIsDown) THEN xOpen := TRUE; END_IF
+fbClear(IN := xOpen AND xIsUp AND NOT xCar, PT := T#2s);
+IF fbClear.Q THEN xOpen := FALSE; END_IF
+yUp := xOpen AND NOT xIsUp;
+yDown := NOT xOpen AND NOT xIsDown;
+~~~
+? Is the loop enough to protect a cyclist? ¦ Räcker slingan för att skydda en cyklist?
+- Yes ¦ Ja
++ No, it mostly sees large metal objects. A light beam and limited force are needed too ¦ Nej, den ser mest stora metallföremål. En ljusstråle och begränsad kraft behövs också
+= Think of everyone who can pass, not only the ones you planned for. ¦ Tänk på alla som kan passera, inte bara dem du planerade för.
+## label-machine | Label at the right place ¦ Etikett på rätt plats
+~~~st A wheel gives pulses (`xPulse`), 1 per mm. The label should come when the bottle has moved 30 mm after the photocell, for 100 ms, whatever the speed. ¦ Ett hjul ger pulser (`xPulse`), 1 per mm. Etiketten ska komma när flaskan har rört sig 30 mm efter fotocellen, i 100 ms, oavsett fart.
+@in xBottle BOOL | photocell ¦ fotocell
+@in xPulse BOOL | 1 pulse per mm ¦ 1 puls per mm
+@out yLabel BOOL | label ¦ etikett
+@sim xRun BOOL
+@plant IF xRun THEN xPulse := NOT xPulse; END_IF;
+@goal At 30 mm ¦ Vid 30 mm :: xRun:=1 xBottle:=1 50ms xBottle:=0 480ms yLabel=0 100ms yLabel=1
+@goal For 100 ms ¦ I 100 ms :: xRun:=1 xBottle:=1 50ms xBottle:=0 750ms yLabel=0 yLabel#1
+@goal The belt stops: waits ¦ Bandet stannar: väntar :: xRun:=1 xBottle:=1 50ms xBottle:=0 200ms xRun:=0 3s yLabel=0 xRun:=1 400ms yLabel=1
+VAR
+  fbB : R_TRIG;
+  fbT : TON;
+END_VAR
+// time is wrong here: count pulses instead ¦ // tid är fel här: räkna pulser i stället
+fbT(IN := xBottle, PT := T#600ms);
+yLabel := fbT.Q;
+--- solution
+VAR
+  fbB, fbP : R_TRIG;
+  fbL : TP;
+  nMm : INT;
+  xOnWay : BOOL;
+END_VAR
+fbB(CLK := xBottle);
+fbP(CLK := xPulse);
+IF fbB.Q THEN xOnWay := TRUE; nMm := 0; END_IF
+IF xOnWay AND fbP.Q THEN nMm := nMm + 1; END_IF
+fbL(IN := xOnWay AND nMm >= 30, PT := T#100ms);
+IF nMm >= 30 THEN xOnWay := FALSE; END_IF
+yLabel := fbL.Q;
+~~~
+? Why pulses instead of time? ¦ Varför pulser i stället för tid?
++ The distance is right even if the speed changes ¦ Avståndet blir rätt även om farten ändras
+- Pulses are cheaper ¦ Pulser är billigare
+= On fast machines the pulses go to a fast counter input. ¦ På snabba maskiner går pulserna till en snabb räkneingång.
+## level-two-exam | Final task of level 2 ¦ Slutuppgift nivå 2
+~~~do Build "the drilling machine" in full ¦ Bygg "borrmaskinen" i sin helhet
+- I/O list with 12 signals, NO or NC and why ¦ I/O-lista med 12 signaler, NO eller NC och varför
+- Schematic with emergency stop, motor and valve ¦ Schema med nödstopp, motor och ventil
+- State machine: home, clamp, drill down, drill up, release ¦ Tillståndsmaskin: hem, spänn, borra ner, borra upp, släpp
+- A time limit in every step and a text for every fault ¦ En tidsgräns i varje steg och en text för varje fel
+- Automatic and manual, with a safe change between them ¦ Automatik och manuellt, med säkert byte mellan dem
+- A simulated machine so that it can be tested without hardware ¦ En simulerad maskin så att det går att testa utan hårdvara
+~~~
+~~~order Work in this order. ¦ Arbeta i den här ordningen.
+Describe the machine in ordinary words ¦ Beskriv maskinen med vanliga ord
+Make the I/O list ¦ Gör I/O-listan
+Draw the states ¦ Rita tillstånden
+Write the program ¦ Skriv programmet
+Write the simulation ¦ Skriv simuleringen
+Test every step and every fault ¦ Prova varje steg och varje fel
+~~~
+? How do you know that you are ready for level 3? ¦ Hur vet du att du är redo för nivå 3?
+- You have read everything ¦ Du har läst allt
++ You can explain your program to someone, and it survives when they try to break it ¦ Du kan förklara ditt program för någon, och det klarar sig när de försöker förstöra det
+= Let somebody press all the buttons in the wrong order. ¦ Låt någon trycka på alla knappar i fel ordning.

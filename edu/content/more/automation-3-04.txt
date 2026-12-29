@@ -1,0 +1,336 @@
++++ Control loops ¦ Reglering
+## on-off-control | On/off control ¦ Till/från-reglering
+~~~st Keep the oven at 200 °C with hysteresis ±3. The oven is simulated and answers slowly. ¦ Håll ugnen på 200 °C med hysteres ±3. Ugnen är simulerad och svarar långsamt.
+@in rTemp REAL 20 | temperature ¦ temperatur
+@out yHeat BOOL | heater ¦ värme
+@plant IF yHeat THEN rTemp := rTemp + 0.4; END_IF; rTemp := rTemp - (rTemp - 20.0) * 0.001;
+@goal Gets hot ¦ Blir varm :: 8s rTemp>190
+@goal Stays between 190 and 210 ¦ Håller sig mellan 190 och 210 :: 12s rTemp>190 rTemp<210 3.1s rTemp>190 rTemp<210 2.3s rTemp>190 rTemp<210
+@goal Switches on again when it cools down ¦ Slår på igen när den svalnar :: 12s rTemp:=196 20ms yHeat=1
+@goal Does not chatter at 200 ¦ Fladdrar inte vid 200 :: rTemp:=210 50ms rTemp:=199 20ms yHeat=0
+yHeat := rTemp < 150.0;
+--- solution
+IF rTemp < 197.0 THEN yHeat := TRUE; END_IF
+IF rTemp > 203.0 THEN yHeat := FALSE; END_IF
+~~~
+? When is on/off good enough? ¦ När räcker till/från?
++ When the process is slow and a few degrees do not matter ¦ När processen är trög och några grader inte spelar roll
+- Never ¦ Aldrig
+= Refrigerators, tanks and water heaters do well with it. ¦ Kylskåp, tankar och varmvattenberedare klarar sig bra med det.
+## proportional-only | P: push harder the further away you are ¦ P: ta i mer ju längre bort du är
+Output = Kp × error. As the error becomes small the push does too, so a P controller stops **a little short**. ¦ Utsignal = Kp × fel. När felet blir litet blir knuffen det också, så en P-regulator stannar **lite för tidigt**.
+~~~st Write the P controller with Kp = 5 and the output 0–100 %. Look at where the level ends up. ¦ Skriv P-regulatorn med Kp = 5 och utsignalen 0–100 %. Titta på var nivån hamnar.
+@in rSet REAL 50 | setpoint ¦ börvärde
+@in rLevel REAL | level ¦ nivå
+@out rOut REAL | valve in % ¦ ventil i %
+@plant rLevel := rLevel + (rOut - 40.0) * 0.005; IF rLevel < 0.0 THEN rLevel := 0.0; END_IF;
+@goal Full output from the start ¦ Full utsignal från början :: 20ms rOut=100
+@goal Ends at 42, not at 50 ¦ Hamnar på 42, inte på 50 :: 5m rLevel>41 rLevel<43
+@goal Never below 0 ¦ Aldrig under 0 :: rLevel:=90 20ms rOut=0
+rOut := 0.0;
+--- solution
+VAR CONSTANT
+  KP : REAL := 5.0;
+END_VAR
+rOut := LIMIT(0.0, KP * (rSet - rLevel), 100.0);
+~~~
+? The valve must stand at 40 % just to keep the level. Which error does that need with Kp = 5? ¦ Ventilen måste stå på 40 % bara för att hålla nivån. Vilket fel kräver det med Kp = 5?
+- 0
++ 8
+- 40
+= 5 × 8 = 40. Without an error a P controller gives nothing. ¦ 5 × 8 = 40. Utan fel ger en P-regulator ingenting.
+## integral-action | I: do not give up ¦ I: ge inte upp
+The I part adds up the error over time. As long as an error remains the output keeps growing, until the error is gone. ¦ I-delen summerar felet över tid. Så länge ett fel finns kvar växer utsignalen, tills felet är borta.
+~~~st Add the I part: `rI := rI + KP * rErr * 0.01 / TI` with TI = 10 s. The level should end at 50. ¦ Lägg till I-delen: `rI := rI + KP * rErr * 0.01 / TI` med TI = 10 s. Nivån ska hamna på 50.
+@in rSet REAL 50 | setpoint ¦ börvärde
+@in rLevel REAL | level ¦ nivå
+@out rOut REAL | valve in % ¦ ventil i %
+@plant rLevel := rLevel + (rOut - 40.0) * 0.005; IF rLevel < 0.0 THEN rLevel := 0.0; END_IF;
+@goal Ends at 50 ¦ Hamnar på 50 :: 5m rLevel>49.5 rLevel<50.5
+@goal The valve stands at 40 ¦ Ventilen står på 40 :: 5m rOut>39 rOut<41
+@goal Within 0–100 ¦ Inom 0–100 :: 1s rOut<=100 rOut>=0
+VAR CONSTANT
+  KP : REAL := 5.0;
+  TI : REAL := 10.0;
+END_VAR
+VAR
+  rErr, rI : REAL;
+END_VAR
+rErr := rSet - rLevel;
+rOut := LIMIT(0.0, KP * rErr, 100.0);
+--- solution
+VAR CONSTANT
+  KP : REAL := 5.0;
+  TI : REAL := 10.0;
+END_VAR
+VAR
+  rErr, rI : REAL;
+END_VAR
+rErr := rSet - rLevel;
+rI := LIMIT(0.0, rI + KP * rErr * 0.01 / TI, 100.0);
+rOut := LIMIT(0.0, KP * rErr + rI, 100.0);
+~~~
+? A shorter TI means... ¦ En kortare TI betyder...
++ stronger I action, faster but more restless ¦ starkare I-verkan, snabbare men oroligare
+- weaker I action ¦ svagare I-verkan
+= TI is in the denominator. Small number, strong action. ¦ TI står i nämnaren. Litet tal, stark verkan.
+## integral-windup | When the I part runs away ¦ När I-delen springer iväg
+If the valve is already fully open and the error remains, the I part goes on growing for no use. When things turn, it takes ages to come back. That is **windup**. ¦ Om ventilen redan är helt öppen och felet finns kvar fortsätter I-delen att växa till ingen nytta. När det vänder tar det evigheter att komma tillbaka. Det är **uppvridning**, windup.
+~~~st The controller has no protection. Hold the I part within 0–100. ¦ Regulatorn saknar skydd. Håll I-delen inom 0–100.
+@in rErr REAL | error ¦ fel
+@out rOut REAL | output ¦ utsignal
+@out rI REAL | I part ¦ I-del
+@goal Never above 100 ¦ Aldrig över 100 :: rErr:=50 60s rI<=100 rOut=100
+@goal Comes back quickly ¦ Kommer snabbt tillbaka :: rErr:=50 60s rErr:=-20 3s rOut<60
+@goal Still works in the ordinary area ¦ Fungerar fortfarande i det vanliga området :: rErr:=10 1s rI>1.9 rI<2.1
+rI := rI + 2.0 * rErr * 0.01 / 10.0;
+rOut := LIMIT(0.0, 2.0 * rErr + rI, 100.0);
+--- solution
+rI := LIMIT(0.0, rI + 2.0 * rErr * 0.01 / 10.0, 100.0);
+rOut := LIMIT(0.0, 2.0 * rErr + rI, 100.0);
+~~~
+? When is windup most common? ¦ När är uppvridning vanligast?
+- In summer ¦ På sommaren
++ At start, and when a pump is off while the controller keeps counting ¦ Vid start, och när en pump är av medan regulatorn räknar vidare
+= Freeze the I part when the equipment is not running. ¦ Frys I-delen när utrustningen inte går.
+## derivative-action | D: see it coming ¦ D: se det komma
+The D part looks at how fast the value is changing and brakes in time. It also reacts to noise, so it is used mostly for temperature, with a filter. ¦ D-delen tittar på hur snabbt värdet ändras och bromsar i tid. Den reagerar också på brus, så den används mest för temperatur, med filter.
+~~~sort P | I | D
+Looks at now ¦ Tittar på nuet = 1
+Looks at the past ¦ Tittar på det som varit = 2
+Looks at where it is heading ¦ Tittar på vart det är på väg = 3
+Removes the last small error ¦ Tar bort det sista lilla felet = 2
+Makes the valve tremble with a noisy signal ¦ Får ventilen att darra med en brusig signal = 3
+~~~
+? For a flow, which is usually chosen? ¦ För ett flöde, vad väljs oftast?
++ PI
+- PID
+- P
+= Flow is fast and noisy. D makes it worse. ¦ Flöde är snabbt och brusigt. D gör det värre.
+## tune-a-loop | Tune a controller ¦ Ställ in en regulator
+~~~order The careful way ¦ Den försiktiga vägen
+Learn the process: what is dangerous, what is slow? ¦ Lär känna processen: vad är farligt, vad är trögt?
+Run by hand and note the response to a step ¦ Kör för hand och notera svaret på ett steg
+Begin with a low Kp and no I ¦ Börja med lågt Kp och inget I
+Raise Kp until it is quick but does not swing ¦ Höj Kp tills det går fort men inte svänger
+Shorten TI until the last error disappears calmly ¦ Korta TI tills det sista felet försvinner lugnt
+Test with a disturbance, not only a new setpoint ¦ Prova med en störning, inte bara nytt börvärde
+Write down the old and the new values ¦ Skriv upp gamla och nya värden
+~~~
+~~~sort Kp too high | TI too short | Too cautious ¦ För högt Kp | För kort TI | För försiktigt
+Quick, constant swinging ¦ Snabb, ständig svängning = 1
+Slow, large waves ¦ Långsamma, stora vågor = 2
+Takes an hour to reach the setpoint ¦ Tar en timme att nå börvärdet = 3
+~~~
+? Your tuning makes it worse and the shift is worried. What do you do? ¦ Din inställning gör det värre och skiftet är oroligt. Vad gör du?
+- Keep turning ¦ Fortsätter vrida
++ Put the old values back and think ¦ Lägger tillbaka de gamla värdena och tänker
+= You wrote them down. That is why. ¦ Du skrev upp dem. Det var därför.
+## step-response-tuning | Tuning from a step ¦ Inställning från ett steg
+Change the output by 10 % and measure: how much the value rises (**gain K**), how long until it begins (**dead time L**), and how long to 63 % after that (**time constant T**). ¦ Ändra utsignalen 10 % och mät: hur mycket värdet stiger (**förstärkning K**), hur länge tills det börjar (**dödtid L**), och hur länge till 63 % därefter (**tidskonstant T**).
+Lambda method: choose how fast it should be (λ, for example 2·T): Kp = T / (K·(λ + L)), TI = T. ¦ Lambdametoden: välj hur snabbt det ska gå (λ, till exempel 2·T): Kp = T / (K·(λ + L)), TI = T.
+~~~calc The output was raised by 10 %, the value rose from 40 to 60 °C. L = 10 s, T = 100 s. ¦ Utsignalen höjdes 10 %, värdet steg från 40 till 60 °C. L = 10 s, T = 100 s.
+K in °C per % ¦ K i °C per % = 2 ± 0
+Temperature at 63 % ¦ Temperatur vid 63 % = 52.6 ± 0.1 °C
+Kp with λ = 200 s ¦ Kp med λ = 200 s = 0.238 ± 0.005
+TI = 100 ± 0 s
+~~~
+? What if the dead time is longer than the time constant? ¦ Och om dödtiden är längre än tidskonstanten?
+- Then everything is easy ¦ Då är allt lätt
++ Then it is hard to control. Be cautious, or move the sensor ¦ Då är det svårreglerat. Var försiktig, eller flytta givaren
+= Moving the sensor two metres often helps more than a week of tuning. ¦ Att flytta givaren två meter hjälper ofta mer än en veckas inställning.
+## pid-in-python | Simulate in Python ¦ Simulera i Python
+~~~py Write `run(kp, ti, seconds)` with a PI controller for the oven. Output 0–100. Step 1 s: `temp += (out * 0.05 - (temp - 20) * 0.01)`. Return the last temperature with one decimal. ¦ Skriv `run(kp, ti, seconds)` med en PI-regulator för ugnen. Utsignal 0–100. Steg 1 s: `temp += (out * 0.05 - (temp - 20) * 0.01)`. Ge sista temperaturen med en decimal.
+SET = 200
+
+def run(kp, ti, seconds):
+    temp, i = 20.0, 0.0
+    for _ in range(seconds):
+        out = 50
+        temp += out * 0.05 - (temp - 20) * 0.01
+    return round(temp, 1)
+
+print(run(2, 100, 3000))
+--- check
+EQ('run(2, 100, 3000)', 200.0)
+assert 100 < run(2, 100, 40) < 190, "after 40 s it should be on its way"
+--- solution
+SET = 200
+
+def run(kp, ti, seconds):
+    temp, i = 20.0, 0.0
+    for _ in range(seconds):
+        error = SET - temp
+        i = min(max(i + kp * error / ti, 0), 100)
+        out = min(max(kp * error + i, 0), 100)
+        temp += out * 0.05 - (temp - 20) * 0.01
+    return round(temp, 1)
+
+print(run(2, 100, 3000))
+~~~
+? What is the point of simulating? ¦ Vad är poängen med att simulera?
++ You can try a hundred settings in a minute, without spoiling a batch ¦ Du kan prova hundra inställningar på en minut, utan att förstöra en sats
+- It replaces reality ¦ Det ersätter verkligheten
+= The simulated oven is never quite like the real one, but the direction is right. ¦ Den simulerade ugnen är aldrig riktigt som den verkliga, men riktningen stämmer.
+## bumpless-transfer | From manual to automatic without a bump ¦ Från manuellt till automatik utan stöt
+~~~st In manual the output is `rManual`. At the change to auto the output should continue **from the same value**. Give the I part the right value while manual is on. ¦ I manuellt är utsignalen `rManual`. Vid byte till auto ska utsignalen fortsätta **från samma värde**. Ge I-delen rätt värde medan manuellt är på.
+@in xAuto BOOL | automatic ¦ automatik
+@in rManual REAL 60 | manual output ¦ manuell utsignal
+@in rErr REAL 5 | error ¦ fel
+@out rOut REAL | output ¦ utsignal
+@goal Manual ¦ Manuellt :: 50ms rOut=60
+@goal No bump at the change ¦ Ingen stöt vid bytet :: 50ms xAuto:=1 10ms rOut>59.5 rOut<60.5
+@goal Then controls ¦ Reglerar sedan :: 50ms xAuto:=1 10s rOut>69 rOut<71
+VAR
+  rI : REAL;
+END_VAR
+IF xAuto THEN
+  rI := LIMIT(0.0, rI + 2.0 * rErr * 0.01 / 10.0, 100.0);
+  rOut := LIMIT(0.0, 2.0 * rErr + rI, 100.0);
+ELSE
+  rOut := rManual;
+END_IF
+--- solution
+VAR
+  rI : REAL;
+END_VAR
+IF xAuto THEN
+  rI := LIMIT(-100.0, rI + 2.0 * rErr * 0.01 / 10.0, 100.0);
+  rOut := LIMIT(0.0, 2.0 * rErr + rI, 100.0);
+ELSE
+  rOut := rManual;
+  rI := rManual - 2.0 * rErr;
+END_IF
+~~~
+? What did the first version do at the change? ¦ Vad gjorde den första versionen vid bytet?
+- Nothing special ¦ Inget särskilt
++ Jumped from 60 to 10 ¦ Hoppade från 60 till 10
+= In a steam boiler such a jump is a serious matter. ¦ I en ångpanna är ett sådant hopp en allvarlig sak.
+## pwm-output | A heater that is only on or off ¦ Ett element som bara är på eller av
+~~~st The controller gives `rOut` in %. The output works with a period of 1 s: at 30 % on for 300 ms. ¦ Regulatorn ger `rOut` i %. Utgången arbetar med perioden 1 s: vid 30 % på i 300 ms.
+@in rOut REAL | percent ¦ procent
+@out yHeat BOOL | solid-state relay ¦ halvledarrelä
+@goal 30 % ¦ 30 % :: rOut:=30 1s 100ms yHeat=1 300ms yHeat=0 500ms yHeat=0
+@goal 0 % is always off ¦ 0 % är alltid av :: never:yHeat rOut:=0 3s
+@goal 100 % is always on ¦ 100 % är alltid på :: rOut:=100 50ms yHeat#1 3s yHeat#1 yHeat=1
+@goal Once per second ¦ En gång per sekund :: rOut:=50 4.9s yHeat#5
+VAR
+  nMs : INT;
+END_VAR
+yHeat := rOut > 50.0;
+--- solution
+VAR
+  nMs : INT;
+END_VAR
+yHeat := INT_TO_REAL(nMs) < rOut * 10.0;
+nMs := nMs + 10;
+IF nMs >= 1000 THEN nMs := 0; END_IF
+~~~
+? Why must an ordinary contactor have a much longer period? ¦ Varför måste en vanlig kontaktor ha mycket längre period?
++ It wears out: 86 400 switchings a day ¦ Den slits ut: 86 400 slag om dagen
+- It is too heavy ¦ Den är för tung
+= A solid-state relay has no moving parts. ¦ Ett halvledarrelä har inga rörliga delar.
+## control-valve | The valve is part of the loop ¦ Ventilen är en del av kretsen
+~~~sort Fault in the valve | Fault in the tuning ¦ Fel i ventilen | Fel i inställningen
+The output moves 3 % before anything happens ¦ Utsignalen rör sig 3 % innan något händer = 1
+Swings with a saw-toothed output ¦ Svänger med sågtandad utsignal = 1
+Swings smoothly and faster with a higher Kp ¦ Svänger mjukt och snabbare med högre Kp = 2
+~~~
+~~~order Is it the valve or the controller? ¦ Är det ventilen eller regulatorn?
+Put the controller in manual ¦ Sätt regulatorn i manuellt
+Does the swinging stop? Then it comes from the loop ¦ Slutar svängningen? Då kommer den från kretsen
+Raise the output by 1 % at a time ¦ Höj utsignalen 1 % i taget
+Note when the valve really moves ¦ Notera när ventilen verkligen rör sig
+More than 1 %: have the valve repaired before you tune ¦ Mer än 1 %: laga ventilen innan du ställer in
+~~~
+? In manual the value goes on swinging. What then? ¦ I manuellt fortsätter värdet att svänga. Vad då?
+- Tune harder ¦ Ställ in hårdare
++ The disturbance comes from somewhere else ¦ Störningen kommer någon annanstans ifrån
+= Follow it backwards: another loop, a pump, a pressure. ¦ Följ den bakåt: en annan krets, en pump, ett tryck.
+## direction-of-action | Heating or cooling? ¦ Värma eller kyla?
+~~~st The same block for both: with `xCool` the output should **increase** when it is too hot. ¦ Samma block för båda: med `xCool` ska utsignalen **öka** när det är för varmt.
+@in rSet REAL 22 | setpoint ¦ börvärde
+@in rTemp REAL 22 | actual value ¦ ärvärde
+@in xCool BOOL | cooling ¦ kylning
+@out rOut REAL | output 0–100 ¦ utsignal 0–100
+@goal Heating: cold gives output ¦ Värme: kallt ger utsignal :: rTemp:=20 20ms rOut=40
+@goal Heating: hot gives 0 ¦ Värme: varmt ger 0 :: rTemp:=25 20ms rOut=0
+@goal Cooling: hot gives output ¦ Kyla: varmt ger utsignal :: xCool:=1 rTemp:=25 20ms rOut=60
+@goal Cooling: cold gives 0 ¦ Kyla: kallt ger 0 :: xCool:=1 rTemp:=20 20ms rOut=0
+rOut := LIMIT(0.0, 20.0 * (rSet - rTemp), 100.0);
+--- solution
+VAR
+  rErr : REAL;
+END_VAR
+rErr := SEL(xCool, rSet - rTemp, rTemp - rSet);
+rOut := LIMIT(0.0, 20.0 * rErr, 100.0);
+~~~
+? What happens if the direction is wrong? ¦ Vad händer om riktningen är fel?
++ The output runs to 0 or 100 and stays there ¦ Utsignalen springer till 0 eller 100 och stannar där
+- It is a little slower ¦ Det går lite långsammare
+= Check the direction first of all at commissioning, by hand. ¦ Kontrollera riktningen allra först vid driftsättning, för hand.
+## measure-loop-quality | How good is the loop? ¦ Hur bra är kretsen?
+~~~py Write `quality(values, setpoint)` that gives (average deviation, greatest deviation), with two decimals and without sign. ¦ Skriv `quality(values, setpoint)` som ger (medelavvikelse, största avvikelse), med två decimaler och utan tecken.
+def quality(values, setpoint):
+    return 0, 0
+
+print(quality([49, 51, 50, 54], 50))
+--- check
+EQ('quality([49, 51, 50, 54], 50)', (1.5, 4))
+EQ('quality([10.0, 10.0], 10)', (0.0, 0.0))
+--- solution
+def quality(values, setpoint):
+    off = [abs(v - setpoint) for v in values]
+    return round(sum(off) / len(off), 2), round(max(off), 2)
+
+print(quality([49, 51, 50, 54], 50))
+~~~
+? Calmer control makes it possible to move the setpoint closer to a limit. What does that give? ¦ Lugnare reglering gör att börvärdet kan flyttas närmare en gräns. Vad ger det?
+- Nothing ¦ Inget
++ Less energy and raw material, every hour ¦ Mindre energi och råvara, varje timme
+= That is where tuning pays for itself. ¦ Det är där inställningen betalar sig.
+## pid-mission | Mission: your own PI block ¦ Uppdrag: ditt eget PI-block
+~~~st Write `FB_PI` with limits, protection against windup and a smooth change from manual. Kp = 3, TI = 20 s. ¦ Skriv `FB_PI` med gränser, skydd mot uppvridning och mjukt byte från manuellt. Kp = 3, TI = 20 s.
+@in rSet REAL 50 | setpoint ¦ börvärde
+@in rValue REAL | actual value ¦ ärvärde
+@in xAuto BOOL | automatic ¦ automatik
+@in rManual REAL | manual output ¦ manuell utsignal
+@out rOut REAL | output ¦ utsignal
+@sim rLoad REAL 30
+@plant rValue := rValue + (rOut - rLoad) * 0.003; IF rValue < 0.0 THEN rValue := 0.0; END_IF;
+@goal Reaches the setpoint ¦ Når börvärdet :: xAuto:=1 5m rValue>49.5 rValue<50.5
+@goal Handles a disturbance ¦ Klarar en störning :: xAuto:=1 4m rLoad:=60 4m rValue>49 rValue<51 rOut>58 rOut<62
+@goal Follows manual ¦ Följer manuellt :: rManual:=35 100ms rOut=35
+@goal No bump ¦ Ingen stöt :: rValue:=48 rManual:=35 100ms xAuto:=1 10ms rOut>34 rOut<36
+FUNCTION_BLOCK FB_PI
+VAR_INPUT rSet, rValue, rManual : REAL; xAuto : BOOL; rKp, rTi : REAL; END_VAR
+VAR_OUTPUT rOut : REAL; END_VAR
+VAR rErr, rI : REAL; END_VAR
+rErr := rSet - rValue;
+rOut := rKp * rErr;
+END_FUNCTION_BLOCK
+
+VAR fbLoop : FB_PI; END_VAR
+fbLoop(rSet := rSet, rValue := rValue, rManual := rManual, xAuto := xAuto, rKp := 3.0, rTi := 20.0, rOut => rOut);
+--- solution
+FUNCTION_BLOCK FB_PI
+VAR_INPUT rSet, rValue, rManual : REAL; xAuto : BOOL; rKp, rTi : REAL; END_VAR
+VAR_OUTPUT rOut : REAL; END_VAR
+VAR rErr, rI : REAL; END_VAR
+rErr := rSet - rValue;
+IF xAuto THEN
+  rI := LIMIT(-100.0, rI + rKp * rErr * 0.01 / rTi, 100.0);
+  rOut := LIMIT(0.0, rKp * rErr + rI, 100.0);
+ELSE
+  rOut := LIMIT(0.0, rManual, 100.0);
+  rI := rOut - rKp * rErr;
+END_IF
+END_FUNCTION_BLOCK
+
+VAR fbLoop : FB_PI; END_VAR
+fbLoop(rSet := rSet, rValue := rValue, rManual := rManual, xAuto := xAuto, rKp := 3.0, rTi := 20.0, rOut => rOut);
+~~~
+? Should you use your own block at work? ¦ Ska du använda ditt eget block på jobbet?
++ Usually not. Use the maker's tested one, but now you understand it ¦ Oftast inte. Använd tillverkarens testade, men nu förstår du det
+- Always ¦ Alltid
+= Those who have built one know what the parameters do. ¦ Den som har byggt ett vet vad parametrarna gör.

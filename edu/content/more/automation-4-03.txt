@@ -1,0 +1,311 @@
++++ Advanced control ¦ Avancerad reglering
+## cascade-control | Cascade: two controllers, one valve ¦ Kaskad: två regulatorer, en ventil
+The outer controller (temperature) does not steer the valve but the **setpoint** of the inner one (flow). Disturbances in pressure are then taken care of before the temperature notices. ¦ Den yttre regulatorn (temperatur) styr inte ventilen utan den inres **börvärde** (flöde). Störningar i trycket tas då om hand innan temperaturen märker något.
+~~~order Commission a cascade ¦ Driftsätt en kaskad
+Outer controller in manual ¦ Yttre regulatorn i manuellt
+Tune the inner one until it is quick and calm ¦ Ställ in den inre tills den är snabb och lugn
+Put the inner one in auto with a fixed setpoint ¦ Sätt den inre i auto med fast börvärde
+Tune the outer one ¦ Ställ in den yttre
+Connect them, without a bump ¦ Koppla ihop dem, utan stöt
+~~~
+~~~st Write both as P controllers: outer `rFlowSet = 2 × temperature error` (0–50), inner `rValve = 4 × flow error + rFlowSet` (0–100). ¦ Skriv båda som P-regulatorer: yttre `rFlowSet = 2 × temperaturfel` (0–50), inre `rValve = 4 × flödesfel + rFlowSet` (0–100).
+@in rTempSet REAL 60 | temperature setpoint ¦ börvärde temperatur
+@in rTemp REAL 50 | temperature ¦ temperatur
+@in rFlow REAL 20 | flow ¦ flöde
+@out rFlowSet REAL | flow setpoint ¦ börvärde flöde
+@out rValve REAL | valve % ¦ ventil %
+@goal In balance ¦ I balans :: 20ms rFlowSet=20 rValve=20
+@goal The flow falls: the valve opens at once ¦ Flödet faller: ventilen öppnar direkt :: rFlow:=15 20ms rFlowSet=20 rValve=40
+@goal Limits ¦ Gränser :: rTemp:=0 rFlow:=0 20ms rFlowSet=50 rValve=100
+rValve := LIMIT(0.0, 2.0 * (rTempSet - rTemp), 100.0);
+--- solution
+rFlowSet := LIMIT(0.0, 2.0 * (rTempSet - rTemp), 50.0);
+rValve := LIMIT(0.0, 4.0 * (rFlowSet - rFlow) + rFlowSet, 100.0);
+~~~
+? What must be true for a cascade to work? ¦ Vad måste gälla för att en kaskad ska fungera?
+- Both loops are equally fast ¦ Båda kretsarna är lika snabba
++ The inner one is clearly faster, at least 3–5 times ¦ Den inre är klart snabbare, minst 3–5 gånger
+= Otherwise they fight each other. ¦ Annars bråkar de med varandra.
+## feedforward | Act before the error ¦ Agera före felet
+If you can measure the disturbance you need not wait for the error. ¦ Kan du mäta störningen behöver du inte vänta på felet.
+~~~st Level control: outflow `rOutFlow` is measured. The output should be the outflow plus a P part of 3 × the error (0–100). ¦ Nivåreglering: utflödet `rOutFlow` mäts. Utsignalen ska vara utflödet plus en P-del på 3 × felet (0–100).
+@in rSet REAL 50 | setpoint ¦ börvärde
+@in rLevel REAL 50 | level ¦ nivå
+@in rOutFlow REAL 30 | outflow, disturbance ¦ utflöde, störning
+@out rIn REAL | inflow ¦ inflöde
+@plant rLevel := rLevel + (rIn - rOutFlow) * 0.002;
+@goal Balance without error ¦ Balans utan fel :: 1s rIn=30 rLevel=50
+@goal The outflow doubles: the level hardly moves ¦ Utflödet dubblas: nivån rör sig knappt :: 1s rOutFlow:=60 20s rLevel>49.5 rLevel<50.5
+@goal Corrects an error too ¦ Rättar även ett fel :: rLevel:=40 60s rLevel>49 rLevel<51
+rIn := LIMIT(0.0, 3.0 * (rSet - rLevel), 100.0);
+--- solution
+rIn := LIMIT(0.0, rOutFlow + 3.0 * (rSet - rLevel), 100.0);
+~~~
+? Why keep the feedback when the feedforward is so good? ¦ Varför behålla återkopplingen när framkopplingen är så bra?
++ No model is exact. The feedback takes the rest ¦ Ingen modell är exakt. Återkopplingen tar resten
+- Out of habit ¦ Av vana
+= Feedforward does the rough work, feedback the fine. ¦ Framkoppling gör grovjobbet, återkoppling finjobbet.
+## ratio-control | Keep the ratio ¦ Håll förhållandet
+~~~st Air to a burner: 10 parts air to 1 part gas, plus 15 % extra. When the load rises the air goes **first**; when it falls the gas goes first. Gas follows the smallest of the demand and what the air is enough for. ¦ Luft till en brännare: 10 delar luft till 1 del gas, plus 15 % extra. När lasten ökar går luften **först**; när den sjunker går gasen först. Gasen följer det minsta av behovet och vad luften räcker till.
+@in rDemand REAL | wanted gas ¦ önskad gas
+@in rAirReal REAL | measured air ¦ uppmätt luft
+@in rGasReal REAL | measured gas ¦ uppmätt gas
+@out rAirSet REAL | setpoint air ¦ börvärde luft
+@out rGasSet REAL | setpoint gas ¦ börvärde gas
+@goal Rising: the gas waits for the air ¦ Ökning: gasen väntar på luften :: rDemand:=10 rAirReal:=23 rGasReal:=2 20ms rAirSet=115 rGasSet=2
+@goal Steady state ¦ Jämvikt :: rDemand:=10 rAirReal:=115 rGasReal:=10 20ms rAirSet=115 rGasSet=10
+@goal Falling: the air waits for the gas ¦ Minskning: luften väntar på gasen :: rDemand:=2 rAirReal:=115 rGasReal:=10 20ms rAirSet=115 rGasSet=2
+VAR CONSTANT
+  RATIO : REAL := 11.5;
+END_VAR
+rGasSet := rDemand;
+rAirSet := rDemand * RATIO;
+--- solution
+VAR CONSTANT
+  RATIO : REAL := 11.5;
+END_VAR
+rGasSet := MIN(rDemand, rAirReal / RATIO);
+rAirSet := MAX(rDemand, rGasReal) * RATIO;
+~~~
+? What is dangerous about too little air? ¦ Vad är farligt med för lite luft?
+- The flame gets cold ¦ Lågan blir kall
++ Carbon monoxide and unburnt gas that can explode ¦ Kolmonoxid och oförbränd gas som kan explodera
+= Real burners have certified control units. The idea is called cross-limiting. ¦ Riktiga brännare har certifierade styrdon. Idén kallas cross-limiting.
+## split-range | One controller, two valves ¦ En regulator, två ventiler
+~~~st 0–50 % of the controller gives cooling (100 → 0 %), 50–100 % heating (0 → 100 %). Never both. ¦ Regulatorns 0–50 % ger kyla (100 → 0 %), 50–100 % värme (0 → 100 %). Aldrig båda.
+@in rOut REAL 50 | from the controller ¦ från regulatorn
+@out rCool REAL | cooling valve ¦ kylventil
+@out rHeat REAL | heating valve ¦ värmeventil
+@goal Middle: both closed ¦ Mitten: båda stängda :: 20ms rCool=0 rHeat=0
+@goal 25 % ¦ 25 % :: rOut:=25 20ms rCool=50 rHeat=0
+@goal 80 % ¦ 80 % :: rOut:=80 20ms rCool=0 rHeat=60
+@goal End positions ¦ Ändlägen :: rOut:=0 20ms rCool=100 rOut:=100 20ms rHeat=100 rCool=0
+rHeat := rOut;
+rCool := 100.0 - rOut;
+--- solution
+rCool := LIMIT(0.0, (50.0 - rOut) * 2.0, 100.0);
+rHeat := LIMIT(0.0, (rOut - 50.0) * 2.0, 100.0);
+~~~
+? The heating valve leaks a little. How do you notice it in the picture? ¦ Värmeventilen läcker lite. Hur märks det i bilden?
++ The cooling is always a little open without reason ¦ Kylan står alltid lite öppen utan skäl
+- Not at all ¦ Inte alls
+= Heating and cooling at the same time is one of the commonest energy thieves. ¦ Värme och kyla samtidigt är en av de vanligaste energitjuvarna.
+## gain-scheduling | Different tuning at different points ¦ Olika inställning på olika ställen
+~~~st The process is three times as sensitive at low flow. Use Kp 1 below 20, Kp 3 above 60, and a straight line in between. ¦ Processen är tre gånger så känslig vid lågt flöde. Använd Kp 1 under 20, Kp 3 över 60, och en rak linje emellan.
+@in rFlow REAL | flow ¦ flöde
+@out rKp REAL | gain in use ¦ förstärkning som används
+@goal Low ¦ Lågt :: rFlow:=10 20ms rKp=1
+@goal Middle ¦ Mitten :: rFlow:=40 20ms rKp=2
+@goal High ¦ Högt :: rFlow:=90 20ms rKp=3
+IF rFlow < 40.0 THEN rKp := 1.0; ELSE rKp := 3.0; END_IF
+--- solution
+rKp := LIMIT(1.0, 1.0 + (rFlow - 20.0) / 40.0 * 2.0, 3.0);
+~~~
+? Why no sudden step between two values? ¦ Varför inget plötsligt steg mellan två värden?
+- It is ugly ¦ Det är fult
++ The output would jump each time the flow passes the limit ¦ Utsignalen skulle hoppa varje gång flödet passerar gränsen
+= Smooth transitions, everywhere. ¦ Mjuka övergångar, överallt.
+## dead-time | Dead time: the shower ¦ Dödtid: duschen
+You turn, nothing happens, you turn more, and then it gets burning hot. That is dead time. ¦ Du vrider, inget händer, du vrider mer, och sedan blir det skållhett. Det är dödtid.
+~~~calc
+Pipe 12 m, speed 0.4 m/s. Dead time? ¦ Rör 12 m, fart 0,4 m/s. Dödtid? = 30 ± 0 s
+The sensor is moved to 2 m from the mixer. Dead time? ¦ Givaren flyttas till 2 m från blandaren. Dödtid? = 5 ± 0 s
+~~~
+~~~py Simulate: the value follows the output `delay` steps later. Write `delayed(outputs, delay)`: before the first has arrived the value is 0. ¦ Simulera: värdet följer utsignalen `delay` steg senare. Skriv `delayed(outputs, delay)`: innan den första kommit är värdet 0.
+def delayed(outputs, delay):
+    return outputs
+
+print(delayed([5, 5, 7, 7], 2))
+--- check
+EQ('delayed([5, 5, 7, 7], 2)', [0, 0, 5, 5])
+EQ('delayed([1, 2, 3], 0)', [1, 2, 3])
+EQ('delayed([1, 2], 5)', [0, 0])
+--- solution
+def delayed(outputs, delay):
+    return ([0] * delay + outputs)[:len(outputs)]
+
+print(delayed([5, 5, 7, 7], 2))
+~~~
+? What does a Smith predictor do? ¦ Vad gör en Smithprediktor?
++ Uses a model to guess what is on its way, and controls on the guess ¦ Använder en modell för att gissa vad som är på väg, och reglerar på gissningen
+- Forges iron ¦ Smider järn
+= If the model is wrong it becomes worse than PI. Move the sensor first. ¦ Är modellen fel blir det sämre än PI. Flytta givaren först.
+## override-control | Two wishes, one valve ¦ Två önskemål, en ventil
+~~~st A pump should hold the flow, but the suction pressure must not go below 1 bar. Take the lowest of the two outputs: flow controller `rFlowOut` and pressure `rPressOut = (rPress − 1) × 100`. ¦ En pump ska hålla flödet, men sugtrycket får inte gå under 1 bar. Ta det lägsta av de två utsignalerna: flödesregulator `rFlowOut` och tryck `rPressOut = (rPress − 1) × 100`.
+@in rFlowOut REAL 70 | from the flow controller ¦ från flödesregulatorn
+@in rPress REAL 3 | suction pressure, bar ¦ sugtryck, bar
+@out rPump REAL | speed of the pump % ¦ pumpens varvtal %
+@out xLimited BOOL | the pressure is in charge ¦ trycket bestämmer
+@goal The flow is in charge ¦ Flödet bestämmer :: 20ms rPump=70 xLimited=0
+@goal The pressure takes over ¦ Trycket tar över :: rPress:=1.4 20ms rPump>39.9 rPump<40.1 xLimited=1
+@goal Below 1 bar: 0 ¦ Under 1 bar: 0 :: rPress:=0.8 20ms rPump=0 xLimited=1
+rPump := rFlowOut;
+--- solution
+VAR
+  rP : REAL;
+END_VAR
+rP := LIMIT(0.0, (rPress - 1.0) * 100.0, 100.0);
+rPump := MIN(rFlowOut, rP);
+xLimited := rP < rFlowOut;
+~~~
+? What must happen to the I part of the controller that is not in charge? ¦ Vad måste hända med I-delen i den regulator som inte bestämmer?
+- Nothing ¦ Inget
++ It has to follow the real output, otherwise it winds up ¦ Den måste följa den verkliga utsignalen, annars vrids den upp
+= Many PID blocks have an input for this: tracking or external reset. ¦ Många PID-block har en ingång för det: tracking eller external reset.
+## interacting-loops | Loops that disturb each other ¦ Kretsar som stör varandra
+~~~sort Slow down one | Change the design | Decouple in the program ¦ Gör den ena långsammare | Ändra konstruktionen | Särkoppla i programmet
+Pressure and flow in the same pipe swing against each other ¦ Tryck och flöde i samma rör svänger mot varandra = 1
+Two pumps share a much too thin pipe ¦ Två pumpar delar ett alldeles för tunt rör = 2
+The known effect of A on B is subtracted ¦ A:s kända effekt på B dras av = 3
+~~~
+~~~order Two loops swing. Which one began? ¦ Två kretsar svänger. Vem började?
+Put one of them in manual ¦ Sätt den ena i manuellt
+Does the other calm down? Then the first is involved ¦ Lugnar sig den andra? Då är den första inblandad
+Tune the most important loop to be quick ¦ Ställ in den viktigaste kretsen snabb
+Tune the other to be 3–5 times slower ¦ Ställ in den andra 3–5 gånger långsammare
+Both in auto and test with a step ¦ Båda i auto och prova med ett steg
+~~~
+? Which one should be allowed to be fast? ¦ Vilken ska få vara snabb?
++ The one where a deviation costs most ¦ Den där en avvikelse kostar mest
+- The one with the lowest number ¦ Den med lägst nummer
+= Sometimes the best thing is to let a tank level float freely. ¦ Ibland är det bästa att låta en tanknivå flyta fritt.
+## averaging-level | A tank may be a buffer ¦ En tank får vara en buffert
+~~~st A surge tank should calm the flow, not hold exactly 50 %. Use low gain: `rOut = 50 + 1.0 × (level − 50)`, but above 90 or below 10 full force: 100 or 0. ¦ En utjämningstank ska lugna flödet, inte hålla exakt 50 %. Använd låg förstärkning: `rOut = 50 + 1.0 × (nivå − 50)`, men över 90 eller under 10 full kraft: 100 eller 0.
+@in rLevel REAL 50 | level ¦ nivå
+@out rOut REAL | outlet % ¦ utlopp %
+@goal Middle ¦ Mitten :: 20ms rOut=50
+@goal A calm reaction ¦ Lugn reaktion :: rLevel:=60 20ms rOut=60
+@goal Near the edge ¦ Nära kanten :: rLevel:=92 20ms rOut=100 rLevel:=8 20ms rOut=0
+rOut := LIMIT(0.0, 50.0 + 10.0 * (rLevel - 50.0), 100.0);
+--- solution
+IF rLevel > 90.0 THEN rOut := 100.0;
+ELSIF rLevel < 10.0 THEN rOut := 0.0;
+ELSE rOut := 50.0 + 1.0 * (rLevel - 50.0);
+END_IF
+~~~
+? What happens downstream if the level is held at exactly 50.0 %? ¦ Vad händer nedströms om nivån hålls på exakt 50,0 %?
+- Nothing ¦ Inget
++ Every wave in goes straight out again. The tank does no good ¦ Varje våg in går rakt ut igen. Tanken gör ingen nytta
+= Ask what the tank is for before you tune. ¦ Fråga vad tanken är till för innan du ställer in.
+## model-from-data | A model from measured values ¦ En modell ur mätvärden
+~~~py Find K and T in `y[n+1] = y[n] + (K·u − y[n])/T` for a constant `u`. Take the last value as final: K = last/u. T = number of steps until y passes 63.2 % of it. ¦ Hitta K och T i `y[n+1] = y[n] + (K·u − y[n])/T` för konstant `u`. Ta sista värdet som slutvärde: K = sista/u. T = antal steg tills y passerar 63,2 % av det.
+def model(y, u):
+    return 0, 0
+
+y, v = [], 0.0
+for _ in range(400):
+    y.append(v); v += (2 * 10 - v) / 25
+print(model(y, 10))
+--- check
+y, v = [], 0.0
+for _ in range(400):
+    y.append(v); v += (2 * 10 - v) / 25
+k, t = model(y, 10)
+assert abs(k - 2) < 0.01, f"K should be 2, got {k}"
+assert 23 <= t <= 27, f"T should be about 25, got {t}"
+--- solution
+def model(y, u):
+    end = y[-1]
+    t = next(i for i, v in enumerate(y) if v >= 0.632 * end)
+    return end / u, t
+
+y, v = [], 0.0
+for _ in range(400):
+    y.append(v); v += (2 * 10 - v) / 25
+print(model(y, 10))
+~~~
+? What must hold for the data? ¦ Vad måste gälla för datan?
++ Only the output has changed, and you waited until it was calm again ¦ Bara utsignalen har ändrats, och du väntade tills det var lugnt igen
+- It is from a Monday ¦ Den är från en måndag
+= If the raw material changed at the same time you have measured something else. ¦ Ändrades råvaran samtidigt har du mätt något annat.
+## mpc-idea | Think several steps ahead ¦ Tänk flera steg framåt
+Model predictive control (MPC) tries different futures in a model, chooses the best, does the **first** step, and starts over. Like a chess player. ¦ Modellprediktiv reglering (MPC) provar olika framtider i en modell, väljer den bästa, gör **första** steget och börjar om. Som en schackspelare.
+~~~py Write `best(temp, target)`: test the outputs 0, 25, 50, 75, 100 held for 5 steps in the model and choose the one with the smallest sum of errors. ¦ Skriv `best(temp, target)`: prova utsignalerna 0, 25, 50, 75, 100 hållna i 5 steg i modellen och välj den med minsta summan av fel.
+def step(temp, out):
+    return temp + out * 0.05 - (temp - 20) * 0.02
+
+def best(temp, target):
+    return 100
+
+print(best(20, 60), best(58, 60), best(80, 60))
+--- check
+EQ('best(20, 60)', 100)
+EQ('best(80, 60)', 0)
+EQ('best(60, 60)', 25)
+--- solution
+def step(temp, out):
+    return temp + out * 0.05 - (temp - 20) * 0.02
+
+def best(temp, target):
+    def cost(out):
+        t, total = temp, 0
+        for _ in range(5):
+            t = step(t, out)
+            total += abs(target - t)
+        return total
+    return min((0, 25, 50, 75, 100), key=cost)
+
+print(best(20, 60), best(58, 60), best(80, 60))
+~~~
+? When is MPC worth the trouble? ¦ När är MPC värt besväret?
+- For each temperature ¦ För varje temperatur
++ When many variables affect each other, with limits and long dead times ¦ När många variabler påverkar varandra, med gränser och långa dödtider
+= Paper machines and refineries, for example. A water heater does well with a thermostat. ¦ Pappersmaskiner och raffinaderier, till exempel. En varmvattenberedare klarar sig med termostat.
+## valve-characteristic | A valve that is not straight ¦ En ventil som inte är rak
+~~~st The equal-percentage valve gives flow = (opening/100)² × 100. Turn it round so that the controller sees a straight line: which opening gives the flow wanted? ¦ Ventilen ger flöde = (öppning/100)² × 100. Vänd på det så att regulatorn ser en rak linje: vilken öppning ger önskat flöde?
+@in rWant REAL | flow wanted 0–100 ¦ önskat flöde 0–100
+@out rOpen REAL | valve opening ¦ ventilens öppning
+@goal 25 needs half open ¦ 25 kräver halvöppen :: rWant:=25 20ms rOpen=50
+@goal 100 and 0 ¦ 100 och 0 :: rWant:=100 20ms rOpen=100 rWant:=0 20ms rOpen=0
+@goal −5 does not stop the PLC ¦ −5 stoppar inte PLC:n :: rWant:=-5 20ms rOpen=0
+rOpen := rWant;
+--- solution
+rOpen := SQRT(LIMIT(0.0, rWant, 100.0) / 100.0) * 100.0;
+~~~
+? How do you know that a loop has a curved valve? ¦ Hur märker du att en krets har en krokig ventil?
++ It is calm at one operating point and swings at another ¦ Den är lugn vid en driftpunkt och svänger vid en annan
+- It whistles ¦ Den visslar
+= Straighten the valve in the program, and one tuning is enough. ¦ Räta ut ventilen i programmet, så räcker en inställning.
+## optimise-setpoint | Find the cheapest setpoint ¦ Hitta det billigaste börvärdet
+~~~py Cost at temperature t: energy `0.5·t`, waste `2000/t`. Write `cheapest(low, high)` that gives the best whole number within the limits. ¦ Kostnad vid temperatur t: energi `0.5·t`, kassation `2000/t`. Skriv `cheapest(low, high)` som ger bästa heltal inom gränserna.
+def cost(t):
+    return 0.5 * t + 2000 / t
+
+def cheapest(low, high):
+    return low
+
+print(cheapest(40, 90))
+--- check
+EQ('cheapest(40, 90)', 63)
+EQ('cheapest(70, 90)', 70)
+EQ('cheapest(40, 55)', 55)
+--- solution
+def cost(t):
+    return 0.5 * t + 2000 / t
+
+def cheapest(low, high):
+    return min(range(low, high + 1), key=cost)
+
+print(cheapest(40, 90))
+~~~
+? The best value lies outside the safe area. What do you choose? ¦ Det bästa värdet ligger utanför det säkra området. Vad väljer du?
+- The cheapest ¦ Det billigaste
++ The nearest value within the safe area ¦ Det närmaste värdet inom det säkra området
+= Limits come from safety and quality. Optimise inside them. ¦ Gränser kommer av säkerhet och kvalitet. Optimera innanför dem.
+## control-mission | Mission: control a dryer ¦ Uppdrag: reglera en tork
+~~~do A dryer: moist goods in, hot air, the moisture is measured at the outlet after 4 minutes ¦ En tork: fuktigt gods in, varm luft, fukten mäts vid utloppet efter 4 minuter
+- Draw the loops: which are measured, which are controlled, which are disturbances? ¦ Rita kretsarna: vad mäts, vad styrs, vad är störningar?
+- Where would you use cascade? Feedforward? ¦ Var skulle du använda kaskad? Framkoppling?
+- What does the long dead time mean for the tuning? ¦ Vad betyder den långa dödtiden för inställningen?
+- What happens if the moisture sensor fails? ¦ Vad händer om fuktgivaren slutar fungera?
+- How do you prove that it became better? ¦ Hur bevisar du att det blev bättre?
+~~~
+~~~sort Feedforward from | Inner loop | Outer loop ¦ Framkoppling från | Inre krets | Yttre krets
+Moisture in the goods coming in ¦ Fukt i inkommande gods = 1
+Air temperature ¦ Lufttemperatur = 2
+Moisture at the outlet ¦ Fukt vid utloppet = 3
+~~~
+? Which number convinces the management? ¦ Vilken siffra övertygar ledningen?
++ Less variation in moisture, which gives fewer kWh per tonne ¦ Mindre spridning i fukten, som ger färre kWh per ton
+- Kp and TI ¦ Kp och TI
+= Measure before and after, for the same number of weeks and products. ¦ Mät före och efter, lika många veckor och samma produkter.

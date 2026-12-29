@@ -1,0 +1,216 @@
++++ Inside the cabinet ¦ Inne i skåpet
+## open-the-cabinet | Open a control cabinet ¦ Öppna ett apparatskåp
+From top to bottom you often meet the same order: main switch, breakers, power supply, PLC, contactors and drives, and at the bottom the terminals where the cables from the machine arrive. ¦ Uppifrån och ner möter du ofta samma ordning: huvudbrytare, säkringar, nätaggregat, PLC, kontaktorer och omriktare, och längst ner plintarna där kablarna från maskinen kommer in.
+~~~order The way of the current to a 24 V sensor. ¦ Strömmens väg till en 24 V-givare.
+Supply cable ¦ Matande kabel
+Main switch ¦ Huvudbrytare
+Circuit breaker ¦ Dvärgbrytare
+Power supply 24 V ¦ Nätaggregat 24 V
+Terminal ¦ Plint
+Sensor on the machine ¦ Givare på maskinen
+~~~
+? Which parts are live even when the main switch is off? ¦ Vilka delar är strömförande även när huvudbrytaren är av?
+- None ¦ Inga
++ The incoming terminals of the switch itself ¦ Inkommande plintar på själva brytaren
+= They are covered and marked. Orange conductors can also carry voltage from somewhere else. ¦ De är täckta och märkta. Orange ledare kan också ha spänning från något annat håll.
+## relay-and-contactor | Relay and contactor ¦ Relä och kontaktor
+A small current through a **coil** makes a magnet that pulls contacts together. That way 24 V from a PLC can switch a 400 V motor. A **relay** switches small loads. A **contactor** is its big brother, made for motors and heaters. ¦ En liten ström genom en **spole** gör en magnet som drar ihop kontakter. Så kan 24 V från en PLC koppla en 400 V-motor. Ett **relä** kopplar små laster. En **kontaktor** är dess storebror, gjord för motorer och värme.
+| Marking | Means | ¦ | Märkning | Betyder |
+| A1, A2 | the coil | ¦ | A1, A2 | spolen |
+| 1/L1, 3/L2, 5/L3 | power in | ¦ | 1/L1, 3/L2, 5/L3 | kraft in |
+| 2/T1, 4/T2, 6/T3 | power out to the motor | ¦ | 2/T1, 4/T2, 6/T3 | kraft ut till motorn |
+| 13, 14 | auxiliary contact that closes (NO) | ¦ | 13, 14 | hjälpkontakt som sluter (NO) |
+| 21, 22 | auxiliary contact that opens (NC) | ¦ | 21, 22 | hjälpkontakt som bryter (NC) |
+~~~fill Which numbers? ¦ Vilka nummer?
+The coil ¦ Spolen = A1 A2|A1, A2|A1 and A2|A1 och A2|A1-A2
+A normally open auxiliary contact ¦ En normalt öppen hjälpkontakt = 13 14|13, 14|13-14|13 and 14|13 och 14
+~~~
+? The coil has 24 V but the contactor does not pull in. What is likely? ¦ Spolen har 24 V men kontaktorn drar inte. Vad är troligt?
++ The coil is broken or something jams mechanically ¦ Spolen är av eller något kärvar mekaniskt
+- The PLC program is wrong ¦ PLC-programmet är fel
+= The voltage has arrived, so everything before the coil has done its job. ¦ Spänningen har kommit fram, så allt före spolen har gjort sitt.
+## no-and-nc | NO and NC ¦ NO och NC
+**NO**, normally open: no contact until something is pressed. **NC**, normally closed: contact until something is pressed. "Normally" means at rest, with nobody touching it. ¦ **NO**, normalt öppen: ingen kontakt förrän något trycks in. **NC**, normalt sluten: kontakt tills något trycks in. "Normalt" betyder i vila, när ingen rör den.
+~~~sort NO | NC
+Start button ¦ Startknapp = 1
+Stop button ¦ Stoppknapp = 2
+Emergency stop ¦ Nödstopp = 2
+Doorbell ¦ Ringklocka = 1
+~~~
+~~~st A lamp shows "all safe" when the door is closed and the emergency stop is not pressed. Both give 1 when all is well. ¦ En lampa visar "allt säkert" när dörren är stängd och nödstoppet inte är intryckt. Båda ger 1 när allt är bra.
+@in xDoorClosed BOOL | 1 = closed ¦ 1 = stängd
+@in xEstopOk BOOL | 1 = not pressed ¦ 1 = inte intryckt
+@out xSafeLamp BOOL | lamp ¦ lampa
+@goal Both well: lamp on ¦ Båda bra: lampan lyser :: xDoorClosed:=1 xEstopOk:=1 20ms xSafeLamp=1
+@goal Door open: lamp off ¦ Dörren öppen: lampan släckt :: xEstopOk:=1 20ms xSafeLamp=0
+@goal Emergency stop pressed: lamp off ¦ Nödstopp intryckt: lampan släckt :: xDoorClosed:=1 20ms xSafeLamp=0
+xSafeLamp := xDoorClosed;
+--- solution
+xSafeLamp := xDoorClosed AND xEstopOk;
+~~~
+? The cable to a stop button with NC is cut by a truck. What does the machine do? ¦ Kabeln till en stoppknapp med NC kapas av en truck. Vad gör maskinen?
++ Stops ¦ Stannar
+- Cannot be stopped ¦ Går inte att stoppa
+= With NO it would have carried on, and nobody could have stopped it with that button. ¦ Med NO hade den fortsatt, och ingen hade kunnat stoppa den med den knappen.
+## power-supply | The 24 V power supply ¦ Nätaggregatet på 24 V
+Add up everything that takes current at the same time, and choose a supply with a good margin, for example 30 percent. ¦ Lägg ihop allt som drar ström samtidigt och välj ett aggregat med god marginal, till exempel 30 procent.
+~~~calc PLC 0.8 A, twenty sensors of 0.05 A, eight valves of 0.2 A, a panel 0.6 A. ¦ PLC 0,8 A, tjugo givare på 0,05 A, åtta ventiler på 0,2 A, en panel 0,6 A.
+All together ¦ Allt tillsammans = 4 ± 0.01 A
+With 30 percent margin ¦ Med 30 procent marginal = 5.2 ± 0.01 A
+Power on the 24 V side with margin ¦ Effekt på 24 V-sidan med marginal = 124.8 ± 0.5 W
+~~~
+? The PLC restarts every time four valves switch at once. What do you suspect? ¦ PLC:n startar om varje gång fyra ventiler slår samtidigt. Vad misstänker du?
+- The program ¦ Programmet
++ The supply is too small, so the voltage dips ¦ Aggregatet är för litet, så spänningen dyker
+= Measure the 24 V while it happens. Many large plants have a separate supply for the valves. ¦ Mät 24 V medan det händer. Många stora anläggningar har ett eget aggregat till ventilerna.
+## terminals-and-wires | Terminals and wires ¦ Plintar och ledare
+A **terminal** is a meeting place between the cabinet and the outside. Fine-stranded wires get a **ferrule** at the end so that no strands stick out. ¦ En **plint** är en mötesplats mellan skåpet och världen utanför. Fåtrådiga ledare får en **ändhylsa** så att inga trådar sticker ut.
+| Colour (common in machines, EN 60204-1) | Used for | ¦ | Färg (vanligt i maskiner, EN 60204-1) | Används till |
+| Black | power circuits | ¦ | Svart | kraftkretsar |
+| Red | AC control circuits | ¦ | Röd | styrkretsar med växelström |
+| Blue | DC control circuits | ¦ | Blå | styrkretsar med likström |
+| Orange | live even when the main switch is off | ¦ | Orange | strömförande även när huvudbrytaren är av |
+~~~order Connect a wire properly. ¦ Anslut en ledare ordentligt.
+Cut to the right length ¦ Klipp i rätt längd
+Strip the insulation ¦ Skala av isoleringen
+Press on a ferrule with the right tool ¦ Pressa på en ändhylsa med rätt verktyg
+Push it into the terminal and tighten ¦ Stick in den i plinten och dra åt
+Pull lightly to check ¦ Dra lätt för att kontrollera
+~~~
+? What is a common cause of faults that come and go? ¦ Vad är en vanlig orsak till fel som kommer och går?
++ A loose wire ¦ En lös ledare
+- Too many colours ¦ För många färger
+= Vibration does the rest. That is why you pull at every wire once. ¦ Vibrationer gör resten. Därför drar man i varje ledare en gång.
+## buttons-and-lamps | Colours of buttons and lamps ¦ Färger på knappar och lampor
+| Colour | Lamp | Button | ¦ | Färg | Lampa | Knapp |
+| Red | danger, act at once | emergency stop | ¦ | Röd | fara, agera genast | nödstopp |
+| Yellow | something is not normal | clear something abnormal | ¦ | Gul | något är inte normalt | åtgärda något onormalt |
+| Green | normal | start | ¦ | Grön | normalt | start |
+| Blue | somebody must do something | reset | ¦ | Blå | någon måste göra något | återställ |
+| White | information | start or stop | ¦ | Vit | information | start eller stopp |
+~~~sort Red | Yellow | Green | Blue ¦ Röd | Gul | Grön | Blå
+Lamp: the machine runs as it should ¦ Lampa: maskinen går som den ska = 3
+Lamp: press reset to go on ¦ Lampa: tryck återställ för att gå vidare = 4
+Lamp: the glue is running out ¦ Lampa: limmet håller på att ta slut = 2
+Lamp: over-temperature, stopped ¦ Lampa: övertemperatur, stoppad = 1
+~~~
+? About one man in twelve has difficulty telling red from green. What do you do about it? ¦ Ungefär en man av tolv har svårt att skilja rött från grönt. Vad gör du åt det?
++ Also use position, text or a symbol ¦ Använder också plats, text eller symbol
+- Make the lamps larger ¦ Gör lamporna större
+= Never let the colour be the only information. ¦ Låt aldrig färgen vara den enda informationen.
+## emergency-stop-basics | The red mushroom ¦ Den röda svampen
+An emergency stop is a red button on a yellow background. It **latches** when it is pressed and must be turned or pulled to be released. It has NC contacts, usually two channels, that go to a **safety relay** or a safety PLC, never just to an ordinary input. ¦ Ett nödstopp är en röd knapp på gul bakgrund. Den **låser** när den trycks in och måste vridas eller dras ut för att släppa. Den har NC-kontakter, oftast två kanaler, som går till ett **säkerhetsrelä** eller en säkerhets-PLC, aldrig bara till en vanlig ingång.
+~~~sort Right | Wrong ¦ Rätt | Fel
+The machine starts when the button is pulled out ¦ Maskinen startar när knappen dras ut = 2
+The button can be reached from every workplace ¦ Knappen nås från varje arbetsplats = 1
+The button is used to stop for lunch ¦ Knappen används för att stoppa till lunch = 2
+It is tested regularly and written down ¦ Den provas regelbundet och det skrivs upp = 1
+~~~
+? Why two channels? ¦ Varför två kanaler?
+- One is for the night shift ¦ En är för nattskiftet
++ If one contact sticks, the other still stops, and the relay notices the difference ¦ Om en kontakt fastnar stoppar den andra ändå, och reläet märker skillnaden
+= One fault must not take away the protection. ¦ Ett enda fel får inte ta bort skyddet.
+## symbols-in-schematics | Learn ten symbols ¦ Lär dig tio symboler
+Every part in a schematic has a letter. The most common (IEC 81346): ¦ Varje del i ett schema har en bokstav. De vanligaste (IEC 81346):
+| Letter | Part | ¦ | Bokstav | Del |
+| F | fuse, breaker, protection | ¦ | F | säkring, brytare, skydd |
+| Q | contactor, main switch (older drawings: K for contactors) | ¦ | Q | kontaktor, huvudbrytare (äldre ritningar: K för kontaktorer) |
+| K | relay, PLC, processing | ¦ | K | relä, PLC, bearbetning |
+| M | motor | ¦ | M | motor |
+| B | sensor | ¦ | B | givare |
+| S | button, selector | ¦ | S | knapp, omkopplare |
+| P | lamp, display | ¦ | P | lampa, display |
+| X | terminal, plug | ¦ | X | plint, kontakt |
+| T | power supply, drive, transformer | ¦ | T | nätaggregat, omriktare, transformator |
+~~~fill Which letter? ¦ Vilken bokstav?
+Motor = M
+Photocell ¦ Fotocell = B
+Start button ¦ Startknapp = S
+Terminal ¦ Plint = X
+Circuit breaker ¦ Dvärgbrytare = F
+~~~
+? You see -B4 on a drawing. What is it? ¦ Du ser -B4 på en ritning. Vad är det?
++ Sensor number 4 ¦ Givare nummer 4
+- Battery number 4 ¦ Batteri nummer 4
+= The minus sign means that it is the designation of a part. ¦ Minustecknet betyder att det är beteckningen på en komponent.
+## cross-references | Find your way in the drawing ¦ Hitta i ritningen
+A contactor has its coil on one page and its contacts on others. The number under the coil, for example **3.5**, means page 3, column 5. ¦ En kontaktor har sin spole på en sida och sina kontakter på andra. Talet under spolen, till exempel **3.5**, betyder sida 3, kolumn 5.
+~~~order Motor M2 does not start. Follow the drawing backwards. ¦ Motor M2 startar inte. Följ ritningen baklänges.
+Find M2 on the power pages ¦ Hitta M2 på kraftsidorna
+Read which contactor feeds it ¦ Läs vilken kontaktor som matar den
+Go to the page with the contactor's coil ¦ Gå till sidan med kontaktorns spole
+See which PLC output drives the coil ¦ Se vilken PLC-utgång som driver spolen
+Look at the lamp on that output ¦ Titta på lampan på den utgången
+~~~
+? The drawing does not agree with the cabinet. What do you do when you are done? ¦ Ritningen stämmer inte med skåpet. Vad gör du när du är klar?
+- Nothing ¦ Ingenting
++ Mark it in red and get the drawing corrected ¦ Markerar med rött och ser till att ritningen rättas
+= The next person looks at it at night, perhaps it is you. ¦ Nästa person tittar på den på natten, kanske är det du.
+## plc-hardware | The parts of a PLC ¦ PLC:ns delar
+| Part | Task | ¦ | Del | Uppgift |
+| CPU | runs the program | ¦ | CPU | kör programmet |
+| Digital inputs, DI | read 24 V or 0 V | ¦ | Digitala ingångar, DI | läser 24 V eller 0 V |
+| Digital outputs, DO | switch 24 V to valves and contactors | ¦ | Digitala utgångar, DO | kopplar 24 V till ventiler och kontaktorer |
+| Analogue inputs, AI | read for example 4–20 mA | ¦ | Analoga ingångar, AI | läser till exempel 4–20 mA |
+| Analogue outputs, AO | give for example 0–10 V | ¦ | Analoga utgångar, AO | ger till exempel 0–10 V |
+~~~sort DI | DO | AI | AO
+Temperature from a transmitter ¦ Temperatur från en transmitter = 3
+Photocell ¦ Fotocell = 1
+Speed setting to a drive, 0–10 V ¦ Varvtalsbörvärde till en omriktare, 0–10 V = 4
+Signal lamp ¦ Signallampa = 2
+~~~
+? The lamp on the input card is lit but the program says FALSE. What do you suspect? ¦ Lampan på ingångskortet lyser men programmet säger FALSE. Vad misstänker du?
++ The variable is linked to another channel ¦ Variabeln är kopplad till en annan kanal
+- The sensor is broken ¦ Givaren är trasig
+= The lamp shows that the signal has arrived. The fault is behind it. ¦ Lampan visar att signalen har kommit fram. Felet ligger bakom den.
+## cables-and-screens | Cables that do not disturb ¦ Kablar som inte stör
+A motor cable from a drive sends out disturbances like a radio transmitter. Keep it away from signal cables, at least 20 cm or in a duct of its own, and cross at right angles. Use screened cable for analogue signals and motors with drives. ¦ En motorkabel från en omriktare skickar ut störningar som en radiosändare. Håll den borta från signalkablar, minst 20 cm eller i en egen kanal, och korsa i rät vinkel. Använd skärmad kabel till analoga signaler och till motorer med omriktare.
+~~~sort Same duct is fine | Keep apart ¦ Samma kanal går bra | Håll isär
+Two photocell cables ¦ Två fotocellskablar = 1
+Motor cable from a drive and a 4–20 mA cable ¦ Motorkabel från en omriktare och en 4–20 mA-kabel = 2
+Buttons and signal lamps, 24 V ¦ Knappar och signallampor, 24 V = 1
+Network cable and 400 V to a welding machine ¦ Nätverkskabel och 400 V till en svets = 2
+~~~
+? A temperature jumps up and down, but only when the fan runs. What is it? ¦ En temperatur hoppar upp och ner, men bara när fläkten går. Vad är det?
+- The weather ¦ Vädret
++ Disturbance from the fan's drive ¦ Störning från fläktens omriktare
+= "Only when..." is the most useful clue you can get. ¦ "Bara när..." är den mest användbara ledtråd du kan få.
+## protection-class-ip | What does IP65 mean? ¦ Vad betyder IP65?
+The first digit is dust and fingers (0–6), the second is water (0–9). ¦ Första siffran är damm och fingrar (0–6), andra är vatten (0–9).
+| Class | Means | Suits | ¦ | Klass | Betyder | Passar |
+| IP20 | fingers cannot get in, no water | in a cabinet | ¦ | IP20 | fingrar kommer inte in, inget vatten | i skåp |
+| IP54 | dust and splashes | in a workshop | ¦ | IP54 | damm och stänk | i verkstad |
+| IP65 | dust-tight, water jets | on the machine | ¦ | IP65 | dammtätt, vattenstrålar | på maskinen |
+| IP67 | under water for 30 minutes | sensors in wet places | ¦ | IP67 | under vatten i 30 minuter | givare på våta ställen |
+| IP69 | hot high-pressure washing | food industry | ¦ | IP69 | het högtryckstvätt | livsmedel |
+~~~sort IP20 | IP54 | IP69
+Relay on a rail in a cabinet ¦ Relä på en skena i ett skåp = 1
+Sensor in a dairy that is washed every night ¦ Givare i ett mejeri som tvättas varje natt = 3
+Button box in a dry workshop ¦ Knapplåda i en torr verkstad = 2
+~~~
+? A cabinet of class IP65 gets an extra hole for a cable, without a gland. Which class is it now? ¦ Ett skåp i klass IP65 får ett extra hål för en kabel, utan genomföring. Vilken klass har det nu?
++ In practice none ¦ I praktiken ingen
+- Still IP65 ¦ Fortfarande IP65
+= The class applies to the whole, and a chain is as strong as its weakest link. ¦ Klassen gäller helheten, och en kedja är så stark som sin svagaste länk.
+## label-everything | Mark everything ¦ Märk allt
+A cable without a number costs ten minutes every time someone needs it. Mark both ends with the same text, and use exactly the text in the drawing. ¦ En kabel utan nummer kostar tio minuter varje gång någon behöver den. Märk båda ändarna med samma text, och använd exakt texten i ritningen.
+~~~calc
+A cabinet has 180 wires. Marking takes 20 seconds per wire. Time? ¦ Ett skåp har 180 ledare. Märkningen tar 20 sekunder per ledare. Tid? = 60 ± 0.5 min
+Unmarked wires cost 10 minutes per search, 30 searches in ten years. Time? ¦ Omärkta ledare kostar 10 minuter per sökning, 30 sökningar på tio år. Tid? = 300 ± 1 min
+~~~
+? Where does the mark sit? ¦ Var ska märkningen sitta?
+- In the middle of the cable ¦ Mitt på kabeln
++ At both ends, readable without loosening anything ¦ I båda ändar, läsbar utan att lossa något
+= Turn it so that it can be read from the front of the cabinet. ¦ Vrid den så att den går att läsa från skåpets framsida.
+## read-a-datasheet | Read a data sheet ¦ Läs ett datablad
+Look for five things first: **supply voltage**, **current**, **type of output**, **temperature range** and **dimensions**. The rest you read when you have chosen. ¦ Leta efter fem saker först: **matningsspänning**, **ström**, **typ av utgång**, **temperaturområde** och **mått**. Resten läser du när du har valt.
+"10–30 V DC, PNP NO, max 200 mA, −25…70 °C, M12, sensing range 4 mm" ¦ "10–30 V DC, PNP NO, max 200 mA, −25…70 °C, M12, avkänning 4 mm"
+~~~fill Read the line above. Numbers only. ¦ Läs raden ovanför. Bara siffror.
+Highest supply voltage in V ¦ Högsta matningsspänning i V = 30
+Most current on the output in mA ¦ Mest ström på utgången i mA = 200
+Sensing range in mm ¦ Avkänningsavstånd i mm = 4
+~~~
+? May this sensor drive a valve of 0.25 A directly? ¦ Får den här givaren driva en ventil på 0,25 A direkt?
+- Yes ¦ Ja
++ No, 250 mA is more than 200 mA ¦ Nej, 250 mA är mer än 200 mA
+= Besides, valves should be controlled by the PLC, not by a sensor. ¦ Dessutom ska ventiler styras av PLC:n, inte av en givare.

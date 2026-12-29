@@ -1,0 +1,342 @@
++++ Connected plants ¦ Uppkopplade anläggningar
+## iiot-why | Why connect machines? ¦ Varför koppla upp maskiner?
+~~~sort Good reason | Weak reason ¦ Bra skäl | Svagt skäl
+See which line consumes most at night ¦ Se vilken linje som drar mest på natten = 1
+Warn before a bearing breaks ¦ Varna innan ett lager går sönder = 1
+Everybody else does it ¦ Alla andra gör det = 2
+Compare the same machine in three factories ¦ Jämföra samma maskin i tre fabriker = 1
+~~~
+~~~do Write a small plan ¦ Skriv en liten plan
+- One question that costs money today ¦ En fråga som kostar pengar i dag
+- Which five values could answer it ¦ Vilka fem värden som kan besvara den
+- Who should do something when the answer comes ¦ Vem som ska göra något när svaret kommer
+~~~
+? A pilot collects 3000 signals and no one uses them. What was missing? ¦ Ett pilotprojekt samlar 3000 signaler och ingen använder dem. Vad saknades?
+- More signals ¦ Fler signaler
++ A question and a person ¦ En fråga och en person
+= Begin with five values, not five thousand. ¦ Börja med fem värden, inte fem tusen.
+## mqtt-basics | MQTT: a notice board ¦ MQTT: en anslagstavla
+The machine **publishes** to a topic, others **subscribe**. In the middle is a **broker**. The machine does not need to know who is reading. ¦ Maskinen **publicerar** på ett ämne, andra **prenumererar**. I mitten finns en **broker**. Maskinen behöver inte veta vem som läser.
+| Sign | Means | ¦ | Tecken | Betyder |
+| + | exactly one level | ¦ | + | exakt en nivå |
+| # | everything below | ¦ | # | allt nedanför |
+~~~py Write `matches(pattern, topic)`. ¦ Skriv `matches(pattern, topic)`.
+def matches(pattern, topic):
+    return pattern == topic
+
+print(matches("gbg/+/temp", "gbg/line1/temp"))
+--- check
+EQ('matches("gbg/+/temp", "gbg/line1/temp")', True)
+EQ('matches("gbg/+/temp", "gbg/line1/m2/temp")', False)
+EQ('matches("gbg/#", "gbg/line1/m2/temp")', True)
+EQ('matches("gbg/line1", "gbg/line2")', False)
+EQ('matches("gbg/line1/temp", "gbg/line1")', False)
+--- solution
+def matches(pattern, topic):
+    p, t = pattern.split("/"), topic.split("/")
+    for i, part in enumerate(p):
+        if part == "#":
+            return True
+        if i >= len(t) or part not in ("+", t[i]):
+            return False
+    return len(p) == len(t)
+
+print(matches("gbg/+/temp", "gbg/line1/temp"))
+~~~
+? What is a "last will"? ¦ Vad är ett "last will"?
++ A message the broker sends if the machine disappears ¦ Ett meddelande som brokern skickar om maskinen försvinner
+- The last line of the code ¦ Kodens sista rad
+= Then others know that it is quiet because it is dead. ¦ Då vet andra att det är tyst för att den är död.
+## mqtt-qos | Once, at least once, exactly once ¦ En gång, minst en gång, exakt en gång
+~~~sort QoS 0 | QoS 1 | QoS 2
+Temperature every second, one missing does no harm ¦ Temperatur varje sekund, en borttappad gör inget = 1
+Alarm that must arrive, a double does no harm ¦ Larm som måste fram, en dubblett gör inget = 2
+An amount to be added exactly once ¦ En mängd som ska läggas till exakt en gång = 3
+~~~
+~~~py With QoS 1 doubles may come. Write `total(messages)`, where each message is (id, amount): count every id once. ¦ Med QoS 1 kan dubbletter komma. Skriv `total(messages)`, där varje meddelande är (id, mängd): räkna varje id en gång.
+def total(messages):
+    return sum(a for _, a in messages)
+
+print(total([(1, 10), (2, 5), (2, 5), (3, 1)]))
+--- check
+EQ('total([(1, 10), (2, 5), (2, 5), (3, 1)])', 16)
+EQ('total([])', 0)
+--- solution
+def total(messages):
+    return sum(dict(messages).values())
+
+print(total([(1, 10), (2, 5), (2, 5), (3, 1)]))
+~~~
+? Why not always QoS 2? ¦ Varför inte alltid QoS 2?
+- It is forbidden ¦ Det är förbjudet
++ Four messages instead of one, and slower ¦ Fyra meddelanden i stället för ett, och långsammare
+= A message that can be repeated without harm is the simplest solution. ¦ Ett meddelande som tål att upprepas är den enklaste lösningen.
+## opcua-model | OPC UA: data with meaning ¦ OPC UA: data med mening
+~~~sort Modbus | OPC UA
+Register 40012 = 231 = 1
+`Pump1.Speed = 23.1`, unit rpm, quality good ¦ `Pump1.Speed = 23.1`, enhet varv/min, kvalitet god = 2
+No protection in itself ¦ Inget skydd i sig = 1
+Certificates and encryption built in ¦ Certifikat och kryptering inbyggt = 2
+~~~
+~~~order Connect a client safely ¦ Anslut en klient säkert
+The client sends its certificate ¦ Klienten skickar sitt certifikat
+An administrator approves it in the server ¦ En administratör godkänner det i servern
+The connection is encrypted and signed ¦ Förbindelsen krypteras och signeras
+The user logs in ¦ Användaren loggar in
+The client browses and subscribes to values ¦ Klienten bläddrar och prenumererar på värden
+~~~
+? "Security: None" makes everything work at once. What do you do? ¦ "Security: None" gör att allt fungerar direkt. Vad gör du?
+- Leave it like that ¦ Låter det vara så
++ Use it only to test, then switch on signing and encryption ¦ Använder det bara för att testa, slår sedan på signering och kryptering
+= Temporary settings have a habit of staying for ten years. ¦ Tillfälliga inställningar har en vana att stanna i tio år.
+## edge-computing | Think near the machine ¦ Tänk nära maskinen
+~~~calc Vibration: 20 000 samples/s of 2 bytes. ¦ Vibration: 20 000 prover/s på 2 byte.
+MB per hour to the cloud if everything is sent ¦ MB per timme till molnet om allt skickas = 144 ± 0 MB
+Send instead 10 characteristic values of 4 bytes per minute. Bytes per hour? ¦ Skicka i stället 10 nyckelvärden på 4 byte per minut. Byte per timme? = 2400 ± 0
+~~~
+~~~sort Near the machine | In the cloud ¦ Nära maskinen | I molnet
+Stop within 10 ms ¦ Stoppa inom 10 ms = 1
+Compare 40 machines over a year ¦ Jämföra 40 maskiner över ett år = 2
+Clean and compress raw data ¦ Rensa och komprimera rådata = 1
+Train a model ¦ Träna en modell = 2
+~~~
+? The internet is down for a day. What must still work? ¦ Internet är nere ett dygn. Vad måste ändå fungera?
++ Production, and the data is sent afterwards ¦ Produktionen, och datan skickas i efterhand
+- Nothing ¦ Inget
+= Never build a machine that needs the cloud to run. ¦ Bygg aldrig en maskin som behöver molnet för att gå.
+## time-series-data | Data with time ¦ Data med tid
+~~~py Raw data (second, value) becomes averages per minute: `{minute: average}`, with one decimal. ¦ Rådata (sekund, värde) blir medelvärden per minut: `{minut: medel}`, med en decimal.
+def per_minute(rows):
+    return {}
+
+print(per_minute([(0, 10), (30, 20), (65, 5)]))
+--- check
+EQ('per_minute([(0, 10), (30, 20), (65, 5)])', {0: 15.0, 1: 5.0})
+EQ('per_minute([])', {})
+--- solution
+def per_minute(rows):
+    groups = {}
+    for second, value in rows:
+        groups.setdefault(second // 60, []).append(value)
+    return {m: round(sum(v) / len(v), 1) for m, v in groups.items()}
+
+print(per_minute([(0, 10), (30, 20), (65, 5)]))
+~~~
+~~~calc
+1 s data for 30 days, then 1 min averages. How many times fewer rows after that? ¦ 1 s-data i 30 dagar, därefter medel per 1 min. Hur många gånger färre rader sedan? = 60 ± 0
+~~~
+? What disappears in an average? ¦ Vad försvinner i ett medelvärde?
+- Nothing ¦ Inget
++ The peaks. Store min and max too ¦ Topparna. Spara även min och max
+= A pressure shock of 0.1 s is invisible in the average of a minute. ¦ En tryckstöt på 0,1 s är osynlig i minutens medel.
+## oee-automatic | OEE from the machine's own signals ¦ OEE ur maskinens egna signaler
+~~~st Measure running time and planned time in seconds, and count good and all. `rOEE` = (running/planned) × (all × ideal / running) × (good/all) in %. Ideal cycle 1 s. ¦ Mät gångtid och planerad tid i sekunder, och räkna bra och alla. `rOEE` = (gångtid/planerad) × (alla × ideal / gångtid) × (bra/alla) i %. Ideal cykel 1 s.
+@in xPlanned BOOL | planned time ¦ planerad tid
+@in xPart BOOL | a part ¦ en detalj
+@in xBad BOOL | the part is bad ¦ detaljen är dålig
+@out nAll INT | all ¦ alla
+@out nGood INT | good ¦ bra
+@out rOEE REAL | %
+@goal 2 good in 4 s is 50 % ¦ 2 bra på 4 s är 50 % :: xPlanned:=1 1s xPart:=1 20ms xPart:=0 1s xPart:=1 20ms xPart:=0 1.96s rOEE>49 rOEE<51
+@goal One bad halves it ¦ En dålig halverar :: xPlanned:=1 1s xPart:=1 20ms xPart:=0 1s xBad:=1 xPart:=1 20ms xPart:=0 xBad:=0 1.96s nAll=2 nGood=1 rOEE>24 rOEE<26
+@goal Unplanned time does not count ¦ Oplanerad tid räknas inte :: 5s rOEE=0
+VAR
+  rPlan : REAL;
+  fbP : R_TRIG;
+END_VAR
+IF xPlanned THEN rPlan := rPlan + 0.01; END_IF
+fbP(CLK := xPart);
+--- solution
+VAR
+  rPlan : REAL;
+  fbP : R_TRIG;
+END_VAR
+IF xPlanned THEN rPlan := rPlan + 0.01; END_IF
+fbP(CLK := xPart);
+IF fbP.Q THEN
+  nAll := nAll + 1;
+  IF NOT xBad THEN nGood := nGood + 1; END_IF
+END_IF
+// the running time cancels out ¦ gångtiden förkortas bort
+IF rPlan > 0.0 THEN
+  rOEE := INT_TO_REAL(nGood) * 1.0 / rPlan * 100.0;
+END_IF
+~~~
+? The formula became short. What is OEE really? ¦ Formeln blev kort. Vad är OEE egentligen?
++ Good parts made compared with how many there could have been ¦ Bra detaljer jämfört med hur många det kunde ha blivit
+- A secret ¦ En hemlighet
+= The three parts are still needed: they tell **where** the loss is. ¦ De tre delarna behövs ändå: de säger **var** förlusten finns.
+## condition-monitoring | Hear it before it breaks ¦ Hör det innan det går sönder
+~~~sort Vibration | Temperature | Current ¦ Vibration | Temperatur | Ström
+Bearing damage at an early stage ¦ Lagerskada i tidigt skede = 1
+Loose terminal in the cabinet ¦ Lös plint i skåpet = 2
+Conveyor that has become heavy ¦ Transportör som blivit tung = 3
+Imbalance in a fan ¦ Obalans i en fläkt = 1
+~~~
+~~~py RMS is a common measure. Write `rms(values)`: the root of the average of the squares, 2 decimals. ¦ RMS är ett vanligt mått. Skriv `rms(values)`: roten ur medelvärdet av kvadraterna, 2 decimaler.
+from math import sqrt
+
+def rms(values):
+    return sum(values) / len(values)
+
+print(rms([3, -3, 3, -3]))
+--- check
+EQ('rms([3, -3, 3, -3])', 3.0)
+EQ('rms([1, 2, 3])', 2.16)
+--- solution
+from math import sqrt
+
+def rms(values):
+    return round(sqrt(sum(v * v for v in values) / len(values)), 2)
+
+print(rms([3, -3, 3, -3]))
+~~~
+? Why does an ordinary average not work for vibration? ¦ Varför fungerar inte ett vanligt medelvärde för vibration?
+- It is too slow ¦ Det är för långsamt
++ Plus and minus take each other out: 0 ¦ Plus och minus tar ut varandra: 0
+= RMS counts the energy, whichever the direction. ¦ RMS räknar energin, oavsett riktning.
+## anomaly-detection | What is not normal? ¦ Vad är inte normalt?
+~~~py Write `odd(values, limit)`: the positions where a value lies more than `limit` standard deviations from the average. ¦ Skriv `odd(values, limit)`: platserna där ett värde ligger mer än `limit` standardavvikelser från medelvärdet.
+from statistics import mean, pstdev
+
+def odd(values, limit):
+    return []
+
+data = [10, 11, 10, 9, 10, 25, 10, 11, 9, 10]
+print(odd(data, 2))
+--- check
+EQ('odd([10, 11, 10, 9, 10, 25, 10, 11, 9, 10], 2)', [5])
+EQ('odd([5, 5, 5], 2)', [])
+--- solution
+from statistics import mean, pstdev
+
+def odd(values, limit):
+    m, s = mean(values), pstdev(values)
+    return [i for i, v in enumerate(values) if s and abs(v - m) > limit * s]
+
+data = [10, 11, 10, 9, 10, 25, 10, 11, 9, 10]
+print(odd(data, 2))
+~~~
+? The method warns every Monday morning. Why? ¦ Metoden varnar varje måndagsmorgon. Varför?
++ A cold start is normal then. Compare like with like ¦ Kallstart är normalt då. Jämför lika med lika
+- Mondays are dangerous ¦ Måndagar är farliga
+= The same speed, product and temperature, otherwise you compare apples and pears. ¦ Samma fart, produkt och temperatur, annars jämför du äpplen och päron.
+## remaining-life | How long will it last? ¦ Hur länge håller det?
+~~~py The vibration rises in a straight line. Write `days_left(days, values, limit)` from the first and the last point: days from the last measurement until the limit. `None` if it is not rising. ¦ Vibrationen stiger rakt. Skriv `days_left(days, values, limit)` ur första och sista punkten: dagar från sista mätningen till gränsen. `None` om den inte stiger.
+def days_left(days, values, limit):
+    return 0
+
+print(days_left([0, 10, 20], [2.0, 2.6, 3.0], 4.5))
+--- check
+EQ('round(days_left([0, 10, 20], [2.0, 2.6, 3.0], 4.5))', 30)
+EQ('days_left([0, 10], [3.0, 3.0], 4.5)', None)
+--- solution
+def days_left(days, values, limit):
+    slope = (values[-1] - values[0]) / (days[-1] - days[0])
+    if slope <= 0:
+        return None
+    return (limit - values[-1]) / slope
+
+print(days_left([0, 10, 20], [2.0, 2.6, 3.0], 4.5))
+~~~
+? The answer is 30 days. When do you change the bearing? ¦ Svaret är 30 dagar. När byter du lagret?
+- In 30 days exactly ¦ Om exakt 30 dagar
++ At the next planned stop well before that ¦ Vid nästa planerade stopp i god tid före
+= Damage often grows faster towards the end. ¦ Skador växer ofta snabbare mot slutet.
+## digital-twin | A twin in the computer ¦ En tvilling i datorn
+~~~sort Drawing | Simulation | Digital twin ¦ Ritning | Simulering | Digital tvilling
+Shows what it looks like ¦ Visar hur det ser ut = 1
+Shows what would happen if ¦ Visar vad som skulle hända om = 2
+Is fed with live data and follows its own machine ¦ Matas med livedata och följer sin egen maskin = 3
+~~~
+~~~st The twin calculates what the tank ought to be: `rModel` follows from the flows. When it differs more than 5 from the real level for 3 s: leak or sensor fault. ¦ Tvillingen räknar ut vad tanken borde vara: `rModel` följer av flödena. När den skiljer mer än 5 från verklig nivå i 3 s: läcka eller givarfel.
+@in rIn REAL 10 | inflow % per s ¦ inflöde % per s
+@in rOut REAL 10 | outflow % per s ¦ utflöde % per s
+@in rReal REAL 50 | measured level ¦ uppmätt nivå
+@out rModel REAL 50 | calculated level ¦ beräknad nivå
+@out xDeviation BOOL | deviation ¦ avvikelse
+@sim rLeak REAL
+@plant rReal := rReal + (rIn - rOut - rLeak) * 0.01;
+@goal No leak ¦ Ingen läcka :: 10s xDeviation=0
+@goal A leak of 2 % per second ¦ En läcka på 2 % per sekund :: rLeak:=2 7s xDeviation=1
+@goal Follows ordinary changes ¦ Följer vanliga ändringar :: rIn:=14 5s rModel>69 rModel<71 xDeviation=0
+xDeviation := ABS(rReal - 50.0) > 5.0;
+--- solution
+VAR
+  fbDev : TON;
+END_VAR
+rModel := rModel + (rIn - rOut) * 0.01;
+fbDev(IN := ABS(rReal - rModel) > 5.0, PT := T#3s);
+xDeviation := fbDev.Q;
+~~~
+? Flow meters have small errors. What happens to the model in a week? ¦ Flödesmätare har små fel. Vad händer med modellen på en vecka?
++ It drifts away and must be corrected now and then towards reality ¦ Den driver iväg och måste rättas mot verkligheten då och då
+- It gets better ¦ Den blir bättre
+= Let the model slowly follow, but give an alarm if the correction becomes large. ¦ Låt modellen följa sakta, men larma om rättningen blir stor.
+## erp-integration | All the way to the office ¦ Hela vägen till kontoret
+~~~order An order's journey ¦ En orders resa
+The customer orders ¦ Kunden beställer
+ERP makes a production order ¦ ERP gör en tillverkningsorder
+MES chooses line and time ¦ MES väljer linje och tid
+The PLC gets recipe and number ¦ PLC:n får recept och antal
+The PLC reports good and bad ¦ PLC:n rapporterar bra och dåliga
+MES reports finished ¦ MES rapporterar klart
+ERP updates stock and invoices ¦ ERP uppdaterar lager och fakturerar
+~~~
+~~~py A message may come twice. Write `book(stock, message, seen)`: add `amount` only if `id` is not in `seen`. Give the new stock. ¦ Ett meddelande kan komma två gånger. Skriv `book(stock, message, seen)`: lägg till `amount` bara om `id` inte finns i `seen`. Ge nytt lager.
+def book(stock, message, seen):
+    return stock + message["amount"]
+
+seen = set()
+--- check
+seen = set()
+s = book(100, {"id": "a1", "amount": 50}, seen)
+EQ('s', 150)
+s = book(s, {"id": "a1", "amount": 50}, seen)
+EQ('s', 150)
+s = book(s, {"id": "a2", "amount": 5}, seen)
+EQ('s', 155)
+--- solution
+def book(stock, message, seen):
+    if message["id"] in seen:
+        return stock
+    seen.add(message["id"])
+    return stock + message["amount"]
+
+seen = set()
+~~~
+? The PLC says 1000 pieces and the warehouse 996. Who is right? ¦ PLC:n säger 1000 stycken och lagret 996. Vem har rätt?
+- Always the PLC ¦ Alltid PLC:n
++ Look for where 4 can disappear: samples, rejects after the counter, double counting ¦ Leta efter var 4 kan försvinna: prover, kassationer efter räknaren, dubbelräkning
+= Agree on one point where it counts. ¦ Kom överens om en punkt där det räknas.
+## dashboard-for-decisions | A board for decisions ¦ En tavla för beslut
+~~~sort Operator | Shift leader | Site manager ¦ Operatör | Skiftledare | Platschef
+Present speed and next stop ¦ Aktuell fart och nästa stopp = 1
+Which line needs help ¦ Vilken linje behöver hjälp = 2
+Trend for the quarter ¦ Trend för kvartalet = 3
+~~~
+~~~do Draw one ¦ Rita en
+- For one role, with at most five numbers ¦ För en roll, med högst fem siffror
+- Each number with a goal and a colour when it is outside ¦ Varje siffra med ett mål och en färg när den är utanför
+- Write under each: "if this is red I do…" ¦ Skriv under varje: "om den här är röd gör jag…"
+- Remove those where you cannot finish the sentence ¦ Ta bort dem där du inte kan avsluta meningen
+~~~
+? What is the sentence "if red, I do…" for? ¦ Vad är meningen "om röd gör jag…" till för?
++ Finding numbers that nobody can act on ¦ Att hitta siffror som ingen kan agera på
+- Filling space ¦ Att fylla ut
+= A number without action is wallpaper. ¦ En siffra utan handling är en tapet.
+## iiot-mission | Mission: connect ten pumps ¦ Uppdrag: koppla upp tio pumpar
+~~~do Ten pump stations spread over the municipality ¦ Tio pumpstationer utspridda i kommunen
+- Choose values: which, how often, and what is worked out on site ¦ Välj värden: vilka, hur ofta, och vad som räknas ut på plats
+- Write the topics for MQTT ¦ Skriv ämnena för MQTT
+- What happens when the mobile network is down? ¦ Vad händer när mobilnätet är nere?
+- Who may only read, and who may start a pump? ¦ Vem får bara läsa, och vem får starta en pump?
+- Three alarms that go to the person on call, and three that wait until morning ¦ Tre larm som går till jouren, och tre som väntar till morgonen
+~~~
+~~~calc
+12 values of 100 bytes per minute and station. MB per month (30 days) for all ten? ¦ 12 värden på 100 byte per minut och station. MB per månad (30 dagar) för alla tio? = 518.4 ± 1 MB
+~~~
+? What should the station do if it has not heard from the centre for an hour? ¦ Vad ska stationen göra om den inte hört av centralen på en timme?
+- Stop ¦ Stanna
++ Go on pumping by itself ¦ Fortsätta pumpa på egen hand
+= The control is local. The centre watches and helps. ¦ Styrningen är lokal. Centralen tittar på och hjälper.

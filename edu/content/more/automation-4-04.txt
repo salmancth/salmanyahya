@@ -1,0 +1,321 @@
++++ Functional safety ¦ Funktionssäkerhet
+## risk-assessment-steps | Risk assessment ¦ Riskbedömning
+~~~order According to EN ISO 12100 ¦ Enligt EN ISO 12100
+Decide the limits: what the machine is for and who uses it ¦ Bestäm gränserna: vad maskinen är till för och vem som använder den
+Find the hazards, in all phases ¦ Hitta riskkällorna, i alla faser
+Estimate the risk ¦ Uppskatta risken
+Is it acceptable? ¦ Är den godtagbar?
+Reduce it ¦ Minska den
+Look again: did new hazards arise? ¦ Titta igen: uppstod nya risker?
+~~~
+~~~sort 1 Design it away | 2 Protect | 3 Inform ¦ 1 Konstruera bort | 2 Skydda | 3 Informera
+Shorter stroke so that no finger fits ¦ Kortare slag så att inget finger får plats = 1
+Light curtain ¦ Ljusridå = 2
+Warning sign ¦ Varningsskylt = 3
+Lower force ¦ Lägre kraft = 1
+~~~
+? May you begin with step 3? ¦ Får du börja med steg 3?
+- Yes, it is the cheapest ¦ Ja, det är billigast
++ No, the order is binding ¦ Nej, ordningen är tvingande
+= A sign may only tell about what remains. ¦ En skylt får bara berätta om det som är kvar.
+This module gives an orientation. Safety functions in real machines have to be designed and approved by people with the right training. ¦ Den här modulen ger en orientering. Säkerhetsfunktioner i riktiga maskiner ska konstrueras och godkännas av personer med rätt utbildning.
+## performance-level | From risk to PL ¦ Från risk till PL
+EN ISO 13849-1 asks three questions: how serious the injury (S1/S2), how often there (F1/F2), possible to get away (P1/P2)? The answer is PL a to e. ¦ EN ISO 13849-1 ställer tre frågor: hur allvarlig skada (S1/S2), hur ofta där (F1/F2), går det att undvika (P1/P2)? Svaret är PL a till e.
+~~~py Write `plr(s, f, p)`. S1: F1P1 a, F1P2 b, F2P1 b, F2P2 c. S2: F1P1 c, F1P2 d, F2P1 d, F2P2 e. ¦ Skriv `plr(s, f, p)`. S1: F1P1 a, F1P2 b, F2P1 b, F2P2 c. S2: F1P1 c, F1P2 d, F2P1 d, F2P2 e.
+def plr(s, f, p):
+    return "a"
+
+print(plr(2, 1, 2))
+--- check
+EQ('[plr(1, f, p) for f in (1, 2) for p in (1, 2)]', ['a', 'b', 'b', 'c'])
+EQ('[plr(2, f, p) for f in (1, 2) for p in (1, 2)]', ['c', 'd', 'd', 'e'])
+--- solution
+def plr(s, f, p):
+    return "abcde"[(s - 1) * 2 + (f - 1) + (p - 1)]
+
+print(plr(2, 1, 2))
+~~~
+~~~fill Which PLr? ¦ Vilket PLr?
+Amputation possible, there many times an hour, no time to get away ¦ Amputation möjlig, där många gånger i timmen, hinner inte undan = e
+Bruise, seldom there, easy to avoid ¦ Blåmärke, sällan där, lätt att undvika = a
+~~~
+? The stop function must reach PL d. What must reach PL d? ¦ Stoppfunktionen måste nå PL d. Vad måste nå PL d?
++ The whole chain: sensor, logic and what cuts the power ¦ Hela kedjan: givare, logik och det som bryter kraften
+- The button ¦ Knappen
+= A chain is no stronger than its weakest link. ¦ En kedja är inte starkare än sin svagaste länk.
+## categories | One or two channels ¦ En eller två kanaler
+| Category | Idea | ¦ | Kategori | Idé |
+| 1 | proven, good parts | ¦ | 1 | beprövade, bra delar |
+| 2 | is tested regularly | ¦ | 2 | provas regelbundet |
+| 3 | two channels, one fault does not remove the function | ¦ | 3 | två kanaler, ett fel tar inte bort funktionen |
+| 4 | as 3, and faults are detected in time | ¦ | 4 | som 3, och fel upptäcks i tid |
+~~~st Two channels from an emergency stop. Different values for more than 500 ms is a fault: `xSafe` off until **both** have been 0 and `xReset` comes. ¦ Två kanaler från ett nödstopp. Olika värden i mer än 500 ms är fel: `xSafe` av tills **båda** har varit 0 och `xReset` kommer.
+@in xCh1 BOOL 1 | channel 1 ¦ kanal 1
+@in xCh2 BOOL 1 | channel 2 ¦ kanal 2
+@in xReset BOOL | reset ¦ återställ
+@out xSafe BOOL | release ¦ frigivning
+@out xFault BOOL | channel fault ¦ kanalfel
+@goal Needs a reset at start ¦ Kräver återställning vid start :: 50ms xSafe=0 xReset:=1 20ms xReset:=0 20ms xSafe=1
+@goal One channel is enough to stop ¦ En kanal räcker för att stoppa :: xReset:=1 20ms xReset:=0 20ms xCh1:=0 10ms xSafe=0
+@goal A welded contact is detected ¦ En fastsvetsad kontakt upptäcks :: xReset:=1 20ms xReset:=0 20ms xCh1:=0 600ms xFault=1 xCh1:=1 50ms xReset:=1 20ms xSafe=0
+@goal Healthy after both have been 0 ¦ Frisk efter att båda varit 0 :: xCh1:=0 600ms xFault=1 xCh2:=0 50ms xCh1:=1 xCh2:=1 50ms xReset:=1 20ms xReset:=0 xFault=0 xSafe=1
+VAR
+  fbDiff : TON;
+  fbR : R_TRIG;
+END_VAR
+xSafe := xCh1 AND xCh2;
+--- solution
+VAR
+  fbDiff : TON;
+  fbR : R_TRIG;
+END_VAR
+fbR(CLK := xReset);
+fbDiff(IN := xCh1 XOR xCh2, PT := T#500ms);
+IF fbDiff.Q THEN xFault := TRUE; END_IF
+IF NOT xCh1 AND NOT xCh2 THEN xFault := FALSE; END_IF
+IF NOT xCh1 OR NOT xCh2 OR xFault THEN
+  xSafe := FALSE;
+ELSIF fbR.Q THEN
+  xSafe := TRUE;
+END_IF
+~~~
+? May this be used in an ordinary PLC to protect people? ¦ Får det här användas i en vanlig PLC för att skydda människor?
+- Yes, it passes all the goals ¦ Ja, det klarar alla mål
++ No. The logic itself has to be a safety PLC or a safety relay ¦ Nej. Själva logiken måste vara en säkerhets-PLC eller ett säkerhetsrelä
+= You have learnt what the certified block does inside. ¦ Du har lärt dig vad det certifierade blocket gör inuti.
+## safety-distance | Distance to a light curtain ¦ Avstånd till en ljusridå
+S = K × T + C. For a curtain that detects fingers (14–40 mm): K = 2000 mm/s, C = 8 × (d − 14). If S becomes more than 500 mm, count again with K = 1600 (never less than 500). ¦ S = K × T + C. För en ridå som ser fingrar (14–40 mm): K = 2000 mm/s, C = 8 × (d − 14). Blir S över 500 mm, räkna om med K = 1600 (aldrig under 500).
+~~~calc d = 14 mm. Total stopping time T = curtain + logic + machine. ¦ d = 14 mm. Total stopptid T = ridå + logik + maskin.
+T = 0.02 + 0.03 + 0.15 ¦ T = 0,02 + 0,03 + 0,15 = 0.2 ± 0 s
+S = 400 ± 0 mm
+With d = 30 mm. S? ¦ Med d = 30 mm. S? = 528 ± 0 mm
+The same, recalculated with K = 1600 (min. 500) ¦ Samma, omräknat med K = 1600 (minst 500) = 500 ± 0 mm
+~~~
+? The brakes wear and the stopping time becomes 0.3 s. What does that mean? ¦ Bromsarna slits och stopptiden blir 0,3 s. Vad betyder det?
++ The curtain is too close: people reach in before it has stopped ¦ Ridån sitter för nära: man når in innan den har stannat
+- Nothing ¦ Inget
+= That is why the stopping time must be measured regularly. ¦ Därför måste stopptiden mätas regelbundet.
+## muting | Let the pallet through but not people ¦ Släpp igenom pallen men inte människor
+~~~st Muting: A and B must come within 2 s of each other, and then the curtain (`xCurtain` = 1 free) is ignored for at most 5 s or until both have gone. `xRun` = released. ¦ Muting: A och B måste komma inom 2 s från varandra, och sedan ignoreras ridån (`xCurtain` = 1 fri) i högst 5 s eller tills båda är borta. `xRun` = frigiven.
+@in xA BOOL | muting sensor A ¦ mutinggivare A
+@in xB BOOL | muting sensor B ¦ mutinggivare B
+@in xCurtain BOOL 1 | curtain free ¦ ridå fri
+@out xMuted BOOL | muted, lamp ¦ mutad, lampa
+@out xRun BOOL | released ¦ frigiven
+@goal A person: stop ¦ En människa: stopp :: 50ms xRun=1 xCurtain:=0 20ms xRun=0
+@goal The pallet passes ¦ Pallen passerar :: xA:=1 500ms xB:=1 50ms xMuted=1 xCurtain:=0 2s xRun=1
+@goal Only A does not help ¦ Bara A hjälper inte :: xA:=1 500ms xCurtain:=0 20ms xRun=0
+@goal Too far apart ¦ För långt emellan :: xA:=1 3s xB:=1 50ms xMuted=0
+@goal At most 5 s ¦ Högst 5 s :: xA:=1 xB:=1 50ms xCurtain:=0 5.2s xRun=0
+VAR
+  fbApart, fbMax : TON;
+  xSpent : BOOL;
+END_VAR
+xMuted := xA OR xB;
+xRun := xCurtain OR xMuted;
+--- solution
+VAR
+  fbApart, fbMax : TON;
+  xSpent : BOOL;
+END_VAR
+fbApart(IN := xA XOR xB, PT := T#2s);
+IF NOT xA AND NOT xB THEN xSpent := FALSE; END_IF
+IF fbApart.Q AND NOT xMuted THEN xSpent := TRUE; END_IF
+xMuted := xA AND xB AND NOT xSpent;
+fbMax(IN := xMuted, PT := T#5s);
+IF fbMax.Q THEN
+  xSpent := TRUE;
+  xMuted := FALSE;
+END_IF
+xRun := xCurtain OR xMuted;
+~~~
+? How do people cheat a muting function? ¦ Hur lurar folk en mutingfunktion?
+- They cannot ¦ Det går inte
++ By walking in together with the pallet, or taping over a sensor ¦ Genom att gå in tillsammans med pallen, eller tejpa över en givare
+= Design the opening so that there is no room beside the pallet. ¦ Utforma öppningen så att det inte finns plats bredvid pallen.
+## safety-reset | Reset is not start ¦ Återställning är inte start
+~~~order After an emergency stop ¦ Efter ett nödstopp
+Find out why it was pressed ¦ Ta reda på varför det trycktes
+Remove the danger ¦ Ta bort faran
+Release the button ¦ Lossa knappen
+Check that nobody is inside ¦ Kontrollera att ingen är innanför
+Reset, from a place with a view of the whole area ¦ Återställ, från en plats med sikt över hela området
+Start as a separate action ¦ Starta som en egen handling
+~~~
+~~~sort Right | Wrong ¦ Rätt | Fel
+Reset button outside the fence ¦ Återställningsknapp utanför staketet = 1
+Reset button inside the cell ¦ Återställningsknapp inne i cellen = 2
+The machine starts when the gate closes ¦ Maskinen startar när grinden stängs = 2
+Reset on the edge of a pulse (pressed and released) ¦ Återställning på flank (tryckt och släppt) = 1
+~~~
+? Why should a stuck reset button not work? ¦ Varför ska en fastnad återställningsknapp inte fungera?
++ It would reset by itself every time ¦ Den skulle återställa av sig själv varje gång
+- It should ¦ Det ska den
+= So the block wants to see a change, not a level. ¦ Därför vill blocket se en förändring, inte en nivå.
+## guard-locking | Locked guards ¦ Låsta skydd
+~~~st The gate may be unlocked only when the machine stands still. `rSpeed` below 1 for 1 s. `xWish` asks for opening; the machine then gets a stop order. ¦ Grinden får låsas upp först när maskinen står still. `rSpeed` under 1 i 1 s. `xWish` ber om öppning; maskinen får då stopporder.
+@in xWish BOOL | wants to open ¦ vill öppna
+@in rSpeed REAL 100 | speed ¦ varvtal
+@out yRun BOOL | run ¦ kör
+@out yUnlock BOOL | unlock ¦ lås upp
+@plant IF yRun THEN rSpeed := 100.0; ELSE rSpeed := rSpeed * 0.98; END_IF;
+@goal Running and locked ¦ Går och är låst :: 100ms yRun=1 yUnlock=0
+@goal Wish: stop, but still locked ¦ Önskan: stopp, men fortfarande låst :: 100ms xWish:=1 1s yRun=0 yUnlock=0
+@goal Unlocks when it stands still ¦ Låser upp när den står still :: 100ms xWish:=1 5s yUnlock=1
+@goal Never unlocked while it moves ¦ Aldrig upplåst medan den går :: never:yUnlock&yRun 100ms xWish:=1 5s xWish:=0 100ms
+VAR
+  fbStill : TON;
+END_VAR
+yRun := NOT xWish;
+yUnlock := xWish;
+--- solution
+VAR
+  fbStill : TON;
+END_VAR
+yRun := NOT xWish;
+fbStill(IN := rSpeed < 1.0 AND NOT yRun, PT := T#1s);
+yUnlock := xWish AND fbStill.Q;
+~~~
+? When is an interlock without a lock enough? ¦ När räcker en förregling utan låsning?
+- Always ¦ Alltid
++ When the machine stops faster than anyone can reach in ¦ När maskinen stannar snabbare än någon hinner nå in
+= Heavy saw blades and centrifuges need the lock. ¦ Tunga sågklingor och centrifuger behöver låset.
+## sil-basics | SIL in brief ¦ SIL i korthet
+SIL is used in the process industry (IEC 61511) and in IEC 62061 for machines. It says how seldom the protection may fail. ¦ SIL används i processindustrin (IEC 61511) och i IEC 62061 för maskiner. Det säger hur sällan skyddet får svikta.
+| SIL | Probability of failure on demand | ¦ | SIL | Sannolikhet att svikta när det behövs |
+| 1 | 0.1–0.01 | ¦ | 1 | 0,1–0,01 |
+| 2 | 0.01–0.001 | ¦ | 2 | 0,01–0,001 |
+| 3 | 0.001–0.0001 | ¦ | 3 | 0,001–0,0001 |
+~~~calc
+Overfilling once in 5 years without protection. Goal: once in 1000 years. How many times better? ¦ Överfyllning en gång på 5 år utan skydd. Mål: en gång på 1000 år. Hur många gånger bättre? = 200 ± 0
+Average probability = λ × T / 2, with λ = 0.01 per year and a test every 2 years ¦ Medelsannolikhet = λ × T / 2, med λ = 0,01 per år och prov vartannat år = 0.01 ± 0.0001
+~~~
+~~~fill
+200 times better needs which SIL? (a number) ¦ 200 gånger bättre kräver vilket SIL? (en siffra) = 2
+~~~
+? What happens if the yearly test is skipped for five years? ¦ Vad händer om det årliga provet hoppas över i fem år?
++ The probability that a hidden fault is there grows, and SIL no longer applies ¦ Sannolikheten för ett dolt fel växer, och SIL gäller inte längre
+- Nothing ¦ Inget
+= The test is part of the protection. ¦ Provet är en del av skyddet.
+## ce-marking | CE marking a machine ¦ CE-märk en maskin
+~~~order The way there ¦ Vägen dit
+Which rules apply? ¦ Vilka regler gäller?
+Risk assessment ¦ Riskbedömning
+Design according to standards ¦ Konstruera enligt standarder
+Test and verify ¦ Prova och verifiera
+Technical documentation ¦ Teknisk dokumentation
+Instructions in the user's language ¦ Bruksanvisning på användarens språk
+Declaration of conformity ¦ Försäkran om överensstämmelse
+CE mark on the machine ¦ CE-märke på maskinen
+~~~
+The Machinery Regulation (EU) 2023/1230 applies from 20 January 2027 and replaces directive 2006/42/EC. New in it: more about software, cyber security and digital instructions. ¦ Maskinförordningen (EU) 2023/1230 gäller från 20 januari 2027 och ersätter direktiv 2006/42/EG. Nytt i den: mer om programvara, cybersäkerhet och digitala instruktioner.
+? You build three CE-marked machines together into a line. Who is responsible for the whole? ¦ Du bygger ihop tre CE-märkta maskiner till en linje. Vem ansvarar för helheten?
+- Nobody ¦ Ingen
++ The one who puts them together ¦ Den som sätter ihop dem
+= CE + CE + CE is not automatically CE. The interfaces bring new risks. ¦ CE + CE + CE är inte automatiskt CE. Gränssnitten ger nya risker.
+## substantial-modification | When does a change become a new machine? ¦ När blir en ändring en ny maskin?
+~~~sort Probably an ordinary repair | Investigate carefully ¦ Troligen en vanlig reparation | Utred noga
+The same type of motor ¦ Samma typ av motor = 1
+Twice the speed ¦ Dubbla hastigheten = 2
+A robot instead of a person who feeds in ¦ En robot i stället för en människa som matar = 2
+New PLC of the same function, tested ¦ Ny PLC med samma funktion, provad = 1
+~~~
+~~~do Before a rebuild ¦ Före en ombyggnad
+- Read the old risk assessment ¦ Läs den gamla riskbedömningen
+- Write which hazards are new or bigger ¦ Skriv vilka risker som är nya eller större
+- Decide with someone who is responsible for safety, and save the reasoning ¦ Bestäm tillsammans med den som ansvarar för säkerheten, och spara resonemanget
+~~~
+? The one who makes a substantial modification becomes in the eyes of the law... ¦ Den som gör en väsentlig ändring blir i lagens ögon...
++ the manufacturer ¦ tillverkare
+- a customer ¦ kund
+= With all the duties: documentation, declaration and marking. ¦ Med alla skyldigheter: dokumentation, försäkran och märkning.
+## safety-plc-program | Program a safety PLC ¦ Programmera en säkerhets-PLC
+~~~sort Safety program | Ordinary program ¦ Säkerhetsprogram | Vanligt program
+Two-hand block ¦ Tvåhandsblock = 1
+Recipe ¦ Recept = 2
+Monitoring of guard door ¦ Övervakning av skyddsdörr = 1
+Lamp on the panel ¦ Lampa på panelen = 2
+~~~
+~~~order From idea to approved ¦ Från idé till godkänt
+Write the specification of the safety function ¦ Skriv säkerhetsfunktionens specifikation
+Use certified blocks ¦ Använd certifierade block
+Have someone else review ¦ Låt någon annan granska
+Test every function, with faults too ¦ Prova varje funktion, även med fel
+Note the checksum of the program ¦ Notera programmets kontrollsumma
+Protect with a password and write the report ¦ Skydda med lösenord och skriv rapporten
+~~~
+? What is the checksum for? ¦ Vad är kontrollsumman till för?
+- Speed ¦ Fart
++ To show that the running program is the tested one ¦ Att visa att programmet som kör är det som provades
+= Another number: test again. ¦ En annan siffra: prova igen.
+## bypassed-safety | Why do people bypass guards? ¦ Varför förbikopplar folk skydd?
+~~~sort Sign of cheating | Normal ¦ Tecken på fusk | Normalt
+A magnet taped to the switch ¦ En magnet tejpad på brytaren = 1
+A key that always sits in the mode selector ¦ En nyckel som alltid sitter i lägesväljaren = 1
+A gate that is opened 4 times a shift ¦ En grind som öppnas 4 gånger per skift = 2
+A gate that has not opened for a month in a machine that jams daily ¦ En grind som inte öppnats på en månad i en maskin som fastnar dagligen = 1
+~~~
+~~~st Discover it: if the machine has had at least 5 jams since the gate was last opened, something is wrong. ¦ Upptäck det: har maskinen haft minst 5 stopp sedan grinden senast öppnades är något fel.
+@in xJam BOOL | jam ¦ stopp
+@in xGateOpen BOOL | gate open ¦ grind öppen
+@out xSuspicious BOOL | suspicious ¦ misstänkt
+@goal Ordinary use ¦ Vanlig användning :: xJam:=1 20ms xJam:=0 20ms xGateOpen:=1 20ms xGateOpen:=0 20ms xSuspicious=0
+@goal Five jams without the gate ¦ Fem stopp utan grinden :: xJam:=1 20ms xJam:=0 20ms xJam:=1 20ms xJam:=0 20ms xJam:=1 20ms xJam:=0 20ms xJam:=1 20ms xJam:=0 20ms xSuspicious=0 xJam:=1 20ms xSuspicious=1
+@goal The gate clears it ¦ Grinden nollställer :: xJam:=1 20ms xJam:=0 20ms xJam:=1 20ms xJam:=0 20ms xJam:=1 20ms xJam:=0 20ms xGateOpen:=1 20ms xGateOpen:=0 xJam:=1 20ms xJam:=0 20ms xJam:=1 20ms xSuspicious=0
+xSuspicious := xJam;
+--- solution
+VAR
+  fbJ : R_TRIG;
+  n : INT;
+END_VAR
+fbJ(CLK := xJam);
+IF fbJ.Q THEN n := n + 1; END_IF
+IF xGateOpen THEN n := 0; END_IF
+xSuspicious := n >= 5;
+~~~
+? What is the best cure? ¦ Vad är det bästa botemedlet?
++ Remove the reason: make the machine jam less and be easier to clear ¦ Ta bort orsaken: gör att maskinen fastnar mer sällan och är lättare att rensa
+- Bigger signs ¦ Större skyltar
+= Nobody bypasses a guard that is not in the way. ¦ Ingen kopplar förbi ett skydd som inte är i vägen.
+## validate-safety | Prove that it works ¦ Bevisa att det fungerar
+~~~py Write `missing(functions, tests)`: safety functions that lack a test, or have a test without the word "fault" among its kinds. ¦ Skriv `missing(functions, tests)`: säkerhetsfunktioner som saknar test, eller vars test saknar ordet "fault" bland sina sorter.
+functions = ["E-stop", "Gate 1", "Curtain"]
+tests = {"E-stop": ["normal", "fault"], "Gate 1": ["normal"]}
+
+def missing(functions, tests):
+    return []
+
+print(missing(functions, tests))
+--- check
+EQ('missing(["E-stop", "Gate 1", "Curtain"], {"E-stop": ["normal", "fault"], "Gate 1": ["normal"]})', ['Gate 1', 'Curtain'])
+EQ('missing([], {})', [])
+--- solution
+functions = ["E-stop", "Gate 1", "Curtain"]
+tests = {"E-stop": ["normal", "fault"], "Gate 1": ["normal"]}
+
+def missing(functions, tests):
+    return [f for f in functions if "fault" not in tests.get(f, [])]
+
+print(missing(functions, tests))
+~~~
+~~~sort Belongs in the validation | Does not ¦ Hör till valideringen | Hör inte dit
+Pull out one channel and see that it stops ¦ Dra ur en kanal och se att det stannar = 1
+Measure the stopping time ¦ Mät stopptiden = 1
+Count parts per hour ¦ Räkna detaljer per timme = 2
+~~~
+? Who should do the validation? ¦ Vem bör göra valideringen?
+- The one who programmed it, alone ¦ Den som programmerade, ensam
++ Someone who did not design it ¦ Någon som inte konstruerade den
+= You are blind to your own faults. Everyone is. ¦ Man är blind för sina egna fel. Alla är det.
+## safety-mission | Mission: a safe press ¦ Uppdrag: en säker press
+~~~do Small press with manual feeding ¦ Liten press med manuell inmatning
+- List ten hazards, also for cleaning and repair ¦ Lista tio risker, även vid rengöring och reparation
+- Choose PLr for three of them, with the questions S, F and P ¦ Välj PLr för tre av dem, med frågorna S, F och P
+- Suggest measures in the right order: design, protect, inform ¦ Föreslå åtgärder i rätt ordning: konstruera, skydda, informera
+- Work out the distance to a light curtain ¦ Räkna ut avståndet till en ljusridå
+- Write the test for each safety function, including one fault ¦ Skriv provet för varje säkerhetsfunktion, även med ett fel
+~~~
+? Which sentence must you never write in a risk assessment? ¦ Vilken mening ska du aldrig skriva i en riskbedömning?
+- "The hazard is removed by a smaller opening" ¦ "Risken tas bort med en mindre öppning"
++ "The operator must be careful" as the only measure ¦ "Operatören måste vara försiktig" som enda åtgärd
+= People get tired. The machine has to manage that. ¦ Människor blir trötta. Det måste maskinen klara.

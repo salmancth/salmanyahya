@@ -1,0 +1,251 @@
++++ Automation around you ¦ Automation runt omkring dig
+## automation-at-home | Automation at home ¦ Automation hemma
+You do not need a factory to study automation. A washing machine has sensors for water level and temperature, a controller, and actuators: a motor, a heater, a valve and a pump. ¦ Du behöver ingen fabrik för att studera automation. En tvättmaskin har givare för vattennivå och temperatur, en styrning, och ställdon: en motor, ett värmeelement, en ventil och en pump.
+~~~order Put a washing programme in order. ¦ Sätt ett tvättprogram i ordning.
+Lock the door ¦ Lås luckan
+Open the water valve until the level is right ¦ Öppna vattenventilen tills nivån är rätt
+Heat until the temperature is right ¦ Värm tills temperaturen är rätt
+Turn the drum for 40 minutes ¦ Vrid trumman i 40 minuter
+Pump out the water ¦ Pumpa ut vattnet
+Spin, wait for standstill and unlock ¦ Centrifugera, vänta på stillastående och lås upp
+~~~
+~~~do Go on a hunt at home ¦ Gå på jakt hemma
+- Find five things that act by themselves ¦ Hitta fem saker som gör något av sig själva
+- Write down what each one senses ¦ Skriv upp vad var och en känner av
+- Write down what each one moves, heats or lights ¦ Skriv upp vad var och en rör, värmer eller tänder
+~~~
+? Why does the door stay locked for a while after the spin? ¦ Varför är luckan låst en stund efter centrifugeringen?
++ The drum must have stopped before anyone can reach in ¦ Trumman måste ha stannat innan någon kan sträcka in handen
+- The clothes need to rest ¦ Kläderna behöver vila
+= Exactly the same thought is behind the doors of industrial machines. ¦ Precis samma tanke ligger bakom dörrarna på industrimaskiner.
+## from-loom-to-robot | From the loom to the robot ¦ Från vävstolen till roboten
+| Time | What happened | ¦ | Tid | Vad hände |
+| 1804 | Jacquard's loom reads patterns from punched cards | ¦ | 1804 | Jacquards vävstol läser mönster från hålkort |
+| Early 1900s | Relays and electric motors take over from steam and belts | ¦ | Tidigt 1900-tal | Reläer och elmotorer tar över efter ånga och remmar |
+| 1961 | The first industrial robot starts work at General Motors | ¦ | 1961 | Den första industriroboten börjar arbeta på General Motors |
+| Around 1969 | The first PLC replaces walls of relays in the car industry | ¦ | Omkring 1969 | Den första PLC:n ersätter väggar av reläer i bilindustrin |
+| Today | Machines share data with each other and with the office | ¦ | I dag | Maskiner delar data med varandra och med kontoret |
+~~~order From oldest to newest. ¦ Från äldst till nyast.
+Punched cards ¦ Hålkort
+Relays ¦ Reläer
+PLC
+Machines on the network ¦ Maskiner på nätverket
+~~~
+? Why did the car makers want something other than relays? ¦ Varför ville biltillverkarna ha något annat än reläer?
+- Relays were ugly ¦ Reläer var fula
++ Every new car model meant months of rewiring ¦ Varje ny bilmodell innebar månader av omkoppling
+= In a PLC you change the program, not the wires. ¦ I en PLC ändrar du programmet, inte kablarna.
+## why-automate | Why automate? ¦ Varför automatisera?
+There are four good reasons: **safety** (nobody lifts by the hot press), **quality** (the same every time), **pace** and **cost**. There are also bad reasons, such as automating something that should not be done at all. ¦ Det finns fyra goda skäl: **säkerhet** (ingen lyfter vid den heta pressen), **kvalitet** (likadant varje gång), **takt** och **kostnad**. Det finns också dåliga skäl, som att automatisera något som inte borde göras alls.
+~~~sort Automate | Leave to people ¦ Automatisera | Låt människor göra
+Lift 25 kg every ten seconds ¦ Lyfta 25 kg var tionde sekund = 1
+Comfort a worried customer ¦ Trösta en orolig kund = 2
+Read 400 temperatures a minute ¦ Läsa 400 temperaturer i minuten = 1
+Repair a machine that has never failed like this before ¦ Laga en maskin som aldrig har gått sönder så här förut = 2
+Spray paint with solvents ¦ Spruta färg med lösningsmedel = 1
+~~~
+? A process makes too much scrap. What do you do first? ¦ En process ger för mycket kassation. Vad gör du först?
++ Find out why, and improve the process ¦ Ta reda på varför och förbättra processen
+- Automate it as it is ¦ Automatisera den som den är
+= Otherwise you get scrap at a higher speed. ¦ Annars får du kassation i högre fart.
+## payback-time | When does it pay off? ¦ När lönar det sig?
+**Payback time** is the investment divided by what you save each year. ¦ **Återbetalningstid** är investeringen delad med det du sparar varje år.
+~~~calc
+A machine costs 600 000 and saves 200 000 a year. Payback time? ¦ En maskin kostar 600 000 och sparar 200 000 om året. Återbetalningstid? = 3 ± 0.01 {{years¦år}}
+Service costs 50 000 a year of that saving. Payback time now? ¦ Service kostar 50 000 om året av den besparingen. Återbetalningstid nu? = 4 ± 0.01 {{years¦år}}
+~~~
+~~~py Write `payback(cost, saving, service)`. If nothing is saved it should give `None`. ¦ Skriv `payback(cost, saving, service)`. Om inget sparas ska den ge `None`.
+def payback(cost, saving, service):
+    return cost / saving
+
+print(payback(600000, 200000, 50000))
+--- check
+EQ('payback(600000, 200000, 50000)', 4.0)
+EQ('payback(90000, 60000, 0)', 1.5)
+EQ('payback(1000, 50, 50)', None)
+EQ('payback(1000, 50, 80)', None)
+--- solution
+def payback(cost, saving, service):
+    net = saving - service
+    if net <= 0:
+        return None
+    return cost / net
+
+print(payback(600000, 200000, 50000))
+~~~
+? What is easily forgotten in the sum? ¦ Vad glöms lätt i kalkylen?
+- The price of the machine ¦ Priset på maskinen
++ Service, training and stops during installation ¦ Service, utbildning och stopp under installationen
+= Count with the whole life of the machine, not only the purchase. ¦ Räkna med maskinens hela livslängd, inte bara köpet.
+## automation-pyramid | The automation pyramid ¦ Automationspyramiden
+A factory is often drawn as a pyramid. The lower down, the faster it has to answer. ¦ En fabrik ritas ofta som en pyramid. Ju längre ner, desto snabbare måste den svara.
+| Level | Example | Answers within | ¦ | Nivå | Exempel | Svarar inom |
+| Office | orders and stock (ERP) | hours | ¦ | Kontor | order och lager (ERP) | timmar |
+| Production control | what is made today (MES) | minutes | ¦ | Produktionsstyrning | vad som görs i dag (MES) | minuter |
+| Supervision | displays and alarms (SCADA) | seconds | ¦ | Övervakning | bilder och larm (SCADA) | sekunder |
+| Control | PLC | milliseconds | ¦ | Styrning | PLC | millisekunder |
+| Machine | sensors, motors | at once | ¦ | Maskin | givare, motorer | direkt |
+~~~sort PLC | SCADA | ERP ¦ PLC | SCADA | ERP
+Stops the conveyor when a box arrives ¦ Stoppar bandet när en låda kommer = 1
+Shows a trend of the temperature to the operator ¦ Visar temperaturens kurva för operatören = 2
+Sends an invoice ¦ Skickar en faktura = 3
+Collects the alarms from ten machines ¦ Samlar larmen från tio maskiner = 2
+~~~
+? Why does the ERP system not stop the conveyor? ¦ Varför är det inte ERP-systemet som stoppar bandet?
++ It is too slow and may be offline ¦ Det är för långsamt och kan vara nere
+- It does not know what a conveyor is ¦ Det vet inte vad ett band är
+= Decisions are made as close to the machine as they need to be. ¦ Beslut fattas så nära maskinen som de behöver.
+## people-in-automation | Who does what? ¦ Vem gör vad?
+| Role | Main task | ¦ | Roll | Huvuduppgift |
+| Electrical designer | draws schematics and chooses parts | ¦ | Elkonstruktör | ritar scheman och väljer komponenter |
+| Automation technician | builds, connects and finds faults | ¦ | Automationstekniker | bygger, kopplar in och felsöker |
+| PLC programmer | writes and tests the program | ¦ | PLC-programmerare | skriver och testar programmet |
+| Commissioning engineer | gets the plant to run at the customer's | ¦ | Driftsättare | får anläggningen att gå hos kunden |
+| Operator | runs the machine every day | ¦ | Operatör | kör maskinen varje dag |
+~~~sort Designer | Programmer | Operator ¦ Konstruktör | Programmerare | Operatör
+Chooses the size of a circuit breaker ¦ Väljer storlek på en säkring = 1
+Writes the sequence for filling ¦ Skriver sekvensen för fyllning = 2
+Notices that the machine sounds strange today ¦ Märker att maskinen låter konstigt i dag = 3
+Draws how the contactor is connected ¦ Ritar hur kontaktorn är inkopplad = 1
+~~~
+? Who knows best how a machine behaves on a Monday morning? ¦ Vem vet bäst hur en maskin beter sig en måndagsmorgon?
+- The supplier ¦ Leverantören
++ The operator ¦ Operatören
+= Ask before you design. It is the cheapest improvement there is. ¦ Fråga innan du konstruerar. Det är den billigaste förbättringen som finns.
++++ Control in everyday words ¦ Styrning med vardagliga ord
+## describe-a-machine | Describe a machine so that others understand ¦ Beskriv en maskin så att andra förstår
+Before a program there is a description. Use short sentences: **when** something happens, **then** the machine does this, **until** that. ¦ Före ett program finns en beskrivning. Använd korta meningar: **när** något händer, **då** gör maskinen detta, **tills** det där.
+"When a box reaches the photocell, the conveyor stops. Then the pusher goes out until its outer sensor is on." ¦ "När en låda når fotocellen stannar bandet. Då går utskjutaren ut tills dess yttre givare är på."
+~~~sort Clear | Unclear ¦ Tydligt | Otydligt
+The pump starts when the level is below 30 percent ¦ Pumpen startar när nivån är under 30 procent = 1
+The pump starts when it is needed ¦ Pumpen startar när det behövs = 2
+The fan runs for a while afterwards ¦ Fläkten går en stund efteråt = 2
+The fan runs for 60 seconds after the stop ¦ Fläkten går i 60 sekunder efter stopp = 1
+~~~
+~~~do Describe the lift in your building ¦ Beskriv hissen i ditt hus
+- Write five sentences with when, then and until ¦ Skriv fem meningar med när, då och tills
+- Let someone else read them and ask questions ¦ Låt någon annan läsa och ställa frågor
+- Improve every sentence they asked about ¦ Förbättra varje mening de frågade om
+~~~
+? What is the best question about "the lamp blinks when something is wrong"? ¦ Vilken är den bästa frågan om "lampan blinkar när något är fel"?
++ Exactly which faults, and how does it stop? ¦ Exakt vilka fel, och hur slutar det?
+- What colour is the lamp? ¦ Vilken färg har lampan?
+= Every unclear word becomes a guess in the program. ¦ Varje otydligt ord blir en gissning i programmet.
+## flowcharts | Draw it as a flowchart ¦ Rita det som ett flödesschema
+A flowchart uses few shapes: a **rounded box** for start and stop, a **rectangle** for something that is done, and a **diamond** for a question with yes and no. ¦ Ett flödesschema har få former: en **rundad ruta** för start och stopp, en **rektangel** för något som görs, och en **romb** för en fråga med ja och nej.
+~~~sort Rectangle | Diamond ¦ Rektangel | Romb
+Start the pump ¦ Starta pumpen = 1
+Is the tank full? ¦ Är tanken full? = 2
+Close the valve ¦ Stäng ventilen = 1
+Has someone pressed stop? ¦ Har någon tryckt på stopp? = 2
+~~~
+? How many arrows leave a diamond? ¦ Hur många pilar går ut från en romb?
+- One ¦ En
++ Two, marked yes and no ¦ Två, märkta ja och nej
+= If one of them is missing you have found a case nobody has thought about. ¦ Saknas en av dem har du hittat ett fall som ingen har tänkt på.
+## open-or-closed-loop | Open or closed loop? ¦ Öppen eller sluten styrning?
+A garden sprinkler on a timer waters even when it rains. That is **open loop**. If it measures how damp the soil is, the loop is **closed**. ¦ En vattenspridare på timer vattnar även när det regnar. Det är **öppen** styrning. Mäter den hur fuktig jorden är blir styrningen **sluten**.
+~~~sort Open | Closed ¦ Öppen | Sluten
+Toaster with a timer ¦ Brödrost med timer = 1
+Cruise control in a car ¦ Farthållare i en bil = 2
+Fridge with a thermostat ¦ Kylskåp med termostat = 2
+Hand dryer that blows for 20 seconds ¦ Handtork som blåser i 20 sekunder = 1
+~~~
+? When is open loop good enough? ¦ När räcker öppen styrning?
++ When the result is almost the same every time and a small miss does no harm ¦ När resultatet blir nästan likadant varje gång och en liten miss inte skadar
+- Never ¦ Aldrig
+= A sensor costs money and can break. Use it when you need to know. ¦ En givare kostar pengar och kan gå sönder. Använd den när du behöver veta.
+## manual-and-auto | Manual, automatic and off ¦ Manuellt, automatiskt och av
+Nearly every machine has a selector with three positions. In **automatic** the program decides. In **manual** a person moves one thing at a time, for example to clean or to find a fault. In **off** nothing starts. ¦ Nästan varje maskin har en omkopplare med tre lägen. I **automatik** bestämmer programmet. I **manuellt** rör en människa en sak i taget, till exempel för att rengöra eller felsöka. I **av** startar ingenting.
+~~~py Write `pump(mode, demand, button)`. In `"auto"` it follows `demand`, in `"manual"` it follows `button`, otherwise it is off. ¦ Skriv `pump(mode, demand, button)`. I `"auto"` följer den `demand`, i `"manual"` följer den `button`, annars är den av.
+def pump(mode, demand, button):
+    return demand
+
+print(pump("manual", True, False))
+--- check
+for d in (True, False):
+    for b in (True, False):
+        EQ(f'pump("auto", {d}, {b})', d)
+        EQ(f'pump("manual", {d}, {b})', b)
+        EQ(f'pump("off", {d}, {b})', False)
+--- solution
+def pump(mode, demand, button):
+    if mode == "auto":
+        return demand
+    if mode == "manual":
+        return button
+    return False
+
+print(pump("manual", True, False))
+~~~
+? What must still work in manual? ¦ Vad måste fortfarande fungera i manuellt läge?
+- Nothing, the person is responsible ¦ Ingenting, människan har ansvaret
++ The protection that keeps people and machine whole ¦ Skydden som håller människor och maskin hela
+= Manual means that a person decides when, not that the dangers are gone. ¦ Manuellt betyder att en människa bestämmer när, inte att farorna är borta.
+## normal-stop-fault | Running, stopped or faulty ¦ I drift, stoppad eller fel
+A machine is always in one of a few **states**. When you know the state you also know what is allowed. ¦ En maskin är alltid i ett av några få **tillstånd**. När du vet tillståndet vet du också vad som är tillåtet.
+~~~sort Running | Ready | Fault ¦ I drift | Klar | Fel
+The conveyor moves and boxes come out ¦ Bandet rör sig och lådor kommer ut = 1
+Everything is fine and it is waiting for start ¦ Allt är bra och den väntar på start = 2
+The motor protection has tripped ¦ Motorskyddet har löst ut = 3
+A cylinder never reached its end position ¦ En cylinder nådde aldrig sitt ändläge = 3
+~~~
+~~~order The way back after a fault. ¦ Vägen tillbaka efter ett fel.
+The machine stops and shows what is wrong ¦ Maskinen stannar och visar vad som är fel
+A person removes the cause ¦ En människa tar bort orsaken
+The person presses reset ¦ Människan trycker på återställ
+The machine shows that it is ready ¦ Maskinen visar att den är klar
+The person presses start ¦ Människan trycker på start
+~~~
+? Why are reset and start two different presses? ¦ Varför är återställ och start två olika tryck?
++ So that nothing begins to move just because a fault was cleared ¦ För att inget ska börja röra sig bara för att ett fel kvitterades
+- To wear out two buttons equally ¦ För att slita lika på två knappar
+= A surprising start is one of the most dangerous things a machine can do. ¦ En oväntad start är bland det farligaste en maskin kan göra.
+## feedback-matters | Did it really happen? ¦ Hände det verkligen?
+The program switches on an output. That is an **order**. It does not mean that the valve has opened: the air may be off, a hose loose. **Feedback** from a sensor tells what really happened. ¦ Programmet slår på en utgång. Det är en **order**. Det betyder inte att ventilen har öppnat: luften kan vara avstängd, en slang lös. **Återkoppling** från en givare berättar vad som verkligen hände.
+~~~sort Order | Feedback ¦ Order | Återkoppling
+Output "open valve" is on ¦ Utgången "öppna ventil" är på = 1
+The sensor on the valve says open ¦ Givaren på ventilen säger öppen = 2
+The contactor's auxiliary contact has closed ¦ Kontaktorns hjälpkontakt har slutit = 2
+The program says run ¦ Programmet säger gå = 1
+~~~
+? Order on, but no feedback after three seconds. What should the program do? ¦ Order på, men ingen återkoppling efter tre sekunder. Vad ska programmet göra?
+- Carry on and hope ¦ Fortsätta och hoppas
++ Stop and say which valve did not answer ¦ Stanna och säga vilken ventil som inte svarade
+= That alarm saves an hour of searching. ¦ Det larmet sparar en timmes letande.
+## machine-signals-list | The list of signals ¦ Listan med signaler
+Before you program you make an **I/O list**: every input and output with name, type, and what 1 means. ¦ Innan du programmerar gör du en **I/O-lista**: varje ingång och utgång med namn, typ och vad 1 betyder.
+| Name | Type | 1 means | ¦ | Namn | Typ | 1 betyder |
+| `xStart` | input | pressed | ¦ | `xStart` | ingång | intryckt |
+| `xStopOk` | input | **not** pressed, wire is whole | ¦ | `xStopOk` | ingång | **inte** intryckt, kabeln är hel |
+| `xDoorClosed` | input | closed | ¦ | `xDoorClosed` | ingång | stängd |
+| `xMotor` | output | run | ¦ | `xMotor` | utgång | gå |
+~~~calc A machine has 9 sensors, 4 buttons, 1 emergency stop signal, 3 valves with one coil each, 2 motors and 3 lamps. ¦ En maskin har 9 givare, 4 knappar, 1 nödstoppssignal, 3 ventiler med en spole var, 2 motorer och 3 lampor.
+Number of inputs ¦ Antal ingångar = 14 ± 0
+Number of outputs ¦ Antal utgångar = 8 ± 0
+Inputs with 20 percent spare, rounded up ¦ Ingångar med 20 procent reserv, avrundat uppåt = 17 ± 0
+~~~
+? Why is the stop button's signal 1 when nobody presses it? ¦ Varför är stoppknappens signal 1 när ingen trycker på den?
++ A broken wire then looks like a press on stop ¦ En avbruten kabel ser då ut som ett tryck på stopp
+- To save current ¦ För att spara ström
+= The safe side of a fault is standstill. It is called fail-safe. ¦ Den säkra sidan av ett fel är stillastående. Det kallas felsäkert.
+## first-machine-plan | Plan a small machine ¦ Planera en liten maskin
+Time to put it together. A stamp machine: put in a part, press start, the stamp goes down, waits one second and goes up. ¦ Dags att sätta ihop det. En stämpelmaskin: lägg i en detalj, tryck start, stämpeln går ner, väntar en sekund och går upp.
+~~~order Put the work in order. ¦ Sätt arbetet i ordning.
+Describe what the machine should do ¦ Beskriv vad maskinen ska göra
+Ask what can go wrong and who can be hurt ¦ Fråga vad som kan gå fel och vem som kan skadas
+List sensors, buttons and outputs ¦ Lista givare, knappar och utgångar
+Draw the sequence ¦ Rita sekvensen
+Write the program and test it without parts ¦ Skriv programmet och testa det utan detaljer
+Let the operator try it ¦ Låt operatören prova
+~~~
+~~~do Your plan on one page ¦ Din plan på en sida
+- Five sentences that describe the machine ¦ Fem meningar som beskriver maskinen
+- A table with at least six signals ¦ En tabell med minst sex signaler
+- A flowchart with at least one question ¦ Ett flödesschema med minst en fråga
+- Three things that can go wrong, and what the machine then does ¦ Tre saker som kan gå fel, och vad maskinen gör då
+~~~
+? When is it cheapest to find a mistake? ¦ När är det billigast att hitta ett misstag?
++ On paper ¦ På papper
+- At the customer's ¦ Hos kunden
+= A rubber costs nothing. Rebuilding a cabinet does. ¦ Ett suddgummi kostar ingenting. Det gör ett ombyggt skåp.

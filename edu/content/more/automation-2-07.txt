@@ -1,0 +1,244 @@
++++ The tools in everyday work ¦ Verktygen i vardagen
+## free-practice-tools | Tools that are free to practise with ¦ Verktyg som är gratis att öva med
+| Tool | What you get | ¦ | Verktyg | Vad du får |
+| CODESYS Development System | free, with a simulator built in | ¦ | CODESYS Development System | gratis, med inbyggd simulator |
+| TwinCAT 3 XAE | free, trial licences of 7 days that can be renewed | ¦ | TwinCAT 3 XAE | gratis, provlicenser på 7 dagar som går att förnya |
+| TIA Portal | trial version for a limited time | ¦ | TIA Portal | provversion under begränsad tid |
+| OpenPLC | open source, runs on small computers | ¦ | OpenPLC | öppen källkod, går på små datorer |
+~~~do Get going at home ¦ Kom igång hemma
+- Install one of them from the maker's own site ¦ Installera ett av dem från tillverkarens egen sida
+- Make a project and copy the start-and-stop line from this course ¦ Gör ett projekt och kopiera raden för start och stopp från kursen
+- Run it in simulation and change the inputs by hand ¦ Kör det i simulering och ändra ingångarna för hand
+~~~
+? Which brand should you learn first? ¦ Vilket fabrikat ska du lära dig först?
++ The one used where you want to work. The ideas are the same ¦ Det som används där du vill arbeta. Tankarna är desamma
+- The most expensive ¦ Det dyraste
+= The second brand takes weeks instead of months. ¦ Det andra fabrikatet tar veckor i stället för månader.
+## project-structure-tool | What is in a project? ¦ Vad finns i ett projekt?
+~~~sort Program | Hardware | Display ¦ Program | Hårdvara | Bild
+Function block for a motor ¦ Funktionsblock för en motor = 1
+The list of modules on the rail ¦ Listan över moduler på skenan = 2
+The IP address of the controller ¦ Styrningens IP-adress = 2
+A button on the panel ¦ En knapp på panelen = 3
+Global variables ¦ Globala variabler = 1
+~~~
+~~~order From an empty project to a running PLC ¦ Från tomt projekt till PLC i drift
+Choose exactly the right controller ¦ Välj exakt rätt styrning
+Add the modules in the right order ¦ Lägg till modulerna i rätt ordning
+Name the signals ¦ Namnge signalerna
+Write the program ¦ Skriv programmet
+Compile without errors ¦ Kompilera utan fel
+Test in simulation ¦ Testa i simulering
+Download to the PLC and set it to run ¦ Ladda ner till PLC:n och sätt den i drift
+~~~
+? The module list in the project does not match reality. What happens? ¦ Modullistan i projektet stämmer inte med verkligheten. Vad händer?
+- Nothing ¦ Inget
++ Error lamp, and the inputs may end up at the wrong addresses ¦ Fellampa, och ingångarna kan hamna på fel adresser
+= Start by reading what is really there with the tool's scan function. ¦ Börja med att läsa vad som verkligen sitter där med verktygets sökfunktion.
+## tasks-and-priority | Tasks: fast and slow ¦ Tasks: snabbt och långsamt
+| Task | Cycle | Contents | ¦ | Task | Cykel | Innehåll |
+| Fast | 1–2 ms | motion, fast counters | ¦ | Snabb | 1–2 ms | rörelse, snabba räknare |
+| Normal | 10 ms | machine logic | ¦ | Normal | 10 ms | maskinlogik |
+| Slow | 100 ms | temperatures, communication | ¦ | Långsam | 100 ms | temperaturer, kommunikation |
+~~~calc
+A light pulse of 6 ms and a task of 10 ms. How many percent of the pulses are seen, about? ¦ En ljuspuls på 6 ms och en task på 10 ms. Hur många procent av pulserna syns, ungefär? = 60 ± 5 %
+Longest cycle time to be sure to see 6 ms, in whole ms, with one ms of margin ¦ Längsta cykeltid för att säkert se 6 ms, i hela ms, med en ms marginal = 5 ± 0 ms
+~~~
+? Everything is put in the 1 ms task "to be on the safe side". What is the result? ¦ Allt läggs i 1 ms-tasken "för säkerhets skull". Vad blir resultatet?
+- A faster machine ¦ En snabbare maskin
++ The CPU has no time, and the cycle is exceeded ¦ CPU:n hinner inte, och cykeln överskrids
+= Give each thing the speed it needs. ¦ Ge varje sak den fart den behöver.
+## retain-and-persistent | Values that survive ¦ Värden som överlever
+| Event | ordinary VAR | RETAIN | PERSISTENT | ¦ | Händelse | vanlig VAR | RETAIN | PERSISTENT |
+| Warm start, power cut | lost | kept | kept | ¦ | Varmstart, strömavbrott | borta | kvar | kvar |
+| New program downloaded | lost | lost | kept | ¦ | Nytt program laddas ner | borta | borta | kvar |
+The names and details differ between brands, so test it on yours. ¦ Namn och detaljer skiljer mellan fabrikat, så prova på ditt.
+~~~sort Ordinary VAR | Must survive ¦ Vanlig VAR | Måste överleva
+Loop counter ¦ Slingräknare = 1
+Running hours ¦ Drifttimmar = 2
+Setpoints that the operator has set ¦ Börvärden som operatören har ställt in = 2
+Is the button pressed? ¦ Är knappen intryckt? = 1
+~~~
+? Why not make everything retentive? ¦ Varför inte göra allt minnesskyddat?
++ The memory is small, and old values can cause strange starts ¦ Minnet är litet, och gamla värden kan ge konstiga starter
+- It is forbidden ¦ Det är förbjudet
+= Choose on purpose, and write down why. ¦ Välj med flit, och skriv upp varför.
+## libraries | Use other people's blocks ¦ Använd andras block
+A library is a collection of finished, tested blocks. Lock the **version**, otherwise the machine may change when somebody opens the project next year. ¦ Ett bibliotek är en samling färdiga, testade block. Lås **versionen**, annars kan maskinen ändras när någon öppnar projektet nästa år.
+~~~sort Use a library | Write yourself ¦ Använd bibliotek | Skriv själv
+Modbus communication ¦ Modbus-kommunikation = 1
+The sequence of your own machine ¦ Sekvensen i din egen maskin = 2
+PID controller ¦ PID-regulator = 1
+Rules for when your product is approved ¦ Regler för när din produkt är godkänd = 2
+~~~
+? A library block behaves oddly. What do you do first? ¦ Ett biblioteksblock beter sig konstigt. Vad gör du först?
+- Write your own ¦ Skriver ett eget
++ Read its documentation and test it alone in a small program ¦ Läser dokumentationen och testar det ensamt i ett litet program
+= Nine times out of ten the call is wrong, not the block. ¦ Nio gånger av tio är anropet fel, inte blocket.
+## visualization-basics | A small panel ¦ En liten panel
+CODESYS and TwinCAT have a built-in visualisation, TIA has WinCC. A button writes a variable, a lamp reads one. ¦ CODESYS och TwinCAT har inbyggd visualisering, TIA har WinCC. En knapp skriver en variabel, en lampa läser en.
+~~~st The panel's button sets `xHmiStart`. If the network dies at the wrong moment it stays at 1. Let the **PLC** clear it when it has been taken care of. ¦ Panelens knapp sätter `xHmiStart`. Dör nätet i fel ögonblick står den kvar på 1. Låt **PLC:n** nollställa den när den har tagits om hand.
+@out xHmiStart BOOL | set by the panel, cleared by the PLC ¦ sätts av panelen, nollställs av PLC:n
+@in xStopOk BOOL 1 | stop, NC ¦ stopp, NC
+@out yMotor BOOL | motor
+@goal Starts from the panel ¦ Startar från panelen :: xHmiStart:=1 20ms yMotor=1
+@goal The PLC has cleared the button ¦ PLC:n har nollställt knappen :: xHmiStart:=1 20ms xHmiStart=0
+@goal Does not start again after a stop ¦ Startar inte igen efter stopp :: xHmiStart:=1 100ms xStopOk:=0 50ms xStopOk:=1 200ms yMotor=0
+yMotor := (xHmiStart OR yMotor) AND xStopOk;
+--- solution
+yMotor := (xHmiStart OR yMotor) AND xStopOk;
+xHmiStart := FALSE;
+~~~
+? May stop be only a button on the panel? ¦ Får stopp bara vara en knapp på panelen?
++ No, a real button is needed that works without the network ¦ Nej, det behövs en riktig knapp som fungerar utan nätverket
+- Yes ¦ Ja
+= Screens freeze, and gloves do not work on every screen. ¦ Skärmar hänger sig, och handskar fungerar inte på alla skärmar.
+## online-change-or-download | Change while it runs ¦ Ändra medan den går
+~~~sort Online change is fine | Plan a stop ¦ Online-ändring går bra | Planera ett stopp
+A corrected time in a timer ¦ En rättad tid i en timer = 1
+New modules on the rail ¦ Nya moduler på skenan = 2
+Changed order of the variables in a large structure ¦ Ändrad ordning på variablerna i en stor struktur = 2
+A new alarm text ¦ En ny larmtext = 1
+~~~
+~~~order A small change on a running machine ¦ En liten ändring på en maskin i drift
+Save a backup of what is running ¦ Spara en säkerhetskopia av det som körs
+Test the change in simulation ¦ Testa ändringen i simulering
+Tell the operator and choose a calm moment ¦ Säg till operatören och välj ett lugnt ögonblick
+Transfer ¦ Överför
+Watch several cycles ¦ Titta på flera cykler
+Save and write in the log ¦ Spara och skriv i loggen
+~~~
+? What is the last thing you do before you go home? ¦ Vad är det sista du gör innan du går hem?
+- Switch off the lights ¦ Släcker lampan
++ Check that the saved project is the same as the one that runs ¦ Kontrollerar att det sparade projektet är detsamma som det som körs
+= Online equals offline. Otherwise the next person has a trap waiting. ¦ Online är lika med offline. Annars väntar en fälla på nästa person.
+## version-names | Which version is running? ¦ Vilken version är det som kör?
+~~~py The files are called `press_v9.zip`, `press_v10.zip`. Write `newest(names)` that finds the highest number. ¦ Filerna heter `press_v9.zip`, `press_v10.zip`. Skriv `newest(names)` som hittar det högsta numret.
+import re
+
+names = ["press_v9.zip", "press_v10.zip", "press_v2.zip"]
+
+def newest(names):
+    return max(names)
+
+print(newest(names))
+--- check
+EQ('newest(["press_v9.zip", "press_v10.zip", "press_v2.zip"])', 'press_v10.zip')
+EQ('newest(["a_v1.zip"])', 'a_v1.zip')
+EQ('newest(["line_v100.zip", "line_v99.zip"])', 'line_v100.zip')
+--- solution
+import re
+
+names = ["press_v9.zip", "press_v10.zip", "press_v2.zip"]
+
+def newest(names):
+    return max(names, key=lambda n: int(re.search(r"_v(\d+)", n)[1]))
+
+print(newest(names))
+~~~
+~~~sort Good | Bad ¦ Bra | Dåligt
+The version is shown on the panel ¦ Versionen visas på panelen = 1
+`press_final_NEW2_right.zip` = 2
+A log with date, name and reason ¦ En logg med datum, namn och orsak = 1
+Only on Anna's laptop ¦ Bara på Annas dator = 2
+~~~
+? What should be stored together with the PLC project? ¦ Vad ska sparas tillsammans med PLC-projektet?
++ Which version of the tool it was made with ¦ Vilken version av verktyget det gjordes med
+- A picture of the programmer ¦ En bild på programmeraren
+= A project opened in a newer version often cannot go back. ¦ Ett projekt som öppnas i en nyare version kan ofta inte gå tillbaka.
+## upload-from-plc | Read the program out of the PLC ¦ Läs ut programmet ur PLC:n
+Some PLCs keep the whole source, some only machine code. Without the source you cannot get names and comments back. ¦ Vissa PLC:er sparar hela källkoden, andra bara maskinkod. Utan källkoden får du inte tillbaka namn och kommentarer.
+~~~order You arrive at a machine without documents. ¦ Du kommer till en maskin utan dokument.
+Ask who owns the program and has the password ¦ Fråga vem som äger programmet och har lösenordet
+Photograph the cabinet and all settings ¦ Fotografera skåpet och alla inställningar
+Read out everything that can be read ¦ Läs ut allt som går att läsa ut
+Save it in two places ¦ Spara på två ställen
+Only now change anything ¦ Ändra något först nu
+~~~
+? The PLC is protected with a password nobody knows. What is the right way? ¦ PLC:n är skyddad med ett lösenord som ingen kan. Vad är rätt väg?
+- Look for a program that breaks it ¦ Leta efter ett program som knäcker det
++ Contact the machine builder and check the contract ¦ Kontakta maskinbyggaren och titta i avtalet
+= For the next purchase: write into the contract that you get the source. ¦ Till nästa köp: skriv i avtalet att ni får källkoden.
+## ip-address-plc | Get in contact with the PLC ¦ Få kontakt med PLC:n
+The computer and the PLC must be in the same network: with mask 255.255.255.0 the first three numbers must be the same and the last different. ¦ Datorn och PLC:n måste vara i samma nät: med masken 255.255.255.0 ska de tre första talen vara lika och det sista olika.
+~~~sort Works with 192.168.0.1 | Does not ¦ Fungerar med 192.168.0.1 | Fungerar inte
+`192.168.0.50` = 1
+`192.168.1.50` = 2
+`192.168.0.1` = 2
+`10.0.0.5` = 2
+`192.168.0.200` = 1
+~~~
+~~~order No contact ¦ Ingen kontakt
+Look at the lamps at the network socket ¦ Titta på lamporna vid nätverksuttaget
+Check the address of the computer ¦ Kontrollera datorns adress
+Ping the PLC ¦ Pinga PLC:n
+Check that the tool uses the right network card ¦ Kontrollera att verktyget använder rätt nätverkskort
+Check the firewall ¦ Kontrollera brandväggen
+~~~
+? Why must the computer not have the PLC's own address? ¦ Varför får datorn inte ha PLC:ns egen adress?
++ Two with the same address disturb each other, and the machine can lose contact with its I/O ¦ Två med samma adress stör varandra, och maskinen kan tappa kontakten med sitt I/O
+- It is impolite ¦ Det är oartigt
+= Ask for a free address before you plug in the cable. ¦ Fråga efter en ledig adress innan du sätter i kabeln.
+## traces-and-scope | Record and look ¦ Spela in och titta
+~~~order Find a fault that happens once an hour. ¦ Hitta ett fel som händer en gång i timmen.
+Choose the signals that belong together ¦ Välj signalerna som hör ihop
+Set the recording to run all the time in a ring ¦ Ställ inspelningen på att gå hela tiden i en ring
+Set a trigger: stop the recording 2 s after the fault ¦ Ställ en trigger: stoppa inspelningen 2 s efter felet
+Let the machine run ¦ Låt maskinen gå
+Read the curves from right to left ¦ Läs kurvorna från höger till vänster
+~~~
+~~~calc
+8 signals of 2 bytes, every 10 ms for 60 s. Memory? ¦ 8 signaler på 2 byte, var 10:e ms i 60 s. Minne? = 96000 ± 10 byte
+~~~
+? Why read from right to left? ¦ Varför läsa från höger till vänster?
+- It is a tradition ¦ Det är en tradition
++ The fault is on the right, and the cause came before ¦ Felet är till höger, och orsaken kom före
+= The first curve that behaves differently is the interesting one. ¦ Den första kurvan som beter sig annorlunda är den intressanta.
+## diagnostics-buffer | Let the PLC tell you ¦ Låt PLC:n berätta
+The PLC keeps a list with the time of everything that has happened: stop, start, lost modules, division by zero. It is called diagnostic buffer, log or event list. ¦ PLC:n har en lista med klockslag för allt som har hänt: stopp, start, tappade moduler, division med noll. Den kallas diagnosbuffert, logg eller händelselista.
+~~~sort Found in the log | Not found there ¦ Finns i loggen | Finns inte där
+CPU went to stop at 03:12 ¦ CPU:n gick till stopp 03:12 = 1
+Module 4 lost contact ¦ Modul 4 tappade kontakten = 1
+A photocell is dirty ¦ En fotocell är smutsig = 2
+The belt slips ¦ Bandet slirar = 2
+~~~
+~~~order The PLC is in stop. ¦ PLC:n står i stopp.
+Look at the lamps and write down which are lit ¦ Titta på lamporna och skriv upp vilka som lyser
+Read the log before you do anything else ¦ Läs loggen innan du gör något annat
+Save a copy of the log ¦ Spara en kopia av loggen
+Correct the cause ¦ Åtgärda orsaken
+Check that nobody is near the machine ¦ Kontrollera att ingen är nära maskinen
+Start again ¦ Starta igen
+~~~
+? Why not just switch the power off and on? ¦ Varför inte bara slå av och på strömmen?
++ The cause may be lost, and the fault comes back ¦ Orsaken kan försvinna, och felet kommer tillbaka
+- It is bad for the lamps ¦ Det är dåligt för lamporna
+= Two minutes of reading can save a whole night. ¦ Två minuters läsning kan spara en hel natt.
+## clock-and-time-stamps | The clock of the PLC ¦ PLC:ns klocka
+Logs from three machines can only be compared if the clocks agree. Fetch the time from a common server with NTP, and store in **UTC**. ¦ Loggar från tre maskiner går bara att jämföra om klockorna stämmer. Hämta tiden från en gemensam server med NTP, och spara i **UTC**.
+~~~calc
+In summer Sweden is UTC+2. What is the UTC hour at 14:00? ¦ På sommaren är Sverige UTC+2. Vilken timme är det i UTC klockan 14:00? = 12 ± 0
+Clock A is 40 s ahead, B is 25 s behind. Difference? ¦ Klocka A går 40 s före, B går 25 s efter. Skillnad? = 65 ± 0 s
+~~~
+? What goes wrong with local time on the last Sunday in October? ¦ Vad går fel med lokal tid sista söndagen i oktober?
+- Nothing ¦ Inget
++ The hour between 02 and 03 occurs twice ¦ Timmen mellan 02 och 03 inträffar två gånger
+= Batches seem to finish before they began. UTC has no summer time. ¦ Satser ser ut att bli klara innan de började. UTC har ingen sommartid.
+## tool-mission | Mission: a template project ¦ Uppdrag: ett mallprojekt
+Those who begin every job from a tidy template save days. Build yours. ¦ Den som börjar varje jobb från en prydlig mall sparar dagar. Bygg din.
+~~~do Your template should have ¦ Din mall ska ha
+- Folders: I/O, Modules, Sequence, Alarms, HMI, Tests ¦ Mappar: I/O, Moduler, Sekvens, Larm, HMI, Tester
+- Three tasks with suitable cycle times ¦ Tre tasks med lagom cykeltider
+- A constant with version and date, shown on the panel ¦ En konstant med version och datum, som visas på panelen
+- Blocks for motor, valve and analogue value, tested ¦ Block för motor, ventil och analogt värde, testade
+- A page of naming rules ¦ En sida med namnregler
+~~~
+~~~sort Belongs in the template | Belongs in the job ¦ Hör till mallen | Hör till jobbet
+Motor block ¦ Motorblock = 1
+IP address of this customer's PLC ¦ IP-adress till just den här kundens PLC = 2
+Naming rules ¦ Namnregler = 1
+~~~
+? You improve the motor block in a job. What do you do then? ¦ Du förbättrar motorblocket i ett jobb. Vad gör du sedan?
++ Put it back in the template with a new version number ¦ Lägger tillbaka det i mallen med nytt versionsnummer
+- Nothing ¦ Inget
+= Otherwise you have ten nearly identical blocks in a year. ¦ Annars har du tio nästan likadana block om ett år.

@@ -1,0 +1,325 @@
++++ Energy and power ¦ Energi och effekt
+## energy-map | Where does the energy go? ¦ Vart tar energin vägen?
+~~~py Write `top(users)`: `users` is name → (kW, hours per year). Give (name, percent of the total) for the biggest, rounded to whole percent. ¦ Skriv `top(users)`: `users` är namn → (kW, timmar per år). Ge (namn, procent av totalen) för den största, avrundat till hela procent.
+def top(users):
+    return "", 0
+
+print(top({"press": (90, 1000), "fans": (15, 8760), "light": (10, 4000)}))
+--- check
+EQ('top({"press": (90, 1000), "fans": (15, 8760), "light": (10, 4000)})', ('fans', 50))
+EQ('top({"a": (1, 1)})', ('a', 100))
+--- solution
+def top(users):
+    kwh = {n: p * h for n, (p, h) in users.items()}
+    name = max(kwh, key=kwh.get)
+    return name, round(100 * kwh[name] / sum(kwh.values()))
+
+print(top({"press": (90, 1000), "fans": (15, 8760), "light": (10, 4000)}))
+~~~
+? What does the example teach? ¦ Vad lär exemplet?
+- The biggest motor uses most ¦ Den största motorn drar mest
++ A small one that never stops can use the most ¦ En liten som aldrig stannar kan dra mest
+= Energy is power times time. Look for hours first. ¦ Energi är effekt gånger tid. Leta efter timmar först.
+## idle-consumption | The machine that does nothing ¦ Maskinen som inget gör
+~~~st After 5 s without parts (in reality 10 min) go to sleep: `ySupply` off. At a new part wake up; `xReady` 1 s after the supply came back. ¦ Efter 5 s utan detaljer (i verkligheten 10 min) gå till vila: `ySupply` av. Vid ny detalj vakna; `xReady` 1 s efter att matningen kom tillbaka.
+@in xPart BOOL | part on its way ¦ detalj på väg
+@out ySupply BOOL | supply to pumps and fans ¦ matning till pumpar och fläktar
+@out xReady BOOL | ready to run ¦ redo att köra
+@goal Awake at start ¦ Vaken vid start :: 1.1s ySupply=1 xReady=1
+@goal Sleeps after 5 s ¦ Vilar efter 5 s :: 5.2s ySupply=0 xReady=0
+@goal Parts keep it awake ¦ Detaljer håller den vaken :: 4s xPart:=1 100ms xPart:=0 4s ySupply=1
+@goal Wakes up ¦ Vaknar :: 6s xPart:=1 100ms xPart:=0 ySupply=1 xReady=0 1.1s xReady=1
+ySupply := TRUE;
+xReady := ySupply;
+--- solution
+VAR
+  fbIdle, fbWarm : TON;
+END_VAR
+fbIdle(IN := NOT xPart, PT := T#5s);
+ySupply := NOT fbIdle.Q;
+fbWarm(IN := ySupply, PT := T#1s);
+xReady := fbWarm.Q;
+~~~
+~~~calc
+4 kW at idle, 5000 h per year, 1 kr/kWh. Kronor? ¦ 4 kW i tomgång, 5000 h per år, 1 kr/kWh. Kronor? = 20000 ± 0
+~~~
+? What must never go to sleep? ¦ Vad får aldrig gå i vila?
++ What people's safety depends on, and what is damaged by cold ¦ Det som människors säkerhet beror på, och det som skadas av kyla
+- The lighting ¦ Belysningen
+= Go through the list with those who know the process. ¦ Gå igenom listan med dem som kan processen.
+## power-factor | Reactive power ¦ Reaktiv effekt
+~~~calc 400 V three-phase, 100 A, cos φ 0.8. ¦ 400 V trefas, 100 A, cos φ 0,8.
+Apparent power S = √3 × U × I ¦ Skenbar effekt S = √3 × U × I = 69.3 ± 0.1 kVA
+Active power P ¦ Aktiv effekt P = 55.4 ± 0.1 kW
+Current at cos φ 1 for the same P ¦ Ström vid cos φ 1 för samma P = 80 ± 0.1 A
+~~~
+~~~sort Draws much reactive power | Hardly any ¦ Drar mycket reaktiv effekt | Knappt någon
+Motor at no load directly on the mains ¦ Motor i tomgång direkt på nätet = 1
+Heating element ¦ Värmeelement = 2
+Old welding transformer ¦ Gammal svetstransformator = 1
+Motor with a frequency converter (seen from the mains) ¦ Motor med frekvensomriktare (sett från nätet) = 2
+~~~
+? Does reactive power do any work? ¦ Uträttar reaktiv effekt något arbete?
+- Yes, half ¦ Ja, hälften
++ No, but it needs room in cables and transformers ¦ Nej, men den tar plats i kablar och transformatorer
+= That is why the network company may charge for it. ¦ Därför kan nätbolaget ta betalt för den.
+## harmonics | Harmonics ¦ Övertoner
+Drives, chargers and LED supplies draw the current in short pulses. The sum of extra waves is called THD. ¦ Omriktare, laddare och LED-don drar strömmen i korta pulser. Summan av extra vågor kallas THD.
+~~~py THD = root of the sum of the squares of the harmonics / the fundamental, in percent. Write `thd(first, others)` with one decimal. ¦ THD = roten ur summan av övertonernas kvadrater / grundtonen, i procent. Skriv `thd(first, others)` med en decimal.
+def thd(first, others):
+    return 0
+
+print(thd(100, [30, 40]))
+--- check
+EQ('thd(100, [30, 40])', 50.0)
+EQ('thd(100, [])', 0.0)
+--- solution
+def thd(first, others):
+    return round(sum(x * x for x in others) ** 0.5 / first * 100, 1)
+
+print(thd(100, [30, 40]))
+~~~
+~~~sort Sign of harmonics | Something else ¦ Tecken på övertoner | Något annat
+Hot neutral conductor although the phases are equal ¦ Varm neutralledare fast faserna är lika = 1
+A transformer that hums and gets hot at half load ¦ En transformator som brummar och blir varm vid halv last = 1
+One phase completely dead ¦ En fas helt död = 2
+~~~
+? What reduces them? ¦ Vad minskar dem?
++ Chokes, filters, or drives with low harmonics ¦ Drosslar, filter eller omriktare med låga övertoner
+- Thinner cable ¦ Tunnare kabel
+= Measure with an instrument that can do true RMS. ¦ Mät med ett instrument som klarar sann RMS.
+## peak-shaving | Cut the peaks ¦ Kapa topparna
+Many pay for the highest hourly average of the month, not just for energy. ¦ Många betalar för månadens högsta timmedel, inte bara för energin.
+~~~st The limit is 100 kW. Shut off the least important load first: above 100 → `yLoad3` off, still above 100 after 1 s → `yLoad2` off. Back in reverse order when the total is under 80 for 2 s, one at a time. Load 1 always runs. ¦ Gränsen är 100 kW. Stäng av den minst viktiga lasten först: över 100 → `yLoad3` av, fortfarande över 100 efter 1 s → `yLoad2` av. Tillbaka i omvänd ordning när totalen är under 80 i 2 s, en i taget. Last 1 går alltid.
+@in rPower REAL 70 | total power kW ¦ total effekt kW
+@out yLoad2 BOOL | ventilation ¦ ventilation
+@out yLoad3 BOOL | charger ¦ laddare
+@goal All on at 70 ¦ Alla på vid 70 :: 100ms yLoad2=1 yLoad3=1
+@goal The charger goes first ¦ Laddaren går först :: 100ms rPower:=110 100ms yLoad3=0 yLoad2=1
+@goal Then the ventilation ¦ Sedan ventilationen :: 100ms rPower:=130 1.2s yLoad2=0 yLoad3=0
+@goal Back one at a time ¦ Tillbaka en i taget :: 100ms rPower:=130 1.2s rPower:=60 2.1s yLoad2=1 yLoad3=0 2.1s yLoad3=1
+@goal Between 80 and 100 nothing changes ¦ Mellan 80 och 100 ändras inget :: 100ms rPower:=110 100ms rPower:=90 5s yLoad3=0 yLoad2=1
+VAR
+  nOff : INT;
+  fbHigh, fbLow : TON;
+END_VAR
+yLoad3 := rPower < 100.0;
+yLoad2 := rPower < 100.0;
+--- solution
+VAR
+  nOff : INT;
+  fbHigh, fbLow : TON;
+END_VAR
+IF rPower > 100.0 AND nOff = 0 THEN nOff := 1; END_IF
+fbHigh(IN := rPower > 100.0 AND NOT fbHigh.Q, PT := T#1s);
+IF fbHigh.Q AND nOff < 2 THEN nOff := nOff + 1; END_IF
+fbLow(IN := rPower < 80.0 AND NOT fbLow.Q, PT := T#2s);
+IF fbLow.Q AND nOff > 0 THEN nOff := nOff - 1; END_IF
+yLoad3 := nOff < 1;
+yLoad2 := nOff < 2;
+~~~
+? Why one at a time on the way back? ¦ Varför en i taget på vägen tillbaka?
+- It is more fun ¦ Det är roligare
++ Everything at once would create a new peak ¦ Allt på en gång skulle skapa en ny topp
+= The same applies after a power cut. ¦ Samma sak gäller efter ett strömavbrott.
+## battery-storage | A battery in the factory ¦ Ett batteri i fabriken
+~~~py Peaks above `limit` are taken from the battery, and below it is charged up to the limit. Write `run(loads, limit, size)`: hourly loads in kWh. Start with a full battery. Give the list of what is drawn from the mains. ¦ Toppar över `limit` tas ur batteriet, och under gränsen laddas det upp till den. Skriv `run(loads, limit, size)`: timlaster i kWh. Börja med fullt batteri. Ge listan över vad som tas från nätet.
+def run(loads, limit, size):
+    return loads
+
+print(run([50, 120, 80, 60], 100, 30))
+--- check
+EQ('run([50, 120, 80, 60], 100, 30)', [50, 100, 100, 60])
+EQ('run([140, 140], 100, 50)', [100, 130])
+--- solution
+def run(loads, limit, size):
+    level, out = size, []
+    for load in loads:
+        if load > limit:
+            use = min(load - limit, level)
+            level -= use
+            out.append(load - use)
+        else:
+            charge = min(limit - load, size - level)
+            level += charge
+            out.append(load + charge)
+    return out
+
+print(run([50, 120, 80, 60], 100, 30))
+~~~
+? The battery ran out in the last example. What happens to the month's bill? ¦ Batteriet tog slut i sista exemplet. Vad händer med månadens räkning?
++ One bad hour decides the power charge ¦ En enda dålig timme avgör effektavgiften
+- Nothing ¦ Inget
+= So also plan to disconnect loads when the battery is low. ¦ Planera därför även för att koppla bort laster när batteriet är lågt.
+## solar-in-factory | Sun on the roof ¦ Sol på taket
+~~~st Use the surplus: `rGrid` is negative when we sell. More than 5 kW out for 3 s → start the heater `yHeater` (4 kW). Stop when we buy more than 1 kW. ¦ Använd överskottet: `rGrid` är negativt när vi säljer. Mer än 5 kW ut i 3 s → starta värmaren `yHeater` (4 kW). Stoppa när vi köper mer än 1 kW.
+@in rGrid REAL | from the grid kW, minus = out ¦ från nätet kW, minus = ut
+@out yHeater BOOL | water heater ¦ varmvattenberedare
+@goal A lot of sun ¦ Mycket sol :: rGrid:=-8 2.5s yHeater=0 1s yHeater=1
+@goal The heater takes its part, continue ¦ Värmaren tar sin del, fortsätt :: rGrid:=-8 3.5s rGrid:=-4 5s yHeater=1
+@goal A cloud: stop ¦ Ett moln: stopp :: rGrid:=-8 3.5s rGrid:=2 50ms yHeater=0
+yHeater := rGrid < 0.0;
+--- solution
+VAR
+  fbSun : TON;
+END_VAR
+fbSun(IN := rGrid < -5.0, PT := T#3s);
+IF fbSun.Q THEN yHeater := TRUE; END_IF
+IF rGrid > 1.0 THEN yHeater := FALSE; END_IF
+~~~
+? What happens if start and stop are both at 0? ¦ Vad händer om start och stopp båda är vid 0?
+- Nothing ¦ Inget
++ The heater takes away its own surplus and starts and stops all the time ¦ Värmaren tar bort sitt eget överskott och startar och stoppar hela tiden
+= The gap must be larger than the load itself: here 6 kW against 4. ¦ Glappet måste vara större än själva lasten: här 6 kW mot 4.
+## pump-affinity | Pumps and speed ¦ Pumpar och varvtal
+Flow follows the speed, pressure the square, power the cube (when there is no static lift). ¦ Flödet följer varvtalet, trycket kvadraten, effekten kuben (när det inte finns någon statisk uppfordring).
+~~~calc 30 kW pump at full speed. ¦ 30 kW pump på fullt varv.
+Power at 80 % speed ¦ Effekt vid 80 % varvtal = 15.36 ± 0.1 kW
+Power at 50 % ¦ Effekt vid 50 % = 3.75 ± 0.05 kW
+Saving at 80 % for 6000 h ¦ Besparing vid 80 % i 6000 h = 87840 ± 100 kWh
+~~~
+~~~sort Gives a lot | Gives little ¦ Ger mycket | Ger lite
+Speed control instead of a throttled valve ¦ Varvtalsstyrning i stället för strypt ventil = 1
+Speed control of a pump that always needs full flow ¦ Varvtalsstyrning av en pump som alltid behöver fullt flöde = 2
+Stopping the pump when nobody needs it ¦ Stanna pumpen när ingen behöver den = 1
+~~~
+? The pump lifts water 20 m. Does the cube rule apply? ¦ Pumpen lyfter vatten 20 m. Gäller kubregeln?
++ Not fully: the height costs the same at any speed, and too slow gives no flow at all ¦ Inte helt: höjden kostar lika mycket vid alla varvtal, och för sakta ger inget flöde alls
+- Yes, always ¦ Ja, alltid
+= Look at the pump curve together with the system curve. ¦ Titta på pumpkurvan tillsammans med systemkurvan.
+## regenerative-braking | Give the braking energy back ¦ Ge tillbaka bromsenergin
+~~~calc A lift lowers 1000 kg by 20 m. g = 9.82. ¦ En hiss sänker 1000 kg med 20 m. g = 9,82.
+Energy in kJ ¦ Energi i kJ = 196.4 ± 0.1 kJ
+In kWh ¦ I kWh = 0.0546 ± 0.0005 kWh
+200 times a day, 80 % back, 250 days. kWh per year? ¦ 200 gånger per dag, 80 % tillbaka, 250 dagar. kWh per år? = 2182 ± 25 kWh
+~~~
+~~~sort Brake resistor | Feed back to the mains | Common DC bus ¦ Bromsmotstånd | Återmata till nätet | Gemensam DC-buss
+Brakes seldom, must be cheap ¦ Bromsar sällan, ska vara billigt = 1
+Large crane that lowers all day ¦ Stor kran som sänker hela dagen = 2
+Ten servos where some brake while others accelerate ¦ Tio servon där några bromsar medan andra accelererar = 3
+~~~
+? Where should the brake resistor be? ¦ Var ska bromsmotståndet sitta?
+- In the middle of the cabinet ¦ Mitt i skåpet
++ Where it can be hot: outside or on top, away from cables ¦ Där det får bli varmt: utanför eller ovanpå, långt från kablar
+= It can reach several hundred degrees. ¦ Det kan bli flera hundra grader.
+## selective-chain | From lamp to main switch ¦ Från lampa till huvudbrytare
+~~~order From the machine to the mains ¦ Från maskinen till nätet
+Control fuse 6 A ¦ Manöversäkring 6 A
+Motor protection 16 A ¦ Motorskydd 16 A
+Fuse for the cabinet 63 A ¦ Skåpets säkring 63 A
+Sub-distribution 250 A ¦ Undercentral 250 A
+Main 1000 A ¦ Huvudbrytare 1000 A
+~~~
+~~~py For gG fuses the rule of thumb is a ratio of at least 1.6. Write `weak(chain)`: pairs (small, large) that do not reach it. ¦ För gG-säkringar är tumregeln ett förhållande på minst 1,6. Skriv `weak(chain)`: par (liten, stor) som inte når det.
+def weak(chain):
+    return []
+
+print(weak([16, 20, 35, 63]))
+--- check
+EQ('weak([16, 20, 35, 63])', [(16, 20)])
+EQ('weak([10, 16, 25, 50])', [(16, 25)])
+EQ('weak([10, 25, 63])', [])
+--- solution
+def weak(chain):
+    return [(a, b) for a, b in zip(chain, chain[1:]) if b / a < 1.6]
+
+print(weak([16, 20, 35, 63]))
+~~~
+? A short circuit in one lamp blacks out the whole factory. What is missing? ¦ En kortslutning i en lampa släcker hela fabriken. Vad saknas?
++ Selectivity ¦ Selektivitet
+- A bigger lamp ¦ En större lampa
+= The real check is made with the manufacturer's tables and by a qualified electrician. ¦ Den riktiga kontrollen görs med tillverkarens tabeller och av en behörig elektriker.
+## transformer-load | Transformer and losses ¦ Transformator och förluster
+~~~calc 800 kVA, no-load losses 0.65 kW, load losses 8.4 kW at full load (follow the square of the load). ¦ 800 kVA, tomgångsförlust 0,65 kW, lastförlust 8,4 kW vid full last (följer lastens kvadrat).
+Losses at 50 % load ¦ Förluster vid 50 % last = 2.75 ± 0.01 kW
+Losses with the factory closed ¦ Förluster med stängd fabrik = 0.65 ± 0 kW
+No-load kWh per year (8760 h) ¦ Tomgång kWh per år (8760 h) = 5694 ± 1 kWh
+~~~
+~~~sort Temperature sensor | Load measurement | Oil sample ¦ Temperaturgivare | Lastmätning | Oljeprov
+The fan in the room has stopped ¦ Fläkten i rummet har stannat = 1
+Can one more machine be connected? ¦ Får en maskin till anslutas? = 2
+Slow ageing on the inside ¦ Långsam åldring på insidan = 3
+~~~
+? Two transformers at 30 % load. What can you investigate? ¦ Två transformatorer med 30 % last. Vad kan man undersöka?
+- Buying a third ¦ Köpa en tredje
++ Running on one, with the other as a reserve ¦ Köra på en, med den andra som reserv
+= Compare the no-load losses saved with the higher load losses. ¦ Jämför sparade tomgångsförluster med högre lastförluster.
+## microgrid-island | Run on your own ¦ Kör på egen hand
+~~~st Mains lost → open `yMainBreaker` at once, after 2 s start the generator, when `xGenOk` connect load A, after 2 s more load B. When the mains has been back for 5 s: disconnect the generator and close the mains (never both). ¦ Nätet borta → öppna `yMainBreaker` direkt, efter 2 s starta generatorn, när `xGenOk` koppla in last A, efter 2 s till last B. När nätet varit tillbaka i 5 s: koppla bort generatorn och slut nätet (aldrig båda).
+@in xMains BOOL 1 | mains healthy ¦ nätet friskt
+@in xGenOk BOOL | generator voltage OK ¦ generatorspänning OK
+@out yMainBreaker BOOL | mains breaker ¦ nätbrytare
+@out yGenBreaker BOOL | generator breaker ¦ generatorbrytare
+@out yGen BOOL | run the generator ¦ kör generatorn
+@out yLoadB BOOL | load B ¦ last B
+@goal Normal operation ¦ Normal drift :: 100ms yMainBreaker=1 yGenBreaker=0 yLoadB=1 yGen=0
+@goal A short dip does not start the generator ¦ En kort dipp startar inte generatorn :: 100ms xMains:=0 1s yMainBreaker=0 yLoadB=0 yGen=0
+@goal Island ¦ Ö-drift :: 100ms xMains:=0 2.1s yGen=1 yGenBreaker=0 xGenOk:=1 100ms yGenBreaker=1 yLoadB=0 2.1s yLoadB=1
+@goal Back ¦ Tillbaka :: 100ms xMains:=0 2.1s xGenOk:=1 3s xMains:=1 4s yGenBreaker=1 1.2s yGenBreaker=0 yMainBreaker=1 yGen=0
+@goal Never both breakers ¦ Aldrig båda brytarna :: never:yMainBreaker&yGenBreaker 100ms xMains:=0 2.1s xGenOk:=1 3s xMains:=1 8s
+VAR
+  xIsland : BOOL;
+  fbStart, fbB, fbBack : TON;
+END_VAR
+yMainBreaker := xMains;
+yGen := NOT xMains;
+yGenBreaker := xGenOk;
+yLoadB := TRUE;
+--- solution
+VAR
+  xIsland : BOOL;
+  fbStart, fbB, fbBack : TON;
+END_VAR
+fbStart(IN := NOT xMains, PT := T#2s);
+IF fbStart.Q THEN xIsland := TRUE; END_IF
+fbBack(IN := xMains AND xIsland, PT := T#5s);
+IF fbBack.Q THEN xIsland := FALSE; END_IF
+yGen := xIsland;
+yGenBreaker := xIsland AND xGenOk;
+yMainBreaker := xMains AND NOT xIsland;
+fbB(IN := yGenBreaker, PT := T#2s);
+yLoadB := yMainBreaker OR fbB.Q;
+~~~
+? Why must the mains breaker be open when the generator runs? ¦ Varför måste nätbrytaren vara öppen när generatorn går?
++ Otherwise you put voltage on a network that someone is repairing ¦ Annars sätter du spänning på ett nät som någon reparerar
+- To save fuel ¦ För att spara bränsle
+= In real life the breakers are interlocked mechanically or electrically as well. The network company has to approve the installation. ¦ I verkligheten är brytarna också förreglade mekaniskt eller elektriskt. Nätbolaget ska godkänna anläggningen.
+## energy-per-part | Energy per part ¦ Energi per detalj
+~~~py Consumption = base + per part. Write `split(day1, day2)`, where each day is (parts, kWh): give (base, per part). ¦ Förbrukning = bas + per detalj. Skriv `split(day1, day2)`, där varje dag är (detaljer, kWh): ge (bas, per detalj).
+def split(day1, day2):
+    return 0, 0
+
+print(split((1000, 900), (2000, 1300)))
+--- check
+EQ('split((1000, 900), (2000, 1300))', (500.0, 0.4))
+EQ('split((0, 100), (100, 150))', (100.0, 0.5))
+--- solution
+def split(day1, day2):
+    per = (day2[1] - day1[1]) / (day2[0] - day1[0])
+    return day1[1] - per * day1[0], per
+
+print(split((1000, 900), (2000, 1300)))
+~~~
+~~~calc Base 500 kWh, 0.4 per part. ¦ Bas 500 kWh, 0,4 per detalj.
+kWh per part at 1000 parts ¦ kWh per detalj vid 1000 detaljer = 0.9 ± 0
+At 5000 parts ¦ Vid 5000 detaljer = 0.5 ± 0
+~~~
+? The factory makes half as much and "energy per part" rises. Is somebody careless? ¦ Fabriken gör hälften så mycket och "energi per detalj" stiger. Är någon slarvig?
+- Yes ¦ Ja
++ Not necessarily: the base load is shared by fewer ¦ Inte nödvändigtvis: baslasten delas på färre
+= So follow the base and the variable part separately. ¦ Följ därför bas och rörlig del var för sig.
+## energy-mission | Mission: save 15 percent ¦ Uppdrag: spara 15 procent
+~~~do For a workshop you know or invent ¦ För en verkstad du känner till eller hittar på
+- List the ten biggest: power, hours, kWh ¦ Lista de tio största: effekt, timmar, kWh
+- What runs at night and at weekends? ¦ Vad går på natten och helgen?
+- Suggest five measures with cost, saving and payback time ¦ Föreslå fem åtgärder med kostnad, besparing och återbetalningstid
+- Which can be done with a change in the program only? ¦ Vilka går att göra med bara en programändring?
+- How will you prove the saving? ¦ Hur ska du bevisa besparingen?
+~~~
+~~~calc
+A measure costs 60 000 kr and saves 48 000 kWh per year at 1.25 kr. Payback in years? ¦ En åtgärd kostar 60 000 kr och sparar 48 000 kWh per år à 1,25 kr. Återbetalning i år? = 1 ± 0
+~~~
+? What do you do first? ¦ Vad gör du först?
++ What costs nothing: switch off what nobody uses ¦ Det som inget kostar: stäng av det som ingen använder
+- Buy solar panels ¦ Köper solceller
+= Then control, then new equipment. In that order. ¦ Sedan styrning, sedan ny utrustning. I den ordningen.

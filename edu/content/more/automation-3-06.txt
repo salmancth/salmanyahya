@@ -1,0 +1,323 @@
++++ Alarms and data ¦ Larm och data
+## what-is-an-alarm | What is an alarm? ¦ Vad är ett larm?
+An alarm requires that a **person does something**, and in time. If nobody needs to do anything it is a message for the log. ¦ Ett larm kräver att en **människa gör något**, och i tid. Behöver ingen göra något är det ett meddelande till loggen.
+~~~sort Alarm | Message ¦ Larm | Meddelande
+Tank 3 will overflow in ten minutes ¦ Tank 3 svämmar över om tio minuter = 1
+Pump 1 started ¦ Pump 1 startade = 2
+Batch 2214 finished ¦ Sats 2214 klar = 2
+Cooling water is missing ¦ Kylvatten saknas = 1
+~~~
+~~~calc
+A good guide value is about one alarm per ten minutes and operator. How many in a 12-hour shift? ¦ Ett bra riktvärde är ungefär ett larm per tio minuter och operatör. Hur många under ett 12-timmarspass? = 72 ± 0
+~~~
+? Your plant gives 2000 alarms per shift. What does the operator do? ¦ Din anläggning ger 2000 larm per skift. Vad gör operatören?
+- Reads them all ¦ Läser alla
++ Acknowledges without reading ¦ Kvitterar utan att läsa
+= And that is how the important one is missed. ¦ Och det är så det viktiga missas.
+## alarm-priority | Which first? ¦ Vilket först?
+| Consequence | Little time | Much time | ¦ | Följd | Lite tid | Gott om tid |
+| Serious | priority 1 | priority 2 | ¦ | Allvarligt | prioritet 1 | prioritet 2 |
+| Less serious | priority 2 | priority 3 | ¦ | Mindre allvarligt | prioritet 2 | prioritet 3 |
+~~~py Write `priority(serious, minutes)`: little time is under 10 minutes. ¦ Skriv `priority(serious, minutes)`: lite tid är under 10 minuter.
+def priority(serious, minutes):
+    return 1
+
+print(priority(True, 5), priority(False, 60))
+--- check
+EQ('priority(True, 5)', 1)
+EQ('priority(True, 30)', 2)
+EQ('priority(False, 5)', 2)
+EQ('priority(False, 60)', 3)
+--- solution
+def priority(serious, minutes):
+    return 1 + (not serious) + (minutes >= 10)
+
+print(priority(True, 5), priority(False, 60))
+~~~
+? Rule of thumb: how many of the alarms should have the highest priority? ¦ Tumregel: hur många av larmen ska ha högsta prioritet?
++ About 5 percent ¦ Ungefär 5 procent
+- All ¦ Alla
+= If everything is important nothing is. ¦ Om allt är viktigt är inget det.
+## alarm-with-delay | Silence the chatter ¦ Tysta fladdret
+~~~st High level alarm above 90. Delay 2 s on, and off only when it has been below 87 for 5 s. ¦ Höglarm över 90. Fördröjning 2 s på, och av först när den varit under 87 i 5 s.
+@in rLevel REAL 50 | level ¦ nivå
+@out xAlarm BOOL | alarm ¦ larm
+@goal A short wave gives nothing ¦ En kort våg ger inget :: rLevel:=92 1.5s rLevel:=80 3s xAlarm=0 xAlarm#0
+@goal Alarm after 2 s ¦ Larm efter 2 s :: rLevel:=92 1.8s xAlarm=0 400ms xAlarm=1
+@goal 88 does not turn it off ¦ 88 släcker inte :: rLevel:=92 2.2s rLevel:=88 10s xAlarm=1
+@goal Below 87 for 5 s does ¦ Under 87 i 5 s gör det :: rLevel:=92 2.2s rLevel:=80 4.8s xAlarm=1 400ms xAlarm=0
+xAlarm := rLevel > 90.0;
+--- solution
+VAR
+  fbOn, fbOff : TON;
+END_VAR
+fbOn(IN := rLevel > 90.0, PT := T#2s);
+fbOff(IN := rLevel < 87.0, PT := T#5s);
+IF fbOn.Q THEN xAlarm := TRUE; END_IF
+IF fbOff.Q THEN xAlarm := FALSE; END_IF
+~~~
+? What must you know before choosing the delay? ¦ Vad måste du veta innan du väljer fördröjningen?
+- The date ¦ Datumet
++ How fast the level can rise, and what is at stake ¦ Hur fort nivån kan stiga, och vad som står på spel
+= Two seconds may be nothing in a lake and too much in a press. ¦ Två sekunder kan vara inget i en sjö och för mycket i en press.
+## alarm-states | The life of an alarm ¦ Ett larms liv
+~~~st States: 0 = none, 1 = active and not acknowledged, 2 = active and acknowledged, 3 = gone but not acknowledged. ¦ Tillstånd: 0 = inget, 1 = aktivt och okvitterat, 2 = aktivt och kvitterat, 3 = borta men okvitterat.
+@in xFault BOOL | the fault is there ¦ felet finns
+@in xAck BOOL | acknowledge ¦ kvittera
+@out nState INT | state ¦ tillstånd
+@goal Active, then acknowledged ¦ Aktivt, sedan kvitterat :: xFault:=1 20ms nState=1 xAck:=1 20ms nState=2
+@goal Gone before anybody saw it ¦ Borta innan någon såg det :: xFault:=1 20ms xFault:=0 20ms nState=3 xAck:=1 20ms nState=0
+@goal Acknowledged and then gone ¦ Kvitterat och sedan borta :: xFault:=1 20ms xAck:=1 20ms xAck:=0 xFault:=0 20ms nState=0
+@goal Comes back: new again ¦ Kommer tillbaka: nytt igen :: xFault:=1 20ms xFault:=0 20ms xFault:=1 20ms nState=1
+IF xFault THEN nState := 1; END_IF
+IF xAck THEN nState := 2; END_IF
+--- solution
+CASE nState OF
+  0: IF xFault THEN nState := 1; END_IF
+  1: IF NOT xFault THEN nState := 3; ELSIF xAck THEN nState := 2; END_IF
+  2: IF NOT xFault THEN nState := 0; END_IF
+  3: IF xFault THEN nState := 1; ELSIF xAck THEN nState := 0; END_IF
+END_CASE
+~~~
+? What does state 3 give you? ¦ Vad ger tillstånd 3?
++ You see that something happened while you were away ¦ Du ser att något hände medan du var borta
+- Nothing ¦ Inget
+= Night shift's short faults become visible in the morning. ¦ Nattskiftets korta fel blir synliga på morgonen.
+## alarm-statistics | The ten worst ¦ De tio värsta
+~~~py Write `worst(alarms, n)` that gives the `n` most common as a list of (text, number, percent as a whole number). ¦ Skriv `worst(alarms, n)` som ger de `n` vanligaste som lista med (text, antal, procent som heltal).
+from collections import Counter
+
+log = ["Low air"] * 60 + ["Door"] * 25 + ["Jam"] * 15
+
+def worst(alarms, n):
+    return []
+
+print(worst(log, 2))
+--- check
+EQ('worst(["Low air"] * 60 + ["Door"] * 25 + ["Jam"] * 15, 2)', [('Low air', 60, 60), ('Door', 25, 25)])
+EQ('worst(["a", "b", "a"], 1)', [('a', 2, 67)])
+--- solution
+from collections import Counter
+
+log = ["Low air"] * 60 + ["Door"] * 25 + ["Jam"] * 15
+
+def worst(alarms, n):
+    return [(t, k, round(100 * k / len(alarms))) for t, k in Counter(alarms).most_common(n)]
+
+print(worst(log, 2))
+~~~
+? Ten alarms make up 80 percent of the list. What is a good plan? ¦ Tio larm står för 80 procent av listan. Vad är en bra plan?
+- Delete the log ¦ Radera loggen
++ Fix one of them every week ¦ Åtgärda ett av dem varje vecka
+= Ten weeks later the control room is quiet. ¦ Tio veckor senare är kontrollrummet tyst.
+## suppress-alarms | Alarms that come from other alarms ¦ Larm som kommer av andra larm
+~~~st When the main power is gone (`xPowerOk` = 0) the pump and flow alarms are only consequences. Show just the power alarm. When the pump is not ordered to run, low flow is no alarm. ¦ När huvudmatningen är borta (`xPowerOk` = 0) är pump- och flödeslarmen bara följder. Visa bara matningslarmet. När pumpen inte är beordrad att gå är lågt flöde inget larm.
+@in xPowerOk BOOL 1 | power ¦ matning
+@in xOrder BOOL | pump ordered ¦ pump beordrad
+@in xRunning BOOL | pump running ¦ pump går
+@in xFlow BOOL | flow ¦ flöde
+@out aPower BOOL | alarm: power ¦ larm: matning
+@out aPump BOOL | alarm: pump ¦ larm: pump
+@out aFlow BOOL | alarm: flow ¦ larm: flöde
+@goal Only power ¦ Bara matning :: xOrder:=1 xPowerOk:=0 20ms aPower=1 aPump=0 aFlow=0
+@goal Pump does not run: only the pump ¦ Pumpen går inte: bara pumpen :: xOrder:=1 20ms aPump=1 aFlow=0
+@goal The pump runs without flow ¦ Pumpen går utan flöde :: xOrder:=1 xRunning:=1 20ms aFlow=1 aPump=0
+@goal Stopped pump: no alarm ¦ Stoppad pump: inget larm :: 20ms aPower=0 aPump=0 aFlow=0
+aPower := NOT xPowerOk;
+aPump := NOT xRunning;
+aFlow := NOT xFlow;
+--- solution
+aPower := NOT xPowerOk;
+aPump := xPowerOk AND xOrder AND NOT xRunning;
+aFlow := xPowerOk AND xOrder AND xRunning AND NOT xFlow;
+~~~
+? What is it called when the operator temporarily silences an alarm, with a time limit? ¦ Vad kallas det när operatören tillfälligt tystar ett larm, med tidsgräns?
+- Cheating ¦ Fusk
++ Shelving ¦ Shelving, att lägga larmet på hyllan
+= It should be logged, and come back by itself. ¦ Det ska loggas och komma tillbaka av sig självt.
+## what-to-log | What is worth storing? ¦ Vad är värt att spara?
+~~~calc
+One value of 16 bytes per second. MB in a year? ¦ Ett värde på 16 byte per sekund. MB på ett år? = 504.6 ± 1 MB
+1000 such values, GB per year ¦ 1000 sådana värden, GB per år = 504.6 ± 1 GB
+Store only on change, on average every 20 s. GB per year? ¦ Spara bara vid ändring, i snitt var 20:e s. GB per år? = 25.2 ± 0.2 GB
+~~~
+~~~sort Store | Leave out ¦ Spara | Hoppa över
+Temperature of every batch ¦ Temperatur för varje sats = 1
+The PLC's internal loop counter ¦ PLC:ns interna slingräknare = 2
+Each change of a setpoint, with a name ¦ Varje ändring av ett börvärde, med namn = 1
+~~~
+? "Store everything, it may be useful." What is the problem? ¦ "Spara allt, det kan vara bra att ha." Vad är problemet?
++ Nobody finds anything, and everything becomes slow ¦ Ingen hittar något, och allt blir långsamt
+- There is none ¦ Det finns inget
+= Begin with the questions: what do we want to be able to answer? ¦ Börja med frågorna: vad vill vi kunna svara på?
+## deadband-compression | Store only what is new ¦ Spara bara det som är nytt
+~~~py Write `compress(points, band)`. Points are (time, value). Keep the first, then only those that differ by at least `band` from the **last kept**. ¦ Skriv `compress(points, band)`. Punkterna är (tid, värde). Behåll den första, sedan bara de som skiljer sig minst `band` från den **senast sparade**.
+data = [(0, 20.0), (1, 20.1), (2, 20.2), (3, 21.0), (4, 21.1), (5, 19.9)]
+
+def compress(points, band):
+    return points
+
+print(compress(data, 0.5))
+--- check
+EQ('compress([(0, 20.0), (1, 20.1), (2, 20.2), (3, 21.0), (4, 21.1), (5, 19.9)], 0.5)', [(0, 20.0), (3, 21.0), (5, 19.9)])
+EQ('compress([(0, 0), (1, 1), (2, 2), (3, 3)], 2)', [(0, 0), (2, 2)])
+EQ('compress([], 1)', [])
+--- solution
+data = [(0, 20.0), (1, 20.1), (2, 20.2), (3, 21.0), (4, 21.1), (5, 19.9)]
+
+def compress(points, band):
+    kept = []
+    for t, v in points:
+        if not kept or abs(v - kept[-1][1]) >= band:
+            kept.append((t, v))
+    return kept
+
+print(compress(data, 0.5))
+~~~
+? Why compare with the last **kept** and not with the previous one? ¦ Varför jämföra med den senast **sparade** och inte med föregående?
+- It is faster ¦ Det är snabbare
++ Otherwise a slow drift is never noticed ¦ Annars märks aldrig en långsam drift
+= 0.1 at a time for ten hours is also a change. ¦ 0,1 i taget i tio timmar är också en förändring.
+## sql-for-machines | SQL: ask the database ¦ SQL: fråga databasen
+```
+SELECT station, COUNT(*) AS stops, SUM(minutes) AS lost
+FROM stops
+WHERE day >= '2026-01-01'
+GROUP BY station
+ORDER BY lost DESC;
+```
+"Give me, per station, the number of stops and lost minutes since New Year, worst first." ¦ "Ge mig, per station, antal stopp och förlorade minuter sedan nyår, värst först."
+~~~fill Which word? ¦ Vilket ord?
+Choose rows ¦ Välj rader = WHERE
+One row per station ¦ En rad per station = GROUP BY
+Largest first: `ORDER BY lost ...` ¦ Störst först: `ORDER BY lost ...` = DESC
+Take the average of a column ¦ Ta medelvärdet av en kolumn = AVG|AVG()
+~~~
+? The PLC writes one row per part, 20 000 a day. What makes the search quick? ¦ PLC:n skriver en rad per detalj, 20 000 om dagen. Vad gör sökningen snabb?
++ An index on the time column ¦ Ett index på tidskolumnen
+- A larger screen ¦ En större skärm
+= An index works like the register at the back of a book. ¦ Ett index fungerar som registret längst bak i en bok.
+## buffer-when-offline | When the database is away ¦ När databasen är borta
+~~~st Each `xPart` should be stored. If `xDbOk` = 0, count up `nWaiting` (at most 100). When the contact returns, send one every 100 ms: `xSend` is a pulse. ¦ Varje `xPart` ska sparas. Är `xDbOk` = 0, räkna upp `nWaiting` (högst 100). När kontakten är tillbaka, skicka en var 100:e ms: `xSend` är en puls.
+@in xPart BOOL | a part is finished ¦ en detalj klar
+@in xDbOk BOOL 1 | database answers ¦ databasen svarar
+@out nWaiting INT | waiting ¦ väntar
+@out xSend BOOL | send one ¦ skicka en
+@goal Sent at once when all is well ¦ Skickas direkt när allt är bra :: xPart:=1 20ms xPart:=0 200ms nWaiting=0 xSend#1
+@goal Saved when it is away ¦ Sparas när den är borta :: xDbOk:=0 xPart:=1 20ms xPart:=0 20ms xPart:=1 20ms xPart:=0 500ms nWaiting=2 xSend#0
+@goal Sent afterwards, one at a time ¦ Skickas efteråt, en i taget :: xDbOk:=0 xPart:=1 20ms xPart:=0 20ms xPart:=1 20ms xPart:=0 20ms xDbOk:=1 500ms nWaiting=0 xSend#2
+VAR
+  fbP : R_TRIG;
+  fbGap : TON;
+END_VAR
+fbP(CLK := xPart);
+xSend := fbP.Q;
+--- solution
+VAR
+  fbP : R_TRIG;
+  fbGap : TON;
+END_VAR
+fbP(CLK := xPart);
+IF fbP.Q AND nWaiting < 100 THEN nWaiting := nWaiting + 1; END_IF
+fbGap(IN := xDbOk AND nWaiting > 0 AND NOT xSend, PT := T#100ms);
+xSend := fbGap.Q;
+IF xSend THEN nWaiting := nWaiting - 1; END_IF
+~~~
+? What should happen when the buffer is full? ¦ Vad ska hända när bufferten är full?
+- Nothing ¦ Inget
++ An alarm, well before: at 80 percent ¦ Ett larm, i god tid före: vid 80 procent
+= And decide whether the machine may go on without traceability. ¦ Och bestäm om maskinen får fortsätta utan spårbarhet.
+## reports-that-are-read | Reports that are read ¦ Rapporter som blir lästa
+~~~sort Morning meeting | Monthly report | Fault-finding ¦ Morgonmöte | Månadsrapport | Felsökning
+Yesterday's three largest stops ¦ Gårdagens tre största stopp = 1
+Trend of energy per tonne ¦ Trend för energi per ton = 2
+Curves with one second resolution ¦ Kurvor med en sekunds upplösning = 3
+~~~
+~~~py Write `summary(stops)`, a list of (cause, minutes), as "3 stops, 47 min. Worst: Jam (30 min)". ¦ Skriv `summary(stops)`, en lista med (orsak, minuter), som "3 stops, 47 min. Worst: Jam (30 min)".
+def summary(stops):
+    return ""
+
+print(summary([("Air", 12), ("Jam", 30), ("Door", 5)]))
+--- check
+EQ('summary([("Air", 12), ("Jam", 30), ("Door", 5)])', '3 stops, 47 min. Worst: Jam (30 min)')
+EQ('summary([])', 'No stops')
+--- solution
+def summary(stops):
+    if not stops:
+        return "No stops"
+    cause, most = max(stops, key=lambda s: s[1])
+    return f"{len(stops)} stops, {sum(m for _, m in stops)} min. Worst: {cause} ({most} min)"
+
+print(summary([("Air", 12), ("Jam", 30), ("Door", 5)]))
+~~~
+? How do you know if a report is used? ¦ Hur vet du om en rapport används?
++ Stop sending it and see if anyone asks ¦ Sluta skicka den och se om någon frågar
+- It is long ¦ Den är lång
+= One line that is read is better than forty pages that are not. ¦ En rad som läses är bättre än fyrtio sidor som inte gör det.
+## stop-codes | Why did we stand still? ¦ Varför stod vi still?
+~~~sort Recorded by the machine | Chosen by the operator ¦ Registreras av maskinen | Väljs av operatören
+Motor protection tripped ¦ Motorskydd löste = 1
+Waiting for material ¦ Väntar på material = 2
+Guard opened ¦ Skydd öppnat = 1
+Cleaning ¦ Städning = 2
+~~~
+~~~st Measure the length of a stop. Stops shorter than 5 s are not counted. `nStops` and `nLostSec`. ¦ Mät längden på ett stopp. Stopp kortare än 5 s räknas inte. `nStops` och `nLostSec`.
+@in xRunning BOOL 1 | the machine runs ¦ maskinen går
+@out nStops INT | stops ¦ stopp
+@out nLostSec INT | lost seconds ¦ förlorade sekunder
+@goal A short stop is not counted ¦ Ett kort stopp räknas inte :: 100ms xRunning:=0 3s xRunning:=1 100ms nStops=0 nLostSec=0
+@goal A stop of 12 s ¦ Ett stopp på 12 s :: 100ms xRunning:=0 12s xRunning:=1 100ms nStops=1 nLostSec>=11 nLostSec<=12
+@goal Two stops are added ¦ Två stopp läggs ihop :: 100ms xRunning:=0 7s xRunning:=1 1s xRunning:=0 8s xRunning:=1 100ms nStops=2 nLostSec>=14 nLostSec<=15
+VAR
+  nMs : DINT;
+  fbStart : R_TRIG;
+END_VAR
+IF NOT xRunning THEN nMs := nMs + 10; END_IF
+nLostSec := DINT_TO_INT(nMs / 1000);
+--- solution
+VAR
+  nMs : DINT;
+  fbStart : R_TRIG;
+END_VAR
+fbStart(CLK := xRunning);
+IF NOT xRunning THEN
+  nMs := nMs + 10;
+ELSIF fbStart.Q THEN
+  IF nMs >= 5000 THEN
+    nStops := nStops + 1;
+    nLostSec := nLostSec + DINT_TO_INT(nMs / 1000);
+  END_IF
+  nMs := 0;
+END_IF
+~~~
+? The list has 80 reasons to choose from. What happens? ¦ Listan har 80 orsaker att välja bland. Vad händer?
+- You get exact data ¦ Man får exakta data
++ Everyone chooses the first, or "Other" ¦ Alla väljer den första, eller "Övrigt"
+= Eight to ten, with the most common at the top. ¦ Åtta till tio, med de vanligaste överst.
+## traceability | Follow a part backwards ¦ Följ en detalj bakåt
+~~~order A customer complains about part 88123. ¦ En kund klagar på detalj 88123.
+Read the number on the part ¦ Läs numret på detaljen
+Find time, machine and batch ¦ Hitta tid, maskin och sats
+Look at the process values for that very part ¦ Titta på processvärdena för just den detaljen
+See which other parts share the same fault ¦ Se vilka andra detaljer som delar felet
+Stop those that are still in stock ¦ Stoppa dem som finns kvar i lager
+~~~
+~~~calc
+Without traceability a week is recalled: 5 × 4000 parts. With it: 180. How many are spared? ¦ Utan spårbarhet återkallas en vecka: 5 × 4000 detaljer. Med: 180. Hur många slipper undan? = 19820 ± 0
+~~~
+? What is the smallest amount of data needed per part? ¦ Vilka data behövs som minst per detalj?
++ Number, time, station and the result ¦ Nummer, tid, station och resultatet
+- A film of it ¦ En film av den
+= Add process values where the quality is decided. ¦ Lägg till processvärden där kvaliteten avgörs.
+## data-mission | Mission: from fault to figure ¦ Uppdrag: från fel till siffra
+~~~do For a machine you know, or the drilling machine ¦ För en maskin du känner, eller borrmaskinen
+- Write a list of ten alarms with priority, delay and what to do ¦ Skriv en lista med tio larm med prioritet, fördröjning och vad man ska göra
+- Choose 15 values to store, and how often ¦ Välj 15 värden att spara, och hur ofta
+- Design two tables: `parts` and `stops` ¦ Utforma två tabeller: `parts` och `stops`
+- Write the three questions they should answer ¦ Skriv de tre frågor de ska besvara
+- Sketch the report for the morning meeting, on one page ¦ Skissa rapporten till morgonmötet, på en sida
+~~~
+? What comes first: data or question? ¦ Vad kommer först: data eller fråga?
+- Data
++ The question ¦ Frågan
+= Then you know what to measure, how often, and when you are finished. ¦ Då vet du vad du ska mäta, hur ofta, och när du är klar.

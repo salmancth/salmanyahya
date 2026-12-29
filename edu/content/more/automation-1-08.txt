@@ -1,0 +1,406 @@
++++ Time and counting ¦ Tid och räkning
+## timer-idea | A timer never waits ¦ En timer väntar aldrig
+A PLC must not stand and wait, since then nothing else would work. A **timer** is a stopwatch that you ask in every cycle: is the time up yet? ¦ En PLC får inte stå och vänta, för då skulle inget annat fungera. En **timer** är ett stoppur som du frågar i varje cykel: är tiden ute än?
+`fbWait(IN := xStart, PT := T#2s);` starts the watch while `xStart` is on. `fbWait.Q` becomes TRUE after two seconds. ¦ `fbWait(IN := xStart, PT := T#2s);` startar uret medan `xStart` är på. `fbWait.Q` blir TRUE efter två sekunder.
+~~~st The lamp should light when the button has been held for 1 second, and go out when it is released. ¦ Lampan ska tändas när knappen har hållits inne i 1 sekund, och släckas när den släpps.
+@in xButton BOOL | button ¦ knapp
+@out xLamp BOOL | lamp ¦ lampa
+@goal Off after half a second ¦ Släckt efter en halv sekund :: xButton:=1 500ms xLamp=0
+@goal On after a good second ¦ Tänd efter en dryg sekund :: xButton:=1 1.1s xLamp=1
+@goal Off when the button is released ¦ Släckt när knappen släpps :: xButton:=1 1.5s xButton:=0 20ms xLamp=0
+@goal A short press does nothing ¦ Ett kort tryck gör inget :: xButton:=1 700ms xButton:=0 100ms xButton:=1 700ms xLamp=0
+VAR
+  fbWait : TON;
+END_VAR
+xLamp := xButton;
+--- solution
+VAR
+  fbWait : TON;
+END_VAR
+fbWait(IN := xButton, PT := T#1s);
+xLamp := fbWait.Q;
+~~~
+? What happens to a TON when IN goes to FALSE too early? ¦ Vad händer med en TON när IN blir FALSE för tidigt?
+- It continues to count ¦ Den fortsätter räkna
++ It starts over from zero ¦ Den börjar om från noll
+= ET becomes 0. For a clock that keeps its time there are other blocks. ¦ ET blir 0. För ett ur som behåller tiden finns andra block.
+## ton-tof-tp | TON, TOF and TP ¦ TON, TOF och TP
+| Timer | Does | Example | ¦ | Timer | Gör | Exempel |
+| `TON` | late **on** | wait before start | ¦ | `TON` | sen **till** | vänta före start |
+| `TOF` | late **off** | fan that runs on | ¦ | `TOF` | sen **från** | fläkt som går efter |
+| `TP` | **pulse** of a fixed length | spray for half a second | ¦ | `TP` | **puls** med fast längd | spruta i en halv sekund |
+~~~sort TON | TOF | TP
+The light in the stairs stays on for a while after you have gone ¦ Ljuset i trappan lyser en stund efter att du har gått = 2
+A sensor must be on for 200 ms before we believe it ¦ En givare måste vara på i 200 ms innan vi tror på den = 1
+Glue for exactly 0.3 s per part, however long the part stays ¦ Lim i exakt 0,3 s per detalj, hur länge detaljen än ligger kvar = 3
+~~~
+? Which timer gives one single shot of a fixed length even if the button is held? ¦ Vilken timer ger ett enda skott med fast längd även om knappen hålls inne?
+- TON
+- TOF
++ TP
+= It needs a new press for the next pulse. ¦ Den behöver ett nytt tryck för nästa puls.
+## pulse-glue | A shot of glue ¦ Ett skott lim
+~~~st Each time a part arrives the glue gun should be open for 300 ms. A part that stays gets only one shot. ¦ Varje gång en detalj kommer ska limpistolen vara öppen i 300 ms. En detalj som ligger kvar får bara ett skott.
+@in xPart BOOL | part in place ¦ detalj på plats
+@out yGlue BOOL | glue valve ¦ limventil
+@goal Opens at once ¦ Öppnar direkt :: xPart:=1 50ms yGlue=1
+@goal Closed after 300 ms ¦ Stängd efter 300 ms :: xPart:=1 400ms yGlue=0 2s yGlue=0
+@goal A full shot even if the part is quick ¦ Helt skott även om detaljen är snabb :: xPart:=1 50ms xPart:=0 150ms yGlue=1 200ms yGlue=0
+@goal Three parts, three shots ¦ Tre detaljer, tre skott :: xPart:=1 500ms xPart:=0 500ms xPart:=1 500ms xPart:=0 500ms xPart:=1 500ms yGlue#3
+VAR
+  fbShot : TON;
+END_VAR
+fbShot(IN := xPart, PT := T#300ms);
+yGlue := xPart AND NOT fbShot.Q;
+--- solution
+VAR
+  fbShot : TP;
+END_VAR
+fbShot(IN := xPart, PT := T#300ms);
+yGlue := fbShot.Q;
+~~~
+? The first version almost worked. Which goal did it miss? ¦ Den första versionen fungerade nästan. Vilket mål missade den?
++ The quick part got too little glue ¦ Den snabba detaljen fick för lite lim
+- It never opened ¦ Den öppnade aldrig
+= Always test with inputs that are shorter than you think. ¦ Testa alltid med signaler som är kortare än du tror.
+## debounce | Filter a nervous sensor ¦ Filtrera en nervös givare
+A contact bounces for some milliseconds. A photocell flickers at the edge of a box. With a TON the signal has to be steady before you believe it. ¦ En kontakt studsar i några millisekunder. En fotocell flimrar vid kanten av en låda. Med en TON måste signalen vara stadig innan du tror på den.
+~~~st `xSteady` should be TRUE when `xRaw` has been on for 50 ms without a break. ¦ `xSteady` ska bli TRUE när `xRaw` har varit på i 50 ms utan avbrott.
+@in xRaw BOOL | raw signal ¦ råsignal
+@out xSteady BOOL | filtered ¦ filtrerad
+@goal Flicker is not let through ¦ Flimmer släpps inte igenom :: never:xSteady xRaw:=1 20ms xRaw:=0 10ms xRaw:=1 30ms xRaw:=0 10ms xRaw:=1 20ms
+@goal A steady signal is ¦ En stadig signal gör det :: xRaw:=1 100ms xSteady=1
+@goal Off at once ¦ Av direkt :: xRaw:=1 100ms xRaw:=0 20ms xSteady=0
+xSteady := xRaw;
+--- solution
+VAR
+  fbFilter : TON;
+END_VAR
+fbFilter(IN := xRaw, PT := T#50ms);
+xSteady := fbFilter.Q;
+~~~
+? What is the price of a filter? ¦ Vad är priset för ett filter?
++ The reaction is delayed ¦ Reaktionen fördröjs
+- Nothing ¦ Inget
+= At 1 m/s a box moves 50 mm during 50 ms. ¦ Vid 1 m/s flyttar sig en låda 50 mm på 50 ms.
+## edges | The moment it happens ¦ Ögonblicket det händer
+`R_TRIG` gives TRUE for one single cycle when the signal goes from 0 to 1. `F_TRIG` does so from 1 to 0. Use them when something should happen **once**. ¦ `R_TRIG` ger TRUE under en enda cykel när signalen går från 0 till 1. `F_TRIG` gör det från 1 till 0. Använd dem när något ska hända **en gång**.
+~~~st Every press should add 10 to `nWanted`, but no higher than 50. ¦ Varje tryck ska lägga 10 till `nWanted`, men inte högre än 50.
+@in xPlus BOOL | plus button ¦ plusknapp
+@out nWanted INT | wanted value ¦ börvärde
+@goal One press: 10 ¦ Ett tryck: 10 :: xPlus:=1 300ms nWanted=10
+@goal Three presses: 30 ¦ Tre tryck: 30 :: xPlus:=1 100ms xPlus:=0 100ms xPlus:=1 100ms xPlus:=0 100ms xPlus:=1 100ms nWanted=30
+@goal Never above 50 ¦ Aldrig över 50 :: xPlus:=1 50ms xPlus:=0 50ms xPlus:=1 50ms xPlus:=0 50ms xPlus:=1 50ms xPlus:=0 50ms xPlus:=1 50ms xPlus:=0 50ms xPlus:=1 50ms xPlus:=0 50ms xPlus:=1 50ms nWanted=50
+IF xPlus THEN
+  nWanted := nWanted + 10;
+END_IF
+--- solution
+VAR
+  fbPlus : R_TRIG;
+END_VAR
+fbPlus(CLK := xPlus);
+IF fbPlus.Q AND nWanted < 50 THEN
+  nWanted := nWanted + 10;
+END_IF
+~~~
+? How long is one press in cycles of 10 ms, if the finger is there for 0.2 s? ¦ Hur långt är ett tryck i cykler på 10 ms, om fingret är där i 0,2 s?
+- 1
+- 2
++ 20
+= Without an edge the value would grow by 200. ¦ Utan flank skulle värdet växa med 200.
+## tape-on-the-button | Tape over the button ¦ Tejp över knappen
+~~~st The operator has taped the start button. After a stop the machine must not start until the button is released and pressed again. ¦ Operatören har tejpat startknappen. Efter ett stopp får maskinen inte starta förrän knappen släpps och trycks igen.
+@in xStart BOOL | start, may be taped ¦ start, kan vara tejpad
+@in xStopOk BOOL 1 | stop, NC ¦ stopp, NC
+@out xMotor BOOL | motor
+@goal Starts at a press ¦ Startar vid ett tryck :: 50ms xStart:=1 50ms xMotor=1
+@goal Stays off after stop although start is taped ¦ Förblir av efter stopp fast start är tejpad :: 50ms xStart:=1 200ms xStopOk:=0 100ms xStopOk:=1 300ms xMotor=0
+@goal A new press starts again ¦ Ett nytt tryck startar igen :: 50ms xStart:=1 100ms xStopOk:=0 50ms xStopOk:=1 50ms xStart:=0 50ms xStart:=1 50ms xMotor=1
+xMotor := (xStart OR xMotor) AND xStopOk;
+--- solution
+VAR
+  fbStart : R_TRIG;
+END_VAR
+fbStart(CLK := xStart);
+xMotor := (fbStart.Q OR xMotor) AND xStopOk;
+~~~
+? Is it the operator's fault? ¦ Är det operatörens fel?
++ Ask why it was taped. Something is inconvenient ¦ Fråga varför den tejpades. Något är opraktiskt
+- Yes, always ¦ Ja, alltid
+= Tape is a wish list in disguise. ¦ Tejp är en förklädd önskelista.
+## count-up-down | Count up and down ¦ Räkna upp och ner
+`CTU` counts up, `CTD` counts down, `CTUD` does both. A car park needs both. ¦ `CTU` räknar upp, `CTD` räknar ner, `CTUD` gör båda. Ett parkeringshus behöver båda.
+~~~st There is room for 5 cars. `xFull` when it is full. `nFree` shows the number of free places. ¦ Det finns plats för 5 bilar. `xFull` när det är fullt. `nFree` visar antalet lediga platser.
+@in xIn BOOL | a car drives in ¦ en bil kör in
+@in xOut BOOL | a car drives out ¦ en bil kör ut
+@out nFree INT | free places ¦ lediga platser
+@out xFull BOOL | full ¦ fullt
+@goal Empty at first: 5 free ¦ Tomt först: 5 lediga :: 20ms nFree=5 xFull=0
+@goal Two in and one out: 4 free ¦ Två in och en ut: 4 lediga :: xIn:=1 50ms xIn:=0 50ms xIn:=1 50ms xIn:=0 50ms xOut:=1 50ms xOut:=0 50ms nFree=4
+@goal Five in: full ¦ Fem in: fullt :: xIn:=1 50ms xIn:=0 50ms xIn:=1 50ms xIn:=0 50ms xIn:=1 50ms xIn:=0 50ms xIn:=1 50ms xIn:=0 50ms xIn:=1 50ms nFree=0 xFull=1
+VAR
+  fbCars : CTUD;
+END_VAR
+fbCars(CU := xIn, PV := 5);
+nFree := fbCars.CV;
+xFull := fbCars.QU;
+--- solution
+VAR
+  fbCars : CTUD;
+END_VAR
+fbCars(CU := xIn, CD := xOut, PV := 5);
+nFree := 5 - fbCars.CV;
+xFull := fbCars.QU;
+~~~
+? The number is wrong after a week. Why? ¦ Antalet är fel efter en vecka. Varför?
+- Counters get tired ¦ Räknare blir trötta
++ Someone reversed in the gate, or two drove close together ¦ Någon backade i grinden, eller två körde tätt
+= Every counter drifts. Add a way of setting it right. ¦ Varje räknare driver. Ge den ett sätt att rättas till.
+## blink-at-two-speeds | Blink in two speeds ¦ Blinka i två takter
+~~~st New alarm: blink fast (200 ms on, 200 ms off). Seen alarm: steady light. No alarm: off. ¦ Nytt larm: blinka snabbt (200 ms på, 200 ms av). Sett larm: fast sken. Inget larm: släckt.
+@in xAlarm BOOL | alarm ¦ larm
+@in xSeen BOOL | acknowledged ¦ kvitterat
+@out xLamp BOOL | lamp ¦ lampa
+@goal No alarm: off ¦ Inget larm: släckt :: never:xLamp 2s
+@goal Blinks about five times in two seconds ¦ Blinkar ungefär fem gånger på två sekunder :: xAlarm:=1 1.95s xLamp#5
+@goal Seen: steady ¦ Sett: fast sken :: xAlarm:=1 500ms xSeen:=1 50ms never:!xLamp 1s
+VAR
+  fbBlink : TON;
+  xPulse : BOOL;
+END_VAR
+fbBlink(IN := NOT fbBlink.Q, PT := T#500ms);
+IF fbBlink.Q THEN
+  xPulse := NOT xPulse;
+END_IF
+xLamp := xPulse;
+--- solution
+VAR
+  fbBlink : TON;
+  xPulse : BOOL := TRUE;
+END_VAR
+fbBlink(IN := xAlarm AND NOT fbBlink.Q, PT := T#200ms);
+IF NOT xAlarm THEN
+  xPulse := TRUE;
+ELSIF fbBlink.Q THEN
+  xPulse := NOT xPulse;
+END_IF
+xLamp := xAlarm AND (xPulse OR xSeen);
+~~~
+? Why different light for new and seen? ¦ Varför olika sken för nytt och sett?
++ Everybody sees at a distance if someone is already dealing with it ¦ Alla ser på håll om någon redan tar hand om det
+- To save the lamp ¦ För att spara lampan
+= The same idea is found in all alarm systems. ¦ Samma tanke finns i alla larmsystem.
+## hours-counter | Count running hours ¦ Räkna drifttimmar
+Service is done by running hours, not by the calendar. ¦ Service görs efter drifttimmar, inte efter kalendern.
+~~~st Count seconds while the motor runs. In the exercise "service" comes after 5 seconds. Resetting is done with `xServiceDone`. ¦ Räkna sekunder medan motorn går. I övningen kommer "service" efter 5 sekunder. Nollställning görs med `xServiceDone`.
+@in xMotor BOOL | the motor runs ¦ motorn går
+@in xServiceDone BOOL | service has been done ¦ service är gjord
+@out nSeconds DINT | running time ¦ drifttid
+@out xService BOOL | time for service ¦ dags för service
+@goal Counts only while running ¦ Räknar bara under drift :: xMotor:=1 2.1s xMotor:=0 3s nSeconds=2
+@goal Service after 5 seconds in all ¦ Service efter 5 sekunder totalt :: xMotor:=1 3.1s xMotor:=0 1s xMotor:=1 2.2s xService=1
+@goal Starts over after service ¦ Börjar om efter service :: xMotor:=1 6s xServiceDone:=1 20ms xService=0 nSeconds=0
+VAR
+  fbSecond : TON;
+END_VAR
+fbSecond(IN := NOT fbSecond.Q, PT := T#1s);
+IF fbSecond.Q THEN
+  nSeconds := nSeconds + 1;
+END_IF
+xService := nSeconds >= 5;
+--- solution
+VAR
+  fbSecond : TON;
+END_VAR
+fbSecond(IN := xMotor AND NOT fbSecond.Q, PT := T#1s);
+IF fbSecond.Q THEN
+  nSeconds := nSeconds + 1;
+END_IF
+IF xServiceDone THEN
+  nSeconds := 0;
+END_IF
+xService := nSeconds >= 5;
+~~~
+? What must happen to the running hours at a power cut? ¦ Vad måste hända med drifttimmarna vid ett strömavbrott?
++ They must be remembered (RETAIN) ¦ De måste bli ihågkomna (RETAIN)
+- Nothing special ¦ Inget särskilt
+= Otherwise the motor is brand new every Monday. ¦ Annars är motorn ny varje måndag.
++++ Your first machines ¦ Dina första maskiner
+## conveyor-stop-at-sensor | A conveyor that stops at the sensor ¦ Ett band som stannar vid givaren
+~~~st The conveyor runs until a box is at the end. When the box is lifted off it waits 500 ms and then runs on. ¦ Bandet går tills en låda är framme. När lådan lyfts av väntar det 500 ms och går sedan vidare.
+@in xRun BOOL | selector on ¦ vredet på
+@in xBox BOOL | box at the end ¦ låda framme
+@out xConveyor BOOL | conveyor ¦ bandet
+@goal Runs without a box ¦ Går utan låda :: xRun:=1 1s xConveyor=1
+@goal Stops at once for a box ¦ Stannar direkt för en låda :: xRun:=1 1s xBox:=1 20ms xConveyor=0
+@goal Waits half a second after the box is gone ¦ Väntar en halv sekund när lådan är borta :: xRun:=1 1s xBox:=1 200ms xBox:=0 300ms xConveyor=0 400ms xConveyor=1
+@goal Selector off: stops ¦ Vredet av: stannar :: xRun:=1 1s xRun:=0 20ms xConveyor=0
+xConveyor := xRun AND NOT xBox;
+--- solution
+VAR
+  fbClear : TON;
+END_VAR
+fbClear(IN := xRun AND NOT xBox, PT := T#500ms);
+xConveyor := fbClear.Q;
+~~~
+? Why wait half a second? ¦ Varför vänta en halv sekund?
+- The motor must rest ¦ Motorn måste vila
++ So that the hands are away from the conveyor ¦ För att händerna ska vara borta från bandet
+= It is comfort, not protection. If there is a danger a real guard is needed. ¦ Det är bekvämlighet, inte skydd. Finns det en fara behövs ett riktigt skydd.
+## traffic-light-st | The traffic light in a PLC ¦ Trafikljuset i en PLC
+~~~st Red 3 s, green 3 s, yellow 1 s, and round again. A step number and one timer are enough. ¦ Rött 3 s, grönt 3 s, gult 1 s, och runt igen. Ett stegnummer och en timer räcker.
+@out xRed BOOL | red ¦ rött
+@out xYellow BOOL | yellow ¦ gult
+@out xGreen BOOL | green ¦ grönt
+@goal Starts with red ¦ Börjar med rött :: 1s xRed=1 xGreen=0 xYellow=0
+@goal Green after 3 seconds ¦ Grönt efter 3 sekunder :: 4s xRed=0 xGreen=1
+@goal Yellow after 6 ¦ Gult efter 6 :: 6.5s xYellow=1 xGreen=0
+@goal Red again after 7 ¦ Rött igen efter 7 :: 8s xRed=1 xYellow=0
+@goal Never two at the same time ¦ Aldrig två samtidigt :: never:xRed&xGreen never:xGreen&xYellow never:xRed&xYellow 20s
+VAR
+  nStep : INT;
+  fbTime : TON;
+  tStep : TIME;
+END_VAR
+CASE nStep OF
+  0: tStep := T#3s;
+  1: tStep := T#3s;
+END_CASE
+fbTime(IN := NOT fbTime.Q, PT := tStep);
+xRed := nStep = 0;
+xGreen := nStep = 1;
+xYellow := nStep = 2;
+--- solution
+VAR
+  nStep : INT;
+  fbTime : TON;
+  tStep : TIME;
+END_VAR
+CASE nStep OF
+  0: tStep := T#3s;
+  1: tStep := T#3s;
+  2: tStep := T#1s;
+END_CASE
+fbTime(IN := NOT fbTime.Q, PT := tStep);
+IF fbTime.Q THEN
+  nStep := (nStep + 1) MOD 3;
+END_IF
+xRed := nStep = 0;
+xGreen := nStep = 1;
+xYellow := nStep = 2;
+~~~
+? What does `MOD 3` do here? ¦ Vad gör `MOD 3` här?
++ Makes 3 into 0, so that it starts over ¦ Gör 3 till 0, så att det börjar om
+- Divides the time ¦ Delar tiden
+= 0, 1, 2, 0, 1, 2 ...
+## fill-a-bucket | Fill to the right level ¦ Fyll till rätt nivå
+~~~st At a press the valve opens and closes when 10 litres are in. The scale shows litres. A new press during filling changes nothing. ¦ Vid ett tryck öppnar ventilen och stänger när 10 liter är i. Vågen visar liter. Ett nytt tryck under fyllningen ändrar inget.
+@in xStart BOOL | start
+@in rLitres REAL | litres in the bucket ¦ liter i hinken
+@out yValve BOOL | valve ¦ ventil
+@out xDone BOOL | full
+@plant IF yValve THEN rLitres := rLitres + 0.02; END_IF
+@goal Nothing happens before start ¦ Inget händer före start :: 1s rLitres=0 yValve=0
+@goal 10 litres, no more ¦ 10 liter, inte mer :: xStart:=1 50ms xStart:=0 8s yValve=0 rLitres>=9.9 rLitres<=10.1
+@goal `xDone` is lit when it is full ¦ `xDone` lyser när den är full :: xStart:=1 50ms xStart:=0 2s xDone=0 6s xDone=1
+IF xStart THEN
+  yValve := TRUE;
+END_IF
+--- solution
+IF xStart AND rLitres < 10.0 THEN
+  yValve := TRUE;
+END_IF
+IF rLitres >= 10.0 THEN
+  yValve := FALSE;
+END_IF
+xDone := rLitres >= 10.0;
+~~~
+? In reality it becomes 10.3 litres. Why? ¦ I verkligheten blir det 10,3 liter. Varför?
+- The scale is stupid ¦ Vågen är dum
++ The valve takes time to close, and there is water in the pipe ¦ Ventilen tar tid att stänga, och det finns vatten i röret
+= Close a little earlier. In level 2 you let the program learn how much. ¦ Stäng lite tidigare. På nivå 2 låter du programmet lära sig hur mycket.
+## reaction-game | A game: who is fastest? ¦ Ett spel: vem är snabbast?
+~~~st When the lamp lights the first to press wins. `nWinner` is 1 or 2 and must not change afterwards. Pressing before the lamp gives nothing. If both press in the same cycle it is 3. ¦ När lampan tänds vinner den som trycker först. `nWinner` är 1 eller 2 och får inte ändras efteråt. Att trycka före lampan ger inget. Trycker båda i samma cykel blir det 3.
+@in xLamp BOOL | the lamp is on ¦ lampan lyser
+@in xA BOOL | player 1 ¦ spelare 1
+@in xB BOOL | player 2 ¦ spelare 2
+@out nWinner INT | winner ¦ vinnare
+@goal Player 2 is first ¦ Spelare 2 är först :: xLamp:=1 100ms xB:=1 50ms xA:=1 50ms nWinner=2
+@goal Player 1 is first ¦ Spelare 1 är först :: xLamp:=1 100ms xA:=1 50ms xB:=1 50ms nWinner=1
+@goal Both at once: 3 ¦ Båda samtidigt: 3 :: xLamp:=1 100ms xA:=1 xB:=1 50ms nWinner=3
+@goal A press before the lamp does not count ¦ Tryck före lampan räknas inte :: xA:=1 100ms nWinner=0
+IF xA THEN
+  nWinner := 1;
+ELSIF xB THEN
+  nWinner := 2;
+END_IF
+--- solution
+IF xLamp AND nWinner = 0 THEN
+  IF xA AND xB THEN
+    nWinner := 3;
+  ELSIF xA THEN
+    nWinner := 1;
+  ELSIF xB THEN
+    nWinner := 2;
+  END_IF
+END_IF
+~~~
+? One player holds the button down all the time and always wins. What do you add? ¦ En spelare håller knappen intryckt hela tiden och vinner alltid. Vad lägger du till?
++ An edge, so that the press must come after the lamp ¦ En flank, så att trycket måste komma efter lampan
+- A third player ¦ En tredje spelare
+= Try it! Use R_TRIG on both buttons. ¦ Prova! Använd R_TRIG på båda knapparna.
+## level-one-mission | Mission: the car wash ¦ Uppdrag: biltvätten
+~~~st After start: soap 2 s, brushes 3 s, dryer 2 s, then finished. The emergency stop ends everything at once, and nothing continues by itself. ¦ Efter start: tvål 2 s, borstar 3 s, tork 2 s, sedan klart. Nödstoppet avbryter allt direkt, och inget fortsätter av sig själv.
+@in xStart BOOL | start
+@in xEstopOk BOOL 1 | emergency stop, 1 = not pressed ¦ nödstopp, 1 = inte intryckt
+@out ySoap BOOL | soap ¦ tvål
+@out yBrush BOOL | brushes ¦ borstar
+@out yDry BOOL | dryer ¦ tork
+@goal Soap first ¦ Tvål först :: xStart:=1 50ms xStart:=0 1s ySoap=1 yBrush=0 yDry=0
+@goal Then brushes ¦ Sedan borstar :: xStart:=1 50ms xStart:=0 3s ySoap=0 yBrush=1 yDry=0
+@goal Then the dryer, and finished ¦ Sedan tork, och klart :: xStart:=1 50ms xStart:=0 6s yDry=1 yBrush=0 2s yDry=0 ySoap=0
+@goal The emergency stop ends it all ¦ Nödstoppet avbryter allt :: xStart:=1 50ms xStart:=0 3s xEstopOk:=0 20ms yBrush=0 xEstopOk:=1 3s ySoap=0 yBrush=0 yDry=0
+@goal Can be run again ¦ Går att köra igen :: xStart:=1 50ms xStart:=0 8s xStart:=1 50ms ySoap=1
+VAR
+  nStep : INT;
+  fbTime : TON;
+END_VAR
+CASE nStep OF
+  0: IF xStart THEN nStep := 1; END_IF
+  1: fbTime(IN := TRUE, PT := T#2s);
+     IF fbTime.Q THEN fbTime(IN := FALSE); nStep := 2; END_IF
+END_CASE
+ySoap := nStep = 1;
+yBrush := nStep = 2;
+yDry := nStep = 3;
+--- solution
+VAR
+  nStep : INT;
+  fbTime : TON;
+END_VAR
+CASE nStep OF
+  0: IF xStart THEN nStep := 1; END_IF
+  1: fbTime(IN := TRUE, PT := T#2s);
+     IF fbTime.Q THEN fbTime(IN := FALSE); nStep := 2; END_IF
+  2: fbTime(IN := TRUE, PT := T#3s);
+     IF fbTime.Q THEN fbTime(IN := FALSE); nStep := 3; END_IF
+  3: fbTime(IN := TRUE, PT := T#2s);
+     IF fbTime.Q THEN fbTime(IN := FALSE); nStep := 0; END_IF
+END_CASE
+IF NOT xEstopOk THEN
+  nStep := 0;
+  fbTime(IN := FALSE);
+END_IF
+ySoap := nStep = 1;
+yBrush := nStep = 2;
+yDry := nStep = 3;
+~~~
+~~~do Before you go on to level 2 ¦ Innan du går vidare till nivå 2
+- Draw the car wash as circles with arrows ¦ Rita biltvätten som cirklar med pilar
+- Add a sensor "car in place" to the drawing. Where is it needed? ¦ Lägg till en givare "bil på plats" i ritningen. Var behövs den?
+- Explain the program to someone who has never seen a PLC ¦ Förklara programmet för någon som aldrig har sett en PLC
+~~~
+? What have you just built? ¦ Vad har du just byggt?
++ A state machine, the most important pattern in automation ¦ En tillståndsmaskin, det viktigaste mönstret i automation
+- A counter ¦ En räknare
+= One number that says where the machine is, and rules for moving on. ¦ Ett tal som säger var maskinen är, och regler för att gå vidare.

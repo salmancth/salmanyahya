@@ -1,0 +1,225 @@
++++ Design a cabinet ¦ Konstruera ett skåp
+## cabinet-layout | Plan the layout ¦ Planera placeringen
+Heat rises, and power disturbs signals. So drives go at the top with air around them, the PLC away from them, and terminals at the bottom. Leave 20 percent of the plate empty. ¦ Värme stiger, och kraft stör signaler. Därför hamnar omriktare högst upp med luft omkring sig, PLC:n en bit bort, och plintar längst ner. Lämna 20 procent av plåten tom.
+~~~sort Top | Middle | Bottom ¦ Överst | Mitten | Nederst
+Drive that gets hot ¦ Omriktare som blir varm = 1
+PLC and its modules ¦ PLC och dess moduler = 2
+Terminals for cables that enter from below ¦ Plintar för kablar som kommer in underifrån = 3
+~~~
+? Why empty space in a finished cabinet? ¦ Varför tom plats i ett färdigt skåp?
++ There is always one more sensor, and air is needed ¦ Det kommer alltid en givare till, och luft behövs
+- It was drawn wrong ¦ Det ritades fel
+= A full cabinet is hot, hard to work in and impossible to extend. ¦ Ett fullt skåp är varmt, svårt att arbeta i och omöjligt att bygga ut.
+## heat-in-cabinet | How hot does it get? ¦ Hur varmt blir det?
+A closed steel cabinet gives off about 5.5 W per square metre and degree. Temperature rise = losses / (5.5 × area). ¦ Ett stängt stålskåp avger ungefär 5,5 W per kvadratmeter och grad. Temperaturhöjning = förluster / (5,5 × yta).
+~~~calc Free area 3 m², losses 250 W, the room is 30 °C. ¦ Fri yta 3 m², förluster 250 W, rummet håller 30 °C.
+Rise ¦ Höjning = 15.2 ± 0.3 °C
+Temperature inside ¦ Temperatur inne = 45.2 ± 0.3 °C
+Losses with one more drive of 200 W: temperature inside ¦ Förluster med en omriktare till på 200 W: temperatur inne = 57.3 ± 0.5 °C
+~~~
+? Electronics lives about half as long for every 10 degrees more. What do you do at 57 °C? ¦ Elektronik lever ungefär hälften så länge för varje 10 grader till. Vad gör du vid 57 °C?
+- Nothing, it runs ¦ Inget, det går ju
++ Add a fan with filter or a cooler, or move the heat outside ¦ Sätter dit fläkt med filter eller kylaggregat, eller flyttar ut värmen
+= And put "clean the filter" in the maintenance plan. ¦ Och skriv in "rengör filtret" i underhållsplanen.
+## cable-size | Choose cable size ¦ Välj kabelarea
+Three questions: does it carry the **current** without getting too hot, is the **voltage drop** small enough, and does the breaker **trip** in time at a short circuit at the far end? ¦ Tre frågor: klarar den **strömmen** utan att bli för varm, är **spänningsfallet** litet nog, och **löser** brytaren i tid vid en kortslutning i bortre änden?
+~~~order Work in this order. ¦ Arbeta i den här ordningen.
+Work out the current of the load ¦ Räkna ut lastens ström
+Choose the protection ¦ Välj skyddet
+Choose an area from the table for the way it is laid ¦ Välj area ur tabellen för hur den förläggs
+Reduce for heat and for many cables together ¦ Räkna ner för värme och många kablar ihop
+Check the voltage drop ¦ Kontrollera spänningsfallet
+Check that the protection trips in time ¦ Kontrollera att skyddet löser i tid
+~~~
+~~~calc
+A table says 24 A. Several cables lie together, factor 0.7. Allowed current? ¦ En tabell säger 24 A. Flera kablar ligger ihop, faktor 0,7. Tillåten ström? = 16.8 ± 0.1 A
+~~~
+? May this cable be protected by a 20 A breaker? ¦ Får den kabeln skyddas av en brytare på 20 A?
++ No, the cable can take 16.8 A ¦ Nej, kabeln tål 16,8 A
+- Yes ¦ Ja
+= The protection must be smaller than or equal to what the cable can take. ¦ Skyddet måste vara mindre än eller lika med vad kabeln tål.
+## breaker-curves | B, C and D ¦ B, C och D
+The letter tells how much current makes the breaker trip **at once**: B 3–5 times, C 5–10 times, D 10–20 times the rated current. ¦ Bokstaven berättar hur mycket ström som får brytaren att lösa **direkt**: B 3–5 gånger, C 5–10 gånger, D 10–20 gånger märkströmmen.
+~~~sort B | C | D
+Lighting with long cables ¦ Belysning med långa kablar = 1
+Small motor ¦ Liten motor = 2
+Transformer with a high inrush current ¦ Transformator med hög inkopplingsström = 3
+~~~
+~~~calc
+C10: which current trips it at once for certain? ¦ C10: vilken ström löser den säkert direkt? = 100 ± 0 A
+~~~
+? You change B16 to D16 to get rid of trips at start. What must you check? ¦ Du byter B16 till D16 för att slippa utlösning vid start. Vad måste du kontrollera?
+- The colour ¦ Färgen
++ That the short-circuit current at the far end of the cable is at least 320 A ¦ Att kortslutningsströmmen i kabelns bortre ände är minst 320 A
+= Otherwise the breaker does not trip at once when it is needed. ¦ Annars löser inte brytaren direkt när det behövs.
+## selectivity | Only the nearest should trip ¦ Bara den närmaste ska lösa
+If a fault in one valve blacks out the whole hall the protection is not **selective**. The fuse nearest the fault should go first. ¦ Om ett fel i en ventil släcker hela hallen är skyddet inte **selektivt**. Säkringen närmast felet ska gå först.
+~~~sort Selective | Not selective ¦ Selektivt | Inte selektivt
+A sensor short-circuits and one 2 A channel switches off ¦ En givare kortsluter och en 2 A-kanal slår ifrån = 1
+A sensor short-circuits and the PLC dies ¦ En givare kortsluter och PLC:n dör = 2
+Each group of valves has its own electronic fuse ¦ Varje ventilgrupp har sin egen elektroniska säkring = 1
+~~~
+? The 24 V supply can give 20 A. Why divide it into channels of 2–4 A? ¦ 24 V-aggregatet ger 20 A. Varför dela upp det i kanaler på 2–4 A?
++ Thin sensor cables cannot take 20 A, and faults are easier to find ¦ Tunna givarkablar tål inte 20 A, och fel blir lättare att hitta
+- To get more lamps ¦ För att få fler lampor
+= One lit red lamp says which part of the machine it is. ¦ En tänd röd lampa säger vilken del av maskinen det är.
+## emc-rules | Peace between power and signals ¦ Fred mellan kraft och signaler
+~~~sort Good | Bad ¦ Bra | Dåligt
+Screen of the motor cable clamped all round to the plate ¦ Motorkabelns skärm klämd runt om mot plåten = 1
+Screen twisted into a long tail ¦ Skärm tvinnad till en lång svans = 2
+Unpainted mounting plate as common earth ¦ Omålad monteringsplåt som gemensam jord = 1
+Signal and motor cables in the same duct ¦ Signal- och motorkablar i samma kanal = 2
+A diode over a DC coil ¦ En diod över en likströmsspole = 1
+~~~
+Drives send out quick edges of voltage. They look for the easiest way back. If the screen is that way they do no harm. ¦ Omriktare skickar ut snabba spänningsflanker. De söker den lättaste vägen tillbaka. Är skärmen den vägen gör de ingen skada.
+? Why a diode over the coil of a valve? ¦ Varför en diod över ventilens spole?
+- To light a lamp ¦ För att tända en lampa
++ The coil gives a voltage spike when it is switched off, which wears on the output ¦ Spolen ger en spänningsspik när den slås av, som sliter på utgången
+= It is often built into the valve connector. ¦ Den sitter ofta inbyggd i ventilkontakten.
+## main-switch-and-lock | The main switch ¦ Huvudbrytaren
+Each machine has a main switch that can be **locked** in off, separates **all live conductors**, and is easy to reach. Red on yellow only if it also works as emergency stop. ¦ Varje maskin har en huvudbrytare som går att **låsa** i från-läge, bryter **alla strömförande ledare** och är lätt att nå. Röd på gult bara om den också fungerar som nödstopp.
+~~~sort Main switch | Emergency stop | Ordinary stop ¦ Huvudbrytare | Nödstopp | Vanligt stopp
+Cleaning inside the machine for an hour ¦ Rengöring inne i maskinen i en timme = 1
+A sleeve is caught ¦ En ärm har fastnat = 2
+Lunch ¦ Lunch = 3
+~~~
+? Is an emergency stop enough when you are going to change a chain? ¦ Räcker nödstoppet när du ska byta en kedja?
++ No, anyone can release it. Lock the main switch, and the air ¦ Nej, vem som helst kan släppa det. Lås huvudbrytaren, och luften
+- Yes ¦ Ja
+= An emergency stop is for emergencies. A padlock is for work. ¦ Nödstopp är för nödlägen. Hänglås är för arbete.
+## spare-and-standard | Standard parts and spares ¦ Standarddelar och reserver
+The most expensive part is the one that is not in stock. Choose few types, and note which of them stop everything. ¦ Den dyraste delen är den som inte finns hemma. Välj få typer, och notera vilka som stoppar allt.
+~~~sort On the shelf | Order when needed ¦ På hyllan | Beställ vid behov
+The PLC of the main line, delivery 20 weeks ¦ PLC:n till huvudlinjen, leveranstid 20 veckor = 1
+M12 cable that breaks twice a year ¦ M12-kabel som går av två gånger om året = 1
+Cabinet door ¦ Skåpdörr = 2
+Drive with the parameters saved ¦ Omriktare med parametrarna sparade = 1
+~~~
+~~~calc
+A stop costs 20 000 an hour. Express delivery takes 18 hours. Cost? ¦ Ett stopp kostar 20 000 i timmen. Expressleverans tar 18 timmar. Kostnad? = 360000 ± 1 kr
+~~~
+? The spare drive is on the shelf. What else is needed? ¦ Reservomriktaren ligger på hyllan. Vad mer behövs?
+- A bow ¦ En rosett
++ Its parameter file, and someone who has practised the change ¦ Dess parameterfil, och någon som har övat på bytet
+= A drive with factory settings does not run your machine. ¦ En omriktare med fabriksinställningar kör inte din maskin.
++++ Draw and document ¦ Rita och dokumentera
+## schematic-structure | How a set of drawings is built ¦ Så är en ritning uppbyggd
+~~~order The usual order of the pages ¦ Sidornas vanliga ordning
+Cover with voltage, current and address ¦ Försättsblad med spänning, ström och adress
+Contents ¦ Innehåll
+Supply and main switch ¦ Matning och huvudbrytare
+Power circuits for motors ¦ Kraftkretsar för motorer
+24 V and safety circuits ¦ 24 V och säkerhetskretsar
+PLC inputs and outputs ¦ PLC-ingångar och utgångar
+Terminal and cable lists ¦ Plint- och kabellistor
+Parts list ¦ Stycklista
+~~~
+A full designation: **=M1+S2-Q3**. `=` is the function, `+` the place, `-` the part itself. ¦ En hel beteckning: **=M1+S2-Q3**. `=` är funktionen, `+` platsen, `-` själva delen.
+~~~fill In `=PRESS+CAB1-B7`: ¦ I `=PRESS+CAB1-B7`:
+Which place? ¦ Vilken plats? = CAB1|+CAB1
+Which part? ¦ Vilken del? = B7|-B7
+~~~
+? Why is `+` useful? ¦ Varför är `+` bra?
++ You know where to walk ¦ Du vet vart du ska gå
+- It looks good ¦ Det ser bra ut
+= In a hall 200 metres long that is worth a lot. ¦ I en hall på 200 meter är det värt mycket.
+## io-list-in-python | The I/O list as data ¦ I/O-listan som data
+~~~py The list is written once and used for everything. Write `declare(rows)` that gives PLC declarations, for example `xStart AT %IX0.0 : BOOL; // Start`. ¦ Listan skrivs en gång och används till allt. Skriv `declare(rows)` som ger PLC-deklarationer, till exempel `xStart AT %IX0.0 : BOOL; // Start`.
+rows = [("xStart", "IX0.0", "BOOL", "Start"), ("xStopOk", "IX0.1", "BOOL", "Stop, NC")]
+
+def declare(rows):
+    return []
+
+for line in declare(rows):
+    print(line)
+--- check
+EQ('declare([("xStart", "IX0.0", "BOOL", "Start")])', ['xStart AT %IX0.0 : BOOL; // Start'])
+EQ('declare([("nRaw", "IW4", "INT", "Level"), ("yPump", "QX0.0", "BOOL", "Pump")])', ['nRaw AT %IW4 : INT; // Level', 'yPump AT %QX0.0 : BOOL; // Pump'])
+--- solution
+rows = [("xStart", "IX0.0", "BOOL", "Start"), ("xStopOk", "IX0.1", "BOOL", "Stop, NC")]
+
+def declare(rows):
+    return [f"{name} AT %{address} : {kind}; // {text}" for name, address, kind, text in rows]
+
+for line in declare(rows):
+    print(line)
+~~~
+? What is gained by one source for drawings, PLC and labels? ¦ Vad vinner man på en källa för ritning, PLC och märkning?
+- Nicer paper ¦ Finare papper
++ They cannot disagree ¦ De kan inte säga olika saker
+= Copying by hand is where the faults come in. ¦ Det är vid avskrift för hand som felen smyger in.
+## find-double-addresses | Find double addresses ¦ Hitta dubbla adresser
+~~~py Write `doubles(rows)` that gives a sorted list of addresses used more than once. ¦ Skriv `doubles(rows)` som ger en sorterad lista med adresser som används mer än en gång.
+rows = [("xA", "I0.0"), ("xB", "I0.1"), ("xC", "I0.0")]
+
+def doubles(rows):
+    return []
+
+print(doubles(rows))
+--- check
+EQ('doubles([("xA", "I0.0"), ("xB", "I0.1"), ("xC", "I0.0")])', ['I0.0'])
+EQ('doubles([("a", "Q1"), ("b", "Q1"), ("c", "Q1"), ("d", "I2"), ("e", "I2")])', ['I2', 'Q1'])
+EQ('doubles([("a", "Q1")])', [])
+--- solution
+from collections import Counter
+
+rows = [("xA", "I0.0"), ("xB", "I0.1"), ("xC", "I0.0")]
+
+def doubles(rows):
+    count = Counter(address for name, address in rows)
+    return sorted(a for a, n in count.items() if n > 1)
+
+print(doubles(rows))
+~~~
+? Two names on the same **input** address. How is it noticed? ¦ Två namn på samma **ingångsadress**. Hur märks det?
++ Two signals always change together ¦ Två signaler ändras alltid samtidigt
+- The PLC stops ¦ PLC:n stannar
+= Check with a script before the cabinet is built. ¦ Kontrollera med ett skript innan skåpet byggs.
+## standards-en-60204 | EN 60204-1 in brief ¦ EN 60204-1 i korthet
+The standard for the electrical equipment of machines. It answers questions such as: how is the machine disconnected, which colours are used, how is it tested? ¦ Standarden för maskiners elutrustning. Den svarar på frågor som: hur frånskiljs maskinen, vilka färger används, hur provas den?
+| Stop category | Means | ¦ | Stoppkategori | Betyder |
+| 0 | power off at once | ¦ | 0 | kraften bryts direkt |
+| 1 | brake first, then power off | ¦ | 1 | bromsa först, bryt sedan kraften |
+| 2 | stop with the power left on | ¦ | 2 | stanna med kraften kvar |
+~~~sort 0 | 1 | 2
+Small fan at an emergency stop ¦ Liten fläkt vid nödstopp = 1
+Heavy saw blade that must be braked first ¦ Tung sågklinga som måste bromsas först = 2
+Servo axis that holds its position between two cycles ¦ Servoaxel som håller läget mellan två cykler = 3
+~~~
+? Is category 2 allowed for an emergency stop? ¦ Är kategori 2 tillåten för nödstopp?
+- Yes ¦ Ja
++ No ¦ Nej
+= An emergency stop must end with the power removed: 0 or 1. ¦ Ett nödstopp ska sluta med att kraften är borta: 0 eller 1.
+## test-the-cabinet | Test before delivery ¦ Prova före leverans
+~~~order Tests on a finished cabinet ¦ Prov på ett färdigt skåp
+Look: tightening, marking, cover ¦ Titta: åtdragning, märkning, beröringsskydd
+Measure the protective conductor ¦ Mät skyddsledaren
+Measure insulation, with electronics disconnected ¦ Mät isolationen, med elektronik bortkopplad
+Voltage on, one breaker at a time ¦ Spänning på, en brytare i taget
+Check 24 V and its polarity ¦ Kontrollera 24 V och polaritet
+Test every input and output ¦ Prova varje ingång och utgång
+Sign the protocol ¦ Signera protokollet
+~~~
+~~~calc
+Insulation is measured with 500 V. Lowest allowed is 1 MΩ. Which current is that, in mA? ¦ Isolationen mäts med 500 V. Lägst tillåtet är 1 MΩ. Vilken ström är det, i mA? = 0.5 ± 0.001 mA
+~~~
+? Why disconnect electronics before the insulation test? ¦ Varför koppla bort elektronik före isolationsprovet?
++ 500 V can destroy it ¦ 500 V kan förstöra den
+- To save time ¦ För att spara tid
+= Power supplies and drives have filters that disturb the measurement as well. ¦ Nätaggregat och omriktare har filter som också stör mätningen.
+## cabinet-mission | Mission: cabinet for a pump station ¦ Uppdrag: skåp till en pumpstation
+Two pumps of 2.2 kW (5 A each), a level transmitter, four level switches, a PLC, 24 V, and a panel in the door. It stands outdoors, from −25 to +35 °C. ¦ Två pumpar på 2,2 kW (5 A var), en nivågivare, fyra vippor, en PLC, 24 V och en panel i dörren. Det står utomhus, från −25 till +35 °C.
+~~~do Deliver a proposal ¦ Lämna ett förslag
+- A parts list with designations ¦ En stycklista med beteckningar
+- A single-line diagram from the main switch to the pumps ¦ Ett enlinjeschema från huvudbrytaren till pumparna
+- An I/O list with NO and NC chosen, and why ¦ En I/O-lista med NO och NC valt, och varför
+- A sketch of the plate with 20 percent empty ¦ En skiss av plåten med 20 procent tomt
+- What you do about cold, heat and damp ¦ Vad du gör åt kyla, värme och fukt
+~~~
+~~~calc
+Total current with both pumps and 1 A for control ¦ Total ström med båda pumparna och 1 A till styrning = 11 ± 0.1 A
+~~~
+? What prevents condensation in winter? ¦ Vad hindrar kondens på vintern?
+- A hole in the roof ¦ Ett hål i taket
++ A small heater with a thermostat ¦ Ett litet värmeelement med termostat
+= The inside should always be a few degrees warmer than the outside. ¦ Insidan ska alltid vara några grader varmare än utsidan.

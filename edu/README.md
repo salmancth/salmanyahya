@@ -30,14 +30,15 @@ Every page exists in English (`/first-program`) and Swedish (`/sv/first-program`
 
 ## The large courses: `content/more/`
 
-All courses except Automation have about 250 lessons each. Apart from the core lessons above, their lessons are in `content/more/<course>-<level>-<number>.txt`, with both languages in the same file. `mix.py` splits them.
+Automation has 544 lessons and the other courses about 250 each. Apart from the core lessons above, their lessons are in `content/more/<course>-<level>-<number>.txt`, with both languages in the same file. `mix.py` splits them.
 
 - `English ¦ Svenska` on one line. A line without the sign is the same in both languages. Inside a line: `{{English¦Svenska}}`.
 - `+++ Module ¦ Modul` starts a group of lessons, and `## address | Title ¦ Titel` starts a lesson.
-- Exercises: `py` (Python), `sh` (terminal), `sort`, `calc`, `order` (put lines in order), `fill` (write a short answer), `do` (a task away from the screen), `drill`, and in Robotics `rap` (write RAPID for a robot cell).
+- Exercises: `py` (Python), `sh` (terminal), `sort`, `calc`, `order` (put lines in order), `fill` (write a short answer), `do` (a task away from the screen), `drill`, in Robotics `rap` (write RAPID for a robot cell) and in Automation `st` (program a PLC in structured text).
 - In a `rap` exercise the start program must fail its goals and the solution must reach them. `static/cell.js` runs the program together with the main site's `rapid.js`. Copy an exercise in `content/more/robotics-1-*.txt` to see the format.
+- In an `st` exercise, `@in` and `@out` are the signals, `@sim` a hidden signal, `@plant` one line of code that plays the machine, and `@goal text :: test` a test that starts from zero. In a test, `x:=1` sets a signal, `200ms` lets time pass, `y=1` checks, `y#3` counts rising edges and `never:a&b` must never happen. The start program must fail at least one test and the solution must pass them all. `static/plc.js` runs the program.
 - When a course has files in `content/more/`, the `+++` lines in its core file are not used.
-- In a `sh` exercise exercise, `@cmd` is a command with a fixed answer, `@fail` one that goes wrong, and `@rootcmd` one that needs sudo. `| after ...` makes the answer depend on an earlier command.
+- In a `sh` exercise, `@cmd` is a command with a fixed answer, `@fail` one that goes wrong, and `@rootcmd` one that needs sudo. `| after ...` makes the answer depend on an earlier command.
 - `bash edu/check.sh linux` tests one course in both languages at the same time. Do not change the address of a lesson that is online: the learner's progress is stored under it.
 
 ## Files

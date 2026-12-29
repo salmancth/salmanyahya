@@ -1,0 +1,351 @@
++++ Process and building ¦ Process och fastighet
+## read-pid-drawing | Read a P&ID ¦ Läs ett P&ID
+A P&ID shows pipes, equipment and instruments. The first letter tells **what** is measured, the following ones what is done with it. ¦ Ett P&ID visar rör, utrustning och instrument. Första bokstaven säger **vad** som mäts, de följande vad som görs med det.
+| Letter | First | Following | ¦ | Bokstav | Först | Därefter |
+| T | temperature | transmitter | ¦ | T | temperatur | transmitter |
+| P | pressure | – | ¦ | P | tryck | – |
+| L | level | – | ¦ | L | nivå | – |
+| F | flow | – | ¦ | F | flöde | – |
+| I | – | indicates | ¦ | I | – | visar |
+| C | – | controls | ¦ | C | – | reglerar |
+~~~fill Write the letters. ¦ Skriv bokstäverna.
+Temperature transmitter ¦ Temperaturtransmitter = TT
+Level controller that also indicates ¦ Nivåregulator som också visar = LIC
+Flow transmitter ¦ Flödestransmitter = FT
+~~~
+? What is PIC-201? ¦ Vad är PIC-201?
+- A picture ¦ En bild
++ A pressure controller with display, in loop 201 ¦ En tryckregulator med visning, i krets 201
+= PT-201, PIC-201 and PV-201 belong together: sensor, controller, valve. ¦ PT-201, PIC-201 och PV-201 hör ihop: givare, regulator, ventil.
+## fail-safe-valves | Which way does it fall? ¦ Åt vilket håll faller den?
+A valve with a spring goes to a certain position when air or power is lost: **fail closed** or **fail open**. ¦ En ventil med fjäder går till ett visst läge när luft eller el försvinner: **stänger vid fel** eller **öppnar vid fel**.
+~~~sort Fail closed | Fail open ¦ Stänger vid fel | Öppnar vid fel
+Gas to a burner ¦ Gas till en brännare = 1
+Cooling water to a reactor ¦ Kylvatten till en reaktor = 2
+Steam to a heater ¦ Ånga till en värmare = 1
+Ventilation of a tank ¦ Avluftning av en tank = 2
+~~~
+~~~st For a valve that fails open, 4 mA means open. Make the output `rmA` right for both kinds: `rOpen` is always how open it should be. ¦ För en ventil som öppnar vid fel betyder 4 mA öppen. Gör utsignalen `rmA` rätt för båda sorterna: `rOpen` är alltid hur öppen den ska vara.
+@in rOpen REAL | desired opening in % ¦ önskad öppning i %
+@in xFailOpen BOOL | the valve fails open ¦ ventilen öppnar vid fel
+@out rmA REAL | signal in mA ¦ signal i mA
+@goal Fail closed: 25 % is 8 mA ¦ Stänger vid fel: 25 % är 8 mA :: rOpen:=25 20ms rmA=8
+@goal Fail open: 25 % is 16 mA ¦ Öppnar vid fel: 25 % är 16 mA :: xFailOpen:=1 rOpen:=25 20ms rmA=16
+@goal Limits ¦ Gränser :: rOpen:=130 20ms rmA=20 xFailOpen:=1 20ms rmA=4
+rmA := 4.0 + 16.0 * rOpen / 100.0;
+--- solution
+VAR
+  r : REAL;
+END_VAR
+r := LIMIT(0.0, rOpen, 100.0);
+IF xFailOpen THEN
+  r := 100.0 - r;
+END_IF
+rmA := 4.0 + 16.0 * r / 100.0;
+~~~
+? Who decides the direction of the spring? ¦ Vem bestämmer fjäderns riktning?
++ The risk analysis of the process ¦ Riskanalysen av processen
+- The one who has a valve in stock ¦ Den som har en ventil hemma
+= Imagine a power cut of eight hours. Which position do you want? ¦ Föreställ dig ett strömavbrott på åtta timmar. Vilket läge vill du ha?
+## level-measurement | Measure level ¦ Mät nivå
+| Method | Works with | Beware of | ¦ | Metod | Fungerar med | Se upp med |
+| Hydrostatic | water, open tanks | changed density | ¦ | Hydrostatisk | vatten, öppna tankar | ändrad densitet |
+| Ultrasonic | open basins | foam, steam | ¦ | Ultraljud | öppna bassänger | skum, ånga |
+| Radar | nearly everything | price, thin layers | ¦ | Radar | nästan allt | pris, tunna skikt |
+| Float switch | on/off alarm | dirt | ¦ | Flottörvippa | larm till/från | smuts |
+~~~calc Pressure at the bottom = density × 9.81 × height. ¦ Tryck i botten = densitet × 9,81 × höjd.
+3 m of water, in kPa ¦ 3 m vatten, i kPa = 29.4 ± 0.1 kPa
+The same pressure with a liquid of 800 kg/m³. Height? ¦ Samma tryck med en vätska på 800 kg/m³. Höjd? = 3.75 ± 0.02 m
+~~~
+? Foam on the surface. Which method is best? ¦ Skum på ytan. Vilken metod är bäst?
+- Ultrasonic ¦ Ultraljud
++ Hydrostatic, which measures from below ¦ Hydrostatisk, som mäter underifrån
+= Foam weighs almost nothing and sound does not get through. ¦ Skum väger nästan ingenting och ljudet kommer inte igenom.
+## flow-measurement | Choose a flow meter ¦ Välj flödesmätare
+~~~sort Magnetic | Coriolis | Vortex | Ultrasonic, clamped on ¦ Magnetisk | Coriolis | Vortex | Ultraljud, utanpå
+Waste water ¦ Avloppsvatten = 1
+Exact mass of syrup ¦ Exakt massa av sirap = 2
+Steam ¦ Ånga = 3
+A temporary measurement without cutting the pipe ¦ Tillfällig mätning utan att kapa röret = 4
+~~~
+~~~calc Pipe with inside diameter 50 mm, speed 2 m/s. ¦ Rör med innerdiameter 50 mm, fart 2 m/s.
+Area in cm² ¦ Yta i cm² = 19.63 ± 0.05 cm²
+Flow in l/s ¦ Flöde i l/s = 3.93 ± 0.02 l/s
+Flow in m³/h ¦ Flöde i m³/h = 14.14 ± 0.1 m³/h
+~~~
+? A magnetic flow meter shows nothing for deionised water. Why? ¦ En magnetisk flödesmätare visar inget för avjoniserat vatten. Varför?
++ The liquid must conduct electricity ¦ Vätskan måste leda ström
+- It is too clean to see ¦ Det är för rent för att synas
+= And the pipe must be full. ¦ Och röret måste vara fullt.
+## batch-process | A batch ¦ En sats
+~~~st Weigh in ingredient A to 30 kg and then B to a total of 50. Close `rEarly` = 1 kg early, since some is in the air. The scale is simulated: 0.1 kg per cycle and 1 kg after-run. ¦ Väg in A till 30 kg och sedan B till totalt 50. Stäng `rEarly` = 1 kg för tidigt, eftersom en del är i luften. Vågen är simulerad: 0,1 kg per cykel och 1 kg efterrinning.
+@in xStart BOOL | start
+@in rKg REAL | scale ¦ våg
+@out yA BOOL | valve A ¦ ventil A
+@out yB BOOL | valve B ¦ ventil B
+@out xDone BOOL | finished ¦ klar
+@sim rAir REAL
+@plant IF yA OR yB THEN rKg := rKg + 0.1; rAir := 1.0; ELSIF rAir > 0.05 THEN rAir := rAir - 0.1; rKg := rKg + 0.1; END_IF;
+@goal About 30 kg after A ¦ Ungefär 30 kg efter A :: xStart:=1 20ms xStart:=0 4s rKg>29.7 rKg<30.4 yA=0
+@goal About 50 kg in the end ¦ Ungefär 50 kg till slut :: xStart:=1 20ms xStart:=0 12s xDone=1 rKg>49.7 rKg<50.4
+@goal Never both at once ¦ Aldrig båda samtidigt :: never:yA&yB xStart:=1 12s
+VAR
+  nStep : INT;
+  fbCalm : TON;
+END_VAR
+CASE nStep OF
+  0:  IF xStart THEN nStep := 10; END_IF
+  10: IF rKg >= 30.0 THEN nStep := 20; END_IF
+  20: IF rKg >= 50.0 THEN nStep := 0; xDone := TRUE; END_IF
+END_CASE
+yA := nStep = 10;
+yB := nStep = 20;
+--- solution
+VAR CONSTANT
+  EARLY : REAL := 1.0;
+END_VAR
+VAR
+  nStep : INT;
+  fbCalm : TON;
+END_VAR
+CASE nStep OF
+  0:  IF xStart THEN nStep := 10; xDone := FALSE; END_IF
+  10: IF rKg >= 30.0 - EARLY THEN nStep := 15; END_IF
+  15: IF fbCalm.Q THEN nStep := 20; END_IF
+  20: IF rKg >= 50.0 - EARLY THEN nStep := 25; END_IF
+  25: IF fbCalm.Q THEN nStep := 0; xDone := TRUE; END_IF
+END_CASE
+fbCalm(IN := (nStep = 15 OR nStep = 25) AND NOT fbCalm.Q, PT := T#2s);
+yA := nStep = 10;
+yB := nStep = 20;
+~~~
+? How do you find the right value for EARLY? ¦ Hur hittar du rätt värde på EARLY?
+- Guess once and for all ¦ Gissar en gång för alla
++ Let the program learn: adjust it a little after each batch ¦ Låter programmet lära sig: justera det lite efter varje sats
+= Next EARLY = old + a part of the error. ¦ Nästa EARLY = gammalt + en del av felet.
+## heating-curve | Heating curve ¦ Värmekurva
+The colder it is outdoors, the hotter the water to the radiators. ¦ Ju kallare ute, desto varmare vatten till elementen.
+~~~st At +20 °C out: 20 °C water. At −20 °C: 60 °C. Straight line in between, never below 20 or above 60. ¦ Vid +20 °C ute: 20 °C vatten. Vid −20 °C: 60 °C. Rak linje emellan, aldrig under 20 eller över 60.
+@in rOut REAL | outdoors ¦ ute
+@out rWater REAL | supply temperature ¦ framledning
+@goal 0 °C gives 40 ¦ 0 °C ger 40 :: rOut:=0 20ms rWater=40
+@goal −20 gives 60, −30 too ¦ −20 ger 60, −30 också :: rOut:=-20 20ms rWater=60 rOut:=-30 20ms rWater=60
+@goal A summer day: 20 ¦ En sommardag: 20 :: rOut:=28 20ms rWater=20
+rWater := 40.0;
+--- solution
+rWater := LIMIT(20.0, 40.0 - rOut, 60.0);
+~~~
+~~~calc
+The same line: water temperature at −5 °C ¦ Samma linje: vattentemperatur vid −5 °C = 45 ± 0 °C
+~~~
+? The tenants on the north side are cold on windy days. What helps? ¦ Hyresgästerna på norrsidan fryser när det blåser. Vad hjälper?
++ A small addition for wind, or a sensor in some flats ¦ Ett litet tillägg för vind, eller en givare i några lägenheter
+- Double the curve ¦ Dubbla kurvan
+= Raise too much and windows will stand open. ¦ Höjer du för mycket står fönstren öppna.
+## ventilation-unit | A ventilation unit ¦ Ett ventilationsaggregat
+~~~order Safe start ¦ Säker start
+Open the dampers ¦ Öppna spjällen
+Wait for the dampers' end positions ¦ Vänta på spjällens ändlägen
+Start the exhaust fan ¦ Starta frånluftsfläkten
+Start the supply fan ¦ Starta tilluftsfläkten
+Release the control of heat recovery and heating ¦ Släpp på reglering av återvinning och värme
+Watch filters and frost protection ¦ Bevaka filter och frysskydd
+~~~
+~~~st Frost protection: if `rWater` falls below 8 °C the fans stop at once, the heating valve opens fully and an alarm is given. It stays until `xReset`, and only when it is above 15. ¦ Frysskydd: om `rWater` faller under 8 °C stannar fläktarna direkt, värmeventilen öppnar helt och larm ges. Det står kvar till `xReset`, och bara när det är över 15.
+@in xRun BOOL 1 | the unit should run ¦ aggregatet ska gå
+@in rWater REAL 30 | return water ¦ returvatten
+@in rControl REAL 40 | from the controller, % ¦ från regulatorn, %
+@in xReset BOOL | reset ¦ återställ
+@out yFans BOOL | fans ¦ fläktar
+@out rValve REAL | heating valve, % ¦ värmeventil, %
+@out xFrost BOOL | frost alarm ¦ fryslarm
+@goal Ordinary operation ¦ Vanlig drift :: 20ms yFans=1 rValve=40 xFrost=0
+@goal Frost ¦ Frost :: rWater:=7 20ms yFans=0 rValve=100 xFrost=1
+@goal Not reset while it is cold ¦ Återställs inte medan det är kallt :: rWater:=7 20ms rWater:=12 xReset:=1 20ms xFrost=1
+@goal Reset when warm ¦ Återställs när det är varmt :: rWater:=7 20ms rWater:=20 20ms xFrost=1 xReset:=1 20ms xFrost=0 yFans=1
+yFans := xRun;
+rValve := rControl;
+--- solution
+IF rWater < 8.0 THEN
+  xFrost := TRUE;
+ELSIF xReset AND rWater > 15.0 THEN
+  xFrost := FALSE;
+END_IF
+yFans := xRun AND NOT xFrost;
+rValve := SEL(xFrost, rControl, 100.0);
+~~~
+? Why also a real frost thermostat in hardware? ¦ Varför också en riktig frysvakt i hårdvara?
+- For looks ¦ För utseendets skull
++ A burst coil is a flood. It should be stopped even if the PLC is down ¦ Ett sprucket batteri är en översvämning. Det ska hindras även om PLC:n är nere
+= The most important protection should not depend on a program. ¦ Det viktigaste skyddet ska inte hänga på ett program.
+## heat-recovery | How much heat comes back? ¦ Hur mycket värme kommer tillbaka?
+Efficiency = (supply − outdoor) / (exhaust − outdoor) ¦ Verkningsgrad = (tilluft − ute) / (frånluft − ute)
+~~~calc Outdoors −5 °C, exhaust 22 °C, supply after the exchanger 16 °C, 2 m³/s of air. ¦ Ute −5 °C, frånluft 22 °C, tilluft efter växlaren 16 °C, 2 m³/s luft.
+Efficiency ¦ Verkningsgrad = 77.8 ± 0.2 %
+Recovered power: 1.2 × 1.0 × flow × rise, kW ¦ Återvunnen effekt: 1,2 × 1,0 × flöde × höjning, kW = 50.4 ± 0.2 kW
+~~~
+~~~st Give an alarm if the efficiency is below 60 % for 5 s, but only when the difference exhaust − outdoor is at least 10 degrees. ¦ Larma om verkningsgraden är under 60 % i 5 s, men bara när skillnaden frånluft − ute är minst 10 grader.
+@in rOutdoor REAL -5 | outdoors ¦ ute
+@in rSupply REAL 16 | supply air ¦ tilluft
+@in rExhaust REAL 22 | exhaust air ¦ frånluft
+@out rEff REAL | efficiency % ¦ verkningsgrad %
+@out xAlarm BOOL | alarm ¦ larm
+@goal 77.8 % ¦ 77,8 % :: 20ms rEff>77 rEff<78.5 xAlarm=0
+@goal A bad exchanger ¦ En dålig växlare :: rSupply:=5 4s xAlarm=0 1.2s xAlarm=1
+@goal No alarm on a mild day ¦ Inget larm en mild dag :: rOutdoor:=18 rSupply:=18.5 10s xAlarm=0
+@goal Survives equal temperatures ¦ Klarar lika temperaturer :: rOutdoor:=22 rSupply:=22 1s xAlarm=0
+rEff := (rSupply - rOutdoor) / (rExhaust - rOutdoor) * 100.0;
+--- solution
+VAR
+  rDiff : REAL;
+  fbLow : TON;
+END_VAR
+rDiff := rExhaust - rOutdoor;
+IF rDiff >= 10.0 THEN
+  rEff := (rSupply - rOutdoor) / rDiff * 100.0;
+END_IF
+fbLow(IN := rDiff >= 10.0 AND rEff < 60.0, PT := T#5s);
+xAlarm := fbLow.Q;
+~~~
+? What may be wrong when the efficiency falls slowly over the winter? ¦ Vad kan vara fel när verkningsgraden faller sakta under vintern?
++ Dirty filters or a slipping belt on the wheel ¦ Smutsiga filter eller en slirande rem på hjulet
+- The season ¦ Årstiden
+= Such an alarm finds what no one hears. ¦ Ett sådant larm hittar det som ingen hör.
+## co2-control | Fresh air when needed ¦ Frisk luft när det behövs
+~~~st The fan runs 30 % up to 800 ppm and rises in a straight line to 100 % at 1200. At night (`xNight`) and below 800: 10 %. ¦ Fläkten går 30 % upp till 800 ppm och stiger rakt till 100 % vid 1200. På natten (`xNight`) och under 800: 10 %.
+@in rCO2 REAL 500 | ppm
+@in xNight BOOL | night ¦ natt
+@out rFan REAL | fan in % ¦ fläkt i %
+@goal Low ¦ Lågt :: 20ms rFan=30
+@goal 1000 ppm gives 65 % ¦ 1000 ppm ger 65 % :: rCO2:=1000 20ms rFan=65
+@goal 1500 ppm gives 100 % ¦ 1500 ppm ger 100 % :: rCO2:=1500 20ms rFan=100
+@goal Night ¦ Natt :: xNight:=1 20ms rFan=10
+@goal A party at night ¦ Fest på natten :: xNight:=1 rCO2:=1200 20ms rFan=100
+rFan := 30.0;
+--- solution
+IF xNight AND rCO2 < 800.0 THEN
+  rFan := 10.0;
+ELSE
+  rFan := LIMIT(30.0, 30.0 + (rCO2 - 800.0) / 400.0 * 70.0, 100.0);
+END_IF
+~~~
+~~~calc
+Fan of 4 kW at 100 %. Power at 30 % by the cube law, in kW ¦ Fläkt på 4 kW vid 100 %. Effekt vid 30 % enligt kublagen, i kW = 0.108 ± 0.002 kW
+~~~
+? What is the difference compared with always running at 100 %? ¦ Vad är skillnaden mot att alltid köra 100 %?
+- None ¦ Ingen
++ Less electricity, less heating of cold air, less noise ¦ Mindre el, mindre uppvärmning av kall luft, mindre buller
+= Demand-controlled ventilation is one of the best investments in a building. ¦ Behovsstyrd ventilation är en av de bästa investeringarna i en byggnad.
+## knx-bacnet | Languages of buildings ¦ Fastighetens språk
+| Protocol | Typical use | ¦ | Protokoll | Typisk användning |
+| BACnet | the building's main systems, large plants | ¦ | BACnet | fastighetens huvudsystem, stora anläggningar |
+| KNX | lighting, blinds, rooms | ¦ | KNX | belysning, persienner, rum |
+| DALI | light fittings | ¦ | DALI | armaturer |
+| M-Bus | heat, water and electricity meters | ¦ | M-Bus | värme-, vatten- och elmätare |
+~~~sort BACnet | KNX | DALI | M-Bus
+Read 40 water meters ¦ Läsa av 40 vattenmätare = 4
+Dim 60 fittings one by one ¦ Dimma 60 armaturer var för sig = 3
+Wall buttons and blinds ¦ Väggknappar och persienner = 2
+Ventilation units to the head system ¦ Ventilationsaggregat till huvudsystemet = 1
+~~~
+~~~calc
+One DALI line takes 64 fittings. Lines for 150? ¦ En DALI-slinga tar 64 armaturer. Slingor till 150? = 3 ± 0
+~~~
+? What does the property owner gain from open standards? ¦ Vad vinner fastighetsägaren på öppna standarder?
++ Can change supplier without tearing everything out ¦ Kan byta leverantör utan att riva ut allt
+- Nicer cables ¦ Finare kablar
+= Write the standard into the requirements, not the brand. ¦ Skriv standarden i kraven, inte märket.
+## cleaning-in-place | CIP: cleaning without dismantling ¦ CIP: diska utan att ta isär
+~~~order A CIP programme in a dairy ¦ Ett CIP-program i ett mejeri
+Rinse with water ¦ Skölj med vatten
+Hot lye ¦ Varm lut
+Rinse ¦ Skölj
+Acid ¦ Syra
+Rinse ¦ Skölj
+Disinfection ¦ Desinfektion
+Approve and lock until the next batch ¦ Godkänn och lås till nästa sats
+~~~
+~~~st The time in the lye only counts when the temperature is at least 75 °C **and** the flow at least 10. Approved after 3 s in total. ¦ Tiden i luten räknas bara när temperaturen är minst 75 °C **och** flödet minst 10. Godkänt efter totalt 3 s.
+@in rTemp REAL | temperature ¦ temperatur
+@in rFlow REAL | flow ¦ flöde
+@out xOk BOOL | approved ¦ godkänt
+@goal Three good seconds ¦ Tre bra sekunder :: rTemp:=80 rFlow:=12 2.8s xOk=0 400ms xOk=1
+@goal Too cold does not count ¦ För kallt räknas inte :: rTemp:=70 rFlow:=12 10s xOk=0
+@goal An interruption only pauses ¦ Ett avbrott pausar bara :: rTemp:=80 rFlow:=12 2s rFlow:=5 5s xOk=0 rFlow:=12 1.2s xOk=1
+VAR
+  fbT : TON;
+END_VAR
+fbT(IN := rTemp >= 75.0, PT := T#3s);
+xOk := fbT.Q;
+--- solution
+VAR
+  nMs : DINT;
+END_VAR
+IF rTemp >= 75.0 AND rFlow >= 10.0 THEN
+  nMs := nMs + 10;
+END_IF
+xOk := nMs >= 3000;
+~~~
+? What prevents lye from ending up in the milk? ¦ Vad hindrar lut från att hamna i mjölken?
+- Good luck ¦ Tur
++ Double valve seats with a drain between, and an interlock in the program ¦ Dubbla ventilsäten med dränering emellan, och en förregling i programmet
+= Two independent barriers. One will fail some day. ¦ Två oberoende barriärer. En kommer att svikta någon dag.
+## explosive-areas | Areas with explosion risk ¦ Områden med explosionsrisk
+Gas zones 0, 1, 2 and dust zones 20, 21, 22: the lower the number, the more often the mixture is there. Equipment must be marked **Ex** for the right zone. ¦ Gaszoner 0, 1, 2 och dammzoner 20, 21, 22: ju lägre nummer, desto oftare finns blandningen där. Utrustning måste vara märkt **Ex** för rätt zon.
+~~~sort Zone 0 | Zone 1 | Zone 2 ¦ Zon 0 | Zon 1 | Zon 2
+Inside a petrol tank ¦ Inne i en bensintank = 1
+Near the filling opening in normal operation ¦ Nära påfyllningen i normal drift = 2
+Only if a gasket leaks ¦ Bara om en packning läcker = 3
+~~~
+~~~sort Protection that keeps the energy too low | That encloses the explosion ¦ Skydd som håller energin för låg | Som stänger in explosionen
+Intrinsically safe circuit, Ex i ¦ Egensäker krets, Ex i = 1
+Flameproof enclosure, Ex d ¦ Explosionstät kapsling, Ex d = 2
+~~~
+? You are going to measure with an ordinary multimeter in zone 1. What applies? ¦ Du ska mäta med en vanlig multimeter i zon 1. Vad gäller?
++ Not allowed without a permit and gas measurement, or an Ex instrument ¦ Inte tillåtet utan tillstånd och gasmätning, eller ett Ex-instrument
+- Fine if you are quick ¦ Går bra om man är snabb
+= Special training is required for work here. This is only an orientation. ¦ Det krävs särskild utbildning för arbete här. Det här är bara en orientering.
+## water-treatment | A small water works ¦ Ett litet vattenverk
+~~~order From lake to tap ¦ Från sjö till kran
+Intake with a grid ¦ Intag med galler
+Flocculation: small particles become big ¦ Flockning: små partiklar blir stora
+Sedimentation ¦ Sedimentering
+Sand filter ¦ Sandfilter
+UV light and disinfection ¦ UV-ljus och desinfektion
+Reservoir ¦ Reservoar
+~~~
+~~~st Dosing in proportion to the flow: `rDose` = 2 ml per m³ of water, in ml/h. `rFlow` in m³/h. No dose below 5 m³/h, at most 300 ml/h. ¦ Dosering i proportion till flödet: `rDose` = 2 ml per m³ vatten, i ml/h. `rFlow` i m³/h. Ingen dos under 5 m³/h, högst 300 ml/h.
+@in rFlow REAL | m³/h
+@out rDose REAL | ml/h
+@goal 80 m³/h gives 160 ¦ 80 m³/h ger 160 :: rFlow:=80 20ms rDose=160
+@goal Too little flow: 0 ¦ För litet flöde: 0 :: rFlow:=80 20ms rFlow:=3 20ms rDose=0
+@goal Limited ¦ Begränsat :: rFlow:=400 20ms rDose=300
+rDose := 100.0;
+--- solution
+IF rFlow < 5.0 THEN
+  rDose := 0.0;
+ELSE
+  rDose := MIN(2.0 * rFlow, 300.0);
+END_IF
+~~~
+? The flow meter sticks at a high value while the water stands still. What stops an overdose? ¦ Flödesmätaren fastnar på ett högt värde medan vattnet står still. Vad hindrar överdosering?
+- Nothing can go wrong ¦ Inget kan gå fel
++ A second sign: pump running, or a measurement after the dosing ¦ Ett andra tecken: att pumpen går, eller en mätning efter doseringen
+= Never let one single sensor decide over drinking water. ¦ Låt aldrig en enda givare bestämma över dricksvatten.
+## process-mission | Mission: heat a tank ¦ Uppdrag: värm en tank
+~~~do Draw and describe ¦ Rita och beskriv
+- A P&ID with tank, heating coil, valve, stirrer, TT, LT and safety switch ¦ Ett P&ID med tank, värmeslinga, ventil, omrörare, TT, LT och säkerhetsvakt
+- Correct letters and numbers on all instruments ¦ Rätt bokstäver och nummer på alla instrument
+- Which way the valve falls, and why ¦ Åt vilket håll ventilen faller, och varför
+- Interlocks: when may heat not be on? ¦ Förreglingar: när får värmen inte vara på?
+- Three alarms with what the operator should do ¦ Tre larm med vad operatören ska göra
+~~~
+~~~calc Energy = 4.2 × kg × degrees (kJ). ¦ Energi = 4,2 × kg × grader (kJ).
+1000 kg of water from 20 to 80 °C, in MJ ¦ 1000 kg vatten från 20 till 80 °C, i MJ = 252 ± 0.5 MJ
+In kWh ¦ I kWh = 70 ± 0.5 kWh
+Time with 35 kW ¦ Tid med 35 kW = 2 ± 0.02 h
+~~~
+? Which interlock is the most important? ¦ Vilken förregling är viktigast?
++ No heat at low level or with the stirrer off ¦ Ingen värme vid låg nivå eller med omröraren av
+- No heat on Sundays ¦ Ingen värme på söndagar
+= A dry heater burns out in minutes. ¦ En torr värmare brinner upp på minuter.

@@ -1,0 +1,434 @@
++++ Sequences that work ¦ Sekvenser som fungerar
+## step-with-timeout | A step that takes too long ¦ Ett steg som tar för lång tid
+Every step that waits for a sensor needs a limit. Otherwise the machine stands still in silence. ¦ Varje steg som väntar på en givare behöver en gräns. Annars står maskinen still under tystnad.
+~~~st The cylinder should reach `xOut` within 1 s. If not: `xFault`, the output off, and `nFaultStep` says which step. ¦ Cylindern ska nå `xOut` inom 1 s. Annars: `xFault`, utgången av, och `nFaultStep` säger vilket steg.
+@in xStart BOOL | start
+@in xOut BOOL | cylinder out ¦ cylinder ute
+@out yOut BOOL | cylinder out ¦ cylinder ut
+@out xFault BOOL | fault ¦ fel
+@out nFaultStep INT | step at the fault ¦ steg vid felet
+@goal All well ¦ Allt väl :: xStart:=1 20ms xStart:=0 500ms xOut:=1 50ms xFault=0 yOut=0
+@goal Too slow ¦ För långsamt :: xStart:=1 20ms xStart:=0 1.2s xFault=1 yOut=0 nFaultStep=10
+@goal No fault while it is waiting for start ¦ Inget fel medan den väntar på start :: 3s xFault=0
+VAR
+  nStep : INT;
+  fbLimit : TON;
+END_VAR
+CASE nStep OF
+  0:  IF xStart THEN nStep := 10; END_IF
+  10: IF xOut THEN nStep := 0; END_IF
+END_CASE
+yOut := nStep = 10;
+--- solution
+VAR
+  nStep : INT;
+  fbLimit : TON;
+END_VAR
+CASE nStep OF
+  0:  IF xStart THEN nStep := 10; END_IF
+  10: IF xOut THEN nStep := 0; END_IF
+  99: ;
+END_CASE
+fbLimit(IN := nStep = 10, PT := T#1s);
+IF fbLimit.Q THEN
+  nFaultStep := nStep;
+  nStep := 99;
+  xFault := TRUE;
+END_IF
+yOut := nStep = 10;
+~~~
+? How do you choose the time? ¦ Hur väljer du tiden?
++ Measure the normal time and take about double ¦ Mät den normala tiden och ta ungefär det dubbla
+- Always 10 s ¦ Alltid 10 s
+= Too short gives false alarms, too long wastes time. ¦ För kort ger falsklarm, för lång slösar tid.
+## time-in-step | One timer for the whole sequence ¦ En timer för hela sekvensen
+~~~st `tInStep` should show how long the machine has been in the present step, and start over at every change. `xNext` moves on. ¦ `tInStep` ska visa hur länge maskinen har varit i det aktuella steget, och börja om vid varje byte. `xNext` går vidare.
+@in xNext BOOL | next step ¦ nästa steg
+@out nStep INT | step ¦ steg
+@out tInStep TIME | time in the step ¦ tid i steget
+@goal Counts in step 0 ¦ Räknar i steg 0 :: 500ms tInStep>=450ms tInStep<=510ms nStep=0
+@goal Starts over at a change ¦ Börjar om vid byte :: 500ms xNext:=1 10ms xNext:=0 100ms nStep=1 tInStep<=120ms tInStep>=70ms
+@goal Goes on counting after that ¦ Räknar vidare efter det :: 500ms xNext:=1 10ms xNext:=0 300ms xNext:=1 10ms xNext:=0 1s nStep=2 tInStep>=900ms
+VAR
+  fbNext : R_TRIG;
+  fbStep : TON;
+  nOld : INT;
+END_VAR
+fbNext(CLK := xNext);
+IF fbNext.Q THEN nStep := nStep + 1; END_IF
+fbStep(IN := TRUE, PT := T#1h);
+tInStep := fbStep.ET;
+--- solution
+VAR
+  fbNext : R_TRIG;
+  fbStep : TON;
+  nOld : INT;
+END_VAR
+fbNext(CLK := xNext);
+IF fbNext.Q THEN nStep := nStep + 1; END_IF
+fbStep(IN := nStep = nOld, PT := T#1h);
+nOld := nStep;
+tInStep := fbStep.ET;
+~~~
+? What can one such timer be used for? ¦ Vad kan en enda sådan timer användas till?
+- Only waiting ¦ Bara väntan
++ Waiting, time limits and measuring where the seconds go ¦ Väntan, tidsgränser och att mäta vart sekunderna tar vägen
+= And you do not forget to reset it, since that happens by itself. ¦ Och du glömmer inte att nollställa den, för det sker av sig självt.
+## outputs-from-state | Outputs outside the CASE ¦ Utgångar utanför CASE
+Two ways: set outputs **inside** every step, or work them out **afterwards** from the state. The second way is safer: nothing can be left on. ¦ Två sätt: sätt utgångar **inne i** varje steg, eller räkna ut dem **efteråt** från tillståndet. Det andra är säkrare: inget kan bli kvar på.
+~~~st The heater is left on when the sequence is cancelled. Move the outputs out of the CASE. ¦ Värmen blir kvar på när sekvensen avbryts. Flytta ut utgångarna ur CASE.
+@in xStart BOOL | start
+@in xHot BOOL | hot ¦ varmt
+@in xCancel BOOL | cancel ¦ avbryt
+@out yHeat BOOL | heat ¦ värme
+@out yFan BOOL | fan ¦ fläkt
+@goal Heats, then blows ¦ Värmer, blåser sedan :: xStart:=1 20ms xStart:=0 100ms yHeat=1 yFan=0 xHot:=1 50ms yHeat=0 yFan=1
+@goal Cancel switches everything off ¦ Avbryt slår av allt :: xStart:=1 20ms xStart:=0 100ms xCancel:=1 50ms yHeat=0 yFan=0
+@goal Also in the fan step ¦ Även i fläktsteget :: xStart:=1 20ms xStart:=0 xHot:=1 50ms xCancel:=1 50ms yFan=0
+VAR
+  nStep : INT;
+END_VAR
+CASE nStep OF
+  0:  IF xStart THEN nStep := 10; END_IF
+  10: yHeat := TRUE;
+      IF xHot THEN yHeat := FALSE; nStep := 20; END_IF
+  20: yFan := TRUE;
+END_CASE
+IF xCancel THEN nStep := 0; END_IF
+--- solution
+VAR
+  nStep : INT;
+END_VAR
+CASE nStep OF
+  0:  IF xStart THEN nStep := 10; END_IF
+  10: IF xHot THEN nStep := 20; END_IF
+END_CASE
+IF xCancel THEN nStep := 0; END_IF
+yHeat := nStep = 10;
+yFan := nStep = 20;
+~~~
+? A new step 15 also needs heat. What do you change? ¦ Ett nytt steg 15 behöver också värme. Vad ändrar du?
++ `yHeat := nStep = 10 OR nStep = 15;`
+- Every step ¦ Varje steg
+= One line per output, and everything about the output is on that line. ¦ En rad per utgång, och allt om utgången står på den raden.
+## pause-and-resume | Pause and go on ¦ Pausa och fortsätt
+~~~st `xHold` pauses: the motor stops, the step and the remaining time are kept. After hold the rest is run. In total 2 s of motor. ¦ `xHold` pausar: motorn stannar, steget och återstående tid finns kvar. Efter paus körs resten. Totalt 2 s motor.
+@in xStart BOOL | start
+@in xHold BOOL | hold ¦ paus
+@out yMotor BOOL | motor
+@out xDone BOOL | finished ¦ klar
+@goal Runs for 2 s ¦ Går i 2 s :: xStart:=1 20ms xStart:=0 1.9s yMotor=1 200ms yMotor=0 xDone=1
+@goal Stands still during hold ¦ Står still under paus :: xStart:=1 20ms xStart:=0 1s xHold:=1 20ms yMotor=0 xDone=0
+@goal Runs the rest after a long hold ¦ Kör resten efter en lång paus :: xStart:=1 20ms xStart:=0 1s xHold:=1 5s xHold:=0 800ms yMotor=1 xDone=0 300ms yMotor=0 xDone=1
+VAR
+  xActive : BOOL;
+  fbRun : TON;
+END_VAR
+IF xStart THEN xActive := TRUE; xDone := FALSE; END_IF
+fbRun(IN := xActive, PT := T#2s);
+IF fbRun.Q THEN xActive := FALSE; xDone := TRUE; END_IF
+yMotor := xActive AND NOT xHold;
+--- solution
+VAR
+  xActive : BOOL;
+  tRun : TIME;
+END_VAR
+IF xStart THEN xActive := TRUE; xDone := FALSE; tRun := T#0s; END_IF
+yMotor := xActive AND NOT xHold;
+IF yMotor THEN
+  tRun := tRun + T#10ms;
+END_IF
+IF tRun >= T#2s THEN xActive := FALSE; xDone := TRUE; yMotor := FALSE; END_IF
+~~~
+? The solution adds 10 ms per cycle. When is that right? ¦ Lösningen lägger till 10 ms per cykel. När är det rätt?
+- Always ¦ Alltid
++ When the task really runs every 10 ms ¦ När tasken verkligen körs var 10:e ms
+= Write the cycle time as a constant next to the task, or measure it. ¦ Skriv cykeltiden som en konstant nära tasken, eller mät den.
+## stop-after-cycle | Stop now or after the cycle? ¦ Stoppa nu eller efter cykeln?
+| Stop | Means | ¦ | Stopp | Betyder |
+| Emergency stop | at once, energy away | ¦ | Nödstopp | direkt, energin bort |
+| Stop | the movement stops in a controlled way | ¦ | Stopp | rörelsen stannar kontrollerat |
+| Stop after the cycle | finish the part, then stop | ¦ | Stopp efter cykeln | gör klart detaljen, stanna sedan |
+~~~st The machine repeats: work 1 s, wait 500 ms. At `xStopAfter` the part is finished, and then it stops. ¦ Maskinen upprepar: arbeta 1 s, vänta 500 ms. Vid `xStopAfter` görs detaljen klar, och sedan stannar den.
+@in xStart BOOL | start
+@in xStopAfter BOOL | stop after the cycle ¦ stopp efter cykeln
+@out yWork BOOL | work ¦ arbeta
+@out xRunning BOOL | in operation ¦ i drift
+@goal Repeats ¦ Upprepar :: xStart:=1 20ms xStart:=0 4s yWork#3
+@goal Finishes the part ¦ Gör klart detaljen :: xStart:=1 20ms xStart:=0 500ms xStopAfter:=1 20ms xStopAfter:=0 300ms yWork=1
+@goal Then stops ¦ Stannar sedan :: xStart:=1 20ms xStart:=0 500ms xStopAfter:=1 20ms xStopAfter:=0 3s yWork=0 xRunning=0 yWork#1
+VAR
+  nStep : INT;
+  xLast : BOOL;
+  fbT : TON;
+END_VAR
+CASE nStep OF
+  0:  IF xStart THEN nStep := 10; END_IF
+  10: IF fbT.Q THEN nStep := 20; END_IF
+  20: IF fbT.Q THEN nStep := 10; END_IF
+END_CASE
+IF xStopAfter THEN nStep := 0; END_IF
+fbT(IN := nStep > 0 AND NOT fbT.Q, PT := SEL(nStep = 20, T#1s, T#500ms));
+yWork := nStep = 10;
+xRunning := nStep > 0;
+--- solution
+VAR
+  nStep : INT;
+  xLast : BOOL;
+  fbT : TON;
+END_VAR
+IF xStopAfter THEN xLast := TRUE; END_IF
+CASE nStep OF
+  0:  IF xStart THEN nStep := 10; xLast := FALSE; END_IF
+  10: IF fbT.Q THEN nStep := 20; END_IF
+  20: IF fbT.Q THEN nStep := SEL(xLast, 10, 0); END_IF
+END_CASE
+fbT(IN := nStep > 0 AND NOT fbT.Q, PT := SEL(nStep = 20, T#1s, T#500ms));
+yWork := nStep = 10;
+xRunning := nStep > 0;
+~~~
+? Why is the request stored in `xLast`? ¦ Varför sparas önskemålet i `xLast`?
++ The button is released long before the cycle is over ¦ Knappen släpps långt innan cykeln är slut
+- It is tidier ¦ Det är snyggare
+= Remember the wish, act at the right moment. ¦ Minns önskan, agera i rätt ögonblick.
+## manual-mode-program | Manual mode in the program ¦ Manuellt läge i programmet
+~~~st Automatic: the sequence decides (`xSeqOut`). Manual: buttons. A guard `xGuardOk` is always required. When the mode changes nothing should move by itself: after a change to auto `xStart` is needed. ¦ Automatik: sekvensen bestämmer (`xSeqOut`). Manuellt: knappar. Skyddet `xGuardOk` krävs alltid. När läget byts ska inget röra sig av sig självt: efter byte till auto krävs `xStart`.
+@in xAuto BOOL | selector: auto ¦ vred: auto
+@in xStart BOOL | start of auto ¦ start av auto
+@in xSeqOut BOOL | order from the sequence ¦ order från sekvensen
+@in xBtnOut BOOL | button: out ¦ knapp: ut
+@in xGuardOk BOOL 1 | guard closed ¦ skydd stängt
+@out yOut BOOL | valve ¦ ventil
+@goal Manual with the button ¦ Manuellt med knappen :: xBtnOut:=1 20ms yOut=1 xBtnOut:=0 20ms yOut=0
+@goal Auto needs start ¦ Auto kräver start :: xAuto:=1 xSeqOut:=1 100ms yOut=0 xStart:=1 20ms xStart:=0 50ms yOut=1
+@goal The button does nothing in auto ¦ Knappen gör inget i auto :: xAuto:=1 xStart:=1 20ms xBtnOut:=1 50ms yOut=0
+@goal To manual and back: start is needed again ¦ Till manuellt och tillbaka: start krävs igen :: xAuto:=1 xStart:=1 20ms xStart:=0 xSeqOut:=1 50ms xAuto:=0 50ms xAuto:=1 50ms yOut=0
+@goal The guard always rules ¦ Skyddet gäller alltid :: xBtnOut:=1 50ms xGuardOk:=0 20ms yOut=0
+VAR
+  xAutoOn : BOOL;
+END_VAR
+yOut := xSeqOut OR xBtnOut;
+--- solution
+VAR
+  xAutoOn : BOOL;
+END_VAR
+xAutoOn := (xStart OR xAutoOn) AND xAuto;
+yOut := xGuardOk AND ((xAutoOn AND xSeqOut) OR (NOT xAuto AND xBtnOut));
+~~~
+? Which way does it usually fail in reality? ¦ Hur går det oftast fel i verkligheten?
+- The button is too small ¦ Knappen är för liten
++ Someone turns to auto, and a movement that was waiting starts at once ¦ Någon vrider till auto, och en rörelse som väntade startar direkt
+= That is the accident the start condition prevents. ¦ Det är den olyckan startvillkoret hindrar.
+## home-position | Go home before start ¦ Gå hem före start
+After a stop nobody knows where everything is. **Homing** moves the parts to a known position, in a safe order. ¦ Efter ett stopp vet ingen var allt är. **Hemkörning** flyttar delarna till ett känt läge, i en säker ordning.
+~~~st A picker has a vertical (up/down) and a horizontal (in/out) cylinder. Home: **first** up, **then** in. `xHome` when both sensors are on. ¦ En plockare har en vertikal (upp/ner) och en horisontell (in/ut) cylinder. Hem: **först** upp, **sedan** in. `xHome` när båda givarna är på.
+@in xGoHome BOOL | home button ¦ hem-knapp
+@in xIsUp BOOL | is up ¦ är uppe
+@in xIsIn BOOL | is in ¦ är inne
+@out yUp BOOL | up ¦ upp
+@out yIn BOOL | in
+@out xHome BOOL | at home ¦ hemma
+@goal Up first ¦ Först upp :: xGoHome:=1 20ms xGoHome:=0 50ms yUp=1 yIn=0
+@goal Then in ¦ Sedan in :: xGoHome:=1 20ms xGoHome:=0 xIsUp:=1 50ms yUp=1 yIn=1
+@goal Home when both are there ¦ Hemma när båda är framme :: xGoHome:=1 20ms xGoHome:=0 xIsUp:=1 50ms xIsIn:=1 50ms xHome=1
+@goal Never in while it is down ¦ Aldrig in medan den är nere :: never:yIn&!xIsUp xGoHome:=1 20ms xIsIn:=0 500ms
+VAR
+  xHoming : BOOL;
+END_VAR
+IF xGoHome THEN xHoming := TRUE; END_IF
+yUp := xHoming;
+yIn := xHoming;
+xHome := xIsIn;
+--- solution
+VAR
+  xHoming : BOOL;
+END_VAR
+IF xGoHome THEN xHoming := TRUE; END_IF
+yUp := xHoming;
+yIn := xHoming AND xIsUp;
+xHome := xIsIn AND xIsUp;
+~~~
+? Why up first? ¦ Varför upp först?
++ The gripper may be down in a box ¦ Gripdonet kan vara nere i en låda
+- It is faster ¦ Det går fortare
+= Think of the worst position it can stand in, and find a way out from there. ¦ Tänk på det värsta läget den kan stå i, och hitta en väg ut därifrån.
+## power-cut-in-sequence | The power goes in the middle ¦ Strömmen går mitt i
+~~~sort Continue | Start over | Ask a person ¦ Fortsätt | Börja om | Fråga en människa
+Counter of finished pallets ¦ Räknare av färdiga pallar = 1
+Machine stopped with a half-glued part ¦ Maskinen stannade med en halvlimmad detalj = 3
+Lamp test at start ¦ Lamptest vid start = 2
+Dough that has been heated for an unknown time ¦ Deg som har värmts okänd tid = 3
+~~~
+Values that must survive are declared `RETAIN` (or `PERSISTENT`). The step number is usually **not** one of them: a machine that wakes up in the middle of a movement is dangerous. ¦ Värden som ska överleva deklareras `RETAIN` (eller `PERSISTENT`). Stegnumret är oftast **inte** ett av dem: en maskin som vaknar mitt i en rörelse är farlig.
+~~~order A good wake-up ¦ Ett bra uppvaknande
+All outputs off ¦ Alla utgångar av
+Read the sensors ¦ Läs givarna
+Show "power has been away" ¦ Visa "strömmen har varit borta"
+Wait for a person to press reset ¦ Vänta på att en människa trycker återställ
+Go home ¦ Kör hem
+Ready for start ¦ Klar för start
+~~~
+? Where is it easiest to test this? ¦ När är det lättast att prova det här?
+- At the customer's in ten years ¦ Hos kunden om tio år
++ In the workshop: switch off in every step ¦ I verkstaden: slå av i varje steg
+= It takes an hour, and it always finds something. ¦ Det tar en timme, och det hittar alltid något.
+## handshake | Two machines that talk ¦ Två maskiner som pratar
+Machine A says "part ready". B says "taken". A sees it and removes "ready". B sees that and removes "taken". This **handshake** works however slow either of them is. ¦ Maskin A säger "detalj klar". B säger "tagen". A ser det och tar bort "klar". B ser det och tar bort "tagen". Den här **handskakningen** fungerar hur långsam någon av dem än är.
+~~~st Write A's side. `xPartHere` sets `xReady`. It stays until `xTaken` comes. A new part must not be reported until `xTaken` has gone away. ¦ Skriv A:s sida. `xPartHere` sätter `xReady`. Den står kvar tills `xTaken` kommer. En ny detalj får inte anmälas förrän `xTaken` har försvunnit.
+@in xPartHere BOOL | a part lies here ¦ en detalj ligger här
+@in xTaken BOOL | from machine B ¦ från maskin B
+@out xReady BOOL | to machine B ¦ till maskin B
+@goal Reports a part ¦ Anmäler en detalj :: xPartHere:=1 30ms xReady=1
+@goal Stays although the sensor flickers ¦ Står kvar fast givaren flimrar :: xPartHere:=1 30ms xPartHere:=0 100ms xReady=1
+@goal Goes away at taken ¦ Försvinner vid tagen :: xPartHere:=1 30ms xTaken:=1 20ms xReady=0
+@goal Not a new one until taken is gone ¦ Ingen ny förrän tagen är borta :: xPartHere:=1 30ms xTaken:=1 200ms xReady=0 xTaken:=0 20ms xReady=1
+xReady := xPartHere;
+--- solution
+IF xTaken THEN
+  xReady := FALSE;
+ELSIF xPartHere THEN
+  xReady := TRUE;
+END_IF
+~~~
+? What goes wrong if A only sends a short pulse? ¦ Vad går fel om A bara skickar en kort puls?
++ B may miss it if its cycle or the network is slower ¦ B kan missa den om dess cykel eller nätverket är långsammare
+- Nothing ¦ Inget
+= Never send news as a short pulse over a network. ¦ Skicka aldrig nyheter som en kort puls över ett nätverk.
+## sort-by-height | Mission: sort by height ¦ Uppdrag: sortera efter höjd
+~~~st Boxes pass `xLow` (sees all) and `xHigh` (sees only tall ones). A tall box should be pushed off for 500 ms, 1 s after it has passed `xLow`. ¦ Lådor passerar `xLow` (ser alla) och `xHigh` (ser bara höga). En hög låda ska skjutas av i 500 ms, 1 s efter att den passerat `xLow`.
+@in xLow BOOL | sees all boxes ¦ ser alla lådor
+@in xHigh BOOL | sees tall boxes ¦ ser höga lådor
+@out yPush BOOL | pusher ¦ utskjutare
+@out nTall INT | number of tall ones ¦ antal höga
+@goal A tall box is pushed off ¦ En hög låda skjuts av :: xLow:=1 xHigh:=1 200ms xLow:=0 xHigh:=0 900ms yPush=0 200ms yPush=1 500ms yPush=0
+@goal A low one is not ¦ En låg gör det inte :: never:yPush xLow:=1 200ms xLow:=0 3s
+@goal Counts the tall ones ¦ Räknar de höga :: xLow:=1 xHigh:=1 200ms xLow:=0 xHigh:=0 2s xLow:=1 200ms xLow:=0 2s xLow:=1 xHigh:=1 200ms xLow:=0 xHigh:=0 2s nTall=2
+@goal `xHigh` may come a little later than `xLow` ¦ `xHigh` får komma lite senare än `xLow` :: xLow:=1 50ms xHigh:=1 100ms xHigh:=0 50ms xLow:=0 1.1s yPush=1
+VAR
+  xTall : BOOL;
+  fbPast : F_TRIG;
+  fbWait : TON;
+  fbPush : TP;
+END_VAR
+// remember if xHigh was on while the box passed ¦ // minns om xHigh var på medan lådan passerade
+--- solution
+VAR
+  xTall, xWait : BOOL;
+  fbPast : F_TRIG;
+  fbWait : TON;
+  fbPush : TP;
+END_VAR
+IF xLow AND xHigh THEN xTall := TRUE; END_IF
+fbPast(CLK := xLow);
+IF fbPast.Q THEN
+  IF xTall THEN xWait := TRUE; nTall := nTall + 1; END_IF
+  xTall := FALSE;
+END_IF
+fbWait(IN := xWait, PT := T#1s);
+IF fbWait.Q THEN xWait := FALSE; END_IF
+fbPush(IN := fbWait.Q, PT := T#500ms);
+yPush := fbPush.Q;
+~~~
+? What if the boxes come closer than one second apart? ¦ Och om lådorna kommer tätare än en sekund?
+- It works anyway ¦ Det fungerar ändå
++ A queue is needed, for example a shift register ¦ Det behövs en kö, till exempel ett skiftregister
+= The waiting place in this program only has room for one box. ¦ Vänteplatsen i det här programmet rymmer bara en låda.
+## press-two-hands | Two hands on the press ¦ Två händer på pressen
+~~~st Both buttons within 500 ms start the press. Releasing one stops it. Both must be released before the next stroke. ¦ Båda knapparna inom 500 ms startar pressen. Släpps en stannar den. Båda måste släppas före nästa slag.
+@in xLeft BOOL | left button ¦ vänster knapp
+@in xRight BOOL | right button ¦ höger knapp
+@out yPress BOOL | press
+@goal Together ¦ Tillsammans :: xLeft:=1 100ms xRight:=1 50ms yPress=1
+@goal Too far apart ¦ För långt emellan :: xLeft:=1 700ms xRight:=1 200ms yPress=0
+@goal One released: stop ¦ En släppt: stopp :: xLeft:=1 xRight:=1 200ms xLeft:=0 20ms yPress=0
+@goal Pressing just one again is not enough ¦ Att trycka bara den ena igen räcker inte :: xLeft:=1 xRight:=1 200ms xLeft:=0 50ms xLeft:=1 200ms yPress=0
+@goal Both released and pressed: works again ¦ Båda släppta och tryckta: fungerar igen :: xLeft:=1 xRight:=1 200ms xLeft:=0 xRight:=0 50ms xLeft:=1 xRight:=1 50ms yPress=1
+VAR
+  fbSame : TON;
+  xSpent : BOOL;
+END_VAR
+yPress := xLeft AND xRight;
+--- solution
+VAR
+  fbSame : TON;
+  xSpent : BOOL;
+END_VAR
+fbSame(IN := xLeft XOR xRight, PT := T#500ms);
+IF NOT xLeft AND NOT xRight THEN
+  xSpent := FALSE;
+ELSIF fbSame.Q OR (yPress AND NOT (xLeft AND xRight)) THEN
+  xSpent := TRUE;
+END_IF
+yPress := xLeft AND xRight AND NOT xSpent;
+~~~
+? May this program protect people at a real press? ¦ Får det här programmet skydda människor vid en riktig press?
++ No. A certified two-hand block in a safety PLC or relay is needed ¦ Nej. Det krävs ett certifierat tvåhandsblock i en säkerhets-PLC eller ett relä
+- Yes, all the goals are green ¦ Ja, alla mål är gröna
+= Here you learn how it works. The protection must withstand faults in itself. ¦ Här lär du dig hur det fungerar. Skyddet måste tåla fel i sig självt.
+## count-and-batch | Boxes of twelve ¦ Lådor om tolv
+~~~st After four bottles (in reality twelve) the gate closes, `yChange` runs for 1 s, and it starts over. Bottles counted during the change must not disappear. ¦ Efter fyra flaskor (i verkligheten tolv) stänger grinden, `yChange` går i 1 s, och det börjar om. Flaskor som räknas under bytet får inte försvinna.
+@in xBottle BOOL | a bottle passes ¦ en flaska passerar
+@out nIn INT | bottles in the box ¦ flaskor i lådan
+@out yChange BOOL | change the box ¦ byt låda
+@out nBoxes INT | full boxes ¦ fulla lådor
+@goal Three bottles: no change ¦ Tre flaskor: inget byte :: xBottle:=1 50ms xBottle:=0 50ms xBottle:=1 50ms xBottle:=0 50ms xBottle:=1 50ms xBottle:=0 50ms nIn=3 yChange=0
+@goal Four: change for 1 s ¦ Fyra: byte i 1 s :: xBottle:=1 50ms xBottle:=0 50ms xBottle:=1 50ms xBottle:=0 50ms xBottle:=1 50ms xBottle:=0 50ms xBottle:=1 50ms xBottle:=0 50ms yChange=1 nBoxes=1 1s yChange=0
+@goal One during the change is counted in the next ¦ En under bytet räknas i nästa :: xBottle:=1 50ms xBottle:=0 50ms xBottle:=1 50ms xBottle:=0 50ms xBottle:=1 50ms xBottle:=0 50ms xBottle:=1 50ms xBottle:=0 50ms xBottle:=1 50ms xBottle:=0 1.5s nIn=1 nBoxes=1
+VAR
+  fbB : R_TRIG;
+  fbC : TP;
+END_VAR
+fbB(CLK := xBottle);
+IF fbB.Q THEN nIn := nIn + 1; END_IF
+fbC(IN := nIn >= 4, PT := T#1s);
+yChange := fbC.Q;
+IF fbC.Q THEN nIn := 0; END_IF
+--- solution
+VAR
+  fbB : R_TRIG;
+  fbC : TP;
+  xFull : BOOL;
+END_VAR
+fbB(CLK := xBottle);
+IF fbB.Q THEN nIn := nIn + 1; END_IF
+xFull := nIn >= 4;
+IF xFull THEN
+  nIn := nIn - 4;
+  nBoxes := nBoxes + 1;
+END_IF
+fbC(IN := xFull, PT := T#1s);
+yChange := fbC.Q;
+~~~
+? Why `nIn - 4` and not `nIn := 0`? ¦ Varför `nIn - 4` och inte `nIn := 0`?
+- It is the same thing ¦ Det är samma sak
++ If one too many has been counted it is kept ¦ Om en för mycket har räknats behålls den
+= Small habits make counters that agree with reality. ¦ Små vanor ger räknare som stämmer med verkligheten.
+## simulate-the-machine | Build a fake machine ¦ Bygg en låtsasmaskin
+You do not have to wait for the hardware. Write a small block that pretends to be the machine: if the output has been on for 300 ms the sensor comes on. ¦ Du behöver inte vänta på hårdvaran. Skriv ett litet block som låtsas vara maskinen: när utgången har varit på i 300 ms slår givaren till.
+~~~st Write the simulated cylinder: `xSimOut` comes 300 ms after `yOut`, `xSimIn` 300 ms after `yOut` has gone off, and never both. ¦ Skriv den simulerade cylindern: `xSimOut` kommer 300 ms efter `yOut`, `xSimIn` 300 ms efter att `yOut` slagits av, och aldrig båda.
+@in yOut BOOL | valve ¦ ventil
+@out xSimOut BOOL | simulated sensor out ¦ simulerad givare ute
+@out xSimIn BOOL | simulated sensor in ¦ simulerad givare inne
+@goal At home from the beginning, after a while ¦ Hemma från början, efter en stund :: 400ms xSimIn=1 xSimOut=0
+@goal On its way: neither ¦ På väg: ingen :: 400ms yOut:=1 150ms xSimIn=0 xSimOut=0
+@goal Out after 300 ms ¦ Ute efter 300 ms :: 400ms yOut:=1 350ms xSimOut=1 xSimIn=0
+@goal And back ¦ Och tillbaka :: 400ms yOut:=1 500ms yOut:=0 150ms xSimOut=0 xSimIn=0 200ms xSimIn=1
+xSimOut := yOut;
+xSimIn := NOT yOut;
+--- solution
+VAR
+  fbOut, fbIn : TON;
+END_VAR
+fbOut(IN := yOut, PT := T#300ms);
+fbIn(IN := NOT yOut, PT := T#300ms);
+xSimOut := fbOut.Q;
+xSimIn := fbIn.Q;
+~~~
+~~~do Go further ¦ Gå vidare
+- Add an input `xStuck` that stops the cylinder half-way ¦ Lägg till en ingång `xStuck` som stoppar cylindern halvvägs
+- Use it to test that your time limits work ¦ Använd den för att prova att dina tidsgränser fungerar
+~~~
+? What is the greatest benefit? ¦ Vad är den största nyttan?
++ You can test faults that would be dangerous or expensive in reality ¦ Du kan prova fel som vore farliga eller dyra i verkligheten
+- It looks professional ¦ Det ser proffsigt ut
+= On level 4 it becomes virtual commissioning. ¦ På nivå 4 blir det virtuell driftsättning.

@@ -1,0 +1,198 @@
++++ Things that move ¦ Saker som rör sig
+## electric-motor-basics | How a motor turns ¦ Hur en motor snurrar
+In the fixed part, the **stator**, three phases make a magnetic field that goes round. The moving part, the **rotor**, is dragged along. The rotor of an ordinary asynchronous motor always goes a little slower than the field. That is called **slip**. ¦ I den fasta delen, **statorn**, gör tre faser ett magnetfält som går runt. Den rörliga delen, **rotorn**, dras med. Rotorn i en vanlig asynkronmotor går alltid lite långsammare än fältet. Det kallas **eftersläpning**.
+Speed of the field = 120 × frequency / number of poles. ¦ Fältets varvtal = 120 × frekvensen / antalet poler.
+~~~calc
+50 Hz and 4 poles. Speed of the field? ¦ 50 Hz och 4 poler. Fältets varvtal? = 1500 ± 1 {{rpm¦varv/min}}
+The motor plate says 1450 rpm. How many rpm is the slip? ¦ Motorskylten säger 1450 varv/min. Hur många varv/min är eftersläpningen? = 50 ± 1 {{rpm¦varv/min}}
+50 Hz and 2 poles ¦ 50 Hz och 2 poler = 3000 ± 1 {{rpm¦varv/min}}
+~~~
+? How do you change the speed of such a motor in small steps? ¦ Hur ändrar du varvtalet på en sådan motor steglöst?
++ Change the frequency with a drive ¦ Ändrar frekvensen med en omriktare
+- Pull harder ¦ Drar hårdare
+= Half the frequency gives about half the speed. ¦ Halva frekvensen ger ungefär halva varvtalet.
+## gearbox-basics | Gears: speed or strength ¦ Växel: fart eller styrka
+A gearbox with ratio 20:1 turns twenty times slower and becomes almost twenty times stronger. Nothing is free: some is lost as heat. ¦ En växel med utväxling 20:1 snurrar tjugo gånger långsammare och blir nästan tjugo gånger starkare. Inget är gratis: lite går förlorat som värme.
+~~~calc
+1450 rpm through a 29:1 gear ¦ 1450 varv/min genom en växel 29:1 = 50 ± 0.1 {{rpm¦varv/min}}
+10 Nm through a 20:1 gear with efficiency 0.9 ¦ 10 Nm genom en växel 20:1 med verkningsgrad 0,9 = 180 ± 1 Nm
+A drum with circumference 0.4 m turns at 50 rpm. Belt speed? ¦ En trumma med omkrets 0,4 m snurrar 50 varv/min. Bandets fart? = 20 ± 0.1 m/min
+~~~
+? The conveyor must lift twice the weight at half the speed. What do you change? ¦ Bandet ska lyfta dubbel vikt i halva farten. Vad ändrar du?
+- Only the program ¦ Bara programmet
++ The gear ratio ¦ Utväxlingen
+= The power is the same: force times speed. ¦ Effekten är densamma: kraft gånger fart.
+## linear-motion | From turning to straight ¦ Från vridning till rakt
+| Part | Good at | ¦ | Del | Bra på |
+| Air cylinder | fast and cheap, two positions | ¦ | Luftcylinder | snabb och billig, två lägen |
+| Hydraulic cylinder | enormous force | ¦ | Hydraulcylinder | enorm kraft |
+| Ball screw with servo | exact positions anywhere | ¦ | Kulskruv med servo | exakta lägen var som helst |
+| Toothed belt | long and fast movements | ¦ | Kuggrem | långa och snabba rörelser |
+~~~sort Air | Hydraulics | Servo ¦ Luft | Hydraulik | Servo
+Push a carton off a conveyor ¦ Skjuta av en kartong från ett band = 1
+Press 60 tonnes ¦ Pressa 60 ton = 2
+Stop at 143.25 mm ¦ Stanna på 143,25 mm = 3
+~~~
+~~~calc
+A ball screw moves 10 mm per turn. The motor turns 600 rpm. Speed? ¦ En kulskruv flyttar 10 mm per varv. Motorn går 600 varv/min. Fart? = 100 ± 0.1 mm/s
+~~~
+? Why not a servo everywhere? ¦ Varför inte servo överallt?
++ It costs more and must be programmed, and two positions are often enough ¦ Det kostar mer och måste programmeras, och två lägen räcker ofta
+- It is forbidden ¦ Det är förbjudet
+= Choose the simplest thing that does the job. ¦ Välj det enklaste som klarar jobbet.
+## valves-in-processes | Valves in pipes ¦ Ventiler i rör
+An **on/off valve** is open or closed. A **control valve** can stand anywhere, for example at 35 percent. A valve with a spring has a safe position when power or air is lost. ¦ En **avstängningsventil** är öppen eller stängd. En **reglerventil** kan stå var som helst, till exempel på 35 procent. En ventil med fjäder har ett säkert läge när ström eller luft försvinner.
+~~~sort Should close without power | Should open without power ¦ Ska stänga utan ström | Ska öppna utan ström
+Gas to a burner ¦ Gas till en brännare = 1
+Cooling water to something that can overheat ¦ Kylvatten till något som kan överhettas = 2
+Acid to a mixing tank ¦ Syra till en blandningstank = 1
+~~~
+? What do you ask when you choose a valve? ¦ Vad frågar du när du väljer ventil?
+- Which colour it has ¦ Vilken färg den har
++ What is the safe position when everything goes dark? ¦ Vilket är det säkra läget när allt blir svart?
+= Fail-safe is chosen for the process, not for the valve. ¦ Felsäkert läge väljs för processen, inte för ventilen.
+## heating-and-cooling | Heating with pulses ¦ Värme med pulser
+A heater can be controlled in small portions: on for 3 seconds out of 10 gives 30 percent power. It is called **pulse width** or PWM. A **solid state relay** manages it without wearing out. ¦ Ett värmeelement kan styras i små portioner: på i 3 sekunder av 10 ger 30 procent effekt. Det kallas **pulsbredd** eller PWM. Ett **halvledarrelä** klarar det utan att slitas.
+~~~calc
+A 5 kW element is on for 4 seconds of every 10. Average power? ¦ Ett element på 5 kW är på 4 sekunder av 10. Medeleffekt? = 2 ± 0.01 kW
+How long on, out of 10 seconds, for 75 percent? ¦ Hur länge på, av 10 sekunder, för 75 procent? = 7.5 ± 0.01 s
+~~~
+? An ordinary contactor lasts a million switchings, and switches every 10 seconds. How long? ¦ En vanlig kontaktor klarar en miljon slag och slår var 10:e sekund. Hur länge?
++ About four months ¦ Ungefär fyra månader
+- About four years ¦ Ungefär fyra år
+= 1 000 000 × 10 s is 116 days. That is why solid state is used here. ¦ 1 000 000 × 10 s är 116 dagar. Därför används halvledare här.
+## signal-tower | The lamp tower ¦ Ljuspelaren
+The tower on the machine is seen from the other end of the hall. Decide what each colour means, and let **one** colour rule. ¦ Pelaren på maskinen syns från andra änden av hallen. Bestäm vad varje färg betyder och låt **en** färg bestämma.
+~~~st Fault gives red. Otherwise missing material gives yellow. Otherwise running gives green. Only one lamp at a time. ¦ Fel ger rött. Annars ger materialbrist gult. Annars ger drift grönt. Bara en lampa i taget.
+@in xFault BOOL | fault ¦ fel
+@in xNoMaterial BOOL | material is missing ¦ material saknas
+@in xRunning BOOL | running ¦ i drift
+@out xRed BOOL | red ¦ röd
+@out xYellow BOOL | yellow ¦ gul
+@out xGreen BOOL | green ¦ grön
+@goal Running: only green ¦ Drift: bara grönt :: xRunning:=1 20ms xGreen=1 xYellow=0 xRed=0
+@goal Material missing while running: only yellow ¦ Materialbrist under drift: bara gult :: xRunning:=1 xNoMaterial:=1 20ms xGreen=0 xYellow=1 xRed=0
+@goal A fault wins over everything ¦ Fel vinner över allt :: xRunning:=1 xNoMaterial:=1 xFault:=1 20ms xGreen=0 xYellow=0 xRed=1
+@goal Everything off: no lamp ¦ Allt av: ingen lampa :: 20ms xGreen=0 xYellow=0 xRed=0
+xRed := xFault;
+xYellow := xNoMaterial;
+xGreen := xRunning;
+--- solution
+xRed := xFault;
+xYellow := xNoMaterial AND NOT xFault;
+xGreen := xRunning AND NOT xNoMaterial AND NOT xFault;
+~~~
+? The tower is always yellow for something. What happens? ¦ Pelaren lyser alltid gult för något. Vad händer?
+- People become more careful ¦ Folk blir försiktigare
++ Nobody looks at it any more ¦ Ingen tittar på den längre
+= A signal is worth something only if it is rare. ¦ En signal är värd något bara om den är ovanlig.
++++ Compressed air ¦ Tryckluft
+## compressed-air-basics | Air as a muscle ¦ Luft som muskel
+The compressor presses air to about 6–8 bar. **Force = pressure × area.** 1 bar presses with 10 N on each square centimetre. ¦ Kompressorn trycker ihop luft till ungefär 6–8 bar. **Kraft = tryck × yta.** 1 bar trycker med 10 N på varje kvadratcentimeter.
+~~~calc
+A piston with an area of 20 cm² at 6 bar. Force? ¦ En kolv med ytan 20 cm² vid 6 bar. Kraft? = 1200 ± 5 N
+A piston with diameter 5 cm. Area? (π × r²) ¦ En kolv med diameter 5 cm. Yta? (π × r²) = 19.6 ± 0.1 cm²
+How many kilos can 1200 N lift, about? (divide by 9.8) ¦ Hur många kilo kan 1200 N lyfta, ungefär? (dela med 9,8) = 122 ± 2 kg
+~~~
+? You double the diameter of the piston. What happens to the force? ¦ Du dubblar kolvens diameter. Vad händer med kraften?
+- Twice as much ¦ Dubbelt så mycket
++ Four times as much ¦ Fyra gånger så mycket
+= The area grows with the square of the diameter. ¦ Ytan växer med diametern i kvadrat.
+## air-preparation | Filter, regulator, shut-off ¦ Filter, regulator, avstängning
+The air enters the machine through a **service unit**: a lockable shut-off valve, a filter that takes water and dirt, and a regulator that keeps the pressure. ¦ Luften kommer in i maskinen genom en **luftberedningsenhet**: en låsbar avstängningsventil, ett filter som tar vatten och smuts, och en regulator som håller trycket.
+~~~order The way of the air ¦ Luftens väg
+Compressor ¦ Kompressor
+Dryer ¦ Tork
+Pipes in the building ¦ Rör i huset
+Lockable shut-off valve on the machine ¦ Låsbar avstängningsventil på maskinen
+Filter and regulator ¦ Filter och regulator
+Valve ¦ Ventil
+Cylinder
+~~~
+? The glass on the filter is full of water. What do you do? ¦ Glaset på filtret är fullt av vatten. Vad gör du?
++ Empty it, and find out why the air is wet ¦ Tömmer det, och tar reda på varför luften är blöt
+- Let it be, water is not dangerous ¦ Låter det vara, vatten är inte farligt
+= Water makes valves rust and stick. Automatic drains are cheap. ¦ Vatten får ventiler att rosta och kärva. Automatisk dränering är billig.
+## directional-valves | 5/2 and 3/2 ¦ 5/2 och 3/2
+The first number is the number of ports, the second the number of positions. A **5/2 valve** drives a cylinder both ways. A **3/2 valve** drives a cylinder with a spring. ¦ Första talet är antalet anslutningar, andra antalet lägen. En **5/2-ventil** driver en cylinder åt båda håll. En **3/2-ventil** driver en cylinder med fjäder.
+**One coil** and a spring: goes back when the power is lost. **Two coils**: stays where it was. ¦ **En spole** och fjäder: går tillbaka när strömmen försvinner. **Två spolar**: stannar där den var.
+~~~sort One coil | Two coils ¦ En spole | Två spolar
+Drill feed: should go back at a power cut ¦ Borrmatning: ska gå tillbaka vid strömavbrott = 1
+Gripper with a heavy part: must not drop it ¦ Gripdon med tung detalj: får inte tappa den = 2
+Pusher that may stand in the way ¦ Utskjutare som kan stå i vägen = 1
+~~~
+? A gripper with two coils: both coils get power at the same time. What happens? ¦ Ett gripdon med två spolar: båda får ström samtidigt. Vad händer?
+- It opens and closes at once ¦ Det öppnar och stänger på en gång
++ The valve stays where it was, and nobody knows why ¦ Ventilen stannar där den var, och ingen vet varför
+= The program must lock them against each other. ¦ Programmet måste låsa dem mot varandra.
+## two-coil-valve-st | Lock two coils ¦ Lås två spolar mot varandra
+~~~st `xOpenCmd` should open and `xCloseCmd` close. If both come at the same time, neither coil gets power. ¦ `xOpenCmd` ska öppna och `xCloseCmd` stänga. Kommer båda samtidigt får ingen spole ström.
+@in xOpenCmd BOOL | open ¦ öppna
+@in xCloseCmd BOOL | close ¦ stäng
+@out yOpen BOOL | coil 14 ¦ spole 14
+@out yClose BOOL | coil 12 ¦ spole 12
+@goal Opens ¦ Öppnar :: xOpenCmd:=1 20ms yOpen=1 yClose=0
+@goal Closes ¦ Stänger :: xCloseCmd:=1 20ms yOpen=0 yClose=1
+@goal Never both ¦ Aldrig båda :: never:yOpen&yClose xOpenCmd:=1 xCloseCmd:=1 50ms yOpen=0 yClose=0
+yOpen := xOpenCmd;
+yClose := xCloseCmd;
+--- solution
+yOpen := xOpenCmd AND NOT xCloseCmd;
+yClose := xCloseCmd AND NOT xOpenCmd;
+~~~
+The numbers on the valve tell where the air goes: coil **14** opens port 1 to 4, coil **12** opens 1 to 2. ¦ Numren på ventilen berättar vart luften går: spole **14** öppnar anslutning 1 till 4, spole **12** öppnar 1 till 2.
+? What is such a lock in the program called? ¦ Vad kallas ett sådant lås i programmet?
++ Interlock ¦ Förregling
+- Password ¦ Lösenord
+= The same thing is needed between forward and reverse on a motor. ¦ Samma sak behövs mellan fram och back på en motor.
+## speed-of-cylinder | Set the speed ¦ Ställ in farten
+A **flow control valve** on the cylinder is a small tap with a screw. Throttle the air on its way **out**. Then the piston moves evenly, since it has air to press against. ¦ En **strypbackventil** på cylindern är en liten kran med skruv. Stryp luften på vägen **ut**. Då rör sig kolven jämnt, eftersom den har luft att trycka mot.
+~~~calc
+Stroke 200 mm in 0.4 s. Average speed? ¦ Slag 200 mm på 0,4 s. Medelfart? = 500 ± 1 mm/s
+Out 0.4 s, wait 1 s, back 0.3 s. How many strokes per minute at most? ¦ Ut 0,4 s, vänta 1 s, tillbaka 0,3 s. Hur många slag per minut som mest? = 35.3 ± 0.5
+~~~
+? The cylinder bangs at the end position. What helps? ¦ Cylindern smäller i ändläget. Vad hjälper?
+- More pressure ¦ Mer tryck
++ Adjust the end cushioning and lower the speed ¦ Ställ in ändlägesdämpningen och sänk farten
+= The bang loosens screws and sensors, and wears on everyone nearby. ¦ Smällen lossar skruvar och givare, och sliter på alla i närheten.
+## vacuum-basics | Hold with vacuum ¦ Håll med vakuum
+A suction cup is pressed against the part by the air around it. Even a perfect vacuum gives at most about 10 N per square centimetre. Count with 0.6 bar and a safety factor of at least 2. ¦ En sugkopp trycks mot detaljen av luften omkring. Även ett perfekt vakuum ger som mest omkring 10 N per kvadratcentimeter. Räkna med 0,6 bar och en säkerhetsfaktor på minst 2.
+~~~calc
+A cup of 10 cm² at 0.6 bar vacuum. Force? ¦ En kopp på 10 cm² vid 0,6 bar vakuum. Kraft? = 60 ± 1 N
+Four such cups ¦ Fyra sådana koppar = 240 ± 2 N
+With safety factor 2: how many newtons may the part weigh? ¦ Med säkerhetsfaktor 2: hur många newton får detaljen väga? = 120 ± 1 N
+~~~
+? The vacuum sensor says 0.2 bar instead of 0.6. What does the program do? ¦ Vakuumgivaren säger 0,2 bar i stället för 0,6. Vad gör programmet?
++ Does not lift, and says that the grip is bad ¦ Lyfter inte, och säger att greppet är dåligt
+- Lifts quickly before it falls ¦ Lyfter snabbt innan den faller
+= Check the grip before every lift. ¦ Kontrollera greppet före varje lyft.
+## air-leaks-cost | Leaks cost money ¦ Läckor kostar pengar
+Compressed air is one of the most expensive forms of energy in a factory. Often a fifth or more leaks away. A hole of 3 mm at 6 bar can cost thousands of kronor a year. ¦ Tryckluft är en av de dyraste energiformerna i en fabrik. Ofta läcker en femtedel eller mer bort. Ett hål på 3 mm vid 6 bar kan kosta tusentals kronor om året.
+~~~calc
+A compressor uses 200 000 kWh a year and 25 percent leaks. How much is wasted? ¦ En kompressor använder 200 000 kWh om året och 25 procent läcker. Hur mycket är slöseri? = 50000 ± 10 kWh
+What does it cost at 1.20 per kWh? ¦ Vad kostar det vid 1,20 per kWh? = 60000 ± 10 kr
+~~~
+~~~do Leak hunt ¦ Läckjakt
+- Listen for hissing when production stands still ¦ Lyssna efter väsande när produktionen står still
+- Spray soapy water on couplings, never near electricity ¦ Spruta såpvatten på kopplingar, aldrig nära el
+- Mark each leak with a tag and a date ¦ Märk varje läcka med lapp och datum
+~~~
+? What can the control system do about it? ¦ Vad kan styrsystemet göra åt det?
++ Shut off the air to machines that are not running ¦ Stänga av luften till maskiner som inte går
+- Raise the pressure ¦ Höja trycket
+= Higher pressure makes every leak larger. ¦ Högre tryck gör varje läcka större.
+## hydraulics-basics | Hydraulics: small pipes, large forces ¦ Hydraulik: små rör, stora krafter
+Oil cannot be compressed, and the pressure is often 100–300 bar. The forces are enormous, and a thin jet can go straight through skin. ¦ Olja går inte att trycka ihop, och trycket är ofta 100–300 bar. Krafterna är enorma, och en tunn stråle kan gå rakt genom huden.
+~~~calc
+A piston of 50 cm² at 200 bar (1 bar = 10 N/cm²). Force? ¦ En kolv på 50 cm² vid 200 bar (1 bar = 10 N/cm²). Kraft? = 100000 ± 10 N
+About how many tonnes? (divide by 9800) ¦ Ungefär hur många ton? (dela med 9800) = 10.2 ± 0.2 {{t¦ton}}
+~~~
+~~~sort True | False ¦ Sant | Falskt
+You look for a leak with your bare hand ¦ Man letar efter en läcka med bara handen = 2
+An injection injury by oil needs a hospital at once, even if it looks small ¦ En injektionsskada av olja kräver sjukhus direkt, även om den ser liten ut = 1
+A load may hang on the oil while you work under it ¦ En last får hänga på oljan medan du arbetar under den = 2
+~~~
+? Why does hydraulics hold a load more steadily than air? ¦ Varför håller hydraulik en last stadigare än luft?
+- The oil is stickier ¦ Oljan är klibbigare
++ The oil cannot be squeezed together ¦ Oljan går inte att trycka ihop
+= Air is a spring. That is useful in a gripper and bad in a press. ¦ Luft är en fjäder. Det är bra i ett gripdon och dåligt i en press.

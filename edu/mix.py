@@ -11,6 +11,8 @@ def line(l, sv, kind):
     if m := re.match(r'(## \S+ \| )(.*?)( \| \d+)?$', l): pre, l, tail = m[1], m[2], m[3] or ''
     elif kind in ('sort', 'calc', 'fill') and not l.startswith('~~~') and (m := re.match(r'(.*)( = .*)$', l)): l, tail = m[1], m[2]
     elif l.startswith('@goal ') and (m := re.match(r'(.*)( :: .*)$', l)): l, tail = m[1], m[2]
+    elif kind == 'st' and l.startswith('@') and (m := re.match(r'(@\S+ .*? \| )(.*)$', l)): pre, l = m[1], m[2]
+    elif kind == 'st' and (m := re.match(r'(.*?// )(.*)$', l)): pre, l = m[1], m[2]
     elif kind == 'rap' and (m := re.match(r'(.*?! )(.*)$', l)): pre, l = m[1], m[2]
     elif kind in ('py', 'code') and (m := re.match(r'(.*?# )(.*)$', l)): pre, l = m[1], m[2]
     if not pre: pre = PRE.match(l)[1] if kind != 'code' else ''; l = l[len(pre):]

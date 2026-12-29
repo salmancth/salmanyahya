@@ -1,0 +1,366 @@
++++ Cells that work together ¦ Celler som samarbetar
+## robot-plc-handshake | PLC and robot ¦ PLC och robot
+~~~order One pick ¦ En plockning
+PLC: part ready ¦ PLC: detalj klar
+Robot: I am going in ¦ Robot: jag går in
+Robot grips and leaves the area ¦ Roboten griper och lämnar området
+Robot: finished and out ¦ Robot: klar och ute
+PLC: takes away "ready" and runs the belt ¦ PLC: tar bort "klar" och kör bandet
+~~~
+~~~st The belt may only run when the robot is out (`xRobotOut`) and no part is ready. `xReady` is set when the part arrives (`xPart`) and the belt stands still. ¦ Bandet får bara gå när roboten är ute (`xRobotOut`) och ingen detalj väntar. `xReady` sätts när detaljen kommit (`xPart`) och bandet står still.
+@in xPart BOOL | part at the stop ¦ detalj vid stoppet
+@in xRobotOut BOOL 1 | robot is outside ¦ roboten är utanför
+@out yBelt BOOL | belt ¦ band
+@out xReady BOOL | ready for the robot ¦ klar för roboten
+@goal Empty: the belt runs ¦ Tomt: bandet går :: 50ms yBelt=1 xReady=0
+@goal Part: stop and ready ¦ Detalj: stopp och klar :: xPart:=1 50ms yBelt=0 xReady=1
+@goal Robot inside: the belt stands still even if the part is gone ¦ Roboten inne: bandet står still även om detaljen är borta :: xPart:=1 50ms xRobotOut:=0 50ms xPart:=0 200ms yBelt=0
+@goal Robot out: runs again ¦ Roboten ute: går igen :: xPart:=1 50ms xRobotOut:=0 50ms xPart:=0 200ms xRobotOut:=1 50ms yBelt=1
+yBelt := NOT xPart;
+xReady := xPart;
+--- solution
+yBelt := NOT xPart AND xRobotOut;
+xReady := xPart AND NOT yBelt;
+~~~
+? The cable to the robot breaks. Which value should "robot is out" have then? ¦ Kabeln till roboten går av. Vilket värde ska "roboten är ute" ha då?
+- 1
++ 0, so that the belt stops ¦ 0, så att bandet stannar
+= The safe answer must be the one you get when nothing is heard. ¦ Det säkra svaret ska vara det man får när inget hörs.
+## shared-zone | Two machines, one space ¦ Två maskiner, ett utrymme
+~~~st A and B share a zone. Whoever asks first gets it and keeps it until the wish is gone. At the same time: A. Never both. ¦ A och B delar en zon. Den som frågar först får den och behåller den tills önskan är borta. Samtidigt: A. Aldrig båda.
+@in xAskA BOOL | A wants in ¦ A vill in
+@in xAskB BOOL | B wants in ¦ B vill in
+@out xGoA BOOL | A may ¦ A får
+@out xGoB BOOL | B may ¦ B får
+@goal A alone ¦ A ensam :: xAskA:=1 20ms xGoA=1 xGoB=0
+@goal B keeps it although A asks ¦ B behåller fast A frågar :: xAskB:=1 20ms xAskA:=1 100ms xGoB=1 xGoA=0
+@goal Then it is A's turn ¦ Sedan är det A:s tur :: xAskB:=1 20ms xAskA:=1 100ms xAskB:=0 20ms xGoA=1 xGoB=0
+@goal Never both ¦ Aldrig båda :: never:xGoA&xGoB xAskA:=1 xAskB:=1 100ms xAskA:=0 100ms xAskA:=1 100ms xAskB:=0 100ms
+xGoA := xAskA;
+xGoB := xAskB;
+--- solution
+xGoA := xAskA AND NOT xGoB;
+xGoB := xAskB AND NOT xGoA;
+~~~
+? A crashes in the zone and its wish stays on. What happens to B? ¦ A havererar i zonen och dess önskan står kvar. Vad händer med B?
++ It waits, and that is right. A person must look ¦ Den väntar, och det är rätt. En människa måste titta
+- It drives in anyway ¦ Den kör in ändå
+= But give an alarm after a reasonable time. ¦ Men larma efter en rimlig tid.
+## vision-basics | Cameras that check ¦ Kameror som kontrollerar
+~~~sort Light | Lens | Program ¦ Ljus | Objektiv | Program
+Shadows change during the day ¦ Skuggorna ändras under dagen = 1
+Everything is blurred ¦ Allt är suddigt = 2
+Good parts are thrown away because of a strict limit ¦ Bra detaljer kastas på grund av hård gräns = 3
+Glare in shiny metal ¦ Reflexer i blank metall = 1
+~~~
+~~~calc 80 mm should be seen with 1600 pixels. ¦ 80 mm ska synas med 1600 pixlar.
+mm per pixel ¦ mm per pixel = 0.05 ± 0 mm
+A scratch of 0.2 mm. Pixels? ¦ En repa på 0,2 mm. Pixlar? = 4 ± 0
+~~~
+? What decides most whether a camera station works? ¦ Vad avgör mest om en kamerastation fungerar?
+- The most expensive camera ¦ Den dyraste kameran
++ The light ¦ Ljuset
+= Build a hood that shuts out daylight before you change the program. ¦ Bygg en huv som stänger ute dagsljus innan du ändrar programmet.
+## camera-trigger | Take the picture at the right moment ¦ Ta bilden i rätt ögonblick
+~~~st At `xPart`, wait 50 ms, trigger for 20 ms. The answer (`xOk` or `xNok`) must come within 300 ms, otherwise the part counts as bad. `xBad` is a pulse of 100 ms. ¦ Vid `xPart`, vänta 50 ms, trigga i 20 ms. Svaret (`xOk` eller `xNok`) måste komma inom 300 ms, annars räknas detaljen som dålig. `xBad` är en puls på 100 ms.
+@in xPart BOOL | part in position ¦ detalj på plats
+@in xOk BOOL | camera: good ¦ kamera: bra
+@in xNok BOOL | camera: bad ¦ kamera: dålig
+@out yTrig BOOL | trigger ¦ trigg
+@out xBad BOOL | reject ¦ kassera
+@goal Trigger after 50 ms ¦ Trigg efter 50 ms :: xPart:=1 40ms yTrig=0 30ms yTrig=1 30ms yTrig=0
+@goal Good: nothing happens ¦ Bra: inget händer :: xPart:=1 100ms xOk:=1 20ms xOk:=0 1s xBad#0
+@goal Bad ¦ Dålig :: xPart:=1 100ms xNok:=1 20ms xNok:=0 30ms xBad=1 100ms xBad=0
+@goal No answer is also bad ¦ Inget svar är också dåligt :: xPart:=1 500ms xBad#1
+VAR
+  fbWait, fbLate : TON;
+  fbTrig, fbBad : TP;
+  xAsk : BOOL;
+END_VAR
+yTrig := xPart;
+xBad := xNok;
+--- solution
+VAR
+  fbWait, fbLate : TON;
+  fbTrig, fbBad : TP;
+  fbStart : R_TRIG;
+  xAsk, xReject : BOOL;
+END_VAR
+fbWait(IN := xPart, PT := T#50ms);
+fbTrig(IN := fbWait.Q, PT := T#20ms);
+yTrig := fbTrig.Q;
+fbStart(CLK := yTrig);
+IF fbStart.Q THEN xAsk := TRUE; END_IF
+fbLate(IN := xAsk, PT := T#300ms);
+xReject := xAsk AND (xNok OR fbLate.Q);
+IF xOk OR xReject THEN xAsk := FALSE; END_IF
+fbBad(IN := xReject, PT := T#100ms);
+xBad := fbBad.Q;
+~~~
+? Why does silence count as bad? ¦ Varför räknas tystnad som dåligt?
++ An unchecked part must not go to the customer ¦ En okontrollerad detalj får inte gå till kunden
+- To annoy the operator ¦ För att reta operatören
+= Many silent answers in a row should also stop the line. ¦ Många tysta svar i rad ska dessutom stoppa linjen.
+## barcode-check | Check digits ¦ Kontrollsiffror
+In EAN-13 the digits are multiplied by 1, 3, 1, 3 … The last one makes the sum a multiple of 10. ¦ I EAN-13 multipliceras siffrorna med 1, 3, 1, 3 … Den sista gör summan till en multipel av 10.
+~~~py Write `valid(code)`. Also answer False for the wrong length or letters. ¦ Skriv `valid(code)`. Svara False också vid fel längd eller bokstäver.
+def valid(code):
+    return len(code) == 13
+
+print(valid("7310865004703"))
+--- check
+EQ('valid("7310865004703")', True)
+EQ('valid("7310865004704")', False)
+EQ('valid("4006381333931")', True)
+EQ('valid("40063813339")', False)
+EQ('valid("40063813339AB")', False)
+--- solution
+def valid(code):
+    if len(code) != 13 or not code.isdigit():
+        return False
+    return sum(int(d) * (3 if i % 2 else 1) for i, d in enumerate(code)) % 10 == 0
+
+print(valid("7310865004703"))
+~~~
+? The reader misses 2 percent. What do you check first? ¦ Läsaren missar 2 procent. Vad kontrollerar du först?
+- The law ¦ Lagen
++ Angle, distance, a dirty window and the print quality ¦ Vinkel, avstånd, smutsigt fönster och tryckkvalitet
+= Turn the reader about 15 degrees so that the light is not mirrored straight back. ¦ Vrid läsaren ungefär 15 grader så att ljuset inte speglas rakt tillbaka.
+## rfid-tracking | The part carries its own memory ¦ Detaljen bär sitt eget minne
+~~~sort Barcode | RFID ¦ Streckkod | RFID
+Cheapest ¦ Billigast = 1
+Read through paint and dirt ¦ Läses genom färg och smuts = 2
+New data can be written at each station ¦ Ny data kan skrivas vid varje station = 2
+Printed directly on the box ¦ Trycks direkt på lådan = 1
+~~~
+~~~py At each station the tag is updated. Write `may_enter(tag, station)`: the stations must be done in order 1, 2, 3 and all previous ones have to be "ok". ¦ Vid varje station uppdateras taggen. Skriv `may_enter(tag, station)`: stationerna måste göras i ordningen 1, 2, 3 och alla tidigare måste vara "ok".
+def may_enter(tag, station):
+    return True
+
+print(may_enter({1: "ok"}, 2))
+--- check
+EQ('may_enter({}, 1)', True)
+EQ('may_enter({1: "ok"}, 2)', True)
+EQ('may_enter({1: "nok"}, 2)', False)
+EQ('may_enter({1: "ok"}, 3)', False)
+EQ('may_enter({1: "ok", 2: "ok"}, 3)', True)
+--- solution
+def may_enter(tag, station):
+    return all(tag.get(s) == "ok" for s in range(1, station))
+
+print(may_enter({1: "ok"}, 2))
+~~~
+? What is it called when a station refuses a part that has skipped a step? ¦ Vad kallas det när en station vägrar en detalj som hoppat över ett steg?
++ Interlocking, or process locking ¦ Processförregling
+- Strike ¦ Strejk
+= It stops a mistake where it happens and not at the customer's. ¦ Det stoppar ett misstag där det händer och inte hos kunden.
+## palletizing | Palletising ¦ Palletering
+~~~st Give x and y in mm for box number `nBox` (0–11): 4 in a row, 300 mm apart, rows 400 mm apart. And which layer. ¦ Ge x och y i mm för låda nummer `nBox` (0–11): 4 i en rad, 300 mm emellan, rader 400 mm emellan. Och vilket lager.
+@in nBox INT | box number from 0 ¦ lådans nummer från 0
+@out rX REAL | x in mm ¦ x i mm
+@out rY REAL | y in mm ¦ y i mm
+@out nLayer INT | layer, 8 per layer ¦ lager, 8 per lager
+@goal Box 0 ¦ Låda 0 :: nBox:=0 20ms rX=0 rY=0 nLayer=0
+@goal Box 5 ¦ Låda 5 :: nBox:=5 20ms rX=300 rY=400 nLayer=0
+@goal Box 11: layer 1 ¦ Låda 11: lager 1 :: nBox:=11 20ms rX=900 rY=0 nLayer=1
+rX := INT_TO_REAL(nBox) * 300.0;
+--- solution
+VAR
+  n : INT;
+END_VAR
+nLayer := nBox / 8;
+n := nBox MOD 8;
+rX := INT_TO_REAL(n MOD 4) * 300.0;
+rY := INT_TO_REAL(n / 4) * 400.0;
+~~~
+? Why are the layers often turned against each other? ¦ Varför vrids lagren ofta mot varandra?
+- For the eye ¦ För ögat
++ They hold together like bricks in a wall ¦ De håller ihop som tegel i en mur
+= The pattern needs a table instead of a formula. ¦ Mönstret behöver en tabell i stället för en formel.
+## weighing-checkweigher | Weigh in motion ¦ Väg i farten
+~~~st Three classes: under 490 g is too light, over 510 too heavy. Weigh only when the value has been steady (`xStable`) for 100 ms, once per part. ¦ Tre klasser: under 490 g är för lätt, över 510 för tung. Väg bara när värdet varit stabilt (`xStable`) i 100 ms, en gång per detalj.
+@in rGram REAL | weight ¦ vikt
+@in xOnScale BOOL | part on the scale ¦ detalj på vågen
+@in xStable BOOL | steady ¦ stabil
+@out nLight INT | too light ¦ för lätta
+@out nGood INT | good ¦ bra
+@out nHeavy INT | too heavy ¦ för tunga
+@goal A good one is counted once ¦ En bra räknas en gång :: rGram:=500 xOnScale:=1 xStable:=1 1s nGood=1 nLight=0 nHeavy=0
+@goal Nothing before it is steady ¦ Inget innan den är stabil :: rGram:=300 xOnScale:=1 1s nLight=0
+@goal Light and heavy ¦ Lätt och tung :: rGram:=480 xOnScale:=1 xStable:=1 200ms xOnScale:=0 xStable:=0 50ms rGram:=520 xOnScale:=1 xStable:=1 200ms nLight=1 nHeavy=1
+VAR
+  fbCalm : TON;
+  fbNow : R_TRIG;
+END_VAR
+IF xOnScale THEN
+  nGood := nGood + 1;
+END_IF
+--- solution
+VAR
+  fbCalm : TON;
+  fbNow : R_TRIG;
+END_VAR
+fbCalm(IN := xOnScale AND xStable, PT := T#100ms);
+fbNow(CLK := fbCalm.Q);
+IF fbNow.Q THEN
+  IF rGram < 490.0 THEN nLight := nLight + 1;
+  ELSIF rGram > 510.0 THEN nHeavy := nHeavy + 1;
+  ELSE nGood := nGood + 1;
+  END_IF
+END_IF
+~~~
+? Many are "too light" after lunch. What do you suspect? ¦ Många är "för lätta" efter lunch. Vad misstänker du?
++ The scale was not zeroed after cleaning ¦ Vågen nollställdes inte efter städningen
+- Gravity ¦ Tyngdkraften
+= Zero automatically when the scale is empty, and give an alarm if zero drifts. ¦ Nollställ automatiskt när vågen är tom, och larma om nollan driver.
+## buffer-between-machines | The buffer between two machines ¦ Bufferten mellan två maskiner
+~~~calc Machine A makes 40 a minute, B 36. The buffer holds 60. ¦ Maskin A gör 40 i minuten, B 36. Bufferten rymmer 60.
+Minutes until it is full from empty ¦ Minuter tills den är full från tom = 15 ± 0
+How long does B go on if A stops with a full buffer? In minutes ¦ Hur länge går B om A stannar med full buffert? I minuter = 1.67 ± 0.02
+~~~
+~~~st Control A: stop at 55, start again at 30. B may run when at least 5 are there, or as long as it runs until 0. ¦ Styr A: stopp vid 55, start igen vid 30. B får starta när minst 5 finns, och går sedan tills 0.
+@in nIn INT | number in the buffer ¦ antal i bufferten
+@out xRunA BOOL | A may run ¦ A får gå
+@out xRunB BOOL | B may run ¦ B får gå
+@goal Empty: only A ¦ Tomt: bara A :: 20ms xRunA=1 xRunB=0
+@goal B starts at 5 and goes on to 0 ¦ B startar vid 5 och går till 0 :: nIn:=5 20ms xRunB=1 nIn:=2 20ms xRunB=1 nIn:=0 20ms xRunB=0 nIn:=2 20ms xRunB=0
+@goal A stops at 55 and starts at 30 ¦ A stannar vid 55 och startar vid 30 :: 20ms nIn:=55 20ms xRunA=0 nIn:=40 20ms xRunA=0 nIn:=30 20ms xRunA=1
+xRunA := nIn < 55;
+xRunB := nIn > 0;
+--- solution
+xRunA := nIn <= 30 OR (xRunA AND nIn < 55);
+xRunB := nIn >= 5 OR (xRunB AND nIn > 0);
+~~~
+? What is the buffer for? ¦ Vad är bufferten till för?
+- Storage ¦ Lagring
++ So that a short stop in one does not stop the other ¦ Så att ett kort stopp i den ena inte stoppar den andra
+= Size it for the common stops, not for the worst. ¦ Dimensionera den för de vanliga stoppen, inte för det värsta.
+## line-balancing | The slowest one decides ¦ Den långsammaste bestämmer
+~~~py Write `line(times)` that gives (parts per hour, name of the bottleneck). `times` is station → seconds. ¦ Skriv `line(times)` som ger (detaljer per timme, flaskhalsens namn). `times` är station → sekunder.
+def line(times):
+    return 0, ""
+
+print(line({"cut": 8, "weld": 12, "paint": 9}))
+--- check
+EQ('line({"cut": 8, "weld": 12, "paint": 9})', (300, 'weld'))
+EQ('line({"a": 3.6})', (1000, 'a'))
+--- solution
+def line(times):
+    name = max(times, key=times.get)
+    return round(3600 / times[name]), name
+
+print(line({"cut": 8, "weld": 12, "paint": 9}))
+~~~
+? You make the cutting twice as fast. What does the line give? ¦ Du gör kapningen dubbelt så snabb. Vad ger linjen?
+- Twice as much ¦ Dubbelt så mycket
++ Exactly as much as before ¦ Exakt lika mycket som förut
+= Improve the bottleneck. Everything else only builds up stock. ¦ Förbättra flaskhalsen. Allt annat bygger bara lager.
+## poka-yoke | Make mistakes impossible ¦ Gör misstag omöjliga
+~~~sort Impossible to do wrong | Noticed at once | Only a reminder ¦ Omöjligt att göra fel | Märks direkt | Bara en påminnelse
+A pin that lets the part in one way only ¦ En pinne som bara släpper in detaljen åt ett håll = 1
+The machine stops if a screw is missing ¦ Maskinen stannar om en skruv saknas = 2
+A sign: "Turn the right way!" ¦ En skylt: "Vänd rätt!" = 3
+Different connectors for 24 V and signal ¦ Olika kontakter för 24 V och signal = 1
+~~~
+~~~do Find three in your home ¦ Hitta tre hemma
+- One thing that cannot be done wrong ¦ En sak som inte går att göra fel
+- One that warns ¦ En som varnar
+- One that should be made better, and how ¦ En som borde göras bättre, och hur
+~~~
+? Which is best? ¦ Vilken är bäst?
++ The first: it works even at four in the morning ¦ Den första: den fungerar även klockan fyra på morgonen
+- The sign ¦ Skylten
+= People are careful, but not every time. ¦ Människor är noggranna, men inte varje gång.
+## product-changeover | Change product quickly ¦ Byt produkt snabbt
+~~~sort While the machine runs | Only when it stands still ¦ Medan maskinen går | Bara när den står still
+Fetch the next tool ¦ Hämta nästa verktyg = 1
+Change the tool ¦ Byta verktyget = 2
+Prepare the recipe ¦ Förbereda receptet = 1
+Clean the nozzle ¦ Rengöra munstycket = 2
+~~~
+~~~calc
+Changeover 45 min, 4 times a week, 46 weeks. Hours per year? ¦ Omställning 45 min, 4 gånger i veckan, 46 veckor. Timmar per år? = 138 ± 0 h
+After improvement 12 min. Hours gained? ¦ Efter förbättring 12 min. Vunna timmar? = 101.2 ± 0.1 h
+~~~
+? What can automation contribute? ¦ Vad kan automationen bidra med?
+- Nothing ¦ Inget
++ Settings from the recipe, and a check that the right tool is in place ¦ Inställningar från receptet, och kontroll av att rätt verktyg sitter
+= The first part right every time is worth more than a fast motor. ¦ Rätt första detalj varje gång är värt mer än en snabb motor.
+## agv-and-line | Trucks without drivers ¦ Truckar utan förare
+~~~order A handover ¦ En överlämning
+The line asks for a pallet ¦ Linjen ber om en pall
+The system chooses a vehicle ¦ Systemet väljer ett fordon
+The vehicle docks and reports "in place" ¦ Fordonet dockar och rapporterar "på plats"
+Both sides say "ready" ¦ Båda sidor säger "klar"
+The rollers run until the sensor on the other side sees the pallet ¦ Rullarna går tills givaren på andra sidan ser pallen
+Both say "finished" before the vehicle leaves ¦ Båda säger "färdig" innan fordonet lämnar
+~~~
+~~~st The rollers may run only if both are ready, and stop when `xArrived` or after 10 s (fault). ¦ Rullarna får gå bara om båda är klara, och stannar när `xArrived` eller efter 10 s (fel).
+@in xLineReady BOOL | line ready ¦ linjen klar
+@in xAgvReady BOOL | vehicle ready ¦ fordonet klart
+@in xArrived BOOL | pallet has arrived ¦ pallen framme
+@out yRollers BOOL | rollers ¦ rullar
+@out xFault BOOL | fault ¦ fel
+@goal Both are needed ¦ Båda krävs :: xLineReady:=1 100ms yRollers=0 xAgvReady:=1 100ms yRollers=1
+@goal Stops at arrival ¦ Stannar vid framkomst :: xLineReady:=1 xAgvReady:=1 2s xArrived:=1 20ms yRollers=0 xFault=0
+@goal The vehicle leaves: stop at once ¦ Fordonet åker: stopp direkt :: xLineReady:=1 xAgvReady:=1 1s xAgvReady:=0 20ms yRollers=0
+@goal Jammed ¦ Fastnat :: xLineReady:=1 xAgvReady:=1 10.2s xFault=1 yRollers=0
+yRollers := xLineReady AND NOT xArrived;
+--- solution
+VAR
+  fbLate : TON;
+END_VAR
+fbLate(IN := xLineReady AND xAgvReady AND NOT xArrived, PT := T#10s);
+IF fbLate.Q THEN xFault := TRUE; END_IF
+yRollers := xLineReady AND xAgvReady AND NOT xArrived AND NOT xFault;
+~~~
+? Why must both sides confirm at the end? ¦ Varför måste båda sidor bekräfta på slutet?
++ Otherwise the vehicle can leave with the pallet half-way over ¦ Annars kan fordonet åka med pallen halvvägs över
+- For statistics ¦ För statistiken
+= A pallet of 800 kg on the floor stops everything. ¦ En pall på 800 kg på golvet stoppar allt.
+## cell-startup-order | Start the cell in the right order ¦ Starta cellen i rätt ordning
+~~~st Belts start from the end: 3, then 2 after 1 s, then 1 after another second. At a fault on 2, both 2 and 1 stop, but 3 goes on emptying. ¦ Band startar bakifrån: 3, sedan 2 efter 1 s, sedan 1 efter en sekund till. Vid fel på 2 stannar både 2 och 1, men 3 går vidare och tömmer.
+@in xRun BOOL | run ¦ kör
+@in xOk2 BOOL 1 | belt 2 healthy ¦ band 2 helt
+@out yB1 BOOL | belt 1 (first) ¦ band 1 (först)
+@out yB2 BOOL | belt 2 ¦ band 2
+@out yB3 BOOL | belt 3 (last) ¦ band 3 (sist)
+@goal 3 first ¦ 3 först :: xRun:=1 500ms yB3=1 yB2=0 yB1=0
+@goal Then 2, then 1 ¦ Sedan 2, sedan 1 :: xRun:=1 1.5s yB2=1 yB1=0 1s yB1=1
+@goal Fault on 2 ¦ Fel på 2 :: xRun:=1 3s xOk2:=0 20ms yB1=0 yB2=0 yB3=1
+VAR
+  fb2, fb1 : TON;
+END_VAR
+yB1 := xRun;
+yB2 := xRun;
+yB3 := xRun;
+--- solution
+VAR
+  fb2, fb1 : TON;
+END_VAR
+yB3 := xRun;
+fb2(IN := yB3, PT := T#1s);
+yB2 := fb2.Q AND xOk2;
+fb1(IN := yB2, PT := T#1s);
+yB1 := fb1.Q AND yB2;
+~~~
+? Why from the end? ¦ Varför bakifrån?
+- It is quieter ¦ Det är tystare
++ Goods must never be fed on to a belt that stands still ¦ Gods får aldrig matas på ett band som står still
+= And at stop the other way: the first one first. ¦ Och vid stopp tvärtom: det första först.
+## cell-mission | Mission: a packing cell ¦ Uppdrag: en packcell
+~~~do Boxes come on a belt, are weighed, labelled, read and palletised ¦ Lådor kommer på ett band, vägs, etiketteras, läses och palleteras
+- Draw the cell with zones, guards and the way people walk ¦ Rita cellen med zoner, skydd och hur människor går
+- List all signals between the machines, and what they are when the cable is broken ¦ Lista alla signaler mellan maskinerna, och vad de är när kabeln är av
+- Decide what is stored about each box ¦ Bestäm vad som sparas om varje låda
+- What happens to a box that is too light, unread or without a label? ¦ Vad händer med en låda som är för lätt, oläst eller utan etikett?
+- Work out the capacity and find the bottleneck ¦ Räkna ut kapaciteten och hitta flaskhalsen
+~~~
+~~~calc
+Weighing 2.4 s, label 1.8 s, robot 5 s per box. Boxes per hour? ¦ Vägning 2,4 s, etikett 1,8 s, robot 5 s per låda. Lådor per timme? = 720 ± 0
+The robot takes two at a time in 6 s. Boxes per hour? ¦ Roboten tar två åt gången på 6 s. Lådor per timme? = 1200 ± 0
+~~~
+? What is most often forgotten in such a design? ¦ Vad glöms oftast bort i en sådan konstruktion?
++ How a person gets a box out when it has jammed ¦ Hur en människa får ut en låda som har fastnat
+- The robot ¦ Roboten
+= Draw the way in for hands, brooms and forklifts from the beginning. ¦ Rita in vägen för händer, borstar och truckar från början.

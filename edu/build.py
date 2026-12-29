@@ -1,5 +1,6 @@
 """Builds the education portal: python edu/build.py writes one folder per address to edu/dist/.
 Course texts are in content/*.md (English) and content/sv/*.md (Swedish). Swedish pages live under /sv/ with the same names."""
+import concurrent.futures
 import hashlib, html, json, pathlib, re, shutil, sys
 HERE = pathlib.Path(__file__).parent; ROOT = HERE.parent; DIST = HERE / 'dist'; sys.path[:0] = [str(HERE), str(ROOT)]; import mix
 OLD = {'__file__': str(ROOT / 'build.py'), '__name__': 'old'}
@@ -9,7 +10,7 @@ ORDER = ['it', 'python', 'linux', 'automation', 'robotics', 'cloud', 'cybersecur
 LG = 'en'; _ = lambda en, sv: sv if LG == 'sv' else en
 def set_lang(l):
     global LG, LEVELS, WHO, DRILLS, C
-    LG = l; OLD['L'] = 0 if l == 'sv' else 1; C = ALL[l]; Lab.py, Lab.sh, Lab.rap = [], [], []
+    LG = l; OLD['L'] = 0 if l == 'sv' else 1; C = ALL[l]; Lab.py, Lab.sh, Lab.rap, Lab.st = [], [], [], []
     LEVELS = _(['Start', 'Foundation', 'Professional', 'Advanced'], ['Start', 'Grund', 'Yrke', 'Avancerad'])
     WHO = _(['New to the subject, any age', 'You know the first steps', 'You want to do this at work', 'You want to lead the work'], ['Ny i ämnet, oavsett ålder', 'Du kan de första stegen', 'Du vill arbeta med det här', 'Du vill leda arbetet'])
     DRILLS = _({'binary': 'Binary numbers', 'subnet': 'Subnetting', 'ports': 'Port numbers', 'chmod': 'File permissions', 'analog': '4–20 mA signals', 'ohm': 'Ohm’s law and power', 'angle': 'Angles and coordinates', 'uptime': 'Uptime and error budget'},
@@ -49,7 +50,7 @@ tint = lambda c: OLD['tint'](c)
 sol = lambda s: f'<details class="sol" hidden><summary>{_("Show one way to solve it", "Visa ett sätt att lösa det")}</summary><div class="snipw"><pre class="snip" tabindex="0">{tint(s)}</pre></div></details>' if s else ''
 
 class Lab:   # exercises, kept so that test.py can run every one of them
-    py, sh, rap = [], [], []
+    py, sh, rap, st = [], [], [], []
 
 def cut(body, *names):
     """Splits an exercise at lines like '--- check'."""
@@ -93,6 +94,19 @@ def exercise(kind, arg, body, where, cid):
         d = cut('\n'.join(code), 'solution'); assert gs and 'solution' in d, where; Lab.rap.append((where, s, d['start'], d['solution']))
         pts = ', '.join(f'<code>{n}</code> [{v.replace(",", ", ")}]' for n, v in s['points'].items())
         return f'<div class="prac rap" data-need data-set="{A(json.dumps(s))}"><h3>{_("Practice: program the robot", "Öva: programmera roboten")}</h3><p>{inline(arg)}</p><ul class="goals">{"".join(f"<li>{inline(g)}<span class=sr></span></li>" for g in gs)}</ul><p class="muted">{_("Points that are ready", "Punkter som är klara")}: {pts}. {_("Tool", "Verktyg")}: <code>tVacuum</code>.</p><div class="src"><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="{_("Your RAPID code", "Din RAPID-kod")}">{E(d["start"])}</textarea><pre class="outp" tabindex="0" aria-label="{_("Messages on the teach pendant", "Meddelanden på handenheten")}" hidden></pre></div><div class="views"></div><div class="acts"><button type="button" class="btn try">{_("Run", "Kör")}</button><button type="button" class="zero">{_("Start over", "Börja om")}</button></div><p class="res" role="status"></p>{sol(d["solution"])}</div>'
+    if kind == 'st':   # structured text in a small PLC. @in name TYPE [value] | text, @out and @sim the same, @plant code of the simulated machine, @goal text :: test (see plc.js), then the code
+        s = {'io': [], 'goals': [], 'plant': ''}; gs = []; code = []; rows = []
+        for ln in body.split('\n'):
+            w, __, r = ln[1:].partition(' ') if ln.startswith('@') else ('', '', '')
+            if w in ('in', 'out', 'sim'):
+                a, __, note = r.partition(' | '); m = re.match(r'(\S+) (ARRAY\[\d+\.\.\d+\] OF \w+|\w+)(?: (\S+))?$', a); assert m, (where, ln)
+                s['io'].append([m[1], m[2], w == 'out', m[3], w == 'sim']); rows += [(m[1], m[2], _('in', 'in') if w == 'in' else _('out', 'ut'), note)] if w != 'sim' else []
+            elif w == 'plant': s['plant'] += r + '\n'
+            elif w == 'goal': t, g = r.rsplit(' :: ', 1); gs.append(t); s['goals'].append(g)
+            else: assert not w, (where, ln); code.append(ln)
+        d = cut('\n'.join(code), 'solution'); assert gs and 'solution' in d, where; Lab.st.append((where, s, d['start'], d['solution']))
+        tb = '<div class="tbl io" tabindex="0"><table><thead><tr>' + ''.join(f'<th scope="col">{h}</th>' for h in (_('Signal', 'Signal'), _('Type', 'Typ'), _('Way', 'Riktning'), _('Meaning', 'Betydelse'))) + '</tr></thead><tbody>' + ''.join(f'<tr><td><code>{E(n)}</code></td><td>{E(t)}</td><td>{q}</td><td>{inline(x)}</td></tr>' for n, t, q, x in rows) + '</tbody></table></div>' if rows else ''
+        return f'<div class="prac stc" data-need data-set="{A(json.dumps(s))}"><h3>{_("Practice: program the PLC", "Öva: programmera PLC:n")}</h3><p>{inline(arg)}</p><ul class="goals">{"".join(f"<li>{inline(g)}<span class=sr></span></li>" for g in gs)}</ul>{tb}<div class="src"><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="{_("Your PLC code", "Din PLC-kod")}">{E(d["start"])}</textarea></div><div class="acts"><button type="button" class="btn try">{_("Run", "Kör")}</button><button type="button" class="zero">{_("Start over", "Börja om")}</button></div><p class="res" role="status"></p><div class="trace" hidden></div>{sol(d["solution"])}</div>'
     if kind == 'drill': return drill(arg)
     if kind == 'order':   # the steps are shown in another order and clicked in the right one
         it = [x for x in body.split('\n') if x.strip()]; n = len(it); assert 3 <= n <= 9, (where, n); step = next(s for s in (3, 5, 7, 2, 4) if s < 2 * n and all(s % p or n % p for p in (2, 3, 5, 7))); idx = [(i * step + n // 2) % n for i in range(n)]; idx = idx if idx != list(range(n)) else idx[::-1]; assert sorted(idx) == list(range(n))
@@ -199,7 +213,7 @@ def page(base, path, title, desc, body, on='', data='', scripts=()):
 '''
 def bar(c, zero=None): zero = zero or _('Not started', 'Inte påbörjad'); return f'<div class="pbar" data-bar="{c["key"]}" data-ids="{".".join(c["ids"])}"><b><i></i></b><span data-zero="{zero}">{zero}</span></div>'
 def hours(c): m = sum(int(x['min']) for x in c['lessons']); return round(m / 60)
-def scripts(h): return [s for s, t in (('learn.js', 'class="prac (plc|relay|rev|meter|sort|calc|tty")'), ('shell.js', 'class="prac shl'), ('rapid.js', 'class="prac rap'), ('cell.js', 'class="prac rap'), ('drill.js', 'class="prac drl')) if re.search(t, h)] + ['edu.js']
+def scripts(h): return [s for s, t in (('learn.js', 'class="prac (plc|relay|rev|meter|sort|calc|tty")'), ('shell.js', 'class="prac shl'), ('rapid.js', 'class="prac rap'), ('cell.js', 'class="prac rap'), ('plc.js', 'class="prac stc'), ('drill.js', 'class="prac drl')) if re.search(t, h)] + ['edu.js']
 
 def course_page(c):
     k = c['key']; out = [x.strip() for x in c['outcomes'].split(';')]
@@ -289,25 +303,33 @@ RAPID = (ROOT / 'site/js/rapid.js').read_text(encoding='utf-8')   # the RAPID in
 assert 'i labbet' in RAPID; RAPID = RAPID.replace(' i labbet', ' här').replace(' in the lab', ' here').replace("documentElement.lang !== 'en'", "documentElement.lang === 'sv'")
 def write(key, pages):   # pages: {'/sv/loops': html}
     d = DIST / ('edu' if key == 'hub' else key); d.mkdir(parents=True, exist_ok=True); base = HUB if key == 'hub' else host(key)
-    for f in ('edu.css', 'edu.js', 'shell.js', 'drill.js', *(('cell.js',) if key == 'robotics' else ())): shutil.copy(HERE / 'static' / f, d / f)
+    for f in ('edu.css', 'edu.js', 'shell.js', 'drill.js', *(('cell.js',) if key == 'robotics' else ('plc.js',) if key == 'automation' else ())): shutil.copy(HERE / 'static' / f, d / f)
     if key == 'robotics': (d / 'rapid.js').write_text(RAPID, encoding='utf-8', newline='\n')
     shutil.copy(ROOT / 'site/css/site.css', d / 'site.css'); (d / 'learn.js').write_text(LEARN, encoding='utf-8', newline='\n'); shutil.copy(ROOT / 'site/images/mark.svg', d / 'mark.svg')
     (d / 'py.js').write_text((HERE / 'static/py.js').read_text(encoding='utf-8').replace("let ready;", f"const HARNESS = {json.dumps((HERE / 'harness.py').read_text(encoding='utf-8'))};\nlet ready;"), encoding='utf-8', newline='\n')
     set_lang('en'); pages['/404'] = re.sub(r'<link rel="alternate"[^>]*>', '', page(base, '/404', 'Page not found | Sidan finns inte', 'This page does not exist. Sidan finns inte.', f'<div class="wrap phead"><h1>This page does not exist</h1><p class="lead">The lesson may have moved. All courses are on the start page.</p><div class="acts"><a class="btn" href="{HUB}/">See all courses</a></div><div lang="sv" style="margin-top:3.5rem"><h2>Sidan finns inte</h2><p class="lead">Lektionen kan ha flyttat. Alla kurser finns på startsidan.</p><div class="acts"><a class="btn" href="{HUB}/sv/">Se alla kurser</a></div></div></div>', '', '', ['edu.js']).replace('<meta name="theme-color"', '<meta name="robots" content="noindex"><meta name="theme-color"').replace('href="/sv/404"', f'href="{HUB}/sv/"'))
-    for p, h in pages.items(): f = d / (p[1:] + ('index' if p[-1] == '/' else '') + '.html'); f.parent.mkdir(exist_ok=True); f.write_text(h, encoding='utf-8', newline='\n')
+    files = {d / (p[1:] + ('index' if p[-1] == '/' else '') + '.html'): h.encode('utf-8') for p, h in pages.items()}
+    for p in {f.parent for f in files}: p.mkdir(exist_ok=True)
+    def put(f):   # only what has changed: deleting and writing 4000 files takes minutes on Windows
+        if not f.is_file() or f.read_bytes() != files[f]: f.write_bytes(files[f])
+    with concurrent.futures.ThreadPoolExecutor(8) as pool: list(pool.map(put, files))
+    for f in d.rglob('*.html'):
+        if f not in files: f.unlink()
+    for f in d.glob('_*'): f.unlink()
     (d / '.htaccess').write_text(HT, encoding='utf-8', newline='\n'); (d / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n', encoding='utf-8', newline='\n')
     (d / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{base}{p}</loc></url>' for p in pages if p != '/404') + '</urlset>', encoding='utf-8', newline='\n')
 
 ALL = {'en': {}, 'sv': {}}; set_lang('en')
 def build(only=None):
-    for d in DIST.glob("*/"): shutil.rmtree(d)
+    for d in DIST.glob("*/"):
+        if d.name not in [*ORDER, 'edu']: shutil.rmtree(d)
     import hub; out = {k: {} for k in [*ORDER, 'hub']}; found = {}; count = {}
     for l in ALL:
         set_lang(l)
         for k in ORDER: C[k] = load(k)
         for k, c in C.items():
             for x in ({'/': course_page(c)}, {x['url']: lesson_page(c, x) for x in c['lessons']}, {'/' + L['test']: test_page(c, L) for L in c['levels']}): out[k].update({P(re.sub('^/sv(?=/)', '', p)): h for p, h in x.items()})
-        count[l] = (len(Lab.py), len(Lab.sh), len(Lab.rap)); out['hub'].update({P(p): h for p, h in hub.pages(sys.modules[__name__]).items()})
+        count[l] = (len(Lab.py), len(Lab.sh), len(Lab.rap), len(Lab.st)); out['hub'].update({P(p): h for p, h in hub.pages(sys.modules[__name__]).items()})
         found[l] = json.dumps([[x['title'], f'{c["title"]}, {LEVELS[x["level"] - 1]}', host(k) + x['url'], ' '.join(sorted(set(re.findall(r'[^\W\d_][\w-]{3,}', re.sub(r'~~~.*?~~~', ' ', x['text'], flags=re.S).lower()))))[:900 if len(x['mod']) == 0 or x in c['levels'][x['level'] - 1]['core'] else 260]] for k, c in C.items() for x in c['lessons']], ensure_ascii=False)
     en, sv = ALL['en'], ALL['sv']
     for k in ORDER:   # the two languages must have the same lessons, so that progress and the language link work
@@ -318,4 +340,4 @@ def build(only=None):
 if __name__ == '__main__':
     sys.modules['build'] = sys.modules[__name__]; sys.path.insert(0, str(HERE)); n = build(); set_lang('en')
     for k, c in C.items(): print(f'{k:14} {len(c["lessons"])} lessons, {hours(c)} h, {sum(len(L["bank"]) for L in c["levels"])} questions')
-    for l, (a, b, r) in n.items(): print(l, a, 'Python tasks,', b, 'terminal tasks,', r, 'robot tasks')
+    for l, (a, b, r, s) in n.items(): print(l, a, 'Python tasks,', b, 'terminal tasks,', r, 'robot tasks,', s, 'PLC tasks')

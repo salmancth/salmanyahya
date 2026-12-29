@@ -1,0 +1,304 @@
++++ Drives ¦ Omriktare
+## how-a-drive-works | What the drive does ¦ Vad omriktaren gör
+~~~order Through the drive ¦ Genom omriktaren
+AC from the grid, 50 Hz ¦ Växelström från nätet, 50 Hz
+Rectifier makes DC ¦ Likriktaren gör likström
+Capacitors smooth it ¦ Kondensatorer jämnar ut den
+Transistors chop it up quickly ¦ Transistorer hackar upp den snabbt
+The motor sees AC with the frequency you choose ¦ Motorn ser växelström med den frekvens du väljer
+~~~
+~~~calc 4-pole motor: synchronous speed = 120 × f / poles ¦ 4-polig motor: synkront varvtal = 120 × f / poler
+At 50 Hz ¦ Vid 50 Hz = 1500 ± 0 {{rpm¦varv/min}}
+At 30 Hz ¦ Vid 30 Hz = 900 ± 0 {{rpm¦varv/min}}
+Frequency for 1200 rpm ¦ Frekvens för 1200 varv/min = 40 ± 0 Hz
+~~~
+? The drive was switched off a minute ago. May you touch the terminals? ¦ Omriktaren slogs av för en minut sedan. Får du röra plintarna?
+- Yes ¦ Ja
++ No, the capacitors are still charged. Wait as long as the label says and measure ¦ Nej, kondensatorerna är fortfarande laddade. Vänta så länge skylten säger och mät
+= Often 5–15 minutes, and up to 600–800 V DC. ¦ Ofta 5–15 minuter, och upp till 600–800 V likspänning.
+## drive-parameters | The most important parameters ¦ De viktigaste parametrarna
+~~~order Commission a drive. ¦ Driftsätt en omriktare.
+Factory reset ¦ Fabriksåterställ
+Enter motor data from the nameplate ¦ Mata in motordata från märkskylten
+Run motor identification ¦ Kör motoridentifiering
+Set min and max speed ¦ Ställ in min- och maxvarvtal
+Set ramps up and down ¦ Ställ in ramper upp och ner
+Choose where the start and speed come from ¦ Välj var start och varvtal kommer ifrån
+Save the parameters to a file ¦ Spara parametrarna till en fil
+~~~
+~~~sort On the nameplate | Your choice ¦ På märkskylten | Ditt val
+Rated current 8.1 A ¦ Märkström 8,1 A = 1
+Ramp time 5 s ¦ Ramptid 5 s = 2
+cos φ 0.82 ¦ cos φ 0,82 = 1
+Highest speed 60 Hz ¦ Högsta varvtal 60 Hz = 2
+~~~
+? The motor is star-connected 400 V but the drive is told 230 V. What happens? ¦ Motorn är Y-kopplad för 400 V men omriktaren får veta 230 V. Vad händer?
++ Wrong flux: weak or hot motor ¦ Fel flöde: svag eller het motor
+- Nothing ¦ Inget
+= The drive only knows what you have told it. ¦ Omriktaren vet bara det du har berättat.
+## ramps-and-braking | Ramps and braking ¦ Ramper och bromsning
+When a motor brakes quickly it becomes a generator, and the voltage in the drive rises. If it gets too high the drive trips. A longer ramp or a **braking resistor** helps. ¦ När en motor bromsar snabbt blir den generator, och spänningen i omriktaren stiger. Blir den för hög löser omriktaren. En längre ramp eller ett **bromsmotstånd** hjälper.
+~~~calc
+Ramp 0–50 Hz in 10 s. Time from 0 to 30 Hz? ¦ Ramp 0–50 Hz på 10 s. Tid från 0 till 30 Hz? = 6 ± 0.01 s
+A flywheel stores 18 000 J and stops in 6 s. Average braking power? ¦ Ett svänghjul lagrar 18 000 J och stannar på 6 s. Medeleffekt vid bromsning? = 3000 ± 1 W
+~~~
+~~~sort Overvoltage | Overcurrent ¦ Överspänning | Överström
+Stop ramp too short with a heavy fan ¦ För kort stoppramp med tung fläkt = 1
+Start ramp too short ¦ För kort startramp = 2
+The pump has jammed ¦ Pumpen har fastnat = 2
+~~~
+? A fan may take its time stopping. What is the cheapest solution to overvoltage? ¦ En fläkt får ta sin tid att stanna. Vad är den billigaste lösningen på överspänning?
+- A larger drive ¦ En större omriktare
++ A longer stop ramp, or coast to a stop ¦ Längre stoppramp, eller fri utrullning
+= Change numbers before you buy parts. ¦ Ändra siffror innan du köper delar.
+## energy-of-fans | Half speed, an eighth of the power ¦ Halv fart, en åttondel av effekten
+For fans and centrifugal pumps the flow follows the speed, the pressure its square, and the power its **cube**. ¦ För fläktar och centrifugalpumpar följer flödet varvtalet, trycket kvadraten och effekten **kuben**.
+~~~calc Fan of 10 kW at full speed. ¦ Fläkt på 10 kW vid fullt varvtal.
+Power at 80 % ¦ Effekt vid 80 % = 5.12 ± 0.01 kW
+Power at 50 % ¦ Effekt vid 50 % = 1.25 ± 0.01 kW
+Saving per year at 80 % for 6000 h, at 1 kr/kWh ¦ Besparing per år vid 80 % i 6000 h, vid 1 kr/kWh = 29280 ± 50 kr
+~~~
+? Does this apply to a conveyor belt too? ¦ Gäller det här ett transportband också?
++ No, there the power follows the speed roughly in a straight line ¦ Nej, där följer effekten farten ungefär rakt av
+- Yes ¦ Ja
+= The savings are in air and water. Start there. ¦ Besparingarna finns i luft och vatten. Börja där.
+## control-word | Talk to the drive over the network ¦ Prata med omriktaren över nätverket
+In the CiA 402 profile the drive is started with a **control word** in steps: 6, then 7, then 15. The drive answers with a status word. ¦ I profilen CiA 402 startas omriktaren med ett **styrord** i steg: 6, sedan 7, sedan 15. Omriktaren svarar med ett statusord.
+~~~st Make the sequence. The drive reports its state in `nState` (1 = locked, 2 = ready, 3 = switched on, 4 = running). Send 6, 7, 15 as it comes along. Without `xEnable`: 0. ¦ Gör sekvensen. Omriktaren rapporterar sitt läge i `nState` (1 = spärrad, 2 = redo, 3 = tillslagen, 4 = i drift). Skicka 6, 7, 15 allteftersom. Utan `xEnable`: 0.
+@in xEnable BOOL | run ¦ kör
+@in nState INT 1 | state of the drive (simulated) ¦ omriktarens läge (simulerat)
+@out nControl INT | control word ¦ styrord
+@out xRunning BOOL | in operation ¦ i drift
+@sim nWait INT
+@plant nWait := nWait + 1; IF nWait >= 5 THEN nWait := 0; IF nControl = 0 THEN nState := 1; ELSIF nState = 1 AND nControl = 6 THEN nState := 2; ELSIF nState = 2 AND nControl = 7 THEN nState := 3; ELSIF nState = 3 AND nControl = 15 THEN nState := 4; END_IF; END_IF;
+@goal Comes into operation ¦ Kommer i drift :: xEnable:=1 400ms nState=4 nControl=15 xRunning=1
+@goal Stops ¦ Stannar :: xEnable:=1 400ms xEnable:=0 100ms nControl=0 xRunning=0
+@goal Starts again ¦ Startar igen :: xEnable:=1 400ms xEnable:=0 100ms xEnable:=1 400ms xRunning=1
+IF xEnable THEN
+  nControl := 15;
+ELSE
+  nControl := 0;
+END_IF
+--- solution
+IF NOT xEnable THEN
+  nControl := 0;
+ELSE
+  CASE nState OF
+    1: nControl := 6;
+    2: nControl := 7;
+    3, 4: nControl := 15;
+  END_CASE
+END_IF
+xRunning := xEnable AND nState = 4;
+~~~
+? Why does the drive not start on 15 directly? ¦ Varför startar inte omriktaren på 15 direkt?
+- It is slow ¦ Den är långsam
++ It wants to see each step, so that nothing starts by mistake ¦ Den vill se varje steg, så att inget startar av misstag
+= Normally you use the maker's block, but now you know what it does. ¦ Normalt använder du tillverkarens block, men nu vet du vad det gör.
+## status-bits | Bits in the status word ¦ Bitar i statusordet
+~~~py Bit 3 is fault, bit 2 is running, bit 7 is warning. Write `status(word)` that gives a list with the words that apply. ¦ Bit 3 är fel, bit 2 är i drift, bit 7 är varning. Skriv `status(word)` som ger en lista med de ord som gäller.
+BITS = {2: "running", 3: "fault", 7: "warning"}
+
+def status(word):
+    return []
+
+print(status(0b10000100))
+--- check
+EQ('status(0b10000100)', ['running', 'warning'])
+EQ('status(0b1000)', ['fault'])
+EQ('status(0)', [])
+--- solution
+BITS = {2: "running", 3: "fault", 7: "warning"}
+
+def status(word):
+    return [name for bit, name in BITS.items() if word >> bit & 1]
+
+print(status(0b10000100))
+~~~
+~~~drill binary
+~~~
+? The word reads 65535. What is likely? ¦ Ordet visar 65535. Vad är troligt?
++ No contact, all bits are 1 ¦ Ingen kontakt, alla bitar är 1
+- Everything is excellent ¦ Allt är utmärkt
+= Exactly 0 and exactly 65535 are both suspicious. ¦ Exakt 0 och exakt 65535 är båda misstänkta.
+## sto-safe-torque-off | STO: safely without torque ¦ STO: säkert utan moment
+STO is a safety input on the drive. Without 24 V there the motor cannot produce torque, whatever the program says. It does **not** brake, and it does **not** remove dangerous voltage. ¦ STO är en säkerhetsingång på omriktaren. Utan 24 V där kan motorn inte ge moment, vad programmet än säger. Den **bromsar inte**, och den **tar inte bort** farlig spänning.
+~~~sort STO is enough | STO is not enough ¦ STO räcker | STO räcker inte
+Prevent an unexpected start of a belt while clearing a jam ¦ Hindra oväntad start av ett band vid ett stopp = 1
+Work inside the drive ¦ Arbeta inne i omriktaren = 2
+Stop a hanging load from falling ¦ Hindra en hängande last från att falla = 2
+~~~
+? What does "SS1" do? ¦ Vad gör "SS1"?
+- Starts softly ¦ Startar mjukt
++ Brakes first and then gives STO ¦ Bromsar först och ger sedan STO
+= It corresponds to stop category 1. ¦ Det motsvarar stoppkategori 1.
++++ Motion ¦ Rörelse
+## distance-per-turn | From turns to millimetres ¦ Från varv till millimeter
+~~~calc Ball screw with 10 mm pitch, gear 5:1, encoder 10 000 pulses per motor turn. ¦ Kulskruv med 10 mm stigning, växel 5:1, givare 10 000 pulser per motorvarv.
+Millimetres per motor turn ¦ Millimeter per motorvarv = 2 ± 0 mm
+Pulses per mm ¦ Pulser per mm = 5000 ± 0
+Resolution in µm ¦ Upplösning i µm = 0.2 ± 0 µm
+Motor speed for 200 mm/s ¦ Motorvarvtal för 200 mm/s = 6000 ± 0 {{rpm¦varv/min}}
+~~~
+? The motor can only do 3000 rpm. What do you change? ¦ Motorn klarar bara 3000 varv/min. Vad ändrar du?
++ The gear ratio, or the pitch of the screw ¦ Utväxlingen, eller skruvens stigning
+- The program ¦ Programmet
+= Do this calculation before the mechanics are ordered. ¦ Gör den här beräkningen innan mekaniken beställs.
+## homing-axis | Find zero ¦ Hitta noll
+An axis with an incremental encoder does not know where it is after a power cut. It drives towards a reference sensor, backs off slowly, and sets zero there. An **absolute** encoder remembers. ¦ En axel med inkrementell givare vet inte var den är efter ett strömavbrott. Den kör mot en referensgivare, backar långsamt och sätter noll där. En **absolut** givare minns.
+~~~st Write it: at `xHome` drive −20 until `xRef`, then +0.5 until `xRef` lets go, there `rZero := rPos`, and `xHomed`. ¦ Skriv det: vid `xHome` kör −20 tills `xRef`, sedan +0,5 tills `xRef` släpper, där `rZero := rPos`, och `xHomed`.
+@in xHome BOOL | start homing ¦ starta referenskörning
+@in xRef BOOL | reference sensor ¦ referensgivare
+@in rPos REAL 5.1 | position of the encoder ¦ givarens läge
+@out rSpeed REAL | speed in mm/s ¦ hastighet i mm/s
+@out xHomed BOOL | homed ¦ refererad
+@out rZero REAL | zero position ¦ nolläge
+@plant rPos := rPos + rSpeed * 0.01; xRef := rPos < 0.0;
+@goal Towards the sensor first ¦ Först mot givaren :: xHome:=1 50ms xHome:=0 50ms rSpeed=-20
+@goal Backs off slowly ¦ Backar långsamt :: xHome:=1 50ms xHome:=0 260ms rSpeed=0.5 xHomed=0
+@goal Homed near 0 ¦ Refererad nära 0 :: xHome:=1 50ms xHome:=0 2s xHomed=1 rSpeed=0 rZero>-0.1 rZero<0.1
+VAR
+  nStep : INT;
+END_VAR
+CASE nStep OF
+  0: IF xHome THEN nStep := 1; xHomed := FALSE; END_IF
+  1: IF xRef THEN nStep := 0; xHomed := TRUE; rZero := rPos; END_IF
+END_CASE
+rSpeed := SEL(nStep = 1, 0.0, -20.0);
+--- solution
+VAR
+  nStep : INT;
+END_VAR
+CASE nStep OF
+  0: IF xHome THEN nStep := 1; xHomed := FALSE; END_IF
+  1: IF xRef THEN nStep := 2; END_IF
+  2: IF NOT xRef THEN nStep := 0; xHomed := TRUE; rZero := rPos; END_IF
+END_CASE
+CASE nStep OF
+  0: rSpeed := 0.0;
+  1: rSpeed := -20.0;
+  2: rSpeed := 0.5;
+END_CASE
+~~~
+? Why the slow way back? ¦ Varför den långsamma vägen tillbaka?
+- To save power ¦ För att spara el
++ At low speed the edge comes at nearly the same place every time ¦ I låg fart kommer flanken på nästan samma ställe varje gång
+= At 20 mm/s and a 10 ms cycle the position is 0.2 mm uncertain, at 0.5 mm/s 0.005. ¦ Vid 20 mm/s och 10 ms cykel är läget 0,2 mm osäkert, vid 0,5 mm/s 0,005.
+## motion-profile | How long does a move take? ¦ Hur lång tid tar en förflyttning?
+Trapezoid: accelerate, constant speed, brake. Time = distance / speed + speed / acceleration (if it has time to reach full speed). ¦ Trapets: accelerera, konstant fart, bromsa. Tid = sträcka / fart + fart / acceleration (om den hinner upp i full fart).
+~~~calc 600 mm, 500 mm/s, 2000 mm/s².
+Time to reach full speed ¦ Tid till full fart = 0.25 ± 0.001 s
+Total time ¦ Total tid = 1.45 ± 0.01 s
+Total time with 4000 mm/s² ¦ Total tid med 4000 mm/s² = 1.325 ± 0.01 s
+~~~
+~~~py Write `move(s, v, a)`. If the distance is too short to reach full speed the time is 2·√(s/a). ¦ Skriv `move(s, v, a)`. Är sträckan för kort för full fart blir tiden 2·√(s/a).
+from math import sqrt
+
+def move(s, v, a):
+    return s / v
+
+print(move(600, 500, 2000))
+--- check
+EQ('round(move(600, 500, 2000), 3)', 1.45)
+EQ('round(move(20, 500, 2000), 3)', 0.2)
+--- solution
+from math import sqrt
+
+def move(s, v, a):
+    if v * v / a > s:
+        return 2 * sqrt(s / a)
+    return s / v + v / a
+
+print(move(600, 500, 2000))
+~~~
+? Short moves take too long. What helps most? ¦ Korta förflyttningar tar för lång tid. Vad hjälper mest?
++ Higher acceleration ¦ Högre acceleration
+- Higher top speed ¦ Högre toppfart
+= On a short distance it never gets up to top speed. ¦ På en kort sträcka kommer den aldrig upp i toppfart.
+## following-error | Following error ¦ Släpfel
+The axis is always a little behind its target. The difference is the **following error**. If it is too large something is jammed or badly tuned, and the axis should stop. ¦ Axeln ligger alltid lite efter sitt mål. Skillnaden är **släpfelet**. Är det för stort har något fastnat eller är dåligt inställt, och axeln ska stanna.
+~~~st Stop with a fault when the error has been above 2 mm for 50 ms. Short peaks are allowed. ¦ Stoppa med fel när felet varit över 2 mm i 50 ms. Korta toppar är tillåtna.
+@in rTarget REAL | target ¦ mål
+@in rActual REAL | actual ¦ verkligt
+@out xFault BOOL | fault ¦ fel
+@out rError REAL | following error ¦ släpfel
+@goal A small error is normal ¦ Litet fel är normalt :: rTarget:=100 rActual:=98.5 1s xFault=0 rError=1.5
+@goal A short peak is allowed ¦ En kort topp är tillåten :: rTarget:=100 rActual:=95 30ms rActual:=99 500ms xFault=0
+@goal Jammed: fault ¦ Fastnat: fel :: rTarget:=100 rActual:=95 80ms xFault=1
+@goal In the other direction too ¦ Åt andra hållet också :: rTarget:=95 rActual:=100 80ms xFault=1
+rError := rTarget - rActual;
+xFault := rError > 2.0;
+--- solution
+VAR
+  fbLong : TON;
+END_VAR
+rError := rTarget - rActual;
+fbLong(IN := ABS(rError) > 2.0, PT := T#50ms);
+IF fbLong.Q THEN xFault := TRUE; END_IF
+~~~
+? The error grows when the axis goes faster but is always the same at a given speed. Is that a fault? ¦ Felet växer när axeln går fortare men är alltid lika stort vid en viss fart. Är det ett fel?
+- Yes, change the motor ¦ Ja, byt motorn
++ No, it is normal. Speed feedforward makes it smaller ¦ Nej, det är normalt. Framkoppling av hastigheten gör det mindre
+= A controller that only looks at the error needs an error in order to act. ¦ En regulator som bara tittar på felet behöver ett fel för att agera.
+## electronic-gear | Axes that follow each other ¦ Axlar som följer varandra
+~~~st The slave should follow the master at `rRatio`, from the moment when `xCouple` goes on, without a jump. ¦ Slaven ska följa mastern med `rRatio`, från det ögonblick då `xCouple` går till, utan hopp.
+@in rMaster REAL | position of the master ¦ masterns läge
+@in xCouple BOOL | couple ¦ koppla
+@in rRatio REAL 0.5 | ratio ¦ utväxling
+@out rSlave REAL 10 | position of the slave ¦ slavens läge
+@goal No jump when it is coupled ¦ Inget hopp vid koppling :: rMaster:=200 xCouple:=1 20ms rSlave=10
+@goal Follows at half ¦ Följer med hälften :: rMaster:=200 xCouple:=1 20ms rMaster:=240 20ms rSlave=30
+@goal Stands still when uncoupled ¦ Står still frånkopplad :: rMaster:=200 xCouple:=1 20ms rMaster:=240 20ms xCouple:=0 20ms rMaster:=500 50ms rSlave=30
+IF xCouple THEN
+  rSlave := rMaster * rRatio;
+END_IF
+--- solution
+VAR
+  fbOn : R_TRIG;
+  rM0, rS0 : REAL;
+END_VAR
+fbOn(CLK := xCouple);
+IF fbOn.Q THEN
+  rM0 := rMaster;
+  rS0 := rSlave;
+END_IF
+IF xCouple THEN
+  rSlave := rS0 + (rMaster - rM0) * rRatio;
+END_IF
+~~~
+? Where is this used? ¦ Var används det här?
++ Flying saw, packing machines, printing ¦ Flygande såg, packmaskiner, tryckning
+- Lamps ¦ Lampor
+= Real systems also accelerate softly into the coupling. ¦ Riktiga system accelererar också mjukt in i kopplingen.
+## choose-motor | Which motor? ¦ Vilken motor?
+| Motor | Strength | ¦ | Motor | Styrka |
+| Induction motor | cheap, tough | ¦ | Asynkronmotor | billig, tålig |
+| Induction motor + drive | variable speed | ¦ | Asynkronmotor + omriktare | variabelt varvtal |
+| Stepper motor | simple positioning, small forces | ¦ | Stegmotor | enkel positionering, små krafter |
+| Servo motor | fast and exact | ¦ | Servomotor | snabb och exakt |
+~~~sort Induction motor | With drive | Stepper | Servo ¦ Asynkronmotor | Med omriktare | Stegmotor | Servo
+Belt with constant speed ¦ Band med konstant fart = 1
+Fan that follows the CO₂ level ¦ Fläkt som följer koldioxidhalten = 2
+3D printer ¦ 3D-skrivare = 3
+Pick and place 60 times a minute ¦ Plocka och lägg 60 gånger i minuten = 4
+~~~
+? A stepper motor without an encoder is overloaded. What happens? ¦ En stegmotor utan givare överlastas. Vad händer?
+- It stops with a fault ¦ Den stannar med ett fel
++ It loses steps, and nobody knows ¦ Den tappar steg, och ingen vet om det
+= Then all positions are wrong until the next homing. ¦ Då är alla lägen fel tills nästa referenskörning.
+## motion-mission | Mission: a linear axis ¦ Uppdrag: en linjäraxel
+~~~do Design an axis that moves 5 kg over 800 mm in 1.2 s ¦ Konstruera en axel som flyttar 5 kg över 800 mm på 1,2 s
+- Choose speed and acceleration and check the time ¦ Välj fart och acceleration och kontrollera tiden
+- Work out the force: mass × acceleration + friction ¦ Räkna ut kraften: massa × acceleration + friktion
+- Choose screw or belt and work out the motor speed ¦ Välj skruv eller rem och räkna ut motorvarvtalet
+- Describe homing, end limits and what happens at a power cut ¦ Beskriv referenskörning, gränslägen och vad som händer vid strömavbrott
+- Which faults should be reported? ¦ Vilka fel ska rapporteras?
+~~~
+~~~calc 1000 mm/s and 2500 mm/s².
+Time for 800 mm ¦ Tid för 800 mm = 1.2 ± 0.01 s
+Force for 5 kg, without friction ¦ Kraft för 5 kg, utan friktion = 12.5 ± 0.1 N
+~~~
+? The axis stands vertically instead. What must be added? ¦ Axeln står lodrätt i stället. Vad måste läggas till?
++ A holding brake, and the force of gravity in the calculation ¦ En hållbroms, och tyngdkraften i beräkningen
+- Nothing ¦ Inget
+= Never trust the motor alone to hold up a load above people. ¦ Lita aldrig på bara motorn för att hålla uppe en last ovanför människor.

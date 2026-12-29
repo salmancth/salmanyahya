@@ -1,0 +1,254 @@
++++ Industrial networks ¦ Industriella nätverk
+## network-overview | Which network does what? ¦ Vilket nätverk gör vad?
+| Network | Typical use | ¦ | Nätverk | Typisk användning |
+| PROFINET | Siemens world, I/O and drives | ¦ | PROFINET | Siemensvärlden, I/O och omriktare |
+| EtherCAT | Beckhoff, fast motion | ¦ | EtherCAT | Beckhoff, snabb rörelse |
+| Modbus TCP and RTU | simple devices of all brands | ¦ | Modbus TCP och RTU | enkla enheter av alla märken |
+| IO-Link | the last metres to a sensor | ¦ | IO-Link | sista metrarna till en givare |
+| OPC UA | up to SCADA and IT | ¦ | OPC UA | uppåt till SCADA och IT |
+~~~sort Fast motion | Energy meter | Smart sensor | To the MES system ¦ Snabb rörelse | Energimätare | Smart givare | Till MES-systemet
+EtherCAT = 1
+Modbus RTU = 2
+IO-Link = 3
+OPC UA = 4
+~~~
+? Two machines of different brands should exchange 20 values once a second. What is often simplest? ¦ Två maskiner av olika märken ska utbyta 20 värden en gång i sekunden. Vad är ofta enklast?
+- EtherCAT
++ Modbus TCP or OPC UA ¦ Modbus TCP eller OPC UA
+= Do not choose the fastest, choose the one both can speak. ¦ Välj inte den snabbaste, välj den som båda kan.
+## topology-choices | Line, star and ring ¦ Linje, stjärna och ring
+~~~sort Line | Star | Ring ¦ Linje | Stjärna | Ring
+Cable from device to device, short and cheap ¦ Kabel från enhet till enhet, kort och billigt = 1
+Everything to one switch ¦ Allt till en switch = 2
+One broken cable is tolerated ¦ En trasig kabel tolereras = 3
+If a device in the middle is switched off, those behind it disappear ¦ Slås en enhet i mitten av försvinner de bakom = 1
+~~~
+~~~calc
+Copper Ethernet: longest stretch between two devices ¦ Ethernet i koppar: längsta sträcka mellan två enheter = 100 ± 0 m
+~~~
+? A press hall with much disturbance and 300 m between the cabinets. What do you choose? ¦ En presshall med mycket störningar och 300 m mellan skåpen. Vad väljer du?
++ Optical fibre ¦ Optisk fiber
+- A thicker copper cable ¦ Tjockare kopparkabel
+= Fibre does not care about magnetic fields or different earth potentials. ¦ Fiber bryr sig inte om magnetfält eller olika jordpotential.
+## profinet-basics | PROFINET in brief ¦ PROFINET i korthet
+Each device has a **name**, and the PLC gives it an IP address at start. The description of a device is in a **GSDML** file. Data is exchanged in fixed cycles, for example every 4 ms. ¦ Varje enhet har ett **namn**, och PLC:n ger den en IP-adress vid start. Beskrivningen av en enhet finns i en **GSDML**-fil. Data utbyts i fasta cykler, till exempel var 4:e ms.
+~~~order Add a valve terminal. ¦ Lägg till en ventilramp.
+Install the GSDML file ¦ Installera GSDML-filen
+Put the device into the project and choose modules ¦ Lägg in enheten i projektet och välj moduler
+Give it a name in the project ¦ Ge den ett namn i projektet
+Write the same name into the device itself ¦ Skriv samma namn i själva enheten
+Download to the PLC ¦ Ladda ner till PLC:n
+Check that the error lamp goes out ¦ Kontrollera att fellampan slocknar
+~~~
+~~~calc
+Cycle 4 ms, and contact is considered lost after 3 missed. After how many ms? ¦ Cykel 4 ms, och kontakten räknas som förlorad efter 3 missade. Efter hur många ms? = 12 ± 0 ms
+~~~
+? The name in the device is `valve1` and in the project `valve-1`. Result? ¦ Namnet i enheten är `valve1` och i projektet `valve-1`. Resultat?
+- It works, almost the same ¦ Det fungerar, nästan samma
++ The device is not found ¦ Enheten hittas inte
+= Copy the name, do not write it by hand. ¦ Kopiera namnet, skriv det inte för hand.
+## ethercat-basics | EtherCAT: a train passing by ¦ EtherCAT: ett tåg som passerar
+One frame travels through all devices. Each reads its data and puts in its own **while the frame passes**. That is why it is so quick. ¦ En ram reser genom alla enheter. Var och en läser sina data och lägger in sina egna **medan ramen passerar**. Därför är det så snabbt.
+~~~order The train's journey ¦ Tågets resa
+The controller sends one frame ¦ Styrningen skickar en ram
+The first terminal reads and writes its part ¦ Första plinten läser och skriver sin del
+The frame goes on through all of them ¦ Ramen går vidare genom alla
+The last one turns it round ¦ Den sista vänder den
+The controller gets it back and checks the counter ¦ Styrningen får tillbaka den och kontrollerar räknaren
+~~~
+~~~fill The four states. Fill in the missing ones. ¦ De fyra tillstånden. Fyll i de som saknas.
+INIT → ? → SAFE-OP → OP = PRE-OP|PREOP|PRE-OPERATIONAL
+In which state are the outputs live? ¦ I vilket tillstånd är utgångarna aktiva? = OP|OPERATIONAL
+~~~
+? The devices are fine up to number 7, and nothing after it. Where do you look? ¦ Enheterna fungerar till nummer 7, och inget efter. Var letar du?
++ At number 7, its cable out, and at number 8 ¦ Vid nummer 7, dess kabel ut, och vid nummer 8
+- At the controller ¦ Vid styrningen
+= In a line the fault is where it stops. ¦ I en linje är felet där det tar slut.
+## modbus-registers | Modbus: numbered boxes ¦ Modbus: numrerade lådor
+| Function | Does | ¦ | Funktion | Gör |
+| 1 | read coils (bits) | ¦ | 1 | läs spolar (bitar) |
+| 3 | read holding registers | ¦ | 3 | läs holding registers |
+| 4 | read input registers | ¦ | 4 | läs input registers |
+| 6 | write one register | ¦ | 6 | skriv ett register |
+| 16 | write several registers | ¦ | 16 | skriv flera register |
+The manual says 40001, but in the message the address is **0**. ¦ Manualen säger 40001, men i meddelandet är adressen **0**.
+~~~calc
+Manual: 40101. Address in the message? ¦ Manual: 40101. Adress i meddelandet? = 100 ± 0
+Address 25 in the message. Number in the manual? ¦ Adress 25 i meddelandet. Nummer i manualen? = 40026 ± 0
+~~~
+? You read 40101 and get what is described at 40102. What has happened? ¦ Du läser 40101 och får det som beskrivs på 40102. Vad har hänt?
+- The device is broken ¦ Enheten är trasig
++ An off-by-one: one side counts from 0 and the other from 1 ¦ Ett steg fel: ena sidan räknar från 0 och den andra från 1
+= Always test with a value you know, such as the mains voltage. ¦ Testa alltid med ett värde du vet, till exempel nätspänningen.
+## two-registers-float | Two registers become a REAL ¦ Två register blir en REAL
+A register is 16 bits. A decimal number needs 32, so it lies in two. Some devices put the high part first, others the low. ¦ Ett register är 16 bitar. Ett decimaltal behöver 32, så det ligger i två. Vissa enheter lägger höga delen först, andra låga.
+~~~py Write `to_real(a, b, swap=False)`: high part first, or swapped. ¦ Skriv `to_real(a, b, swap=False)`: hög del först, eller omkastat.
+import struct
+
+def to_real(a, b, swap=False):
+    return a * 65536 + b
+
+print(to_real(0x42F6, 0xE979))
+--- check
+EQ('round(to_real(0x42F6, 0xE979), 3)', 123.456)
+EQ('round(to_real(0xE979, 0x42F6, True), 3)', 123.456)
+EQ('to_real(0x4148, 0)', 12.5)
+--- solution
+import struct
+
+def to_real(a, b, swap=False):
+    if swap:
+        a, b = b, a
+    return struct.unpack(">f", struct.pack(">HH", a, b))[0]
+
+print(to_real(0x42F6, 0xE979))
+~~~
+? The value reads 1.2e-41 when it should be about 230. What do you try? ¦ Värdet visar 1,2e-41 när det borde vara ungefär 230. Vad provar du?
++ Swap the two registers ¦ Byter plats på de två registren
+- Changes the device ¦ Byter enheten
+= Absurdly large or small numbers nearly always mean the wrong order. ¦ Orimligt stora eller små tal betyder nästan alltid fel ordning.
+## rs485-wiring | Modbus RTU on two wires ¦ Modbus RTU på två ledare
+~~~sort Right | Wrong ¦ Rätt | Fel
+All devices in one line ¦ Alla enheter i en linje = 1
+Star with ten long branches ¦ Stjärna med tio långa grenar = 2
+120 Ω at both ends ¦ 120 Ω i båda ändar = 1
+120 Ω at every device ¦ 120 Ω vid varje enhet = 2
+Different address on each device ¦ Olika adress på varje enhet = 1
+Different speed on each device ¦ Olika hastighet på varje enhet = 2
+~~~
+~~~calc
+Two resistors of 120 Ω at the ends. What do you measure between A and B without voltage? ¦ Två motstånd på 120 Ω i ändarna. Vad mäter du mellan A och B utan spänning? = 60 ± 1 Ω
+9600 bit/s and 11 bits per character. Characters per second? ¦ 9600 bit/s och 11 bitar per tecken. Tecken per sekund? = 872.7 ± 1
+~~~
+? No device answers. What is quickest to try? ¦ Ingen enhet svarar. Vad går snabbast att prova?
+- Buy a new master ¦ Köpa en ny master
++ Swap A and B ¦ Byta plats på A och B
+= Makers do not agree on which one is called A. It does no harm to swap. ¦ Tillverkare är inte överens om vilken som heter A. Det skadar inte att byta.
+## io-link-basics | IO-Link: sensors that talk ¦ IO-Link: givare som pratar
+An ordinary sensor says on or off. With IO-Link over the same three wires it can also say the measured value, that the lens is dirty, and its serial number. ¦ En vanlig givare säger till eller från. Med IO-Link över samma tre ledare kan den också säga mätvärdet, att linsen är smutsig och sitt serienummer.
+~~~sort Process data | Parameter | Event ¦ Processdata | Parameter | Händelse
+Distance 143 mm, all the time ¦ Avstånd 143 mm, hela tiden = 1
+Switching point 150 mm ¦ Omslagspunkt 150 mm = 2
+Lens dirty ¦ Linsen smutsig = 3
+~~~
+~~~calc
+Longest cable between master and sensor ¦ Längsta kabel mellan master och givare = 20 ± 0 m
+~~~
+? A sensor breaks at night. What does IO-Link do for the electrician? ¦ En givare går sönder på natten. Vad gör IO-Link för elektrikern?
++ The master puts the old settings into the new one by itself ¦ Mastern lägger in de gamla inställningarna i den nya av sig själv
+- Orders a taxi ¦ Beställer en taxi
+= If storage of parameters is switched on. Check that at commissioning. ¦ Om lagring av parametrar är påslagen. Kontrollera det vid driftsättningen.
+## watchdog-communication | Is the other one alive? ¦ Lever den andra?
+A value over a network stays where it is when the cable breaks. The last thing you heard was "all is well". So send a counter, a **heartbeat**. ¦ Ett värde över ett nätverk står kvar när kabeln går av. Det sista du hörde var "allt är bra". Skicka därför en räknare, ett **livstecken**.
+~~~st `nBeat` counts up at the other machine. If it has not changed for 1 s: `xAlive` off, and `yRun` must stop even though the last order was start. ¦ `nBeat` räknar upp hos den andra maskinen. Har den inte ändrats på 1 s: `xAlive` av, och `yRun` ska stoppa även om senaste ordern var start.
+@in nBeat INT | heartbeat ¦ livstecken
+@in xOrder BOOL | order from the other ¦ order från den andra
+@out xAlive BOOL | contact ¦ kontakt
+@out yRun BOOL | run ¦ kör
+@sim xCable BOOL TRUE
+@plant IF xCable THEN nBeat := (nBeat + 1) MOD 100; END_IF;
+@goal Contact and order ¦ Kontakt och order :: xOrder:=1 2s xAlive=1 yRun=1
+@goal The cable breaks: stop within about a second ¦ Kabeln går av: stopp inom ungefär en sekund :: xOrder:=1 2s xCable:=0 500ms yRun=1 700ms xAlive=0 yRun=0
+@goal Comes back ¦ Kommer tillbaka :: xCable:=0 2s xAlive=0 xCable:=1 100ms xAlive=1
+xAlive := TRUE;
+yRun := xOrder;
+--- solution
+VAR
+  nOld : INT;
+  fbSame : TON;
+END_VAR
+fbSame(IN := nBeat = nOld, PT := T#1s);
+nOld := nBeat;
+xAlive := NOT fbSame.Q;
+yRun := xOrder AND xAlive;
+~~~
+? Should the machine start by itself when contact returns? ¦ Ska maskinen starta av sig själv när kontakten kommer tillbaka?
+- Always ¦ Alltid
++ That depends on the risk. Often a person should press start ¦ Det beror på risken. Ofta ska en människa trycka start
+= A fan may. A robot may not. ¦ En fläkt får. En robot får inte.
+## managed-switch | A switch with a brain ¦ En switch med hjärna
+~~~sort Ordinary switch | Managed switch ¦ Vanlig switch | Hanterbar switch
+Connects everything, no settings ¦ Kopplar ihop allt, inga inställningar = 1
+Separates cameras and machines with VLAN ¦ Skiljer kameror och maskiner med VLAN = 2
+Shows which port has errors ¦ Visar vilken port som har fel = 2
+Can give machine data priority ¦ Kan ge maskindata företräde = 2
+~~~
+~~~do Keep a network list ¦ För en nätverkslista
+- Name, address, place and port in the switch for every device ¦ Namn, adress, plats och port i switchen för varje enhet
+- Which ones are allowed to talk outside the machine ¦ Vilka som får prata utanför maskinen
+- Who changed it last ¦ Vem som ändrade den senast
+~~~
+? Someone connects both ends of a cable to the same switch. What can happen? ¦ Någon kopplar båda ändarna av en kabel till samma switch. Vad kan hända?
++ Messages go round and round until the network stands still ¦ Meddelanden går runt, runt tills nätet står still
+- It becomes twice as fast ¦ Det blir dubbelt så snabbt
+= Loop protection in managed switches stops it. ¦ Loopskydd i hanterbara switchar stoppar det.
+## wireshark-industrial | Listen to the network ¦ Lyssna på nätverket
+~~~fill A Modbus TCP message in hex: `00 01 00 00 00 06 11 03 00 6B 00 03`. ¦ Ett Modbus TCP-meddelande i hex: `00 01 00 00 00 06 11 03 00 6B 00 03`.
+Unit (byte 7), as a decimal number ¦ Enhet (byte 7), som decimalt tal = 17
+Function (byte 8) ¦ Funktion (byte 8) = 3
+First address (bytes 9–10), decimal ¦ Första adress (byte 9–10), decimalt = 107
+Number of registers ¦ Antal register = 3
+~~~
+~~~py Write `parse(text)` that gives (unit, function, address, count). ¦ Skriv `parse(text)` som ger (enhet, funktion, adress, antal).
+def parse(text):
+    b = bytes.fromhex(text)
+    return b
+
+print(parse("00 01 00 00 00 06 11 03 00 6B 00 03"))
+--- check
+EQ('parse("00 01 00 00 00 06 11 03 00 6B 00 03")', (17, 3, 107, 3))
+EQ('parse("00 07 00 00 00 06 01 04 01 00 00 0A")', (1, 4, 256, 10))
+--- solution
+def parse(text):
+    b = bytes.fromhex(text)
+    return b[6], b[7], b[8] * 256 + b[9], b[10] * 256 + b[11]
+
+print(parse("00 01 00 00 00 06 11 03 00 6B 00 03"))
+~~~
+? You can read everything in clear text. What does that tell you about Modbus? ¦ Du kan läsa allt i klartext. Vad säger det om Modbus?
+- It is encrypted ¦ Det är krypterat
++ It has no protection. Keep it in a closed network ¦ Det saknar skydd. Håll det i ett slutet nät
+= Anyone who gets in can also write. ¦ Den som kommer in kan också skriva.
+## distributed-io | I/O out in the machine ¦ I/O ute i maskinen
+Instead of 200 wires to the cabinet: a box in the machine, one network cable and one for power. ¦ I stället för 200 ledare till skåpet: en låda i maskinen, en nätverkskabel och en för kraft.
+~~~calc
+200 signals, 25 m each, 6 kr/m. Cable cost? ¦ 200 signaler, 25 m var, 6 kr/m. Kabelkostnad? = 30000 ± 0 kr
+Ten minutes per connected wire, two ends. Hours? ¦ Tio minuter per inkopplad ledare, två ändar. Timmar? = 66.7 ± 0.2 h
+~~~
+~~~sort In the cabinet (IP20) | In the machine (IP67) ¦ I skåpet (IP20) | I maskinen (IP67)
+Modules on a rail ¦ Moduler på en skena = 1
+Box with M12 connectors next to the belt ¦ Låda med M12-kontakter intill bandet = 2
+Withstands water jets ¦ Tål vattenstrålar = 2
+~~~
+? What is the drawback? ¦ Vad är nackdelen?
++ One broken cable takes out many signals at once ¦ En trasig kabel slår ut många signaler på en gång
+- None ¦ Ingen
+= So lay the network cable where nobody drives into it. ¦ Dra därför nätverkskabeln där ingen kör på den.
+## gateway | Interpreters between networks ¦ Tolkar mellan nätverk
+~~~order A Modbus meter should be seen in a PROFINET PLC. ¦ En Modbus-mätare ska synas i en PROFINET-PLC.
+Read the list of registers in the meter's manual ¦ Läs registerlistan i mätarens manual
+Test the meter alone from a computer ¦ Prova mätaren ensam från en dator
+Set up the Modbus side of the gateway ¦ Ställ in gatewayens Modbus-sida
+Set up the PROFINET side with the same amount of data ¦ Ställ in PROFINET-sidan med samma mängd data
+Compare the value in the PLC with the display of the meter ¦ Jämför värdet i PLC:n med mätarens display
+~~~
+? The meter shows 50.0 Hz, the PLC 500. What is it? ¦ Mätaren visar 50,0 Hz, PLC:n 500. Vad är det?
+- A fault in the network ¦ Ett fel i nätverket
++ The value is sent in tenths. Divide by 10 ¦ Värdet skickas i tiondelar. Dela med 10
+= The scale is in the manual, often in a column that is easy to miss. ¦ Skalan står i manualen, ofta i en kolumn som är lätt att missa.
+## network-mission | Mission: plan a network ¦ Uppdrag: planera ett nätverk
+One PLC, 3 valve terminals, 6 drives, 2 panels, 4 cameras and one SCADA server. ¦ En PLC, 3 ventilramper, 6 omriktare, 2 paneler, 4 kameror och en SCADA-server.
+~~~do Deliver ¦ Lämna in
+- A drawing of the network with switches ¦ En ritning över nätverket med switchar
+- An address plan with room for twice as many ¦ En adressplan med plats för dubbelt så många
+- What the cameras share with the machine, and what they do not ¦ Vad kamerorna delar med maskinen, och vad de inte delar
+- What happens if each switch dies ¦ Vad som händer om varje switch dör
+~~~
+~~~calc
+Number of devices (without switches) ¦ Antal enheter (utan switchar) = 17 ± 0
+4 cameras of 20 Mbit/s each. Mbit/s in total? ¦ 4 kameror på 20 Mbit/s var. Mbit/s totalt? = 80 ± 0
+~~~
+? The machine network is 100 Mbit/s. Where do the cameras belong? ¦ Maskinnätet är 100 Mbit/s. Var hör kamerorna hemma?
++ In their own network or VLAN ¦ I ett eget nät eller VLAN
+- Together with the drives ¦ Ihop med omriktarna
+= 80 of 100 leaves little for the machine. ¦ 80 av 100 lämnar lite till maskinen.

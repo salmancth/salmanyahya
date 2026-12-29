@@ -1,0 +1,313 @@
++++ Motors in practice ¦ Motorer i praktiken
+## motor-nameplate | Read the rating plate ¦ Läs motorskylten
+"3~ 50 Hz, 400 V Y / 230 V Δ, 1.5 kW, 3.3 A / 5.7 A, 1445 rpm, cos φ 0.80, IE3, IP55, S1" ¦ "3~ 50 Hz, 400 V Y / 230 V Δ, 1,5 kW, 3,3 A / 5,7 A, 1445 varv/min, cos φ 0,80, IE3, IP55, S1"
+| On the plate | Tells | ¦ | På skylten | Berättar |
+| 400 V Y | connect in star on a 400 V grid | ¦ | 400 V Y | koppla i stjärna på 400 V-nät |
+| 1.5 kW | power at the **shaft** | ¦ | 1,5 kW | effekt på **axeln** |
+| 3.3 A | setting of the motor protection | ¦ | 3,3 A | inställning av motorskyddet |
+| S1 | may run all the time | ¦ | S1 | får gå hela tiden |
+~~~fill Read the plate above. ¦ Läs skylten ovanför.
+Current in star at 400 V, in A ¦ Ström i stjärna vid 400 V, i A = 3.3|3,3
+Number of poles (speed near 1500) ¦ Antal poler (varvtal nära 1500) = 4
+~~~
+~~~calc
+Power from the grid: 1.732 × 400 × 3.3 × 0.80 ¦ Effekt från nätet: 1,732 × 400 × 3,3 × 0,80 = 1829 ± 10 W
+Efficiency: 1500 / 1829 ¦ Verkningsgrad: 1500 / 1829 = 0.82 ± 0.01
+~~~
+? The plate says 230 V Δ / 400 V Y. What happens in Δ on 400 V? ¦ Skylten säger 230 V Δ / 400 V Y. Vad händer i Δ på 400 V?
+- It runs slower ¦ Den går långsammare
++ The windings get far too high voltage and burn ¦ Lindningarna får alldeles för hög spänning och brinner upp
+= Always compare the plate with the links in the terminal box. ¦ Jämför alltid skylten med blecken i kopplingsplinten.
+## star-and-delta | Star and delta ¦ Stjärna och triangel
+In **star**, Y, one end of each winding is joined. Each winding gets 230 V on a 400 V grid. In **delta**, Δ, they form a ring and each gets 400 V. ¦ I **stjärna**, Y, är ena änden av varje lindning ihopkopplad. Varje lindning får 230 V på ett 400 V-nät. I **triangel**, Δ, bildar de en ring och var och en får 400 V.
+~~~sort Star | Delta ¦ Stjärna | Triangel
+Plate: 230/400 V, grid 400 V ¦ Skylt: 230/400 V, nät 400 V = 1
+Plate: 400/690 V, grid 400 V ¦ Skylt: 400/690 V, nät 400 V = 2
+Plate: 230/400 V, drive with 230 V three-phase out ¦ Skylt: 230/400 V, omriktare med 230 V trefas ut = 2
+~~~
+? How much current from the grid at start in star compared with delta? ¦ Hur mycket ström från nätet vid start i stjärna jämfört med triangel?
++ A third ¦ En tredjedel
+- The same ¦ Lika mycket
+= But the torque is also only a third. A heavy load does not get going. ¦ Men momentet är också bara en tredjedel. En tung last kommer inte igång.
+## star-delta-starter | The star-delta starter ¦ Y/D-startaren
+Three contactors: main, star and delta. Star and delta must **never** be in at the same time, since that is a short circuit. ¦ Tre kontaktorer: huvud, stjärna och triangel. Stjärna och triangel får **aldrig** vara inne samtidigt, för det är en kortslutning.
+~~~st Start in star for 3 s, pause 50 ms, then delta. `xRun` controls. ¦ Starta i stjärna i 3 s, paus 50 ms, sedan triangel. `xRun` styr.
+@in xRun BOOL | run ¦ gå
+@out yMain BOOL | main contactor ¦ huvudkontaktor
+@out yStar BOOL | star ¦ stjärna
+@out yDelta BOOL | delta ¦ triangel
+@goal Star first ¦ Stjärna först :: xRun:=1 1s yMain=1 yStar=1 yDelta=0
+@goal Delta after a good three seconds ¦ Triangel efter dryga tre sekunder :: xRun:=1 3.2s yMain=1 yStar=0 yDelta=1
+@goal A pause with neither ¦ En paus med ingendera :: xRun:=1 3.03s yStar=0 yDelta=0
+@goal Never both ¦ Aldrig båda :: never:yStar&yDelta xRun:=1 5s xRun:=0 100ms xRun:=1 5s
+@goal Everything off at stop ¦ Allt av vid stopp :: xRun:=1 5s xRun:=0 20ms yMain=0 yDelta=0 yStar=0
+VAR
+  fbStar : TON;
+END_VAR
+fbStar(IN := xRun, PT := T#3s);
+yMain := xRun;
+yStar := xRun AND NOT fbStar.Q;
+yDelta := fbStar.Q;
+--- solution
+VAR
+  fbStar, fbPause : TON;
+END_VAR
+fbStar(IN := xRun, PT := T#3s);
+fbPause(IN := fbStar.Q, PT := T#50ms);
+yMain := xRun;
+yStar := xRun AND NOT fbStar.Q;
+yDelta := fbPause.Q;
+~~~
+? Is the lock in the program enough? ¦ Räcker låset i programmet?
+- Yes ¦ Ja
++ No, the contactors are locked against each other with NC contacts as well ¦ Nej, kontaktorerna låses också mot varandra med NC-kontakter
+= A contactor can weld fast. The program does not know that. ¦ En kontaktor kan svetsa fast. Det vet inte programmet.
+## soft-starter-or-drive | Direct, soft starter or drive? ¦ Direkt, mjukstartare eller omriktare?
+| Method | Start current | Speed control | ¦ | Metod | Startström | Varvtalsstyrning |
+| Direct | 6–8 times | no | ¦ | Direkt | 6–8 gånger | nej |
+| Star-delta | about 2–3 times | no | ¦ | Y/D | ungefär 2–3 gånger | nej |
+| Soft starter | about 3–4 times | no | ¦ | Mjukstartare | ungefär 3–4 gånger | nej |
+| Drive | about 1–1.5 times | yes | ¦ | Omriktare | ungefär 1–1,5 gånger | ja |
+~~~sort Direct | Soft starter | Drive ¦ Direkt | Mjukstartare | Omriktare
+Small fan of 0.37 kW, always full speed ¦ Liten fläkt på 0,37 kW, alltid full fart = 1
+Large pump, always full speed, but water hammer when it starts ¦ Stor pump, alltid full fart, men tryckslag vid start = 2
+Conveyor that must run at different speeds ¦ Band som ska gå i olika fart = 3
+~~~
+? Why does a motor take so much current at the moment of start? ¦ Varför drar en motor så mycket ström i startögonblicket?
++ The rotor stands still, and nothing works against the grid yet ¦ Rotorn står still, och inget arbetar emot nätet än
+- The plate is wrong ¦ Skylten är fel
+= That is also what happens when it jams. ¦ Det är också vad som händer när den kärvar.
+## motor-protection-setting | Set the motor protection ¦ Ställ in motorskyddet
+The dial is set to the current on the plate, never higher "to stop it from tripping". ¦ Vredet ställs på strömmen på skylten, aldrig högre "för att den inte ska lösa".
+~~~sort Trips correctly | Should not trip ¦ Löser rätt | Ska inte lösa
+120 percent of the current for an hour ¦ 120 procent av strömmen i en timme = 1
+6 times the current for half a second at start ¦ 6 gånger strömmen i en halv sekund vid start = 2
+One phase is missing ¦ En fas saknas = 1
+95 percent for a whole day ¦ 95 procent ett helt dygn = 2
+~~~
+~~~order The protection has tripped. ¦ Skyddet har löst.
+Lock out and look at the machine ¦ Lås och titta på maskinen
+Turn the load by hand if possible ¦ Vrid lasten för hand om det går
+Measure the resistance between the windings and to earth ¦ Mät resistansen mellan lindningarna och till jord
+Reset ¦ Återställ
+Measure the current in all three phases during running ¦ Mät strömmen i alla tre faserna under drift
+~~~
+? A motor hums but does not turn, and gets hot. What do you suspect? ¦ En motor brummar men snurrar inte, och blir varm. Vad misstänker du?
+- Too much oil ¦ För mycket olja
++ A phase is missing ¦ En fas saknas
+= Two phases give no rotating field. Look at fuses and contactor. ¦ Två faser ger inget roterande fält. Titta på säkringar och kontaktor.
+## energy-of-pumps | Half the speed, an eighth of the power ¦ Halva farten, en åttondel av effekten
+For pumps and fans the flow follows the speed, the pressure the speed squared, and the **power the speed cubed**. That is where drives save the most. ¦ För pumpar och fläktar följer flödet varvtalet, trycket varvtalet i kvadrat, och **effekten varvtalet i kubik**. Där sparar omriktare mest.
+~~~calc A fan uses 10 kW at full speed. ¦ En fläkt använder 10 kW vid full fart.
+Power at 80 percent speed (0.8³) ¦ Effekt vid 80 procents fart (0,8³) = 5.12 ± 0.05 kW
+Power at 50 percent ¦ Effekt vid 50 procent = 1.25 ± 0.02 kW
+Saved in 4000 h at 80 percent ¦ Sparat på 4000 h vid 80 procent = 19520 ± 200 kWh
+~~~
+? Someone throttles the fan with a damper instead. What is wrong with that? ¦ Någon stryper fläkten med ett spjäll i stället. Vad är fel med det?
++ It is like driving with the accelerator down and the brake on ¦ Det är som att köra med gasen i botten och bromsen på
+- Nothing ¦ Inget
+= The motor works almost as hard, and the energy becomes noise and heat. ¦ Motorn arbetar nästan lika hårt, och energin blir ljud och värme.
+## direction-of-rotation | Which way does it turn? ¦ Åt vilket håll snurrar den?
+Test the direction **uncoupled**, or with a short press while someone watches. Some pumps are destroyed in a second by the wrong direction. ¦ Prova riktningen **frikopplad**, eller med ett kort tryck medan någon tittar. Vissa pumpar förstörs på en sekund av fel riktning.
+~~~order Test a new motor. ¦ Prova en ny motor.
+Check the links and the protection setting ¦ Kontrollera blecken och skyddets inställning
+Make sure that nobody is near ¦ Se till att ingen är i närheten
+Give a short start ¦ Ge en kort start
+See which way the shaft turns ¦ Se åt vilket håll axeln snurrar
+Switch off and lock, swap two phases if needed ¦ Slå av och lås, byt två faser om det behövs
+Test again and mark the direction with an arrow ¦ Prova igen och märk riktningen med en pil
+~~~
+? The pump runs backwards but still gives some water. What does it show? ¦ Pumpen går baklänges men ger ändå lite vatten. Vad visar det?
+- That the direction does not matter ¦ Att riktningen inte spelar roll
++ That "it works a little" is not a test. Look at the shaft ¦ Att "det funkar lite" inte är ett test. Titta på axeln
+= Centrifugal pumps give perhaps half the flow backwards. ¦ Centrifugalpumpar ger kanske halva flödet baklänges.
++++ Motors in the program ¦ Motorer i programmet
+## motor-feedback-alarm | Alarm when the contactor does not answer ¦ Larm när kontaktorn inte svarar
+~~~st `xOn` is the auxiliary contact. If the order and the answer differ for more than 500 ms, `xFault` is set, the motor stops, and only `xReset` clears it. ¦ `xOn` är hjälpkontakten. Om order och svar skiljer sig i mer än 500 ms sätts `xFault`, motorn stannar, och bara `xReset` kvitterar.
+@in xCmd BOOL | order from the sequence ¦ order från sekvensen
+@in xOn BOOL | auxiliary contact ¦ hjälpkontakt
+@in xReset BOOL | reset ¦ återställ
+@out yK1 BOOL | contactor ¦ kontaktor
+@out xFault BOOL | fault ¦ fel
+@goal No alarm when it answers ¦ Inget larm när den svarar :: xCmd:=1 100ms xOn:=1 2s xFault=0 yK1=1
+@goal Alarm and stop without an answer ¦ Larm och stopp utan svar :: xCmd:=1 700ms xFault=1 yK1=0
+@goal The fault stays until reset ¦ Felet står kvar tills återställning :: xCmd:=1 700ms xCmd:=0 1s xFault=1 xReset:=1 20ms xFault=0
+@goal A welded contactor is found too ¦ En fastsvetsad kontaktor hittas också :: xCmd:=1 50ms xOn:=1 500ms xCmd:=0 700ms xFault=1
+VAR
+  fbWatch : TON;
+END_VAR
+yK1 := xCmd AND NOT xFault;
+fbWatch(IN := yK1 AND NOT xOn, PT := T#500ms);
+IF fbWatch.Q THEN
+  xFault := TRUE;
+END_IF
+--- solution
+VAR
+  fbWatch : TON;
+END_VAR
+yK1 := xCmd AND NOT xFault;
+fbWatch(IN := yK1 <> xOn, PT := T#500ms);
+IF fbWatch.Q THEN
+  xFault := TRUE;
+  yK1 := FALSE;
+ELSIF xReset THEN
+  xFault := FALSE;
+END_IF
+~~~
+? The contactor is welded fast. What does it help that the program stops the motor? ¦ Kontaktorn har svetsat fast. Vad hjälper det att programmet stoppar motorn?
++ Nothing, but now everybody knows, and the main switch can be used ¦ Inget, men nu vet alla, och huvudbrytaren kan användas
+- The motor stops ¦ Motorn stannar
+= For dangerous motors two contactors are put in series. ¦ För farliga motorer sätter man två kontaktorer i serie.
+## start-one-at-a-time | Start one at a time ¦ Starta en i taget
+If six motors start at once the main fuse blows. Let them start with a pause between them. ¦ Startar sex motorer samtidigt går huvudsäkringen. Låt dem starta med paus emellan.
+~~~st Three motors start with 1 s between them, and all stop at once. ¦ Tre motorer startar med 1 s mellanrum, och alla stannar direkt.
+@in xRun BOOL | run ¦ gå
+@out yM1 BOOL | motor 1
+@out yM2 BOOL | motor 2
+@out yM3 BOOL | motor 3
+@goal The first at once ¦ Den första direkt :: xRun:=1 50ms yM1=1 yM2=0 yM3=0
+@goal The second after 1 s ¦ Den andra efter 1 s :: xRun:=1 1.1s yM2=1 yM3=0
+@goal The third after 2 s ¦ Den tredje efter 2 s :: xRun:=1 2.1s yM3=1
+@goal All stop at once ¦ Alla stannar direkt :: xRun:=1 3s xRun:=0 20ms yM1=0 yM2=0 yM3=0
+yM1 := xRun;
+yM2 := xRun;
+yM3 := xRun;
+--- solution
+VAR
+  fbT2, fbT3 : TON;
+END_VAR
+fbT2(IN := xRun, PT := T#1s);
+fbT3(IN := xRun, PT := T#2s);
+yM1 := xRun;
+yM2 := fbT2.Q;
+yM3 := fbT3.Q;
+~~~
+? Three conveyors in a row carry stone. In which order do they start? ¦ Tre band i rad fraktar sten. I vilken ordning startar de?
++ The last first, so that there is always room in front ¦ Det sista först, så att det alltid finns plats framför
+- The first first ¦ Det första först
+= And they stop the other way round. ¦ Och de stannar åt andra hållet.
+## conveyors-in-a-row | Conveyors that depend on each other ¦ Band som beror av varandra
+~~~st Belt 1 carries onto belt 2, which carries onto belt 3. Start 3, 2, 1 with 1 s between. If belt 2 trips belt 1 must stop at once, but belt 3 runs on and empties itself. ¦ Band 1 matar band 2 som matar band 3. Starta 3, 2, 1 med 1 s emellan. Löser band 2 ut ska band 1 stanna direkt, men band 3 går vidare och tömmer sig.
+@in xRun BOOL | run ¦ gå
+@in xOk1 BOOL 1 | protection 1 ¦ skydd 1
+@in xOk2 BOOL 1 | protection 2 ¦ skydd 2
+@in xOk3 BOOL 1 | protection 3 ¦ skydd 3
+@out y1 BOOL | belt 1 ¦ band 1
+@out y2 BOOL | belt 2 ¦ band 2
+@out y3 BOOL | belt 3 ¦ band 3
+@goal 3 first, then 2, then 1 ¦ 3 först, sedan 2, sedan 1 :: xRun:=1 500ms y3=1 y2=0 y1=0 1s y2=1 y1=0 1s y1=1
+@goal Belt 2 trips: 1 stops, 3 carries on ¦ Band 2 löser: 1 stannar, 3 går vidare :: xRun:=1 3s xOk2:=0 30ms y1=0 y2=0 y3=1
+@goal Belt 3 trips: all stop ¦ Band 3 löser: alla stannar :: xRun:=1 3s xOk3:=0 50ms y1=0 y2=0 y3=0
+y3 := xRun AND xOk3;
+y2 := xRun AND xOk2;
+y1 := xRun AND xOk1;
+--- solution
+VAR
+  fbT2, fbT1 : TON;
+END_VAR
+y3 := xRun AND xOk3;
+fbT2(IN := y3 AND xOk2, PT := T#1s);
+y2 := fbT2.Q;
+fbT1(IN := y2 AND xOk1, PT := T#1s);
+y1 := fbT1.Q;
+~~~
+? What if belt 1 ran on while belt 2 stood still? ¦ Och om band 1 gick vidare medan band 2 stod still?
+- It would save time ¦ Det skulle spara tid
++ A heap of stone, and someone with a spade ¦ En hög med sten, och någon med spade
+= Always think: where does the material go? ¦ Tänk alltid: vart tar materialet vägen?
+## limit-starts | Not too many starts ¦ Inte för många starter
+Each start heats the motor. A common limit is 10 starts per hour. Let the program hold back. ¦ Varje start värmer motorn. En vanlig gräns är 10 starter per timme. Låt programmet hålla emot.
+~~~st After a stop the pump must stand still for at least 2 s before it may start again, however the level sensor flickers. ¦ Efter ett stopp måste pumpen stå still i minst 2 s innan den får starta igen, hur nivågivaren än flimrar.
+@in xDemand BOOL | demand ¦ behov
+@out yPump BOOL | pump
+@goal Starts at once the first time ¦ Startar direkt första gången :: xDemand:=1 30ms yPump=1
+@goal Stands still for 2 s after a stop ¦ Står still 2 s efter stopp :: xDemand:=1 1s xDemand:=0 100ms xDemand:=1 1.5s yPump=0 600ms yPump=1
+@goal Flicker gives two starts, not ten ¦ Flimmer ger två starter, inte tio :: xDemand:=1 100ms xDemand:=0 100ms xDemand:=1 100ms xDemand:=0 100ms xDemand:=1 100ms xDemand:=0 100ms xDemand:=1 100ms xDemand:=0 100ms xDemand:=1 2s yPump#2
+yPump := xDemand;
+--- solution
+VAR
+  fbRest : TOF;
+END_VAR
+yPump := xDemand AND (yPump OR NOT fbRest.Q);
+fbRest(IN := yPump, PT := T#2s);
+~~~
+? What did you use to remember "it has just stopped"? ¦ Vad använde du för att minnas "den har nyss stannat"?
++ A TOF, which stays on for a while ¦ En TOF, som stannar kvar en stund
+- A counter ¦ En räknare
+= TOF is not only for fans. ¦ TOF är inte bara till för fläktar.
+## brake-motor | A motor with a brake ¦ En motor med broms
+A brake motor holds the load without current: a spring presses, and current **releases**. A lift therefore holds at a power cut. ¦ En bromsmotor håller lasten utan ström: en fjäder trycker, och ström **lossar**. En hiss håller därför vid strömavbrott.
+~~~st The brake is released (`yBrakeOff`) and after 100 ms the motor starts. At a stop the motor and the brake are switched off at the same time. ¦ Bromsen lossas (`yBrakeOff`) och efter 100 ms startar motorn. Vid stopp slås motor och broms av samtidigt.
+@in xUp BOOL | drive up ¦ kör upp
+@out yMotor BOOL | motor
+@out yBrakeOff BOOL | release the brake ¦ lossa bromsen
+@goal Never the motor against the brake ¦ Aldrig motorn mot bromsen :: never:yMotor&!yBrakeOff xUp:=1 1s xUp:=0 200ms
+@goal The brake first, then the motor ¦ Bromsen först, sedan motorn :: xUp:=1 50ms yBrakeOff=1 yMotor=0 100ms yMotor=1
+@goal Both off at a stop ¦ Båda av vid stopp :: xUp:=1 1s xUp:=0 10ms yMotor=0 yBrakeOff=0
+yMotor := xUp;
+yBrakeOff := xUp;
+--- solution
+VAR
+  fbRelease : TON;
+END_VAR
+yBrakeOff := xUp;
+fbRelease(IN := xUp, PT := T#100ms);
+yMotor := fbRelease.Q;
+~~~
+? With a heavy hanging load there is a risk with this order. Which? ¦ Med en tung hängande last finns en risk med den här ordningen. Vilken?
+- None ¦ Ingen
++ The load drops a little during the 100 ms ¦ Lasten sjunker lite under de 100 ms
+= Drives for lifts build up torque first and release the brake afterwards. ¦ Omriktare för hissar bygger först upp moment och lossar bromsen sedan.
+## two-speeds-approach | Fast there, slow in ¦ Snabbt dit, långsamt in
+~~~st The table goes fast until `xNear` is on, then slowly, and stops at `xThere`. ¦ Bordet går fort tills `xNear` är på, sedan långsamt, och stannar vid `xThere`.
+@in xGo BOOL | go ¦ kör
+@in xNear BOOL | nearly there ¦ nästan framme
+@in xThere BOOL | there ¦ framme
+@out yRun BOOL | run ¦ gå
+@out yFast BOOL | high speed ¦ hög fart
+@sim rPos REAL
+@plant IF yRun THEN rPos := rPos + SEL(yFast, 0.2, 1.0); END_IF
+@plant xNear := rPos >= 80; xThere := rPos >= 100;
+@goal Fast at first ¦ Fort först :: xGo:=1 300ms yRun=1 yFast=1
+@goal Slow near the end ¦ Långsamt nära slutet :: xGo:=1 1.2s yRun=1 yFast=0
+@goal Stops within 1 mm ¦ Stannar inom 1 mm :: xGo:=1 4s yRun=0 rPos>=100 rPos<=101
+@goal Stands still without go ¦ Står still utan kör :: 1s yRun=0
+yRun := xGo;
+yFast := xGo;
+--- solution
+yRun := xGo AND NOT xThere;
+yFast := yRun AND NOT xNear;
+~~~
+? What happens if `xNear` breaks and is always 0? ¦ Vad händer om `xNear` går sönder och alltid är 0?
++ The table arrives at full speed and goes too far ¦ Bordet kommer i full fart och går för långt
+- It stops ¦ Det stannar
+= Choose an NC sensor so that the broken one means slow. ¦ Välj en NC-givare så att en trasig betyder långsamt.
+## motor-mission | Mission: the workshop lift ¦ Uppdrag: verkstadshissen
+~~~st Up and down with buttons that are held in. End positions stop. Change of direction needs at least 1 s of standstill. An overload `xOverload` blocks up but allows down. ¦ Upp och ner med knappar som hålls inne. Ändlägen stoppar. Byte av riktning kräver minst 1 s stillastående. Överlast `xOverload` spärrar upp men tillåter ner.
+@in xUp BOOL | up ¦ upp
+@in xDown BOOL | down ¦ ner
+@in xTop BOOL | top position ¦ övre läge
+@in xBottom BOOL | bottom position ¦ nedre läge
+@in xOverload BOOL | overload ¦ överlast
+@out yUp BOOL | contactor up ¦ kontaktor upp
+@out yDown BOOL | contactor down ¦ kontaktor ner
+@goal Goes up and stops at the top ¦ Går upp och stannar i toppen :: xUp:=1 500ms yUp=1 xTop:=1 20ms yUp=0
+@goal Never both ¦ Aldrig båda :: never:yUp&yDown xUp:=1 500ms xDown:=1 500ms xUp:=0 2s xUp:=1 1s
+@goal One second between the directions ¦ En sekund mellan riktningarna :: xUp:=1 500ms xUp:=0 20ms xDown:=1 800ms yDown=0 300ms yDown=1
+@goal Overload: not up, but down ¦ Överlast: inte upp, men ner :: xOverload:=1 xUp:=1 200ms yUp=0 xUp:=0 xDown:=1 1.2s yDown=1
+@goal Stops at the bottom ¦ Stannar i botten :: xDown:=1 200ms yDown=1 xBottom:=1 20ms yDown=0
+yUp := xUp AND NOT xTop;
+yDown := xDown AND NOT xBottom;
+--- solution
+VAR
+  fbWasUp, fbWasDown : TOF;
+END_VAR
+yUp := xUp AND NOT xDown AND NOT xTop AND NOT xOverload AND NOT fbWasDown.Q;
+yDown := xDown AND NOT xUp AND NOT xBottom AND NOT fbWasUp.Q;
+fbWasUp(IN := yUp, PT := T#1s);
+fbWasDown(IN := yDown, PT := T#1s);
+~~~
+? Why is down allowed with overload? ¦ Varför är ner tillåtet vid överlast?
+- To be kind ¦ För att vara snäll
++ It is the way out of the problem ¦ Det är vägen ut ur problemet
+= Always leave a safe way back. ¦ Lämna alltid en säker väg tillbaka.

@@ -1,0 +1,182 @@
++++ Electricity from the beginning ¦ El från början
+## voltage-and-current | Voltage and current ¦ Spänning och ström
+Think of water in a hose. **Voltage** (U, volt) is the pressure. **Current** (I, ampere) is how much flows. **Resistance** (R, ohm) is how narrow the hose is. ¦ Tänk på vatten i en slang. **Spänning** (U, volt) är trycket. **Ström** (I, ampere) är hur mycket som flödar. **Resistans** (R, ohm) är hur trång slangen är.
+Without a closed circuit nothing flows, however high the pressure is. ¦ Utan en sluten krets flödar ingenting, hur högt trycket än är.
+~~~sort Voltage | Current | Resistance ¦ Spänning | Ström | Resistans
+Measured in ampere ¦ Mäts i ampere = 2
+The pressure ¦ Trycket = 1
+Measured in ohm ¦ Mäts i ohm = 3
+24 V between two terminals ¦ 24 V mellan två plintar = 1
+~~~
+? A battery lies on a table with nothing connected. What does it have? ¦ Ett batteri ligger på ett bord utan något inkopplat. Vad har det?
++ Voltage but no current ¦ Spänning men ingen ström
+- Current but no voltage ¦ Ström men ingen spänning
+= The pressure is there, but there is no way for the current. ¦ Trycket finns, men det finns ingen väg för strömmen.
+## ohms-law | Ohm's law ¦ Ohms lag
+`U = R × I`. Know two and you can work out the third: `I = U / R` and `R = U / I`. ¦ `U = R × I`. Kan du två räknar du ut den tredje: `I = U / R` och `R = U / I`.
+~~~calc
+A relay coil of 480 Ω on 24 V. Current? ¦ En reläspole på 480 Ω vid 24 V. Ström? = 0.05 ± 0.001 A
+24 V gives 0.5 A through a lamp. Resistance? ¦ 24 V ger 0,5 A genom en lampa. Resistans? = 48 ± 0.1 Ω
+0.02 A through 250 Ω. Voltage? ¦ 0,02 A genom 250 Ω. Spänning? = 5 ± 0.01 V
+~~~
+~~~drill ohm
+~~~
+? The resistance is doubled and the voltage is the same. What happens to the current? ¦ Resistansen fördubblas och spänningen är densamma. Vad händer med strömmen?
+- It doubles ¦ Den fördubblas
++ It is halved ¦ Den halveras
+= I = U / R. A narrower hose lets less through. ¦ I = U / R. En trängre slang släpper igenom mindre.
+## electric-power | Power and energy ¦ Effekt och energi
+**Power** `P = U × I` is measured in watts and tells how much is used right now. **Energy** is power times time, and is measured in kilowatt hours. That is what you pay for. ¦ **Effekt** `P = U × I` mäts i watt och berättar hur mycket som används just nu. **Energi** är effekt gånger tid och mäts i kilowattimmar. Det är den du betalar för.
+~~~calc
+A valve coil takes 0.2 A at 24 V. Power? ¦ En ventilspole drar 0,2 A vid 24 V. Effekt? = 4.8 ± 0.01 W
+A 2 kW heater runs for 6 hours. Energy? ¦ Ett värmeelement på 2 kW går i 6 timmar. Energi? = 12 ± 0.01 kWh
+A 60 W cabinet fan runs all year (8760 h). Energy? ¦ En skåpfläkt på 60 W går hela året (8760 h). Energi? = 525.6 ± 1 kWh
+~~~
+? Which costs most to run? ¦ Vad kostar mest att köra?
+- 3000 W for 1 minute ¦ 3000 W i 1 minut
++ 100 W for 24 hours ¦ 100 W i 24 timmar
+= 0.05 kWh against 2.4 kWh. Small things that never stop are easily forgotten. ¦ 0,05 kWh mot 2,4 kWh. Små saker som aldrig stannar glöms lätt bort.
+## series-and-parallel | Series and parallel ¦ Serie och parallell
+In **series** the parts share the voltage and the same current goes through all. In **parallel** all get the full voltage and the currents are added. ¦ I **serie** delar delarna på spänningen och samma ström går genom alla. I **parallell** får alla hela spänningen och strömmarna läggs ihop.
+~~~calc
+Three resistors of 100 Ω in series. Total? ¦ Tre motstånd på 100 Ω i serie. Totalt? = 300 ± 0.1 Ω
+Two resistors of 100 Ω in parallel. Total? ¦ Två motstånd på 100 Ω parallellt. Totalt? = 50 ± 0.1 Ω
+Five valves of 0.2 A each in parallel. Total current? ¦ Fem ventiler på 0,2 A var, parallellt. Total ström? = 1 ± 0.01 A
+~~~
+? How are the lamps in a room connected? ¦ Hur är lamporna i ett rum kopplade?
++ In parallel, so that one can break without the others going out ¦ Parallellt, så att en kan gå sönder utan att de andra slocknar
+- In series ¦ I serie
+= Valves and lamps in a machine are also connected in parallel. ¦ Ventiler och lampor i en maskin kopplas också parallellt.
+## ac-and-dc | Alternating and direct current ¦ Växelström och likström
+**DC** always goes the same way, like in a battery. **AC** changes direction, in Europe 50 times a second (50 Hz). The grid is AC because the voltage is easily changed with a transformer. Electronics and control want DC. ¦ **DC** (likström) går alltid åt samma håll, som i ett batteri. **AC** (växelström) byter riktning, i Europa med 50 perioder i sekunden (50 Hz). Elnätet har AC eftersom spänningen är lätt att ändra med en transformator. Elektronik och styrning vill ha DC.
+~~~sort AC | DC
+Wall socket ¦ Vägguttag = 1
+Car battery ¦ Bilbatteri = 2
+Three-phase motor on the grid ¦ Trefasmotor på elnätet = 1
+Control circuit with 24 V in a cabinet ¦ Styrkrets med 24 V i ett skåp = 2
+~~~
+? What turns AC into 24 V DC in a cabinet? ¦ Vad gör om AC till 24 V DC i ett skåp?
+- A contactor ¦ En kontaktor
++ A power supply ¦ Ett nätaggregat
+= It is one of the first things you check when the whole machine is dead. ¦ Det är något av det första du kontrollerar när hela maskinen är död.
+## three-phase | What is three-phase? ¦ Vad är trefas?
+Industry gets three live conductors, L1, L2 and L3, that swing one after the other. Between one of them and neutral there is **230 V**, between two of them **400 V**. ¦ Industrin får tre fasledare, L1, L2 och L3, som svänger en efter en. Mellan en av dem och nollan är det **230 V**, mellan två av dem **400 V**.
+~~~calc
+230 multiplied by the square root of 3 (1.732) ¦ 230 multiplicerat med roten ur 3 (1,732) = 398 ± 2 V
+~~~
+~~~sort 230 V | 400 V | 0 V
+L1 to N ¦ L1 till N = 1
+L1 to L2 ¦ L1 till L2 = 2
+L3 to PE ¦ L3 till PE = 1
+N to PE, in a healthy system ¦ N till PE, i ett helt system = 3
+~~~
+? Why do motors like three phases? ¦ Varför gillar motorer tre faser?
++ The phases make a rotating magnetic field that pulls the motor round ¦ Faserna skapar ett roterande magnetfält som drar motorn runt
+- They become quieter to carry ¦ De blir lättare att bära
+= Change places on two phases and the field, and the motor, turns the other way. ¦ Byt plats på två faser så snurrar fältet, och motorn, åt andra hållet.
+## why-24-volts | Why 24 volts? ¦ Varför 24 volt?
+24 V DC is used for buttons, sensors and valves all over the world. It is low enough not to give a dangerous shock in ordinary dry surroundings, and high enough to manage long cables. It must come from a power supply with safe separation from the grid (**SELV** or **PELV**). ¦ 24 V DC används till knappar, givare och ventiler över hela världen. Det är så lågt att det normalt inte ger farlig stöt i torr miljö, och så högt att det klarar långa kablar. Det ska komma från ett nätaggregat med säker separation från elnätet (**SELV** eller **PELV**).
+~~~sort True | False ¦ Sant | Falskt
+24 V can start a fire if a cable is short-circuited ¦ 24 V kan starta en brand om en kabel kortsluts = 1
+24 V can never hurt anyone ¦ 24 V kan aldrig skada någon = 2
+A 24 V valve can move a cylinder that crushes a hand ¦ En 24 V-ventil kan styra en cylinder som krossar en hand = 1
+~~~
+? What is the greatest danger of the 24 V circuit in a machine? ¦ Vad är den största faran med 24 V-kretsen i en maskin?
+- The shock ¦ Stöten
++ What it can set in motion ¦ Det den kan sätta i rörelse
+= Low voltage controls high forces. ¦ Låg spänning styr stora krafter.
++++ Work safely with electricity ¦ Arbeta säkert med el
+## electric-shock | What current does to the body ¦ Vad ström gör med kroppen
+It is the **current** through the body that hurts. Already around 10 mA of AC can make the hand cramp so that you cannot let go. Around 30 mA for a longer time can be fatal. ¦ Det är **strömmen** genom kroppen som skadar. Redan omkring 10 mA växelström kan få handen att krampa så att du inte kan släppa. Omkring 30 mA under en längre tid kan vara dödligt.
+~~~calc
+230 V over a body of 1500 Ω. Current? ¦ 230 V över en kropp på 1500 Ω. Ström? = 153 ± 2 mA
+How many times more than 30 mA is that? ¦ Hur många gånger mer än 30 mA är det? = 5.1 ± 0.2 {{times¦gånger}}
+~~~
+~~~order Someone is stuck to a live cable. ¦ Någon sitter fast i en strömförande kabel.
+Do not touch the person ¦ Rör inte personen
+Switch off the power ¦ Bryt strömmen
+Call 112 ¦ Ring 112
+Check breathing and start CPR if needed ¦ Kontrollera andningen och börja med HLR om det behövs
+~~~
+? Someone got a shock but feels fine. What now? ¦ Någon fick en stöt men känner sig bra. Vad nu?
+- Back to work ¦ Tillbaka till jobbet
++ Contact health care, since the heart can be affected later, and report it ¦ Kontakta vården, eftersom hjärtat kan påverkas senare, och rapportera
+= In Sweden you call 1177 for advice, and 112 in an emergency. ¦ I Sverige ringer du 1177 för råd och 112 i en nödsituation.
+## who-may-do-electrical-work | Who may do electrical work? ¦ Vem får göra elarbete?
+In Sweden electrical installation work may only be done by an electrical installation company with an authorised electrician responsible, or by someone in its self-monitoring programme. Other countries have similar rules. Practising with 24 V from a finished power supply is something everybody can do. ¦ I Sverige får elinstallationsarbete bara utföras av ett elinstallationsföretag med en auktoriserad elinstallatör, eller av någon som ingår i företagets egenkontrollprogram. Andra länder har liknande regler. Att öva med 24 V från ett färdigt nätaggregat kan alla göra.
+~~~sort Anyone may practise | Only authorised ¦ Alla får öva | Bara behöriga
+Connect a 24 V sensor to a training kit ¦ Koppla en 24 V-givare till ett övningskit = 1
+Connect a 400 V motor permanently ¦ Koppla in en 400 V-motor fast = 2
+Run a simulator ¦ Köra en simulator = 1
+Install a new fixed socket ¦ Montera ett nytt fast uttag = 2
+~~~
+? You know how to do it but have no authorisation. What do you do? ¦ Du kan göra det men saknar behörighet. Vad gör du?
++ Leave it to someone who is authorised ¦ Överlåter det till någon som är behörig
+- Do it at night ¦ Gör det på natten
+= The rules protect the person who touches the machine in ten years. ¦ Reglerna skyddar den som rör maskinen om tio år.
+## five-safety-steps | Dead, and proven dead ¦ Spänningslöst, och bevisat
+Before work on an electrical installation: ¦ Före arbete på en elanläggning:
+~~~order The order that saves lives. ¦ Ordningen som räddar liv.
+Disconnect completely ¦ Frånskilj helt
+Lock so that nobody can switch it on again ¦ Lås så att ingen kan slå på igen
+Check that the tester works ¦ Kontrollera att spänningsprovaren fungerar
+Prove that every conductor is dead ¦ Bevisa att varje ledare är spänningslös
+Check the tester again ¦ Kontrollera provaren igen
+Earth and cover nearby live parts where needed ¦ Jorda och täck över spänningsförande delar intill där det behövs
+~~~
+? Why is the tester checked both before and after? ¦ Varför kontrolleras provaren både före och efter?
+- For the paperwork ¦ För pappren
++ A broken tester shows the same as a dead conductor ¦ En trasig provare visar samma sak som en spänningslös ledare
+= Zero is only good news from an instrument you know works. ¦ Noll är en god nyhet bara från ett instrument som du vet fungerar.
+> Your own padlock, your own key in your own pocket, and a sign with your name. Nobody else may take it away. ¦ Ditt eget hänglås, din egen nyckel i din egen ficka och en skylt med ditt namn. Ingen annan får ta bort det.
+## stored-energy | The energy that remains ¦ Energin som är kvar
+Even when the power is off there may be danger left: capacitors in a drive (often wait at least five minutes, read the label), compressed air in a cylinder, a lifted load, a hot surface, a spring. ¦ Även när strömmen är av kan det finnas fara kvar: kondensatorer i en frekvensomriktare (vänta ofta minst fem minuter, läs dekalen), tryckluft i en cylinder, en lyft last, en het yta, en fjäder.
+~~~sort Electrical | Air | Gravity | Heat ¦ El | Luft | Tyngd | Värme
+A raised lifting table ¦ Ett upplyft lyftbord = 3
+Drive that was switched off one minute ago ¦ Omriktare som slogs av för en minut sedan = 1
+A hose between the valve and the cylinder ¦ Slangen mellan ventilen och cylindern = 2
+A sealing jaw at 180 °C ¦ En svetsback på 180 °C = 4
+~~~
+? A lifting table stands half-way up, and you must work under it. What do you do? ¦ Ett lyftbord står halvvägs upp och du måste arbeta under det. Vad gör du?
+- Switch off the power and work fast ¦ Bryter strömmen och jobbar snabbt
++ Lower it, or block it mechanically with something made for it ¦ Sänker det, eller blockerar det mekaniskt med något som är gjort för det
+= Hydraulics leak. Steel does not. ¦ Hydraulik läcker. Det gör inte stål.
+## multimeter | The multimeter ¦ Multimetern
+| Measure | How | ¦ | Mät | Hur |
+| Voltage | in parallel, with the power **on** | ¦ | Spänning | parallellt, med strömmen **på** |
+| Current | in series, or with a clamp around one conductor | ¦ | Ström | i serie, eller med tång runt en ledare |
+| Resistance and buzzer | with the power **off** | ¦ | Resistans och summer | med strömmen **av** |
+~~~sort Power on | Power off ¦ Ström på | Ström av
+Is there 24 V at the sensor? ¦ Finns det 24 V vid givaren? = 1
+Is the cable broken? Use the buzzer ¦ Är kabeln av? Använd summern = 2
+What is the coil's resistance? ¦ Vilken resistans har spolen? = 2
+Has the fuse let the voltage through? ¦ Har säkringen släppt igenom spänningen? = 1
+~~~
+? You measure voltage with the test lead in the socket marked A. What happens? ¦ Du mäter spänning med mätsladden i uttaget märkt A. Vad händer?
++ The meter short-circuits, and at best the fuse blows ¦ Mätaren kortsluter, och i bästa fall löser säkringen
+- You get the right value ¦ Du får rätt värde
+= The current input has almost no resistance. Always put the lead back in V. ¦ Strömingången har nästan ingen resistans. Flytta alltid tillbaka sladden till V.
+## fuses-and-breakers | Fuses and breakers ¦ Säkringar och brytare
+| Part | Protects against | ¦ | Del | Skyddar mot |
+| Miniature circuit breaker | overload and short circuit in the **cable** | ¦ | Dvärgbrytare | överlast och kortslutning i **kabeln** |
+| Motor protection | too high current in the **motor** for too long | ¦ | Motorskydd | för hög ström i **motorn** för länge |
+| Residual current device, 30 mA | current that takes the way through a **person** | ¦ | Jordfelsbrytare, 30 mA | ström som tar vägen genom en **människa** |
+~~~sort Circuit breaker | Motor protection | RCD ¦ Dvärgbrytare | Motorskydd | Jordfelsbrytare
+A conveyor jams and the motor draws 40 percent too much ¦ Ett band kärvar och motorn drar 40 procent för mycket = 2
+A cable is crushed and two conductors meet ¦ En kabel kläms och två ledare möts = 1
+Someone touches a housing that has become live ¦ Någon rör ett hölje som har blivit strömförande = 3
+~~~
+? The breaker trips again as soon as you reset it. What do you do? ¦ Brytaren löser igen så fort du återställer den. Vad gör du?
+- Put in a larger one ¦ Sätter i en större
++ Look for the short circuit ¦ Letar efter kortslutningen
+= A larger one lets the cable become the fuse. That is how fires start. ¦ En större gör att kabeln blir säkring. Så börjar bränder.
+## protective-earth | The yellow and green wire ¦ Den gulgröna ledaren
+**Protective earth**, PE, connects every metal housing to earth. If a live wire comes loose and touches the housing the current goes that way instead of through you, and the breaker trips. ¦ **Skyddsjord**, PE, förbinder varje metallhölje med jord. Om en strömförande ledare lossnar och når höljet går strömmen den vägen i stället för genom dig, och brytaren löser.
+~~~fill Which colour? ¦ Vilken färg?
+Protective earth ¦ Skyddsjord = {{yellow and green|yellow-green|green and yellow|yellow green|green-yellow|green yellow¦gulgrön|gul och grön|grön och gul|grön-gul|gul-grön|gul grön}}
+Neutral, N, in new installations ¦ Neutral, N, i nya installationer = {{blue|light blue¦blå|ljusblå}}
+~~~
+? A yellow and green wire is left over and you need one more for a signal. May you use it? ¦ En gulgrön ledare är över och du behöver en till för en signal. Får du använda den?
++ No, never ¦ Nej, aldrig
+- Yes, if you mark it ¦ Ja, om du märker den
+= Everybody trusts that colour with their life. ¦ Alla litar på den färgen med sitt liv.

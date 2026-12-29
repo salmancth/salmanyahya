@@ -1,0 +1,441 @@
++++ Reusable modules ¦ Återanvändbara moduler
+## module-thinking | Think in modules ¦ Tänk i moduler
+A machine is built of the same parts again and again: motors, valves, sensors. Write each part **once**, test it well, and put it together. ¦ En maskin byggs av samma delar gång på gång: motorer, ventiler, givare. Skriv varje del **en gång**, testa den noga och sätt ihop.
+~~~sort Module | Sequence | Neither ¦ Modul | Sekvens | Ingetdera
+Runs a valve and watches its sensors ¦ Kör en ventil och bevakar dess givare = 1
+Decides when the valve should open ¦ Bestämmer när ventilen ska öppna = 2
+Counts running hours for a pump ¦ Räknar drifttimmar för en pump = 1
+The colour of the cabinet ¦ Skåpets färg = 3
+~~~
+? What must a module never know? ¦ Vad ska en modul aldrig känna till?
+- Its own fault ¦ Sitt eget fel
++ Which machine it sits in ¦ Vilken maskin den sitter i
+= That is what makes it reusable. ¦ Det är det som gör den återanvändbar.
+## valve-module | A valve that watches itself ¦ En ventil som vaktar sig själv
+~~~st `FB_Valve` opens on `xOpen`. If `xIsOpen` has not arrived within `tMax`, or if the closed sensor has not returned, `xFault` comes and stays until `xReset`. ¦ `FB_Valve` öppnar på `xOpen`. Om `xIsOpen` inte kommit inom `tMax`, eller givaren för stängd inte kommit tillbaka, kommer `xFault` och står kvar till `xReset`.
+@in xOpen BOOL | order to open ¦ order att öppna
+@in xIsOpen BOOL | sensor open ¦ givare öppen
+@in xIsClosed BOOL 1 | sensor closed ¦ givare stängd
+@in xReset BOOL | reset ¦ återställ
+@out yValve BOOL | valve ¦ ventil
+@out xFault BOOL | fault ¦ fel
+@goal Opens without a fault ¦ Öppnar utan fel :: xOpen:=1 200ms xIsClosed:=0 200ms xIsOpen:=1 1s yValve=1 xFault=0
+@goal Does not open: fault, and the output off ¦ Öppnar inte: fel, och utgången av :: xOpen:=1 1.2s xFault=1 yValve=0
+@goal Does not close: fault ¦ Stänger inte: fel :: xOpen:=1 xIsClosed:=0 xIsOpen:=1 500ms xOpen:=0 1.2s xFault=1
+@goal Stays until reset ¦ Står kvar till återställning :: xOpen:=1 1.2s xOpen:=0 500ms xFault=1 xReset:=1 20ms xFault=0
+FUNCTION_BLOCK FB_Valve
+VAR_INPUT
+  xOpen, xIsOpen, xIsClosed, xReset : BOOL;
+  tMax : TIME := T#1s;
+END_VAR
+VAR_OUTPUT
+  yValve, xFault : BOOL;
+END_VAR
+VAR
+  fbLate : TON;
+END_VAR
+yValve := xOpen;
+END_FUNCTION_BLOCK
+
+VAR fbV1 : FB_Valve; END_VAR
+fbV1(xOpen := xOpen, xIsOpen := xIsOpen, xIsClosed := xIsClosed, xReset := xReset,
+     yValve => yValve, xFault => xFault);
+--- solution
+FUNCTION_BLOCK FB_Valve
+VAR_INPUT
+  xOpen, xIsOpen, xIsClosed, xReset : BOOL;
+  tMax : TIME := T#1s;
+END_VAR
+VAR_OUTPUT
+  yValve, xFault : BOOL;
+END_VAR
+VAR
+  fbLate : TON;
+END_VAR
+IF xReset THEN xFault := FALSE; END_IF
+yValve := xOpen AND NOT xFault;
+fbLate(IN := NOT xFault AND ((yValve AND NOT xIsOpen) OR (NOT yValve AND NOT xIsClosed)), PT := tMax);
+IF fbLate.Q THEN
+  xFault := TRUE;
+  yValve := FALSE;
+END_IF
+END_FUNCTION_BLOCK
+
+VAR fbV1 : FB_Valve; END_VAR
+fbV1(xOpen := xOpen, xIsOpen := xIsOpen, xIsClosed := xIsClosed, xReset := xReset,
+     yValve => yValve, xFault => xFault);
+~~~
+? The sequence uses 30 such valves. What is gained? ¦ Sekvensen använder 30 sådana ventiler. Vad vinner man?
++ All 30 have monitoring, and the sequence has none of that code ¦ Alla 30 har bevakning, och sekvensen har ingen av den koden
+- The machine goes faster ¦ Maskinen går fortare
+= The sequence only says what should happen. ¦ Sekvensen säger bara vad som ska hända.
+## motor-module | A complete motor block ¦ Ett komplett motorblock
+~~~st Add to the block: running time in seconds, and a fault if the feedback `xRunFb` has not come within 500 ms. ¦ Lägg till i blocket: gångtid i sekunder, och fel om återkopplingen `xRunFb` inte kommit inom 500 ms.
+@in xCmd BOOL | order ¦ order
+@in xRunFb BOOL | feedback from the contactor ¦ återkoppling från kontaktorn
+@in xReset BOOL | reset ¦ återställ
+@out yMotor BOOL | contactor ¦ kontaktor
+@out xFault BOOL | fault ¦ fel
+@out nSeconds DINT | running time ¦ gångtid
+@goal Runs and counts time ¦ Går och räknar tid :: xCmd:=1 100ms xRunFb:=1 5.2s yMotor=1 xFault=0 nSeconds>=4 nSeconds<=5
+@goal No feedback: fault ¦ Ingen återkoppling: fel :: xCmd:=1 600ms xFault=1 yMotor=0
+@goal The feedback disappears during operation ¦ Återkopplingen försvinner under drift :: xCmd:=1 100ms xRunFb:=1 1s xRunFb:=0 600ms xFault=1
+@goal The time is kept after a stop ¦ Tiden finns kvar efter stopp :: xCmd:=1 xRunFb:=1 3.2s xCmd:=0 xRunFb:=0 1s nSeconds=3
+VAR
+  fbNoFb : TON;
+  fbSec : TON;
+END_VAR
+yMotor := xCmd;
+--- solution
+VAR
+  fbNoFb : TON;
+  fbSec : TON;
+  nMs : DINT;
+END_VAR
+IF xReset THEN xFault := FALSE; END_IF
+yMotor := xCmd AND NOT xFault;
+fbNoFb(IN := yMotor AND NOT xRunFb, PT := T#500ms);
+IF fbNoFb.Q THEN
+  xFault := TRUE;
+  yMotor := FALSE;
+END_IF
+IF yMotor THEN
+  nMs := nMs + 10;
+  nSeconds := nMs / 1000;
+END_IF
+~~~
+? How large can a DINT of milliseconds be? About... ¦ Hur stor kan en DINT med millisekunder bli? Ungefär...
+- 24 hours ¦ 24 timmar
++ 24 days ¦ 24 dygn
+- 24 years ¦ 24 år
+= 2 147 483 647 ms is 24.8 days. Then it becomes negative. In a real block, count whole seconds instead. ¦ 2 147 483 647 ms är 24,8 dygn. Sedan blir den negativ. Räkna hela sekunder i ett riktigt block.
+## interface-design | A good interface ¦ Ett bra gränssnitt
+~~~sort Input | Output | Inside ¦ Ingång | Utgång | Inuti
+Order to start ¦ Order om start = 1
+Fault code ¦ Felkod = 2
+Longest allowed time ¦ Längsta tillåtna tid = 1
+Internal timer ¦ Intern timer = 3
+Ready ¦ Klar = 2
+~~~
+A common pattern: `xExecute` in, and `xBusy`, `xDone`, `xError`, `nErrorId` out. Libraries that follow PLCopen look like this. ¦ Ett vanligt mönster: `xExecute` in, och `xBusy`, `xDone`, `xError`, `nErrorId` ut. Bibliotek som följer PLCopen ser ut så.
+~~~st Write the pattern for a job that takes 1 s. `xBusy` while it works, then `xDone` until `xExecute` goes away. ¦ Skriv mönstret för ett jobb som tar 1 s. `xBusy` medan det arbetar, sedan `xDone` tills `xExecute` försvinner.
+@in xExecute BOOL | do it ¦ utför
+@out xBusy BOOL | working ¦ arbetar
+@out xDone BOOL | finished ¦ klar
+@goal Busy, then done ¦ Upptagen, sedan klar :: xExecute:=1 500ms xBusy=1 xDone=0 600ms xBusy=0 xDone=1
+@goal Goes away with the order ¦ Försvinner med ordern :: xExecute:=1 1.2s xExecute:=0 20ms xDone=0 xBusy=0
+@goal Never both ¦ Aldrig båda :: never:xBusy&xDone xExecute:=1 2s
+xBusy := xExecute;
+--- solution
+VAR
+  fbJob : TON;
+END_VAR
+fbJob(IN := xExecute, PT := T#1s);
+xDone := fbJob.Q;
+xBusy := xExecute AND NOT xDone;
+~~~
+? Why the same pattern for all blocks? ¦ Varför samma mönster för alla block?
++ Once you know one you can use all ¦ Kan du ett kan du använda alla
+- It looks tidy ¦ Det ser prydligt ut
+= Predictable is a high grade in automation. ¦ Förutsägbart är ett högt betyg inom automation.
+## mode-structure | One boss for the modes ¦ En chef för lägena
+~~~st One place decides: `eMode` 0 = stop, 1 = manual, 2 = auto. A fault always gives stop. From stop you must choose again (new edge). ¦ Ett ställe bestämmer: `eMode` 0 = stopp, 1 = manuellt, 2 = auto. Fel ger alltid stopp. Från stopp måste man välja igen (ny flank).
+@in xWantAuto BOOL | button auto ¦ knapp auto
+@in xWantManual BOOL | button manual ¦ knapp manuellt
+@in xFault BOOL | fault ¦ fel
+@out eMode INT | mode ¦ läge
+@goal Auto and manual ¦ Auto och manuellt :: xWantAuto:=1 20ms xWantAuto:=0 50ms eMode=2 xWantManual:=1 20ms eMode=1
+@goal Fault gives stop ¦ Fel ger stopp :: xWantAuto:=1 20ms xWantAuto:=0 xFault:=1 20ms eMode=0
+@goal Stays in stop when the fault is gone ¦ Stannar i stopp när felet är borta :: xWantAuto:=1 20ms xWantAuto:=0 xFault:=1 20ms xFault:=0 1s eMode=0
+@goal A held button does not start after a fault ¦ En intryckt knapp startar inte efter ett fel :: xWantAuto:=1 20ms xFault:=1 20ms xFault:=0 1s eMode=0
+IF xWantAuto THEN eMode := 2; END_IF
+IF xWantManual THEN eMode := 1; END_IF
+IF xFault THEN eMode := 0; END_IF
+--- solution
+VAR
+  fbA, fbM : R_TRIG;
+END_VAR
+fbA(CLK := xWantAuto);
+fbM(CLK := xWantManual);
+IF fbA.Q THEN eMode := 2; END_IF
+IF fbM.Q THEN eMode := 1; END_IF
+IF xFault THEN eMode := 0; END_IF
+~~~
+? What often goes wrong when each module has its own mode? ¦ Vad går ofta fel när varje modul har sitt eget läge?
+- Nothing ¦ Inget
++ One part is in auto and another in manual without anyone noticing ¦ En del står i auto och en annan i manuellt utan att någon märker det
+= If it must be possible, show it clearly on the panel. ¦ Måste det vara möjligt ska det synas tydligt på panelen.
+## command-status-separate | Orders down, status up ¦ Order ner, status upp
+| Level | Sends down | Sends up | ¦ | Nivå | Skickar ner | Skickar upp |
+| Machine | auto, stop | finished, fault | ¦ | Maskin | auto, stopp | klar, fel |
+| Station | clamp, drill | in position | ¦ | Station | spänn, borra | i läge |
+| Module | valve on | sensor on | ¦ | Modul | ventil på | givare till |
+~~~order A fault on its way up ¦ Ett fel på väg upp
+The sensor does not come ¦ Givaren kommer inte
+The valve module gives a fault ¦ Ventilmodulen ger fel
+The station stops its sequence ¦ Stationen stoppar sin sekvens
+The machine goes to stop ¦ Maskinen går till stopp
+The panel shows which valve it is ¦ Panelen visar vilken ventil det är
+~~~
+? May station 1 write directly to a valve in station 2? ¦ Får station 1 skriva direkt till en ventil i station 2?
+- Yes, if it is quick ¦ Ja, om det går fort
++ No, it should ask station 2 ¦ Nej, den ska be station 2
+= Otherwise nobody knows who opened the valve. ¦ Annars vet ingen vem som öppnade ventilen.
+## parameters-and-limits | Settings with limits ¦ Inställningar med gränser
+~~~st The operator sets `rSet`. It should be limited to 20–80, and values outside should be **corrected in the field** so that the operator sees it. ¦ Operatören ställer `rSet`. Det ska begränsas till 20–80, och värden utanför ska **rättas i fältet** så att operatören ser det.
+@out rSet REAL 50 | setting from the panel ¦ inställning från panelen
+@out rUsed REAL | value in use ¦ värde som används
+@out xLimited BOOL | was limited ¦ begränsades
+@goal An ordinary value is left alone ¦ Ett vanligt värde lämnas i fred :: rSet:=65 20ms rSet=65 rUsed=65 xLimited=0
+@goal Too high becomes 80 ¦ För högt blir 80 :: rSet:=500 20ms rSet=80 rUsed=80 xLimited=1
+@goal Too low becomes 20 ¦ För lågt blir 20 :: rSet:=-5 20ms rSet=20 rUsed=20
+@goal The message stays for 2 s ¦ Meddelandet syns i 2 s :: rSet:=500 1.8s xLimited=1 500ms xLimited=0
+rUsed := rSet;
+--- solution
+VAR
+  fbShow : TOF;
+  xOut : BOOL;
+END_VAR
+xOut := rSet < 20.0 OR rSet > 80.0;
+rSet := LIMIT(20.0, rSet, 80.0);
+rUsed := rSet;
+fbShow(IN := xOut, PT := T#2s);
+xLimited := fbShow.Q;
+~~~
+? Where should limits be checked? ¦ Var ska gränser kontrolleras?
+- Only on the panel ¦ Bara på panelen
++ In the PLC, even if the panel checks too ¦ I PLC:n, även om panelen också kontrollerar
+= SCADA, recipes and other systems also write values. ¦ SCADA, recept och andra system skriver också värden.
+## fault-codes | Numbers that help ¦ Nummer som hjälper
+~~~py Write `text(code)`: 100s are the station, the rest is the fault. 203 → "Station 2: air pressure low". Unknown → "Station 2: unknown fault 99". ¦ Skriv `text(code)`: hundratalet är stationen, resten är felet. 203 → "Station 2: air pressure low". Okänt → "Station 2: unknown fault 99".
+FAULTS = {1: "motor protection tripped", 2: "guard open", 3: "air pressure low"}
+
+def text(code):
+    return str(code)
+
+print(text(203))
+--- check
+EQ('text(203)', 'Station 2: air pressure low')
+EQ('text(101)', 'Station 1: motor protection tripped')
+EQ('text(299)', 'Station 2: unknown fault 99')
+--- solution
+FAULTS = {1: "motor protection tripped", 2: "guard open", 3: "air pressure low"}
+
+def text(code):
+    station, fault = divmod(code, 100)
+    return f"Station {station}: {FAULTS.get(fault, f'unknown fault {fault}')}"
+
+print(text(203))
+~~~
+? What is a good fault text? ¦ Vad är en bra feltext?
+- "Error 203" ¦ "Fel 203"
++ "Station 2: air pressure low. Check valve V1 at the main door" ¦ "Station 2: lågt lufttryck. Kontrollera ventil V1 vid stora porten"
+= What, where, and what to do. ¦ Vad, var, och vad man ska göra.
+## naming-standard | Names that everyone follows ¦ Namn som alla följer
+| Prefix | Type | ¦ | Prefix | Typ |
+| x | BOOL | ¦ | x | BOOL |
+| n, i | integer | ¦ | n, i | heltal |
+| r | REAL | ¦ | r | REAL |
+| t | TIME | ¦ | t | TIME |
+| fb | instance of a block | ¦ | fb | instans av ett block |
+| st, a | structure, array | ¦ | st, a | struktur, array |
+~~~py Write `check(names)` that gives names not following the rule: a prefix from the list, then a capital letter. ¦ Skriv `check(names)` som ger de namn som inte följer regeln: ett prefix ur listan, sedan stor bokstav.
+import re
+
+def check(names):
+    return []
+
+print(check(["xStart", "motor", "rLevel", "X1"]))
+--- check
+EQ('check(["xStart", "motor", "rLevel", "X1"])', ['motor', 'X1'])
+EQ('check(["fbPump", "stTank", "tDelay", "aList", "nCount", "iIndex"])', [])
+EQ('check(["xstart", "Pump"])', ['xstart', 'Pump'])
+--- solution
+import re
+
+def check(names):
+    return [n for n in names if not re.match(r"(x|n|i|r|t|fb|st|a)[A-Z]", n)]
+
+print(check(["xStart", "motor", "rLevel", "X1"]))
+~~~
+? Does it matter which standard is chosen? ¦ Spelar det någon roll vilken standard man väljer?
++ Less than that everybody follows the same one ¦ Mindre än att alla följer samma
+- Yes, only one is correct ¦ Ja, bara en är rätt
+= Many companies have moved away from prefixes. Follow the project you are in. ¦ Många företag har lämnat prefixen. Följ projektet du är i.
+## recipe-handling | Recipes ¦ Recept
+~~~st Three recipes in an array. At `xLoad` recipe `nWanted` is copied to `stNow`, but only when the machine stands still. ¦ Tre recept i en array. Vid `xLoad` kopieras recept `nWanted` till `stNow`, men bara när maskinen står still.
+@in nWanted INT 1 | recipe wanted, 1–3 ¦ önskat recept, 1–3
+@in xLoad BOOL | load ¦ ladda
+@in xRunning BOOL | machine running ¦ maskinen går
+@out rTemp REAL | temperature in use ¦ temperatur som används
+@out nTime INT | time in use ¦ tid som används
+@out xRefused BOOL | refused ¦ nekat
+@goal Loads recipe 2 ¦ Laddar recept 2 :: nWanted:=2 xLoad:=1 20ms rTemp=180 nTime=45 xRefused=0
+@goal Not while it is running ¦ Inte medan den går :: nWanted:=2 xLoad:=1 20ms xLoad:=0 20ms xRunning:=1 nWanted:=3 xLoad:=1 20ms rTemp=180 xRefused=1
+@goal Not number 7 ¦ Inte nummer 7 :: nWanted:=7 xLoad:=1 20ms rTemp=0 xRefused=1
+TYPE ST_Recipe : STRUCT rTemp : REAL; nTime : INT; END_STRUCT END_TYPE
+VAR
+  aRecipes : ARRAY[1..3] OF ST_Recipe;
+  stNow : ST_Recipe;
+END_VAR
+aRecipes[1].rTemp := 150.0; aRecipes[1].nTime := 30;
+aRecipes[2].rTemp := 180.0; aRecipes[2].nTime := 45;
+aRecipes[3].rTemp := 210.0; aRecipes[3].nTime := 20;
+IF xLoad THEN
+  stNow := aRecipes[nWanted];
+END_IF
+rTemp := stNow.rTemp;
+nTime := stNow.nTime;
+--- solution
+TYPE ST_Recipe : STRUCT rTemp : REAL; nTime : INT; END_STRUCT END_TYPE
+VAR
+  aRecipes : ARRAY[1..3] OF ST_Recipe;
+  stNow : ST_Recipe;
+END_VAR
+aRecipes[1].rTemp := 150.0; aRecipes[1].nTime := 30;
+aRecipes[2].rTemp := 180.0; aRecipes[2].nTime := 45;
+aRecipes[3].rTemp := 210.0; aRecipes[3].nTime := 20;
+IF xLoad THEN
+  xRefused := xRunning OR nWanted < 1 OR nWanted > 3;
+  IF NOT xRefused THEN
+    stNow := aRecipes[nWanted];
+  END_IF
+END_IF
+rTemp := stNow.rTemp;
+nTime := stNow.nTime;
+~~~
+? Why copy to `stNow` instead of reading the list directly? ¦ Varför kopiera till `stNow` i stället för att läsa listan direkt?
+- It takes more memory ¦ Det tar mer minne
++ Someone can edit the recipe without disturbing the batch in progress ¦ Någon kan ändra receptet utan att störa pågående sats
+= Freeze the values when the batch begins. ¦ Frys värdena när satsen börjar.
+## station-sequence | A station with modules ¦ En station med moduler
+~~~st Write the station's sequence with the ready-made cylinder block: clamp out, drill out, drill in, clamp in. The cylinders are simulated and take 200 ms. ¦ Skriv stationens sekvens med det färdiga cylinderblocket: spännare ut, borr ut, borr in, spännare in. Cylindrarna är simulerade och tar 200 ms.
+@in xStart BOOL | start
+@out yClamp BOOL | clamp ¦ spännare
+@out yDrill BOOL | drill down ¦ borr ner
+@out nDone INT | finished parts ¦ färdiga detaljer
+@goal Clamps first ¦ Spänner först :: xStart:=1 20ms xStart:=0 100ms yClamp=1 yDrill=0
+@goal Then drills ¦ Borrar sedan :: xStart:=1 20ms xStart:=0 300ms yClamp=1 yDrill=1
+@goal The clamp holds until the drill is up ¦ Spännaren håller tills borren är uppe :: never:yDrill&!yClamp xStart:=1 20ms xStart:=0 2s
+@goal One finished part ¦ En färdig detalj :: xStart:=1 20ms xStart:=0 1.5s nDone=1 yClamp=0 yDrill=0
+FUNCTION_BLOCK FB_Cyl
+VAR_INPUT xOut : BOOL; END_VAR
+VAR_OUTPUT yValve, xIsOut, xIsIn : BOOL; END_VAR
+VAR fbO, fbI : TON; END_VAR
+yValve := xOut;
+fbO(IN := xOut, PT := T#200ms);
+fbI(IN := NOT xOut, PT := T#200ms);
+xIsOut := fbO.Q;
+xIsIn := fbI.Q;
+END_FUNCTION_BLOCK
+
+VAR
+  fbClamp, fbDrill : FB_Cyl;
+  nStep : INT;
+END_VAR
+CASE nStep OF
+  0:  IF xStart THEN nStep := 10; END_IF
+  10: IF fbClamp.xIsOut THEN nStep := 20; END_IF
+END_CASE
+fbClamp(xOut := nStep = 10, yValve => yClamp);
+fbDrill(xOut := nStep = 20, yValve => yDrill);
+--- solution
+FUNCTION_BLOCK FB_Cyl
+VAR_INPUT xOut : BOOL; END_VAR
+VAR_OUTPUT yValve, xIsOut, xIsIn : BOOL; END_VAR
+VAR fbO, fbI : TON; END_VAR
+yValve := xOut;
+fbO(IN := xOut, PT := T#200ms);
+fbI(IN := NOT xOut, PT := T#200ms);
+xIsOut := fbO.Q;
+xIsIn := fbI.Q;
+END_FUNCTION_BLOCK
+
+VAR
+  fbClamp, fbDrill : FB_Cyl;
+  nStep : INT;
+END_VAR
+CASE nStep OF
+  0:  IF xStart THEN nStep := 10; END_IF
+  10: IF fbClamp.xIsOut THEN nStep := 20; END_IF
+  20: IF fbDrill.xIsOut THEN nStep := 30; END_IF
+  30: IF fbDrill.xIsIn THEN nStep := 40; END_IF
+  40: IF fbClamp.xIsIn THEN nStep := 0; nDone := nDone + 1; END_IF
+END_CASE
+fbClamp(xOut := nStep >= 10 AND nStep < 40, yValve => yClamp);
+fbDrill(xOut := nStep = 20, yValve => yDrill);
+~~~
+? The simulation sits inside the block. What do you do before the real machine? ¦ Simuleringen sitter i blocket. Vad gör du inför den riktiga maskinen?
++ Swap the timers for real sensors; the sequence stays untouched ¦ Byter timrarna mot riktiga givare; sekvensen rörs inte
+- Rewrite everything ¦ Skriver om allt
+= That is the reward for the interface. ¦ Det är belöningen för gränssnittet.
+## test-a-block | Test a block properly ¦ Testa ett block ordentligt
+~~~sort Ordinary case | Edge | Fault ¦ Vanligt fall | Gränsfall | Fel
+Open and the sensor comes after 300 ms ¦ Öppna och givaren kommer efter 300 ms = 1
+The sensor comes exactly at the time limit ¦ Givaren kommer exakt vid tidsgränsen = 2
+Order removed in the middle of the movement ¦ Ordern tas bort mitt i rörelsen = 2
+The sensor never comes ¦ Givaren kommer aldrig = 3
+Both sensors on at the same time ¦ Båda givarna till samtidigt = 3
+~~~
+~~~st The test program found a fault: reset while the order remains gives a new fault only after `tMax`, but the output must also come back. Correct the block. ¦ Testprogrammet hittade ett fel: vid återställning med ordern kvar måste utgången komma tillbaka. Rätta blocket.
+@in xOpen BOOL | order
+@in xIsOpen BOOL | sensor ¦ givare
+@in xReset BOOL | reset ¦ återställ
+@out yValve BOOL | valve ¦ ventil
+@out xFault BOOL | fault ¦ fel
+@goal Fault after 1 s ¦ Fel efter 1 s :: xOpen:=1 1.1s xFault=1 yValve=0
+@goal Reset: tries again ¦ Återställ: försöker igen :: xOpen:=1 1.1s xReset:=1 20ms xReset:=0 200ms xFault=0 yValve=1
+@goal And succeeds if the sensor comes ¦ Och lyckas om givaren kommer :: xOpen:=1 1.1s xReset:=1 20ms xReset:=0 200ms xIsOpen:=1 3s xFault=0 yValve=1
+VAR
+  fbLate : TON;
+END_VAR
+IF xOpen AND NOT fbLate.Q THEN yValve := TRUE; END_IF
+fbLate(IN := xOpen AND NOT xIsOpen, PT := T#1s);
+IF fbLate.Q THEN xFault := TRUE; yValve := FALSE; END_IF
+IF xReset THEN xFault := FALSE; END_IF
+--- solution
+VAR
+  fbLate : TON;
+END_VAR
+IF xReset THEN xFault := FALSE; END_IF
+yValve := xOpen AND NOT xFault;
+fbLate(IN := yValve AND NOT xIsOpen, PT := T#1s);
+IF fbLate.Q THEN xFault := TRUE; yValve := FALSE; END_IF
+~~~
+? When are the tests for a block written? ¦ När skrivs testerna för ett block?
+- When somebody complains ¦ När någon klagar
++ Together with the block, and run again at every change ¦ Tillsammans med blocket, och körs igen vid varje ändring
+= On level 4 the computer does it by itself. ¦ På nivå 4 gör datorn det själv.
+## module-documentation | One page per block ¦ En sida per block
+~~~do Write a page for your motor block ¦ Skriv en sida för ditt motorblock
+- What it does, in two sentences ¦ Vad det gör, i två meningar
+- A table of inputs and outputs with units ¦ En tabell över ingångar och utgångar med enheter
+- The fault codes and what to do about them ¦ Felkoderna och vad man gör åt dem
+- An example that can be copied ¦ Ett exempel som går att kopiera
+- Version and what is new ¦ Version och vad som är nytt
+~~~
+~~~sort Belongs in the page | Belongs in the code ¦ Hör till sidan | Hör till koden
+Example of use ¦ Exempel på användning = 1
+Why this particular line looks strange ¦ Varför just den här raden ser konstig ut = 2
+Fault codes ¦ Felkoder = 1
+~~~
+? Who is the reader? ¦ Vem är läsaren?
++ A colleague who has never met you ¦ En kollega som aldrig har träffat dig
+- You, now ¦ Du, nu
+= Or you, in three years. That is the same person. ¦ Eller du, om tre år. Det är samma person.
+## module-mission | Mission: a small library ¦ Uppdrag: ett litet bibliotek
+~~~do Collect in a library ¦ Samla i ett bibliotek
+- `FB_Motor`, `FB_Valve`, `FB_Analog`, `FB_Blink`, `FC_Scale` ¦ `FB_Motor`, `FB_Valve`, `FB_Analog`, `FB_Blink`, `FC_Scale`
+- The same names for order, status and fault in all of them ¦ Samma namn för order, status och fel i alla
+- A test program for each ¦ Ett testprogram för varje
+- A version number and a list of changes ¦ Ett versionsnummer och en ändringslista
+~~~
+~~~sort 1.2.3 → 1.2.4 | → 1.3.0 | → 2.0.0
+A bug is corrected ¦ En bugg rättas = 1
+A new output that can be ignored ¦ En ny utgång som går att strunta i = 2
+An input is renamed ¦ En ingång byter namn = 3
+~~~
+? What does a new first number tell the user? ¦ Vad säger en ny första siffra till användaren?
+- That it is better ¦ Att det är bättre
++ That their code must be changed ¦ Att deras kod måste ändras
+= Then they choose when, instead of being surprised. ¦ Då väljer de när, i stället för att överraskas.

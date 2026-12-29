@@ -1,0 +1,209 @@
++++ Sensors that see and feel ¦ Givare som ser och känner
+## limit-switch | The limit switch ¦ Gränsläget
+The simplest sensor is a switch with a lever that something bumps into. It needs no supply of its own and is easy to understand, but it wears. ¦ Den enklaste givaren är en brytare med en arm som något stöter emot. Den behöver ingen egen matning och är lätt att förstå, men den slits.
+~~~sort Limit switch suits | Choose something else ¦ Gränsläge passar | Välj något annat
+A lift door that closes ten times an hour ¦ En hissdörr som stänger tio gånger i timmen = 1
+Count bottles, five every second ¦ Räkna flaskor, fem varje sekund = 2
+Find a soap bubble ¦ Känna av en såpbubbla = 2
+The end position of a heavy gate ¦ Ändläget på en tung grind = 1
+~~~
+? A limit switch is rated for 10 million operations and is hit 20 times a minute, day and night. How long does it last? ¦ Ett gränsläge klarar 10 miljoner slag och träffas 20 gånger i minuten dygnet runt. Hur länge räcker det?
++ About a year ¦ Ungefär ett år
+- About 50 years ¦ Ungefär 50 år
+= 20 × 60 × 24 × 365 is about 10.5 million a year. ¦ 20 × 60 × 24 × 365 är omkring 10,5 miljoner om året.
+## inductive-sensor | Inductive: feels metal ¦ Induktiv: känner metall
+An **inductive** sensor feels metal at a few millimetres without touching. Dirt, oil and water do not matter much. The range on the label is for steel. Aluminium and copper have to come closer. ¦ En **induktiv** givare känner metall på några millimeters håll utan att röra. Smuts, olja och vatten spelar liten roll. Avståndet på etiketten gäller stål. Aluminium och koppar måste komma närmare.
+~~~sort Senses | Does not sense ¦ Känner | Känner inte
+Steel bracket ¦ Stålfäste = 1
+Cardboard box ¦ Kartong = 2
+Aluminium profile, close ¦ Aluminiumprofil, nära = 1
+Glass bottle ¦ Glasflaska = 2
+~~~
+~~~calc
+Range 8 mm for steel. For aluminium the factor is 0.4. Range? ¦ Avkänning 8 mm för stål. För aluminium är faktorn 0,4. Avstånd? = 3.2 ± 0.05 mm
+~~~
+? The sensor is always on, also without a part. What do you check first? ¦ Givaren är alltid på, även utan detalj. Vad kontrollerar du först?
+- The program ¦ Programmet
++ If there are metal chips on it, or if it is mounted too close to metal ¦ Om det sitter metallspån på den, eller om den är monterad för nära metall
+= Look before you measure. ¦ Titta innan du mäter.
+## capacitive-sensor | Capacitive: feels almost everything ¦ Kapacitiv: känner nästan allt
+A **capacitive** sensor feels plastic, wood, grain and liquids, even through the wall of a plastic tank. The sensitivity is set with a small screw or a button. ¦ En **kapacitiv** givare känner plast, trä, spannmål och vätskor, även genom väggen på en plasttank. Känsligheten ställs med en liten skruv eller en knapp.
+~~~sort Inductive | Capacitive ¦ Induktiv | Kapacitiv
+Steel pin in a fixture ¦ Stålpinne i en fixtur = 1
+Level of water through a plastic wall ¦ Vattennivå genom en plastvägg = 2
+Grain in a silo ¦ Spannmål i en silo = 2
+Tooth on a gear wheel ¦ Kugg på ett kugghjul = 1
+~~~
+? The sensor on the tank works in winter but not in summer. What may be the cause? ¦ Givaren på tanken fungerar på vintern men inte på sommaren. Vad kan orsaken vara?
++ Condensation on the wall, and a sensitivity set at the limit ¦ Kondens på väggen, och en känslighet som är ställd på gränsen
+- It has a holiday ¦ Den har semester
+= Set the sensitivity with margin in both directions, and test wet and dry. ¦ Ställ känsligheten med marginal åt båda håll, och prova vått och torrt.
+## photocells | Photocells of three kinds ¦ Fotoceller av tre slag
+| Kind | How | Range | ¦ | Slag | Hur | Räckvidd |
+| Through-beam | sender and receiver on each side | many metres | ¦ | Sändare och mottagare | en på var sida | många meter |
+| Retro-reflective | the light comes back from a reflector | a few metres | ¦ | Reflektor | ljuset kommer tillbaka från en reflex | några meter |
+| Diffuse | the light bounces on the object itself | centimetres to a metre | ¦ | Direktavkännande | ljuset studsar på själva föremålet | centimeter till någon meter |
+~~~sort Through-beam | Retro-reflective | Diffuse ¦ Sändare och mottagare | Reflektor | Direktavkännande
+Dusty gate, 12 metres wide ¦ Dammig port, 12 meter bred = 1
+Boxes on a conveyor, room for cables on one side only ¦ Lådor på ett band, plats för kabel bara på ena sidan, reflex på andra = 2
+No room at all on the other side ¦ Ingen plats alls på andra sidan = 3
+~~~
+? A photocell with a reflector does not see shiny cans. Why? ¦ En fotocell med reflektor ser inte blanka burkar. Varför?
+- The cans are too fast ¦ Burkarna är för snabba
++ The can sends the light back just like the reflector does ¦ Burken skickar tillbaka ljuset precis som reflexen gör
+= The cure is a polarised photocell, which only accepts light from the reflector. ¦ Boten är en polariserad fotocell, som bara godtar ljus från reflexen.
+## light-on-dark-on | Light on, dark on ¦ Ljus till, mörk till
+A photocell can be on when it **sees light** or when the light is **broken**. Think about what a broken cable or a dirty lens should mean. ¦ En fotocell kan vara på när den **ser ljus** eller när ljuset är **brutet**. Tänk på vad en trasig kabel eller en smutsig lins ska betyda.
+~~~st The photocell `xLight` is 1 when it sees the reflector. The conveyor should run while the light is free, and stop when a box breaks it or the lens is dirty. ¦ Fotocellen `xLight` är 1 när den ser reflexen. Bandet ska gå medan ljuset är fritt, och stanna när en låda bryter det eller linsen är smutsig.
+@in xRun BOOL | selector on ¦ vredet på
+@in xLight BOOL 1 | sees the reflector ¦ ser reflexen
+@out xConveyor BOOL | conveyor ¦ bandet
+@goal Runs when the light is free ¦ Går när ljuset är fritt :: xRun:=1 50ms xConveyor=1
+@goal Stops when the light is broken ¦ Stannar när ljuset bryts :: xRun:=1 50ms xLight:=0 50ms xConveyor=0
+@goal Stands still when the selector is off ¦ Står still när vredet är av :: 50ms xConveyor=0
+xConveyor := xRun AND NOT xLight;
+--- solution
+xConveyor := xRun AND xLight;
+~~~
+? What happens at a broken cable with this choice? ¦ Vad händer vid kabelbrott med det här valet?
++ The conveyor stops ¦ Bandet stannar
+- The conveyor runs over the edge ¦ Bandet kör över kanten
+= The signal becomes 0, the same as a box. That is the safe side. ¦ Signalen blir 0, samma som en låda. Det är den säkra sidan.
+## pnp-and-npn | PNP and NPN ¦ PNP och NPN
+A sensor with three wires has brown (+24 V), blue (0 V) and black (signal). A **PNP** sensor sends out +24 V on the black wire when it is on. An **NPN** sensor connects it to 0 V. In Europe PNP is by far the most common. ¦ En givare med tre ledare har brun (+24 V), blå (0 V) och svart (signal). En **PNP**-givare skickar ut +24 V på den svarta när den är på. En **NPN**-givare kopplar den till 0 V. I Europa är PNP klart vanligast.
+~~~fill Colour of the wire ¦ Ledarens färg
++24 V = {{brown¦brun}}
+0 V = {{blue¦blå}}
+Signal = {{black¦svart}}
+~~~
+? The lamp on the sensor lights, but the input never does. The card expects PNP. What may be wrong? ¦ Lampan på givaren lyser, men aldrig på ingången. Kortet vill ha PNP. Vad kan vara fel?
+- The sensor is upside down ¦ Givaren sitter upp och ner
++ Someone has fitted an NPN sensor ¦ Någon har satt dit en NPN-givare
+= They look exactly the same. Read the type on the label. ¦ De ser exakt likadana ut. Läs typen på etiketten.
+## ultrasonic-sensor | Ultrasound: measures with an echo ¦ Ultraljud: mäter med eko
+The sensor sends out a sound and counts the time until the echo returns. Sound goes about 343 m/s in air at 20 °C. The sound goes there **and** back. ¦ Givaren skickar ut ett ljud och mäter tiden tills ekot kommer tillbaka. Ljud går omkring 343 m/s i luft vid 20 °C. Ljudet går dit **och** tillbaka.
+~~~calc
+The echo comes after 10 ms (0.01 s). Distance? ¦ Ekot kommer efter 10 ms (0,01 s). Avstånd? = 1.715 ± 0.01 m
+The sensor sits 2.5 m above the bottom of a tank and measures 0.7 m to the surface. Level? ¦ Givaren sitter 2,5 m över tankens botten och mäter 0,7 m till ytan. Nivå? = 1.8 ± 0.01 m
+~~~
+? What disturbs ultrasound most? ¦ Vad stör ultraljud mest?
++ Foam, strong wind and soft materials ¦ Skum, stark vind och mjuka material
+- Darkness ¦ Mörker
+= A transparent bottle is no problem at all, unlike for a photocell. ¦ En genomskinlig flaska är inget problem alls, till skillnad från för en fotocell.
+## reed-switch-on-cylinder | Sensors on a cylinder ¦ Givare på en cylinder
+Many air cylinders have a magnet in the piston. A small sensor in the groove outside feels it. With one at each end you know if the cylinder is out, in or on its way. ¦ Många luftcylindrar har en magnet i kolven. En liten givare i spåret utanpå känner den. Med en i varje ände vet du om cylindern är ute, inne eller på väg.
+~~~py Write `position(inner, outer)` that gives `"in"`, `"out"`, `"moving"` or `"fault"`. ¦ Skriv `position(inner, outer)` som ger `"in"`, `"out"`, `"moving"` eller `"fault"`.
+def position(inner, outer):
+    if inner:
+        return "in"
+    return "out"
+
+print(position(False, False))
+--- check
+EQ('position(True, False)', 'in')
+EQ('position(False, True)', 'out')
+EQ('position(False, False)', 'moving')
+EQ('position(True, True)', 'fault')
+--- solution
+def position(inner, outer):
+    if inner and outer:
+        return "fault"
+    if inner:
+        return "in"
+    if outer:
+        return "out"
+    return "moving"
+
+print(position(False, False))
+~~~
+? Both sensors are on at the same time. What does it tell you? ¦ Båda givarna är på samtidigt. Vad berättar det?
+- That the cylinder is very fast ¦ Att cylindern är mycket snabb
++ That one of them has moved or is broken ¦ Att en av dem har flyttat sig eller är trasig
+= The impossible is the best fault detector, and it is free. ¦ Det omöjliga är den bästa feldetektorn, och den är gratis.
++++ Sensors that measure ¦ Givare som mäter
+## temperature-sensors | Measure temperature ¦ Mät temperatur
+| Type | Range, about | Good to know | ¦ | Typ | Område, ungefär | Bra att veta |
+| Pt100 | −200 to 600 °C | accurate, 100 Ω at 0 °C | ¦ | Pt100 | −200 till 600 °C | noggrann, 100 Ω vid 0 °C |
+| Thermocouple type K | up to about 1200 °C | cheap and tough, needs its own cable | ¦ | Termoelement typ K | upp till omkring 1200 °C | billigt och tåligt, behöver egen kabel |
+| Infrared | from a distance | measures the surface, not inside | ¦ | Infraröd | på avstånd | mäter ytan, inte inuti |
+~~~sort Pt100 | Thermocouple | Infrared ¦ Pt100 | Termoelement | Infraröd
+Milk at 72 °C, half a degree matters ¦ Mjölk vid 72 °C, en halv grad är viktig = 1
+Kiln at 1000 °C ¦ Keramikugn på 1000 °C = 2
+Moving steel strip that nobody may touch ¦ Stålband i rörelse som ingen får röra = 3
+~~~
+? A Pt100 shows 60 °C too high after somebody extended the cable. Why? ¦ En Pt100 visar 60 °C för mycket efter att någon förlängt kabeln. Varför?
++ The cable's own resistance is measured too ¦ Kabelns egen resistans mäts också
+- The cable is warm ¦ Kabeln är varm
+= With three or four wires the instrument can subtract the cable. About 0.39 Ω is one degree. ¦ Med tre eller fyra ledare kan instrumentet räkna bort kabeln. Omkring 0,39 Ω är en grad.
+## pressure-and-level | Pressure and level ¦ Tryck och nivå
+A column of water 10 metres high presses with about **1 bar**. That is why a pressure sensor at the bottom of a tank can tell the level. ¦ En vattenpelare på 10 meter trycker med ungefär **1 bar**. Därför kan en tryckgivare i botten av en tank berätta nivån.
+~~~calc Water, 10 m = 0.98 bar. ¦ Vatten, 10 m = 0,98 bar.
+Pressure at the bottom with 4 m of water ¦ Trycket i botten vid 4 m vatten = 0.392 ± 0.01 bar
+The sensor shows 0.245 bar. Level? ¦ Givaren visar 0,245 bar. Nivå? = 2.5 ± 0.05 m
+~~~
+? The tank is closed and has overpressure at the top. What happens to the level from the bottom sensor? ¦ Tanken är sluten och har övertryck i toppen. Vad händer med nivån från bottengivaren?
+- Nothing ¦ Ingenting
++ It shows too much, unless the pressure at the top is subtracted ¦ Den visar för mycket, om man inte drar bort trycket i toppen
+= That is why closed tanks get a differential pressure transmitter. ¦ Därför får slutna tankar en differenstrycksgivare.
+## flow-sensors | Measure flow ¦ Mät flöde
+A **magnetic** flow meter has nothing in the way and suits liquids that conduct electricity, such as water and milk. A **turbine** meter has a small wheel. A **Coriolis** meter weighs the flow itself and is the most accurate, and the most expensive. ¦ En **magnetisk** flödesmätare har inget i vägen och passar vätskor som leder ström, som vatten och mjölk. En **turbinmätare** har ett litet hjul. En **coriolismätare** väger själva flödet och är noggrannast, och dyrast.
+~~~calc
+A meter gives 450 pulses per litre. 9000 pulses have come. How much? ¦ En mätare ger 450 pulser per liter. 9000 pulser har kommit. Hur mycket? = 20 ± 0.01 l
+30 litres per minute for 8 minutes ¦ 30 liter per minut i 8 minuter = 240 ± 0.1 l
+~~~
+? Why does a magnetic meter not work for oil? ¦ Varför fungerar inte en magnetisk mätare för olja?
++ Oil hardly conducts electricity ¦ Olja leder knappt ström
+- Oil is too heavy ¦ Olja är för tungt
+= The principle needs charges that move through a magnetic field. ¦ Principen behöver laddningar som rör sig genom ett magnetfält.
+## encoder-basics | Encoder: counts the turning ¦ Pulsgivare: räknar vridningen
+An **incremental** encoder gives a number of pulses per turn. An **absolute** encoder knows the position at once, also after a power cut. ¦ En **inkrementell** pulsgivare ger ett antal pulser per varv. En **absolut** givare vet läget direkt, även efter ett strömavbrott.
+~~~calc
+1000 pulses per turn, wheel circumference 500 mm. Millimetres per pulse? ¦ 1000 pulser per varv, hjulets omkrets 500 mm. Millimeter per puls? = 0.5 ± 0.001 mm
+How many pulses for 1.2 m? ¦ Hur många pulser för 1,2 m? = 2400 ± 1
+~~~
+~~~sort Incremental | Absolute ¦ Inkrementell | Absolut
+Must find a home position after every start ¦ Måste hitta en hemposition efter varje start = 1
+A robot joint that must know its angle at once ¦ En robotled som måste veta sin vinkel direkt = 2
+Measure the speed of a conveyor ¦ Mäta farten på ett band = 1
+~~~
+? The belt slips on the wheel of the encoder. What does the measurement show? ¦ Bandet slirar på pulsgivarens hjul. Vad visar mätningen?
+- Too much ¦ För mycket
++ Too little ¦ För lite
+= The wheel turns less than the belt moves. Clean it and check the pressure. ¦ Hjulet snurrar mindre än bandet rör sig. Rengör och kontrollera trycket.
+## choose-a-sensor | Choose the right sensor ¦ Välj rätt givare
+Ask five questions: What is it made of? How far away? How fast? How dirty, wet and warm? What should happen if the sensor breaks? ¦ Ställ fem frågor: Vad är det gjort av? Hur långt bort? Hur fort? Hur smutsigt, vått och varmt? Vad ska hända om givaren går sönder?
+~~~sort Inductive | Photocell | Ultrasonic | Capacitive ¦ Induktiv | Fotocell | Ultraljud | Kapacitiv
+Is the steel tool in place? Oil everywhere ¦ Är stålverktyget på plats? Olja överallt = 1
+Parcels at 2 m/s, clean and dry ¦ Paket i 2 m/s, rent och torrt = 2
+Level of dark, dusty coal at 3 m ¦ Nivå på mörkt, dammigt kol på 3 m = 3
+Is there powder in the plastic hopper? ¦ Finns det pulver i plastbehållaren? = 4
+~~~
+~~~do Three sensors where you are ¦ Tre givare där du är
+- Find three sensors in a shop, a car park or a lift ¦ Hitta tre givare i en affär, ett garage eller en hiss
+- Guess the type and why it was chosen ¦ Gissa typen och varför den valdes
+- Suggest what should happen when it breaks ¦ Föreslå vad som ska hända när den går sönder
+~~~
+? The object is transparent film. Which is a poor choice? ¦ Föremålet är genomskinlig film. Vilken är ett dåligt val?
++ An ordinary photocell ¦ En vanlig fotocell
+- Ultrasound ¦ Ultraljud
+= The light goes straight through. There are special photocells for clear material. ¦ Ljuset går rakt igenom. Det finns särskilda fotoceller för klart material.
+## mounting-sensors | Mount it well ¦ Montera den väl
+The sensor is rarely the problem. The mounting is. ¦ Givaren är sällan problemet. Monteringen är det.
+~~~sort Good | Bad ¦ Bra | Dåligt
+Bracket that cannot be turned by hand ¦ Fäste som inte går att vrida för hand = 1
+Cable stretched tight ¦ Kabel som är hårt spänd = 2
+Lens pointing downwards so that dust falls off ¦ Lins som pekar nedåt så att dammet faller av = 1
+Used as a step by the cleaner ¦ Används som fotsteg av städaren = 2
+Plug connection so that it is changed in a minute ¦ Kontakt så att den byts på en minut = 1
+~~~
+~~~order Replace a sensor. ¦ Byt en givare.
+Take a photo and measure the distance ¦ Ta ett foto och mät avståndet
+Make the machine safe ¦ Gör maskinen säker
+Check that the type is the same ¦ Kontrollera att typen är densamma
+Mount at the same distance ¦ Montera på samma avstånd
+Test on and off with a real part ¦ Prova av och på med en riktig detalj
+~~~
+? The same sensor breaks every month. What do you do? ¦ Samma givare går sönder varje månad. Vad gör du?
+- Order twelve ¦ Beställer tolv
++ Find out what hits it, and move or protect it ¦ Tar reda på vad som träffar den, och flyttar eller skyddar den
+= A part that is changed often is a design fault. ¦ En del som byts ofta är ett konstruktionsfel.

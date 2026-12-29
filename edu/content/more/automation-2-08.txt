@@ -1,0 +1,282 @@
++++ Find the fault ¦ Hitta felet
+## fault-finding-method | A method that always works ¦ En metod som alltid fungerar
+~~~order From symptom to solution ¦ Från symptom till lösning
+Listen to the operator: what happens, since when? ¦ Lyssna på operatören: vad händer, sedan när?
+See it with your own eyes ¦ Se det med egna ögon
+Write down three possible causes ¦ Skriv upp tre möjliga orsaker
+Test the one that is quickest to check ¦ Prova den som går fortast att kontrollera
+Change one thing at a time ¦ Ändra en sak i taget
+Check that the fault is really gone ¦ Kontrollera att felet verkligen är borta
+Write down what it was ¦ Skriv ner vad det var
+~~~
+~~~sort Fact | Guess ¦ Fakta | Gissning
+The fuse F3 has tripped ¦ Säkringen F3 har löst = 1
+The motor is probably broken ¦ Motorn är nog trasig = 2
+It began after the cleaning on Friday ¦ Det började efter städningen i fredags = 1
+It is always the PLC ¦ Det är alltid PLC:n = 2
+~~~
+? What is the best first question? ¦ Vad är den bästa första frågan?
+- Who did it? ¦ Vem gjorde det?
++ What has changed? ¦ Vad har ändrats?
+= A machine that ran yesterday seldom breaks from nothing. ¦ En maskin som gick i går går sällan sönder av ingenting.
+## split-in-half | Split in half ¦ Dela på mitten
+Between the button and the motor there are perhaps ten points. Measure **in the middle**: is the signal there? Then the fault is after, otherwise before. ¦ Mellan knappen och motorn finns kanske tio punkter. Mät **i mitten**: finns signalen där? Då är felet efter, annars före.
+~~~calc
+16 points. How many measurements are needed at most? ¦ 16 punkter. Hur många mätningar behövs som mest? = 4 ± 0
+1000 points? ¦ 1000 punkter? = 10 ± 0
+~~~
+? A sensor does not start a motor. Which is a good middle? ¦ En givare startar inte en motor. Vad är en bra mitt?
++ The input lamp on the PLC ¦ Ingångslampan på PLC:n
+- The motor's nameplate ¦ Motorns märkskylt
+= Lamp lit: the field side is fine, look in the program and at the output. ¦ Lampan tänd: fältsidan är hel, titta i programmet och på utgången.
+## lamp-logic | Read the lamps ¦ Läs lamporna
+~~~sort Field side | Program | Output side ¦ Fältsida | Program | Utgångssida
+Sensor is on but the input lamp is off ¦ Givaren är till men ingångslampan släckt = 1
+Input lamp on, output lamp off ¦ Ingångslampan tänd, utgångslampan släckt = 2
+Output lamp on, valve does nothing ¦ Utgångslampan tänd, ventilen gör inget = 3
+~~~
+~~~fill In which order do you look? Write 1, 2 or 3. ¦ I vilken ordning tittar du? Skriv 1, 2 eller 3.
+Valve and air ¦ Ventil och luft = 3
+Input lamp ¦ Ingångslampa = 1
+Output lamp ¦ Utgångslampa = 2
+~~~
+? The output lamp is lit, but there is 0 V at the terminal. What is likely? ¦ Utgångslampan är tänd, men det är 0 V på plinten. Vad är troligt?
+- The program is wrong ¦ Programmet är fel
++ The 24 V supply to the output group is missing ¦ 24 V-matningen till utgångsgruppen saknas
+= Many cards have separate supply for the outputs, often through the emergency stop. ¦ Många kort har separat matning till utgångarna, ofta via nödstoppet.
+## intermittent-faults | Faults that come and go ¦ Fel som kommer och går
+~~~sort Vibration | Heat | Disturbance ¦ Vibration | Värme | Störning
+Only when the press strikes ¦ Bara när pressen slår = 1
+After three hours, gone after lunch ¦ Efter tre timmar, borta efter lunch = 2
+When the big motor starts ¦ När den stora motorn startar = 3
+When someone uses the walkie-talkie ¦ När någon använder komradion = 3
+A cable in the drag chain ¦ En kabel i släpkedjan = 1
+~~~
+~~~st Build a trap: `nDropouts` counts how many times the feedback disappears **while the motor is on**, and `tShortest` is not needed. Dropouts shorter than 20 ms also count. ¦ Bygg en fälla: `nDropouts` räknar hur många gånger återkopplingen försvinner **medan motorn är på**. Även avbrott kortare än 20 ms räknas.
+@in yMotor BOOL | motor on ¦ motor på
+@in xFeedback BOOL | feedback ¦ återkoppling
+@out nDropouts INT | number of dropouts ¦ antal avbrott
+@goal Three short dropouts ¦ Tre korta avbrott :: yMotor:=1 xFeedback:=1 100ms xFeedback:=0 10ms xFeedback:=1 50ms xFeedback:=0 10ms xFeedback:=1 50ms xFeedback:=0 10ms xFeedback:=1 50ms nDropouts=3
+@goal Ordinary stop is not a fault ¦ Vanligt stopp är inget fel :: yMotor:=1 xFeedback:=1 100ms yMotor:=0 xFeedback:=0 200ms nDropouts=0
+VAR
+  fbGone : F_TRIG;
+END_VAR
+nDropouts := nDropouts + 1;
+--- solution
+VAR
+  fbGone : F_TRIG;
+END_VAR
+fbGone(CLK := xFeedback);
+IF fbGone.Q AND yMotor THEN
+  nDropouts := nDropouts + 1;
+END_IF
+~~~
+? The fault has not come back for an hour. Is it repaired? ¦ Felet har inte kommit tillbaka på en timme. Är det lagat?
++ You do not know until you have found a cause ¦ Det vet du inte förrän du har hittat en orsak
+- Yes ¦ Ja
+= Leave the trap in the program over the week. ¦ Låt fällan sitta kvar i programmet under veckan.
+## sensor-faults | When the sensor lies ¦ När givaren ljuger
+| Sensor | Common fault | ¦ | Givare | Vanligt fel |
+| Photocell | dirt, reflector moved | ¦ | Fotocell | smuts, reflektor flyttad |
+| Inductive | metal chips, wrong distance | ¦ | Induktiv | metallspån, fel avstånd |
+| Reed switch on cylinder | clamp has slipped | ¦ | Reedgivare på cylinder | klämman har glidit |
+| Capacitive | moisture | ¦ | Kapacitiv | fukt |
+~~~order Change an inductive sensor. ¦ Byt en induktiv givare.
+Read type, PNP or NPN, NO or NC ¦ Läs typ, PNP eller NPN, NO eller NC
+Lock out the machine ¦ Lås maskinen
+Measure the distance of the old one ¦ Mät avståndet på den gamla
+Fit the new one at the same distance ¦ Montera den nya på samma avstånd
+Test with the machine by hand ¦ Prova med maskinen för hand
+Run some cycles and watch ¦ Kör några cykler och titta
+~~~
+? A new sensor lights up but the PLC sees nothing. Most likely? ¦ En ny givare lyser men PLC:n ser inget. Troligast?
+- The PLC is broken ¦ PLC:n är trasig
++ NPN was fitted where PNP is needed ¦ NPN sattes där PNP behövs
+= Look at the letters on the sensor, not only at the shape. ¦ Titta på bokstäverna på givaren, inte bara på formen.
+## motor-does-not-start | The motor does not start ¦ Motorn startar inte
+~~~order From the simplest to the hardest ¦ Från det enklaste till det svåraste
+Is the main switch on and the emergency stop released? ¦ Är huvudbrytaren till och nödstoppet släppt?
+Has the motor protection tripped? ¦ Har motorskyddet löst?
+Does the contactor pull in? ¦ Drar kontaktorn?
+Three phases out of the contactor? ¦ Tre faser ut ur kontaktorn?
+Three phases at the motor? ¦ Tre faser vid motorn?
+Is the shaft free to turn? ¦ Går axeln att vrida?
+~~~
+~~~calc Motor of 5 A nominal current. ¦ Motor med märkström 5 A.
+Three phases measured: 5.1, 5.0 and 0 A. How many phases are missing? ¦ Tre faser uppmätta: 5,1, 5,0 och 0 A. Hur många faser saknas? = 1 ± 0
+Overload: 6.5 A. How many percent above nominal? ¦ Överlast: 6,5 A. Hur många procent över märkström? = 30 ± 0.5 %
+~~~
+? The motor hums but does not turn. What do you do **first**? ¦ Motorn brummar men snurrar inte. Vad gör du **först**?
+- Give it a push ¦ Knuffar till den
++ Switch it off at once ¦ Slår av den direkt
+= A phase is missing or it is jammed. In that state it burns in minutes. ¦ En fas saknas eller så sitter den fast. I det läget bränner den på minuter.
+## network-faults-basic | The network is down ¦ Nätverket är nere
+~~~sort Cable | Address | Load ¦ Kabel | Adress | Belastning
+The link lamp is off ¦ Länklampan är släckt = 1
+Two devices disappear by turns ¦ Två enheter försvinner växelvis = 2
+Slow only when cameras are sending ¦ Segt bara när kameror sänder = 3
+Works when you bend the connector ¦ Fungerar när du böjer kontakten = 1
+~~~
+~~~order One drive on the network does not answer. ¦ En omriktare på nätverket svarar inte.
+Has it got power? ¦ Har den spänning?
+Is the link lamp on at both ends? ¦ Lyser länklampan i båda ändar?
+Change the cable for one you know works ¦ Byt till en kabel du vet fungerar
+Check name and address ¦ Kontrollera namn och adress
+Try another port of the switch ¦ Prova en annan port i switchen
+~~~
+? You replaced a PROFINET device. Everything is right but it does not answer. What have you forgotten? ¦ Du har bytt en PROFINET-enhet. Allt stämmer men den svarar inte. Vad har du glömt?
++ To give it its device name ¦ Att ge den dess enhetsnamn
+- To polish it ¦ Att putsa den
+= PROFINET finds devices by name, not only by address. ¦ PROFINET hittar enheter på namn, inte bara på adress.
+## why-does-it-stop | Why did it stop? ¦ Varför stannade den?
+A good machine says **what stopped it first**. Afterwards many things are off at the same time. ¦ En bra maskin säger **vad som stoppade den först**. Efteråt är många saker av samtidigt.
+~~~st Three conditions must be 1. `nFirst` should show which one fell **first** (1, 2, 3) and stay until `xReset`. ¦ Tre villkor måste vara 1. `nFirst` ska visa vilket som föll **först** (1, 2, 3) och stå kvar till `xReset`.
+@in xAirOk BOOL 1 | 1: air ¦ 1: luft
+@in xGuardOk BOOL 1 | 2: guard ¦ 2: skydd
+@in xMotorOk BOOL 1 | 3: motor
+@in xReset BOOL | reset ¦ återställ
+@out nFirst INT | first cause ¦ första orsak
+@goal Guard first, then air ¦ Skydd först, sedan luft :: xGuardOk:=0 50ms xAirOk:=0 50ms nFirst=2
+@goal Stays when all is well again ¦ Står kvar när allt är bra igen :: xMotorOk:=0 50ms xMotorOk:=1 50ms nFirst=3
+@goal Reset ¦ Återställs :: xAirOk:=0 50ms xAirOk:=1 xReset:=1 20ms nFirst=0
+IF NOT xAirOk THEN nFirst := 1; END_IF
+IF NOT xGuardOk THEN nFirst := 2; END_IF
+IF NOT xMotorOk THEN nFirst := 3; END_IF
+--- solution
+IF xReset THEN nFirst := 0; END_IF
+IF nFirst = 0 THEN
+  IF NOT xAirOk THEN nFirst := 1;
+  ELSIF NOT xGuardOk THEN nFirst := 2;
+  ELSIF NOT xMotorOk THEN nFirst := 3;
+  END_IF
+END_IF
+~~~
+? What is it called when one fault draws others with it? ¦ Vad kallas det när ett fel drar med sig andra?
+- Luck ¦ Tur
++ Consequential faults ¦ Följdfel
+= Twenty alarms often have one cause. ¦ Tjugo larm har ofta en enda orsak.
++++ Air and machines in motion ¦ Luft och maskiner i rörelse
+## pneumatic-circuit | The way of the air ¦ Luftens väg
+~~~order From compressor to cylinder ¦ Från kompressor till cylinder
+Compressor and tank ¦ Kompressor och tank
+Lockable shut-off valve ¦ Låsbar avstängningsventil
+Filter with water separator ¦ Filter med vattenavskiljare
+Pressure regulator ¦ Tryckregulator
+Soft-start and safety valve ¦ Mjukstarts- och säkerhetsventil
+Valve terminal ¦ Ventilramp
+One-way flow control ¦ Strypbackventil
+Cylinder
+~~~
+| Valve | At a power cut | ¦ | Ventil | Vid strömavbrott |
+| 5/2 single coil | goes back | ¦ | 5/2 en spole | går tillbaka |
+| 5/2 two coils | stays where it was | ¦ | 5/2 två spolar | stannar där den var |
+| 5/3 closed centre | stops the cylinder about there | ¦ | 5/3 stängt mittläge | stannar cylindern ungefär där |
+? A gripper holds a heavy part. Which valve? ¦ Ett gripdon håller en tung detalj. Vilken ventil?
++ Two coils, so that it does not let go at a power cut ¦ Två spolar, så att det inte släpper vid strömavbrott
+- Single coil that opens ¦ En spole som öppnar
+= Always ask: what happens if the power goes **now**? And if the air goes? ¦ Fråga alltid: vad händer om strömmen går **nu**? Och om luften går?
+## two-coil-valve | Drive a valve with two coils ¦ Styr en ventil med två spolar
+~~~st A pulse of 200 ms on the right coil is enough. The coils must **never** be on at the same time. ¦ En puls på 200 ms på rätt spole räcker. Spolarna får **aldrig** vara på samtidigt.
+@in xOut BOOL | 1 = out, 0 = in ¦ 1 = ut, 0 = in
+@out yCoilOut BOOL | coil out ¦ spole ut
+@out yCoilIn BOOL | coil in ¦ spole in
+@goal A pulse out ¦ Puls ut :: xOut:=1 100ms yCoilOut=1 150ms yCoilOut=0
+@goal A pulse in ¦ Puls in :: xOut:=1 500ms xOut:=0 100ms yCoilIn=1 yCoilOut=0 150ms yCoilIn=0
+@goal Never both, even at a quick change ¦ Aldrig båda, även vid snabbt byte :: never:yCoilOut&yCoilIn xOut:=1 50ms xOut:=0 50ms xOut:=1 500ms
+VAR
+  fbOut, fbIn : TP;
+END_VAR
+fbOut(IN := xOut, PT := T#200ms);
+fbIn(IN := NOT xOut, PT := T#200ms);
+yCoilOut := fbOut.Q;
+yCoilIn := fbIn.Q;
+--- solution
+VAR
+  fbOut, fbIn : TP;
+END_VAR
+fbOut(IN := xOut, PT := T#200ms);
+fbIn(IN := NOT xOut, PT := T#200ms);
+yCoilOut := fbOut.Q AND xOut;
+yCoilIn := fbIn.Q AND NOT xOut;
+~~~
+? What happens if both coils are on? ¦ Vad händer om båda spolarna är på?
+- The cylinder goes faster ¦ Cylindern går fortare
++ The valve stays where it is, and nobody knows where ¦ Ventilen stannar där den är, och ingen vet var
+= One line that makes it impossible is better than a promise. ¦ En rad som gör det omöjligt är bättre än ett löfte.
+## air-force | How strong is a cylinder? ¦ Hur stark är en cylinder?
+Force = pressure × area. 1 bar is 0.1 N per mm². On the return stroke the rod takes away some area. ¦ Kraft = tryck × yta. 1 bar är 0,1 N per mm². På returslaget tar kolvstången bort en del av ytan.
+~~~calc Cylinder of 50 mm, rod 20 mm, 6 bar. ¦ Cylinder på 50 mm, kolvstång 20 mm, 6 bar.
+Area in mm² ¦ Yta i mm² = 1963 ± 5 mm²
+Force outwards ¦ Kraft utåt = 1178 ± 5 N
+Force inwards ¦ Kraft inåt = 990 ± 5 N
+Outwards with half of it as margin for friction and speed ¦ Utåt med hälften som marginal för friktion och fart = 589 ± 5 N
+~~~
+? The cylinder should lift 80 kg. Is it enough with the margin? ¦ Cylindern ska lyfta 80 kg. Räcker det med marginalen?
+- Yes, easily ¦ Ja, lätt
++ No, 80 kg needs 785 N ¦ Nej, 80 kg kräver 785 N
+= Take 63 mm, or two cylinders. ¦ Ta 63 mm, eller två cylindrar.
+## gripper-check | Did it catch anything? ¦ Fick den tag i något?
+~~~st A gripper closes. Three results after 500 ms: `xClosed` (all the way) = nothing there, `xOpen` still on = stuck, neither = **part gripped**. ¦ Ett gripdon stänger. Tre resultat efter 500 ms: `xClosed` (ända in) = tomt, `xOpen` fortfarande till = sitter fast, ingen = **detalj gripen**.
+@in xGrip BOOL | close ¦ stäng
+@in xOpen BOOL 1 | sensor: fully open ¦ givare: helt öppen
+@in xClosed BOOL | sensor: fully closed ¦ givare: helt stängd
+@out xPart BOOL | part gripped ¦ detalj gripen
+@out xEmpty BOOL | empty ¦ tomt
+@out xStuck BOOL | stuck ¦ sitter fast
+@goal Part gripped ¦ Detalj gripen :: xGrip:=1 100ms xOpen:=0 500ms xPart=1 xEmpty=0 xStuck=0
+@goal Empty ¦ Tomt :: xGrip:=1 100ms xOpen:=0 100ms xClosed:=1 500ms xPart=0 xEmpty=1
+@goal Stuck ¦ Sitter fast :: xGrip:=1 600ms xStuck=1 xPart=0
+@goal No answer too early ¦ Inget svar för tidigt :: xGrip:=1 100ms xOpen:=0 200ms xPart=0
+@goal No answer when it is open ¦ Inget svar när det är öppet :: xGrip:=0 1s xStuck=0 xPart=0
+VAR
+  fbWait : TON;
+END_VAR
+xPart := NOT xOpen AND NOT xClosed;
+--- solution
+VAR
+  fbWait : TON;
+END_VAR
+fbWait(IN := xGrip, PT := T#500ms);
+xPart := fbWait.Q AND NOT xOpen AND NOT xClosed;
+xEmpty := fbWait.Q AND xClosed;
+xStuck := fbWait.Q AND xOpen;
+~~~
+? How do you go on watching during the move? ¦ Hur fortsätter du att bevaka under förflyttningen?
++ If `xPart` disappears the part has been dropped ¦ Om `xPart` försvinner har detaljen tappats
+- You do not need to ¦ Det behövs inte
+= The robot should stop and say where. ¦ Roboten ska stanna och säga var.
+## vacuum | Lift with vacuum ¦ Lyft med vakuum
+Lifting force = vacuum × area. −0.6 bar on a cup of 40 mm. Use at least double safety, four times for sideways moves. ¦ Lyftkraft = vakuum × yta. −0,6 bar på en sugkopp på 40 mm. Räkna med minst dubbel säkerhet, fyrdubbel vid rörelser i sidled.
+~~~calc
+Force of one cup in N ¦ Kraft för en sugkopp i N = 75.4 ± 0.5 N
+Weight per cup with fourfold safety ¦ Vikt per sugkopp med fyrdubbel säkerhet = 1.92 ± 0.05 kg
+Cups for a plate of 7 kg ¦ Sugkoppar för en skiva på 7 kg = 4 ± 0
+~~~
+~~~sort Vacuum works well | Choose something else ¦ Vakuum passar | Välj något annat
+Glass ¦ Glas = 1
+Cardboard box ¦ Kartong = 1
+Steel wire mesh ¦ Stålnät = 2
+Smooth sheet metal ¦ Slät plåt = 1
+~~~
+? What must the program wait for before lifting? ¦ Vad måste programmet vänta på före lyftet?
+- One second ¦ En sekund
++ The signal from the vacuum switch ¦ Signalen från vakuumvakten
+= And a pressure drop during the move should stop the machine. ¦ Och ett tryckfall under förflyttningen ska stoppa maskinen.
+## fault-mission | Mission: five faults in one machine ¦ Uppdrag: fem fel i en maskin
+~~~sort Electrical | Air | Program ¦ El | Luft | Program
+Valve lamp on, no movement, no hiss ¦ Ventillampan tänd, ingen rörelse, inget pys = 2
+All inputs on one card dark ¦ Alla ingångar på ett kort släckta = 1
+Waits for ever in step 40 although the sensor is on ¦ Väntar för evigt i steg 40 fast givaren är till = 3
+Cylinder moves jerkily and slowly ¦ Cylindern går ryckigt och långsamt = 2
+Works in manual but not in automatic ¦ Fungerar i manuellt men inte i automatik = 3
+~~~
+~~~do Practise with a friend ¦ Öva med en vän
+- One puts a fault into the simulated sequence from an earlier lesson ¦ Den ena lägger in ett fel i den simulerade sekvensen från en tidigare lektion
+- The other may only look at signals, not at the code ¦ Den andra får bara titta på signaler, inte på koden
+- Write down each step and why ¦ Skriv upp varje steg och varför
+- Swap ¦ Byt
+~~~
+? You have found the fault and it runs. What remains? ¦ Du har hittat felet och den går. Vad återstår?
++ Write what it was, and what stops it from happening again ¦ Skriva vad det var, och vad som hindrar att det händer igen
+- Nothing ¦ Inget
+= The best repair is the one you do not have to do next month. ¦ Den bästa reparationen är den du slipper göra nästa månad.

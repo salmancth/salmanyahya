@@ -1,0 +1,327 @@
++++ Ladder and other languages ¦ Ladder och andra språk
+## five-languages | The languages of the PLC ¦ PLC:ns språk
+| Language | Looks like | Good for | ¦ | Språk | Ser ut som | Bra till |
+| LD, ladder | a relay diagram | simple logic, fault-finding | ¦ | LD, ladder | ett reläschema | enkel logik, felsökning |
+| FBD | boxes with lines | logic and control loops | ¦ | FBD | rutor med linjer | logik och reglering |
+| ST | text | calculations, loops, data | ¦ | ST | text | beräkningar, slingor, data |
+| SFC | steps with conditions | sequences | ¦ | SFC | steg med villkor | sekvenser |
+IL, a language like assembler, is no longer part of the standard's latest edition, but is found in old plants. ¦ IL, ett språk som liknar assembler, ingår inte i standardens senaste utgåva, men finns i gamla anläggningar.
+~~~sort LD | ST | SFC
+Night shift must see why the motor does not start ¦ Nattskiftet ska se varför motorn inte startar = 1
+Average of 200 values ¦ Medelvärde av 200 värden = 2
+A washing programme with twelve steps ¦ Ett tvättprogram med tolv steg = 3
+~~~
+? Who decides which language is right? ¦ Vem avgör vilket språk som är rätt?
++ The task, and those who will look after the machine ¦ Uppgiften, och de som ska sköta maskinen
+- The one who shouts loudest ¦ Den som ropar högst
+= Code is read many more times than it is written. ¦ Kod läses många fler gånger än den skrivs.
+## read-ladder | Read a ladder ¦ Läs ett laddersteg
+```
+   xStart     xStopOk    xProtOk     yMotor
+|---| |---+-----| |--------| |---------( )---|
+   yMotor |
+|---| |---+
+```
+The current goes from left to right. `| |` lets it through when the signal is 1. `|/|` lets it through when it is 0. `( )` is the output. ¦ Strömmen går från vänster till höger. `| |` släpper igenom när signalen är 1. `|/|` släpper igenom när den är 0. `( )` är utgången.
+~~~st Write the same thing as text. ¦ Skriv samma sak som text.
+@in xStart BOOL | start
+@in xStopOk BOOL 1 | stop, NC ¦ stopp, NC
+@in xProtOk BOOL 1 | protection, NC ¦ skydd, NC
+@out yMotor BOOL | motor
+@goal Starts and holds ¦ Startar och håller :: xStart:=1 30ms xStart:=0 200ms yMotor=1
+@goal Stops ¦ Stannar :: xStart:=1 30ms xStart:=0 xStopOk:=0 20ms yMotor=0
+@goal Protection stops ¦ Skyddet stoppar :: xStart:=1 30ms xProtOk:=0 20ms yMotor=0
+
+--- solution
+yMotor := (xStart OR yMotor) AND xStopOk AND xProtOk;
+~~~
+? The stop button has NC and the signal is 1 at rest. Which symbol is used in the ladder? ¦ Stoppknappen har NC och signalen är 1 i vila. Vilken symbol används i laddern?
++ `| |`
+- `|/|`
+= The program looks at the signal, not at the button. This confuses almost everybody the first time. ¦ Programmet tittar på signalen, inte på knappen. Det här förvirrar nästan alla första gången.
+## ladder-to-text | From rung to line ¦ Från steg till rad
+In series becomes AND, in parallel becomes OR, `|/|` becomes NOT. ¦ I serie blir AND, parallellt blir OR, `|/|` blir NOT.
+```
+     a       b        c        q
+|---| |--+--| |--+---|/|------( )---|
+         |   d   |
+         +--| |--+
+```
+~~~st Write the rung. ¦ Skriv steget.
+@in a BOOL | contact a ¦ kontakt a
+@in b BOOL | contact b ¦ kontakt b
+@in c BOOL | contact c, drawn as NC ¦ kontakt c, ritad som NC
+@in d BOOL | contact d ¦ kontakt d
+@out q BOOL | output ¦ utgång
+@goal a and b ¦ a och b :: a:=1 b:=1 20ms q=1
+@goal a and d ¦ a och d :: a:=1 d:=1 20ms q=1
+@goal c breaks ¦ c bryter :: a:=1 b:=1 d:=1 c:=1 20ms q=0
+@goal Without a nothing comes through ¦ Utan a kommer inget igenom :: b:=1 d:=1 20ms q=0
+q := a AND b OR d AND NOT c;
+--- solution
+q := a AND (b OR d) AND NOT c;
+~~~
+? Where did the brackets come from? ¦ Var kom parenteserna ifrån?
+- From nowhere ¦ Från ingenstans
++ From the branch: b and d stand in parallel between two points ¦ Från grenen: b och d står parallellt mellan två punkter
+= Draw the branch first, then the rest. ¦ Rita grenen först, sedan resten.
+## set-and-reset-coils | (S) and (R) ¦ (S) och (R)
+An ordinary coil follows its rung. `(S)` turns on and **leaves it on**. `(R)` turns off. They are easy to write and hard to follow when they are spread out. ¦ En vanlig spole följer sitt steg. `(S)` slår på och **låter den vara på**. `(R)` slår av. De är lätta att skriva och svåra att följa när de är utspridda.
+~~~st Use the ready-made block `SR` or `RS`. The alarm is set by `xFault` and reset by `xReset`, and **the fault wins** if both come. ¦ Använd det färdiga blocket `SR` eller `RS`. Larmet sätts av `xFault` och återställs av `xReset`, och **felet vinner** om båda kommer.
+@in xFault BOOL | fault ¦ fel
+@in xReset BOOL | reset ¦ återställ
+@out xAlarm BOOL | alarm ¦ larm
+@goal The alarm stays ¦ Larmet står kvar :: xFault:=1 20ms xFault:=0 200ms xAlarm=1
+@goal Reset clears it ¦ Återställ släcker :: xFault:=1 20ms xFault:=0 xReset:=1 20ms xAlarm=0
+@goal The fault wins ¦ Felet vinner :: xFault:=1 xReset:=1 50ms xAlarm=1
+VAR
+  fbMem : RS;
+END_VAR
+fbMem(SET := xFault, RESET1 := xReset);
+xAlarm := fbMem.Q1;
+--- solution
+VAR
+  fbMem : SR;
+END_VAR
+fbMem(SET1 := xFault, RESET := xReset);
+xAlarm := fbMem.Q1;
+~~~
+? What does the 1 in SET1 mean? ¦ Vad betyder ettan i SET1?
++ That this input wins ¦ Att den ingången vinner
+- That it is the first ¦ Att den är först
+= For motors you want RS, for alarms SR. ¦ För motorer vill du ha RS, för larm SR.
+## function-block-diagram | Boxes and lines: FBD ¦ Rutor och linjer: FBD
+In FBD the signals go from left to right through boxes: `&` for AND, `>=1` for OR, `=1` for XOR. A small ring means NOT. ¦ I FBD går signalerna från vänster till höger genom rutor: `&` för AND, `>=1` för OR, `=1` för XOR. En liten ring betyder NOT.
+~~~fill Which word in ST? ¦ Vilket ord i ST?
+`&` = AND
+`>=1` = OR
+`=1` = XOR
+A small ring ¦ En liten ring = NOT
+~~~
+? Why `>=1` for OR? ¦ Varför `>=1` för OR?
+- It is a mistake ¦ Det är ett misstag
++ At least one input must be 1 ¦ Minst en ingång måste vara 1
+= And `=1` means exactly one. ¦ Och `=1` betyder exakt en.
+## sfc-idea | Steps and transitions: SFC ¦ Steg och övergångar: SFC
+SFC (also called GRAFCET or GRAPH) draws the sequence: a **step** says what is done, a **transition** what is needed to go on. ¦ SFC (kallas också GRAFCET eller GRAPH) ritar sekvensen: ett **steg** säger vad som görs, en **övergång** vad som krävs för att gå vidare.
+~~~sort Step | Transition ¦ Steg | Övergång
+Clamp the part ¦ Spänn detaljen = 1
+The clamp has reached its position ¦ Spännaren har nått sitt läge = 2
+Heat ¦ Värm = 1
+80 °C has been reached ¦ 80 °C är nått = 2
+~~~
+Two kinds of branches: **alternative** (one or the other) and **parallel** (both at the same time, and wait for each other). ¦ Två sorters grenar: **alternativ** (det ena eller det andra) och **parallell** (båda samtidigt, och vänta in varandra).
+~~~sort Alternative | Parallel ¦ Alternativ | Parallell
+Large part: tool 1. Small part: tool 2 ¦ Stor detalj: verktyg 1. Liten detalj: verktyg 2 = 1
+Fill with water while the lid is fetched ¦ Fyll vatten medan locket hämtas = 2
+~~~
+? The machine stands still in a step. What does SFC show at once? ¦ Maskinen står still i ett steg. Vad visar SFC direkt?
++ Which step, and which condition is missing ¦ Vilket steg, och vilket villkor som saknas
+- Who built it ¦ Vem som byggde den
+= That is why it is so liked by maintenance. ¦ Därför är det så omtyckt av underhåll.
+## parallel-branches | Two things at the same time ¦ Två saker samtidigt
+~~~st After start the tank is filled (until `xFull`) **and** the lid is fetched (until `xLid`). When both are finished the mixer runs. They finish in any order. ¦ Efter start fylls tanken (tills `xFull`) **och** locket hämtas (tills `xLid`). När båda är klara går omröraren. De blir klara i vilken ordning som helst.
+@in xStart BOOL | start
+@in xFull BOOL | tank full ¦ tanken full
+@in xLid BOOL | lid in place ¦ locket på plats
+@out yFill BOOL | fill ¦ fyll
+@out yFetch BOOL | fetch the lid ¦ hämta locket
+@out yMix BOOL | mix ¦ rör om
+@goal Both begin at once ¦ Båda börjar samtidigt :: xStart:=1 30ms xStart:=0 100ms yFill=1 yFetch=1 yMix=0
+@goal Full first: waits for the lid ¦ Full först: väntar på locket :: xStart:=1 30ms xStart:=0 xFull:=1 50ms yFill=0 yFetch=1 yMix=0 xLid:=1 50ms yMix=1 yFetch=0
+@goal Lid first: waits for full ¦ Locket först: väntar på full :: xStart:=1 30ms xStart:=0 xLid:=1 50ms yFetch=0 yFill=1 yMix=0 xFull:=1 50ms yMix=1
+@goal Nothing before start ¦ Inget före start :: xFull:=1 xLid:=1 100ms yMix=0
+VAR
+  nStep : INT;
+END_VAR
+CASE nStep OF
+  0: IF xStart THEN nStep := 10; END_IF
+  10: IF xFull THEN nStep := 20; END_IF
+  20: IF xLid THEN nStep := 30; END_IF
+END_CASE
+yFill := nStep = 10;
+yFetch := nStep = 20;
+yMix := nStep = 30;
+--- solution
+VAR
+  nStep : INT;
+END_VAR
+CASE nStep OF
+  0: IF xStart THEN nStep := 10; END_IF
+  10: IF xFull AND xLid THEN nStep := 30; END_IF
+END_CASE
+yFill := nStep = 10 AND NOT xFull;
+yFetch := nStep = 10 AND NOT xLid;
+yMix := nStep = 30;
+~~~
+? The filling takes 8 s and the lid 5 s. How much is saved by doing them at the same time? ¦ Fyllningen tar 8 s och locket 5 s. Hur mycket sparas på att göra dem samtidigt?
+- 13 s
++ 5 s
+- 3 s
+= 13 seconds become 8. Look for things that can overlap. ¦ 13 sekunder blir 8. Leta efter saker som kan överlappa.
++++ Read other people's programs ¦ Läs andras program
+## find-in-big-program | Find your way in a big program ¦ Hitta i ett stort program
+~~~order A machine you have never seen. A valve does not open. ¦ En maskin du aldrig har sett. En ventil öppnar inte.
+Find the designation of the valve on the machine ¦ Hitta ventilens beteckning på maskinen
+Look up the output in the drawing ¦ Slå upp utgången i ritningen
+Search for the output in the program with cross-references ¦ Sök utgången i programmet med korsreferenser
+Go to the only line that writes it ¦ Gå till den enda rad som skriver den
+See which condition is false ¦ Se vilket villkor som är falskt
+Follow that condition in the same way ¦ Följ det villkoret på samma sätt
+~~~
+? You arrive at a sensor that is 0. What do you do then? ¦ Du kommer fram till en givare som är 0. Vad gör du då?
+- Change the program so that it is ignored ¦ Ändrar programmet så att den hoppas över
++ Go to the machine and look at the sensor ¦ Går till maskinen och tittar på givaren
+= The program did its job: it showed the way. ¦ Programmet gjorde sitt jobb: det visade vägen.
+## forcing-signals | Forcing: strong medicine ¦ Forcera: stark medicin
+To **force** means to lock a signal at a value, whatever the program or the sensor says. It is meant for tests, not for running. ¦ Att **forcera** är att låsa en signal på ett värde, vad programmet eller givaren än säger. Det är till för test, inte för drift.
+~~~sort Reasonable | Never ¦ Rimligt | Aldrig
+Test a lamp when nobody is near ¦ Prova en lampa när ingen är i närheten = 1
+Force a door switch so that production can go on ¦ Forcera en dörrbrytare så att produktionen kan fortsätta = 2
+Leave the force on over the weekend ¦ Lämna forceringen på över helgen = 2
+Force a valve with the area cordoned off and a colleague watching ¦ Forcera en ventil med avspärrat område och en kollega som ser = 1
+~~~
+~~~order Force responsibly. ¦ Forcera ansvarsfullt.
+Tell everyone nearby ¦ Berätta för alla i närheten
+Write down what you force and why ¦ Skriv upp vad du forcerar och varför
+Force and watch the machine ¦ Forcera och titta på maskinen
+Remove the force ¦ Ta bort forceringen
+Check that the list of forces is empty ¦ Kontrollera att listan över forceringar är tom
+~~~
+? What often shows that something is forced? ¦ Vad visar ofta att något är forcerat?
++ A lamp on the CPU ¦ En lampa på CPU:n
+- Nothing ¦ Inget
+= Look at the CPU before you start searching for strange faults. ¦ Titta på CPU:n innan du letar efter konstiga fel.
+## online-monitoring | Watch the program live ¦ Se programmet live
+Online you see values, but only samples: perhaps five times a second. A cycle is 10 ms. What happens in between you do not see. ¦ Online ser du värden, men bara stickprov: kanske fem gånger i sekunden. En cykel är 10 ms. Det som händer emellan ser du inte.
+~~~calc
+Cycle 10 ms, screen updated every 200 ms. Cycles between two pictures? ¦ Cykel 10 ms, skärmen uppdateras var 200:e ms. Cykler mellan två bilder? = 20 ± 0
+~~~
+~~~st Catch a pulse that is one cycle long: `nPulses` counts them, `xSeen` stays on until reset. ¦ Fånga en puls som är en cykel lång: `nPulses` räknar dem, `xSeen` står kvar tills återställning.
+@in xShort BOOL | short pulse ¦ kort puls
+@in xReset BOOL | reset ¦ nollställ
+@out xSeen BOOL | has been on ¦ har varit på
+@out nPulses INT | number ¦ antal
+@goal Seen afterwards ¦ Syns efteråt :: xShort:=1 10ms xShort:=0 500ms xSeen=1 nPulses=1
+@goal Counts three ¦ Räknar tre :: xShort:=1 10ms xShort:=0 10ms xShort:=1 10ms xShort:=0 10ms xShort:=1 10ms xShort:=0 10ms nPulses=3
+@goal Reset ¦ Nollställs :: xShort:=1 10ms xShort:=0 xReset:=1 20ms xSeen=0 nPulses=0
+xSeen := xShort;
+--- solution
+VAR
+  fbUp : R_TRIG;
+END_VAR
+fbUp(CLK := xShort);
+IF fbUp.Q THEN
+  nPulses := nPulses + 1;
+  xSeen := TRUE;
+END_IF
+IF xReset THEN
+  nPulses := 0;
+  xSeen := FALSE;
+END_IF
+~~~
+? What is such a piece of code called? ¦ Vad kallas en sådan kodbit?
+- A bug ¦ En bugg
++ A trap ¦ En fälla
+= Set a trap, let the machine run, and come back after lunch. ¦ Sätt en fälla, låt maskinen gå och kom tillbaka efter lunch.
+## double-coil-hunt | Hunt the double coil ¦ Jaga den dubbla spolen
+~~~py Write `double_writes(code)` that finds outputs (names that begin with `y`) assigned on more than one line. Sorted list. ¦ Skriv `double_writes(code)` som hittar utgångar (namn som börjar med `y`) som tilldelas på mer än en rad. Sorterad lista.
+import re
+
+code = """yPump := xAuto AND xLow;
+yFan := xHot;
+yPump := xManual;"""
+
+def double_writes(code):
+    return []
+
+print(double_writes(code))
+--- check
+EQ('double_writes("yPump := a;\\nyFan := b;\\nyPump := c;")', ['yPump'])
+EQ('double_writes("yA := yB;\\nyB := x;")', [])
+EQ('double_writes("yB := 1;\\nyA := 1;\\nyB := 2;\\n  yA := 3;")', ['yA', 'yB'])
+--- solution
+import re
+from collections import Counter
+
+code = """yPump := xAuto AND xLow;
+yFan := xHot;
+yPump := xManual;"""
+
+def double_writes(code):
+    names = re.findall(r"^\s*(y\w+)\s*:=", code, re.M)
+    return sorted(n for n, k in Counter(names).items() if k > 1)
+
+print(double_writes(code))
+~~~
+? Is it always wrong to write twice? ¦ Är det alltid fel att skriva två gånger?
++ No, for example in the branches of a CASE only one is run ¦ Nej, till exempel i grenarna på en CASE körs bara en
+- Yes ¦ Ja
+= But every hit is worth a look. ¦ Men varje träff är värd en titt.
+## translate-between-brands | The same thing in three brands ¦ Samma sak i tre fabrikat
+| Idea | CODESYS/WAGO, TwinCAT | Siemens | ¦ | Idé | CODESYS/WAGO, TwinCAT | Siemens |
+| Structured text | ST | SCL | ¦ | Strukturerad text | ST | SCL |
+| Local variable | `xRun` | `#Run` | ¦ | Lokal variabel | `xRun` | `#Run` |
+| Global data | GVL | data block, `"DB".Run` | ¦ | Globala data | GVL | datablock, `"DB".Run` |
+| Main program | PLC_PRG, MAIN | OB1 | ¦ | Huvudprogram | PLC_PRG, MAIN | OB1 |
+| Sequence | SFC | GRAPH | ¦ | Sekvens | SFC | GRAPH |
+~~~fill What is it called at Siemens? ¦ Vad heter det hos Siemens?
+Structured text ¦ Strukturerad text = SCL
+Main program ¦ Huvudprogrammet = OB1
+~~~
+~~~sort Moves easily | Must be redone ¦ Flyttas lätt | Måste göras om
+A function that calculates an average ¦ En funktion som räknar ut ett medelvärde = 1
+The link between variables and terminals ¦ Kopplingen mellan variabler och plintar = 2
+The state machine in ST ¦ Tillståndsmaskinen i ST = 1
+Motion with the maker's own blocks ¦ Rörelser med tillverkarens egna block = 2
+~~~
+? How do you make code easy to move? ¦ Hur gör du kod lätt att flytta?
+- Write everything in ladder ¦ Skriv allt i ladder
++ Keep the machine's logic apart from the hardware ¦ Håll maskinens logik skild från hårdvaran
+= One layer that reads and writes I/O, and nothing else knows the addresses. ¦ Ett lager som läser och skriver I/O, och inget annat känner till adresserna.
+## read-old-code | A program from 1998 ¦ Ett program från 1998
+```
+      A     I 0.0
+      O     Q 4.0
+      AN    I 0.1
+      =     Q 4.0
+```
+STL from an old S7: `A` is AND, `O` is OR, `AN` is AND NOT, `=` writes the result. It is worked line by line from the top. ¦ STL från en gammal S7: `A` är AND, `O` är OR, `AN` är AND NOT, `=` skriver resultatet. Det räknas rad för rad uppifrån.
+~~~st Write it as one line with the names below. Note that I 0.1 was wired as **NO** here. ¦ Skriv det som en rad med namnen nedan. Observera att I 0.1 var kopplad som **NO** här.
+@in I00 BOOL | start
+@in I01 BOOL | stop, NO, 1 = pressed ¦ stopp, NO, 1 = intryckt
+@out Q40 BOOL | motor
+@goal Starts and holds ¦ Startar och håller :: I00:=1 20ms I00:=0 100ms Q40=1
+@goal Stops ¦ Stannar :: I00:=1 20ms I00:=0 I01:=1 20ms Q40=0
+@goal Stop wins ¦ Stopp vinner :: I00:=1 I01:=1 50ms Q40=0
+
+--- solution
+Q40 := (I00 OR Q40) AND NOT I01;
+~~~
+? What should be improved when the machine is modernised? ¦ Vad bör förbättras när maskinen moderniseras?
++ The stop button should have an NC contact ¦ Stoppknappen bör ha en NC-kontakt
+- Nothing ¦ Inget
+= Then the logic changes too: `AND xStopOk`. Change wiring and code together. ¦ Då ändras logiken också: `AND xStopOk`. Ändra koppling och kod tillsammans.
+## explain-this-code | What does it do? ¦ Vad gör den?
+```
+fbT(IN := NOT fbT.Q, PT := T#1s);
+IF fbT.Q THEN
+  n := (n + 1) MOD 4;
+END_IF
+yA := n = 0;
+yB := n = 0 OR n = 1;
+```
+~~~fill Seconds after start, counted from 0. ¦ Sekunder efter start, räknat från 0.
+How many seconds is one full round? ¦ Hur många sekunder är ett helt varv? = 4
+How many of those seconds is yA on? ¦ Hur många av de sekunderna är yA på? = 1
+And yB? ¦ Och yB? = 2
+~~~
+~~~do Practise reading ¦ Öva på att läsa
+- Take a program from an earlier lesson ¦ Ta ett program från en tidigare lektion
+- Explain each line aloud without looking at the task ¦ Förklara varje rad högt utan att titta på uppgiften
+- Draw the curves on paper, then run it and compare ¦ Rita kurvorna på papper, kör sedan och jämför
+~~~
+? What is the name of the pattern on the first line? ¦ Vad heter mönstret på första raden?
+- Latching circuit ¦ Självhållning
++ Clock pulse, a timer that restarts itself ¦ Klockpuls, en timer som startar om sig själv
+= Learn to recognise ten patterns and you can read most programs. ¦ Lär dig känna igen tio mönster så kan du läsa de flesta program.

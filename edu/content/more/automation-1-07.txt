@@ -1,0 +1,297 @@
++++ Your first PLC programs ¦ Dina första PLC-program
+## how-the-plc-exercise-works | Meet the practice PLC ¦ Möt övnings-PLC:n
+Here you write **structured text**, one of the languages that all PLC makers understand. When you press Run the program is started and tested. The curves below show what every signal did. ¦ Här skriver du **strukturerad text**, ett av språken som alla PLC-tillverkare förstår. När du trycker på Kör startas programmet och testas. Kurvorna nedanför visar vad varje signal gjorde.
+`:=` means "gets the value". Every line ends with `;`. ¦ `:=` betyder "får värdet". Varje rad slutar med `;`.
+~~~st The lamp should follow the button. ¦ Lampan ska följa knappen.
+@in xButton BOOL | button ¦ knapp
+@out xLamp BOOL | lamp ¦ lampa
+@goal Pressed: the lamp is on ¦ Intryckt: lampan lyser :: xButton:=1 200ms xLamp=1
+@goal Released: the lamp is off ¦ Släppt: lampan är släckt :: xButton:=1 200ms xButton:=0 200ms xLamp=0
+xLamp := FALSE;
+--- solution
+xLamp := xButton;
+~~~
+? What is the difference between `:=` and `=`? ¦ Vad är skillnaden mellan `:=` och `=`?
++ `:=` gives a value, `=` asks if two are equal ¦ `:=` ger ett värde, `=` frågar om två är lika
+- None ¦ Ingen
+= `xLamp := nCount = 5;` is quite right: the lamp gets the answer to the question. ¦ `xLamp := nCount = 5;` är helt rätt: lampan får svaret på frågan.
+## names-with-prefix | Names that tell the type ¦ Namn som berättar typen
+Many add a letter in front so that everyone can see the type: `x` or `b` for BOOL, `n` or `i` for integer, `r` or `f` for REAL, `t` for TIME, `fb` for function block. ¦ Många sätter en bokstav först så att alla ser typen: `x` eller `b` för BOOL, `n` eller `i` för heltal, `r` eller `f` för REAL, `t` för TIME, `fb` för funktionsblock.
+~~~sort BOOL | INT | REAL | TIME
+`xDoorClosed` = 1
+`nBottles` = 2
+`rTemperature` = 3
+`tDry` = 4
+~~~
+~~~sort Good name | Bad name ¦ Bra namn | Dåligt namn
+`xPump1Run` = 1
+`x1` = 2
+`temp2new` = 2
+`rTankLevel` = 1
+~~~
+? What is best in a company that already has rules for names? ¦ Vad är bäst i ett företag som redan har regler för namn?
+- Your own, better ones ¦ Dina egna, bättre
++ Theirs ¦ Deras
+= A mixture is worse than any single rule. ¦ En blandning är värre än vilken regel som helst.
+## comments-that-help | Comments that help ¦ Kommentarer som hjälper
+Text after `//` or between `(*` and `*)` is not run. Write **why**, not what. The code already says what. ¦ Text efter `//` eller mellan `(*` och `*)` körs inte. Skriv **varför**, inte vad. Koden säger redan vad.
+~~~sort Helps | Unnecessary ¦ Hjälper | Onödig
+`// the glue needs 4 s below 10 degrees` ¦ `// limmet behöver 4 s under 10 grader` = 1
+`// set lamp to true` ¦ `// sätt lampan till true` = 2
+`// requested by the operators in March` ¦ `// önskemål från operatörerna i mars` = 1
+`// add 1` ¦ `// lägg till 1` = 2
+~~~
+? Old code has been commented out "just in case". What do you do? ¦ Gammal kod har kommenterats bort "för säkerhets skull". Vad gör du?
++ Remove it. The version history remembers ¦ Tar bort den. Versionshistoriken minns
+- Keep it for ever ¦ Behåller den för alltid
+= Dead code makes everybody unsure. ¦ Död kod gör alla osäkra.
+## if-then-else | IF, THEN, ELSE
+```
+IF rTemp > 80.0 THEN
+  xCooling := TRUE;
+ELSIF rTemp < 70.0 THEN
+  xCooling := FALSE;
+END_IF
+```
+Between 70 and 80 nothing is written, so the cooling stays as it was. ¦ Mellan 70 och 80 skrivs ingenting, så kylningen stannar som den var.
+~~~st `nZone` should be 1 below 10 degrees, 2 from 10 up to 25, and 3 above 25. ¦ `nZone` ska vara 1 under 10 grader, 2 från 10 till 25, och 3 över 25.
+@in rTemp REAL | temperature ¦ temperatur
+@out nZone INT | zone ¦ zon
+@goal Cold ¦ Kallt :: rTemp:=5 20ms nZone=1
+@goal Just right, limits included ¦ Lagom, gränserna räknas med :: rTemp:=10 20ms nZone=2 rTemp:=25 20ms nZone=2
+@goal Warm ¦ Varmt :: rTemp:=25.5 20ms nZone=3
+IF rTemp < 10.0 THEN
+  nZone := 1;
+ELSE
+  nZone := 2;
+END_IF
+--- solution
+IF rTemp < 10.0 THEN
+  nZone := 1;
+ELSIF rTemp <= 25.0 THEN
+  nZone := 2;
+ELSE
+  nZone := 3;
+END_IF
+~~~
+? What happens to an output that is only written inside an IF that is not true? ¦ Vad händer med en utgång som bara skrivs i en IF som inte är sann?
+- It becomes FALSE ¦ Den blir FALSE
++ It keeps its last value ¦ Den behåller sitt senaste värde
+= Sometimes you want that. Often it is the fault you are looking for. ¦ Ibland vill man det. Ofta är det felet man letar efter.
+## declare-variables | Make your own variables ¦ Gör egna variabler
+A variable is made between `VAR` and `END_VAR`, with name, type and, if you like, an initial value. It remembers its value from one cycle to the next. ¦ En variabel görs mellan `VAR` och `END_VAR`, med namn, typ och, om du vill, ett startvärde. Den minns sitt värde från en cykel till nästa.
+~~~st The code uses `nCycles`, but it is not declared. Declare it as DINT. The lamp should light when the PLC has run for 100 cycles (one second). ¦ Koden använder `nCycles`, men den är inte deklarerad. Deklarera den som DINT. Lampan ska tändas när PLC:n har kört 100 cykler (en sekund).
+@out xWarmedUp BOOL | ready ¦ klar
+@goal Off to begin with ¦ Släckt först :: 500ms xWarmedUp=0
+@goal On after a second ¦ Tänd efter en sekund :: 1.1s xWarmedUp=1
+nCycles := nCycles + 1;
+xWarmedUp := nCycles >= 100;
+--- solution
+VAR
+  nCycles : DINT := 0;
+END_VAR
+nCycles := nCycles + 1;
+xWarmedUp := nCycles >= 100;
+~~~
+? Is counting cycles a good way of measuring time? ¦ Är det bra att räkna cykler för att mäta tid?
++ No, if the cycle time changes the time changes too. Use a timer ¦ Nej, ändras cykeltiden ändras tiden också. Använd en timer
+- Yes, always ¦ Ja, alltid
+= That is exactly why timers exist. ¦ Det är just därför timrar finns.
+## constants-in-code | Limits with names ¦ Gränser med namn
+~~~st Move the numbers to constants. `HIGH` is 90 and `LOW` is 20. ¦ Flytta talen till konstanter. `HIGH` är 90 och `LOW` är 20.
+@in rLevel REAL 50 | level in percent ¦ nivå i procent
+@out xHighAlarm BOOL | too high ¦ för högt
+@out xLowAlarm BOOL | too low ¦ för lågt
+@goal High alarm above 90 ¦ Höglarm över 90 :: rLevel:=91 20ms xHighAlarm=1 xLowAlarm=0
+@goal Low alarm below 20 ¦ Låglarm under 20 :: rLevel:=19 20ms xHighAlarm=0 xLowAlarm=1
+@goal Uses `VAR CONSTANT` ¦ Använder `VAR CONSTANT` :: code:VAR\s+CONSTANT
+@goal The numbers are not in the logic ¦ Talen står inte i logiken :: nocode:rLevel\s*[<>]=?\s*\d
+xHighAlarm := rLevel > 90.0;
+xLowAlarm := rLevel < 20.0;
+--- solution
+VAR CONSTANT
+  HIGH : REAL := 90.0;
+  LOW : REAL := 20.0;
+END_VAR
+xHighAlarm := rLevel > HIGH;
+xLowAlarm := rLevel < LOW;
+~~~
+? What if the operator should be able to change the limit? ¦ Och om operatören ska kunna ändra gränsen?
+- Still a constant ¦ Fortfarande en konstant
++ Then it is a variable that is remembered and has a lowest and a highest value ¦ Då är det en variabel som blir ihågkommen och har ett lägsta och högsta värde
+= Never let anyone enter 9000 where 90 was meant. ¦ Låt aldrig någon skriva 9000 där 90 var tänkt.
+## start-stop-again | Start and stop by heart ¦ Start och stopp utantill
+You have seen the latching circuit. Now write it without help, with a motor protection too. ¦ Du har sett självhållningen. Skriv den nu utan hjälp, med ett motorskydd också.
+~~~st The motor starts with `xStart`, holds itself, and stops when `xStopOk` or `xProtectOk` is 0. It must not start again by itself. ¦ Motorn startar med `xStart`, håller sig själv, och stannar när `xStopOk` eller `xProtectOk` blir 0. Den får inte starta igen av sig själv.
+@in xStart BOOL | start, NO ¦ start, NO
+@in xStopOk BOOL 1 | stop, NC ¦ stopp, NC
+@in xProtectOk BOOL 1 | motor protection, NC ¦ motorskydd, NC
+@out xMotor BOOL | motor
+@goal Starts and keeps running ¦ Startar och fortsätter gå :: xStart:=1 50ms xStart:=0 500ms xMotor=1
+@goal Stops, and stays stopped ¦ Stannar, och förblir stoppad :: xStart:=1 50ms xStart:=0 50ms xStopOk:=0 20ms xMotor=0 xStopOk:=1 200ms xMotor=0
+@goal Protection stops it, and it stays stopped ¦ Skyddet stoppar den, och den förblir stoppad :: xStart:=1 50ms xStart:=0 xProtectOk:=0 20ms xMotor=0 xProtectOk:=1 200ms xMotor=0
+@goal Stop wins over start ¦ Stopp vinner över start :: xStart:=1 xStopOk:=0 50ms xMotor=0
+
+--- solution
+xMotor := (xStart OR xMotor) AND xStopOk AND xProtectOk;
+~~~
+? Why no NOT before `xStopOk`? ¦ Varför inget NOT före `xStopOk`?
++ The NC contact already gives 1 when all is well ¦ NC-kontakten ger redan 1 när allt är bra
+- It was forgotten ¦ Det glömdes bort
+= The name says it: StopOk. ¦ Namnet säger det: StopOk.
+## simulate-by-hand | Be the PLC ¦ Var PLC:n
+Take a pencil and be the PLC for three cycles. Write down each variable after each line. It is the best way of finding out what a program **really** does. ¦ Ta en penna och var PLC:n i tre cykler. Skriv upp varje variabel efter varje rad. Det är det bästa sättet att ta reda på vad ett program **verkligen** gör.
+```
+nA := nA + 1;
+nB := nA * 2;
+IF nB > 5 THEN
+  nA := 0;
+END_IF
+```
+~~~fill Both start at 0. ¦ Båda börjar på 0.
+`nA` after cycle 1 ¦ `nA` efter cykel 1 = 1
+`nB` after cycle 2 ¦ `nB` efter cykel 2 = 4
+`nB` after cycle 3 ¦ `nB` efter cykel 3 = 6
+`nA` after cycle 3 ¦ `nA` efter cykel 3 = 0
+~~~
+? Which value of `nA` does the display never show? ¦ Vilket värde på `nA` visar displayen aldrig?
+- 1
++ 3
+= It is 3 for a moment inside cycle 3, but 0 again when the cycle is over. ¦ Den är 3 ett ögonblick inne i cykel 3, men 0 igen när cykeln är slut.
+## one-writer | One output, one place ¦ En utgång, ett ställe
+If an output is written in two places the last one wins, and the first seems not to work. It is one of the most common faults in PLC programs. ¦ Om en utgång skrivs på två ställen vinner den sista, och den första verkar inte fungera. Det är ett av de vanligaste felen i PLC-program.
+~~~st The pump should run in auto when the level is low, and in manual with the button. Two lines fight. Write one. ¦ Pumpen ska gå i auto när nivån är låg, och i manuellt med knappen. Två rader slåss. Skriv en.
+@in xAuto BOOL | auto mode ¦ autoläge
+@in xLow BOOL | level is low ¦ nivån är låg
+@in xButton BOOL | button ¦ knapp
+@out xPump BOOL | pump
+@goal Auto and low ¦ Auto och låg :: xAuto:=1 xLow:=1 20ms xPump=1
+@goal Manual with the button ¦ Manuellt med knappen :: xButton:=1 20ms xPump=1
+@goal `xPump :=` is found only once ¦ `xPump :=` finns bara en gång :: nocode:xPump\s*:=.*xPump\s*:=
+xPump := xAuto AND xLow;
+xPump := NOT xAuto AND xButton;
+--- solution
+xPump := (xAuto AND xLow) OR (NOT xAuto AND xButton);
+~~~
+? How do you find out if an output is written in several places? ¦ Hur tar du reda på om en utgång skrivs på flera ställen?
++ With the tool's cross-reference list ¦ Med verktygets korsreferenslista
+- By reading the whole program every time ¦ Genom att läsa hela programmet varje gång
+= Every PLC tool has one. Learn the key for it. ¦ Varje PLC-verktyg har en. Lär dig kortkommandot.
+## limit-a-value | Keep a value within limits ¦ Håll ett värde inom gränser
+`LIMIT(lowest, value, highest)` gives the value, but never outside the limits. `MIN`, `MAX` and `ABS` are useful in the same way. ¦ `LIMIT(lägsta, värde, högsta)` ger värdet, men aldrig utanför gränserna. `MIN`, `MAX` och `ABS` är användbara på samma sätt.
+~~~st The speed from the operator must be between 10 and 50. The deviation should be shown without a minus sign. ¦ Farten från operatören måste vara mellan 10 och 50. Avvikelsen ska visas utan minustecken.
+@in rWish REAL | speed asked for ¦ önskad fart
+@in rActual REAL | measured speed ¦ uppmätt fart
+@out rSet REAL | speed to the drive ¦ fart till omriktaren
+@out rDeviation REAL | deviation ¦ avvikelse
+@goal 70 becomes 50, and 3 becomes 10 ¦ 70 blir 50, och 3 blir 10 :: rWish:=70 20ms rSet=50 rWish:=3 20ms rSet=10
+@goal 32 stays 32 ¦ 32 förblir 32 :: rWish:=32 20ms rSet=32
+@goal The deviation is never negative ¦ Avvikelsen är aldrig negativ :: rWish:=30 rActual:=34 20ms rDeviation=4
+rSet := rWish;
+rDeviation := rSet - rActual;
+--- solution
+rSet := LIMIT(10.0, rWish, 50.0);
+rDeviation := ABS(rSet - rActual);
+~~~
+? Why limit in the PLC when the panel already does it? ¦ Varför begränsa i PLC:n när panelen redan gör det?
+- For fun ¦ För skojs skull
++ The value may come from somewhere else tomorrow ¦ Värdet kan komma någon annanstans ifrån i morgon
+= The last gate before the machine must always hold. ¦ Den sista grinden före maskinen måste alltid hålla.
+## case-by-number | Choose with CASE ¦ Välj med CASE
+~~~st The selector gives a program number. 1: 30 °C, 2: 40 °C, 3: 60 °C. Everything else: 0 and an error. ¦ Vredet ger ett programnummer. 1: 30 °C, 2: 40 °C, 3: 60 °C. Allt annat: 0 och fel.
+@in nProgram INT | selector ¦ vredet
+@out nTemp INT | temperature ¦ temperatur
+@out xError BOOL | wrong program ¦ fel program
+@goal Program 1 and 3 ¦ Program 1 och 3 :: nProgram:=1 20ms nTemp=30 xError=0 nProgram:=3 20ms nTemp=60 xError=0
+@goal Program 2 ¦ Program 2 :: nProgram:=2 20ms nTemp=40
+@goal Program 7 is an error ¦ Program 7 är ett fel :: nProgram:=1 20ms nProgram:=7 20ms nTemp=0 xError=1
+@goal The error disappears again ¦ Felet försvinner igen :: nProgram:=7 20ms nProgram:=2 20ms xError=0
+CASE nProgram OF
+  1: nTemp := 30;
+  3: nTemp := 60;
+END_CASE
+--- solution
+xError := FALSE;
+CASE nProgram OF
+  1: nTemp := 30;
+  2: nTemp := 40;
+  3: nTemp := 60;
+ELSE
+  nTemp := 0;
+  xError := TRUE;
+END_CASE
+~~~
+? What is ELSE for in a CASE? ¦ Vad är ELSE till för i en CASE?
++ All the values you did not think of ¦ Alla värden du inte tänkte på
+- To make it longer ¦ För att göra den längre
+= Always write it, even if it "cannot happen". ¦ Skriv den alltid, även om det "inte kan hända".
+## read-error-messages | Read the error message ¦ Läs felmeddelandet
+The compiler says which line it did not understand. The fault is often on the line **before**: a missing semicolon is noticed only at the next word. ¦ Kompilatorn säger vilken rad den inte förstod. Felet är ofta på raden **före**: ett saknat semikolon märks först vid nästa ord.
+~~~st Four faults. Press Run, read, correct, run again. ¦ Fyra fel. Tryck Kör, läs, rätta, kör igen.
+@in xStart BOOL | start
+@in nParts INT | number of parts ¦ antal delar
+@out xLamp BOOL | lamp ¦ lampa
+@out xFull BOOL | full
+@goal The lamp follows start ¦ Lampan följer start :: xStart:=1 20ms xLamp=1 xStart:=0 20ms xLamp=0
+@goal Full at 10 parts ¦ Full vid 10 delar :: nParts:=9 20ms xFull=0 nParts:=10 20ms xFull=1
+xLamp := xStrat
+IF nParts => 10 THEN
+  xFull := TRUE;
+ELSE
+  xFull := FALSE;
+--- solution
+xLamp := xStart;
+IF nParts >= 10 THEN
+  xFull := TRUE;
+ELSE
+  xFull := FALSE;
+END_IF
+~~~
+? You get 47 errors. Where do you begin? ¦ Du får 47 fel. Var börjar du?
+- With the last ¦ Med det sista
++ With the first ¦ Med det första
+= One missing END_IF can cause all the others. ¦ Ett enda saknat END_IF kan orsaka alla de andra.
+## test-your-program | Test like someone who wants it to fail ¦ Testa som någon som vill att det ska gå fel
+Test the ordinary case first. Then: press twice, hold the button in, press both buttons, cut the power in the middle. ¦ Testa det vanliga fallet först. Sedan: tryck två gånger, håll knappen inne, tryck på båda knapparna, bryt strömmen mitt i.
+~~~sort Ordinary case | What someone will do one day ¦ Vanligt fall | Vad någon gör en dag
+Start, run, stop ¦ Start, kör, stopp = 1
+Tape over the start button ¦ Tejp över startknappen = 2
+A box put on the conveyor backwards ¦ En låda som läggs bakvänt på bandet = 2
+Ten boxes in a row ¦ Tio lådor i rad = 1
+~~~
+~~~do Test list for start and stop ¦ Testlista för start och stopp
+- Write six tests with expected results ¦ Skriv sex tester med förväntat resultat
+- Run them in the exercise "Start and stop by heart" ¦ Kör dem i övningen "Start och stopp utantill"
+- Mark what was not covered by the goals there ¦ Markera vad som inte täcktes av målen där
+~~~
+? The operator taped the start button. What should the machine do after a stop? ¦ Operatören har tejpat startknappen. Vad ska maskinen göra efter ett stopp?
++ Stand still until the button is released and pressed again ¦ Stå still tills knappen släpps och trycks igen
+- Start at once ¦ Starta direkt
+= You solve that with an edge, which comes in the next group of lessons. ¦ Det löser du med en flank, som kommer i nästa grupp av lektioner.
+## first-program-mission | Mission: the garage door ¦ Uppdrag: garageporten
+~~~st One button opens and one closes. The motor stops at the end positions. Never both directions. A photocell stops the closing when someone stands in the way. The buttons must be held in. ¦ En knapp öppnar och en stänger. Motorn stannar i ändlägena. Aldrig båda håll. En fotocell stoppar stängningen när någon står i vägen. Knapparna måste hållas inne.
+@in xBtnUp BOOL | open ¦ öppna
+@in xBtnDown BOOL | close ¦ stäng
+@in xIsUp BOOL | fully open ¦ helt öppen
+@in xIsDown BOOL 1 | fully closed ¦ helt stängd
+@in xFree BOOL 1 | photocell, 1 = free ¦ fotocell, 1 = fritt
+@out yUp BOOL | motor up ¦ motor upp
+@out yDown BOOL | motor down ¦ motor ner
+@sim rPos REAL
+@plant rPos := LIMIT(0, rPos + (BOOL_TO_INT(yUp) - BOOL_TO_INT(yDown)) * 0.5, 100);
+@plant xIsUp := rPos >= 100; xIsDown := rPos <= 0;
+@goal Opens all the way and stops ¦ Öppnar helt och stannar :: xBtnUp:=1 3s xIsUp=1 yUp=0
+@goal Closes all the way and stops ¦ Stänger helt och stannar :: xBtnUp:=1 3s xBtnUp:=0 xBtnDown:=1 3s xIsDown=1 yDown=0
+@goal Never both directions ¦ Aldrig båda håll :: never:yUp&yDown xBtnUp:=1 1s xBtnDown:=1 500ms
+@goal Stops when someone stands there ¦ Stannar när någon står där :: xBtnUp:=1 1.5s xBtnUp:=0 xBtnDown:=1 300ms xFree:=0 20ms yDown=0
+@goal Stops when the button is released ¦ Stannar när knappen släpps :: xBtnUp:=1 500ms xBtnUp:=0 20ms yUp=0
+yUp := xBtnUp;
+yDown := xBtnDown;
+--- solution
+yUp := xBtnUp AND NOT xBtnDown AND NOT xIsUp;
+yDown := xBtnDown AND NOT xBtnUp AND NOT xIsDown AND xFree;
+~~~
+? A real gate must have more than this program. What? ¦ En riktig port måste ha mer än det här programmet. Vad?
++ Protection against crushing that does not depend on an ordinary PLC ¦ Klämskydd som inte hänger på en vanlig PLC
+- A nicer colour ¦ En snyggare färg
+= Powered doors have killed children. There are standards for them for that reason. ¦ Motordrivna portar har dödat barn. Därför finns det standarder för dem.
