@@ -1,0 +1,323 @@
++++ Scripts step by step ¦ Skript steg för steg
+## script-if | Decisions with if ¦ Beslut med if
+```
+if [ -f "$1" ]; then
+  echo "the file exists"
+elif [ -d "$1" ]; then
+  echo "it is a folder"
+else
+  echo "not found" >&2
+  exit 1
+fi
+```
+| Test | True when | ¦ | Test | Sant när |
+| `-f` `-d` `-e` | file, folder, anything exists | ¦ | `-f` `-d` `-e` | fil, mapp, något finns |
+| `-z` `-n` | the text is empty, not empty | ¦ | `-z` `-n` | texten är tom, inte tom |
+| `-eq` `-lt` `-gt` | numbers: equal, less, greater | ¦ | `-eq` `-lt` `-gt` | tal: lika, mindre, större |
+| `=` `!=` | texts: equal, not equal | ¦ | `=` `!=` | texter: lika, inte lika |
+~~~sh Test conditions directly in the shell. ¦ Testa villkor direkt i skalet.
+@file /home/student/data.txt
+x
+@goal `[ -f data.txt ] && echo yes` ¦ `[ -f data.txt ] && echo yes` :: only yes
+@goal Write `missing` if the folder `logs` does not exist, and create it, in one line ¦ Skriv `missing` om mappen `logs` inte finns, och skapa den, på en rad :: ran ^\[ .*\|\|
+@goal The folder exists ¦ Mappen finns :: exists logs
+@solution
+[ -f data.txt ] && echo yes
+[ -d logs ] || mkdir logs && echo missing
+~~~
+? [$a = 5] gives "command not found". Why? ¦ [$a = 5] ger "command not found". Varför?
++ There must be spaces inside the brackets ¦ Det måste vara mellanslag innanför hakarna
+- 5 is not allowed ¦ 5 är inte tillåtet
+= `[` is actually a command. ¦ `[` är faktiskt ett kommando.
+## script-case | Several choices with case ¦ Flera val med case
+```
+case "$1" in
+  start)        start_it ;;
+  stop)         stop_it ;;
+  -h|--help)    echo "usage: $0 start|stop" ;;
+  *)            echo "unknown: $1" >&2; exit 2 ;;
+esac
+```
+~~~order Put the script in order. ¦ Sätt skriptet i ordning.
+case "$1" in ¦ case "$1" in
+  start) systemctl start app ;; ¦   start) systemctl start app ;;
+  stop) systemctl stop app ;; ¦   stop) systemctl stop app ;;
+  *) echo "usage: $0 start|stop"; exit 2 ;; ¦   *) echo "usage: $0 start|stop"; exit 2 ;;
+esac ¦ esac
+~~~
+? What does *) do? ¦ Vad gör *)?
+- Multiplies ¦ Multiplicerar
++ Catches everything that did not match above ¦ Fångar allt som inte stämde ovanför
+= It must be last. ¦ Den måste stå sist.
+## read-lines | Read a file line by line ¦ Läs en fil rad för rad
+```
+while IFS=';' read -r name mail; do
+  [ -z "$name" ] && continue
+  echo "Creating $name"
+  useradd -m "$name" < /dev/null
+done < users.csv
+```
+`IFS=';'` decides where the line is divided, `-r` lets backslashes be. ¦ `IFS=';'` bestämmer var raden delas, `-r` låter omvända snedstreck vara.
+~~~fill What does each part do? Write the part. ¦ Vad gör varje del? Skriv delen.
+Divides at semicolons ¦ Delar vid semikolon = IFS=';'|IFS=";"
+Gets the file into the loop ¦ Får in filen i loopen = < users.csv|done < users.csv
+Skips to the next line ¦ Hoppar till nästa rad = continue
+~~~
+? Why not for line in $(cat file)? ¦ Varför inte for line in $(cat file)?
+- It is too long ¦ Det är för långt
++ It divides at every space and not at each line ¦ Det delar vid varje mellanslag och inte vid varje rad
+= "Kim Berg" would become two. ¦ "Kim Berg" skulle bli två.
+## script-functions | Functions ¦ Funktioner
+```
+log() { echo "$(date +%T) $*" >> "$LOG"; }
+
+free_percent() {
+  local mount="$1"
+  df --output=pcent "$mount" | tail -n 1 | tr -dc '0-9'
+}
+
+used=$(free_percent /)
+log "disk is $used % full"
+```
+A function returns text by **printing** it. `return` only gives an exit code, 0 to 255. ¦ En funktion lämnar text genom att **skriva ut** den. `return` ger bara en felkod, 0 till 255.
+~~~sort Right | Wrong ¦ Rätt | Fel
+local name="$1" ¦ local name="$1" = 1
+return "Kim" ¦ return "Kim" = 2
+x=$(my_function a b) ¦ x=$(my_function a b) = 1
+my_function(a, b) ¦ my_function(a, b) = 2
+~~~
+? What happens without local? ¦ Vad händer utan local?
+- The function does not work ¦ Funktionen fungerar inte
++ The variable is changed for the whole script ¦ Variabeln ändras för hela skriptet
+= Difficult faults arise when two functions use the same name. ¦ Svåra fel uppstår när två funktioner använder samma namn.
+## script-arguments | Arguments and checks ¦ Argument och kontroller
+A good script says how it is used, checks what it has been given, and writes errors to **stderr** (`>&2`). ¦ Ett bra skript säger hur det används, kontrollerar vad det har fått, och skriver fel till **stderr** (`>&2`).
+~~~sh Try a script that checks its arguments. ¦ Prova ett skript som kontrollerar sina argument.
+@file /home/student/copy.sh 0755
+#!/bin/bash
+# copies a file to backup/
+[ -n "$1" ] || echo "usage: copy.sh file"
+[ -f "$1" ] && mkdir -p backup && cp "$1" backup/ && echo "copied $1"
+@file /home/student/plan.txt
+the plan
+@goal Run without an argument ¦ Kör utan argument :: ran ^(./|bash )copy.sh; true$
+@goal Run with `plan.txt` ¦ Kör med `plan.txt` :: out copied plan.txt
+@goal The copy exists ¦ Kopian finns :: has backup/plan.txt the plan
+@solution
+./copy.sh; true
+./copy.sh plan.txt
+~~~
+The first run ends with an error code, since nothing was copied. Therefore write `; true` after it here. ¦ Den första körningen slutar med en felkod, eftersom inget kopierades. Skriv därför `; true` efter den här.
+? Why errors to stderr? ¦ Varför fel till stderr?
+- They become red ¦ De blir röda
++ Then ./report.sh > file does not get the error messages in the report ¦ Då hamnar inte felmeddelandena i rapporten vid ./report.sh > fil
+= Results and problems go in separate channels. ¦ Resultat och problem går i skilda kanaler.
+## exit-codes | The language of exit codes ¦ Felkodernas språk
+0 good, 1 general error, 2 wrong usage, 126 may not be run, 127 not found, 130 stopped with Ctrl C, 137 killed (often out of memory). ¦ 0 bra, 1 allmänt fel, 2 fel användning, 126 får inte köras, 127 hittades inte, 130 stoppat med Ctrl C, 137 dödat (ofta slut på minne).
+~~~sh See the codes with your own eyes. ¦ Se koderna med egna ögon.
+@goal `true; echo $?` gives 0 ¦ `true; echo $?` ger 0 :: only 0
+@goal `false; echo $?` gives 1 ¦ `false; echo $?` ger 1 :: only 1
+@goal A command that does not exist, and then `echo $?` ¦ Ett kommando som inte finns, och sedan `echo $?` :: only 127
+@solution
+true; echo $?
+false; echo $?
+nosuchcommand; echo $?
+~~~
+? A nightly job ends with 137. What do you suspect? ¦ Ett nattligt jobb slutar med 137. Vad misstänker du?
+- Wrong password ¦ Fel lösenord
++ That the kernel stopped it since the memory ran out ¦ Att kärnan stoppade det för att minnet tog slut
+= 137 = 128 + 9, and 9 is SIGKILL. ¦ 137 = 128 + 9, och 9 är SIGKILL.
+## schedule-with-cron | Schedule with cron ¦ Schemalägg med cron
+`minute hour day month weekday command`. `*` is every, `*/10` every tenth, `1-5` Monday to Friday. ¦ `minut timme dag månad veckodag kommando`. `*` är varje, `*/10` var tionde, `1-5` måndag till fredag.
+~~~fill Write the five fields. ¦ Skriv de fem fälten.
+Every day at 02:30 ¦ Varje dag kl. 02:30 = 30 2 * * *
+Every ten minutes ¦ Var tionde minut = */10 * * * *
+Monday to Friday at 07:00 ¦ Måndag till fredag kl. 07:00 = 0 7 * * 1-5
+The first day of each month at midnight ¦ Första dagen i varje månad vid midnatt = 0 0 1 * *
+~~~
+~~~do When it works by hand but not in cron ¦ När det fungerar för hand men inte i cron
+- Write whole paths, PATH is short there ¦ Skriv hela sökvägar, PATH är kort där
+- Save all output: `>> /var/log/job.log 2>&1` ¦ Spara all utskrift: `>> /var/log/job.log 2>&1`
+- Check which user it runs as ¦ Kontrollera vilken användare det körs som
+- Remember that `%` means a line break in crontab ¦ Kom ihåg att `%` betyder radbrytning i crontab
+~~~
+? The job takes 15 minutes and starts every tenth. What happens? ¦ Jobbet tar 15 minuter och startar var tionde. Vad händer?
++ Two run at the same time, use flock ¦ Två körs samtidigt, använd flock
+- Cron waits by itself ¦ Cron väntar av sig självt
+= `flock -n /tmp/job.lock job.sh` skips if it is already running. ¦ `flock -n /tmp/job.lock job.sh` hoppar över om det redan körs.
++++ Processes and services ¦ Processer och tjänster
+## signals | Signals ¦ Signaler
+| Signal | Means | ¦ | Signal | Betyder |
+| TERM (15) | finish, please | ¦ | TERM (15) | avsluta, tack |
+| HUP (1) | read your settings again (many services) | ¦ | HUP (1) | läs om dina inställningar (många tjänster) |
+| INT (2) | Ctrl C | ¦ | INT (2) | Ctrl C |
+| KILL (9) | the kernel takes it away, cannot be refused | ¦ | KILL (9) | kärnan tar bort det, går inte att neka |
+~~~order A process that refuses to stop ¦ En process som vägrar sluta
+kill PID ¦ kill PID
+Wait ten seconds and look with ps ¦ Vänta tio sekunder och titta med ps
+See what it is waiting for, for example with lsof ¦ Se vad den väntar på, till exempel med lsof
+kill -9 PID ¦ kill -9 PID
+Look for damaged files or locks left behind ¦ Leta efter skadade filer eller kvarlämnade lås
+~~~
+? Not even kill -9 works, and ps shows the state D. What is it? ¦ Inte ens kill -9 fungerar, och ps visar läget D. Vad är det?
+- A virus ¦ Ett virus
++ It is waiting for a disk or network disk inside the kernel ¦ Den väntar på en disk eller nätverksdisk inne i kärnan
+= Look for the storage fault instead. ¦ Leta efter lagringsfelet i stället.
+## background-jobs | Background and foreground ¦ Bakgrund och förgrund
+`&` at the end starts in the background. `Ctrl Z` pauses, `bg` lets it go on in the background, `fg` takes it back. `nohup` lets it survive that you sign out. ¦ `&` på slutet startar i bakgrunden. `Ctrl Z` pausar, `bg` låter det fortsätta i bakgrunden, `fg` hämtar tillbaka. `nohup` låter det överleva att du loggar ut.
+~~~order You forgot & on a job of two hours ¦ Du glömde & på ett jobb på två timmar
+Ctrl Z ¦ Ctrl Z
+bg ¦ bg
+jobs ¦ jobs
+disown ¦ disown
+Sign out ¦ Logga ut
+~~~
+~~~fill Which command? ¦ Vilket kommando?
+Take job 1 back to the foreground ¦ Hämta jobb 1 till förgrunden = fg|fg 1|fg %1
+List the jobs in this shell ¦ Lista jobben i det här skalet = jobs
+~~~
+? What is even better for long jobs over SSH? ¦ Vad är ännu bättre för långa jobb över SSH?
++ tmux, so that you can come back to the same screen ¦ tmux, så att du kan komma tillbaka till samma skärm
+- To keep the computer open ¦ Att ha datorn öppen
+= You get your own lesson about tmux later. ¦ Du får en egen lektion om tmux senare.
+## priorities-nice | Be nice ¦ Var snäll
+`nice` goes from -20 (selfish) to 19 (very kind). Heavy jobs beside a service should run with `nice -n 19` and `ionice -c 3`. ¦ `nice` går från -20 (självisk) till 19 (mycket snäll). Tunga jobb bredvid en tjänst ska köras med `nice -n 19` och `ionice -c 3`.
+~~~sh The compression makes the web shop slow. Make it kinder. ¦ Komprimeringen gör webbutiken seg. Gör den snällare.
+@cmd ps -eo pid,ni,pcpu,comm --sort=-pcpu
+ PID  NI  %CPU  COMMAND
+3301   0  98.0  xz
+1200   0  41.0  shop
+@cmd renice -n 19 -p 3301
+3301 (process ID) old priority 0, new priority 19
+@cmd ps -eo pid,ni,pcpu,comm --sort=-pcpu | after renice
+ PID  NI  %CPU  COMMAND
+1200   0  78.0  shop
+3301  19  21.0  xz
+@goal Find it: `ps -eo pid,ni,pcpu,comm --sort=-pcpu` ¦ Hitta det: `ps -eo pid,ni,pcpu,comm --sort=-pcpu` :: out xz
+@goal Make it kind: `renice -n 19 -p 3301` ¦ Gör det snällt: `renice -n 19 -p 3301` :: out new priority 19
+@goal Look again ¦ Titta igen :: out 1200   0  78.0  shop
+@solution
+ps -eo pid,ni,pcpu,comm --sort=-pcpu
+renice -n 19 -p 3301
+ps -eo pid,ni,pcpu,comm --sort=-pcpu
+~~~
+? Does a job with nice 19 become slow when the computer is otherwise idle? ¦ Blir ett jobb med nice 19 segt när datorn annars är ledig?
+- Yes, always ¦ Ja, alltid
++ No, it only steps aside when others want to work ¦ Nej, det kliver bara åt sidan när andra vill arbeta
+= Priority matters only when there is a queue. ¦ Prioritet spelar bara roll när det är kö.
+## systemd-units | Write your own service ¦ Skriv en egen tjänst
+```
+[Unit]
+Description=Reads sensors
+After=network-online.target
+
+[Service]
+User=sensor
+ExecStart=/opt/sensor/run.sh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+~~~sh The file is written in `/etc/systemd/system/sensor.service`. Start the service, also after a restart. ¦ Filen är skriven i `/etc/systemd/system/sensor.service`. Starta tjänsten, även efter en omstart.
+@file /etc/systemd/system/sensor.service 0644 root
+[Service]
+ExecStart=/opt/sensor/run.sh
+Restart=on-failure
+@rootcmd systemctl daemon-reload
+@rootcmd systemctl enable --now sensor(?:\.service)? | after daemon-reload
+Created symlink /etc/systemd/system/multi-user.target.wants/sensor.service
+@cmd systemctl status sensor | after enable --now
+sensor.service - Reads sensors
+   Loaded: loaded (enabled)
+   Active: active (running)
+@goal Tell systemd that there are new files: `sudo systemctl daemon-reload` ¦ Tala om för systemd att det finns nya filer: `sudo systemctl daemon-reload` :: ran daemon-reload
+@goal Start now and at boot: `sudo systemctl enable --now sensor` ¦ Starta nu och vid uppstart: `sudo systemctl enable --now sensor` :: ran enable --now
+@goal Check ¦ Kontrollera :: out active (running)
+@solution
+sudo systemctl daemon-reload
+sudo systemctl enable --now sensor
+systemctl status sensor
+~~~
+? What is the difference between enable and start? ¦ Vad är skillnaden mellan enable och start?
+- None ¦ Ingen
++ start works now, enable at the next boot ¦ start gäller nu, enable vid nästa uppstart
+= `enable --now` does both. ¦ `enable --now` gör båda.
+## journalctl-filters | Search in the journal ¦ Sök i journalen
+| Option | Shows | ¦ | Flagga | Visar |
+| `-u nginx` | one service | ¦ | `-u nginx` | en tjänst |
+| `-p err` | errors and worse | ¦ | `-p err` | fel och värre |
+| `--since "1 hour ago"` | from a time | ¦ | `--since "1 hour ago"` | från en tid |
+| `-b -1` | the previous boot | ¦ | `-b -1` | förra uppstarten |
+| `-f` | live | ¦ | `-f` | live |
+~~~sh The service `api` stopped at night. Why? ¦ Tjänsten `api` stannade i natt. Varför?
+@cmd journalctl -u api -p err(?: --since "?(?:yesterday|today)"?)?
+02:14:07 api[911]: FATAL: cannot connect to db1:5432
+02:14:07 systemd: api.service: Main process exited, status=1
+@cmd journalctl -u postgresql --since "?02:00"?(?: --until "?02:30"?)?
+02:13:55 postgresql: received fast shutdown request
+02:14:31 postgresql: database system is ready to accept connections
+@goal Errors only: `journalctl -u api -p err` ¦ Bara fel: `journalctl -u api -p err` :: out cannot connect to db1
+@goal What did the database do then? `journalctl -u postgresql --since "02:00"` ¦ Vad gjorde databasen då? `journalctl -u postgresql --since "02:00"` :: out shutdown request
+@solution
+journalctl -u api -p err
+journalctl -u postgresql --since "02:00"
+~~~
+? What is the best improvement? ¦ Vilken är den bästa förbättringen?
+- Never restart the database ¦ Aldrig starta om databasen
++ Let the api service restart by itself and try again ¦ Låta api-tjänsten starta om av sig själv och försöka igen
+= `Restart=on-failure` and `RestartSec=5` would have been enough. ¦ `Restart=on-failure` och `RestartSec=5` hade räckt.
+## systemd-timers | Timers instead of cron ¦ Timers i stället för cron
+```
+[Timer]
+OnCalendar=*-*-* 02:30
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+A timer starts a service with the same name. You get logs, status, and `Persistent=true` catches up if the computer was off. ¦ En timer startar en tjänst med samma namn. Du får loggar och status, och `Persistent=true` tar igen om datorn var avstängd.
+~~~sh Has last night's backup run? ¦ Har nattens backup körts?
+@cmd systemctl list-timers
+NEXT                 LAST                 UNIT
+Wed 2026-12-30 02:30 Tue 2026-12-29 02:30 backup.timer
+@cmd systemctl status backup\.service|systemctl status backup
+backup.service - Nightly backup
+   Active: failed (Result: exit-code) since Tue 2026-12-29 02:31
+@cmd journalctl -u backup(?:\.service)?(?: .*)?
+02:30:01 backup.sh: start
+02:31:12 backup.sh: /mnt/nas: No space left on device
+@goal When did it run? `systemctl list-timers` ¦ När kördes den? `systemctl list-timers` :: out backup.timer
+@goal How did it go? `systemctl status backup` ¦ Hur gick det? `systemctl status backup` :: out failed
+@goal Why? `journalctl -u backup` ¦ Varför? `journalctl -u backup` :: out No space left
+@solution
+systemctl list-timers
+systemctl status backup
+journalctl -u backup
+~~~
+? list-timers showed that it had run. Was that enough? ¦ list-timers visade att den hade körts. Räckte det?
+- Yes ¦ Ja
++ No, run and succeeded are different things ¦ Nej, kört och lyckats är olika saker
+= Set an alarm when a backup has **not** succeeded for a day. ¦ Sätt ett larm när en backup **inte** har lyckats på ett dygn.
+## limit-a-service | Limit a service ¦ Begränsa en tjänst
+systemd can give each service a fence: how much memory and processor, and what it may see. ¦ systemd kan ge varje tjänst ett staket: hur mycket minne och processor, och vad den får se.
+```
+[Service]
+MemoryMax=500M
+CPUQuota=50%
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+ReadWritePaths=/var/lib/app
+```
+~~~fill Which setting? ¦ Vilken inställning?
+At most half of a processor core ¦ Högst en halv processorkärna = CPUQuota=50%|CPUQuota
+Cannot see the users' home folders ¦ Kan inte se användarnas hemmappar = ProtectHome=true|ProtectHome
+Its own temporary folder ¦ En egen tillfällig mapp = PrivateTmp=true|PrivateTmp
+~~~
+? The service gets "Read-only file system" when it saves. What do you do? ¦ Tjänsten får "Read-only file system" när den sparar. Vad gör du?
+- Remove all protection ¦ Tar bort allt skydd
++ Add exactly that folder to ReadWritePaths ¦ Lägger till just den mappen i ReadWritePaths
+= `systemd-analyze security name` gives points for how well fenced a service is. ¦ `systemd-analyze security namn` ger poäng för hur väl inhägnad en tjänst är.

@@ -1,0 +1,288 @@
++++ Text without a mouse ¦ Text utan mus
+## write-with-nano | Edit with nano and vim ¦ Redigera med nano och vim
+**nano** shows its commands at the bottom: `Ctrl O` saves, `Ctrl X` quits, `Ctrl W` searches. **vim** is on every server. It is enough to know: `i` to write, `Esc` to stop, `:wq` to save and quit, `:q!` to quit without saving. ¦ **nano** visar sina kommandon längst ner: `Ctrl O` sparar, `Ctrl X` avslutar, `Ctrl W` söker. **vim** finns på varje server. Det räcker att kunna: `i` för att skriva, `Esc` för att sluta, `:wq` för att spara och avsluta, `:q!` för att avsluta utan att spara.
+~~~order Change one line in vim ¦ Ändra en rad i vim
+vim app.conf ¦ vim app.conf
+Go to the line with the arrows ¦ Gå till raden med pilarna
+i ¦ i
+Write the change ¦ Skriv ändringen
+Esc ¦ Esc
+:wq ¦ :wq
+~~~
+~~~fill Write what you press. ¦ Skriv vad du trycker.
+Leave vim without saving ¦ Lämna vim utan att spara = :q!
+Save and quit in vim ¦ Spara och avsluta i vim = :wq|:x|ZZ
+Begin writing in vim ¦ Börja skriva i vim = i|a|o
+~~~
+? You are in vim and nothing works as you expect. What do you press first? ¦ Du är i vim och inget fungerar som du tänkt. Vad trycker du först?
++ Esc ¦ Esc
+- The power button ¦ Strömknappen
+= Then you know which mode you are in. ¦ Då vet du vilket läge du är i.
+## write-files-quickly | Write files without an editor ¦ Skriv filer utan redigerare
+`>` creates or empties, `>>` adds. `printf` gives several lines. In scripts **heredoc** is common: `cat > file <<EOF` … `EOF`. ¦ `>` skapar eller tömmer, `>>` lägger till. `printf` ger flera rader. I skript är **heredoc** vanligt: `cat > fil <<EOF` … `EOF`.
+~~~sh Write a small settings file in two steps. ¦ Skriv en liten inställningsfil i två steg.
+@goal Create `my.conf` with the line `color=blue` ¦ Skapa `my.conf` med raden `color=blue` :: has my.conf color=blue
+@goal Add the line `size=12` without deleting the first ¦ Lägg till raden `size=12` utan att ta bort den första :: is my.conf color=blue\nsize=12
+@solution
+echo "color=blue" > my.conf
+echo "size=12" >> my.conf
+~~~
+? You wrote > instead of >> on an important file. What happened? ¦ Du skrev > i stället för >> på en viktig fil. Vad hände?
+- The line was added ¦ Raden lades till
++ Everything old is gone ¦ Allt gammalt är borta
+= The habit `cp file file.bak` costs one second. ¦ Vanan `cp fil fil.bak` kostar en sekund.
+## head-and-tail | Beginning, end and live ¦ Början, slut och live
+`head -n 5`, `tail -n 20`, and `tail -f` that keeps on showing new lines until Ctrl C. ¦ `head -n 5`, `tail -n 20` och `tail -f` som fortsätter visa nya rader tills Ctrl C.
+~~~sh Look at a log with a heading. ¦ Titta på en logg med rubrik.
+@file /home/student/temp.csv
+time,degrees
+08:00,20.1
+09:00,20.8
+10:00,22.4
+11:00,24.9
+@goal Show only the heading ¦ Visa bara rubriken :: only time,degrees
+@goal Show the last two measurements ¦ Visa de två sista mätningarna :: only 10:00,22.4|11:00,24.9
+@goal Show everything except the heading: `tail -n +2 temp.csv` ¦ Visa allt utom rubriken: `tail -n +2 temp.csv` :: only 08:00,20.1|09:00,20.8|10:00,22.4|11:00,24.9
+@solution
+head -n 1 temp.csv
+tail -n 2 temp.csv
+tail -n +2 temp.csv
+~~~
+? You want to see errors at the moment they happen. Which one? ¦ Du vill se fel i samma ögonblick som de händer. Vilken?
+- head -f ¦ head -f
++ tail -f app.log ¦ tail -f app.log
+= `tail -F` also follows if the file is replaced by a new one. ¦ `tail -F` följer även med om filen byts mot en ny.
+## count-things | Count lines and words ¦ Räkna rader och ord
+~~~sh How many failed, and how many people are on the list? ¦ Hur många misslyckades, och hur många står på listan?
+@file /home/student/jobs.log
+ok backup
+fail mail
+ok disk
+fail web
+fail mail
+@file /home/student/people.txt
+Kim
+Alex
+Robin
+@goal Number of people: `wc -l people.txt` ¦ Antal personer: `wc -l people.txt` :: only 3 people.txt
+@goal Number of lines with `fail`, with `grep -c` ¦ Antal rader med `fail`, med `grep -c` :: only 3
+@goal How many **different** kinds failed? `grep fail jobs.log | sort -u | wc -l` ¦ Hur många **olika** misslyckades? `grep fail jobs.log | sort -u | wc -l` :: only 2
+@solution
+wc -l people.txt
+grep -c fail jobs.log
+grep fail jobs.log | sort -u | wc -l
+~~~
+? wc -l shows 0 although you see text in the file. Why? ¦ wc -l visar 0 fast du ser text i filen. Varför?
+- The file is damaged ¦ Filen är trasig
++ It counts line breaks, and the only line has none ¦ Det räknar radbrytningar, och den enda raden saknar en
+= Always end the last line with Enter. ¦ Avsluta alltid sista raden med Enter.
+## sort-and-count | The most common first ¦ Det vanligaste först
+`sort | uniq -c | sort -rn | head` is worth learning by heart. `uniq` only sees lines that are next to each other, therefore sort first. ¦ `sort | uniq -c | sort -rn | head` är värt att kunna utantill. `uniq` ser bara rader som ligger intill varandra, sortera därför först.
+~~~sh Which page is visited most? ¦ Vilken sida besöks mest?
+@file /home/student/visits.txt
+/home
+/contact
+/home
+/price
+/home
+/price
+@goal Count and sort with the most visited first ¦ Räkna och sortera med den mest besökta först :: ran sort .*\| *uniq -c *\| *sort -(rn|nr)
+@goal Save only the first line in `top.txt` ¦ Spara bara den första raden i `top.txt` :: has top.txt 3 /home
+@goal The other pages are not in the file ¦ De andra sidorna är inte med i filen :: lacks top.txt price
+@solution
+sort visits.txt | uniq -c | sort -rn
+sort visits.txt | uniq -c | sort -rn | head -n 1 > top.txt
+~~~
+? sort puts 10 before 9. Why? ¦ sort lägger 10 före 9. Varför?
+- An error in sort ¦ Ett fel i sort
++ It compares letter by letter, use sort -n ¦ Det jämför tecken för tecken, använd sort -n
+= `sort -h` understands sizes such as 2K and 1G. ¦ `sort -h` förstår storlekar som 2K och 1G.
+## compare-files | What is the difference? ¦ Vad skiljer?
+`diff old new`: `<` is only in the first, `>` only in the second. `diff -u` is what developers use. ¦ `diff gammal ny`: `<` finns bara i den första, `>` bara i den andra. `diff -u` är det som utvecklare använder.
+~~~sh The test server works but not the real one. What is the difference? ¦ Testservern fungerar men inte den riktiga. Vad skiljer?
+@file /home/student/test.conf
+host=db1
+port=5432
+ssl=on
+@file /home/student/prod.conf
+host=db1
+port=5423
+ssl=on
+@goal Compare the files ¦ Jämför filerna :: ran ^diff
+@goal Correct `prod.conf` ¦ Rätta `prod.conf` :: has prod.conf port=5432
+@solution
+diff test.conf prod.conf; true
+sed -i 's/5423/5432/' prod.conf
+~~~
+? diff prints nothing. What does it mean? ¦ diff skriver inget. Vad betyder det?
+- It failed ¦ Det misslyckades
++ The files are the same ¦ Filerna är lika
+= Many Linux commands are silent when everything is fine. ¦ Många Linuxkommandon är tysta när allt är bra.
+## replace-text | Replace text in many places ¦ Byt text på många ställen
+`sed 's/old/new/g' file` shows the result. `-i` writes it to the file. Always look first without `-i`. ¦ `sed 's/gammal/ny/g' fil` visar resultatet. `-i` skriver det i filen. Titta alltid först utan `-i`.
+~~~sh The company has changed its domain. ¦ Företaget har bytt domän.
+@file /home/student/site.conf
+server_name old.example.com;
+return https://old.example.com/start;
+@goal Look first without changing the file ¦ Titta först utan att ändra filen :: ran ^sed 's
+@goal Change for real, everywhere ¦ Byt på riktigt, överallt :: is site.conf server_name new.example.com;\nreturn https://new.example.com/start;
+@solution
+sed 's/old.example/new.example/g' site.conf
+sed -i 's/old.example/new.example/g' site.conf
+~~~
+? What does the g do at the end? ¦ Vad gör g på slutet?
++ Replaces all hits on each line and not only the first ¦ Byter alla träffar på varje rad och inte bara den första
+- Makes the change green ¦ Gör ändringen grön
+= Without `g`, only the first one on each line is replaced. ¦ Utan `g` byts bara den första på varje rad.
++++ Know the system ¦ Känn systemet
+## what-linux-is | Kernel, distribution and freedom ¦ Kärna, distribution och frihet
+Linux is really the **kernel**, which talks to the hardware. A **distribution** (Ubuntu, Debian, Fedora, Red Hat) puts the kernel together with thousands of programs. You find it in phones, televisions, cars, robots and most of the world's servers. ¦ Linux är egentligen **kärnan**, som pratar med hårdvaran. En **distribution** (Ubuntu, Debian, Fedora, Red Hat) sätter ihop kärnan med tusentals program. Du hittar den i telefoner, teveapparater, bilar, robotar och de flesta av världens servrar.
+~~~sh Which one is this? ¦ Vilken är det här?
+@file /etc/os-release 0644 root
+NAME="Ubuntu"
+VERSION="24.04.1 LTS (Noble Numbat)"
+ID=ubuntu
+ID_LIKE=debian
+@cmd uname -r
+6.8.0-51-generic
+@goal Read `/etc/os-release` ¦ Läs `/etc/os-release` :: out Noble Numbat
+@goal Show the kernel's version: `uname -r` ¦ Visa kärnans version: `uname -r` :: out 6.8.0
+@solution
+cat /etc/os-release
+uname -r
+~~~
+? What does LTS mean? ¦ Vad betyder LTS?
+- Latest test system ¦ Senaste testsystemet
++ Long-term support, updates for many years ¦ Långt stöd, uppdateringar i många år
+= Choose LTS for servers. ¦ Välj LTS för servrar.
+## the-file-tree | The tree from / ¦ Trädet från /
+There are no drive letters. Everything hangs in one tree, also USB sticks and network disks. ¦ Det finns inga enhetsbokstäver. Allt hänger i ett träd, även usb-minnen och nätverksdiskar.
+| Folder | Contains | ¦ | Mapp | Innehåller |
+| `/etc` | settings, text files | ¦ | `/etc` | inställningar, textfiler |
+| `/var` | what grows: logs, databases, mail | ¦ | `/var` | det som växer: loggar, databaser, mejl |
+| `/home` | users' folders | ¦ | `/home` | användarnas mappar |
+| `/usr/bin` | programs | ¦ | `/usr/bin` | program |
+| `/opt`, `/srv` | extra programs, what the server serves | ¦ | `/opt`, `/srv` | extra program, det som servern delar ut |
+| `/tmp` | temporary, can be emptied | ¦ | `/tmp` | tillfälligt, kan tömmas |
+| `/dev`, `/proc` | devices and the kernel's windows | ¦ | `/dev`, `/proc` | enheter och kärnans fönster |
+~~~fill Which folder? ¦ Vilken mapp?
+The settings for the SSH service ¦ Inställningarna för SSH-tjänsten = /etc|/etc/ssh
+Yesterday's log ¦ Gårdagens logg = /var/log|/var
+Kim's documents ¦ Kims dokument = /home/kim|/home
+~~~
+? A report is saved in /tmp. What can happen? ¦ En rapport sparas i /tmp. Vad kan hända?
++ It disappears at the next restart ¦ Den försvinner vid nästa omstart
+- Nothing ¦ Inget
+= Think of /tmp as a piece of scrap paper. ¦ Tänk på /tmp som ett kladdpapper.
+## sudo-basics | Borrow power with sudo ¦ Låna makt med sudo
+`sudo command` runs one command as root, after your own password. It is written in a log who did what. Read the command once more before pressing Enter. ¦ `sudo kommando` kör ett kommando som root, efter ditt eget lösenord. I en logg skrivs vem som gjorde vad. Läs kommandot en gång till innan du trycker Enter.
+~~~sh The welcome text belongs to root. Try first with `echo "Hello" > /etc/motd` and read the message. ¦ Välkomsttexten ägs av root. Prova först med `echo "Hello" > /etc/motd` och läs meddelandet.
+@file /etc/motd 0644 root
+Welcome
+@goal Do it right, with `echo "Closed on Friday" | sudo tee /etc/motd` ¦ Gör det rätt, med `echo "Closed on Friday" | sudo tee /etc/motd` :: has /etc/motd Closed on Friday
+@solution
+echo "Closed on Friday" | sudo tee /etc/motd
+~~~
+? Why does sudo echo hello > /etc/motd not work? ¦ Varför fungerar inte sudo echo hello > /etc/motd?
+- echo is forbidden ¦ echo är förbjudet
++ Your own shell opens the file, and it is not root ¦ Ditt eget skal öppnar filen, och det är inte root
+= Therefore `| sudo tee file` is used. ¦ Därför används `| sudo tee fil`.
+## install-programs-linux | Install programs ¦ Installera program
+A package manager fetches programs from the distribution's own, checked store. No searching for installers on websites. ¦ En pakethanterare hämtar program från distributionens egen, kontrollerade källa. Inget letande efter installationsfiler på webbsidor.
+~~~sh Install `htop`. ¦ Installera `htop`.
+@cmd htop
+htop: command not found
+@rootcmd apt update
+Reading package lists... Done
+14 packages can be upgraded.
+@cmd apt search htop
+htop/noble 3.3.0 amd64
+  interactive processes viewer
+@rootcmd apt install(?: -y)? htop
+Setting up htop (3.3.0) ...
+@cmd htop --version | after apt install
+htop 3.3.0
+@goal Search: `apt search htop` ¦ Sök: `apt search htop` :: out interactive processes viewer
+@goal Fetch the latest lists: `sudo apt update` ¦ Hämta de senaste listorna: `sudo apt update` :: ran sudo apt update
+@goal Install: `sudo apt install htop` ¦ Installera: `sudo apt install htop` :: ran sudo apt install
+@goal Check: `htop --version` ¦ Kontrollera: `htop --version` :: out htop 3.3.0
+@solution
+apt search htop
+sudo apt update
+sudo apt install htop
+htop --version
+~~~
+? What is the difference between apt update and apt upgrade? ¦ Vad är skillnaden mellan apt update och apt upgrade?
++ update fetches the lists, upgrade installs the newer versions ¦ update hämtar listorna, upgrade installerar de nyare versionerna
+- They are the same ¦ De är samma
+= Always run update first. ¦ Kör alltid update först.
+## see-what-runs | See what is running ¦ Se vad som körs
+`ps aux` is a photograph of all processes, `top` and `htop` are a film. Each process has a number, a **PID**. ¦ `ps aux` är ett fotografi av alla processer, `top` och `htop` är en film. Varje process har ett nummer, ett **PID**.
+~~~sh A program has hung. Find and stop it. ¦ Ett program har hängt sig. Hitta och stoppa det.
+@cmd ps aux
+USER      PID  %CPU  %MEM  COMMAND
+root        1   0.0   0.1  /sbin/init
+student  2210   0.3   1.2  bash
+student  4711  99.2   3.8  python3 render.py
+@cmd kill 4711
+@cmd ps aux | after kill 4711
+USER      PID  %CPU  %MEM  COMMAND
+root        1   0.0   0.1  /sbin/init
+student  2210   0.3   1.2  bash
+@goal Find it: `ps aux | grep python` ¦ Hitta det: `ps aux | grep python` :: out 4711
+@goal Ask it to stop with `kill` and the number ¦ Be det sluta med `kill` och numret :: ran ^kill 4711
+@goal Check that it is gone ¦ Kontrollera att det är borta :: only USER PID %CPU %MEM COMMAND|root 1 0.0 0.1 /sbin/init|student 2210 0.3 1.2 bash
+@solution
+ps aux | grep python
+kill 4711
+ps aux
+~~~
+? Why not kill -9 straight away? ¦ Varför inte kill -9 direkt?
+- It is slower ¦ Det är långsammare
++ The program gets no chance to save and clean up ¦ Programmet får ingen chans att spara och städa
+= Use it only when ordinary `kill` does not help. ¦ Använd det bara när vanliga `kill` inte hjälper.
+## know-your-computer | How strong is the computer? ¦ Hur stark är datorn?
+| Command | Shows | ¦ | Kommando | Visar |
+| `lscpu` | the processor | ¦ | `lscpu` | processorn |
+| `free -h` | the memory | ¦ | `free -h` | minnet |
+| `lsblk` | the disks | ¦ | `lsblk` | diskarna |
+| `uptime` | how long it has been on, and the load | ¦ | `uptime` | hur länge den varit på, och belastningen |
+~~~sh Can this server take one more program that needs 2 GB of memory? ¦ Klarar den här servern ett program till som behöver 2 GB minne?
+@cmd free -h
+       total  used  free   shared  buff/cache  available
+Mem:   7.8Gi  3.1Gi  410Mi  22Mi   4.3Gi       4.4Gi
+Swap:  2.0Gi  0B     2.0Gi
+@cmd lscpu
+CPU(s):  4
+Model name:  Intel(R) Xeon(R)
+@cmd uptime
+ 09:30:00 up 112 days,  load average: 0.42, 0.38, 0.40
+@goal See the memory: `free -h` ¦ Se minnet: `free -h` :: out available
+@goal The number of cores: `lscpu` ¦ Antal kärnor: `lscpu` :: out CPU(s):  4
+@goal The load: `uptime` ¦ Belastningen: `uptime` :: out load average
+@solution
+free -h
+lscpu
+uptime
+~~~
+? Free says 410 MB. Is the memory almost out? ¦ Free visar 410 MB. Är minnet nästan slut?
+- Yes ¦ Ja
++ No, available shows 4.4 GB, the rest is a cache that can be released ¦ Nej, available visar 4,4 GB, resten är cache som kan lämnas tillbaka
+= Linux uses empty memory to speed up the disk. ¦ Linux använder tomt minne för att göra disken snabbare.
+## restart-and-shut-down | Restart and turn off ¦ Starta om och stäng av
+A server may have users and jobs in progress. Look who is signed in, warn, and choose the time. ¦ En server kan ha användare och pågående jobb. Se vem som är inloggad, varna och välj tidpunkt.
+~~~order Restart a server that others use ¦ Starta om en server som andra använder
+who, is anyone signed in? ¦ who, är någon inloggad?
+Check that nothing important is running, such as a backup ¦ Kontrollera att inget viktigt körs, som en backup
+sudo shutdown -r +10 "Restart in 10 minutes" ¦ sudo shutdown -r +10 "Omstart om 10 minuter"
+Wait until it answers again ¦ Vänta tills den svarar igen
+Check that all services have started ¦ Kontrollera att alla tjänster har startat
+~~~
+~~~fill Write the command (without sudo). ¦ Skriv kommandot (utan sudo).
+Restart now ¦ Starta om nu = reboot|systemctl reboot|shutdown -r now
+Cancel a planned shutdown ¦ Avbryt en planerad avstängning = shutdown -c
+~~~
+? You write shutdown now on a server in another city. What is the problem? ¦ Du skriver shutdown now på en server i en annan stad. Vad är problemet?
+- It takes a long time ¦ Det tar lång tid
++ Nobody is there to press the power button ¦ Ingen är där och kan trycka på strömknappen
+= Always read the computer's name in the prompt before you turn something off. ¦ Läs alltid datorns namn i prompten innan du stänger av något.

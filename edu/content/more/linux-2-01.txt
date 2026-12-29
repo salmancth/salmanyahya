@@ -1,0 +1,309 @@
++++ Text tools in depth ¦ Mer om textverktyg
+## grep-patterns | Patterns with grep ¦ Mönster med grep
+| Pattern | Hits | ¦ | Mönster | Träffar |
+| `^error` | lines that begin with error | ¦ | `^error` | rader som börjar med error |
+| `done$` | lines that end with done | ¦ | `done$` | rader som slutar med done |
+| `[0-9]+` | one or more digits (with -E) | ¦ | `[0-9]+` | en eller flera siffror (med -E) |
+| `fail\|error` | one or the other (with -E: `fail|error`) | ¦ | `fail\|error` | det ena eller det andra (med -E: `fail|error`) |
+~~~sh Fish out the right lines. ¦ Fiska upp rätt rader.
+@file /home/student/app.log
+error: disk full
+no error here
+warning: slow
+job 17 done
+job 18 failed
+done with nothing
+@goal Only lines that **begin** with `error` ¦ Bara rader som **börjar** med `error` :: only error: disk full
+@goal Only lines that **end** with `done` ¦ Bara rader som **slutar** med `done` :: only job 17 done
+@goal Lines with `job` followed by a number and `failed`, with `-E` ¦ Rader med `job` följt av ett tal och `failed`, med `-E` :: only job 18 failed
+@goal Only the numbers themselves: `grep -oE '[0-9]+' app.log` ¦ Bara själva talen: `grep -oE '[0-9]+' app.log` :: only 17|18
+@solution
+grep '^error' app.log
+grep 'done$' app.log
+grep -E 'job [0-9]+ failed' app.log
+grep -oE '[0-9]+' app.log
+~~~
+? You search for 10.0.0.1 and also hit 10.0.031. Why? ¦ Du söker 10.0.0.1 och träffar även 10.0.031. Varför?
++ A dot means any character, use grep -F ¦ En punkt betyder vilket tecken som helst, använd grep -F
+- grep is broken ¦ grep är trasigt
+= `-F` searches for exactly the text you write. ¦ `-F` söker exakt den text du skriver.
+## sed-in-depth | sed: change with precision ¦ sed: ändra med precision
+~~~sh Edit the settings file with commands only. ¦ Redigera inställningsfilen med bara kommandon.
+@file /home/student/sshd_config
+Port 22
+#PermitRootLogin yes
+PasswordAuthentication yes
+# old comment
+@goal Show only line 2 to 3: `sed -n '2,3p' sshd_config` ¦ Visa bara rad 2 till 3: `sed -n '2,3p' sshd_config` :: only #PermitRootLogin yes|PasswordAuthentication yes
+@goal Set `PasswordAuthentication no` ¦ Sätt `PasswordAuthentication no` :: has sshd_config PasswordAuthentication no
+@goal Turn `#PermitRootLogin yes` into `PermitRootLogin no` ¦ Gör `#PermitRootLogin yes` till `PermitRootLogin no` :: lacks sshd_config #PermitRootLogin
+@goal Delete the line with `old comment` ¦ Ta bort raden med `old comment` :: is sshd_config Port 22\nPermitRootLogin no\nPasswordAuthentication no
+@solution
+sed -n '2,3p' sshd_config
+sed -i 's/^PasswordAuthentication yes/PasswordAuthentication no/' sshd_config
+sed -i 's/^#PermitRootLogin yes/PermitRootLogin no/' sshd_config
+sed -i '/old comment/d' sshd_config
+~~~
+? The path /etc/app contains slashes. How do you replace it with sed? ¦ Sökvägen /etc/app innehåller snedstreck. Hur byter du den med sed?
+- It cannot be done ¦ Det går inte
++ Choose another separator: s|/etc/app|/opt/app| ¦ Välj en annan avgränsare: s|/etc/app|/opt/app|
+= Any character after `s` becomes the separator. ¦ Tecknet efter `s` blir avgränsare.
+## awk-columns | awk: columns ¦ awk: kolumner
+`awk 'condition {action}'`. `$1` is the first column, `$NF` the last, `NR` the line number. ¦ `awk 'villkor {handling}'`. `$1` är första kolumnen, `$NF` den sista, `NR` radnumret.
+~~~sh Who uses a lot of memory? (name, pid, MB) ¦ Vem använder mycket minne? (namn, pid, MB)
+@file /home/student/mem.txt
+NAME PID MB
+nginx 812 45
+postgres 901 830
+java 1200 2100
+sshd 640 8
+@goal Names only, without the heading: `awk 'NR>1 {print $1}' mem.txt` ¦ Bara namnen, utan rubriken: `awk 'NR>1 {print $1}' mem.txt` :: only nginx|postgres|java|sshd
+@goal Name and MB for those over 500 (not the heading) ¦ Namn och MB för dem över 500 (inte rubriken) :: only postgres 830|java 2100
+@goal Write in the form `java uses 2100 MB`, for the same two ¦ Skriv i formen `java uses 2100 MB`, för samma två :: out java uses 2100 MB
+@solution
+awk 'NR>1 {print $1}' mem.txt
+awk 'NR>1 && $3>500 {print $1, $3}' mem.txt
+awk 'NR>1 && $3>500 {print $1 " uses " $3 " MB"}' mem.txt
+~~~
+? What does awk '{print $NF}' print? ¦ Vad skriver awk '{print $NF}' ut?
+- The number of lines ¦ Antalet rader
++ The last column on each line ¦ Den sista kolumnen på varje rad
+= NF is the number of columns, and $NF the content of the last one. ¦ NF är antalet kolumner, och $NF innehållet i den sista.
+## awk-sums | awk: sums and groups ¦ awk: summor och grupper
+~~~sh The web server's traffic: address, page, bytes. ¦ Webbserverns trafik: adress, sida, byte.
+@file /home/student/access.txt
+10.0.0.5 /home 500
+10.0.0.9 /video 90000
+10.0.0.5 /price 700
+10.0.0.9 /video 90000
+10.0.0.7 /home 500
+@goal Total number of bytes ¦ Totalt antal byte :: only 181700
+@goal Bytes per address: `awk '{b[$1]+=$3} END {for (a in b) print a, b[a]}' access.txt` ¦ Byte per adress: `awk '{b[$1]+=$3} END {for (a in b) print a, b[a]}' access.txt` :: out 10.0.0.9 180000
+@goal Average per request, with `sum/NR` ¦ Snitt per anrop, med `summa/NR` :: only 36340
+@solution
+awk '{s+=$3} END {print s}' access.txt
+awk '{b[$1]+=$3} END {for (a in b) print a, b[a]}' access.txt
+awk '{s+=$3} END {print s/NR}' access.txt
+~~~
+? When do you change from awk to Python? ¦ När byter du från awk till Python?
+- Never ¦ Aldrig
++ When it no longer fits on one line that a colleague understands ¦ När det inte längre får plats på en rad som en kollega förstår
+= The right tool is the one others can take care of. ¦ Rätt verktyg är det som andra kan sköta.
+## cut-and-tr | cut and tr ¦ cut och tr
+~~~sh Clean the list of names from an old system. ¦ Städa namnlistan från ett gammalt system.
+@file /home/student/users.txt
+KIM:1001:/home/kim
+ALEX:1002:/home/alex
+@goal Only the names: `cut -d: -f1 users.txt` ¦ Bara namnen: `cut -d: -f1 users.txt` :: only KIM|ALEX
+@goal The names in small letters: add `| tr 'A-Z' 'a-z'` ¦ Namnen med små bokstäver: lägg till `| tr 'A-Z' 'a-z'` :: only kim|alex
+@goal Name and folder with a space between them, in `clean.txt`, in small letters ¦ Namn och mapp med mellanslag emellan, i `clean.txt`, med små bokstäver :: is clean.txt kim /home/kim\nalex /home/alex
+@solution
+cut -d: -f1 users.txt
+cut -d: -f1 users.txt | tr 'A-Z' 'a-z'
+cut -d: -f1,3 users.txt | tr 'A-Z:' 'a-z ' > clean.txt
+~~~
+? A file from Windows gives strange errors in a script. What do you do? ¦ En fil från Windows ger konstiga fel i ett skript. Vad gör du?
+- Write it again ¦ Skriver den på nytt
++ Remove the extra line-ending characters: tr -d '\r' ¦ Tar bort de extra radslutstecknen: tr -d '\r'
+= Windows ends lines with two characters, Linux with one. `dos2unix` does the same. ¦ Windows avslutar rader med två tecken, Linux med ett. `dos2unix` gör samma sak.
+## xargs | From list to action with xargs ¦ Från lista till handling med xargs
+`xargs` turns lines into arguments. With `find -print0 | xargs -0` names with spaces also work. ¦ `xargs` gör rader till argument. Med `find -print0 | xargs -0` fungerar även namn med mellanslag.
+~~~sh A list of files is to be deleted. ¦ En lista med filer ska tas bort.
+@file /home/student/a.tmp
+1
+@file /home/student/b.tmp
+2
+@file /home/student/keep.txt
+3
+@file /home/student/list.txt
+a.tmp
+b.tmp
+@goal Look at what will be run: `cat list.txt | xargs echo rm` ¦ Titta på vad som kommer att köras: `cat list.txt | xargs echo rm` :: only rm a.tmp b.tmp
+@goal Do it ¦ Gör det :: gone b.tmp
+@goal Count how many files `find . -type f` finds, with `| wc -l` ¦ Räkna hur många filer `find . -type f` hittar, med `| wc -l` :: only 2
+@solution
+cat list.txt | xargs echo rm
+cat list.txt | xargs rm
+find . -type f | wc -l
+~~~
+? What does xargs -P 4 do? ¦ Vad gör xargs -P 4?
+- Runs four times ¦ Kör fyra gånger
++ Runs up to four at the same time ¦ Kör upp till fyra samtidigt
+= Good for many small, independent jobs. ¦ Bra för många små, oberoende jobb.
+## log-pipeline | Build a pipe step by step ¦ Bygg ett rör steg för steg
+Write one part, look at the result, add the next. Never write the whole at once. ¦ Skriv en del, titta på resultatet, lägg till nästa. Skriv aldrig allt på en gång.
+~~~sh Which address has the most failed sign-ins? ¦ Vilken adress har flest misslyckade inloggningar?
+@file /home/student/auth.log
+Failed password for root from 203.0.113.9 port 4011
+Accepted publickey for kim from 10.0.0.5 port 5020
+Failed password for admin from 203.0.113.9 port 4012
+Failed password for kim from 198.51.100.3 port 7001
+Failed password for root from 203.0.113.9 port 4013
+@goal Step 1: only the failed ones ¦ Steg 1: bara de misslyckade :: ran ^grep '?"?Failed
+@goal Step 2: only the addresses, `awk '{print $6}'` ¦ Steg 2: bara adresserna, `awk '{print $6}'` :: only 203.0.113.9|203.0.113.9|198.51.100.3|203.0.113.9
+@goal Step 3: count, sort and save the worst line in `worst.txt` ¦ Steg 3: räkna, sortera och spara den värsta raden i `worst.txt` :: has worst.txt 3 203.0.113.9
+@solution
+grep Failed auth.log
+grep Failed auth.log | awk '{print $6}'
+grep Failed auth.log | awk '{print $6}' | sort | uniq -c | sort -rn | head -n 1 > worst.txt
+~~~
+? On real servers the column number can be different when the user does not exist ("invalid user"). What do you do? ¦ På riktiga servrar kan kolumnnumret bli ett annat när användaren inte finns ("invalid user"). Vad gör du?
+- Ignore them ¦ Struntar i dem
++ Pick the address with a pattern: grep -oE '([0-9]+\.){3}[0-9]+' ¦ Plockar adressen med ett mönster: grep -oE '([0-9]+\.){3}[0-9]+'
+= Patterns are more stable than column numbers in text written for humans. ¦ Mönster är stabilare än kolumnnummer i text som skrivs för människor.
++++ Permissions in depth ¦ Mer om rättigheter
+## octal-numbers | Rights as numbers ¦ Rättigheter som siffror
+Read 4, write 2, run 1. Add them up for owner, group and others: `rwxr-x---` = 750. ¦ Läsa 4, skriva 2, köra 1. Summera för ägare, grupp och andra: `rwxr-x---` = 750.
+~~~calc
+rw-r----- as a number? ¦ rw-r----- som tal? = 640 ± 0
+rwxrwxr-x as a number? ¦ rwxrwxr-x som tal? = 775 ± 0
+rw------- as a number? ¦ rw------- som tal? = 600 ± 0
+~~~
+~~~sh Set the right mode for each file. ¦ Sätt rätt rättigheter på varje fil.
+@file /home/student/id_key 0644
+secret
+@file /home/student/deploy.sh 0644
+echo ok
+@file /home/student/index.html 0600
+hello
+@goal The key: only you may read and write ¦ Nyckeln: bara du får läsa och skriva :: mode id_key 600
+@goal The script: you everything, the group read and run, others nothing ¦ Skriptet: du allt, gruppen läsa och köra, andra inget :: mode deploy.sh 750
+@goal The web page: you read and write, everyone else reads ¦ Webbsidan: du läser och skriver, alla andra läser :: mode index.html 644
+@solution
+chmod 600 id_key
+chmod 750 deploy.sh
+chmod 644 index.html
+~~~
+? What does x mean on a folder? ¦ Vad betyder x på en mapp?
+- That it can be run ¦ Att den går att köra
++ That one may go into it and reach what is there ¦ Att man får gå in i den och nå det som finns där
+= With `r` but without `x` you see the names but cannot open anything. ¦ Med `r` men utan `x` ser du namnen men kan inte öppna något.
+## umask | Which rights do new files get? ¦ Vilka rättigheter får nya filer?
+`umask` is what is **removed**. New files start from 666 and folders from 777. With umask 022 they become 644 and 755. ¦ `umask` är det som **tas bort**. Nya filer utgår från 666 och mappar från 777. Med umask 022 blir de 644 och 755.
+~~~calc
+umask 027. What does a new folder get? ¦ umask 027. Vad får en ny mapp? = 750 ± 0
+umask 027. What does a new file get? ¦ umask 027. Vad får en ny fil? = 640 ± 0
+umask 077. What does a new file get? ¦ umask 077. Vad får en ny fil? = 600 ± 0
+~~~
+? Why do new files never get x by themselves? ¦ Varför får nya filer aldrig x av sig själva?
+- It is a mistake ¦ Det är ett misstag
++ A downloaded file should not be able to be run without somebody deciding so ¦ En nedladdad fil ska inte kunna köras utan att någon bestämmer det
+= You give it with `chmod +x`. ¦ Du ger det med `chmod +x`.
+## setgid-and-sticky | Special rights for shared folders ¦ Särskilda rättigheter för delade mappar
+| Bit | On a folder | ¦ | Bit | På en mapp |
+| setgid (2xxx) | new files get the **folder's** group | ¦ | setgid (2xxx) | nya filer får **mappens** grupp |
+| sticky (1xxx) | only the owner may delete their file, as in /tmp | ¦ | sticky (1xxx) | bara ägaren får ta bort sin fil, som i /tmp |
+**setuid** (4xxx) on a program: it runs with the owner's rights. Useful for `passwd`, dangerous on everything else. ¦ **setuid** (4xxx) på ett program: det körs med ägarens rättigheter. Nyttigt för `passwd`, farligt på allt annat.
+~~~sh Look for unexpected setuid programs. ¦ Leta efter oväntade setuid-program.
+@cmd find / -perm -4000(?: -type f)?(?: 2>/dev/null)?
+/usr/bin/passwd
+/usr/bin/sudo
+/usr/bin/su
+/tmp/.x/bash
+@goal Run `find / -perm -4000 2>/dev/null` ¦ Kör `find / -perm -4000 2>/dev/null` :: out /tmp/.x/bash
+@solution
+find / -perm -4000 2>/dev/null
+~~~
+? What is /tmp/.x/bash? ¦ Vad är /tmp/.x/bash?
+- A backup of bash ¦ En backup av bash
++ A very bad sign: whoever runs it becomes root ¦ Ett mycket dåligt tecken: den som kör den blir root
+= Treat it as a break-in. Do not delete it before the evidence has been saved. ¦ Behandla det som ett intrång. Ta inte bort den innan bevisen är säkrade.
+## acl | Exceptions with ACL ¦ Undantag med ACL
+Ordinary rights know one owner and one group. With an **ACL** you can add: Kim too, read only. A `+` at the end of the line in `ls -l` reveals that there is one. ¦ Vanliga rättigheter känner till en ägare och en grupp. Med en **ACL** kan du lägga till: även Kim, bara läsa. Ett `+` sist i `ls -l` avslöjar att det finns en.
+~~~sh The auditor Kim should be able to read `report`, but nothing else. ¦ Revisorn Kim ska kunna läsa `report`, men inget annat.
+@file /home/student/report
+numbers
+@cmd getfacl report
+user::rw-
+group::r--
+other::---
+@cmd setfacl -m u:kim:r report
+@cmd getfacl report | after setfacl
+user::rw-
+user:kim:r--
+group::r--
+mask::r--
+other::---
+@goal See the current ones: `getfacl report` ¦ Se de nuvarande: `getfacl report` :: ran getfacl
+@goal Give Kim read: `setfacl -m u:kim:r report` ¦ Ge Kim läsrätt: `setfacl -m u:kim:r report` :: ran setfacl
+@goal Check ¦ Kontrollera :: out user:kim:r--
+@solution
+getfacl report
+setfacl -m u:kim:r report
+getfacl report
+~~~
+? After a year there are 40 exceptions. What should you have done? ¦ Efter ett år finns 40 undantag. Vad skulle du ha gjort?
++ Created a group ¦ Skapat en grupp
+- Used 777 ¦ Använt 777
+= ACL is for exceptions. When the exception becomes the rule a group is needed. ¦ ACL är för undantag. När undantaget blir regel behövs en grupp.
+## project-folder | A shared project folder ¦ En delad projektmapp
+~~~sh Build `/srv/robot` for the group `robotics`: the group may do everything, others nothing, and new files belong to the group. ¦ Bygg `/srv/robot` för gruppen `robotics`: gruppen får göra allt, andra inget, och nya filer tillhör gruppen.
+@rootcmd groupadd robotics
+@rootcmd usermod -aG robotics kim
+@rootcmd chgrp robotics /srv/robot | after groupadd
+@rootcmd chmod 2770 /srv/robot
+@cmd ls -ld /srv/robot | after chmod 2770
+drwxrws--- root robotics 4096 /srv/robot
+@goal Create the group ¦ Skapa gruppen :: ran groupadd robotics
+@goal Add kim (with `-aG`) ¦ Lägg till kim (med `-aG`) :: ran usermod -aG
+@goal Create the folder with sudo ¦ Skapa mappen med sudo :: exists /srv/robot
+@goal Set the group and mode 2770 ¦ Sätt grupp och rättigheter 2770 :: ran chmod 2770
+@goal Check with `ls -ld /srv/robot` ¦ Kontrollera med `ls -ld /srv/robot` :: out drwxrws---
+@solution
+sudo groupadd robotics
+sudo usermod -aG robotics kim
+sudo mkdir /srv/robot
+sudo chgrp robotics /srv/robot
+sudo chmod 2770 /srv/robot
+ls -ld /srv/robot
+~~~
+? Kim gets "Permission denied" right after being added. Why? ¦ Kim får "Permission denied" direkt efter att ha lagts till. Varför?
+- The command was wrong ¦ Kommandot var fel
++ Group membership is read at sign-in, Kim must sign in again ¦ Gruppmedlemskap läses vid inloggning, Kim måste logga in igen
+= `id` shows what the current session has. ¦ `id` visar vad den nuvarande sessionen har.
+## sudoers | Exactly the right sudo ¦ Precis rätt sudo
+Edit only with `visudo`, which refuses to save a file with errors. Put your own rules in `/etc/sudoers.d/`. ¦ Redigera bara med `visudo`, som vägrar spara en fil med fel. Lägg egna regler i `/etc/sudoers.d/`.
+```
+kim    ALL=(root) /usr/bin/systemctl restart nginx
+%ops   ALL=(ALL:ALL) ALL
+```
+~~~sh What may Kim do? ¦ Vad får Kim göra?
+@rootcmd -l -U kim
+User kim may run the following commands on training:
+    (root) /usr/bin/systemctl restart nginx
+@goal Ask: `sudo -l -U kim` ¦ Fråga: `sudo -l -U kim` :: out systemctl restart nginx
+@solution
+sudo -l -U kim
+~~~
+? Why is it dangerous to give someone sudo for only vim? ¦ Varför är det farligt att ge någon sudo för bara vim?
+- vim is difficult ¦ vim är svårt
++ From vim one can open a shell, and then be root ¦ Från vim kan man öppna ett skal, och är då root
+= The same applies to `less`, `find` and many others. Give scripts or single exact commands. ¦ Samma gäller `less`, `find` och många andra. Ge skript eller enstaka exakta kommandon.
+## permission-detective | Permission detective ¦ Rättighetsdetektiv
+The way to a file goes through **all** folders above it. If one of them lacks `x`, it stops there. ¦ Vägen till en fil går genom **alla** mappar ovanför. Om en av dem saknar `x` tar det stopp där.
+~~~sh The web server (www-data) gets 403 on `/srv/web/site/index.html`. ¦ Webbservern (www-data) får 403 på `/srv/web/site/index.html`.
+@cmd namei -l /srv/web/site/index\.html
+drwxr-xr-x root    root    /
+drwxr-xr-x root    root    srv
+drwx------ root    root    web
+drwxr-xr-x student student site
+-rw-r--r-- student student index.html
+@rootcmd chmod (?:755|o\+x|711) /srv/web
+@cmd namei -l /srv/web/site/index\.html | after chmod
+drwxr-xr-x root    root    /
+drwxr-xr-x root    root    srv
+drwxr-xr-x root    root    web
+drwxr-xr-x student student site
+-rw-r--r-- student student index.html
+@goal Show every step: `namei -l /srv/web/site/index.html` ¦ Visa varje steg: `namei -l /srv/web/site/index.html` :: out drwx------
+@goal Open the right folder with `sudo chmod 755` ¦ Öppna rätt mapp med `sudo chmod 755` :: ran chmod .* /srv/web$
+@goal Check again ¦ Kontrollera igen :: out drwxr-xr-x root    root    web
+@solution
+namei -l /srv/web/site/index.html
+sudo chmod 755 /srv/web
+namei -l /srv/web/site/index.html
+~~~
+? Everything looks right but it is still refused. What else can say no? ¦ Allt ser rätt ut men det nekas ändå. Vad mer kan säga nej?
++ SELinux or AppArmor ¦ SELinux eller AppArmor
+- The keyboard ¦ Tangentbordet
+= Look in the log for "denied". ¦ Titta i loggen efter "denied".

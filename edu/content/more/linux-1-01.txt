@@ -1,0 +1,306 @@
++++ The terminal every day ¦ Terminalen i vardagen
+## read-the-prompt | What does the line say? ¦ Vad säger raden?
+`student@training:~$` means: you are **student**, on the computer **training**, in the folder **~** (your home). `$` is an ordinary user and `#` is root, who may do everything. ¦ `student@training:~$` betyder: du är **student**, på datorn **training**, i mappen **~** (ditt hem). `$` är en vanlig användare och `#` är root, som får göra allt.
+~~~sh Ask the computer the same thing with commands. ¦ Fråga datorn samma sak med kommandon.
+@goal Who am I? `whoami` ¦ Vem är jag? `whoami` :: only student
+@goal Which computer? `hostname` ¦ Vilken dator? `hostname` :: only training
+@goal Which folder? `pwd` ¦ Vilken mapp? `pwd` :: only /home/student
+@solution
+whoami
+hostname
+pwd
+~~~
+? The line ends with #. What do you think about? ¦ Raden slutar med #. Vad tänker du på?
+- Nothing ¦ Inget
++ I am root, so a mistake can destroy the whole system ¦ Jag är root, så ett misstag kan förstöra hela systemet
+= Work as an ordinary user, and use `sudo` when needed. ¦ Arbeta som vanlig användare, och använd `sudo` vid behov.
+## parts-of-a-command | Command, options, arguments ¦ Kommando, flaggor, argument
+`ls -l /etc`: **what** (ls), **how** (-l) and **on what** (/etc). Short options can be joined: `-l -a` is `-la`. ¦ `ls -l /etc`: **vad** (ls), **hur** (-l) och **på vad** (/etc). Korta flaggor går att slå ihop: `-l -a` är `-la`.
+~~~fill Which part of `cp -r photos backup`? Answer with the word itself. ¦ Vilken del av `cp -r photos backup`? Svara med själva ordet.
+The command ¦ Kommandot = cp
+The option ¦ Flaggan = -r
+The last argument ¦ Det sista argumentet = backup
+~~~
+~~~sh Show the contents of `/var/log` with details, in one command. ¦ Visa innehållet i `/var/log` med detaljer, i ett kommando.
+@file /var/log/syslog 0644 root
+Dec 29 start
+@goal Use `ls` with `-l` on `/var/log`, without going there ¦ Använd `ls` med `-l` på `/var/log`, utan att gå dit :: ran ^ls -\w*l\w* /var/log/?$
+@solution
+ls -l /var/log
+~~~
+? What does it mean that Linux distinguishes between -r and -R? ¦ Vad innebär det att Linux skiljer på -r och -R?
+- They are always the same ¦ De är alltid samma
++ Capital and small letters can mean quite different things ¦ Stor och liten bokstav kan betyda helt olika saker
+= The same applies to file names: Report.txt and report.txt are two files. ¦ Samma gäller filnamn: Report.txt och report.txt är två filer.
+## type-less | Type less with Tab and history ¦ Skriv mindre med Tab och historik
+| Key | Does | ¦ | Tangent | Gör |
+| Tab | fills in names, twice shows the choices | ¦ | Tab | fyller i namn, två gånger visar valen |
+| Arrow up | the previous command | ¦ | Pil upp | föregående kommando |
+| Ctrl R | searches among old commands | ¦ | Ctrl R | söker bland gamla kommandon |
+| Ctrl A, Ctrl E | beginning and end of the line | ¦ | Ctrl A, Ctrl E | radens början och slut |
+| Ctrl C | stops what is running | ¦ | Ctrl C | avbryter det som körs |
+| Ctrl L | clears the screen | ¦ | Ctrl L | tömmer skärmen |
+~~~fill Which key together with Ctrl? One letter. ¦ Vilken tangent ihop med Ctrl? En bokstav.
+Stop a command that never ends ¦ Avbryt ett kommando som aldrig slutar = C
+Search in the history ¦ Sök i historiken = R
+Go to the beginning of the line ¦ Gå till radens början = A
+~~~
+? You press Tab and nothing happens. What does it usually mean? ¦ Du trycker Tab och inget händer. Vad betyder det oftast?
+- The keyboard is broken ¦ Tangentbordet är trasigt
++ There is no such name, or several to choose between ¦ Det finns inget sådant namn, eller flera att välja på
+= Press once more to see the choices. Tab also protects against spelling mistakes. ¦ Tryck en gång till för att se valen. Tab skyddar också mot stavfel.
+## get-help | Find help without the internet ¦ Hitta hjälp utan internet
+`command --help` gives a short version. `man command` gives the whole manual: search with `/word`, next hit with `n`, quit with `q`. `apropos word` searches when you do not know the command. ¦ `kommando --help` ger en kort version. `man kommando` ger hela manualen: sök med `/ord`, nästa träff med `n`, avsluta med `q`. `apropos ord` söker när du inte vet kommandot.
+~~~sh You want to sort by size with `ls`. Find out how. ¦ Du vill sortera efter storlek med `ls`. Ta reda på hur.
+@file /home/student/a.txt
+12
+@file /home/student/big.txt
+123456789012345678901234567890
+@cmd ls --help
+Usage: ls [OPTION]... [FILE]...
+  -a, --all             do not ignore entries starting with .
+  -l                    use a long listing format
+  -r, --reverse         reverse order while sorting
+  -S                    sort by file size, largest first
+  -t                    sort by time, newest first
+@cmd ls -(?:lS|Sl)
+-rw-r--r-- student        31 big.txt
+-rw-r--r-- student         3 a.txt
+@goal Ask for help and find the right line: `ls --help | grep size` ¦ Be om hjälp och hitta rätt rad: `ls --help | grep size` :: out largest first
+@goal Use the option together with `-l` ¦ Använd flaggan ihop med `-l` :: ran ^ls -(lS|Sl)
+@solution
+ls --help | grep size
+ls -lS
+~~~
+? What does [FILE]... in square brackets mean? ¦ Vad betyder [FILE]... inom hakparentes?
+- That you must write the brackets ¦ Att du måste skriva hakarna
++ That it may be left out, and that there may be several ¦ Att det får utelämnas, och att det får vara flera
+= Brackets mean optional and three dots mean more of the same. ¦ Hakar betyder valfritt och tre punkter betyder flera av samma.
+## wildcards | Many files at once ¦ Många filer på en gång
+`*` means anything, `?` means exactly one character. The **shell** replaces the pattern with names before the command starts. ¦ `*` betyder vad som helst, `?` betyder exakt ett tecken. **Skalet** byter mönstret mot namn innan kommandot startar.
+~~~sh Sort the files with patterns. ¦ Sortera filerna med mönster.
+@file /home/student/img1.jpg
+a
+@file /home/student/img2.jpg
+b
+@file /home/student/img10.jpg
+c
+@file /home/student/notes.txt
+d
+@goal Look first with `echo img?.jpg` ¦ Titta först med `echo img?.jpg` :: only img1.jpg img2.jpg
+@goal Create `photos` and move all `.jpg` files there ¦ Skapa `photos` och flytta dit alla `.jpg`-filer :: exists photos/img10.jpg
+@solution
+echo img?.jpg
+mkdir photos
+mv *.jpg photos/
+~~~
+? Why write echo *.log before rm *.log? ¦ Varför skriva echo *.log före rm *.log?
++ To see exactly which files will be deleted ¦ För att se exakt vilka filer som tas bort
+- It makes rm faster ¦ Det gör rm snabbare
+= One space too many, `rm * .log`, deletes everything. ¦ Ett mellanslag för mycket, `rm * .log`, tar bort allt.
+## quoting | Quotation marks and spaces ¦ Citattecken och mellanslag
+Spaces divide words. Therefore put names with spaces in quotes. In `"double"` `$NAME` is replaced by its value, in `'single'` everything is left as it is. ¦ Mellanslag delar ord. Sätt därför namn med mellanslag inom citattecken. I `"dubbla"` byts `$NAMN` mot sitt värde, i `'enkla'` lämnas allt som det är.
+~~~sh Make a troublesome file, rename it, and see the difference between the quotes. ¦ Gör en besvärlig fil, byt namn på den, och se skillnaden mellan citattecknen.
+@goal Create a file with a space in its name: `touch "my trip.txt"` ¦ Skapa en fil med mellanslag i namnet: `touch "my trip.txt"` :: ran ^touch
+@goal Rename `my trip.txt` to `my-trip.txt` ¦ Byt namn på `my trip.txt` till `my-trip.txt` :: exists my-trip.txt
+@goal Write `echo "Home: $HOME"` ¦ Skriv `echo "Home: $HOME"` :: only Home: /home/student
+@goal Write the same thing in single quotes ¦ Skriv samma sak inom enkla citattecken :: only Home: $HOME
+@solution
+touch "my trip.txt"
+mv "my trip.txt" my-trip.txt
+echo "Home: $HOME"
+echo 'Home: $HOME'
+~~~
+? What happens with mv my trip.txt trip.txt? ¦ Vad händer med mv my trip.txt trip.txt?
+- It works ¦ Det fungerar
++ The shell sees three names: my, trip.txt and trip.txt ¦ Skalet ser tre namn: my, trip.txt och trip.txt
+= Then you get an error message about something you never wrote. ¦ Då får du ett felmeddelande om något du aldrig skrev.
+## hidden-files | Hidden files ¦ Dolda filer
+A name that begins with a dot is hidden from ordinary `ls`. Settings live there: `~/.bashrc`, `~/.ssh`, `~/.config`. Hidden is not the same as protected. ¦ Ett namn som börjar med punkt döljs för vanliga `ls`. Där bor inställningar: `~/.bashrc`, `~/.ssh`, `~/.config`. Dold är inte samma sak som skyddad.
+~~~sh A folder says that it is empty but will not be deleted. Why? ¦ En mapp säger att den är tom men går inte att ta bort. Varför?
+@file /home/student/old/.cache-list
+x
+@goal Look with `ls old` ¦ Titta med `ls old` :: ran ^ls old
+@goal Look again, with the option that shows everything ¦ Titta igen, med flaggan som visar allt :: out .cache-list
+@goal Delete the hidden file ¦ Ta bort den dolda filen :: gone old/.cache-list
+@goal Delete the folder with `rmdir old` ¦ Ta bort mappen med `rmdir old` :: gone old
+@solution
+ls old
+ls -a old
+rm old/.cache-list
+rmdir old
+~~~
+? What do . and .. mean in the list from ls -a on a real computer? ¦ Vad betyder . och .. i listan från ls -a på en riktig dator?
++ This folder and the folder above ¦ Den här mappen och mappen ovanför
+- Two damaged files ¦ Två skadade filer
+= That is why `cd ..` goes up. ¦ Därför går `cd ..` uppåt.
++++ Files in depth ¦ Mer om filer
+## file-types | Everything is a file ¦ Allt är en fil
+The first character in `ls -l` tells what it is. The ending of the name means nothing to Linux: `file` looks at the contents. ¦ Första tecknet i `ls -l` berättar vad det är. Namnets ändelse betyder inget för Linux: `file` tittar på innehållet.
+| Sign | Is | ¦ | Tecken | Är |
+| `-` | ordinary file | ¦ | `-` | vanlig fil |
+| `d` | folder | ¦ | `d` | mapp |
+| `l` | link | ¦ | `l` | länk |
+| `b` `c` | device, such as a disk or keyboard | ¦ | `b` `c` | enhet, som en disk eller ett tangentbord |
+~~~sh The picture will not open. What is it really? ¦ Bilden går inte att öppna. Vad är det egentligen?
+@file /home/student/cat.jpg
+<html><body>404 Not Found</body></html>
+@cmd file cat\.jpg
+cat.jpg: HTML document, ASCII text
+@goal Ask `file cat.jpg` ¦ Fråga `file cat.jpg` :: out HTML document
+@goal Read what is in it ¦ Läs vad som står i den :: out 404 Not Found
+@solution
+file cat.jpg
+cat cat.jpg
+~~~
+? What had happened? ¦ Vad hade hänt?
+- A virus ¦ Ett virus
++ The download got an error page and saved it as cat.jpg ¦ Nedladdningen fick en felsida och sparade den som cat.jpg
+= A very common reason for "damaged" downloads. ¦ En mycket vanlig orsak till "trasiga" nedladdningar.
+## links | Links ¦ Länkar
+A **symbolic** link (`ln -s target name`) is a signpost to a path. If the target disappears it points to nothing. A **hard** link is one more name for the same content. ¦ En **symbolisk** länk (`ln -s mål namn`) är en vägvisare till en sökväg. Om målet försvinner pekar den på ingenting. En **hård** länk är ett namn till på samma innehåll.
+~~~sh The website reads the folder `current`. Let it point to version 2. ¦ Webbplatsen läser mappen `current`. Låt den peka på version 2.
+@dir /home/student/v1
+@dir /home/student/v2
+@cmd ls -l current
+lrwxrwxrwx student 2 current -> v1
+@cmd ln -sfn v2 current
+@cmd ls -l current | after ln -sfn v2 current
+lrwxrwxrwx student 2 current -> v2
+@goal See where it points: `ls -l current` ¦ Se vart den pekar: `ls -l current` :: out current -> v1
+@goal Switch: `ln -sfn v2 current` ¦ Byt: `ln -sfn v2 current` :: ran ln -sfn
+@goal Check again ¦ Kontrollera igen :: out current -> v2
+@solution
+ls -l current
+ln -sfn v2 current
+ls -l current
+~~~
+? How do you go back to version 1? ¦ Hur går du tillbaka till version 1?
+- Copy all files back ¦ Kopierar tillbaka alla filer
++ Point the link to v1 again ¦ Pekar länken på v1 igen
+= It takes less than a second. That is why many systems release new versions this way. ¦ Det tar mindre än en sekund. Därför släpper många system nya versioner så här.
+## find-files | Find what you have lost ¦ Hitta det du har tappat bort
+`find where conditions`. Put patterns in quotes, so that find gets them and not the shell. ¦ `find var villkor`. Sätt mönster inom citattecken, så att find får dem och inte skalet.
+~~~sh Somewhere under `work` there is an invoice and an unnecessarily large file. ¦ Någonstans under `work` finns en faktura och en onödigt stor fil.
+@file /home/student/work/a/Invoice-88.pdf
+pdf
+@file /home/student/work/b/deep/video.mp4
+v
+@file /home/student/work/b/notes.txt
+n
+@cmd find work -size \+100M
+work/b/deep/video.mp4
+@goal Find the invoice whether the letters are capital or small: `find work -iname "invoice*"` ¦ Hitta fakturan oavsett stora och små bokstäver: `find work -iname "invoice*"` :: only work/a/Invoice-88.pdf
+@goal Find files over 100 MB: `find work -size +100M` ¦ Hitta filer över 100 MB: `find work -size +100M` :: only work/b/deep/video.mp4
+@goal Find only folders with `-type d` ¦ Hitta bara mappar med `-type d` :: ran -type d
+@solution
+find work -iname "invoice*"
+find work -size +100M
+find work -type d
+~~~
+? What does find /var/log -mtime -1 find? ¦ Vad hittar find /var/log -mtime -1?
+- Files older than one day ¦ Filer äldre än ett dygn
++ Files changed during the last 24 hours ¦ Filer som ändrats det senaste dygnet
+= Minus means less than, plus means more than. ¦ Minus betyder mindre än, plus betyder mer än.
+## copy-safely | Copy without losing anything ¦ Kopiera utan att förlora något
+`cp` overwrites without asking. `cp -i` asks, `cp -a` keeps times, owners and links. Make a copy before you change a settings file. ¦ `cp` skriver över utan att fråga. `cp -i` frågar, `cp -a` behåller tider, ägare och länkar. Ta en kopia innan du ändrar en inställningsfil.
+~~~sh Take a copy, change, and compare. ¦ Ta en kopia, ändra och jämför.
+@file /home/student/app.conf
+port=80
+debug=off
+@goal Copy `app.conf` to `app.conf.bak` ¦ Kopiera `app.conf` till `app.conf.bak` :: has app.conf.bak port=80
+@goal Change the port to 8080 in `app.conf`: `sed -i 's/port=80/port=8080/' app.conf` ¦ Ändra porten till 8080 i `app.conf`: `sed -i 's/port=80/port=8080/' app.conf` :: has app.conf port=8080
+@goal See the difference with `diff app.conf.bak app.conf` ¦ Se skillnaden med `diff app.conf.bak app.conf` :: ran ^diff
+@solution
+cp app.conf app.conf.bak
+sed -i 's/port=80/port=8080/' app.conf
+diff app.conf.bak app.conf; true
+~~~
+? The new setting stops the service. What do you do first? ¦ Den nya inställningen stoppar tjänsten. Vad gör du först?
+- Search the internet ¦ Söker på internet
++ Copy the .bak file back ¦ Kopierar tillbaka .bak-filen
+= First get it working, then look for the fault in peace. ¦ Först i gång igen, sedan leta fel i lugn och ro.
+## delete-safely | Delete with care ¦ Ta bort med omsorg
+There is no recycle bin in the terminal. Three habits: look with `ls` first, use `rm -i` when unsure, and never write `rm -rf` with a variable that can be empty. ¦ Det finns ingen papperskorg i terminalen. Tre vanor: titta med `ls` först, använd `rm -i` när du är osäker, och skriv aldrig `rm -rf` med en variabel som kan vara tom.
+~~~order Delete old logs safely ¦ Ta bort gamla loggar säkert
+pwd, am I in the right place? ¦ pwd, är jag på rätt ställe?
+ls *.log.old, are they the right files? ¦ ls *.log.old, är det rätt filer?
+Is there a copy if I am wrong? ¦ Finns det en kopia om jag har fel?
+rm *.log.old ¦ rm *.log.old
+ls, is the rest still there? ¦ ls, finns resten kvar?
+~~~
+~~~sh Do it. The current log must remain. ¦ Gör det. Den aktuella loggen ska finnas kvar.
+@file /home/student/logs/app.log
+now
+@file /home/student/logs/app1.log.old
+1
+@file /home/student/logs/app2.log.old
+2
+@goal Go to `logs` ¦ Gå till `logs` :: cwd ~/logs
+@goal Look at which ones the pattern hits ¦ Titta på vilka mönstret träffar :: ran ^(ls|echo) .*\*.*old
+@goal The old ones are gone ¦ De gamla är borta :: gone ~/logs/app1.log.old
+@solution
+cd logs
+ls *.log.old
+rm *.log.old
+~~~
+? DIR is empty. What does rm -rf "$DIR"/* do? ¦ DIR är tom. Vad gör rm -rf "$DIR"/*?
+- Nothing ¦ Inget
++ Tries to delete everything from / ¦ Försöker ta bort allt från /
+= In scripts: `${DIR:?}` stops if the variable is empty. ¦ I skript: `${DIR:?}` stannar om variabeln är tom.
+## how-much-space | What takes up the space? ¦ Vad tar platsen?
+`df -h` shows how full the disks are. `du -sh *` shows how large each thing in the folder is. Go down into the largest one and repeat. ¦ `df -h` visar hur fulla diskarna är. `du -sh *` visar hur stor varje sak i mappen är. Gå ner i den största och upprepa.
+~~~sh The disk is 97 percent full. Find the culprit under `/srv`. ¦ Disken är 97 procent full. Hitta boven under `/srv`.
+@file /srv/shop/index.html
+ok
+@file /srv/backup/2024/db.sql
+x
+@cmd df -h(?: /)?
+Filesystem  Size  Used  Avail  Use%  Mounted on
+/dev/sda2    40G   39G  1.0G   97%  /
+@cmd du -sh /srv/\S+(?: /srv/\S+)*
+26G   /srv/backup
+310M  /srv/shop
+@cmd du -sh /srv/backup/\S+
+26G   /srv/backup/2024
+@goal How full is it? `df -h` ¦ Hur fullt är det? `df -h` :: out 97%
+@goal What is large? `du -sh /srv/*` ¦ Vad är stort? `du -sh /srv/*` :: out 26G   /srv/backup
+@goal Go one step down: `du -sh /srv/backup/*` ¦ Gå ett steg ner: `du -sh /srv/backup/*` :: out /srv/backup/2024
+@solution
+df -h
+du -sh /srv/*
+du -sh /srv/backup/*
+~~~
+? Old backups from 2024 take 26 GB. What do you do? ¦ Gamla backuper från 2024 tar 26 GB. Vad gör du?
+- Delete them at once ¦ Tar bort dem direkt
++ Ask who owns them, and move them to other storage if they are needed ¦ Frågar vem som äger dem, och flyttar dem till annan lagring om de behövs
+= A backup on the same disk as the original also protects badly. ¦ En backup på samma disk som originalet skyddar dessutom dåligt.
+## tar-archives | Pack and unpack ¦ Packa och packa upp
+`tar` collects files into one, `z` compresses with gzip. Remember: **c**reate, e**x**tract, **t** list, **f** file. ¦ `tar` samlar filer i en, `z` komprimerar med gzip. Minnesregel: **c** skapa, **x** packa upp, **t** lista, **f** fil.
+~~~sh Look into the archive before you unpack it. ¦ Titta i arkivet innan du packar upp det.
+@file /home/student/site.tar.gz
+(archive)
+@cmd tar -?(?:tzf|tf|tvf|tzvf) site\.tar\.gz
+site/index.html
+site/css/main.css
+site/img/logo.png
+@cmd mkdir new
+@cmd tar -?x[zv]*f site\.tar\.gz -C new
+@cmd ls new | after tar -?x
+site
+@goal List the contents: `tar -tzf site.tar.gz` ¦ Lista innehållet: `tar -tzf site.tar.gz` :: out site/css/main.css
+@goal Unpack into its own folder: `mkdir new` and `tar -xzf site.tar.gz -C new` ¦ Packa upp i en egen mapp: `mkdir new` och `tar -xzf site.tar.gz -C new` :: ran tar -?x
+@goal Check with `ls new` ¦ Kontrollera med `ls new` :: only site
+@solution
+tar -tzf site.tar.gz
+mkdir new
+tar -xzf site.tar.gz -C new
+ls new
+~~~
+~~~fill Write the whole command. ¦ Skriv hela kommandot.
+Pack the folder `docs` into `docs.tar.gz` ¦ Packa mappen `docs` till `docs.tar.gz` = tar -czf docs.tar.gz docs|tar czf docs.tar.gz docs|tar -zcf docs.tar.gz docs|tar -czvf docs.tar.gz docs
+~~~
+? Why look before you unpack? ¦ Varför titta innan du packar upp?
+- To make it faster ¦ För att det ska gå fortare
++ Some archives have no folder of their own and spread hundreds of files where you are ¦ Vissa arkiv saknar egen mapp och sprider hundratals filer där du står
+= They are called tar bombs. ¦ De kallas tarbomber.

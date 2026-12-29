@@ -1,0 +1,324 @@
++++ Networks on Linux ¦ Nätverk på Linux
+## configure-network | Set a fixed address ¦ Ställ in en fast adress
+Ubuntu servers use **netplan**: a YAML file in `/etc/netplan/`. `netplan try` goes back by itself after two minutes if you do not confirm. It has saved many trips by car. ¦ Ubuntuservrar använder **netplan**: en YAML-fil i `/etc/netplan/`. `netplan try` går tillbaka av sig självt efter två minuter om du inte bekräftar. Det har sparat många bilresor.
+```
+network:
+  version: 2
+  ethernets:
+    eth0:
+      addresses: [10.20.0.15/24]
+      routes:
+        - to: default
+          via: 10.20.0.1
+      nameservers:
+        addresses: [10.20.0.10]
+```
+~~~fill Read the file. ¦ Läs filen.
+The server's address without the mask ¦ Serverns adress utan mask = 10.20.0.15
+The gateway ¦ Gatewayen = 10.20.0.1
+The DNS server ¦ DNS-servern = 10.20.0.10
+~~~
+? You change the address over SSH and lose contact with netplan try. What happens? ¦ Du byter adress över SSH och tappar kontakten med netplan try. Vad händer?
+- You must go there ¦ Du måste åka dit
++ After 120 seconds the old address is back ¦ Efter 120 sekunder är den gamla adressen tillbaka
+= With `netplan apply` you would have been locked out if it was wrong. ¦ Med `netplan apply` hade du varit utelåst om det blev fel.
+## routes-on-linux | Which way does it take? ¦ Vilken väg tar den?
+~~~sh The computer has two network cards. Which one is used for 10.50.0.7? ¦ Datorn har två nätkort. Vilket används till 10.50.0.7?
+@cmd ip r(?:oute)?
+default via 192.168.1.1 dev eth0
+10.20.0.0/24 dev eth1 src 10.20.0.15
+192.168.1.0/24 dev eth0 src 192.168.1.42
+@cmd ip r(?:oute)? get 10\.50\.0\.7
+10.50.0.7 via 192.168.1.1 dev eth0 src 192.168.1.42
+@rootcmd ip r(?:oute)? add 10\.50\.0\.0/24 via 10\.20\.0\.1
+@cmd ip r(?:oute)? get 10\.50\.0\.7 | after ip r(?:oute)? add
+10.50.0.7 via 10.20.0.1 dev eth1 src 10.20.0.15
+@goal Ask: `ip route get 10.50.0.7` ¦ Fråga: `ip route get 10.50.0.7` :: out dev eth0
+@goal The network is behind 10.20.0.1. Add: `sudo ip route add 10.50.0.0/24 via 10.20.0.1` ¦ Nätet ligger bakom 10.20.0.1. Lägg till: `sudo ip route add 10.50.0.0/24 via 10.20.0.1` :: ran route add
+@goal Ask again ¦ Fråga igen :: out dev eth1
+@solution
+ip route get 10.50.0.7
+sudo ip route add 10.50.0.0/24 via 10.20.0.1
+ip route get 10.50.0.7
+~~~
+? After a restart the route is gone. Why? ¦ Efter en omstart är vägen borta. Varför?
+- Somebody deleted it ¦ Någon tog bort den
++ ip only changes what is running, the file must also be changed ¦ ip ändrar bara det som körs, filen måste också ändras
+= Test with `ip`, and then write it into netplan. ¦ Testa med `ip`, och skriv sedan in det i netplan.
+## ufw-rules | Firewall with ufw ¦ Brandvägg med ufw
+~~~sh A web server: everyone reaches 80 and 443, only the office (10.20.0.0/24) reaches SSH. ¦ En webbserver: alla når 80 och 443, bara kontoret (10.20.0.0/24) når SSH.
+@rootcmd ufw allow from 10\.20\.0\.0/24 to any port 22(?: proto tcp)?
+Rules updated
+@rootcmd ufw allow (?:80,443/tcp|'?Nginx Full'?)
+Rules updated
+@rootcmd ufw allow (?:80|443)(?:/tcp)?
+Rule added
+@rootcmd ufw default deny incoming
+Default incoming policy changed to 'deny'
+@rootcmd ufw enable | after ufw allow from
+Firewall is active and enabled on system startup
+@rootcmd ufw status(?: numbered| verbose)? | after ufw enable
+Status: active
+22/tcp       ALLOW IN  10.20.0.0/24
+80,443/tcp   ALLOW IN  Anywhere
+@goal First SSH from the office: `sudo ufw allow from 10.20.0.0/24 to any port 22` ¦ Först SSH från kontoret: `sudo ufw allow from 10.20.0.0/24 to any port 22` :: ran allow from 10.20.0.0/24
+@goal The web: `sudo ufw allow 80,443/tcp` ¦ Webben: `sudo ufw allow 80,443/tcp` :: ran ufw allow (80|'?Nginx)
+@goal Block the rest: `sudo ufw default deny incoming` ¦ Blockera resten: `sudo ufw default deny incoming` :: ran default deny
+@goal Turn on and check with `sudo ufw status` ¦ Slå på och kontrollera med `sudo ufw status` :: out Status: active
+@solution
+sudo ufw allow from 10.20.0.0/24 to any port 22
+sudo ufw allow 80,443/tcp
+sudo ufw default deny incoming
+sudo ufw enable
+sudo ufw status
+~~~
+? What do you do before you close the SSH window? ¦ Vad gör du innan du stänger SSH-fönstret?
+- Nothing ¦ Inget
++ Open a new connection in another window and see that it works ¦ Öppnar en ny anslutning i ett annat fönster och ser att det fungerar
+= The old connection lives on even if the rules are wrong. ¦ Den gamla anslutningen lever vidare även om reglerna är fel.
+## name-resolution | The order when names are looked up ¦ Ordningen när namn slås upp
+First `/etc/hosts`, then DNS. `/etc/nsswitch.conf` decides the order. `getent hosts name` asks in the same way as programs do; `dig` only asks DNS. ¦ Först `/etc/hosts`, sedan DNS. `/etc/nsswitch.conf` bestämmer ordningen. `getent hosts namn` frågar på samma sätt som program gör; `dig` frågar bara DNS.
+~~~sh `dig` says the right address but the program goes to the wrong server. ¦ `dig` säger rätt adress men programmet går till fel server.
+@file /etc/hosts 0644 root
+127.0.0.1 localhost
+10.0.0.99 db.example.com
+@cmd dig \+short db\.example\.com
+10.0.0.20
+@cmd getent hosts db\.example\.com
+10.0.0.99  db.example.com
+@goal Ask DNS: `dig +short db.example.com` ¦ Fråga DNS: `dig +short db.example.com` :: out 10.0.0.20
+@goal Ask as the program does: `getent hosts db.example.com` ¦ Fråga som programmet: `getent hosts db.example.com` :: out 10.0.0.99
+@goal Delete the old line in `/etc/hosts` with sed ¦ Ta bort den gamla raden i `/etc/hosts` med sed :: is /etc/hosts 127.0.0.1 localhost
+@solution
+dig +short db.example.com
+getent hosts db.example.com
+sudo sed -i '/db.example.com/d' /etc/hosts
+~~~
+? How did the line end up there? ¦ Hur hamnade raden där?
+- By a virus ¦ Genom ett virus
++ Probably from someone who tested during a move and forgot it ¦ Troligen från någon som testade under en flytt och glömde den
+= Write a comment with name and date beside temporary changes. ¦ Skriv en kommentar med namn och datum vid tillfälliga ändringar.
+## test-ports | Is the port open? ¦ Är porten öppen?
+**Refused** at once: the computer answers but nobody listens. **Timeout**: something throws the packets away, often a firewall. ¦ **Refused** direkt: datorn svarar men ingen lyssnar. **Timeout**: något slänger paketen, ofta en brandvägg.
+~~~sh The application cannot reach its three services. What is the reason for each? ¦ Applikationen når inte sina tre tjänster. Vad är orsaken för var och en?
+@cmd nc -zv(?:w ?3)? db1 5432
+Connection to db1 5432 port [tcp/postgresql] succeeded!
+@fail nc -zv(?:w ?3)? cache1 6379
+nc: connect to cache1 port 6379 (tcp) failed: Connection refused
+@fail nc -zv(?:w ?3)? mail1 25
+nc: connect to mail1 port 25 (tcp) timed out: Operation now in progress
+@goal Test db1: `nc -zv db1 5432` ¦ Testa db1: `nc -zv db1 5432` :: out succeeded
+@goal Test `cache1 6379` and `mail1 25` too, and write the name of the one behind a firewall in `blocked.txt` ¦ Testa även `cache1 6379` och `mail1 25`, och skriv namnet på den som är bakom en brandvägg i `blocked.txt` :: is blocked.txt mail1
+@goal Write the name of the one where the service is not running in `down.txt` ¦ Skriv namnet på den där tjänsten inte körs i `down.txt` :: is down.txt cache1
+@solution
+nc -zv db1 5432
+nc -zv cache1 6379
+nc -zv mail1 25
+echo mail1 > blocked.txt
+echo cache1 > down.txt
+~~~
+? Port 25 out from home connections is often blocked. Why? ¦ Port 25 ut från hemanslutningar är ofta blockerad. Varför?
++ To stop infected computers from sending junk e-mail ¦ För att stoppa smittade datorer från att skicka skräppost
+- It is an error ¦ Det är ett fel
+= Programs should send through port 587 with sign-in. ¦ Program ska skicka genom port 587 med inloggning.
+## tcpdump-basics | See the traffic with tcpdump ¦ Se trafiken med tcpdump
+`tcpdump -ni eth0 host 10.0.0.5 and port 80`. `-n` shows numbers, `-c 10` stops after ten, `-w file` saves for Wireshark. ¦ `tcpdump -ni eth0 host 10.0.0.5 and port 80`. `-n` visar nummer, `-c 10` stannar efter tio, `-w fil` sparar för Wireshark.
+~~~sh The customer says that the request is sent. Does it arrive? ¦ Kunden säger att anropet skickas. Kommer det fram?
+@rootcmd tcpdump -ni eth0 (?:-c ?\d+ )?(?:tcp )?port 8080(?: -c ?\d+)?
+09:31:01 IP 198.51.100.7.40122 > 10.0.0.20.8080: Flags [S]
+09:31:01 IP 10.0.0.20.8080 > 198.51.100.7.40122: Flags [R.]
+@cmd ss -tlnp
+LISTEN 127.0.0.1:8080 java
+@goal Listen: `sudo tcpdump -ni eth0 port 8080` ¦ Lyssna: `sudo tcpdump -ni eth0 port 8080` :: out Flags [R.]
+@goal Who listens on 8080? `ss -tlnp` ¦ Vem lyssnar på 8080? `ss -tlnp` :: out 127.0.0.1:8080
+@solution
+sudo tcpdump -ni eth0 port 8080
+ss -tlnp
+~~~
+? What is wrong? ¦ Vad är fel?
+- The customer's network ¦ Kundens nät
++ The service only listens on 127.0.0.1, so the server answers "no" (R) ¦ Tjänsten lyssnar bara på 127.0.0.1, så servern svarar "nej" (R)
+= Let it listen on the right address, or put Nginx in front. ¦ Låt den lyssna på rätt adress, eller sätt Nginx framför.
+## bandwidth | How fast is the network? ¦ Hur snabbt är nätet?
+Measure between two of your own computers with `iperf3`: `-s` on one and `-c name` on the other. Then you test the network without disks and web pages interfering. ¦ Mät mellan två egna datorer med `iperf3`: `-s` på den ena och `-c namn` på den andra. Då testar du nätet utan att diskar och webbsidor stör.
+~~~sh Copying is slow. Is it the network? ¦ Kopieringen är seg. Är det nätet?
+@cmd iperf3 -c nas1
+[ ID] Interval        Transfer     Bitrate
+[  5] 0.00-10.00 sec   112 MBytes  94.1 Mbits/sec  receiver
+@cmd (?:sudo )?ethtool eth0
+Speed: 100Mb/s
+Duplex: Full
+Link detected: yes
+@goal Measure: `iperf3 -c nas1` ¦ Mät: `iperf3 -c nas1` :: out 94.1 Mbits/sec
+@goal What speed has the card? `ethtool eth0` ¦ Vilken fart har kortet? `ethtool eth0` :: out 100Mb/s
+@solution
+iperf3 -c nas1
+ethtool eth0
+~~~
+? Both card and switch can do 1000 Mb/s. What do you change first? ¦ Både kort och switch klarar 1000 Mb/s. Vad byter du först?
++ The network cable ¦ Nätverkskabeln
+- The server ¦ Servern
+= A broken pair in the cable gives 100 instead of 1000. ¦ Ett trasigt par i kabeln ger 100 i stället för 1000.
++++ Disks and file systems ¦ Diskar och filsystem
+## fstab | Mount at boot with fstab ¦ Montera vid uppstart med fstab
+A line in `/etc/fstab`: what, where, kind, options, dump, check. Use UUID, since `sdb` can be called something else tomorrow. `nofail` lets the computer start even if the disk is missing. ¦ En rad i `/etc/fstab`: vad, var, sort, val, dump, kontroll. Använd UUID, eftersom `sdb` kan heta något annat i morgon. `nofail` låter datorn starta även om disken saknas.
+~~~sh The new disk should always be on `/data`. ¦ Den nya disken ska alltid ligga på `/data`.
+@file /etc/fstab 0644 root
+UUID=aaaa-1111 / ext4 defaults 0 1
+@cmd (?:sudo )?blkid /dev/sdb1
+/dev/sdb1: UUID="bbbb-2222" TYPE="ext4"
+@rootcmd mount -a | after tee -a /etc/fstab
+@cmd findmnt /data | after mount -a
+TARGET SOURCE    FSTYPE OPTIONS
+/data  /dev/sdb1 ext4   rw,relatime
+@goal Find the UUID: `sudo blkid /dev/sdb1` ¦ Ta reda på UUID: `sudo blkid /dev/sdb1` :: out bbbb-2222
+@goal Create `/data` ¦ Skapa `/data` :: exists /data
+@goal Add the line `UUID=bbbb-2222 /data ext4 defaults,nofail 0 2` with `sudo tee -a /etc/fstab` ¦ Lägg till raden `UUID=bbbb-2222 /data ext4 defaults,nofail 0 2` med `sudo tee -a /etc/fstab` :: has /etc/fstab UUID=bbbb-2222 /data ext4 defaults,nofail 0 2
+@goal The old line is still there. Test with `sudo mount -a` and `findmnt /data` ¦ Den gamla raden finns kvar. Testa med `sudo mount -a` och `findmnt /data` :: out /dev/sdb1 ext4
+@solution
+sudo blkid /dev/sdb1
+sudo mkdir /data
+echo 'UUID=bbbb-2222 /data ext4 defaults,nofail 0 2' | sudo tee -a /etc/fstab
+sudo mount -a
+findmnt /data
+~~~
+? Why always run mount -a after a change in fstab? ¦ Varför alltid köra mount -a efter en ändring i fstab?
+- It becomes faster ¦ Det blir snabbare
++ Errors are seen now, and not when the server does not start ¦ Fel syns nu, och inte när servern inte startar
+= A wrong line in fstab can stop the whole boot. ¦ En felaktig rad i fstab kan stoppa hela uppstarten.
+## format-a-disk | A new disk from the beginning ¦ En ny disk från början
+~~~order From the box to a folder ¦ Från kartong till mapp
+lsblk, find the new one and check the size ¦ lsblk, hitta den nya och kontrollera storleken
+parted, make a GPT table and a partition ¦ parted, gör en GPT-tabell och en partition
+mkfs.ext4 -L data /dev/sdb1 ¦ mkfs.ext4 -L data /dev/sdb1
+mkdir /data and mount ¦ mkdir /data och mount
+A line in /etc/fstab ¦ En rad i /etc/fstab
+Set the owner of the folder ¦ Sätt ägare på mappen
+~~~
+| File system | Suits | ¦ | Filsystem | Passar |
+| ext4 | almost everything, safe choice | ¦ | ext4 | nästan allt, säkert val |
+| XFS | large files and disks, cannot be shrunk | ¦ | XFS | stora filer och diskar, går inte att krympa |
+| Btrfs, ZFS | snapshots and checksums | ¦ | Btrfs, ZFS | ögonblicksbilder och kontrollsummor |
+? What is the only step that cannot be undone? ¦ Vilket är det enda steget som inte går att ångra?
++ mkfs on the wrong disk ¦ mkfs på fel disk
+- mkdir ¦ mkdir
+= Read the device's name aloud before you press Enter. ¦ Läs enhetens namn högt innan du trycker Enter.
+## lvm | Flexible disks with LVM ¦ Flexibla diskar med LVM
+Physical disks (**PV**) are poured into a pool (**VG**), and from it you take volumes (**LV**) that can grow while they are in use. ¦ Fysiska diskar (**PV**) hälls i en pool (**VG**), och ur den tar du volymer (**LV**) som kan växa medan de används.
+~~~sh `/var` is full but there is space in the pool. Give it 10 GB more. ¦ `/var` är full men det finns plats i poolen. Ge den 10 GB till.
+@cmd df -h /var
+/dev/mapper/vg0-var   20G   20G   120M  100%  /var
+@rootcmd vgs
+VG   #PV  #LV  VSize   VFree
+vg0    1    3  100.0g  35.0g
+@rootcmd lvextend -r -L ?\+10G /dev/vg0/var
+Size of logical volume vg0/var changed from 20.00 GiB to 30.00 GiB.
+resize2fs: The filesystem is now 7864320 blocks long.
+@cmd df -h /var | after lvextend
+/dev/mapper/vg0-var   30G   20G   9.1G   69%  /var
+@goal See the problem: `df -h /var` ¦ Se problemet: `df -h /var` :: out 100%
+@goal Is there space in the pool? `sudo vgs` ¦ Finns det plats i poolen? `sudo vgs` :: out 35.0g
+@goal Extend, with the file system: `sudo lvextend -r -L +10G /dev/vg0/var` ¦ Utöka, med filsystemet: `sudo lvextend -r -L +10G /dev/vg0/var` :: ran lvextend -r
+@goal Check ¦ Kontrollera :: out 69%
+@solution
+df -h /var
+sudo vgs
+sudo lvextend -r -L +10G /dev/vg0/var
+df -h /var
+~~~
+? What happens if you forget -r? ¦ Vad händer om du glömmer -r?
+- The disk is deleted ¦ Disken raderas
++ The volume grows but the file system does not know it ¦ Volymen växer men filsystemet vet inte om det
+= Then run `resize2fs` (ext4) or `xfs_growfs` (XFS). ¦ Kör då `resize2fs` (ext4) eller `xfs_growfs` (XFS).
+## inodes | Full although there is space ¦ Full fast det finns plats
+Each file needs an **inode**. A million tiny files can use up all of them, and then it says "No space left on device" although half of the disk is free. ¦ Varje fil behöver en **inod**. En miljon små filer kan ta slut på dem, och då står det "No space left on device" fast halva disken är ledig.
+~~~sh Find out why nothing can be saved. ¦ Ta reda på varför inget går att spara.
+@cmd df -h /
+/dev/sda2   40G   19G   19G  50%  /
+@cmd df -i /
+Filesystem   Inodes   IUsed  IFree IUse% Mounted on
+/dev/sda2   2621440 2621440      0  100% /
+@cmd (?:sudo )?du --inodes -s /var/\*|(?:sudo )?du --inodes -s /var/.*
+2390112  /var/spool/sessions
+   1200  /var/log
+@goal The space: `df -h /` ¦ Platsen: `df -h /` :: out 50%
+@goal The inodes: `df -i /` ¦ Inoderna: `df -i /` :: out 100%
+@goal Where are all the files? `du --inodes -s /var/*` ¦ Var är alla filer? `du --inodes -s /var/*` :: out /var/spool/sessions
+@solution
+df -h /
+df -i /
+du --inodes -s /var/*
+~~~
+? rm * says "Argument list too long". What do you do? ¦ rm * säger "Argument list too long". Vad gör du?
+- Restart ¦ Startar om
++ find /var/spool/sessions -type f -mtime +7 -delete ¦ find /var/spool/sessions -type f -mtime +7 -delete
+= And correct what creates the files without cleaning up. ¦ Och rätta det som skapar filerna utan att städa.
+## deleted-but-open | The deleted file that still takes up space ¦ Den borttagna filen som ändå tar plats
+As long as a program has the file open, the space is not released even if the name is gone. ¦ Så länge ett program har filen öppen frigörs inte platsen, även om namnet är borta.
+~~~sh You deleted a log of 18 GB, but the disk is still full. ¦ Du tog bort en logg på 18 GB, men disken är fortfarande full.
+@cmd df -h /
+/dev/sda2   40G   40G    0  100%  /
+@rootcmd lsof \+L1
+COMMAND  PID  USER  SIZE         NLINK  NAME
+java     1200 app   19327352832  0      /var/log/app/app.log (deleted)
+@rootcmd systemctl restart app
+@cmd df -h / | after systemctl restart app
+/dev/sda2   40G   22G   17G   57%  /
+@goal Look for deleted but open files: `sudo lsof +L1` ¦ Leta efter borttagna men öppna filer: `sudo lsof +L1` :: out (deleted)
+@goal Restart the service `app` ¦ Starta om tjänsten `app` :: ran systemctl restart app
+@goal Check with `df -h /` ¦ Kontrollera med `df -h /` :: out 57%
+@solution
+df -h /
+sudo lsof +L1
+sudo systemctl restart app
+df -h /
+~~~
+? How do you empty a log that is in use, without restarting? ¦ Hur tömmer du en logg som används, utan omstart?
+- rm app.log ¦ rm app.log
++ truncate -s 0 app.log ¦ truncate -s 0 app.log
+= Then it is the same file, but empty. ¦ Då är det samma fil, men tom.
+## swap | Swap ¦ Växlingsutrymme
+Swap is disk that is used when the memory runs out. A little is good as a cushion. If it is constantly used, everything becomes slow, and more memory is needed. ¦ Växlingsutrymme (swap) är disk som används när minnet tar slut. Lite är bra som kudde. Om det används hela tiden blir allt segt, och mer minne behövs.
+~~~order Make a swap file of 2 GB ¦ Gör en växlingsfil på 2 GB
+fallocate -l 2G /swapfile ¦ fallocate -l 2G /swapfile
+chmod 600 /swapfile ¦ chmod 600 /swapfile
+mkswap /swapfile ¦ mkswap /swapfile
+swapon /swapfile ¦ swapon /swapfile
+A line in /etc/fstab ¦ En rad i /etc/fstab
+~~~
+~~~sh Is the server suffering? Look at the columns si and so. ¦ Lider servern? Titta på kolumnerna si och so.
+@cmd vmstat 1 3
+ r  b   swpd   free  si    so   us sy id wa
+ 2  5  1980M   80M  4100  5200   8 12 10 70
+ 1  6  1985M   78M  3900  6100   7 11 12 70
+ 2  5  1991M   75M  4500  5800   9 10 11 70
+@goal `vmstat 1 3` ¦ `vmstat 1 3` :: out 4100  5200
+@solution
+vmstat 1 3
+~~~
+? What does the table say? ¦ Vad säger tabellen?
+- Everything is fine ¦ Allt är bra
++ Memory is moved to and from the disk constantly, and the processor waits (wa 70) ¦ Minne flyttas till och från disken hela tiden, och processorn väntar (wa 70)
+= Find out what uses the memory. ¦ Ta reda på vad som använder minnet.
+## network-shares | Network disks: NFS and Samba ¦ Nätverksdiskar: NFS och Samba
+**NFS** between Linux computers, **Samba** (SMB) when Windows is involved. If the server disappears, programs can hang while waiting for it. ¦ **NFS** mellan Linuxdatorer, **Samba** (SMB) när Windows är med. Om servern försvinner kan program hänga sig i väntan på den.
+~~~sh Mount the company's share for backups. ¦ Montera företagets utdelning för backuper.
+@cmd showmount -e nas1
+Export list for nas1:
+/export/backup  10.20.0.0/24
+@dir /mnt/backup 0755 root
+@rootcmd mount -t nfs nas1:/export/backup /mnt/backup
+@cmd df -h /mnt/backup | after mount -t nfs
+nas1:/export/backup  8.0T  3.1T  4.9T  39%  /mnt/backup
+@goal What does the server share? `showmount -e nas1` ¦ Vad delar servern ut? `showmount -e nas1` :: out /export/backup
+@goal Mount it on `/mnt/backup`: `sudo mount -t nfs nas1:/export/backup /mnt/backup` ¦ Montera på `/mnt/backup`: `sudo mount -t nfs nas1:/export/backup /mnt/backup` :: ran mount -t nfs
+@goal Check with `df -h /mnt/backup` ¦ Kontrollera med `df -h /mnt/backup` :: out 39%
+@solution
+showmount -e nas1
+sudo mount -t nfs nas1:/export/backup /mnt/backup
+df -h /mnt/backup
+~~~
+? The share is not mounted one night. Where does the backup end up? ¦ Utdelningen är inte monterad en natt. Var hamnar backupen?
+- Nowhere ¦ Ingenstans
++ In the empty folder on the server's own disk, which becomes full ¦ I den tomma mappen på serverns egen disk, som blir full
+= Let the script check with `mountpoint -q /mnt/backup` first. ¦ Låt skriptet kontrollera med `mountpoint -q /mnt/backup` först.

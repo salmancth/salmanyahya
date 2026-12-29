@@ -1,0 +1,284 @@
++++ Packages and updates ¦ Paket och uppdateringar
+## package-sources | Where do packages come from? ¦ Var kommer paketen ifrån?
+`/etc/apt/sources.list.d/` lists the sources. Each is signed with a key. An extra source gets the right to install things as root on your server: choose with care. ¦ `/etc/apt/sources.list.d/` listar källorna. Varje källa är signerad med en nyckel. En extra källa får rätt att installera saker som root på din server: välj med omsorg.
+~~~sh From which source does `nginx` come, and which version is there? ¦ Från vilken källa kommer `nginx`, och vilken version finns?
+@cmd apt(?:-cache)? policy nginx
+nginx:
+  Installed: 1.24.0-2ubuntu7
+  Candidate: 1.24.0-2ubuntu7.1
+  Version table:
+     1.24.0-2ubuntu7.1 500
+        500 http://archive.ubuntu.com/ubuntu noble-updates/main
+@goal `apt policy nginx` ¦ `apt policy nginx` :: out Candidate
+@solution
+apt policy nginx
+~~~
+? What does it mean that Installed and Candidate are different? ¦ Vad betyder det att Installed och Candidate är olika?
+- An error ¦ Ett fel
++ There is an update to install ¦ Det finns en uppdatering att installera
+= `apt list --upgradable` shows all of them. ¦ `apt list --upgradable` visar alla.
+## which-package | Which package owns the file? ¦ Vilket paket äger filen?
+~~~sh Find out who owns a file, what is in a package, and whether something has been changed. ¦ Ta reda på vem som äger en fil, vad som finns i ett paket, och om något har ändrats.
+@cmd dpkg -S /usr/bin/ss
+iproute2: /usr/bin/ss
+@cmd dpkg -L cron
+/etc/crontab
+/usr/bin/crontab
+/usr/sbin/cron
+@cmd (?:sudo )?dpkg -V openssh-server
+??5?????? c /etc/ssh/sshd_config
+@goal Who owns `/usr/bin/ss`? `dpkg -S /usr/bin/ss` ¦ Vem äger `/usr/bin/ss`? `dpkg -S /usr/bin/ss` :: out iproute2
+@goal What is in the package `cron`? `dpkg -L cron` ¦ Vad finns i paketet `cron`? `dpkg -L cron` :: out /etc/crontab
+@goal Has something in `openssh-server` been changed? `dpkg -V openssh-server` ¦ Har något i `openssh-server` ändrats? `dpkg -V openssh-server` :: out sshd_config
+@solution
+dpkg -S /usr/bin/ss
+dpkg -L cron
+dpkg -V openssh-server
+~~~
+? dpkg -V shows that /usr/bin/ssh has changed (not marked c). What do you think? ¦ dpkg -V visar att /usr/bin/ssh har ändrats (inte märkt c). Vad tänker du?
+- It is a normal setting ¦ Det är en vanlig inställning
++ A program should not change after installation, examine a possible break-in ¦ Ett program ska inte ändras efter installationen, undersök ett möjligt intrång
+= `c` means a settings file, and they are expected to change. ¦ `c` betyder inställningsfil, och de förväntas ändras.
+## hold-packages | Keep back an update ¦ Håll tillbaka en uppdatering
+~~~sh The database must not be upgraded before the test on Friday. ¦ Databasen får inte uppgraderas före testet på fredag.
+@rootcmd apt-mark hold postgresql-16
+postgresql-16 set on hold.
+@cmd apt-mark showhold | after apt-mark hold
+postgresql-16
+@rootcmd apt upgrade(?: -y)? | after apt-mark hold
+The following packages have been kept back:
+  postgresql-16
+11 upgraded, 0 newly installed, 0 to remove and 1 not upgraded.
+@goal Hold it: `sudo apt-mark hold postgresql-16` ¦ Håll den: `sudo apt-mark hold postgresql-16` :: ran apt-mark hold
+@goal List what is held ¦ Lista det som hålls :: only postgresql-16
+@goal Upgrade the rest ¦ Uppgradera resten :: out kept back
+@solution
+sudo apt-mark hold postgresql-16
+apt-mark showhold
+sudo apt upgrade
+~~~
+? What is the danger of holding packages? ¦ Vad är faran med att hålla tillbaka paket?
+- They disappear ¦ De försvinner
++ That it is forgotten, and security updates are left out ¦ Att det glöms bort, och säkerhetsuppdateringar uteblir
+= Put a date in the calendar when you do it. ¦ Skriv ett datum i kalendern när du gör det.
+## automatic-updates | Security updates by themselves ¦ Säkerhetsuppdateringar av sig själva
+`unattended-upgrades` installs security updates at night. Combine with an alarm about what needs a restart: the file `/var/run/reboot-required`. ¦ `unattended-upgrades` installerar säkerhetsuppdateringar på natten. Kombinera med ett larm om det som kräver omstart: filen `/var/run/reboot-required`.
+~~~sh Does the server need a restart, and why? ¦ Behöver servern startas om, och varför?
+@file /var/run/reboot-required 0644 root
+*** System restart required ***
+@file /var/run/reboot-required.pkgs 0644 root
+linux-image-6.8.0-51-generic
+libc6
+@cmd systemctl is-enabled unattended-upgrades
+enabled
+@goal Are they turned on? `systemctl is-enabled unattended-upgrades` ¦ Är de påslagna? `systemctl is-enabled unattended-upgrades` :: only enabled
+@goal Write `restart needed` if the file exists, with `[ -f … ] &&` ¦ Skriv `restart needed` om filen finns, med `[ -f … ] &&` :: only restart needed
+@goal Which packages? ¦ Vilka paket? :: out linux-image
+@solution
+systemctl is-enabled unattended-upgrades
+[ -f /var/run/reboot-required ] && echo restart needed
+cat /var/run/reboot-required.pkgs
+~~~
+? The kernel was updated last night. Are you protected now? ¦ Kärnan uppdaterades i natt. Är du skyddad nu?
+- Yes ¦ Ja
++ Not until the server has restarted ¦ Inte förrän servern har startat om
+= Until then the old kernel is running from memory. ¦ Tills dess körs den gamla kärnan från minnet.
+## dnf-and-others | Other package managers ¦ Andra pakethanterare
+| Task | Debian, Ubuntu | Red Hat, Fedora | Alpine | ¦ | Uppgift | Debian, Ubuntu | Red Hat, Fedora | Alpine |
+| Install | `apt install x` | `dnf install x` | `apk add x` | ¦ | Installera | `apt install x` | `dnf install x` | `apk add x` |
+| Upgrade everything | `apt upgrade` | `dnf upgrade` | `apk upgrade` | ¦ | Uppgradera allt | `apt upgrade` | `dnf upgrade` | `apk upgrade` |
+| Who owns the file | `dpkg -S f` | `rpm -qf f` | `apk info -W f` | ¦ | Vem äger filen | `dpkg -S f` | `rpm -qf f` | `apk info -W f` |
+~~~fill Write the command. ¦ Skriv kommandot.
+Install `git` in Fedora ¦ Installera `git` i Fedora = dnf install git|sudo dnf install git
+Install `git` in Alpine ¦ Installera `git` i Alpine = apk add git
+Install `git` in Debian ¦ Installera `git` i Debian = apt install git|sudo apt install git
+~~~
+? What are Snap and Flatpak? ¦ Vad är Snap och Flatpak?
+- Two distributions ¦ Två distributioner
++ Packages that bring everything they need and work on many distributions ¦ Paket som har med sig allt de behöver och fungerar på många distributioner
+= They take more space, but often give newer versions. ¦ De tar mer plats, men ger ofta nyare versioner.
+## build-from-source | Build from source code ¦ Bygg från källkod
+~~~order The classic way ¦ Den klassiska vägen
+Unpack and read README ¦ Packa upp och läs README
+Install build-essential and what is missing ¦ Installera build-essential och det som saknas
+./configure --prefix=/opt/tool ¦ ./configure --prefix=/opt/tool
+make -j4 ¦ make -j4
+make test ¦ make test
+sudo make install ¦ sudo make install
+~~~
+? Why /opt/tool instead of /usr? ¦ Varför /opt/tool i stället för /usr?
+- It is shorter ¦ Det är kortare
++ Then it does not mix with the packages, and can be deleted as one folder ¦ Då blandas det inte med paketen, och går att ta bort som en enda mapp
+= Programs you have built yourself are not updated by apt. It is your job now. ¦ Program som du har byggt själv uppdateras inte av apt. Det är ditt jobb nu.
+## clean-packages | Clean up after yourself ¦ Städa efter dig
+~~~sh `/boot` and `/var/cache` grow. Clean safely. ¦ `/boot` och `/var/cache` växer. Städa säkert.
+@cmd du -sh /var/cache/apt
+1.9G  /var/cache/apt
+@rootcmd apt clean
+@cmd du -sh /var/cache/apt | after apt clean
+24K  /var/cache/apt
+@rootcmd apt autoremove(?: --purge)?(?: -y)?
+The following packages will be REMOVED:
+  linux-image-6.8.0-45-generic linux-image-6.8.0-48-generic
+After this operation, 612 MB disk space will be freed.
+@goal How much does the store take? `du -sh /var/cache/apt` ¦ Hur mycket tar förrådet? `du -sh /var/cache/apt` :: out 1.9G
+@goal Empty it: `sudo apt clean`, and check ¦ Töm det: `sudo apt clean`, och kontrollera :: out 24K
+@goal Remove old kernels: `sudo apt autoremove` ¦ Ta bort gamla kärnor: `sudo apt autoremove` :: out 612 MB
+@solution
+du -sh /var/cache/apt
+sudo apt clean
+du -sh /var/cache/apt
+sudo apt autoremove
+~~~
+? What is the difference between remove and purge? ¦ Vad är skillnaden mellan remove och purge?
+- purge is quicker ¦ purge är snabbare
++ purge also deletes the settings in /etc ¦ purge tar även bort inställningarna i /etc
+= Take a copy of `/etc` first if you may want it back. ¦ Ta en kopia av `/etc` först om du kan tänkas vilja ha tillbaka det.
++++ Work remotely ¦ Arbeta på distans
+## ssh-config | Shortcuts in ~/.ssh/config ¦ Genvägar i ~/.ssh/config
+```
+Host shop
+  HostName 203.0.113.10
+  User deploy
+  Port 2222
+  IdentityFile ~/.ssh/shop_key
+
+Host inner-*
+  ProxyJump shop
+```
+Then `ssh shop` is enough, and also for `scp` and `rsync`. ¦ Sedan räcker `ssh shop`, och även för `scp` och `rsync`.
+~~~sh Add the server `lab` (10.20.0.15, user kim). ¦ Lägg till servern `lab` (10.20.0.15, användaren kim).
+@file /home/student/.ssh/config 0600
+Host shop
+  HostName 203.0.113.10
+@cmd ssh lab hostname | after HostName 10\.20\.0\.15
+lab-server
+@goal `~/.ssh/config` has `Host lab` ¦ `~/.ssh/config` har `Host lab` :: has ~/.ssh/config Host lab
+@goal And below it `HostName 10.20.0.15` and `User kim` ¦ Och under den `HostName 10.20.0.15` och `User kim` :: has ~/.ssh/config User kim
+@goal Try: `ssh lab hostname` ¦ Prova: `ssh lab hostname` :: only lab-server
+@solution
+printf 'Host lab\n  HostName 10.20.0.15\n  User kim\n' >> ~/.ssh/config
+ssh lab hostname
+~~~
+? What does ProxyJump do? ¦ Vad gör ProxyJump?
+- Skips the password ¦ Hoppar över lösenordet
++ Goes through one server to reach another that is not open to the internet ¦ Går genom en server för att nå en annan som inte är öppen mot internet
+= The key remains on your computer the whole time. ¦ Nyckeln ligger kvar på din dator hela tiden.
+## known-hosts | "The host key has changed" ¦ "Värdnyckeln har ändrats"
+SSH remembers each server's fingerprint in `~/.ssh/known_hosts`. If it suddenly is another one, the server has been reinstalled, or someone is pretending to be it. ¦ SSH minns varje servers fingeravtryck i `~/.ssh/known_hosts`. Om det plötsligt är ett annat har servern installerats om, eller så låtsas någon vara den.
+~~~sh You get the big warning for `web1`. The server was reinstalled today, and the administrator has given you the fingerprint `SHA256:Qm8x`. ¦ Du får den stora varningen för `web1`. Servern installerades om i dag, och administratören har gett dig fingeravtrycket `SHA256:Qm8x`.
+@fail ssh web1(?: \w+)?
+WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!
+@cmd ssh-keyscan -t ed25519 web1 \| ssh-keygen -lf -
+256 SHA256:Qm8x web1 (ED25519)
+@cmd ssh-keygen -R web1
+Host web1 found: line 3. known_hosts updated.
+@cmd ssh web1(?: \w+)? | after ssh-keygen -R web1
+Welcome to web1
+@goal See the server's fingerprint: `ssh-keyscan -t ed25519 web1 | ssh-keygen -lf -` ¦ Se serverns fingeravtryck: `ssh-keyscan -t ed25519 web1 | ssh-keygen -lf -` :: out SHA256:Qm8x
+@goal It agrees. Delete the old one: `ssh-keygen -R web1` ¦ Det stämmer. Ta bort det gamla: `ssh-keygen -R web1` :: ran ssh-keygen -R web1
+@goal Connect ¦ Anslut :: out Welcome to web1
+@solution
+ssh-keyscan -t ed25519 web1 | ssh-keygen -lf -
+ssh-keygen -R web1
+ssh web1
+~~~
+? Nobody has reinstalled anything. What do you do? ¦ Ingen har installerat om något. Vad gör du?
+- Delete the old key and go on ¦ Tar bort den gamla nyckeln och fortsätter
++ Stop, and find out what is answering ¦ Stannar, och tar reda på vad det är som svarar
+= That is exactly what the warning is for. ¦ Det är precis det varningen är till för.
+## copy-with-rsync | Copy with rsync ¦ Kopiera med rsync
+Only sends what is new. `-a` keeps everything, `-v` tells, `-n` only pretends. **The slash matters**: `site/` is the contents, `site` is the folder itself. ¦ Skickar bara det som är nytt. `-a` behåller allt, `-v` berättar, `-n` låtsas bara. **Snedstrecket spelar roll**: `site/` är innehållet, `site` är själva mappen.
+~~~sh Publish the website. `--delete` removes what is no longer here, so pretend first. ¦ Publicera webbplatsen. `--delete` tar bort det som inte finns här längre, så låtsas först.
+@dir /home/student/site
+@cmd rsync -(?:avn|anv|nav) --delete site/ web1:/var/www/
+sending incremental file list
+deleting uploads/customer-photos.zip
+index.html
+@cmd rsync -(?:avn|anv|nav) --delete --exclude[= ]uploads/? site/ web1:/var/www/
+sending incremental file list
+index.html
+@cmd rsync -av --delete --exclude[= ]uploads/? site/ web1:/var/www/
+sending incremental file list
+index.html
+sent 4,120 bytes  received 35 bytes
+@goal Pretend: `rsync -avn --delete site/ web1:/var/www/` ¦ Låtsas: `rsync -avn --delete site/ web1:/var/www/` :: out deleting uploads
+@goal Pretend again, with `--exclude=uploads` after `--delete` ¦ Låtsas igen, med `--exclude=uploads` efter `--delete` :: ran -avn --delete --exclude
+@goal Now for real ¦ Nu på riktigt :: out sent 4,120 bytes
+@solution
+rsync -avn --delete site/ web1:/var/www/
+rsync -avn --delete --exclude=uploads site/ web1:/var/www/
+rsync -av --delete --exclude=uploads site/ web1:/var/www/
+~~~
+? What did the dry run save? ¦ Vad räddade låtsaskörningen?
++ The customers' photos ¦ Kundernas bilder
+- Time ¦ Tid
+= Never use `--delete` without having seen the list. ¦ Använd aldrig `--delete` utan att ha sett listan.
+## ssh-tunnels | Tunnels ¦ Tunnlar
+`ssh -L 8080:localhost:3000 server`: port 8080 on your computer leads to port 3000 on the server, encrypted. Perfect for administration pages that should not be open. ¦ `ssh -L 8080:localhost:3000 server`: port 8080 på din dator leder till port 3000 på servern, krypterat. Perfekt för administrationssidor som inte ska vara öppna.
+~~~sh The monitoring page only listens on 127.0.0.1:3000 on `mon1`. Reach it. ¦ Övervakningssidan lyssnar bara på 127.0.0.1:3000 på `mon1`. Nå den.
+@cmd ssh (?:-f?N?f? ?)*-L 8080:(?:localhost|127\.0\.0\.1):3000 (?:-f?Nf? )?mon1
+@cmd curl -s (?:http://)?localhost:8080/health | after 8080:
+{"status":"ok"}
+@goal Open the tunnel: `ssh -fN -L 8080:localhost:3000 mon1` ¦ Öppna tunneln: `ssh -fN -L 8080:localhost:3000 mon1` :: ran -L 8080:
+@goal Fetch: `curl -s http://localhost:8080/health` ¦ Hämta: `curl -s http://localhost:8080/health` :: out "status":"ok"
+@solution
+ssh -fN -L 8080:localhost:3000 mon1
+curl -s http://localhost:8080/health
+~~~
+? In 8080:localhost:3000, whose localhost is it? ¦ I 8080:localhost:3000, vems localhost är det?
+- Your computer's ¦ Din dators
++ The server's ¦ Serverns
+= The address is looked up on the other side of the tunnel. ¦ Adressen slås upp på andra sidan av tunneln.
+## tmux | Never lose your work with tmux ¦ Förlora aldrig ditt arbete med tmux
+tmux lives on the server. If the connection is broken, the program goes on, and you come back to the same screen. ¦ tmux lever på servern. Om anslutningen bryts fortsätter programmet, och du kommer tillbaka till samma skärm.
+| Keys (first Ctrl B) | Does | ¦ | Tangenter (först Ctrl B) | Gör |
+| `d` | leaves it running | ¦ | `d` | lämnar den i gång |
+| `c`, `n` | new window, next window | ¦ | `c`, `n` | nytt fönster, nästa fönster |
+| `%`, `"` | divides the screen | ¦ | `%`, `"` | delar skärmen |
+~~~order An upgrade over a shaky connection ¦ En uppgradering över en skakig anslutning
+ssh server ¦ ssh server
+tmux new -s upgrade ¦ tmux new -s upgrade
+sudo apt full-upgrade ¦ sudo apt full-upgrade
+The connection is broken ¦ Anslutningen bryts
+ssh server ¦ ssh server
+tmux attach -t upgrade ¦ tmux attach -t upgrade
+~~~
+? Without tmux the connection is broken in the middle of an upgrade. What can happen? ¦ Utan tmux bryts anslutningen mitt i en uppgradering. Vad kan hända?
+- Nothing ¦ Inget
++ The upgrade is stopped halfway ¦ Uppgraderingen stoppas halvvägs
+= Then repair with `sudo dpkg --configure -a`. ¦ Reparera då med `sudo dpkg --configure -a`.
+## many-servers | The same command on many servers ¦ Samma kommando på många servrar
+~~~sh Which of the servers needs a restart? ¦ Vilken av servrarna behöver startas om?
+@cmd ssh web1 test -f /var/run/reboot-required
+@fail ssh web2 test -f /var/run/reboot-required
+ 
+@cmd ssh db1 test -f /var/run/reboot-required
+@goal Loop over `web1 web2 db1` and write the name when the file exists, with `&& echo` ¦ Loopa över `web1 web2 db1` och skriv namnet när filen finns, med `&& echo` :: only web1|db1
+@goal Save the list in `restart.txt` too, with `| tee restart.txt` after `done` ¦ Spara även listan i `restart.txt`, med `| tee restart.txt` efter `done` :: has restart.txt db1
+@solution
+for s in web1 web2 db1; do ssh $s test -f /var/run/reboot-required && echo $s; done | tee restart.txt
+~~~
+? You have 60 servers. Is the loop still good? ¦ Du har 60 servrar. Är loopen fortfarande bra?
+- Yes ¦ Ja
++ Better use Ansible, which works in parallel and reports what went wrong ¦ Använd hellre Ansible, som arbetar parallellt och rapporterar vad som gick fel
+= Loops are perfect up to about ten. ¦ Loopar är perfekta upp till ungefär tio.
+## safe-remote-work | Do not lock yourself out ¦ Lås inte ute dig själv
+~~~order Change the SSH settings on a server far away ¦ Ändra SSH-inställningarna på en server långt bort
+Keep the current connection open ¦ Behåll den nuvarande anslutningen öppen
+Copy sshd_config ¦ Kopiera sshd_config
+Make the change ¦ Gör ändringen
+sudo sshd -t, is the file correct? ¦ sudo sshd -t, är filen rätt?
+sudo systemctl reload ssh ¦ sudo systemctl reload ssh
+Open a **new** connection in another window ¦ Öppna en **ny** anslutning i ett annat fönster
+Only then close the old one ¦ Stäng först då den gamla
+~~~
+~~~do Always have a way back ¦ Ha alltid en väg tillbaka
+- The supplier's console or iDRAC/iLO, tested in advance ¦ Leverantörens konsol eller iDRAC/iLO, testad i förväg
+- A job that puts the old file back in 10 minutes: `echo "cp a.bak a && systemctl reload ssh" | sudo at now + 10 minutes` ¦ Ett jobb som lägger tillbaka den gamla filen om 10 minuter: `echo "cp a.bak a && systemctl reload ssh" | sudo at now + 10 minutes`
+- Remove the job when you know that it works (`atrm`) ¦ Ta bort jobbet när du vet att det fungerar (`atrm`)
+~~~
+? Does the reload break your open connection? ¦ Bryter reload din öppna anslutning?
+- Yes ¦ Ja
++ No, only new connections use the new settings ¦ Nej, bara nya anslutningar använder de nya inställningarna
+= That is why the old window is your safety line. ¦ Därför är det gamla fönstret din livlina.

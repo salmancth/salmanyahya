@@ -1,0 +1,275 @@
++++ The shell as a tool ¦ Skalet som verktyg
+## variables-in-shell | Variables ¦ Variabler
+`NAME=value` without spaces around the equals sign. Read with `$NAME`, preferably in quotes. ¦ `NAMN=värde` utan mellanslag runt likhetstecknet. Läs med `$NAMN`, helst inom citattecken.
+~~~sh Use a variable for a folder that you write often. ¦ Använd en variabel för en mapp som du skriver ofta.
+@goal Set `DIR=/tmp/report` ¦ Sätt `DIR=/tmp/report` :: ran ^DIR=/tmp/report
+@goal Create the folder with the variable: `mkdir "$DIR"` ¦ Skapa mappen med variabeln: `mkdir "$DIR"` :: ran ^mkdir .*\$
+@goal Write `ready` in the file `status.txt` there ¦ Skriv `ready` i filen `status.txt` där :: is /tmp/report/status.txt ready
+@solution
+DIR=/tmp/report
+mkdir "$DIR"
+echo ready > "$DIR/status.txt"
+~~~
+? DIR = /tmp gives "command not found". Why? ¦ DIR = /tmp ger "command not found". Varför?
++ With spaces, the shell thinks that DIR is a command ¦ Med mellanslag tror skalet att DIR är ett kommando
+- The folder is missing ¦ Mappen saknas
+= No spaces around =. ¦ Inga mellanslag runt =.
+## environment-and-path | The environment and PATH ¦ Miljön och PATH
+`PATH` lists the folders where the shell looks for programs, in order. `export` lets programs you start inherit the variable. ¦ `PATH` listar mapparna där skalet letar efter program, i ordning. `export` låter program som du startar ärva variabeln.
+~~~sh Your own script `hello` is in `~/bin` but is not found by its name. ¦ Ditt eget skript `hello` finns i `~/bin` men hittas inte med sitt namn.
+@file /home/student/bin/hello 0755
+#!/bin/bash
+echo "Hello from my own command"
+@cmd hello | after ^export PATH=
+Hello from my own command
+@goal See where the shell looks: `echo $PATH` ¦ Se var skalet letar: `echo $PATH` :: out /usr/local/bin
+@goal Add your folder: `export PATH="$HOME/bin:$PATH"` ¦ Lägg till din mapp: `export PATH="$HOME/bin:$PATH"` :: ran ^export PATH=.*bin.*PATH
+@goal Run `hello` ¦ Kör `hello` :: ran ^hello
+@solution
+echo $PATH
+export PATH="$HOME/bin:$PATH"
+hello
+~~~
+? You open a new terminal and hello is gone again. What do you do? ¦ Du öppnar en ny terminal och hello är borta igen. Vad gör du?
+- Write export every time ¦ Skriver export varje gång
++ Put the line in ~/.bashrc ¦ Lägger raden i ~/.bashrc
+= `.bashrc` is run each time an interactive shell starts. ¦ `.bashrc` körs varje gång ett interaktivt skal startar.
+## aliases | Shortcuts with alias ¦ Genvägar med alias
+```
+alias ll='ls -la'
+alias ..='cd ..'
+alias gs='git status'
+```
+Put them in `~/.bashrc` and read it in with `source ~/.bashrc`. ¦ Lägg dem i `~/.bashrc` och läs in den med `source ~/.bashrc`.
+~~~sh Save an alias for good. ¦ Spara ett alias för gott.
+@file /home/student/.bashrc
+# my settings
+@cmd source (?:~|/home/student)/\.bashrc
+@cmd ll | after ^source
+-rw-r--r-- student  40 .bashrc
+@goal Add the line `alias ll='ls -la'` to `~/.bashrc` ¦ Lägg till raden `alias ll='ls -la'` i `~/.bashrc` :: has .bashrc alias ll='ls -la'
+@goal Read in the file with `source` and try `ll` ¦ Läs in filen med `source` och prova `ll` :: ran ^ll
+@solution
+echo "alias ll='ls -la'" >> ~/.bashrc
+source ~/.bashrc
+ll
+~~~
+? Why should you not make an alias rm='rm -i' and rely on it? ¦ Varför ska du inte göra alias rm='rm -i' och lita på det?
+- It is forbidden ¦ Det är förbjudet
++ On another server the alias is missing, and then rm does not ask ¦ På en annan server saknas aliaset, och då frågar rm inte
+= Learn habits that work everywhere. ¦ Lär dig vanor som fungerar överallt.
+## chain-commands | Only if it succeeded ¦ Bara om det lyckades
+`a && b` runs b if a succeeded. `a || b` runs b if a failed. `a ; b` always runs both. Each command leaves an exit code in `$?`: 0 is good. ¦ `a && b` kör b om a lyckades. `a || b` kör b om a misslyckades. `a ; b` kör alltid båda. Varje kommando lämnar en felkod i `$?`: 0 är bra.
+~~~sh Take a copy, and delete the original **only** if the copying succeeded. ¦ Ta en kopia, och ta bort originalet **bara** om kopieringen lyckades.
+@file /home/student/data.db
+important
+@dir /home/student/backup
+@goal Copy to `backup/` and delete with `&&` in the same command ¦ Kopiera till `backup/` och ta bort med `&&` i samma kommando :: ran ^cp .*&& *rm
+@goal The copy exists ¦ Kopian finns :: has backup/data.db important
+@goal Try with a folder that does not exist: `ls /missing || echo "not there"` ¦ Prova med en mapp som inte finns: `ls /missing || echo "not there"` :: out not there
+@solution
+cp data.db backup/ && rm data.db
+ls /missing || echo "not there"
+~~~
+? What happens with cp data.db backup/ ; rm data.db if the disk is full? ¦ Vad händer med cp data.db backup/ ; rm data.db om disken är full?
+- Nothing ¦ Inget
++ The copy fails and the original is deleted anyway ¦ Kopian misslyckas och originalet tas bort ändå
+= The difference between ; and && can be your job. ¦ Skillnaden mellan ; och && kan vara ditt jobb.
+## command-substitution | Use an answer in another command ¦ Använd ett svar i ett annat kommando
+`$(command)` is replaced with what the command prints. ¦ `$(kommando)` byts mot det som kommandot skriver ut.
+~~~sh Take a copy with today's date in the name. ¦ Ta en kopia med dagens datum i namnet.
+@file /home/student/notes.txt
+a
+b
+c
+@goal Show the date with `date +%F` ¦ Visa datumet med `date +%F` :: only 2026-12-29
+@goal Copy to `notes-2026-12-29.txt` by using `$(date +%F)` ¦ Kopiera till `notes-2026-12-29.txt` genom att använda `$(date +%F)` :: ran ^cp .*\$\(date
+@goal Write `Lines: 3` with the help of `$(cat notes.txt | wc -l)` ¦ Skriv `Lines: 3` med hjälp av `$(cat notes.txt | wc -l)` :: only Lines: 3
+@solution
+date +%F
+cp notes.txt notes-$(date +%F).txt
+echo "Lines: $(cat notes.txt | wc -l)"
+~~~
+? Why the format 2026-12-29 and not 29-12-2026 in file names? ¦ Varför formatet 2026-12-29 och inte 29-12-2026 i filnamn?
+- It is shorter ¦ Det är kortare
++ The files are sorted in the order of time by themselves ¦ Filerna sorteras i tidsordning av sig själva
+= The largest unit first. ¦ Den största enheten först.
+## first-loop | Do the same for many ¦ Gör samma sak för många
+```
+for f in *.txt; do
+  echo "$f"
+done
+```
+~~~sh Three servers should each have a folder with a file. ¦ Tre servrar ska få var sin mapp med en fil.
+@goal Create the folders `web`, `db` and `mail` with **one** loop ¦ Skapa mapparna `web`, `db` och `mail` med **en** loop :: ran ^for .*mkdir
+@goal Each folder has `status.txt` with the text `ok` ¦ Varje mapp har `status.txt` med texten `ok` :: is mail/status.txt ok
+@goal Also in `web` ¦ Även i `web` :: is web/status.txt ok
+@solution
+for s in web db mail; do mkdir "$s"; echo ok > "$s/status.txt"; done
+~~~
+? How do you test a loop that will delete things? ¦ Hur testar du en loop som ska ta bort saker?
+- Run it quickly ¦ Kör den snabbt
++ Put echo in front of rm the first time ¦ Sätt echo framför rm första gången
+= Then you see the commands without them being run. ¦ Då ser du kommandona utan att de körs.
+## first-script | Your first script ¦ Ditt första skript
+A script is a text file with commands. The first line, `#!/bin/bash`, says who is to read it. `chmod +x` makes it runnable, and `./name` runs it. ¦ Ett skript är en textfil med kommandon. Första raden, `#!/bin/bash`, säger vem som ska läsa den. `chmod +x` gör det körbart, och `./namn` kör det.
+~~~sh The script is written. Make it work. ¦ Skriptet är skrivet. Få det att fungera.
+@file /home/student/hello.sh
+#!/bin/bash
+echo "Hello $1, you are on $(hostname)"
+@goal Read it: `cat hello.sh` ¦ Läs det: `cat hello.sh` :: ran ^cat hello.sh
+@goal Make it runnable ¦ Gör det körbart :: mode hello.sh 755
+@goal Run it with your name after it ¦ Kör det med ditt namn efter :: ran ^\./hello.sh \w+
+@solution
+cat hello.sh
+chmod 755 hello.sh
+./hello.sh Kim
+~~~
+? What is $1? ¦ Vad är $1?
+- The price ¦ Priset
++ The first word after the script's name ¦ Det första ordet efter skriptets namn
+= `$2` is the second, `$@` all, and `$#` how many. ¦ `$2` är det andra, `$@` alla, och `$#` hur många.
++++ The network from the terminal ¦ Nätet från terminalen
+## my-address | Which address do I have? ¦ Vilken adress har jag?
+`ip a` shows the network cards and addresses, `ip route` shows the way out. The old `ifconfig` is often missing. ¦ `ip a` visar nätkort och adresser, `ip route` visar vägen ut. Det gamla `ifconfig` saknas ofta.
+~~~sh Find the address and the gateway. ¦ Hitta adressen och gatewayen.
+@cmd ip (?:-br )?a(?:ddr)?(?: show)?
+lo     UNKNOWN  127.0.0.1/8
+eth0   UP       192.168.1.42/24
+wlan0  DOWN
+@cmd ip r(?:oute)?
+default via 192.168.1.1 dev eth0
+192.168.1.0/24 dev eth0 src 192.168.1.42
+@goal Show the addresses briefly: `ip -br a` ¦ Visa adresserna kort: `ip -br a` :: out 192.168.1.42
+@goal Show the way out: `ip route` ¦ Visa vägen ut: `ip route` :: out default via
+@solution
+ip -br a
+ip route
+~~~
+? What is lo with 127.0.0.1? ¦ Vad är lo med 127.0.0.1?
+- The router ¦ Routern
++ The computer itself ¦ Datorn själv
+= Programs on the same computer talk to each other through it. ¦ Program på samma dator pratar med varandra genom den.
+## is-it-reachable | Can I reach it? ¦ Når jag den?
+~~~sh The website does not open. Go step by step outwards. ¦ Webbplatsen öppnas inte. Gå steg för steg utåt.
+@cmd ping -c ?\d 192\.168\.1\.1
+4 packets transmitted, 4 received, 0% packet loss
+@cmd ping -c ?\d 1\.1\.1\.1
+4 packets transmitted, 4 received, 0% packet loss
+@fail ping -c ?\d example\.com
+ping: example.com: Temporary failure in name resolution
+@cmd cat /etc/resolv\.conf
+nameserver 192.168.1.99
+@goal The router: `ping -c 4 192.168.1.1` ¦ Routern: `ping -c 4 192.168.1.1` :: ran 192.168.1.1
+@goal The internet by number: `ping -c 4 1.1.1.1` ¦ Internet med nummer: `ping -c 4 1.1.1.1` :: ran 1.1.1.1
+@goal By name (`ping -c 4 example.com`), and then look at `cat /etc/resolv.conf` ¦ Med namn (`ping -c 4 example.com`), och titta sedan på `cat /etc/resolv.conf` :: out nameserver
+@solution
+ping -c 4 192.168.1.1
+ping -c 4 1.1.1.1
+ping -c 4 example.com
+cat /etc/resolv.conf
+~~~
+? Where is the fault? ¦ Var är felet?
+- The cable ¦ Kabeln
++ In the translation of names, DNS ¦ I översättningen av namn, DNS
+= Numbers work but names do not. ¦ Nummer fungerar men inte namn.
+## look-up-names | Look up names with dig ¦ Slå upp namn med dig
+~~~sh Which address does the site have, and what does another server say? ¦ Vilken adress har webbplatsen, och vad säger en annan server?
+@cmd dig \+short example\.com
+203.0.113.10
+@cmd dig \+short example\.com @1\.1\.1\.1|dig @1\.1\.1\.1 \+short example\.com
+203.0.113.77
+@cmd dig \+short MX example\.com|dig \+short example\.com MX
+10 mail.example.com.
+@goal Ask the ordinary way: `dig +short example.com` ¦ Fråga på vanligt sätt: `dig +short example.com` :: out 203.0.113.10
+@goal Ask 1.1.1.1: `dig +short example.com @1.1.1.1` ¦ Fråga 1.1.1.1: `dig +short example.com @1.1.1.1` :: out 203.0.113.77
+@goal Who receives the e-mail? `dig +short MX example.com` ¦ Vem tar emot mejlen? `dig +short MX example.com` :: out mail.example.com
+@solution
+dig +short example.com
+dig +short example.com @1.1.1.1
+dig +short MX example.com
+~~~
+? Two different answers. What is the most likely reason? ¦ Två olika svar. Vilken är den troligaste orsaken?
+- One is broken ¦ En är trasig
++ The address was recently changed, and one still remembers the old one ¦ Adressen har nyss ändrats, och en minns den gamla
+= The time it is remembered is called TTL. ¦ Tiden den minns kallas TTL.
+## fetch-with-curl | Fetch with curl and wget ¦ Hämta med curl och wget
+`curl` talks to web servers. `-I` shows only the headers, `-O` saves the file, `-L` follows redirects. `wget` fetches files. ¦ `curl` pratar med webbservrar. `-I` visar bara huvudena, `-O` sparar filen, `-L` följer omdirigeringar. `wget` hämtar filer.
+~~~sh Does the web server respond, and with what? ¦ Svarar webbservern, och med vad?
+@cmd curl -I http://shop\.example\.com/?
+HTTP/1.1 301 Moved Permanently
+Location: https://shop.example.com/
+@cmd curl -(?:IL|LI) http://shop\.example\.com/?
+HTTP/1.1 301 Moved Permanently
+Location: https://shop.example.com/
+HTTP/2 503
+retry-after: 120
+@goal Look at the headers: `curl -I http://shop.example.com` ¦ Titta på huvudena: `curl -I http://shop.example.com` :: out 301
+@goal Follow the redirect too: `curl -IL http://shop.example.com` ¦ Följ även omdirigeringen: `curl -IL http://shop.example.com` :: out 503
+@solution
+curl -I http://shop.example.com
+curl -IL http://shop.example.com
+~~~
+? What does 503 tell you? ¦ Vad säger 503 dig?
+- The page does not exist ¦ Sidan finns inte
++ The server answers but cannot deliver right now ¦ Servern svarar men kan inte leverera just nu
+= So the network and DNS are fine. Look at the service. ¦ Alltså är nät och DNS bra. Titta på tjänsten.
+## verify-download | Check a download ¦ Kontrollera en nedladdning
+~~~sh Compare the checksum with the one on the maker's website. ¦ Jämför kontrollsumman med den på tillverkarens webbplats.
+@file /home/student/tool.tar.gz
+(program)
+@file /home/student/tool.sha256
+7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069  tool.tar.gz
+@cmd sha256sum tool\.tar\.gz
+9b74c9897bac770ffc029102a200c5de11ab3f0c4e5d6f708192a3b4c5d6e7f8  tool.tar.gz
+@fail sha256sum -c tool\.sha256
+tool.tar.gz: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+@goal Calculate: `sha256sum tool.tar.gz` ¦ Räkna: `sha256sum tool.tar.gz` :: out 9b74c989
+@goal Read the right one: `cat tool.sha256` ¦ Läs den rätta: `cat tool.sha256` :: out 7f83b165
+@goal They are not the same. Delete the file ¦ De är inte lika. Ta bort filen :: gone tool.tar.gz
+@solution
+sha256sum tool.tar.gz
+cat tool.sha256
+sha256sum -c tool.sha256
+rm tool.tar.gz
+~~~
+? A guide says curl https://… | sudo bash. What is the risk? ¦ En guide säger curl https://… | sudo bash. Vad är risken?
+- None if it is https ¦ Ingen om det är https
++ You run unknown code as root without having read it ¦ Du kör okänd kod som root utan att ha läst den
+= Save it, read it, and then run it. ¦ Spara den, läs den, och kör den sedan.
+## first-ssh | Sign in to another computer ¦ Logga in på en annan dator
+`ssh name@server` gives you a terminal on the other computer. The first time you see its fingerprint. Compare it with one you have received in another way. ¦ `ssh namn@server` ger dig en terminal på den andra datorn. Första gången ser du dess fingeravtryck. Jämför det med ett som du har fått på annat sätt.
+~~~sh Check how the server feels without staying there. ¦ Kolla hur servern mår utan att stanna där.
+@cmd ssh kim@web1 uptime
+ 09:30:02 up 41 days, load average: 0.10, 0.12, 0.09
+@cmd ssh kim@web1 '?df -h /'?
+/dev/sda2   40G   12G   28G  30%  /
+@goal Run one command remotely: `ssh kim@web1 uptime` ¦ Kör ett kommando på distans: `ssh kim@web1 uptime` :: out up 41 days
+@goal Look at the disk in the same way: `ssh kim@web1 'df -h /'` ¦ Titta på disken på samma sätt: `ssh kim@web1 'df -h /'` :: out 30%
+@solution
+ssh kim@web1 uptime
+ssh kim@web1 'df -h /'
+~~~
+? You are signed in to three servers. How do you know which one you are writing on? ¦ Du är inloggad på tre servrar. Hur vet du vilken du skriver på?
+- You remember it ¦ Du minns det
++ The name is in the prompt, look before every dangerous command ¦ Namnet står i prompten, titta före varje farligt kommando
+= Some give the production servers a red prompt. ¦ Vissa ger produktionsservrarna en röd prompt.
+## open-ports | Who is listening? ¦ Vem lyssnar?
+`ss -tlnp`: **t**cp, **l**istening, **n**umbers, **p**rogram. `127.0.0.1` can only be reached from the computer itself, `0.0.0.0` from everywhere. ¦ `ss -tlnp`: **t**cp, **l**yssnar, **n**ummer, **p**rogram. `127.0.0.1` nås bara från datorn själv, `0.0.0.0` från alla håll.
+~~~sh Which services can be reached from the network? ¦ Vilka tjänster nås från nätet?
+@cmd ss -tlnp
+State   Local Address:Port  Process
+LISTEN  0.0.0.0:22          sshd
+LISTEN  127.0.0.1:5432      postgres
+LISTEN  0.0.0.0:6379        redis-server
+@goal List: `ss -tlnp` ¦ Lista: `ss -tlnp` :: ran ^ss -tlnp
+@goal Filter on what is open to everyone: `ss -tlnp | grep 0.0.0.0` ¦ Filtrera på det som är öppet för alla: `ss -tlnp | grep 0.0.0.0` :: only LISTEN 0.0.0.0:22 sshd|LISTEN 0.0.0.0:6379 redis-server
+@solution
+ss -tlnp
+ss -tlnp | grep 0.0.0.0
+~~~
+? Which one worries you? ¦ Vilken oroar dig?
+- postgres ¦ postgres
++ redis-server, a database that is open to the whole network ¦ redis-server, en databas som är öppen mot hela nätet
+= It should listen on 127.0.0.1 or be behind a firewall. ¦ Den ska lyssna på 127.0.0.1 eller stå bakom en brandvägg.

@@ -1,0 +1,302 @@
++++ Linux on your own computer ¦ Linux på din egen dator
+## choose-distribution | Choose a distribution ¦ Välj en distribution
+Do not be afraid of choosing wrongly: 90 percent is the same everywhere. Choose one with many users, then there are answers to your questions. ¦ Var inte rädd för att välja fel: 90 procent är lika överallt. Välj en med många användare, så finns det svar på dina frågor.
+~~~sort Ubuntu or Mint | Debian or Ubuntu Server LTS | Raspberry Pi OS | Red Hat family ¦ Ubuntu eller Mint | Debian eller Ubuntu Server LTS | Raspberry Pi OS | Red Hat-familjen
+First Linux on a laptop ¦ Första Linux på en bärbar dator = 1
+A web server that should stand for years ¦ En webbserver som ska stå i flera år = 2
+A small computer that reads sensors ¦ En liten dator som läser givare = 3
+A company with a requirement for supplier support and RHEL ¦ Ett företag med krav på leverantörsstöd och RHEL = 4
+~~~
+? What is the greatest practical difference between them? ¦ Vad är den största praktiska skillnaden mellan dem?
+- The commands ls and cd ¦ Kommandona ls och cd
++ The package manager and how often new versions come ¦ Pakethanteraren och hur ofta nya versioner kommer
+= `apt` in the Debian family, `dnf` in the Red Hat family. ¦ `apt` i Debianfamiljen, `dnf` i Red Hat-familjen.
+## try-without-risk | Try without risk ¦ Prova utan risk
+| Way | Suits | ¦ | Sätt | Passar |
+| WSL in Windows | commands and programming | ¦ | WSL i Windows | kommandon och programmering |
+| Virtual machine | a whole system that you may break | ¦ | Virtuell maskin | ett helt system som du får ha sönder |
+| USB stick, "live" | see if your computer works with Linux | ¦ | Usb-minne, "live" | se om din dator fungerar med Linux |
+| Old computer | install for real | ¦ | Gammal dator | installera på riktigt |
+~~~fill Write the command in Windows. ¦ Skriv kommandot i Windows.
+Install WSL with Ubuntu (in PowerShell as administrator) ¦ Installera WSL med Ubuntu (i PowerShell som administratör) = wsl --install
+~~~
+? What is a snapshot in a virtual machine good for? ¦ Vad är en ögonblicksbild i en virtuell maskin bra till?
++ You can try dangerous things and go back ¦ Du kan prova farliga saker och gå tillbaka
+- It makes the machine faster ¦ Den gör maskinen snabbare
+= Take one, and then try deleting something important. You learn a lot from it. ¦ Ta en, och prova sedan att ta bort något viktigt. Det lär man sig mycket av.
+## make-usb | Make an installation stick ¦ Gör ett installationsminne
+~~~order From download to start ¦ Från nedladdning till start
+Download the ISO file from the distribution's own site ¦ Hämta ISO-filen från distributionens egen sida
+Check the checksum ¦ Kontrollera kontrollsumman
+Write it to the stick with a tool such as balenaEtcher or Rufus ¦ Skriv den till minnet med ett verktyg som balenaEtcher eller Rufus
+Restart and choose the stick in the start menu ¦ Starta om och välj minnet i startmenyn
+Choose "Try" and test Wi-Fi, sound and screen ¦ Välj "Prova" och testa wifi, ljud och skärm
+~~~
+? You write the ISO with dd to /dev/sda. What is the danger? ¦ Du skriver ISO-filen med dd till /dev/sda. Vad är faran?
+- None ¦ Ingen
++ sda is often the computer's own disk, and it is overwritten without a question ¦ sda är ofta datorns egen disk, och den skrivs över utan fråga
+= Check with `lsblk` just before. Everything on the stick also disappears. ¦ Kontrollera med `lsblk` precis innan. Allt på minnet försvinner också.
+## partitions-and-dual-boot | Linux beside Windows ¦ Linux bredvid Windows
+~~~order Install beside Windows ¦ Installera bredvid Windows
+Back up everything important, and test the backup ¦ Säkerhetskopiera allt viktigt, och testa kopian
+Write down the BitLocker key ¦ Skriv ner BitLocker-nyckeln
+Shrink the Windows partition from inside Windows ¦ Krymp Windowspartitionen inifrån Windows
+Turn off fast startup in Windows ¦ Stäng av snabbstart i Windows
+Install Linux in the free space ¦ Installera Linux i det lediga utrymmet
+Choose the system in the start menu (GRUB) ¦ Välj system i startmenyn (GRUB)
+~~~
+~~~calc
+A disk of 512 GB. Windows needs 250 and Linux gets 100. How much is left for a common partition? ¦ En disk på 512 GB. Windows behöver 250 och Linux får 100. Hur mycket blir kvar till en gemensam partition? = 162 ± 0 GB
+~~~
+? What must you never skip? ¦ Vad får du aldrig hoppa över?
++ The backup ¦ Säkerhetskopian
+- The background picture ¦ Bakgrundsbilden
+= Partitioning usually goes well. "Usually" is not enough for your photos. ¦ Partitionering går oftast bra. "Oftast" räcker inte för dina bilder.
+## first-hour | The first hour ¦ Den första timmen
+~~~sh Do what you should do on every new machine. ¦ Gör det man ska göra på varje ny maskin.
+@rootcmd apt update
+Fetched 28.1 MB. 63 packages can be upgraded.
+@rootcmd apt (?:-y )?(?:full-)?upgrade(?: -y)?
+63 upgraded, 0 newly installed.
+@rootcmd timedatectl set-timezone Europe/Stockholm
+@cmd timedatectl | after timedatectl set-timezone
+Local time: Tue 2026-12-29 09:30:00 CET
+Time zone: Europe/Stockholm (CET, +0100)
+System clock synchronized: yes
+@rootcmd ufw enable
+Firewall is active and enabled on system startup
+@goal Fetch lists and upgrade ¦ Hämta listor och uppgradera :: ran apt.*upgrade
+@goal Set the time zone: `sudo timedatectl set-timezone Europe/Stockholm` ¦ Ställ in tidszonen: `sudo timedatectl set-timezone Europe/Stockholm` :: ran set-timezone
+@goal Check with `timedatectl` ¦ Kontrollera med `timedatectl` :: out synchronized: yes
+@goal Turn on the firewall: `sudo ufw enable` ¦ Slå på brandväggen: `sudo ufw enable` :: ran ufw enable
+@solution
+sudo apt update
+sudo apt upgrade -y
+sudo timedatectl set-timezone Europe/Stockholm
+timedatectl
+sudo ufw enable
+~~~
+? You are connected by SSH and turn on ufw. What should you have done first? ¦ Du är ansluten med SSH och slår på ufw. Vad skulle du ha gjort först?
++ sudo ufw allow OpenSSH ¦ sudo ufw allow OpenSSH
+- Nothing ¦ Inget
+= Otherwise you lock yourself out. ¦ Annars låser du ute dig själv.
+## desktop-vs-server | Desktop or only text? ¦ Skrivbord eller bara text?
+The desktop (GNOME, KDE, Xfce) is a program among others on top of the system. Servers do without: less memory, fewer updates, fewer holes. ¦ Skrivbordet (GNOME, KDE, Xfce) är ett program bland andra ovanpå systemet. Servrar klarar sig utan: mindre minne, färre uppdateringar, färre hål.
+| Key | Goes to | ¦ | Tangent | Går till |
+| Ctrl Alt T | a terminal window (Ubuntu) | ¦ | Ctrl Alt T | ett terminalfönster (Ubuntu) |
+| Ctrl Alt F3 | a pure text screen, when the desktop has hung | ¦ | Ctrl Alt F3 | en ren textskärm, när skrivbordet har hängt sig |
+| Ctrl Alt F1 or F2 | back | ¦ | Ctrl Alt F1 eller F2 | tillbaka |
+~~~sort Desktop | Only text ¦ Skrivbord | Bara text
+A school computer ¦ En skoldator = 1
+A database server ¦ En databasserver = 2
+A Raspberry Pi in a cabinet that reads a power meter ¦ En Raspberry Pi i ett skåp som läser en elmätare = 2
+~~~
+? The desktop is frozen. What do you try before the power button? ¦ Skrivbordet har fryst. Vad provar du före strömknappen?
++ Ctrl Alt F3, sign in, and stop the program that hangs ¦ Ctrl Alt F3, logga in, och stoppa programmet som hänger
+- Pull out the cord ¦ Dra ur sladden
+= The system underneath is often in full health. ¦ Systemet under mår ofta helt bra.
+## usb-and-disks | USB sticks and mounting ¦ Usb-minnen och montering
+A disk must be **mounted** on a folder to be read. The desktop does it by itself, but on a server you do it. ¦ En disk måste **monteras** på en mapp för att kunna läsas. Skrivbordet gör det av sig självt, men på en server gör du det.
+~~~sh Read a USB stick on a server. ¦ Läs ett usb-minne på en server.
+@cmd lsblk
+NAME   SIZE  TYPE MOUNTPOINT
+sda     40G  disk
+└─sda2  40G  part /
+sdb     16G  disk
+└─sdb1  16G  part
+@dir /mnt 0755 root
+@rootcmd mount /dev/sdb1 /mnt
+@cmd ls /mnt | after mount /dev/sdb1
+report.pdf  photos
+@rootcmd umount /mnt
+@goal Find the stick: `lsblk` ¦ Hitta minnet: `lsblk` :: out sdb1
+@goal Mount it on `/mnt` ¦ Montera det på `/mnt` :: ran mount /dev/sdb1 /mnt
+@goal Look: `ls /mnt` ¦ Titta: `ls /mnt` :: out report.pdf
+@goal Unmount before you pull it out: `sudo umount /mnt` ¦ Avmontera innan du drar ut det: `sudo umount /mnt` :: ran umount
+@solution
+lsblk
+sudo mount /dev/sdb1 /mnt
+ls /mnt
+sudo umount /mnt
+~~~
+? umount says "target is busy". What is the reason? ¦ umount säger "target is busy". Vad är orsaken?
+- The stick is broken ¦ Minnet är trasigt
++ Someone is standing in the folder or has a file open there ¦ Någon står i mappen eller har en fil öppen där
+= Perhaps you yourself. `cd ~` and try again. ¦ Kanske du själv. `cd ~` och prova igen.
++++ Small cases ¦ Små fall
+## case-tidy-downloads | Case: tidy up the downloads ¦ Fall: städa bland nedladdningarna
+~~~sh Sort the folder. Nothing may be lost. ¦ Sortera mappen. Inget får försvinna.
+@file /home/student/Downloads/a.pdf
+1
+@file /home/student/Downloads/b.pdf
+2
+@file /home/student/Downloads/song.mp3
+3
+@file /home/student/Downloads/setup.tmp
+4
+@goal All PDFs are in `Downloads/documents` ¦ Alla PDF:er ligger i `Downloads/documents` :: exists ~/Downloads/documents/b.pdf
+@goal The song is in `Downloads/music` ¦ Låten ligger i `Downloads/music` :: exists ~/Downloads/music/song.mp3
+@goal The temporary file is gone ¦ Den tillfälliga filen är borta :: gone ~/Downloads/setup.tmp
+@goal Write the number of PDFs to `Downloads/count.txt` ¦ Skriv antalet PDF:er i `Downloads/count.txt` :: is ~/Downloads/count.txt 2
+@solution
+cd Downloads
+mkdir documents music
+mv *.pdf documents/
+mv *.mp3 music/
+rm setup.tmp
+ls documents | wc -l > count.txt
+~~~
+? How do you make it happen by itself every week? ¦ Hur får du det att ske av sig självt varje vecka?
+- Remember it on Fridays ¦ Komma ihåg det på fredagar
++ Put the commands in a script and let cron run it ¦ Lägga kommandona i ett skript och låta cron köra det
+= You learn both in the next level. ¦ Du lär dig båda på nästa nivå.
+## case-find-the-error | Case: when did the error begin? ¦ Fall: när började felet?
+~~~sh Someone says: "It stopped working some time in the morning." Find out exactly. ¦ Någon säger: "Det slutade fungera någon gång på morgonen." Ta reda på exakt.
+@file /home/student/app.log
+07:58 INFO start
+08:14 INFO order 1 ok
+08:31 INFO order 2 ok
+08:47 WARN disk 98%
+08:52 ERROR cannot write: No space left
+08:53 ERROR cannot write: No space left
+09:10 ERROR cannot write: No space left
+@goal The first error: `grep -m 1 ERROR app.log` ¦ Det första felet: `grep -m 1 ERROR app.log` :: only 08:52 ERROR cannot write: No space left
+@goal What came just before it? `grep -m 1 -B 1 ERROR app.log` ¦ Vad kom precis före? `grep -m 1 -B 1 ERROR app.log` :: out 08:47 WARN disk 98%
+@goal How many errors? Write the number to `errors.txt` ¦ Hur många fel? Skriv antalet i `errors.txt` :: is errors.txt 3
+@solution
+grep -m 1 ERROR app.log
+grep -m 1 -B 1 ERROR app.log
+grep -c ERROR app.log > errors.txt
+~~~
+? What was the cause? ¦ Vad var orsaken?
+- The program ¦ Programmet
++ The disk became full, and there was a warning five minutes earlier ¦ Disken blev full, och det kom en varning fem minuter tidigare
+= Always read the lines before the first error. ¦ Läs alltid raderna före det första felet.
+## case-rename-many | Case: rename many files ¦ Fall: byt namn på många filer
+~~~sh The camera's files should have the trip's name first. ¦ Kamerans filer ska få resans namn först.
+@file /home/student/DSC1.jpg
+1
+@file /home/student/DSC2.jpg
+2
+@file /home/student/DSC3.jpg
+3
+@goal Test the loop with `echo` first ¦ Prova loopen med `echo` först :: ran ^for .*echo mv
+@goal All have been given `kiruna-` first ¦ Alla har fått `kiruna-` först :: exists kiruna-DSC3.jpg
+@goal The old names are gone ¦ De gamla namnen är borta :: gone DSC1.jpg
+@solution
+for f in DSC*.jpg; do echo mv "$f" "kiruna-$f"; done
+for f in DSC*.jpg; do mv "$f" "kiruna-$f"; done
+~~~
+? You run the loop with *.jpg twice by mistake. What are the files called? ¦ Du kör loopen med *.jpg två gånger av misstag. Vad heter filerna?
+- The same as before ¦ Samma som förut
++ kiruna-kiruna-DSC1.jpg ¦ kiruna-kiruna-DSC1.jpg
+= With `DSC*.jpg` nothing would have happened the second time. ¦ Med `DSC*.jpg` hade inget hänt andra gången.
+## case-broken-config | Case: the broken setting ¦ Fall: den trasiga inställningen
+~~~sh The service will not start since somebody "only changed a little". There is a copy. ¦ Tjänsten startar inte sedan någon "bara ändrade lite". Det finns en kopia.
+@file /home/student/service.conf
+port = 8080
+host = 0.0.0.0
+workers = four
+@file /home/student/service.conf.bak
+port = 8080
+host = 0.0.0.0
+workers = 4
+@goal See what differs ¦ Se vad som skiljer :: ran ^diff
+@goal Save the broken one as `service.conf.broken` ¦ Spara den trasiga som `service.conf.broken` :: has service.conf.broken four
+@goal Restore the setting ¦ Återställ inställningen :: has service.conf workers = 4
+@solution
+diff service.conf.bak service.conf; true
+cp service.conf service.conf.broken
+cp service.conf.bak service.conf
+~~~
+? Why save the broken one? ¦ Varför spara den trasiga?
+- As a punishment ¦ Som straff
++ To be able to show what happened and learn from it ¦ För att kunna visa vad som hände och lära av det
+= Traces are worth more than a tidy folder. ¦ Spår är värda mer än en städad mapp.
+## case-visitor-list | Case: statistics from a list ¦ Fall: statistik ur en lista
+~~~sh Make a small report from the visitor list (name;company;minutes). ¦ Gör en liten rapport av besökslistan (namn;företag;minuter).
+@file /home/student/visits.csv
+Kim;Nord;30
+Alex;Syd;45
+Robin;Nord;60
+Sam;Nord;15
+@goal Show only the companies: `cut -d';' -f2 visits.csv` ¦ Visa bara företagen: `cut -d';' -f2 visits.csv` :: only Nord|Syd|Nord|Nord
+@goal Number of visits per company, in `report.txt` ¦ Antal besök per företag, i `report.txt` :: has report.txt 3 Nord
+@goal Add the total number of minutes: `awk -F';' '{s+=$3} END {print s}' visits.csv` ¦ Lägg till totalt antal minuter: `awk -F';' '{s+=$3} END {print s}' visits.csv` :: has report.txt 150
+@solution
+cut -d';' -f2 visits.csv
+cut -d';' -f2 visits.csv | sort | uniq -c | sort -rn > report.txt
+awk -F';' '{s+=$3} END {print s}' visits.csv >> report.txt
+~~~
+? Why quotes around ';'? ¦ Varför citattecken runt ';'?
+- It looks better ¦ Det ser bättre ut
++ Otherwise the shell thinks that the command ends there ¦ Annars tror skalet att kommandot slutar där
+= The semicolon separates commands. ¦ Semikolon skiljer kommandon åt.
+## case-permission-denied | Case: Permission denied ¦ Fall: Permission denied
+~~~sh Three times "no". Find the reason for each one. ¦ Tre gånger "nej". Hitta orsaken till varje.
+@file /home/student/run.sh 0644
+#!/bin/bash
+echo running
+@file /home/student/secret.txt 0000
+the code is 42
+@goal Get `./run.sh` going ¦ Få i gång `./run.sh` :: ran ^\./run.sh
+@goal It is your file: make `secret.txt` readable only for you (600) ¦ Det är din fil: gör `secret.txt` läsbar bara för dig (600) :: mode secret.txt 600
+@goal Read it ¦ Läs den :: out 42
+@solution
+ls -l
+chmod 755 run.sh
+./run.sh
+chmod 600 secret.txt
+cat secret.txt
+~~~
+? Someone suggests chmod 777 on everything. What do you answer? ¦ Någon föreslår chmod 777 på allt. Vad svarar du?
+- Good, then it works ¦ Bra, då fungerar det
++ No, then anybody can change the files ¦ Nej, då kan vem som helst ändra filerna
+= Find out who needs what. 777 only hides the question. ¦ Ta reda på vem som behöver vad. 777 döljer bara frågan.
+## case-first-server-visit | Case: your first minutes on a server ¦ Fall: dina första minuter på en server
+You get access to a server that nobody has documented. Look, but touch nothing. ¦ Du får tillgång till en server som ingen har dokumenterat. Titta, men rör inget.
+~~~sh Write a small report in `server.txt`. ¦ Skriv en liten rapport i `server.txt`.
+@file /etc/os-release 0644 root
+NAME="Debian GNU/Linux"
+VERSION_ID="12"
+@cmd uptime
+ 09:30:00 up 804 days, load average: 0.05, 0.04, 0.01
+@cmd df -h /
+/dev/sda1   20G   17G  2.1G  89%  /
+@cmd ss -tlnp
+LISTEN  0.0.0.0:22   sshd
+LISTEN  0.0.0.0:80   apache2
+@goal The name and the system: `hostname` and `/etc/os-release` ¦ Namnet och systemet: `hostname` och `/etc/os-release` :: has server.txt Debian
+@goal The uptime is included ¦ Upptiden är med :: has server.txt 804 days
+@goal The disk is included ¦ Disken är med :: has server.txt 89%
+@goal The listening services are included ¦ De lyssnande tjänsterna är med :: has server.txt apache2
+@solution
+hostname > server.txt
+cat /etc/os-release >> server.txt
+uptime >> server.txt
+df -h / >> server.txt
+ss -tlnp >> server.txt
+~~~
+? "Up for 804 days!" says someone proudly. What does it tell you? ¦ "Uppe i 804 dagar!" säger någon stolt. Vad säger det dig?
+- That it is the best server ¦ Att det är den bästa servern
++ That the kernel has not been updated for over two years ¦ Att kärnan inte har uppdaterats på över två år
+= And that nobody knows whether it starts again. Check the backup first. ¦ Och att ingen vet om den startar igen. Kontrollera backupen först.
+## linux-words | The most important words ¦ De viktigaste orden
+One last round before the next level. If something is unclear, go back to that lesson. ¦ En sista runda före nästa nivå. Om något är oklart går du tillbaka till den lektionen.
+~~~fill Which command? ¦ Vilket kommando?
+Show the folder you are in ¦ Visa mappen du står i = pwd
+Search for text in files ¦ Sök text i filer = grep
+Find files by name ¦ Hitta filer efter namn = find
+Change who may read, write and run ¦ Ändra vem som får läsa, skriva och köra = chmod
+See how full the disks are ¦ Se hur fulla diskarna är = df|df -h
+Run one command as root ¦ Kör ett kommando som root = sudo
+~~~
+~~~do Three days with the terminal ¦ Tre dagar med terminalen
+- Do everything with files in the terminal, also at home ¦ Gör allt med filer i terminalen, även hemma
+- Write down each command you had to look up ¦ Skriv ner varje kommando du måste slå upp
+- Explain to someone what a pipe is ¦ Förklara för någon vad ett rör (pipe) är
+~~~
+? What is the best way to learn Linux? ¦ Vad är bästa sättet att lära sig Linux?
+- Learn all options by heart ¦ Lära sig alla flaggor utantill
++ Use it for something you really need ¦ Använda det till något du verkligen behöver
+= Set up something small of your own, and keep it running. ¦ Sätt upp något litet eget, och håll det i gång.
