@@ -24,7 +24,7 @@
   /* ---------- tokens to program ---------- */
   const TYPES = ['num', 'dnum', 'bool', 'string', 'robtarget', 'jointtarget', 'pos', 'speeddata', 'zonedata', 'tooldata', 'wobjdata'];
   const INS = { movej: 4, movel: 4, movec: 5, moveabsj: 4, set: 1, reset: 1, setdo: 2, waittime: 1, waitdi: 2, waitdo: 2, waituntil: 1, waitrob: 0, tpwrite: 1, tperase: 0, incr: 1, decr: 1, add: 2, exit: 0, stop: 0, confl: 0, confj: 0, singarea: 0, accset: 2 };
-  const ENDS = ['endproc', 'endfor', 'endwhile', 'endif', 'else', 'elseif', 'endmodule', 'proc'];
+  const ENDS = ['endproc', 'endfor', 'endwhile', 'endif', 'else', 'elseif', 'endmodule', 'proc', 'case', 'default', 'endtest'];
   const parse = src => {
     const k = lex(src); let i = 0; const end = { t: 'end', k: '', v: m('slutet av programmet', 'the end of the program'), line: k.length ? k[k.length - 1].line : 1 };
     const cur = () => k[i] || end, prev = () => k[i - 1] || cur(), is = (...v) => cur().t !== 'str' && v.includes(cur().k), take = (...v) => is(...v) ? k[i++] : null;
@@ -56,6 +56,11 @@
       if (take('if')) {
         const c = expr(), arms = []; let other = null; if (!is('then')) { const s = stmt(); s.end = prev().line; return { s: 'if', arms: [[c, [s]]], other, line }; }
         need('then'); arms.push([c, body('elseif', 'else', 'endif')]); while (take('elseif')) { const q = expr(); need('then'); arms.push([q, body('elseif', 'else', 'endif')]); } if (take('else')) other = body('endif'); need('endif'); return { s: 'if', arms, other, line };
+      }
+      if (take('test')) {   /* TEST x CASE 1, 2: … DEFAULT: … ENDTEST is read as a row of IF */
+        const x = expr(), arms = []; let other = null;
+        while (take('case')) { const l = prev().line, one = () => ({ o: '=', a: x, b: expr(), line: l }); let c = one(); while (take(',')) c = { o: 'or', a: c, b: one(), line: l }; need(':'); arms.push([c, body('case', 'default', 'endtest')]); }
+        if (!arms.length) need('case'); if (take('default')) { need(':'); other = body('endtest'); } need('endtest'); return { s: 'if', arms, other, line };
       }
       if (take('return')) { need(';'); return { s: 'return', line }; }
       const n = name();
