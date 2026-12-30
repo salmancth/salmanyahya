@@ -1,0 +1,53 @@
++++ On shift ¦ I skarpt läge
+## shift-cron-and-permissions | The report nobody got ¦ Rapporten som ingen fick | 15
+A harbour gets a list every morning at six of which boats are coming. Today there is none, and the pilot is waiting. ¦ En hamn får varje morgon klockan sex en lista över vilka båtar som kommer. I dag finns ingen, och lotsen väntar.
+~~~shift The harbour ¦ Hamnen
+@06:12
+? The script `boats.sh` is run by cron at 05:55. Where do you begin? ¦ Skriptet `boats.sh` körs av cron 05:55. Var börjar du?
+- Read the script from the top ¦ Läser skriptet uppifrån
+= 240 lines. All of them reasonable. ¦ 240 rader. Alla rimliga.
++ Run it by hand as the same user, so that the pilot gets the list and you see the error ¦ Kör det för hand som samma användare, så att lotsen får listan och du ser felet
+= `/srv/boats/today.txt: Permission denied`. ¦ `/srv/boats/today.txt: Permission denied`.
+- Run it as root ¦ Kör det som root
+= It works! And tomorrow the file belongs to root, so the same thing happens again. ¦ Det fungerar! Och i morgon ägs filen av root, så samma sak händer igen.
+? `ls -l` shows `-rw-r--r-- root root today.txt`. The script runs as `harbour`. ¦ `ls -l` visar `-rw-r--r-- root root today.txt`. Skriptet körs som `harbour`.
+- `chmod 777 /srv/boats` ¦ `chmod 777 /srv/boats`
+= Works. For everybody. Also for those who should not. ¦ Fungerar. För alla. Även för dem som inte borde.
+- Move the job to root's crontab ¦ Flyttar jobbet till roots crontab
+= A script that downloads things from the internet now runs as root. ¦ Ett skript som hämtar saker från internet körs nu som root.
++ `chown harbour: today.txt`, and find out who ran it as root ¦ `chown harbour: today.txt`, och tar reda på vem som körde det som root
+= `sudo` in the log, yesterday 16:20: a colleague tested "just once". ¦ `sudo` i loggen, i går 16:20: en kollega provade "bara en gång".
+? 06:20. The list is ready, but it is empty: 0 boats. ¦ 06:20. Listan är klar, men den är tom: 0 båtar.
++ Do not send it. Look at what was downloaded ¦ Skickar den inte. Tittar på vad som hämtades
+= A page with the text "Maintenance until 06:15". You run it again: 7 boats. ¦ En sida med texten "Underhåll till 06:15". Du kör igen: 7 båtar.
+- Send it, perhaps no boats are coming ¦ Skickar den, det kanske inte kommer några båtar
+= The pilot goes home. The first boat calls at 06:50. ¦ Lotsen åker hem. Första båten anropar 06:50.
+- Send yesterday's ¦ Skickar gårdagens
+= The pilot meets a boat that sailed last night. ¦ Lotsen möter en båt som seglade i går kväll.
+? The pilot has the list. What do you add to the script? ¦ Lotsen har listan. Vad lägger du till i skriptet?
+- `|| true` on each line, so that it never stops ¦ `|| true` på varje rad, så att det aldrig stannar
+= It never stops now. Not even when it should. ¦ Nu stannar det aldrig. Inte ens när det borde.
+- A comment: "important!" ¦ En kommentar: "viktigt!"
+= The computer does not read comments. ¦ Datorn läser inte kommentarer.
++ `set -e`, a check that the list has rows, and a message to you if it fails ¦ `set -e`, en kontroll att listan har rader, och ett meddelande till dig om det misslyckas
+= Next time your phone buzzes at 05:56. ¦ Nästa gång surrar din telefon 05:56.
+~~~
+~~~sh Write `check.sh`: print `EMPTY` if `today.txt` has no rows with `boat`, otherwise the number. ¦ Skriv `check.sh`: skriv `EMPTY` om `today.txt` inte har några rader med `boat`, annars antalet.
+@file today.txt
+# list
+boat Alma 07:10
+boat Vega 08:45
+boat Tor 11:30
+@goal `check.sh` can be run ¦ `check.sh` går att köra :: mode check.sh 755
+@goal It prints 3 ¦ Den skriver 3 :: only 3
+@goal It can say `EMPTY` ¦ Den kan säga `EMPTY` :: has check.sh EMPTY
+@solution
+echo 'grep -c boat today.txt || echo EMPTY' > check.sh
+chmod 755 check.sh
+./check.sh
+~~~
+? Why is an empty list worse than no list? ¦ Varför är en tom lista värre än ingen lista?
+- It takes up space ¦ Den tar plats
++ It looks like an answer, so nobody asks ¦ Den ser ut som ett svar, så ingen frågar
+- It is not worse ¦ Den är inte värre
+= A script that is unsure should say so out loud. ¦ Ett skript som är osäkert ska säga det högt.

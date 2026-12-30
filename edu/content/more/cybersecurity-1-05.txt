@@ -1,0 +1,43 @@
++++ On shift ¦ I skarpt läge
+## shift-the-invoice | The invoice with a new account number ¦ Fakturan med nytt kontonummer | 15
+You work at a plumbing company with 14 people, and answer the phone, the e-mail and, as it turns out, for security. ¦ Du arbetar på en rörfirma med 14 personer, och svarar i telefon, på mejl och, visar det sig, för säkerheten.
+~~~shift The plumbing company ¦ Rörfirman
+@10:00
+? A supplier you have bought from for years e-mails: "We have a new account number. Please pay 84,000 kr there." The address is right. ¦ En leverantör ni har köpt av i åratal mejlar: "Vi har nytt kontonummer. Betala 84 000 kr dit." Adressen stämmer.
+- Pay, the address is right ¦ Betalar, adressen stämmer
+= The address was right. It was their mailbox that had been hacked. ¦ Adressen stämde. Det var deras brevlåda som var hackad.
++ Ring them on the number from an old invoice ¦ Ringer dem på numret från en gammal faktura
+= "New account? No…" They now know that they have been hacked. ¦ "Nytt konto? Nej…" Nu vet de att de är hackade.
+- Answer the e-mail and ask if it is correct ¦ Svarar på mejlet och frågar om det stämmer
+= "Yes, quite correct! Kind regards." The answer comes from the wrong person. ¦ "Ja, helt riktigt! Vänliga hälsningar." Svaret kommer från fel person.
+? The boss clicked on a link in the same e-mail an hour ago and logged in "to see the invoice". ¦ Chefen klickade på en länk i samma mejl för en timme sedan och loggade in "för att se fakturan".
+- Say nothing, it is the boss ¦ Säger inget, det är ju chefen
+= In the afternoon your customers get e-mails about a new account number. From your boss. ¦ På eftermiddagen får era kunder mejl om nytt kontonummer. Från din chef.
+- Run a virus scan ¦ Kör en virussökning
+= Clean. It was the password that was taken, not the computer. ¦ Ren. Det var lösenordet som togs, inte datorn.
++ Change the password now, log out all devices and turn on two-factor login ¦ Byter lösenord nu, loggar ut alla enheter och slår på tvåfaktor
+= An unknown device disappears from the list. 11:08. ¦ En okänd enhet försvinner från listan. 11:08.
+? You look in the settings of the boss's mailbox. What are you looking for? ¦ Du tittar i inställningarna för chefens brevlåda. Vad letar du efter?
++ Rules that forward or hide e-mails ¦ Regler som vidarebefordrar eller gömmer mejl
+= One: everything with "invoice" goes to a folder called "RSS". You remove it and save a picture. ¦ En: allt med "faktura" går till en mapp som heter "RSS". Du tar bort den och sparar en bild.
+- Old e-mails that take up space ¦ Gamla mejl som tar plats
+= 11,000. Not today. ¦ 11 000. Inte i dag.
+- The colour theme ¦ Färgtemat
+= Blue. ¦ Blått.
+? The boss is embarrassed: "Do we have to tell the others?" ¦ Chefen skäms: "Måste vi berätta för de andra?"
+- "No, it is solved" ¦ "Nej, det är löst"
+= Two colleagues have got the same e-mail. One of them pays. ¦ Två kollegor har fått samma mejl. En av dem betalar.
+- "Yes, in the whole company, with your name" ¦ "Ja, i hela firman, med ditt namn"
+= After that nobody ever says that they have clicked. ¦ Efter det säger ingen någonsin att de har klickat.
++ "Yes: what it looked like, what we did, and that anybody can be fooled" ¦ "Ja: hur det såg ut, vad vi gjorde, och att vem som helst kan bli lurad"
+= Two people come forward the same day. That is a good workplace. ¦ Två personer hör av sig samma dag. Det är en bra arbetsplats.
+~~~
+~~~fill A rule for the wall. Fill in one word per gap. ¦ En regel till väggen. Fyll i ett ord per lucka.
+A new account number is always checked by … (not by e-mail) ¦ Ett nytt kontonummer kontrolleras alltid via … (inte via mejl) = phone|telephone|telefon
+Large payments are approved by … people (a number) ¦ Stora betalningar godkänns av … personer (en siffra) = 2|two|två
+~~~
+? Why was it not enough that the sender's address was right? ¦ Varför räckte det inte att avsändarens adress stämde?
+- Addresses are always false ¦ Adresser är alltid falska
++ Somebody else can be sitting in the right mailbox ¦ Någon annan kan sitta i rätt brevlåda
+- It was spelt with a capital letter ¦ Den stavades med stor bokstav
+= Check over a way that the fraudster does not control. ¦ Kontrollera via en väg som bedragaren inte styr över.

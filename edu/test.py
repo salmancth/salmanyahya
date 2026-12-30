@@ -1,4 +1,4 @@
-"""Runs every exercise: the solution must pass, and the starting code must not. python edu/test.py [sv] [ship] [case or case:linux] [course ...]"""
+"""Runs every exercise: the solution must pass, and the starting code must not. python edu/test.py [sv] [only:text in the address] [ship] [case or case:linux] [course ...]"""
 import asyncio, json, pathlib, subprocess, sys, tempfile
 HERE = pathlib.Path(__file__).parent; sys.path.insert(0, str(HERE)); import build, harness; print = __import__('functools').partial(print, flush=True)
 import os; from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
@@ -18,12 +18,14 @@ js = '''const {Shell}=require(process.argv[2]);let bad=0;for(const [w,d,x] of JS
 rap = '''require(process.argv[2]);require(process.argv[3]);let bad=0;for(const [w,s,b,x] of JSON.parse(require('fs').readFileSync(0,'utf8'))){const go=c=>{const r=Cell.run(c,s);return [r,s.goals.filter(g=>!Cell.met(g,r,c))]};const [r,no]=go(x);if(r.error||no.length){bad++;console.log('ROBOT SOLUTION FAILS',w,r.line,r.error,no,'time',r.time.toFixed(2),JSON.stringify(r.boxes),r.said,r.frames[r.frames.length-1].p)}const [q,n2]=go(b);if(!n2.length&&!q.error){bad++;console.log('ROBOT START ALREADY PASSES',w)}}process.exit(bad?1:0)'''
 plc = '''require(process.argv[2]);let bad=0;for(const [w,s,b,x] of JSON.parse(require('fs').readFileSync(0,'utf8'))){try{const r=Plc.run(x,s);if(r.error||r.ok.includes(false)){bad++;console.log('PLC SOLUTION FAILS',w,r.line||'',r.error||'',r.ok,r.why)}const q=Plc.run(b,s);if(!q.error&&!q.ok.includes(false)){bad++;console.log('PLC START ALREADY PASSES',w)}}catch(e){bad++;console.log('PLC TASK BROKEN',w,e.message)}}process.exit(bad?1:0)'''
 def main():
-    args = sys.argv[1:]; lang = 'sv' if 'sv' in args else 'en'; build.set_lang(lang)
+    args = [a for a in sys.argv[1:] if not a.startswith('only:')]; only = ''.join(a[5:] for a in sys.argv[1:] if a.startswith('only:')); lang = 'sv' if 'sv' in args else 'en'; build.set_lang(lang)
     for k in [a for a in args if a not in ('sv', 'ship') and not a.startswith('case')] or ([] if set(args) - {'sv'} else build.ORDER): build.C[k] = build.load(k)
     if 'ship' in args or not [a for a in args if a != 'sv']: import ship; ship.pages(build)
     import case
     for k in case.KEYS:
         if 'case' in args or f'case:{k}' in args or not [a for a in args if a != 'sv']: case.pages(build, k)
+    if only:   # only:shift- runs the lessons whose place has this text in it
+        for x in (build.Lab.py, build.Lab.sh, build.Lab.rap, build.Lab.st): x[:] = [j for j in x if only in j[0]]
     d = pathlib.Path(tempfile.mkdtemp()); st = HERE / 'static'; bad = 0
     def node(name, code, files, jobs):   # the simulators, at the same time as the Python tasks
         f = d / name; f.write_text(code, encoding='utf-8'); return subprocess.run(['node', str(f), *map(str, files)], input=json.dumps(jobs), capture_output=True, text=True, encoding='utf-8')

@@ -1,0 +1,44 @@
++++ On shift ¦ I skarpt läge
+## shift-region-down | A region goes dark ¦ En region slocknar | 20
+A payment service for car parks in 60 towns. Your cloud supplier reports: "Increased error rates in region North." You lead the technical side. ¦ En betaltjänst för parkeringar i 60 städer. Er molnleverantör meddelar: "Ökad felfrekvens i region Nord." Du leder tekniken.
+~~~shift Region North ¦ Region Nord
+@08:12
+? 40 % of the payments fail. The supplier: "We are investigating." There is a copy in region West. ¦ 40 % av betalningarna misslyckas. Leverantören: "Vi undersöker." Det finns en kopia i region Väst.
+- Wait for the supplier, they are good ¦ Väntar på leverantören, de är duktiga
+= They are. It takes them five hours. ¦ Det är de. Det tar dem fem timmar.
++ Follow the plan: over 10 % errors for 10 minutes means move to West ¦ Följer planen: över 10 % fel i 10 minuter betyder flytt till Väst
+= Nobody needs to argue. It was decided in March, in peace and quiet. ¦ Ingen behöver bråka. Det bestämdes i mars, i lugn och ro.
+- Move at once, without looking ¦ Flyttar direkt, utan att titta
+= Last month it was over in two minutes. A move costs an hour. ¦ Förra månaden var det över på två minuter. En flytt kostar en timme.
+? The database in West is 45 seconds behind. If you switch now, those 45 seconds can disappear. ¦ Databasen i Väst ligger 45 sekunder efter. Växlar ni nu kan de 45 sekunderna försvinna.
++ Stop writing in North first, wait until West has caught up, then switch ¦ Stoppar skrivningar i Nord först, väntar tills Väst har kommit ikapp, växlar sedan
+= Two minutes closed, zero lost payments. ¦ Två minuter stängt, noll förlorade betalningar.
+- Switch at once, 45 seconds is little ¦ Växlar direkt, 45 sekunder är lite
+= 310 people have paid, and get a parking fine anyway. ¦ 310 personer har betalat, och får böter ändå.
+- Let both regions write at the same time ¦ Låter båda regionerna skriva samtidigt
+= Two truths about the same car. It takes a week to sort out. ¦ Två sanningar om samma bil. Det tar en vecka att reda ut.
+? 08:40. West answers, but slowly: three times the usual traffic, and a third of the machines. ¦ 08:40. Väst svarar, men långsamt: tre gånger så mycket trafik som vanligt, och en tredjedel av maskinerna.
+- Restart everything in West ¦ Startar om allt i Väst
+= The caches are empty as well now. ¦ Nu är cacherna tomma också.
+- Hope that it goes up by itself ¦ Hoppas att det växer av sig självt
+= It does. In 14 minutes, while new attempts make a queue. ¦ Det gör det. På 14 minuter, medan nya försök bildar kö.
++ Turn off statistics and receipts by e-mail, keep the payment, and start more machines ¦ Stänger av statistik och kvitton via mejl, behåller betalningen, och startar fler maskiner
+= Payments in 0.6 seconds. The receipts are in a queue and come at 09:30. ¦ Betalningar på 0,6 sekunder. Kvittona ligger i kö och kommer 09:30.
+? 13:20. North is healthy again. When do you go back? ¦ 13:20. Nord mår bra igen. När går ni tillbaka?
+- At once, West is more expensive ¦ Direkt, Väst är dyrare
+= 13:50 North goes down again. ¦ 13:50 går Nord ner igen.
++ Tonight at 02:00, when North has been stable and the data has been compared ¦ I natt klockan 02, när Nord har varit stabilt och data har jämförts
+= Planned, quiet, and with 40 cars in the queue instead of 9,000. ¦ Planerat, lugnt, och med 40 bilar i kön i stället för 9 000.
+- Never, West is home now ¦ Aldrig, Väst är hemma nu
+= Then you no longer have a copy. Until somebody notices. ¦ Då har ni ingen kopia längre. Tills någon märker det.
+~~~
+~~~calc Was it worth it? ¦ Var det värt det?
+40 % of 9,000 payments an hour, for 5 hours. How many would have failed? ¦ 40 % av 9 000 betalningar i timmen, i 5 timmar. Hur många hade misslyckats? = 18000 ± 0
+Each is 28 kr on average. How much money? ¦ Varje är 28 kr i snitt. Hur mycket pengar? = 504000 ± 0 kr
+The copy in West costs 31,000 kr a month. How much per year? ¦ Kopian i Väst kostar 31 000 kr i månaden. Hur mycket per år? = 372000 ± 0 kr
+~~~
+? What had made the morning calm? ¦ Vad hade gjort morgonen lugn?
+- An expensive supplier ¦ En dyr leverantör
++ That the move had been practised in daylight, with those who did it now ¦ Att flytten hade övats i dagsljus, med dem som gjorde den nu
+- That few people park on that day ¦ Att få parkerar den dagen
+= A plan nobody has practised is a wish. ¦ En plan som ingen har övat är en önskan.

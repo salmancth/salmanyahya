@@ -1,0 +1,46 @@
++++ On shift ¦ I skarpt läge
+## shift-leaver-and-licence | A Thursday with accounts ¦ En torsdag med konton | 15
+You look after identity and Microsoft 365 in a company with 180 people. Nothing is burning. That is exactly when it is decided. ¦ Du sköter identitet och Microsoft 365 på ett företag med 180 personer. Inget brinner. Det är just då det avgörs.
+~~~shift Accounts ¦ Konton
+@09:00
+? HR: "A salesperson finishes today at 14, not on good terms." ¦ HR: "En säljare slutar i dag klockan 14, inte på goda villkor."
+- Delete the account at 14:00 ¦ Raderar kontot 14:00
+= The mailbox with 300 customers is on its way to being deleted too. ¦ Brevlådan med 300 kunder är också på väg att raderas.
+- Close it now, to be on the safe side ¦ Stänger det nu, för säkerhets skull
+= The person finds out from a login box before the meeting. HR is not pleased. ¦ Personen får veta det av en inloggningsruta före mötet. HR är inte nöjda.
++ Prepare: block and sign out everywhere at 14:00, keep the mailbox, give it to the manager ¦ Förbereder: spärra och logga ut överallt 14:00, behåll brevlådan, ge den till chefen
+= 14:01: closed on the phone, the laptop and the web. The customers get an answer from somebody else. ¦ 14:01: stängt i telefonen, datorn och på webben. Kunderna får svar av någon annan.
+? A list shows: 14 accounts have not logged in for 200 days. Three are administrators. ¦ En lista visar: 14 konton har inte loggat in på 200 dagar. Tre är administratörer.
++ Block the three administrators today, and ask the managers about the rest ¦ Spärrar de tre administratörerna i dag, och frågar cheferna om resten
+= Two were consultants from last year. One is the emergency account, and it goes back at once, now written down. ¦ Två var konsulter från förra året. Ett är nödkontot, och det öppnas igen direkt, nu nedskrivet.
+- Delete all 14 ¦ Raderar alla 14
+= One is on parental leave and comes back on Monday. ¦ En är föräldraledig och kommer tillbaka på måndag.
+- Send an e-mail to all 14 and ask ¦ Mejlar alla 14 och frågar
+= They have not logged in for 200 days. They do not read e-mail either. ¦ De har inte loggat in på 200 dagar. De läser inte mejl heller.
+? 11:30. A login for the finance manager from Göteborg at 11:02, and from Singapore at 11:20. ¦ 11:30. En inloggning för ekonomichefen från Göteborg 11:02, och från Singapore 11:20.
+- Wait, it can be a VPN ¦ Väntar, det kan vara en VPN
+= At noon there is a new rule in the mailbox that hides everything about invoices. ¦ Vid tolv finns en ny regel i brevlådan som gömmer allt om fakturor.
++ Sign out all sessions, ring the person, change the password and look for new mail rules ¦ Loggar ut alla sessioner, ringer personen, byter lösenord och letar efter nya mejlregler
+= Not a VPN. The finance manager had approved a login "to get rid of the message". ¦ Ingen VPN. Ekonomichefen hade godkänt en inloggning "för att bli av med meddelandet".
+- Block all logins from Asia ¦ Spärrar alla inloggningar från Asien
+= The next one comes from Amsterdam. ¦ Nästa kommer från Amsterdam.
+? What do you change in the afternoon? ¦ Vad ändrar du på eftermiddagen?
+- A longer password for everybody ¦ Längre lösenord för alla
+= It was not the password that failed. ¦ Det var inte lösenordet som brast.
+- An e-mail to all staff in capital letters ¦ Ett mejl till all personal med versaler
+= It is read by those who already knew. ¦ Det läses av dem som redan visste.
++ Number matching or passkeys, starting with finance, management and IT ¦ Nummermatchning eller passkeys, med början hos ekonomi, ledning och IT
+= Now a tired thumb is no longer enough. ¦ Nu räcker inte en trött tumme längre.
+~~~
+~~~order A person leaves the company. ¦ En person slutar på företaget.
+Agree on the time with HR and the manager ¦ Kom överens om tiden med HR och chefen
+Block the account and sign out all devices ¦ Spärra kontot och logga ut alla enheter
+Give the manager access to mail and files ¦ Ge chefen tillgång till mejl och filer
+Take back computer, phone and keys ¦ Ta tillbaka dator, telefon och nycklar
+Remove licences and the account when the agreed time has passed ¦ Ta bort licenser och kontot när den bestämda tiden har gått
+~~~
+? What should the emergency account have that the others do not? ¦ Vad ska nödkontot ha som de andra inte har?
+- An easy password ¦ Ett lätt lösenord
++ An alarm each time it is used ¦ Ett larm varje gång det används
+- No owner ¦ Ingen ägare
+= It is used at most once a year. Each time is news. ¦ Det används högst en gång om året. Varje gång är en nyhet.

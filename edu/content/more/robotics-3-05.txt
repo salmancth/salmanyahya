@@ -1,0 +1,46 @@
++++ On shift ¦ I skarpt läge
+## shift-handshake-fault | Two machines waiting for each other ¦ Två maskiner som väntar på varandra | 15
+A robot serves a lathe. This morning both stand still. No alarm, no error. The robot says that it is waiting for the lathe. The lathe says that it is waiting for the robot. ¦ En robot betjänar en svarv. I morse står båda still. Inget larm, inget fel. Roboten säger att den väntar på svarven. Svarven säger att den väntar på roboten.
+~~~shift Waiting ¦ Väntan
+@07:15
+? What do you look at first? ¦ Vad tittar du på först?
+- Restart both ¦ Startar om båda
+= They work until 10:20. Then they wait for each other again. ¦ De fungerar till 10:20. Sedan väntar de på varandra igen.
++ Which signals are on right now between them, on both sides ¦ Vilka signaler som är till just nu mellan dem, på båda sidor
+= Robot: `PartIn` off. Lathe: "I have not seen `PartIn`". The robot says that it has sent it. ¦ Robot: `PartIn` från. Svarv: "jag har inte sett `PartIn`". Roboten säger att den har skickat den.
+- The network cable ¦ Nätverkskabeln
+= Both answer to ping. ¦ Båda svarar på ping.
+? In the robot program: `PulseDO\PLength:=0.02, doPartIn;`. The lathe reads its inputs every 50 ms. ¦ I robotprogrammet: `PulseDO\PLength:=0.02, doPartIn;`. Svarven läser sina ingångar var 50:e ms.
++ The pulse is shorter than the time between two readings, so sometimes it is missed ¦ Pulsen är kortare än tiden mellan två läsningar, så ibland missas den
+= That is why it works "almost always". ¦ Det är därför det fungerar "nästan alltid".
+- The pulse is too long ¦ Pulsen är för lång
+= 20 ms is less than half of 50. ¦ 20 ms är mindre än hälften av 50.
+- The lathe is broken ¦ Svarven är trasig
+= It reads exactly as often as it should. ¦ Den läser precis så ofta som den ska.
+? How do you correct it? ¦ Hur rättar du det?
+- A pulse of 200 ms ¦ En puls på 200 ms
+= Better. Until the day when the lathe is busy for 250 ms. ¦ Bättre. Till den dag då svarven är upptagen i 250 ms.
+- Send the pulse three times ¦ Skickar pulsen tre gånger
+= One day the lathe sees two of them and starts without a part. ¦ En dag ser svarven två av dem och startar utan del.
++ Hold the signal until the lathe has answered, then take it away and wait for the answer to go off ¦ Håller signalen tills svarven har svarat, tar sedan bort den och väntar på att svaret försvinner
+= Now it does not matter how slow anybody is. ¦ Nu spelar det ingen roll hur långsam någon är.
+? How do you prove that it is solved? It happened once every three hours. ¦ Hur bevisar du att det är löst? Det hände en gång var tredje timme.
+- It has worked for ten minutes ¦ Det har fungerat i tio minuter
+= It did that before too. ¦ Det gjorde det förut också.
++ Delay the lathe's answer on purpose and see that the robot waits, and that it warns after ten seconds ¦ Fördröjer svarvens svar med flit och ser att roboten väntar, och att den varnar efter tio sekunder
+= You have made the fault happen, and it no longer does harm. ¦ Du har fått felet att hända, och det gör inte längre någon skada.
+- Ask the operator to ring if it happens ¦ Ber operatören ringa om det händer
+= That is not proof. That is a phone. ¦ Det är inget bevis. Det är en telefon.
+~~~
+~~~order A handshake between robot and machine. ¦ En handskakning mellan robot och maskin.
+The robot sets `PartIn` and holds it ¦ Roboten sätter `PartIn` och håller den
+The machine sees it and answers with `Received` ¦ Maskinen ser den och svarar med `Received`
+The robot sees the answer and takes away `PartIn` ¦ Roboten ser svaret och tar bort `PartIn`
+The machine sees that and takes away `Received` ¦ Maskinen ser det och tar bort `Received`
+Both are ready for the next part ¦ Båda är redo för nästa del
+~~~
+? Why was there no alarm? ¦ Varför kom inget larm?
+- The alarm was broken ¦ Larmet var trasigt
++ Both waited politely without a time limit ¦ Båda väntade artigt utan tidsgräns
+- Because it was morning ¦ För att det var morgon
+= Every waiting needs a longest time and a sentence that says what it is waiting for. ¦ Varje väntan behöver en längsta tid och en mening som säger vad den väntar på.

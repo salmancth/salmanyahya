@@ -1,0 +1,300 @@
+slug: lock-project
+name: The lock in Kvarnviken ¦ Slussen i Kvarnviken
+tag: Lock project ¦ Slussprojektet
+title: PLC project: a canal lock run from a distance ¦ PLC-projekt: en kanalsluss som sköts på distans
+desc: A real-life PLC project in 8 steps: gates, valves and water levels, a sequence that waits for boats, a lost connection and a safe start of the season. ¦ Ett PLC-projekt som på riktigt i 8 steg: portar, luckor och vattennivåer, en sekvens som väntar på båtar, en tappad förbindelse och en säker säsongsstart.
+lead: The lock in Kvarnviken lifts boats 3.4 metres between two lakes. Since 1931 it has been run by a lock-keeper with a crank, and since 1988 with push buttons. From May 1, one person is to run five locks from a room 60 km away. You are given the smallest one, to show that it can be done safely. ¦ Slussen i Kvarnviken lyfter båtar 3,4 meter mellan två sjöar. Sedan 1931 har den skötts av en slussvakt med vev, och sedan 1988 med tryckknappar. Från den 1 maj ska en person sköta fem slussar från ett rum 6 mil bort. Du får den minsta, för att visa att det går att göra säkert.
+short: Two gates, four valves, 3.4 metres of water and families in small boats. In 8 steps you program a lock that can be run from a distance. ¦ Två portar, fyra luckor, 3,4 meter vatten och familjer i småbåtar. I 8 steg programmerar du en sluss som går att sköta på distans.
+tile: Two gates that must never be open at the same time, and boats in between. ¦ Två portar som aldrig får vara öppna samtidigt, och båtar däremellan.
+can: Draw a process from what you see; Build interlocks that cannot be got round; Compare two levels in a safe way; Write a sequence with states; Let a program wait for people; Handle a lost connection; Test a plant before it opens ¦ Rita en process utifrån det du ser; Bygga förreglingar som inte går att komma runt; Jämföra två nivåer på ett säkert sätt; Skriva en sekvens med tillstånd; Låta ett program vänta på människor; Hantera en tappad förbindelse; Prova en anläggning innan den öppnar
+need: timers, CASE and simple logic in Structured Text. The levels Start and Foundation are enough. ¦ timers, CASE och enkel logik i strukturerad text. Nivåerna Start och Grund räcker.
+note: Kvarnviken and its lock are made up, and the times are shortened in the tasks. A real lock needs a risk assessment, approved safety functions and trained staff: never use these programs for one. ¦ Kvarnviken och dess sluss är påhittade, och tiderna är förkortade i uppgifterna. En riktig sluss kräver riskbedömning, godkända säkerhetsfunktioner och utbildad personal: använd aldrig de här programmen till en sådan.
+art: A boat in a lock between a high and a low lake ¦ En båt i en sluss mellan en hög och en låg sjö
+fact: 3.4 m | {{between the lakes¦mellan sjöarna}}
+fact: 1931 | {{when it was built¦då den byggdes}}
+fact: 5 | {{locks, one operator¦slussar, en operatör}}
+fact: {{May 1¦1 maj}} | {{the season opens¦säsongen öppnar}}
+ref: https://www.plcopen.org/standards/logic/ | PLCopen | {{About the languages of IEC 61131-3.¦Om språken i IEC 61131-3.}}
+ref: https://eur-lex.europa.eu/eli/reg/2023/1230/oj | {{EU Machinery Regulation¦EU:s maskinförordning}} 2023/1230 | {{Applies from January 20, 2027, and replaces the Machinery Directive.¦Gäller från den 20 januari 2027 och ersätter maskindirektivet.}}
+ref: https://csrc.nist.gov/pubs/sp/800/82/r3/final | NIST SP 800-82r3 | {{Security for control systems, such as pumps and PLCs.¦Säkerhet för styrsystem, som pumpar och PLC:er.}}
+@@hero
+<path class="gr" d="M0 286h520v34H0z"/><path class="gr" d="M0 150h150v136H0zM370 226h150v60H370z"/><path class="bx" d="M164 190h192v96H164z"/><path class="dk" d="M150 110h16v176h-16zM354 150h16v136h-16z"/><path class="ln th" d="M0 150q18-10 37 0t37 0 37 0 37 0M168 190q16-10 31 0t31 0 31 0 31 0 31 0 31 0M372 226q18-10 37 0t37 0 37 0 37 0"/><path class="dk" d="M206 172h96l-14 22h-68z"/><path class="ln" d="M250 172V92"/><path class="oo" d="M254 96l38 66h-38z"/><path class="ln or" d="M440 206v-86M428 132l12-14 12 14M428 194l12 14 12-14"/><circle class="oo" cx="158" cy="92" r="9"/><circle class="oo" cx="362" cy="132" r="9"/>
+@@end
+
++++ See how it works ¦ Se hur det fungerar
+: A lock is four simple things in the right order. In the wrong order it is a waterfall. ¦ En sluss är fyra enkla saker i rätt ordning. I fel ordning är den ett vattenfall.
+## lock-the-keeper | A day with the lock-keeper ¦ En dag med slussvakten | 20
+Ellen has been a lock-keeper for 22 summers. She does not look at the buttons. She looks at the boats: "That one has no fenders. That one has a child without a life jacket. That one is tied to the ladder, so it'll be hanging there when the water goes." None of that is in the old program. ¦ Ellen har varit slussvakt i 22 somrar. Hon tittar inte på knapparna. Hon tittar på båtarna: "Den där har inga fendrar. Den där har ett barn utan flytväst. Den där har knutit fast sig i stegen, så den blir hängande när vattnet sjunker." Inget av det finns i det gamla programmet.
+~~~order A boat is going up from the lower lake. ¦ En båt ska upp från den nedre sjön.
+The chamber is emptied until it is level with the lower lake ¦ Kammaren töms tills den är i nivå med nedre sjön
+The lower gate opens and the boat goes in ¦ Nedre porten öppnas och båten går in
+The lower gate closes ¦ Nedre porten stängs
+The upper valve lets in water ¦ Övre luckan släpper in vatten
+The chamber is level with the upper lake ¦ Kammaren är i nivå med övre sjön
+The upper gate opens and the boat goes out ¦ Övre porten öppnas och båten går ut
+~~~
+~~~sort The PLC must stop this | A person must see this | Both ¦ Det här måste PLC:n stoppa | Det här måste en människa se | Båda
+Both gates open at once ¦ Båda portarna öppna samtidigt = 1
+A child without a life jacket ¦ Ett barn utan flytväst = 2
+A boat in the way of a gate ¦ En båt i vägen för en port = 3
+A rope that is tied fast ¦ En lina som är fastknuten = 2
+A gate opens at different levels ¦ En port öppnas vid olika nivåer = 1
+~~~
+? What does the visit with Ellen mean for remote control? ¦ Vad betyder besöket hos Ellen för fjärrstyrningen?
+- That it cannot be done ¦ Att det inte går
++ That cameras, a loudspeaker and a stop button are a part of the control, not extras ¦ Att kameror, högtalare och en stoppknapp är en del av styrningen, inte tillbehör
+- That the program needs more timers ¦ Att programmet behöver fler timers
+= Whoever takes away a person from a place must first know everything that person did there. ¦ Den som tar bort en människa från en plats måste först veta allt hon gjorde där.
+@@file signals.csv | {{Signal list¦Signallista}}
+{{Tag;Type;Description;If the wire breaks¦Tagg;Typ;Beskrivning;Om tråden går av}}
+LT1;AI;{{Level in the upper lake¦Nivå i övre sjön}};{{gates are locked¦portar spärras}}
+LT2;AI;{{Level in the chamber¦Nivå i kammaren}};{{gates are locked¦portar spärras}}
+LT3;AI;{{Level in the lower lake¦Nivå i nedre sjön}};{{gates are locked¦portar spärras}}
+GS1;DI;{{Upper gate is closed¦Övre porten är stängd}};{{as if open¦som om öppen}}
+GS2;DI;{{Lower gate is closed¦Nedre porten är stängd}};{{as if open¦som om öppen}}
+BS1;DI;{{Free way at the upper gate¦Fri väg vid övre porten}};{{as if a boat¦som om en båt}}
+BS2;DI;{{Free way at the lower gate¦Fri väg vid nedre porten}};{{as if a boat¦som om en båt}}
+@@end
+## lock-the-water | 3.4 metres of water ¦ 3,4 meter vatten | 20
+A gate is 6 metres wide. If the water is 10 cm higher on one side, half a ton or more leans on it, and whoever opens it anyway gets a wave through the chamber. Do the calculation, so that you know what you are working with. ¦ En port är 6 meter bred. Står vattnet 10 cm högre på ena sidan lutar ett halvt ton eller mer mot den, och den som öppnar ändå får en våg genom kammaren. Räkna, så att du vet vad du arbetar med.
+~~~calc The chamber is 30 metres long and 6 metres wide. ¦ Kammaren är 30 meter lång och 6 meter bred.
+How many cubic metres when it is raised by 3.4 m? ¦ Hur många kubikmeter när den höjs 3,4 m? = 612 ± 0 m³
+The valve lets through 1.7 m³ per second on average. How many minutes? ¦ Luckan släpper igenom 1,7 m³ i sekunden i snitt. Hur många minuter? = 6 ± 0.05
+How many tons lean on the closed gate from an extra 0.1 m over 6 m width and 2 m height? (0.1 × 6 × 2) ¦ Hur många ton lutar mot den stängda porten av 0,1 m extra över 6 m bredd och 2 m höjd? (0,1 × 6 × 2) = 1.2 ± 0.01
+~~~
+~~~st `xLevel` is on when the difference between lake and chamber has been under 0.05 m for 3 seconds. Waves must not fool it. A level under 0 means a broken sensor: never level. ¦ `xLevel` är till när skillnaden mellan sjö och kammare har varit under 0,05 m i 3 sekunder. Vågor får inte lura den. En nivå under 0 betyder trasig givare: aldrig i nivå.
+@in rLake REAL 3.4 | level in the lake, m ¦ nivå i sjön, m
+@in rChamber REAL 0 | level in the chamber, m ¦ nivå i kammaren, m
+@out xLevel BOOL | it is level ¦ det är i nivå
+@goal Level for three seconds ¦ I nivå i tre sekunder :: rChamber:=3.38 2.5s xLevel=0 1s xLevel=1
+@goal A wave is not enough ¦ En våg räcker inte :: rChamber:=3.4 1s rChamber:=3.2 500ms rChamber:=3.4 2.5s xLevel=0
+@goal Also from above ¦ Även uppifrån :: rLake:=0.5 rChamber:=0.6 5s xLevel=0 rChamber:=0.52 4s xLevel=1
+@goal It goes off at once when it is no longer true ¦ Den slocknar genast när det inte stämmer :: rChamber:=3.4 4s xLevel=1 rChamber:=3.2 20ms xLevel=0
+@goal Two broken sensors are not level ¦ Två trasiga givare är inte i nivå :: rLake:=-1 rChamber:=-1 6s xLevel=0
+VAR
+  fbCalm : TON;
+END_VAR
+xLevel := rLake = rChamber;
+--- solution
+VAR
+  fbCalm : TON;
+END_VAR
+fbCalm(IN := ABS(rLake - rChamber) < 0.05 AND rLake >= 0.0 AND rChamber >= 0.0, PT := T#3s);
+xLevel := fbCalm.Q;
+~~~
+? Why is `rLake = rChamber` a bad condition? ¦ Varför är `rLake = rChamber` ett dåligt villkor?
+- It is too slow ¦ Det är för långsamt
++ Two measured values are almost never exactly equal, so the gate would never open ¦ Två mätvärden är nästan aldrig exakt lika, så porten skulle aldrig öppnas
+- A PLC cannot compare ¦ En PLC kan inte jämföra
+= Decimals are compared with a margin. And the margin is decided by the water, not by the programmer. ¦ Decimaltal jämförs med en marginal. Och marginalen bestäms av vattnet, inte av programmeraren.
++++ Never both ¦ Aldrig båda
+: First what must not happen. Then what is to happen. ¦ Först det som inte får hända. Sedan det som ska hända.
+## lock-the-gates | Two gates, one rule ¦ Två portar, en regel | 30
+A gate may open only if the **other** gate is closed, the other valve is closed and the water is level. The rule lies **last** in the program, closest to the outputs. Then it applies no matter who asks: the sequence, a button or the room 60 km away. ¦ En port får öppnas bara om den **andra** porten är stängd, den andra luckan är stängd och vattnet är i nivå. Regeln ligger **sist** i programmet, närmast utgångarna. Då gäller den vem som än frågar: sekvensen, en knapp eller rummet 6 mil bort.
+~~~st The requests come from anywhere. Let through only what is safe. If both gates are requested at the same time: neither. ¦ Begäran kommer varifrån som helst. Släpp bara igenom det som är säkert. Begärs båda portarna samtidigt: ingen.
+@in xAskUp BOOL | open the upper gate, please ¦ öppna övre porten, tack
+@in xAskDown BOOL | open the lower gate, please ¦ öppna nedre porten, tack
+@in xUpClosed BOOL 1 | upper gate is closed ¦ övre porten är stängd
+@in xDownClosed BOOL 1 | lower gate is closed ¦ nedre porten är stängd
+@in xLevelUp BOOL | level with the upper lake ¦ i nivå med övre sjön
+@in xLevelDown BOOL | level with the lower lake ¦ i nivå med nedre sjön
+@out yOpenUp BOOL | motor: open the upper gate ¦ motor: öppna övre porten
+@out yOpenDown BOOL | motor: open the lower gate ¦ motor: öppna nedre porten
+@goal The upper one opens when it is level ¦ Den övre öppnas när det är i nivå :: xAskUp:=1 100ms yOpenUp=0 xLevelUp:=1 100ms yOpenUp=1
+@goal Not if the lower gate is open ¦ Inte om nedre porten är öppen :: xLevelUp:=1 xDownClosed:=0 xAskUp:=1 100ms yOpenUp=0
+@goal The same for the lower one ¦ Samma för den nedre :: xLevelDown:=1 xAskDown:=1 100ms yOpenDown=1 xUpClosed:=0 100ms yOpenDown=0
+@goal Never both, even if everything says yes ¦ Aldrig båda, även om allt säger ja :: never:yOpenUp&yOpenDown xLevelUp:=1 xLevelDown:=1 xAskUp:=1 xAskDown:=1 1s yOpenUp=0 yOpenDown=0
+yOpenUp := xAskUp;
+yOpenDown := xAskDown;
+--- solution
+yOpenUp := xAskUp AND NOT xAskDown AND xDownClosed AND xLevelUp;
+yOpenDown := xAskDown AND NOT xAskUp AND xUpClosed AND xLevelDown;
+~~~
+? A colleague wants a "service button" that turns the rule off. "Only for us." ¦ En kollega vill ha en "serviceknapp" som stänger av regeln. "Bara för oss."
+- Good idea, with a password ¦ Bra idé, med lösenord
++ No. If a gate must be moved without water it is done by hand on site, with the chamber closed off ¦ Nej. Måste en port röras utan vatten görs det för hand på plats, med kammaren avspärrad
+- Yes, if it is logged ¦ Ja, om det loggas
+= A way round will be used on a stressful Saturday in July. That is when you need the rule. ¦ En väg runt kommer att användas en stressig lördag i juli. Det är då du behöver regeln.
+? Is the PLC program enough as protection against both gates being open? ¦ Räcker PLC-programmet som skydd mot att båda portarna är öppna?
+- Yes, if it has been tested ¦ Ja, om det är provat
++ No. The risk assessment decides, and here the gates are also interlocked outside the ordinary program ¦ Nej. Riskbedömningen avgör, och här är portarna också förreglade utanför det vanliga programmet
+- Yes, a PLC never does wrong ¦ Ja, en PLC gör aldrig fel
+= The program makes it work well. The safety function makes it safe when the program is wrong. ¦ Programmet gör att det fungerar bra. Säkerhetsfunktionen gör det säkert när programmet har fel.
+## lock-the-sequence | The boat's way up ¦ Båtens väg upp | 30
+Now the sequence. Every state answers two questions: what is on, and what am I waiting for? No state may last for ever without somebody being told what is missing. ¦ Nu sekvensen. Varje tillstånd svarar på två frågor: vad är till, och vad väntar jag på? Inget tillstånd får vara för evigt utan att någon får veta vad som saknas.
+~~~st 0 waits for `xGo`. 1 closes the lower gate until `xDownClosed`. 2 fills until `xLevelUp`. 3 opens the upper gate until `xUpOpen`. Then 0 again. ¦ 0 väntar på `xGo`. 1 stänger nedre porten tills `xDownClosed`. 2 fyller tills `xLevelUp`. 3 öppnar övre porten tills `xUpOpen`. Sedan 0 igen.
+@in xGo BOOL | the operator: go up ¦ operatören: kör upp
+@in xDownClosed BOOL | lower gate is closed ¦ nedre porten är stängd
+@in xLevelUp BOOL | level with the upper lake ¦ i nivå med övre sjön
+@in xUpOpen BOOL | upper gate is open ¦ övre porten är öppen
+@out nStep INT | the state ¦ tillståndet
+@out yCloseDown BOOL | close the lower gate ¦ stäng nedre porten
+@out yFill BOOL | open the upper valve ¦ öppna övre luckan
+@out yOpenUp BOOL | open the upper gate ¦ öppna övre porten
+@goal Nothing happens before somebody says go ¦ Inget händer innan någon säger kör :: 1s nStep=0 yCloseDown=0 yFill=0 yOpenUp=0
+@goal The gate closes first ¦ Porten stängs först :: xGo:=1 100ms xGo:=0 1s nStep=1 yCloseDown=1 yFill=0
+@goal It fills when the gate is closed ¦ Den fyller när porten är stängd :: xGo:=1 100ms xGo:=0 xDownClosed:=1 100ms nStep=2 yFill=1 yCloseDown=0
+@goal The upper gate last ¦ Övre porten sist :: xGo:=1 100ms xGo:=0 xDownClosed:=1 100ms xLevelUp:=1 100ms nStep=3 yFill=0 yOpenUp=1
+@goal And then ready for the next ¦ Och sedan redo för nästa :: xGo:=1 100ms xGo:=0 xDownClosed:=1 100ms xLevelUp:=1 100ms xUpOpen:=1 100ms nStep=0 yOpenUp=0
+@goal Never fill and open at the same time ¦ Aldrig fylla och öppna samtidigt :: never:yFill&yOpenUp xGo:=1 100ms xDownClosed:=1 1s xLevelUp:=1 1s
+CASE nStep OF
+  0: IF xGo THEN nStep := 1; END_IF
+END_CASE
+yCloseDown := nStep = 1;
+--- solution
+CASE nStep OF
+  0: IF xGo THEN nStep := 1; END_IF
+  1: IF xDownClosed THEN nStep := 2; END_IF
+  2: IF xLevelUp THEN nStep := 3; END_IF
+  3: IF xUpOpen THEN nStep := 0; END_IF
+END_CASE
+yCloseDown := nStep = 1;
+yFill := nStep = 2;
+yOpenUp := nStep = 3;
+~~~
+? State 2 usually takes six minutes. Now it has taken fifteen. What does a good program say? ¦ Tillstånd 2 brukar ta sex minuter. Nu har det tagit femton. Vad säger ett bra program?
+- "Error 2" ¦ "Fel 2"
+- Nothing, it is still filling ¦ Inget, den fyller ju
++ "Filling is taking a long time: level 2.1 of 3.4 m. Check the upper valve for branches" ¦ "Fyllningen tar lång tid: nivå 2,1 av 3,4 m. Kontrollera om det sitter grenar i övre luckan"
+= Where it stands, what it is waiting for, and what usually causes it. Ellen knew that. ¦ Var den står, vad den väntar på, och vad det brukar bero på. Det visste Ellen.
++++ People in boats ¦ Människor i båtar
+: Everything so far has been about water. Now somebody sits in a boat. ¦ Allt hittills har handlat om vatten. Nu sitter någon i en båt.
+## lock-the-boat | A canoe between the gates ¦ En kanot mellan portarna | 25
+Light beams see if something is in the way of the gate. But a canoe is low, and a rope is thin. So the rule is: the gate may close only if the way has been free for 5 seconds, **and** it stops the moment something appears. It does not start again by itself. ¦ Ljusstrålar ser om något är i vägen för porten. Men en kanot är låg, och en lina är smal. Därför är regeln: porten får stängas bara om vägen har varit fri i 5 sekunder, **och** den stannar i samma stund som något dyker upp. Den startar inte igen av sig själv.
+~~~st `xClose` is a push button. The gate runs until `xClosed`. If the beam is broken, it stops, and a new press is needed. ¦ `xClose` är en tryckknapp. Porten går tills `xClosed`. Bryts strålen stannar den, och ett nytt tryck behövs.
+@in xClose BOOL | button: close ¦ knapp: stäng
+@in xFree BOOL 1 | the beam is unbroken ¦ strålen är hel
+@in xClosed BOOL | the gate is closed ¦ porten är stängd
+@out yClose BOOL | motor: close ¦ motor: stäng
+@goal It closes when the way has been free for 5 s ¦ Den stänger när vägen varit fri i 5 s :: 5.1s xClose:=1 100ms xClose:=0 1s yClose=1
+@goal Not before ¦ Inte före :: 2s xClose:=1 100ms xClose:=0 1s yClose=0
+@goal A canoe stops it at once ¦ En kanot stoppar den genast :: 5.1s xClose:=1 100ms xClose:=0 1s xFree:=0 20ms yClose=0
+@goal And it does not start by itself when the canoe has gone ¦ Och den startar inte själv när kanoten är borta :: 5.1s xClose:=1 100ms xClose:=0 1s xFree:=0 1s xFree:=1 10s yClose=0
+@goal A button that is stuck does not count as a new press ¦ En knapp som har fastnat räknas inte som ett nytt tryck :: 5.1s xClose:=1 1s xFree:=0 1s xFree:=1 10s yClose=0
+@goal It stops when it is closed ¦ Den stannar när den är stängd :: 5.1s xClose:=1 100ms xClose:=0 1s xClosed:=1 20ms yClose=0
+VAR
+  fbFree : TON;
+  fbPress : R_TRIG;
+END_VAR
+yClose := xClose AND xFree;
+--- solution
+VAR
+  fbFree : TON;
+  fbPress : R_TRIG;
+END_VAR
+fbFree(IN := xFree, PT := T#5s);
+fbPress(CLK := xClose);
+IF fbPress.Q AND fbFree.Q THEN
+  yClose := TRUE;
+END_IF
+IF NOT xFree OR xClosed THEN
+  yClose := FALSE;
+END_IF
+~~~
+~~~shift A Saturday in July ¦ En lördag i juli
+@13:00
+? Seven boats in the chamber. The water is on its way down. On camera 2 you see a rope that is getting tight: a boat has tied itself fast. ¦ Sju båtar i kammaren. Vattnet är på väg ner. I kamera 2 ser du en lina som spänns: en båt har knutit fast sig.
+- Call out in the loudspeaker: "Loosen the rope!" ¦ Ropar i högtalaren: "Lossa linan!"
+= They hear, but the knot has already locked. The boat is hanging. ¦ De hör, men knuten har redan låst sig. Båten hänger.
++ Press stop, the valves close, then call ¦ Trycker stopp, luckorna stängs, ropar sedan
+= The water stands still after eight seconds. The boat leans a little. They loosen the rope. ¦ Vattnet står still efter åtta sekunder. Båten lutar lite. De lossar linan.
+- Open the lower gate to be finished sooner ¦ Öppnar nedre porten för att bli klar fortare
+= The program refuses. Thank it for that. ¦ Programmet vägrar. Tacka det för det.
+? You go on. Is it enough to press "continue"? ¦ Ni ska fortsätta. Räcker det att trycka "fortsätt"?
++ Look at all three cameras first, and say in the loudspeaker that the water is going to move ¦ Tittar i alla tre kamerorna först, och säger i högtalaren att vattnet snart rör sig
+= A child was sitting on the ladder. Now the child is in the boat. ¦ Ett barn satt på stegen. Nu sitter barnet i båten.
+- Yes, the rope is loose ¦ Ja, linan är lös
+= There was a child on the ladder. ¦ Det satt ett barn på stegen.
+- Fill the chamber again and start from the beginning ¦ Fyller kammaren igen och börjar om
+= Twelve minutes, for nothing. And the child is still on the ladder. ¦ Tolv minuter, i onödan. Och barnet sitter kvar på stegen.
+? 14:20. Picture and connection disappear. The chamber is half full, four boats in it. ¦ 14:20. Bild och förbindelse försvinner. Kammaren är halvfull, fyra båtar i den.
+- Press "open" several times, perhaps it gets through ¦ Trycker "öppna" flera gånger, det kanske går fram
+= Six presses are waiting in a queue for the connection to come back. ¦ Sex tryck ligger i kö och väntar på att förbindelsen ska komma tillbaka.
+- Wait and see ¦ Väntar och ser
+= The boaters wait too, without knowing what for. ¦ Båtfolket väntar också, utan att veta på vad.
++ The lock has stopped by itself. Ring the person on site and follow the card ¦ Slussen har stannat av sig själv. Ringer personen på plats och följer kortet
+= On site in nine minutes. The key switch is turned to "local". 14:35 the boats are out. ¦ På plats på nio minuter. Nyckelbrytaren vrids till "lokal". 14:35 är båtarna ute.
+? In the evening you write a report. What is the most important line? ¦ På kvällen skriver du rapport. Vilken rad är viktigast?
+- "Everything went well" ¦ "Allt gick bra"
+= Then nothing is changed. ¦ Då ändras inget.
++ "13:04 the rope: eight seconds from stop to still water. Can the valves close faster?" ¦ "13:04 linan: åtta sekunder från stopp till stilla vatten. Kan luckorna stänga fortare?"
+= Five seconds, after an adjustment. Next time a boat leans less. ¦ Fem sekunder, efter en justering. Nästa gång lutar en båt mindre.
+- "The boaters are careless" ¦ "Båtfolket är slarvigt"
+= They are on holiday. The lock is not. ¦ De har semester. Det har inte slussen.
+~~~
+## lock-the-connection | When the line goes silent ¦ När linjen tystnar | 25
+The room sends a number that is increased every second: 1, 2, 3 … As long as it changes, somebody is there. If it stands still for 5 seconds the lock stops: valves closed, gates still. When the line comes back nothing happens until a person has looked and acknowledged. ¦ Rummet skickar ett tal som ökar varje sekund: 1, 2, 3 … Så länge det ändras är någon där. Står det still i 5 sekunder stannar slussen: luckor stängda, portar still. När linjen kommer tillbaka händer inget förrän en människa har tittat och kvitterat.
+~~~st `xRemoteOk` is on while `nLife` changes. If it stands still for 5 s it goes off, and stays off until `nLife` changes **and** somebody presses `xAck`. ¦ `xRemoteOk` är till medan `nLife` ändras. Står det still i 5 s slocknar den, och förblir släckt tills `nLife` ändras **och** någon trycker `xAck`.
+@in nLife INT | the number from the room ¦ talet från rummet
+@in xAck BOOL | acknowledge ¦ kvittera
+@out xRemoteOk BOOL | the room may control ¦ rummet får styra
+@goal Off from the start, until somebody acknowledges ¦ Släckt från början, tills någon kvitterar :: nLife:=1 1s xRemoteOk=0 xAck:=1 100ms xRemoteOk=1
+@goal On as long as the number changes ¦ Till så länge talet ändras :: nLife:=1 100ms xAck:=1 100ms xAck:=0 nLife:=2 3s nLife:=3 3s nLife:=4 3s xRemoteOk=1
+@goal Off after five seconds of silence ¦ Släckt efter fem sekunders tystnad :: nLife:=1 100ms xAck:=1 100ms xAck:=0 5.2s xRemoteOk=0
+@goal It does not come back by itself ¦ Den kommer inte tillbaka av sig själv :: nLife:=1 100ms xAck:=1 100ms xAck:=0 6s nLife:=2 1s xRemoteOk=0
+@goal It cannot be acknowledged while the line is silent ¦ Den går inte att kvittera medan linjen är tyst :: nLife:=1 7s xAck:=1 1s xRemoteOk=0
+VAR
+  nOld : INT;
+  fbSilent : TON;
+END_VAR
+xRemoteOk := nLife > 0;
+--- solution
+VAR
+  nOld : INT;
+  fbSilent : TON;
+END_VAR
+fbSilent(IN := nLife = nOld, PT := T#5s);
+nOld := nLife;
+IF fbSilent.Q THEN
+  xRemoteOk := FALSE;
+ELSIF xAck THEN
+  xRemoteOk := TRUE;
+END_IF
+~~~
+~~~sort Safe when the line breaks | Not safe ¦ Säkert när linjen bryts | Inte säkert
+Valves are closed by a spring ¦ Luckor stängs av en fjäder = 1
+The last command goes on until it is finished ¦ Det sista kommandot fortsätter tills det är klart = 2
+Gates stop where they are ¦ Portar stannar där de är = 1
+Commands that did not get through are run later ¦ Kommandon som inte kom fram körs senare = 2
+~~~
+? Who may send commands to the lock at all? ¦ Vem får alls skicka kommandon till slussen?
+- Everybody with the address ¦ Alla som har adressen
++ Only the control room, over an encrypted connection, with a personal login and a log ¦ Bara kontrollrummet, över en krypterad förbindelse, med personlig inloggning och logg
+- Everybody at the company ¦ Alla på företaget
+= A lock on the internet is a toy for somebody who is bored. ¦ En sluss på internet är en leksak för någon som har tråkigt.
++++ Open the season ¦ Öppna säsongen
+: Test without boats, with one boat, and only then with holidaymakers. ¦ Prova utan båtar, med en båt, och först därefter med semesterfirare.
+## lock-the-first-of-may | The first of May ¦ Första maj | 30
+Three weeks remain. You test in an empty chamber, then with Ellen's rowing boat. On May 1 at 10:00 there is a brass band and a queue of eleven boats. Ellen sits in the control room. It turned out that the person who was best at running five locks was the one who knew one. ¦ Tre veckor återstår. Ni provar i en tom kammare, sedan med Ellens roddbåt. Den 1 maj klockan 10 är där en blåsorkester och en kö på elva båtar. Ellen sitter i kontrollrummet. Det visade sig att den som var bäst på att sköta fem slussar var den som kunde en.
+~~~order The tests, safest first. ¦ Proven, säkrast först.
+Each signal and each motor for itself, without water moving ¦ Varje signal och varje motor för sig, utan att vatten rör sig
+Try to break the rule about the gates, in every way you can think of ¦ Försök bryta regeln om portarna, på alla sätt ni kan komma på
+The whole sequence in an empty chamber ¦ Hela sekvensen i en tom kammare
+Pull out the network cable in the middle of a filling ¦ Dra ur nätverkskabeln mitt i en fyllning
+With Ellen's rowing boat and life jackets ¦ Med Ellens roddbåt och flytvästar
+A trial day with invited boats and staff on site ¦ En provdag med inbjudna båtar och personal på plats
+~~~
+~~~calc A day in figures. ¦ En dag i siffror.
+A lockage up and down takes 22 minutes. How many in 10 hours? ¦ En slussning upp och ner tar 22 minuter. Hur många på 10 timmar? = 27.3 ± 0.5
+Each uses 612 m³ from the upper lake. How many m³ for 27? ¦ Var och en tar 612 m³ från övre sjön. Hur många m³ för 27? = 16524 ± 0
+~~~
+~~~do Hand over the lock ¦ Lämna över slussen
+- The risk assessment is signed, and every measure in it has been tested ¦ Riskbedömningen är signerad, och varje åtgärd i den är provad
+- The staff have run it in "local" without the control room ¦ Personalen har kört den i "lokal" utan kontrollrummet
+- There is a card on site: who do you ring, how do you stop, how do you get people up ¦ Ett kort finns på plats: vem ringer man, hur stoppar man, hur får man upp folk
+- The program in the PLC is the same as the one saved, compared today ¦ Programmet i PLC:n är detsamma som det sparade, jämfört i dag
+- Three alarms, not thirty: gate, level and connection ¦ Tre larm, inte trettio: port, nivå och förbindelse
+~~~
+? In August somebody asks: "Can't the lock run entirely by itself?" ¦ I augusti frågar någon: "Kan inte slussen gå helt av sig själv?"
+- "Yes, it does already" ¦ "Jo, det gör den redan"
+- "No, never" ¦ "Nej, aldrig"
++ "The water can. But who sees the child on the ladder? Start with that question" ¦ "Vattnet kan. Men vem ser barnet på stegen? Börja med den frågan"
+= Automate what must be the same every time. Keep people where it is different every time. ¦ Automatisera det som ska vara likadant varje gång. Behåll människor där det är olika varje gång.
+@@form test | {{Form: test before the season¦Blankett: prov före säsongen}}
+| {{Test¦Prov}} | {{How¦Hur}} | {{Result¦Resultat}} | {{Two names¦Två namn}} |
+| {{Both gates cannot be opened¦Båda portarna går inte att öppna}} | . | . | . |
+| {{Stop to still water (seconds)¦Stopp till stilla vatten (sekunder)}} | . | . | . |
+| {{Network cable pulled out¦Nätverkskabel utdragen}} | . | . | . |
+| {{Power cut in the middle of filling¦Strömavbrott mitt i fyllning}} | . | . | . |
+| {{Object in the way of the gate¦Föremål i vägen för porten}} | . | . | . |
+@@end

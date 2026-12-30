@@ -1,0 +1,44 @@
++++ On shift ¦ I skarpt läge
+## shift-changeover-weekend | The weekend of the changeover ¦ Bytets helg | 20
+A paper mill replaces a 27-year-old control system. The stop is 54 hours, from Friday 18:00 to midnight on Sunday. An hour of extra stop costs 210,000 kr. You lead. ¦ Ett pappersbruk byter ett 27 år gammalt styrsystem. Stoppet är 54 timmar, från fredag 18:00 till söndag midnatt. En timmes extra stopp kostar 210 000 kr. Du leder.
+~~~shift The changeover ¦ Bytet
+@18:00
+? The old system is about to be switched off for good. What must be done before that? ¦ Det gamla systemet ska stängas av för gott. Vad måste vara gjort innan?
++ Read out all values from the running system and photograph every cabinet ¦ Läsa ut alla värden ur systemet i drift och fotografera varje skåp
+= 312 settings, 40 of them differ from the documentation. ¦ 312 inställningar, 40 av dem skiljer sig från dokumentationen.
+- Nothing, everything is in the documentation ¦ Inget, allt står i dokumentationen
+= It is from 1999. The operators have adjusted since then. ¦ Den är från 1999. Operatörerna har justerat sedan dess.
+- Throw away the old cabinets, so that there is room ¦ Slänga de gamla skåpen, så att det blir plats
+= You have now thrown away your way back. ¦ Du har nu slängt din väg tillbaka.
+? Saturday 11:00. A cable is 4 metres too short. You are two hours behind. ¦ Lördag 11:00. En kabel är 4 meter för kort. Ni ligger två timmar efter.
+- Skip the I/O test in area C to catch up ¦ Hoppar över I/O-provet i område C för att komma ikapp
+= You have saved two hours, and will lose nine on Sunday evening. ¦ Ni har sparat två timmar, och förlorar nio på söndag kväll.
+- Everybody works through the night ¦ Alla arbetar hela natten
+= At 04:00 somebody connects 400 V to a 24 V card. ¦ 04:00 kopplar någon 400 V till ett 24 V-kort.
++ Take the buffer in the plan, move two people from area A, and keep to the shifts ¦ Använder reserven i planen, flyttar två personer från område A, och håller skiften
+= The buffer was made for this. 16:00 you are back on time. ¦ Reserven fanns för det här. 16:00 är ni i fas igen.
+? Sunday 09:00. It has been decided that you go back to the old system if A and B do not work by 10:00. A works, B does not. ¦ Söndag 09:00. Det är bestämt att ni går tillbaka till det gamla om A och B inte fungerar 10:00. A fungerar, B gör det inte.
+- Move the limit to 13:00, you are almost there ¦ Flyttar gränsen till 13:00, ni är nästan där
+= At 13:00 there is no longer time to go back. Now there is only forward. ¦ 13:00 hinner ni inte tillbaka längre. Nu finns bara framåt.
++ Give B the hour that is left, and let two people prepare the way back at the same time ¦ Ger B timmen som är kvar, och låter två förbereda vägen tillbaka samtidigt
+= 09:47: a wrong address in the drive. B runs. The way back is not used, and that is fine. ¦ 09:47: en felaktig adress i omriktaren. B går. Vägen tillbaka används inte, och det är bra.
+- Give up at once ¦ Ger upp direkt
+= An hour was left, and it would have been enough. ¦ En timme var kvar, och den hade räckt.
+? Sunday 22:30. Paper is running. An operator says: "It pulls a bit to the left." The values are within limits. ¦ Söndag 22:30. Papperet går. En operatör säger: "Den drar lite åt vänster." Värdena är inom gränserna.
+- "The values are correct" ¦ "Värdena stämmer"
+= 03:10 the web breaks. Then it breaks every hour. ¦ 03:10 går banan av. Sedan går den av varje timme.
+- Slow the machine down all night ¦ Sänker farten hela natten
+= Safe, and 6 tonnes less. And still to the left. ¦ Säkert, och 6 ton mindre. Och fortfarande åt vänster.
++ Compare with the values you read out on Friday, together with the operator ¦ Jämför med värdena ni läste ut i fredags, tillsammans med operatören
+= The old system had a correction of 0.4 % on one roller. It was one of the 40. ¦ Det gamla systemet hade en korrigering på 0,4 % på en vals. Det var en av de 40.
+~~~
+~~~calc Money and time. ¦ Pengar och tid.
+You read out the values in 3 hours. What would 9 hours of extra stop have cost? ¦ Ni läste ut värdena på 3 timmar. Vad hade 9 timmars extra stopp kostat? = 1890000 ± 0 kr
+240 signals in area C, 45 seconds each. How many hours for one pair? ¦ 240 signaler i område C, 45 sekunder var. Hur många timmar för ett par? = 3 ± 0 h
+Buffer of 15 % on a plan of 47 hours. How many hours? ¦ Reserv på 15 % på en plan på 47 timmar. Hur många timmar? = 7.05 ± 0.05 h
+~~~
+? Why should the limit for going back be decided on Friday, not on Sunday? ¦ Varför ska gränsen för att backa bestämmas på fredagen, inte på söndagen?
+- The customer wants it on paper ¦ Kunden vill ha det på papper
++ On Sunday everybody is tired and wants to be "almost there" ¦ På söndagen är alla trötta och vill vara "nästan där"
+- It is a law ¦ Det är en lag
+= You make the hard decisions while you are rested, and keep to them when you are not. ¦ Man tar de svåra besluten utvilad, och håller dem när man inte är det.

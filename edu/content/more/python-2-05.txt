@@ -1,0 +1,63 @@
++++ On shift ¦ I skarpt läge
+## shift-the-import | The import that stops at night ¦ Importen som stannar på natten | 15
+A hotel fetches bookings from a file every night. This morning reception has no arrivals list, and a bus with 44 guests comes at ten. ¦ Ett hotell hämtar bokningar ur en fil varje natt. I morse har receptionen ingen ankomstlista, och en buss med 44 gäster kommer klockan tio.
+~~~shift The hotel ¦ Hotellet
+@07:40
+? Reception rings, stressed. What do you do first? ¦ Receptionen ringer, stressad. Vad gör du först?
+- Start to rewrite the import, it has always been bad ¦ Börjar skriva om importen, den har alltid varit dålig
+= At nine you have half a program. The bus is on its way. ¦ Klockan nio har du ett halvt program. Bussen är på väg.
++ Read the last lines of the log, and send them yesterday's file to look in meanwhile ¦ Läser de sista raderna i loggen, och skickar gårdagens fil att titta i så länge
+= Reception can start with the rooms. The log says: `row 212: KeyError: 'arrival'`. ¦ Receptionen kan börja med rummen. Loggen säger: `row 212: KeyError: 'arrival'`.
+- Run the import again and hope ¦ Kör importen igen och hoppas
+= It stops at the same row. Computers do not change their minds. ¦ Den stannar på samma rad. Datorer ändrar sig inte.
+? Row 212 lacks an arrival date. 211 bookings before it were fine, 90 after it were never read. ¦ Rad 212 saknar ankomstdatum. 211 bokningar före den var bra, 90 efter den lästes aldrig.
+- `except: pass` around everything ¦ `except: pass` runt allting
+= The list comes, and nobody knows that a wedding party is missing from it. ¦ Listan kommer, och ingen vet att ett bröllopssällskap saknas på den.
+- Write today's date in the file by hand ¦ Skriver dagens datum i filen för hand
+= The guests arrive in June. Now they stand on today's list. ¦ Gästerna kommer i juni. Nu står de på dagens lista.
++ Put the row on a list of rejected ones with the reason, and go on ¦ Lägger raden på en lista med avvisade och skälet, och fortsätter
+= 301 bookings are in, one is on a note for reception. ¦ 301 bokningar är inne, en står på en lapp till receptionen.
+? You must run the import again. 211 bookings are already in the database. ¦ Du måste köra importen igen. 211 bokningar finns redan i databasen.
++ First make sure that a booking number which exists is updated, not added again ¦ Ser först till att ett bokningsnummer som finns uppdateras, inte läggs till igen
+= Now it can be run ten times with the same result. ¦ Nu kan den köras tio gånger med samma resultat.
+- Run it, duplicates can be cleaned up later ¦ Kör den, dubbletter går att städa sedan
+= 211 rooms are double-booked at 08:40. ¦ 211 rum är dubbelbokade 08:40.
+- Empty the whole table first ¦ Tömmer hela tabellen först
+= Reception's changes during the morning are gone. ¦ Receptionens ändringar under morgonen är borta.
+? The bus has checked in. What do you do with the afternoon? ¦ Bussen har checkat in. Vad gör du med eftermiddagen?
+- Nothing, it works again ¦ Inget, det fungerar igen
+= Three weeks later: a new empty field, a new morning. ¦ Tre veckor senare: ett nytt tomt fält, en ny morgon.
+- Write in the log: "strange file" ¦ Skriver i loggen: "konstig fil"
+= Next time somebody else reads that, and learns nothing. ¦ Nästa gång läser någon annan det, och lär sig inget.
++ Save the bad row as a test, and let the import tell you at once when something is rejected ¦ Sparar den dåliga raden som ett test, och låter importen säga till direkt när något avvisas
+= Next time you know at 02:10, not at 07:40. ¦ Nästa gång vet du det 02:10, inte 07:40.
+~~~
+~~~py Write `read_all(rows)`. A row without `"arrival"` goes in the second list. Give back both lists. ¦ Skriv `read_all(rows)`. En rad utan `"arrival"` hamnar i den andra listan. Ge tillbaka båda listorna.
+def read_all(rows):
+    good = []
+    for row in rows:
+        good.append((row["name"], row["arrival"]))
+    return good, []
+
+print(read_all([{"name": "Berg", "arrival": "2026-06-01"}]))
+--- check
+R = [{"name": "A", "arrival": "1"}, {"name": "B"}, {"name": "C", "arrival": ""}, {"name": "D", "arrival": "2"}]
+EQ('read_all(R)', ([("A", "1"), ("D", "2")], [{"name": "B"}, {"name": "C", "arrival": ""}]))
+EQ('read_all([])', ([], []))
+--- solution
+def read_all(rows):
+    good, bad = [], []
+    for row in rows:
+        if row.get("arrival"):
+            good.append((row["name"], row["arrival"]))
+        else:
+            bad.append(row)
+    return good, bad
+
+print(read_all([{"name": "Berg", "arrival": "2026-06-01"}]))
+~~~
+? Which sentence should reception get with the list? ¦ Vilken mening ska receptionen få med listan?
+- "KeyError on row 212" ¦ "KeyError på rad 212"
++ "One booking has no arrival date: Lind, room 14. Please ring them" ¦ "En bokning saknar ankomstdatum: Lind, rum 14. Ring dem gärna"
+- "The import is done" ¦ "Importen är klar"
+= An error message is good when the reader knows what to do. ¦ Ett felmeddelande är bra när läsaren vet vad de ska göra.

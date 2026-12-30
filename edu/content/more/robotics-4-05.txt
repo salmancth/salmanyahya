@@ -1,0 +1,64 @@
++++ On shift ¦ I skarpt läge
+## shift-hospital-robot | The robot in the hospital corridor ¦ Roboten i sjukhuskorridoren | 20
+Six self-driving robots take food and laundry through a hospital. You lead the group that looks after them. ¦ Sex självkörande robotar kör mat och tvätt genom ett sjukhus. Du leder gruppen som sköter dem.
+~~~shift The corridor ¦ Korridoren
+@10:30
+? Robot 4 stands still in the corridor by the emergency department. Beds cannot pass. ¦ Robot 4 står still i korridoren vid akuten. Sängar kommer inte förbi.
+- Log in and look for the cause ¦ Loggar in och letar efter orsaken
+= A bed has to go round, two floors. ¦ En säng får ta en omväg, två våningar.
++ Ask the staff to press the release and roll it aside, then look for the cause ¦ Ber personalen trycka på frikopplingen och rulla den åt sidan, letar sedan efter orsaken
+= 20 seconds. That is why there is a button that does not need a password. ¦ 20 sekunder. Det är därför det finns en knapp som inte kräver lösenord.
+- Send it on by remote ¦ Skickar vidare den på distans
+= You do not see the child behind it. ¦ Du ser inte barnet bakom den.
+? The log: "obstacle in all directions". The camera shows an empty corridor with a newly polished floor in low sun. ¦ Loggen: "hinder åt alla håll". Kameran visar en tom korridor med nypolerat golv i låg sol.
++ Reflections in the floor give the laser false points. Compare with the depth camera ¦ Reflexer i golvet ger lasern falska punkter. Jämför med djupkameran
+= The camera sees free floor, the laser sees a wall of light. ¦ Kameran ser fritt golv, lasern ser en vägg av ljus.
+- The map is wrong ¦ Kartan är fel
+= It was right yesterday, and the corridor has not moved. ¦ Den stämde i går, och korridoren har inte flyttat sig.
+- The battery is low ¦ Batteriet är lågt
+= 81 %.
+? A programmer suggests: "Ignore the laser there between 10 and 11." ¦ En programmerare föreslår: "Strunta i lasern där mellan 10 och 11."
+- Good, quick solution ¦ Bra, snabb lösning
+= At 10:40 a person in a wheelchair is sitting there. ¦ 10:40 sitter en person i rullstol där.
+- Turn off all six until it has been investigated ¦ Stänger av alla sex tills det är utrett
+= Lunch for 300 is carried by those who should be with the patients. ¦ Lunch till 300 bärs av dem som borde vara hos patienterna.
++ No. The robots take another way during that hour, and the protection stays as it is ¦ Nej. Robotarna tar en annan väg den timmen, och skyddet är som det är
+= Four minutes longer. Nobody has touched a safety function. ¦ Fyra minuter längre. Ingen har rört en säkerhetsfunktion.
+? The solution with laser and camera together is ready. How is it introduced? ¦ Lösningen med laser och kamera tillsammans är klar. Hur införs den?
+- On all six tonight ¦ På alla sex i natt
+= If it is wrong, it is wrong in six places at once. ¦ Är den fel, är den fel på sex ställen samtidigt.
++ Run it against recorded data from 30 days, then on one robot with a person beside it ¦ Kör den mot inspelade data från 30 dagar, sedan på en robot med en person bredvid
+= It finds one case nobody had thought of: a glass door. Corrected before it met one. ¦ Den hittar ett fall som ingen tänkt på: en glasdörr. Rättat innan den mötte en.
+- In the simulator, then directly on all ¦ I simulatorn, sedan direkt på alla
+= The floor in the simulator has never been polished. ¦ Golvet i simulatorn har aldrig polerats.
+~~~
+~~~py Weigh together two sensors: write `free_way(laser, camera)`. Both give the distance in metres, `None` if they do not answer. If any sensor is silent: 0. If they differ by more than 0.5 m: the shortest. Otherwise the mean. ¦ Väg samman två givare: skriv `free_way(laser, camera)`. Båda ger avståndet i meter, `None` om de inte svarar. Är någon tyst: 0. Skiljer de mer än 0,5 m: det kortaste. Annars medelvärdet.
+def free_way(laser, camera):
+    return laser
+
+print(free_way(3.0, 3.2))
+print(free_way(0.3, 4.0))
+print(free_way(None, 4.0))
+--- check
+EQ('free_way(3.0, 3.2)', 3.1)
+EQ('free_way(0.3, 4.0)', 0.3)
+EQ('free_way(4.0, 0.3)', 0.3)
+EQ('free_way(None, 4.0)', 0)
+EQ('free_way(2.0, None)', 0)
+--- solution
+def free_way(laser, camera):
+    if laser is None or camera is None:
+        return 0
+    if abs(laser - camera) > 0.5:
+        return min(laser, camera)
+    return (laser + camera) / 2
+
+print(free_way(3.0, 3.2))
+print(free_way(0.3, 4.0))
+print(free_way(None, 4.0))
+~~~
+? Why the shortest distance when the sensors do not agree? ¦ Varför det kortaste avståndet när givarna inte är överens?
+- It is easiest to calculate ¦ Det är lättast att räkna ut
++ To stop without reason costs a minute. To drive on without reason can cost a leg ¦ Att stanna i onödan kostar en minut. Att köra vidare i onödan kan kosta ett ben
+- The laser is always right ¦ Lasern har alltid rätt
+= Choose the fault you can live with. ¦ Välj det fel ni kan leva med.

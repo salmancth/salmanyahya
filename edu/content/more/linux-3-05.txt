@@ -1,0 +1,66 @@
++++ On shift ¦ I skarpt läge
+## shift-certificate-night | The certificate that ran out ¦ Certifikatet som gick ut | 15
+A small web shop for yarn. It is the evening before the big autumn sale at midnight. ¦ En liten webbutik för garn. Det är kvällen före den stora höstrean vid midnatt.
+~~~shift The yarn shop ¦ Garnbutiken
+@20:30
+? "The browser says that the page is not safe!" ¦ "Webbläsaren säger att sidan inte är säker!"
+- Ask customers to click past the warning ¦ Ber kunderna klicka förbi varningen
+= You have now taught 2,000 people to ignore the most important warning there is. ¦ Du har nu lärt 2 000 personer att strunta i den viktigaste varning som finns.
++ Look at the date in the certificate and at the log of the renewal ¦ Tittar på datumet i certifikatet och på loggen för förnyelsen
+= Expired at 19:58. The renewal has failed for 30 days: `connection refused, port 80`. ¦ Gick ut 19:58. Förnyelsen har misslyckats i 30 dagar: `connection refused, port 80`.
+- Buy a new certificate from a company ¦ Köper ett nytt certifikat av ett företag
+= "Delivery within 1 to 3 working days." ¦ "Leverans inom 1 till 3 arbetsdagar."
+? Port 80 was closed in the firewall a month ago "since we only use https". ¦ Port 80 stängdes i brandväggen för en månad sedan "eftersom vi bara använder https".
++ Open port 80, where only a redirect and the renewal answer ¦ Öppnar port 80, där bara en omdirigering och förnyelsen svarar
+= Those who type the address without https also get in again. ¦ De som skriver adressen utan https kommer också in igen.
+- Turn off the firewall for the evening ¦ Stänger av brandväggen för kvällen
+= The database listens on all addresses. It is found in eleven minutes. ¦ Databasen lyssnar på alla adresser. Den hittas på elva minuter.
+- Turn the clock of the server back a month ¦ Ställer tillbaka serverns klocka en månad
+= The customers' clocks are still right. ¦ Kundernas klockor går fortfarande rätt.
+? `certbot renew --dry-run` succeeds. What now? ¦ `certbot renew --dry-run` lyckas. Vad nu?
+- Ready, it said "success" ¦ Klar, det stod "success"
+= It was a dry run. Nothing has changed. ¦ Det var en övning. Inget har ändrats.
+- Restart the whole server ¦ Startar om hela servern
+= The shop is gone for four minutes, and comes back with the old certificate. ¦ Butiken är borta i fyra minuter, och kommer tillbaka med det gamla certifikatet.
++ Renew for real, `nginx -t`, reload, and look at the date from outside ¦ Förnyar på riktigt, `nginx -t`, laddar om, och tittar på datumet utifrån
+= 20:58. New date, no visitor lost the connection. ¦ 20:58. Nytt datum, ingen besökare tappade anslutningen.
+? Three hours to the sale. What more do you do tonight? ¦ Tre timmar till rean. Vad gör du mer i kväll?
+- Update everything, now that you are in anyway ¦ Uppdaterar allt, nu när du ändå är inne
+= 23:40, and the payment page does not start. ¦ 23:40, och betalsidan startar inte.
++ Nothing on the server. A check that warns 14 days before a certificate runs out ¦ Inget på servern. En kontroll som varnar 14 dagar innan ett certifikat går ut
+= The sale starts at midnight, and you sleep. ¦ Rean börjar vid midnatt, och du sover.
+- Rewrite the rules of the firewall ¦ Skriver om brandväggens regler
+= The night before the biggest day of the year. No. ¦ Natten före årets största dag. Nej.
+~~~
+~~~sh Follow the trail yourself. ¦ Följ spåret själv.
+@cmd (?:sudo )?systemctl list-timers(?: .*)?
+NEXT                 LEFT      LAST                 UNIT
+Mon 03:12            6h left   Sun 03:12            certbot.timer
+@cmd (?:sudo )?journalctl -u certbot(?: .*)?
+Sep 01 03:12 certbot: Renewing yarn.example
+Sep 01 03:12 certbot: Challenge failed: connection refused, port 80
+Sep 01 03:12 certbot: All renewals failed
+@cmd (?:sudo )?ufw status
+443/tcp   ALLOW   Anywhere
+22/tcp    ALLOW   10.0.0.0/8
+@rootcmd ufw allow 80/tcp
+Rule added
+@cmd (?:sudo )?certbot renew --dry-run
+Challenge failed: connection refused, port 80
+@cmd (?:sudo )?certbot renew --dry-run | after ufw allow 80/tcp
+Congratulations, all simulated renewals succeeded
+@goal What does the log say? `journalctl -u certbot` ¦ Vad säger loggen? `journalctl -u certbot` :: out port 80
+@goal Which ports are open? `sudo ufw status` ¦ Vilka portar är öppna? `sudo ufw status` :: out 443/tcp
+@goal Open port 80 ¦ Öppna port 80 :: ran ufw allow 80/tcp
+@goal Practise the renewal: `sudo certbot renew --dry-run` ¦ Öva förnyelsen: `sudo certbot renew --dry-run` :: out simulated renewals succeeded
+@solution
+journalctl -u certbot
+sudo ufw status
+sudo ufw allow 80/tcp
+sudo certbot renew --dry-run
+~~~
+? The renewal had failed for 30 days. What was the real fault? ¦ Förnyelsen hade misslyckats i 30 dagar. Vad var det verkliga felet?
+- Port 80 ¦ Port 80
++ That nobody was told ¦ Att ingen fick veta det
+- The customer who complained ¦ Kunden som klagade
+= Things break. What decides is how long it takes until somebody knows. ¦ Saker går sönder. Det som avgör är hur lång tid det tar innan någon vet.

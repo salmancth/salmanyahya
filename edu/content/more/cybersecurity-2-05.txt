@@ -1,0 +1,45 @@
++++ On shift ¦ I skarpt läge
+## shift-the-open-port | The camera nobody had bought ¦ Kameran som ingen hade köpt | 15
+You look after the network for a chain of nine sports shops. Every quarter you look at your own addresses from outside, to see what others see. ¦ Du sköter nätet för en kedja med nio sportbutiker. Varje kvartal tittar du på era egna adresser utifrån, för att se vad andra ser.
+~~~shift From the outside ¦ Utifrån
+@09:20
+? Shop 6 has an open port 8080. It was not there three months ago. ¦ Butik 6 har en öppen port 8080. Den fanns inte för tre månader sedan.
+- Close it at once in the firewall ¦ Stänger den direkt i brandväggen
+= Good reflex. But now you do not know what it was, and whether somebody already is inside. ¦ Bra reflex. Men nu vet du inte vad det var, och om någon redan är inne.
++ See what answers, and to which device it leads, then close it ¦ Ser vad som svarar, och till vilken enhet den leder, stänger sedan
+= "IP Camera login". It leads to 10.6.0.88. Closed at 09:31. ¦ "IP Camera login". Den leder till 10.6.0.88. Stängd 09:31.
+- Write it in the quarterly report ¦ Skriver det i kvartalsrapporten
+= It is read in five weeks. ¦ Den läses om fem veckor.
+? The firewall opened the port by itself. How is that possible? ¦ Brandväggen öppnade porten av sig själv. Hur är det möjligt?
++ UPnP is on: devices inside may ask for open ports, and get them ¦ UPnP är på: enheter på insidan får be om öppna portar, och får dem
+= Turned off in shop 6, and checked in the other eight. Two had it on. ¦ Avstängt i butik 6, och kontrollerat i de andra åtta. Två hade det på.
+- Somebody has hacked the firewall ¦ Någon har hackat brandväggen
+= No sign of it. It did what it was set to do. ¦ Inget tecken på det. Den gjorde det den var inställd att göra.
+- An update did it ¦ En uppdatering gjorde det
+= The log shows no update since May. ¦ Loggen visar ingen uppdatering sedan maj.
+? The camera stands in the same network as the tills. ¦ Kameran står i samma nät som kassorna.
+- It is fine, the port is closed ¦ Det går bra, porten är stängd
+= The next camera is bought in shop 2. ¦ Nästa kamera köps i butik 2.
++ Give cameras a network of their own that reaches neither tills nor the internet, only the recorder ¦ Ger kameror ett eget nät som varken når kassor eller internet, bara inspelaren
+= The camera can be as bad as it likes. It has nobody to talk to. ¦ Kameran får vara hur dålig den vill. Den har ingen att prata med.
+- Give the camera a long password ¦ Ger kameran ett långt lösenord
+= The hole in this model does not ask for a password. ¦ Hålet i den här modellen frågar inte efter lösenord.
+? The shop manager: "I bought it because things were stolen, and it takes three weeks to get help from you." ¦ Butikschefen: "Jag köpte den för att det stals, och det tar tre veckor att få hjälp av er."
+- "It is against the rules" ¦ "Det är emot reglerna"
+= True. The next one is hidden better. ¦ Sant. Nästa göms bättre.
+- "Never mind, keep it" ¦ "Strunt samma, behåll den"
+= And filming customers without a sign also breaks the law. ¦ Och att filma kunder utan skylt bryter dessutom mot lagen.
++ "You're right about three weeks. Here is an approved camera, in place on Thursday, with a sign" ¦ "Du har rätt om tre veckor. Här är en godkänd kamera, på plats på torsdag, med skylt"
+= The shop manager rings you first the next time. ¦ Butikschefen ringer dig först nästa gång.
+~~~
+~~~sort Tills | Cameras | Guests ¦ Kassor | Kameror | Gäster
+May reach the payment supplier ¦ Får nå betalleverantören = 1
+May only reach the recorder ¦ Får bara nå inspelaren = 2
+May reach the internet, but nothing else of ours ¦ Får nå internet, men inget annat hos oss = 3
+Never has a device that customers bring ¦ Har aldrig en enhet som kunder tar med = 1
+~~~
+? What was the root of the problem? ¦ Vad var problemets rot?
+- A bad camera ¦ En dålig kamera
++ That the right way took three weeks and the wrong one an afternoon ¦ Att rätt väg tog tre veckor och fel väg en eftermiddag
+- A bad shop manager ¦ En dålig butikschef
+= Security that is slower than the shop loses against the shop. ¦ Säkerhet som är långsammare än butiken förlorar mot butiken.

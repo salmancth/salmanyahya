@@ -1,0 +1,319 @@
+slug: door-project
+name: The lock that opened for strangers ¦ Låset som öppnade för främlingar
+tag: Door lock project ¦ Dörrlåsprojektet
+title: Cybersecurity project: a smart lock with a hole in it ¦ Säkerhetsprojekt: ett smart lås med ett hål i
+desc: A real-life security project in 8 steps: a researcher finds a hole in a smart lock. Judge it, find who is affected, fix it, sign the update and tell the truth. ¦ Ett säkerhetsprojekt som på riktigt i 8 steg: en forskare hittar ett hål i ett smart lås. Bedöm det, hitta de drabbade, laga, signera uppdateringen och berätta som det är.
+lead: Nyckelbo AB makes smart door locks for 31,000 homes, among them the home-care service in four municipalities. On a Tuesday at 21:14 an e-mail arrives from someone called Robin: "I can open a lock that isn't mine. I haven't told anybody. What do you want to do?" The company has 19 employees, no plan and a chair in marketing that is empty. You are the one who reads the e-mail. ¦ Nyckelbo AB gör smarta dörrlås till 31 000 hem, bland dem hemtjänsten i fyra kommuner. En tisdag klockan 21:14 kommer ett mejl från någon som heter Robin: "Jag kan öppna ett lås som inte är mitt. Jag har inte berättat för någon. Vad vill ni göra?" Företaget har 19 anställda, ingen plan och en tom stol på marknadsavdelningen. Du är den som läser mejlet.
+short: 31,000 homes, one hole and an e-mail on a Tuesday evening. In 8 steps you take a product through its worst month, and make it safer than before. ¦ 31 000 hem, ett hål och ett mejl en tisdagskväll. I 8 steg tar du en produkt genom dess värsta månad, och gör den säkrare än förut.
+tile: An e-mail at 21:14: "I can open a lock that isn't mine." What do you do now? ¦ Ett mejl klockan 21:14: "Jag kan öppna ett lås som inte är mitt." Vad gör du nu?
+can: Answer a person who has found a hole; Judge how serious it is; Find out if it has been used; Fix the cause and not only the example; Send out an update that nobody can fake; Tell customers and authorities; Know what your product is made of; Build so that the next hole hurts less ¦ Svara en människa som har hittat ett hål; Bedöma hur allvarligt det är; Ta reda på om det har använts; Laga orsaken och inte bara exemplet; Skicka ut en uppdatering som ingen kan förfalska; Berätta för kunder och myndigheter; Veta vad din produkt består av; Bygga så att nästa hål gör mindre skada
+need: accounts, permissions, logs and a little Python. The levels Start and Foundation are enough. ¦ konton, rättigheter, loggar och lite Python. Nivåerna Start och Grund räcker.
+note: Nyckelbo, its lock and Robin are made up, and the hole is described only so that you can protect against it. Test security only on what you own or have written permission for. Rules change: check what applies to you. ¦ Nyckelbo, dess lås och Robin är påhittade, och hålet beskrivs bara så att du kan skydda dig mot det. Testa säkerhet bara på det du äger eller har skriftligt tillstånd för. Regler ändras: kontrollera vad som gäller för dig.
+art: A door with a smart lock, a phone and a shield ¦ En dörr med ett smart lås, en telefon och en sköld
+fact: {{31,000¦31 000}} | {{homes¦hem}}
+fact: 21:14 | {{when the e-mail comes¦då mejlet kommer}}
+fact: 90 | {{days before Robin publishes¦dagar innan Robin publicerar}}
+fact: 19 | {{employees¦anställda}}
+ref: https://eur-lex.europa.eu/eli/reg/2024/2847/oj | {{Cyber Resilience Act¦Cyberresiliensförordningen}} (EU) 2024/2847 | {{The EU rules for products with digital parts.¦EU-reglerna för produkter med digitala delar.}}
+ref: https://www.first.org/cvss/ | FIRST: CVSS | {{How the seriousness of a weakness is given a number.¦Hur allvaret i en svaghet får en siffra.}}
+ref: https://owasp.org/projects/top-ten | OWASP Top Ten | {{The most common weaknesses in web applications.¦De vanligaste svagheterna i webbappar.}}
+ref: https://www.imy.se/verksamhet/dataskydd/det-har-galler-enligt-gdpr/personuppgiftsincidenter/ | IMY: Personuppgiftsincidenter | {{What to do when personal data has gone astray.¦Vad man gör när personuppgifter har kommit på avvägar.}}
+@@hero
+<path class="gr" d="M0 288h520v32H0z"/><path class="dk" d="M60 48h150v240H60z"/><path class="bx" d="M74 62h122v226H74z"/><path class="ln th" d="M92 80h86v70H92zM92 216h86v56H92z"/><path class="oo" d="M150 166h34v38h-34z"/><circle class="dk" cx="167" cy="180" r="6"/><path class="ln th" d="M167 186v10"/><path class="bx" d="M268 110h74v140h-74z"/><path class="dk" d="M278 126h54v100h-54z"/><circle class="oo" cx="305" cy="176" r="14"/><path class="ln or" d="M256 160a24 24 0 0 0 0 32M240 148a44 44 0 0 0 0 56M224 136a62 62 0 0 0 0 80"/><path class="oo" d="M432 86l56 18v50q0 46-56 70-56-24-56-70v-50z"/><path class="ln wl" d="M408 152l18 18 32-36"/>
+@@end
+
++++ The first evening ¦ Första kvällen
+: What you do in the first hour decides whether Robin becomes a friend or a headline. ¦ Det du gör den första timmen avgör om Robin blir en vän eller en rubrik.
+## door-the-email | An e-mail at 21:14 ¦ Ett mejl klockan 21:14 | 25
+The managing director rings: "Is it blackmail? Shall we report it to the police?" You read it again. Robin asks for nothing, has told nobody and has tested only against a friend's lock, with permission. This is a gift, badly wrapped. ¦ Vd:n ringer: "Är det utpressning? Ska vi polisanmäla?" Du läser en gång till. Robin begär inget, har inte berättat för någon och har bara testat mot en väns lås, med lov. Det här är en gåva, slarvigt inslagen.
+~~~sort Good sign | Warning sign ¦ Gott tecken | Varningstecken
+"I haven't told anybody" ¦ "Jag har inte berättat för någon" = 1
+"Pay 5 bitcoin, or I'll publish on Friday" ¦ "Betala 5 bitcoin, annars publicerar jag på fredag" = 2
+"Here is how I did it, step by step" ¦ "Så här gjorde jag, steg för steg" = 1
+"I downloaded all your customers, to be sure" ¦ "Jag laddade ner alla era kunder, för säkerhets skull" = 2
+"I plan to write about it in 90 days, is that all right?" ¦ "Jag tänker skriva om det om 90 dagar, går det bra?" = 1
+~~~
+~~~shift The answer to Robin ¦ Svaret till Robin
+@21:30
+? What do you do with the e-mail tonight? ¦ Vad gör du med mejlet i kväll?
+- Wait until Monday's meeting ¦ Väntar till måndagens möte
+= On Friday Robin writes on a forum: "They don't answer. Has anybody else tried?" ¦ På fredagen skriver Robin på ett forum: "De svarar inte. Har någon annan provat?"
++ Answer the same evening: "Thank you. I have read it. You'll hear from me before 12 tomorrow" ¦ Svarar samma kväll: "Tack. Jag har läst. Du hör av mig före 12 i morgon"
+= Robin answers after two minutes: "Good. I wasn't sure that anybody read this address." ¦ Robin svarar efter två minuter: "Bra. Jag visste inte om någon läste den här adressen."
+- Forward it to a lawyer ¦ Vidarebefordrar det till en jurist
+= A letter with paragraphs is Robin's first contact with you. ¦ Ett brev med paragrafer blir Robins första kontakt med er.
+? 09:00. How do you find out if it is true? ¦ 09:00. Hur tar ni reda på om det är sant?
+- Try on a customer's lock ¦ Provar på en kunds lås
+= Now it is you who are breaking in. ¦ Nu är det ni som gör intrång.
+- Ask the developers if it can be done ¦ Frågar utvecklarna om det går
+= "No, impossible," says the one who wrote it. In good faith. ¦ "Nej, omöjligt", säger den som skrev det. I god tro.
++ Follow Robin's steps against your own two locks in the office ¦ Följer Robins steg mot era egna två lås på kontoret
+= Klick. The other lock opens. It becomes quiet in the room. ¦ Klick. Det andra låset öppnar. Det blir tyst i rummet.
+? 11:40. What do you write to Robin? ¦ 11:40. Vad skriver du till Robin?
++ "You're right, we see it as well. We are fixing it. May we have 90 days, and would you like to test the fix?" ¦ "Du har rätt, vi ser det också. Vi lagar det. Kan vi få 90 dagar, och vill du testa lagningen?"
+= "Of course. And would you like to know about the other thing I saw?" ¦ "Självklart. Och vill ni veta det andra jag såg?"
+- "Thank you, this is now a police matter" ¦ "Tack, det här är nu ett polisärende"
+= Nobody ever writes to you again. They write about you instead. ¦ Ingen skriver någonsin till er igen. De skriver om er i stället.
+- "We don't comment on security" ¦ "Vi kommenterar inte säkerhet"
+= Day 91 Robin does. ¦ Dag 91 gör Robin det.
+? The boss wants to post on social media this evening: "We have found and stopped a security hole!" ¦ Chefen vill skriva i sociala medier i kväll: "Vi har hittat och stoppat ett säkerhetshål!"
+- Let it be posted, openness is good ¦ Låter det publiceras, öppenhet är bra
+= It is not stopped yet. Now thousands know that there is something to look for. ¦ Det är inte stoppat än. Nu vet tusentals att det finns något att leta efter.
++ Ask for some days: first the fix, then the customers, then everybody. And it was Robin who found it ¦ Ber om några dagar: först lagningen, sedan kunderna, sedan alla. Och det var Robin som hittade det
+= The boss sighs, and agrees. The text becomes both true and better. ¦ Chefen suckar, och går med på det. Texten blir både sannare och bättre.
+- Say that nobody must ever know ¦ Säger att ingen någonsin får veta
+= Robin knows. And 25,420 families have a right to. ¦ Robin vet. Och 25 420 familjer har rätt att få veta.
+~~~
+? The company had no address for things like this. What do you put on the website the same week? ¦ Företaget hade ingen adress för sådant här. Vad lägger ni på webbplatsen samma vecka?
+- A form for complaints ¦ Ett formulär för klagomål
++ `security.txt` with an address that is read daily, what may be tested, and a promise not to report honest finders ¦ `security.txt` med en adress som läses varje dag, vad som får testas, och ett löfte att inte anmäla ärliga upphittare
+- Nothing, so that nobody gets ideas ¦ Inget, så att ingen får idéer
+= Those with bad ideas do not need an address. ¦ De med dåliga idéer behöver ingen adress.
+## door-the-hole | What Robin saw ¦ Det Robin såg | 25
+The app sends: "I am user 4471, open lock 20913." The server checks that the user is **logged in**. It never checks that lock 20913 **belongs** to them. It is the most common hole on the web, and it has nothing to do with cryptography. ¦ Appen skickar: "Jag är användare 4471, öppna lås 20913." Servern kontrollerar att användaren är **inloggad**. Den kontrollerar aldrig att lås 20913 **tillhör** hen. Det är webbens vanligaste hål, och det har inget med kryptering att göra.
+~~~py Mend `may_open(user, lock, now)`. `ACCESS` says who may open which lock, and until when (hour). Someone who is not in the list may never open. ¦ Laga `may_open(user, lock, now)`. `ACCESS` säger vem som får öppna vilket lås, och till när (timme). Den som inte finns i listan får aldrig öppna.
+LOGGED_IN = {4471, 5002, 6100}
+ACCESS = {(4471, 17755): 9999, (5002, 20913): 9999, (6100, 20913): 14}
+
+def may_open(user, lock, now):
+    return user in LOGGED_IN
+
+print(may_open(4471, 20913, 10))
+--- check
+EQ('may_open(4471, 17755, 10)', True)
+EQ('may_open(4471, 20913, 10)', False)
+EQ('may_open(6100, 20913, 13)', True)
+EQ('may_open(6100, 20913, 14)', False)
+EQ('may_open(7000, 17755, 10)', False)
+LOGGED_IN.discard(5002)
+EQ('may_open(5002, 20913, 10)', False)
+--- solution
+LOGGED_IN = {4471, 5002, 6100}
+ACCESS = {(4471, 17755): 9999, (5002, 20913): 9999, (6100, 20913): 14}
+
+def may_open(user, lock, now):
+    return user in LOGGED_IN and now < ACCESS.get((user, lock), 0)
+
+print(may_open(4471, 20913, 10))
+~~~
+? A developer suggests: "We'll make the lock numbers long and random, then nobody can guess them." ¦ En utvecklare föreslår: "Vi gör låsnumren långa och slumpade, så kan ingen gissa dem."
+- That solves it ¦ Det löser det
++ That makes it harder, but the check is still missing. The number is in e-mails, pictures and logs ¦ Det gör det svårare, men kontrollen saknas fortfarande. Numret finns i mejl, bilder och loggar
+- That makes it worse ¦ Det gör det värre
+= A secret that has to be shown to work is not a secret. ¦ En hemlighet som måste visas för att fungera är ingen hemlighet.
+? User 6100 is from the home-care service, and has access until 14:00. Who wrote that rule? ¦ Användare 6100 är från hemtjänsten, och har tillgång till 14:00. Vem skrev den regeln?
+- The developers ¦ Utvecklarna
++ The person who lives there, or their municipality. The code only makes sure that it is followed ¦ Den som bor där, eller kommunen. Koden ser bara till att den följs
+- The lock ¦ Låset
+= At 14:00 on the dot the check says no. Test the limit, not just the middle. ¦ Klockan 14:00 prick säger kontrollen nej. Testa gränsen, inte bara mitten.
++++ How bad is it? ¦ Hur illa är det?
+: Not how it feels. How bad it is. ¦ Inte hur det känns. Hur illa det är.
+## door-how-serious | A number and a story ¦ En siffra och en berättelse | 25
+CVSS gives a number from 0 to 10. It is good for sorting. But the number does not know who lives behind the door. So you write one more line: **who can be hurt, and how?** ¦ CVSS ger en siffra från 0 till 10. Den är bra att sortera efter. Men siffran vet inte vem som bor bakom dörren. Därför skriver du en rad till: **vem kan skadas, och hur?**
+~~~sort Makes it more serious | Makes it less serious ¦ Gör det allvarligare | Gör det mindre allvarligt
+It can be done over the internet, from anywhere ¦ Det går över internet, varifrån som helst = 1
+An account of your own is needed ¦ Ett eget konto behövs = 2
+The person at home does not have to do anything ¦ Den som är hemma behöver inte göra något = 1
+The server also gives out the address of the lock ¦ Servern lämnar också ut låsets adress = 1
+Every attempt leaves a trace in the log ¦ Varje försök lämnar spår i loggen = 2
+~~~
+~~~calc Which homes are affected? ¦ Vilka hem är berörda?
+31,000 homes, 82 % have the version with the hole. How many? ¦ 31 000 hem, 82 % har versionen med hålet. Hur många? = 25420 ± 0
+1,140 of them belong to the home-care service. How many percent of the affected? ¦ 1 140 av dem hör till hemtjänsten. Hur många procent av de berörda? = 4.48 ± 0.02 %
+~~~
+? The hole can be stopped tonight by turning off "open from a distance". But the home-care service then cannot get in to 1,140 people. What do you do? ¦ Hålet går att stoppa i kväll genom att stänga av "öppna på distans". Men då kommer hemtjänsten inte in till 1 140 personer. Vad gör du?
+- Turn it off for everybody, safety first ¦ Stänger av för alla, säkerheten först
+- Leave it on for everybody until the fix is ready ¦ Låter det vara på för alla tills lagningen är klar
++ Turn it off for private homes, and put the check on the server tonight for the home-care service, together with their duty manager ¦ Stänger av för privata hem, och lägger in kontrollen på servern i kväll för hemtjänsten, tillsammans med deras jourchef
+= For somebody who has fallen on the bathroom floor, a lock that does not open is also a security problem. ¦ För den som har ramlat på badrumsgolvet är ett lås som inte öppnar också ett säkerhetsproblem.
+## door-has-it-been-used | Has anybody been in? ¦ Har någon varit inne? | 30
+Now the question that the journalists will ask: "Has it been used?" You have 14 months of logs. An honest answer needs you to know what an attack would look like in them. Robin's own test is a good example to begin with. ¦ Nu frågan som journalisterna kommer att ställa: "Har det använts?" Ni har 14 månaders loggar. Ett ärligt svar kräver att du vet hur ett angrepp skulle se ut i dem. Robins eget test är ett bra exempel att börja med.
+~~~sh `open.log`: date, time, user, lock, the owner of the lock. An opening is suspicious if the user is not the owner and is not on `guests.txt`. ¦ `open.log`: datum, tid, användare, lås, låsets ägare. En öppning är misstänkt om användaren inte är ägaren och inte står i `guests.txt`.
+@file open.log
+2026-03-02 08:01 4471 17755 4471
+2026-03-02 08:30 6100 20913 5002
+2026-03-02 19:12 5002 20913 5002
+2026-03-03 20:47 7733 20913 5002
+2026-03-03 20:49 7733 20914 5010
+2026-03-04 08:31 6100 20913 5002
+2026-03-05 02:15 8120 11002 3307
+2026-03-05 02:15 8120 11003 3309
+2026-03-05 02:16 8120 11004 3311
+@file guests.txt
+6100 20913
+@goal Openings where the user is not the owner: how many? Only the number ¦ Öppningar där användaren inte är ägaren: hur många? Bara siffran :: only 7
+@goal Without the home-care service (6100): the user numbers, each once ¦ Utan hemtjänsten (6100): användarnumren, vart och ett en gång :: only 7733|8120
+@goal The lines at night by user 8120, saved in `evidence.txt` ¦ Raderna på natten av användare 8120, sparade i `evidence.txt` :: has evidence.txt 11004
+@goal Only 8120 in the evidence ¦ Bara 8120 bland bevisen :: lacks evidence.txt 7733
+@solution
+awk '$3 != $5' open.log | wc -l
+awk '$3 != $5 && $3 != 6100 {print $3}' open.log | sort -u
+grep ' 8120 ' open.log > evidence.txt
+~~~
+? 7733 is Robin's test account. Who is 8120? ¦ 7733 är Robins testkonto. Vem är 8120?
+- Certainly also Robin ¦ Säkert också Robin
++ We do not know. Three locks in two minutes at 02:15, numbers in sequence. It has to be treated as a real attack ¦ Det vet vi inte. Tre lås på två minuter klockan 02:15, nummer i följd. Det måste behandlas som ett riktigt angrepp
+- A guest who came home late ¦ En gäst som kom hem sent
+= Now it is no longer "a hole", but "a hole that is being used". That changes the times for almost everything. ¦ Nu är det inte längre "ett hål", utan "ett hål som används". Det ändrar tiderna för nästan allt.
+~~~order In what order now? ¦ I vilken ordning nu?
+Lock account 8120 and save the logs somewhere that nobody can change ¦ Lås konto 8120 och spara loggarna där ingen kan ändra dem
+Stop the hole on the server ¦ Stoppa hålet på servern
+Ring the three homes, by phone, today ¦ Ring de tre hemmen, på telefon, i dag
+Report to the authorities, with what you know ¦ Rapportera till myndigheterna, med det ni vet
+Report to the police ¦ Polisanmäl
+Go through all 14 months for the same pattern ¦ Gå igenom alla 14 månaderna efter samma mönster
+~~~
++++ Fix and tell ¦ Laga och berätta
+: Two jobs that are equally hard. ¦ Två jobb som är lika svåra.
+## door-the-cause | Fix the cause ¦ Laga orsaken | 25
+The check has been added to "open". Robin asks: "And 'change code'? And 'see history'?" They have the same hole, all eleven of them. So you move the check to **one** place that everything has to pass, and that says no if nobody has said yes. ¦ Kontrollen är tillagd i "öppna". Robin frågar: "Och 'byt kod'? Och 'se historik'?" De har samma hål, alla elva. Därför flyttar du kontrollen till **ett** ställe som allt måste passera, och som säger nej om ingen har sagt ja.
+~~~py Write `allowed(role, action)` with a list of what is permitted. **Everything that is not on the list is forbidden**, also actions that nobody has thought of yet. ¦ Skriv `allowed(role, action)` med en lista över det som är tillåtet. **Allt som inte står på listan är förbjudet**, även sådant som ingen har kommit på än.
+# owner: open, change code, history, invite     guest: open
+def allowed(role, action):
+    if role == "guest" and action == "change code":
+        return False
+    return True
+
+for a in ["open", "change code", "history", "delete"]:
+    print(a, allowed("guest", a))
+--- check
+EQ('allowed("owner", "open")', True)
+EQ('allowed("owner", "invite")', True)
+EQ('allowed("guest", "open")', True)
+EQ('allowed("guest", "change code")', False)
+EQ('allowed("guest", "history")', False)
+EQ('allowed("guest", "something new")', False)
+EQ('allowed("stranger", "open")', False)
+EQ('allowed("owner", "sell the house")', False)
+--- solution
+MAY = {
+    "owner": {"open", "change code", "history", "invite"},
+    "guest": {"open"},
+}
+
+def allowed(role, action):
+    return action in MAY.get(role, set())
+
+for a in ["open", "change code", "history", "delete"]:
+    print(a, allowed("guest", a))
+~~~
+? What was wrong with the first version, apart from the hole? ¦ Vad var fel med den första versionen, bortsett från hålet?
+- It was too short ¦ Den var för kort
++ It listed what was forbidden. Everything that is forgotten becomes permitted ¦ Den räknade upp det förbjudna. Allt som glöms bort blir tillåtet
+- It was slow ¦ Den var långsam
+= List what is permitted. Then the forgetfulness becomes an annoyed customer, not a burglary. ¦ Räkna upp det tillåtna. Då blir glömskan en irriterad kund, inte ett inbrott.
+? How do you make sure that function number twelve, next year, does not have the same hole? ¦ Hur ser du till att funktion nummer tolv, nästa år, inte har samma hål?
+- Remind the developers ¦ Påminner utvecklarna
++ An automatic test that tries every address as the wrong user, and stops the release if anyone gets in ¦ Ett automatiskt test som provar varje adress som fel användare, och stoppar releasen om någon kommer in
+- Hire Robin to look every day ¦ Anställer Robin för att titta varje dag
+= People forget, tests do not. (They did hire Robin, by the way. In June.) ¦ Människor glömmer, tester gör det inte. (De anställde Robin, förresten. I juni.)
+## door-the-update | An update that nobody can fake ¦ En uppdatering som ingen kan förfalska | 25
+The lock itself must be updated too. 25,420 doors must accept **your** program, but nobody else's. So you sign it with a private key, and the lock checks with the public one. And you do not send it to everybody at once: a lock that has crashed locks people out. ¦ Själva låset måste också uppdateras. 25 420 dörrar ska ta emot **ert** program, men ingen annans. Därför signerar du det med en privat nyckel, och låset kontrollerar med den publika. Och du skickar det inte till alla på en gång: ett lås som har kraschat låser ute folk.
+~~~sh Check the update before it is sent out. The folder has two files. ¦ Kontrollera uppdateringen innan den skickas ut. I mappen ligger två filer.
+@file lock-3.2.bin
+program 3.2
+@file lock-3.2b.bin
+program 3.2 and a little more
+@cmd openssl dgst -sha256 -verify public\.pem -signature lock-3\.2\.sig lock-3\.2\.bin
+Verified OK
+@fail openssl dgst -sha256 -verify public\.pem -signature lock-3\.2\.sig lock-3\.2b\.bin
+Verification failure
+@goal Check the right file: `openssl dgst -sha256 -verify public.pem -signature lock-3.2.sig lock-3.2.bin` ¦ Kontrollera rätt fil: `openssl dgst -sha256 -verify public.pem -signature lock-3.2.sig lock-3.2.bin` :: out Verified OK
+@goal Write `lock-3.2.bin` in the file `release.txt`, and nothing else ¦ Skriv `lock-3.2.bin` i filen `release.txt`, och inget annat :: is release.txt lock-3.2.bin
+@solution
+openssl dgst -sha256 -verify public.pem -signature lock-3.2.sig lock-3.2.bin
+openssl dgst -sha256 -verify public.pem -signature lock-3.2.sig lock-3.2b.bin
+echo lock-3.2.bin > release.txt
+~~~
+~~~order Out to 25,420 doors. ¦ Ut till 25 420 dörrar.
+The two locks in the office, and pull out the power in the middle ¦ De två låsen på kontoret, och dra ur strömmen mitt i
+The employees' own doors ¦ De anställdas egna dörrar
+200 volunteers, and wait two days ¦ 200 frivilliga, och vänta två dagar
+10 % of everybody, and look at how many report back ¦ 10 % av alla, och titta på hur många som hör av sig
+Everybody else, but the home-care service in the daytime with staff on site ¦ Alla andra, men hemtjänsten på dagtid med personal på plats
+~~~
+~~~sort Belongs with the private key | Must never happen ¦ Hör till den privata nyckeln | Får aldrig hända
+It lies in a hardware module, and two people are needed ¦ Den ligger i en hårdvarumodul, och två personer behövs = 1
+It is in the code repository, "just for now" ¦ Den ligger i kodarkivet, "bara så länge" = 2
+Every signature is written in a log ¦ Varje signatur skrivs i en logg = 1
+It is sent to the factory by e-mail ¦ Den mejlas till fabriken = 2
+~~~
+? The lock must also refuse **old** signed versions. Why? ¦ Låset måste också vägra **gamla** signerade versioner. Varför?
+- They take up space ¦ De tar plats
++ Version 3.1 is signed as well. Otherwise an attacker puts back the hole ¦ Version 3.1 är också signerad. Annars lägger en angripare tillbaka hålet
+- The signature gets old ¦ Signaturen blir gammal
+= A signature says "this is ours". Not "this is good". ¦ En signatur säger "det här är vårt". Inte "det här är bra".
+## door-tell-it | Tell it as it is ¦ Berätta som det är | 30
+Now 25,420 homes will get a letter. The first draft from the management begins: "We take security very seriously." You cross it out. People want to know four things: what has happened, does it concern me, what do I do now, and what are you doing? ¦ Nu ska 25 420 hem få ett brev. Ledningens första utkast börjar: "Vi tar säkerhet på största allvar." Du stryker det. Folk vill veta fyra saker: vad har hänt, gäller det mig, vad ska jag göra nu, och vad gör ni?
+~~~sort In the letter | Strike it out ¦ Med i brevet | Stryk det
+"A stranger could have opened your lock between January 2025 and March 5" ¦ "En främling kunde ha öppnat ditt lås mellan januari 2025 och 5 mars" = 1
+"No customer has been affected", before you have looked ¦ "Inga kunder har drabbats", innan ni har tittat = 2
+"We see no openings by strangers in your log. Here is the log" ¦ "Vi ser inga öppningar av främlingar i din logg. Här är loggen" = 1
+"A highly advanced attack" ¦ "Ett mycket avancerat angrepp" = 2
+"Update like this. Ring us on this number, until 22:00" ¦ "Uppdatera så här. Ring oss på det här numret, till klockan 22" = 1
+~~~
+~~~calc The clock runs. It was discovered that the hole was being used on March 10 at 14:00. ¦ Klockan går. Att hålet användes upptäcktes den 10 mars klockan 14:00.
+Early warning within 24 hours: at what hour on March 11? ¦ Tidig varning inom 24 timmar: vilket klockslag den 11 mars? = 14 ± 0
+A fuller report within 72 hours: which date in March? ¦ En fylligare rapport inom 72 timmar: vilket datum i mars? = 13 ± 0
+~~~
+? The Cyber Resilience Act says that manufacturers must report holes that are actively being used, since September 11, 2026. You do not know everything after 24 hours. What do you send? ¦ Cyberresiliensförordningen säger att tillverkare ska rapportera hål som aktivt utnyttjas, sedan den 11 september 2026. Efter 24 timmar vet ni inte allt. Vad skickar ni?
+- Nothing, until the investigation is finished ¦ Inget, förrän utredningen är klar
++ What you know, what you do not know and when you will come back ¦ Det ni vet, det ni inte vet och när ni återkommer
+- A guess, so that it looks complete ¦ En gissning, så att det ser komplett ut
+= The early warning exists just because nobody knows everything after a day. And the log had names and addresses in it: judge the reporting of personal data separately, within 72 hours. ¦ Den tidiga varningen finns just för att ingen vet allt efter ett dygn. Och i loggen fanns namn och adresser: bedöm anmälan av personuppgifter för sig, inom 72 timmar.
+? A journalist asks: "Can you guarantee that it will never happen again?" ¦ En journalist frågar: "Kan ni garantera att det aldrig händer igen?"
+- "Yes" ¦ "Ja"
+- "No comment" ¦ "Inga kommentarer"
++ "No. But I can show you what we have changed, and how to report the next thing to us" ¦ "Nej. Men jag kan visa vad vi har ändrat, och hur man rapporterar nästa sak till oss"
+= That became the headline. It was the best one they could get. ¦ Det blev rubriken. Det var den bästa de kunde få.
++++ Stronger than before ¦ Starkare än förut
+: A hole that is mended teaches you something. A hole that is hidden comes back. ¦ Ett hål som lagas lär dig något. Ett hål som göms kommer tillbaka.
+## door-what-is-inside | What is the lock made of? ¦ Vad är låset gjort av? | 30
+The other thing Robin saw: the lock has a part inside that somebody else wrote, from 2019, with a known hole. Nobody knew that it was there. Now you make a list of ingredients, an SBOM, just as on a jar of jam. Then a machine can compare it every night with what is known. ¦ Det andra Robin såg: i låset finns en del som någon annan har skrivit, från 2019, med ett känt hål. Ingen visste att den fanns där. Nu gör du en innehållsförteckning, en SBOM, precis som på en syltburk. Då kan en maskin jämföra den varje natt med det som är känt.
+~~~py `PARTS` is what the lock contains. `KNOWN` says in which version a hole was mended. Write `affected(parts, known)`: the names of those with a version **lower** than the mended one, in alphabetical order. Version 2.10 is higher than 2.9! ¦ `PARTS` är det låset innehåller. `KNOWN` säger i vilken version ett hål lagades. Skriv `affected(parts, known)`: namnen på dem med en version som är **lägre** än den lagade, i bokstavsordning. Version 2.10 är högre än 2.9!
+PARTS = {"tinyhttp": "2.9", "cryptolib": "3.0", "jsonkit": "1.4", "blelib": "5.1"}
+KNOWN = {"tinyhttp": "2.10", "jsonkit": "1.4", "imagelib": "7.0"}
+
+def affected(parts, known):
+    return [n for n in parts if n in known and parts[n] < known[n]]
+
+print(affected(PARTS, KNOWN))
+--- check
+EQ('affected({"tinyhttp": "2.9", "cryptolib": "3.0", "jsonkit": "1.4", "blelib": "5.1"}, {"tinyhttp": "2.10", "jsonkit": "1.4", "imagelib": "7.0"})', ["tinyhttp"])
+EQ('affected({"b": "1.0", "a": "1.0"}, {"a": "1.1", "b": "1.1"})', ["a", "b"])
+EQ('affected({"a": "10.0"}, {"a": "9.5"})', [])
+EQ('affected({}, {"a": "1.0"})', [])
+--- solution
+PARTS = {"tinyhttp": "2.9", "cryptolib": "3.0", "jsonkit": "1.4", "blelib": "5.1"}
+KNOWN = {"tinyhttp": "2.10", "jsonkit": "1.4", "imagelib": "7.0"}
+
+def number(v):
+    return tuple(int(x) for x in v.split("."))
+
+def affected(parts, known):
+    return sorted(n for n in parts if n in known and number(parts[n]) < number(known[n]))
+
+print(affected(PARTS, KNOWN))
+~~~
+~~~do Close the project ¦ Avsluta projektet
+- An exercise with a new false "Robin", without warning, has been answered within a day ¦ En övning med en ny påhittad "Robin", utan förvarning, har besvarats inom ett dygn
+- Each release has a list of ingredients that is checked every night ¦ Varje release har en innehållsförteckning som kontrolleras varje natt
+- It says on the box for how many years the lock gets updates ¦ På förpackningen står hur många år låset får uppdateringar
+- There is a key of metal, for the day when everything else is down ¦ Det finns en nyckel av metall, för dagen då allt annat ligger nere
+- Robin's name is on the thank-you page, if Robin wants it ¦ Robins namn står på tacksidan, om Robin vill
+~~~
+? In December somebody writes at 23:50: "I think I've found something in your app." What is the best proof that the project succeeded? ¦ I december skriver någon 23:50: "Jag tror att jag har hittat något i er app." Vad är det bästa beviset på att projektet lyckades?
+- That there are no more holes ¦ Att det inte finns fler hål
++ That the person knew where to write, and got an answer from a human being before midnight ¦ Att personen visste vart man skriver, och fick svar av en människa före midnatt
+- That the person did not find anything ¦ Att personen inte hittade något
+= There are always more holes. What differs is who tells you first. ¦ Det finns alltid fler hål. Det som skiljer är vem som berättar det för dig först.
+@@form report | {{Form: someone has found a hole¦Blankett: någon har hittat ett hål}}
+| {{Received (date, time), by whom?¦Mottaget (datum, tid), av vem?}} | . |
+| {{Answered within a day?¦Svar inom ett dygn?}} | . |
+| {{Can we repeat it on our own equipment?¦Kan vi upprepa det på vår egen utrustning?}} | . |
+| {{Who can be hurt, and how?¦Vem kan skadas, och hur?}} | . |
+| {{Has it been used? How do we know?¦Har det använts? Hur vet vi det?}} | . |
+| {{Who must be told, and by when?¦Vem måste få veta, och när senast?}} | . |
+| {{The cause, and where else is it?¦Orsaken, och var finns den mer?}} | . |
+| {{Date agreed with the finder¦Datum avtalat med upphittaren}} | . |
+@@end

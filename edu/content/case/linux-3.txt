@@ -1,0 +1,323 @@
+slug: radio-project
+name: The radio that must not go silent ¦ Radion som inte får tystna
+tag: Radio project ¦ Radioprojektet
+title: Linux project: a radio station that must not go silent ¦ Linuxprojekt: en radiostation som inte får tystna
+desc: A real-life Linux project in 8 steps: take over a radio station's server, find the silence, play from the archive, switch to a spare machine and practise the worst. ¦ Ett Linuxprojekt som på riktigt i 8 steg: ta över en radiostations server, hitta tystnaden, spela ur arkivet, växla till en reservmaskin och öva det värsta.
+lead: Radio Kobbviken sends day and night to islands without a bridge. When there is a storm, it is the only place where people hear if the ferry is running. In January it was silent for 5 hours and 40 minutes, and nobody at the station noticed. You get the server, a password on a note and the question: how do we see to it that this never happens again? ¦ Radio Kobbviken sänder dygnet runt till öar utan bro. När det stormar är det enda stället där folk får höra om färjan går. I januari var det tyst i 5 timmar och 40 minuter, och ingen på stationen märkte det. Du får servern, ett lösenord på en lapp och frågan: hur ser vi till att det aldrig händer igen?
+short: A radio station for islands without a bridge was silent for almost six hours. In 8 steps you make sure that somebody or something always plays. ¦ En radiostation för öar utan bro var tyst i nästan sex timmar. I 8 steg ser du till att någon eller något alltid spelar.
+tile: Almost six hours of silence, and nobody noticed. Build a station that notices by itself. ¦ Nästan sex timmars tystnad, och ingen märkte det. Bygg en station som märker det själv.
+can: Take over a server that nobody has documented; Tell the difference between "running" and "working"; Write a service that starts again by itself; Look after an archive that grows; Move the traffic to a spare machine; Restore from a backup against the clock; Practise a failure on purpose ¦ Ta över en server som ingen har dokumenterat; Skilja på "igång" och "fungerar"; Skriva en tjänst som startar om sig själv; Sköta ett arkiv som växer; Flytta trafiken till en reservmaskin; Återställa från en kopia mot klockan; Öva ett fel med flit
+need: the terminal, files, permissions and services. The levels Start and Foundation are enough, and a little of Advanced helps. ¦ terminalen, filer, rättigheter och tjänster. Nivåerna Start och Grund räcker, och lite av Avancerad hjälper.
+note: Radio Kobbviken is made up, and all addresses and numbers are chosen for teaching. Whoever sends radio for real needs a licence and agreements about the music. ¦ Radio Kobbviken är påhittad, och alla adresser och siffror är valda för undervisning. Den som sänder radio på riktigt behöver tillstånd och avtal om musiken.
+art: A radio mast on an island, with waves in the air and in the sea ¦ En radiomast på en ö, med vågor i luften och i havet
+fact: 5 h 40 | {{of silence in January¦tystnad i januari}}
+fact: 11 | {{islands without a bridge¦öar utan bro}}
+fact: 24/7 | {{on the air¦i luften}}
+fact: 1 | {{server, when you come¦server, när du kommer}}
+ref: https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html | systemd.service | {{What can be written in a service file.¦Vad som kan stå i en tjänstefil.}}
+ref: https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html | systemd.timer | {{Jobs that run at certain times.¦Jobb som körs vid vissa tider.}}
+ref: https://documentation.ubuntu.com/server/ | Ubuntu Server | {{The official guide to Ubuntu as a server.¦Den officiella guiden till Ubuntu som server.}}
+@@hero
+<path class="gr" d="M0 262q32-14 65 0t65 0 65 0 65 0 65 0 65 0 65 0 65 0v58H0z"/><path class="dk" d="M150 262q20-52 90-56 80-4 130 56z"/><path class="ln" d="M262 206L240 60M262 206h-44L240 60M224 166h33M230 126h21"/><circle class="oo" cx="240" cy="54" r="9"/><path class="ln or" d="M212 32a34 34 0 0 0 0 44M268 32a34 34 0 0 1 0 44M190 14a60 60 0 0 0 0 80M290 14a60 60 0 0 1 0 80"/><path class="bx" d="M296 176h44v36h-44z"/><path class="oo" d="M310 188h16v24h-16z"/><path class="ln th" d="M20 292q20-10 40 0t40 0M380 292q20-10 40 0t40 0"/>
+@@end
+
++++ What do we have? ¦ Vad har vi?
+: One machine, one note and a studio with coffee stains. ¦ En maskin, en lapp och en studio med kaffefläckar.
+## radio-the-note | The note under the keyboard ¦ Lappen under tangentbordet | 20
+The person who built the server has moved to Norway. The note says "DON'T UPDATE". You begin as you always should: look, write down, change nothing. ¦ Den som byggde servern har flyttat till Norge. På lappen står "UPPDATERA INTE". Du börjar som man alltid ska: titta, skriv ner, ändra inget.
+~~~sh Get to know the station. ¦ Lär känna stationen.
+@cmd uptime(?: -p)?
+ 09:12:44 up 803 days,  2:14,  1 user,  load average: 0.31, 0.28, 0.25
+@cmd df -h
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2       220G  205G  4.1G  99% /
+@cmd (?:sudo )?ss -tulpn
+Netid State  Local Address:Port   Process
+tcp   LISTEN 0.0.0.0:22           sshd
+tcp   LISTEN 0.0.0.0:8000         icecast2
+tcp   LISTEN 127.0.0.1:1234       playlist.sh
+@cmd ps aux(?: \| grep playlist(?:\.sh)?)?
+root  812  0.4  playlist.sh /srv/music
+root  655  0.2  icecast2 -c /etc/icecast2/icecast.xml
+@goal How long has it been on? `uptime` ¦ Hur länge har den varit på? `uptime` :: out 803 days
+@goal How full is the disk? `df -h` ¦ Hur full är disken? `df -h` :: out 99%
+@goal What is listening on the network? `ss -tulpn` ¦ Vad lyssnar på nätet? `ss -tulpn` :: out icecast2
+@goal Who runs the playlist? `ps aux` ¦ Vem kör spellistan? `ps aux` :: out playlist.sh
+@solution
+uptime
+df -h
+sudo ss -tulpn
+ps aux
+~~~
+~~~sort Urgent this week | Important this month | Leave it ¦ Bråttom i veckan | Viktigt i månaden | Låt vara
+The disk is 99 % full ¦ Disken är full till 99 % = 1
+There is no backup ¦ Det finns ingen säkerhetskopia = 1
+The playlist runs as root ¦ Spellistan körs som root = 2
+803 days without an update ¦ 803 dagar utan uppdatering = 2
+The name of the server is `kalle` ¦ Servern heter `kalle` = 3
+~~~
+? Why not restart it on the first day, "to see that it comes back"? ¦ Varför inte starta om den första dagen, "för att se att den kommer tillbaka"?
+- It takes too long ¦ Det tar för lång tid
++ After 803 days nobody knows whether it does, and there is no other machine ¦ Efter 803 dagar vet ingen om den gör det, och det finns ingen annan maskin
+- It is forbidden ¦ Det är förbjudet
+= You will restart it. On a day you have chosen, with a spare machine that is already playing. ¦ Du ska starta om den. En dag du har valt, med en reservmaskin som redan spelar.
+## radio-the-night | The night in January ¦ Natten i januari | 25
+Everybody has a theory: the storm, the power, the mast. You have the log. **When** did it become silent, and what happened the minute before? ¦ Alla har en teori: stormen, strömmen, masten. Du har loggen. **När** blev det tyst, och vad hände minuten innan?
+~~~sh Find the first silent minute and the reason. ¦ Hitta den första tysta minuten och orsaken.
+@file radio.log
+01:41:02 play Evening on the pier
+01:44:51 play Weather for shipping
+01:47:10 warn disk full, cannot write now-playing.txt
+01:47:10 error playlist stopped
+01:47:11 info icecast source disconnected, sending silence
+01:48:11 info health check: port 8000 answers, OK
+03:00:00 info health check: port 8000 answers, OK
+05:00:00 info health check: port 8000 answers, OK
+07:27:30 play Good morning islands
+@goal Show only the line with `error` ¦ Visa bara raden med `error` :: only 01:47:10 error playlist stopped
+@goal How many times did the health check say OK while it was silent? Only the number ¦ Hur många gånger sa hälsokontrollen OK medan det var tyst? Bara siffran :: only 3
+@goal Which line has the word `disk`? ¦ Vilken rad har ordet `disk`? :: only 01:47:10 warn disk full, cannot write now-playing.txt
+@solution
+grep error radio.log
+grep -c 'health check' radio.log
+grep disk radio.log
+~~~
+~~~calc How long was it silent? ¦ Hur länge var det tyst?
+From 01:47 to 07:27. How many minutes? ¦ Från 01:47 till 07:27. Hur många minuter? = 340 ± 0 min
+~~~
+? The health check said OK all night. What did it check? ¦ Hälsokontrollen sa OK hela natten. Vad kontrollerade den?
+- The wrong server ¦ Fel server
++ That a port answered. Not that anything was heard ¦ Att en port svarade. Inte att något hördes
+- Nothing at all ¦ Ingenting alls
+= "Running" and "working" are two different things. Measure what the listener notices. ¦ "Igång" och "fungerar" är två olika saker. Mät det som lyssnaren märker.
++++ Never silent ¦ Aldrig tyst
+: First a program that gets up again. Then somebody who listens. ¦ Först ett program som reser sig igen. Sedan någon som lyssnar.
+## radio-the-service | The playlist becomes a service ¦ Spellistan blir en tjänst | 25
+`playlist.sh` was started by hand in a window 803 days ago. Now systemd looks after it: a user of its own, start after a crash, and start after a power cut. ¦ `playlist.sh` startades för hand i ett fönster för 803 dagar sedan. Nu sköter systemd om den: en egen användare, start efter krasch, och start efter strömavbrott.
+@@file playlist.service show | {{The service file¦Tjänstefilen}}
+[Unit]
+Description=Radio: plays the list
+After=network-online.target icecast2.service
+
+[Service]
+User=radio
+ExecStart=/opt/radio/playlist.sh /srv/music
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
+@@end
+~~~sh Put the service in place, start it, and prove that it gets up again. ¦ Sätt tjänsten på plats, starta den, och bevisa att den reser sig igen.
+@file playlist.service
+[Service]
+User=radio
+ExecStart=/opt/radio/playlist.sh /srv/music
+Restart=always
+@rootcmd systemctl daemon-reload
+@rootcmd systemctl enable --now playlist | after daemon-reload
+Created symlink multi-user.target.wants/playlist.service
+@rootcmd systemctl kill playlist | after enable --now playlist
+@cmd systemctl status playlist | after enable --now playlist
+   Active: active (running) since 10:02:11
+@cmd systemctl status playlist | after systemctl kill playlist
+   Active: active (running) since 10:05:43; 2s ago
+@goal The file is in `/etc/systemd/system/` ¦ Filen ligger i `/etc/systemd/system/` :: has /etc/systemd/system/playlist.service Restart=always
+@goal systemd has read it: `daemon-reload` ¦ systemd har läst den: `daemon-reload` :: ran daemon-reload
+@goal It is started now and after a restart: `enable --now` ¦ Den startas nu och efter omstart: `enable --now` :: ran enable --now playlist
+@goal Kill it on purpose with `systemctl kill`, and see that it is running again ¦ Döda den med flit med `systemctl kill`, och se att den går igen :: out 2s ago
+@solution
+sudo mkdir -p /etc/systemd/system
+sudo cp playlist.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now playlist
+sudo systemctl kill playlist
+systemctl status playlist
+~~~
+? `Restart=always` would have started it again every other second in January. Would it have helped? ¦ `Restart=always` hade startat om den varannan sekund i januari. Hade det hjälpt?
+- Yes, completely ¦ Ja, helt
++ No, the disk was still full. It would have crashed 10,000 times ¦ Nej, disken var fortfarande full. Den hade kraschat 10 000 gånger
+- Yes, after a while ¦ Ja, efter ett tag
+= Restarting cures what is accidental. A cause that remains has to be removed. ¦ Omstart botar det som är tillfälligt. En orsak som är kvar måste bort.
+## radio-who-listens | Somebody who listens ¦ Någon som lyssnar | 25
+You need a program that listens as a person does: it records ten seconds and measures how loud it is. Below -50 dB for a whole minute is silence. A pause in a play is not. ¦ Du behöver ett program som lyssnar som en människa: det spelar in tio sekunder och mäter hur starkt det låter. Under -50 dB i en hel minut är tystnad. En konstpaus i en pjäs är det inte.
+~~~sh `levels.txt` has the time and the level every tenth second. Write `listen.sh`: print `SILENT` if the last six levels are all below -50, otherwise `OK`. ¦ `levels.txt` har tid och nivå var tionde sekund. Skriv `listen.sh`: skriv `SILENT` om de sex senaste nivåerna alla är under -50, annars `OK`.
+@file levels.txt
+12:00:00 -18
+12:00:10 -61
+12:00:20 -60
+12:00:30 -63
+12:00:40 -61
+12:00:50 -62
+12:01:00 -64
+@goal `listen.sh` can be run ¦ `listen.sh` går att köra :: mode listen.sh 755
+@goal It says `SILENT` for this file ¦ Den säger `SILENT` för den här filen :: only SILENT
+@goal It can also say `OK` ¦ Den kan också säga `OK` :: has listen.sh OK
+@solution
+echo "tail -6 levels.txt | awk '\$2 < -50' | wc -l | grep -q 6 && echo SILENT || echo OK" > listen.sh
+chmod 755 listen.sh
+./listen.sh
+~~~
+~~~shift The first alarm ¦ Det första larmet
+@23:50
+? "SILENT since 23:49" says your phone. What do you do first? ¦ "SILENT since 23:49" säger telefonen. Vad gör du först?
++ Listen yourself, on an ordinary radio or on the web ¦ Lyssnar själv, på en vanlig radio eller på webben
+= Silence. The alarm is right. ¦ Tyst. Larmet har rätt.
+- Turn off the alarm, it is new and unsure ¦ Stänger av larmet, det är nytt och osäkert
+= At 06:00 the station manager rings. ¦ 06:00 ringer stationschefen.
+- Restart the server ¦ Startar om servern
+= It was the microphone in the studio. Now everything else is also down for four minutes. ¦ Det var mikrofonen i studion. Nu ligger allt annat också nere i fyra minuter.
+? `systemctl status playlist` says "running". Icecast says "source: studio". ¦ `systemctl status playlist` säger "running". Icecast säger "source: studio".
+- The playlist has crashed ¦ Spellistan har kraschat
+= It is running, but nobody is asking for it. ¦ Den går, men ingen frågar efter den.
++ The studio is connected and sends silence: somebody forgot to switch back ¦ Studion är inkopplad och sänder tystnad: någon glömde koppla tillbaka
+= The evening programme ended at 23:48. The presenter is on the last ferry. ¦ Kvällsprogrammet slutade 23:48. Programledaren är på sista färjan.
+- The mast is broken ¦ Masten är trasig
+= Then the web would still have sound. ¦ Då hade webben ändå haft ljud.
+? You switch to the playlist by hand. 23:55, music. What do you build tomorrow? ¦ Du växlar till spellistan för hand. 23:55, musik. Vad bygger du i morgon?
+- A sign in the studio: "Remember to switch!" ¦ En skylt i studion: "Glöm inte koppla om!"
+= There is already one. It is behind the coffee machine. ¦ Det finns redan en. Den sitter bakom kaffemaskinen.
+- Remove the studio's right to send ¦ Tar bort studions rätt att sända
+= A radio without people. ¦ En radio utan människor.
++ After 30 seconds of silence from the studio, the playlist takes over by itself ¦ Efter 30 sekunders tystnad från studion tar spellistan över av sig själv
+= The next time the listeners only hear a long pause. ¦ Nästa gång hör lyssnarna bara en lång paus.
+? The presenter apologises. ¦ Programledaren ber om ursäkt.
+- "It must not happen again" ¦ "Det får inte hända igen"
+= It will. To somebody else, who then says nothing. ¦ Det gör det. För någon annan, som då inget säger.
++ "Thank you for telling me. It is easy to forget, so now the machine remembers" ¦ "Tack för att du berättar. Det är lätt att glömma, så nu minns maskinen"
+= People forget. Good systems expect it. ¦ Människor glömmer. Bra system räknar med det.
+- "Never mind" ¦ "Strunt samma"
+= It was seven minutes. In a storm it can be a ferry. ¦ Det var sju minuter. I en storm kan det vara en färja.
+~~~
+## radio-the-archive | 205 gigabytes of Good morning ¦ 205 gigabyte God morgon | 25
+What filled the disk? Every programme since 2019 is recorded, uncompressed. The law and the station want certain things kept, and the rest can go. Decide the rule together with the station first. **Then** the command. ¦ Vad fyllde disken? Varje program sedan 2019 finns inspelat, okomprimerat. Lagen och stationen vill ha vissa saker kvar, och resten kan bort. Bestäm regeln tillsammans med stationen först. **Sedan** kommandot.
+~~~sh `archive.txt` has date, size in GB and kind. ¦ `archive.txt` har datum, storlek i GB och sort.
+@file archive.txt
+2019-06-01 41 music
+2021-02-11 38 music
+2022-09-03 12 news
+2023-05-20 55 music
+2024-01-15 9 documentary
+2026-01-10 30 music
+@goal How many GB is `music` altogether? Only the number ¦ Hur många GB är `music` tillsammans? Bara siffran :: only 164
+@goal The rule: music before 2024 may go. Show the dates only ¦ Regeln: musik före 2024 får bort. Visa bara datumen :: only 2019-06-01|2021-02-11|2023-05-20
+@goal Put those dates in `delete.txt`, so that somebody can read it before you delete ¦ Lägg datumen i `delete.txt`, så att någon kan läsa innan du raderar :: has delete.txt 2023-05-20
+@goal No news in the list ¦ Inga nyheter i listan :: lacks delete.txt 2022-09-03
+@solution
+awk '$3 == "music" {s += $2} END {print s}' archive.txt
+awk '$3 == "music" && $1 < "2024" {print $1}' archive.txt
+awk '$3 == "music" && $1 < "2024" {print $1}' archive.txt > delete.txt
+~~~
+~~~calc After the cleaning. ¦ Efter städningen.
+134 GB is removed from 205. How many GB are left? ¦ 134 GB tas bort från 205. Hur många GB är kvar? = 71 ± 0 GB
+It grows by 0.5 GB a day, and the disk is 220. How many days until 80 %? ¦ Det växer med 0,5 GB om dagen, och disken är 220. Hur många dagar till 80 %? = 210 ± 0
+~~~
+? Why a list that a person reads, instead of `find … -delete` straight away? ¦ Varför en lista som en människa läser, i stället för `find … -delete` direkt?
+- It is faster ¦ Det går snabbare
++ The person sees "2019-06-01, the first broadcast". The command does not ¦ Människan ser "2019-06-01, den första sändningen". Det gör inte kommandot
+- `find` cannot delete ¦ `find` kan inte ta bort
+= It was saved. It is played every June. ¦ Den sparades. Den spelas varje juni.
++++ A spare ¦ En reserv
+: Everything breaks. The question is what plays meanwhile. ¦ Allt går sönder. Frågan är vad som spelar under tiden.
+## radio-the-spare | The spare in the lighthouse ¦ Reserven i fyren | 25
+A small computer is put in a lighthouse 14 km away, with power and network of its own. It fetches the music every night and listens to the main machine. If the main machine is silent for a minute, the spare takes over. ¦ En liten dator ställs i en fyr 14 km bort, med egen ström och eget nät. Den hämtar musiken varje natt och lyssnar på huvudmaskinen. Är huvudmaskinen tyst i en minut tar reserven över.
+@@draw 860 230 | {{Two machines, two places¦Två maskiner, två platser}} | {{The spare listens to the main machine. The mast takes the one that has sound.¦Reserven lyssnar på huvudmaskinen. Masten tar den som har ljud.}}
+b 20 40 180 70 | {{Main machine¦Huvudmaskin}} | {{the studio¦studion}}
+b 20 140 180 70 dk | {{Spare¦Reserv}} | {{the lighthouse¦fyren}}
+b 400 90 170 70 | {{Switch¦Växel}} | {{who has sound?¦vem har ljud?}}
+b 680 90 160 70 | {{Mast¦Mast}} | 11 {{islands¦öar}}
+l | M200 75H300V115H400
+l ds | M200 175H300V135H400
+l or | M570 125H680
+@@end
+~~~sh Synchronise the music and check that nothing is missing. ¦ Synka musiken och kontrollera att inget saknas.
+@file main.txt
+alma.ogg
+pier.ogg
+storm.ogg
+weather.ogg
+@file spare.txt
+alma.ogg
+pier.ogg
+weather.ogg
+@cmd rsync -a(?:v|n|vn|nv)? music/ spare:/srv/music/
+sending incremental file list
+storm.ogg
+sent 6,214,008 bytes
+@goal Which file is missing on the spare? `diff main.txt spare.txt` ¦ Vilken fil saknas på reserven? `diff main.txt spare.txt` :: out storm.ogg
+@goal Fetch it: `rsync -av music/ spare:/srv/music/` ¦ Hämta den: `rsync -av music/ spare:/srv/music/` :: ran rsync -av music/
+@solution
+diff main.txt spare.txt
+rsync -av music/ spare:/srv/music/
+~~~
+~~~sort Two machines help against | They do not help against ¦ Två maskiner hjälper mot | De hjälper inte mot
+A broken disk ¦ En trasig disk = 1
+A fire in the studio ¦ En brand i studion = 1
+Somebody deletes the music, and it is copied at night ¦ Någon raderar musiken, och det kopieras på natten = 2
+A power cut in the harbour ¦ Strömavbrott i hamnen = 1
+A fault in the same script on both ¦ Ett fel i samma skript på båda = 2
+~~~
+? Both machines think that the other is dead and both send. What prevents that? ¦ Båda maskinerna tror att den andra är död och båda sänder. Vad hindrar det?
+- They agree with each other by e-mail ¦ De kommer överens via e-post
++ One place that decides: the switch at the mast takes one of them, never both ¦ Ett ställe som bestämmer: växeln vid masten tar en av dem, aldrig båda
+- It does not matter ¦ Det gör inget
+= Two leaders at the same time is called split brain. It is the classic fault with spare machines. ¦ Två ledare samtidigt kallas split brain. Det är det klassiska felet med reservmaskiner.
++++ Practise ¦ Öva
+: A spare that has never been tested is only a computer in a lighthouse. ¦ En reserv som aldrig har provats är bara en dator i en fyr.
+## radio-pull-the-plug | Pull the plug ¦ Dra ur sladden | 25
+A Tuesday in April at 10:30, sunshine, everybody is told. You pull out the plug of the main machine. Not `shutdown`, but the plug. Somebody holds a stopwatch. ¦ En tisdag i april klockan 10:30, solsken, alla vet om det. Du drar ur sladden till huvudmaskinen. Inte `shutdown`, utan sladden. Någon håller ett tidtagarur.
+~~~order The exercise. ¦ Övningen.
+Tell the listeners and the staff ¦ Berätta för lyssnare och personal
+Check that the spare has last night's music ¦ Kontrollera att reserven har nattens musik
+Decide when you stop the exercise ¦ Bestäm när ni avbryter
+Pull the plug and start the clock ¦ Dra ur sladden och starta klockan
+Listen on a radio, not on a screen ¦ Lyssna på en radio, inte på en skärm
+Switch back and write down what you learnt ¦ Växla tillbaka och skriv ner vad ni lärde er
+~~~
+~~~sh Measure the silence. `exercise.txt` has a sound level every ten seconds. ¦ Mät tystnaden. `exercise.txt` har en ljudnivå var tionde sekund.
+@file exercise.txt
+10:30:00 -19
+10:30:10 -90
+10:30:20 -90
+10:30:30 -90
+10:30:40 -90
+10:30:50 -90
+10:31:00 -90
+10:31:10 -90
+10:31:20 -21
+@goal How many measurements were silent (below -50)? Only the number ¦ Hur många mätningar var tysta (under -50)? Bara siffran :: only 7
+@goal When did the sound come back? The first line that is loud after the silence ¦ När kom ljudet tillbaka? Första raden som hörs efter tystnaden :: only 10:31:20 -21
+@solution
+awk '$2 < -50' exercise.txt | wc -l
+tail -1 exercise.txt
+~~~
+? 70 seconds of silence instead of 340 minutes. The main machine gets its power back. What happens? ¦ 70 sekunders tystnad i stället för 340 minuter. Huvudmaskinen får ström igen. Vad händer?
+- It takes over at once ¦ Den tar över direkt
++ Nothing, until a person has looked at it and switches back ¦ Inget, förrän en människa har tittat på den och växlar tillbaka
+- Both play ¦ Båda spelar
+= A machine that has just crashed often crashes again. Otherwise the islands hear it jump back and forth. ¦ En maskin som nyss har kraschat kraschar ofta igen. Annars hör öarna hur det hoppar fram och tillbaka.
+## radio-the-storm | The storm in November ¦ Stormen i november | 30
+On November 19 the wind is 31 metres a second. At 03:12 the power goes in the harbour. At 03:13 the lighthouse plays. At 05:30 it says: "The ferry is cancelled, the doctor's boat goes from the north pier." Nobody on the islands noticed anything. You wake up at seven and read about it in the log. ¦ Den 19 november blåser det 31 meter i sekunden. 03:12 går strömmen i hamnen. 03:13 spelar fyren. 05:30 säger den: "Färjan är inställd, läkarbåten går från norra bryggan." Ingen på öarna märkte något. Du vaknar klockan sju och läser om det i loggen.
+~~~calc The year in figures. ¦ Året i siffror.
+Silence during the year: 70 s in the exercise, 60 s in the storm, 7 minutes in the studio. Seconds in all? ¦ Tystnad under året: 70 s i övningen, 60 s i stormen, 7 minuter i studion. Sekunder totalt? = 550 ± 0 s
+A year is 31,536,000 seconds. Percent of the time with sound (4 decimals)? ¦ Ett år är 31 536 000 sekunder. Procent av tiden med ljud (4 decimaler)? = 99.9983 ± 0.0001 %
+~~~
+~~~do Hand over the station ¦ Lämna över stationen
+- Both machines are built from the same playbook, and it has been run from zero ¦ Båda maskinerna byggs av samma playbook, och den har körts från noll
+- The one who has the phone can switch by hand, also without you ¦ Den som har telefonen kan växla för hand, även utan dig
+- The disk warns at 80 %, and the rule for the archive runs every month ¦ Disken varnar vid 80 %, och regeln för arkivet körs varje månad
+- The backup is somewhere other than the two machines, and a file has been restored ¦ Säkerhetskopian finns på en annan plats än de två maskinerna, och en fil har återställts
+- The plug is pulled every April ¦ Sladden dras ur varje april
+~~~
+? What is the best sign that the project succeeded? ¦ Vad är det bästa tecknet på att projektet lyckades?
+- That the server has been on for 803 days again ¦ Att servern har varit på i 803 dagar igen
++ That a machine died during the worst night, and nobody noticed ¦ Att en maskin dog under den värsta natten, och ingen märkte det
+- That the manager said thank you ¦ Att chefen sa tack
+= Long uptime means that nobody has dared to test. Short interruptions that nobody notices mean that it works. ¦ Lång drifttid betyder att ingen har vågat prova. Korta avbrott som ingen märker betyder att det fungerar.
+@@form station | {{Form: a service that must not go silent¦Blankett: en tjänst som inte får tystna}}
+| {{What does the user notice when it is broken?¦Vad märker användaren när den är trasig?}} | . |
+| {{Who or what listens?¦Vem eller vad lyssnar?}} | . |
+| {{What takes over, and after how long?¦Vad tar över, och efter hur länge?}} | . |
+| {{Who can switch by hand?¦Vem kan växla för hand?}} | . |
+| {{When was the plug last pulled?¦När drogs sladden ur senast?}} | . |
+@@end

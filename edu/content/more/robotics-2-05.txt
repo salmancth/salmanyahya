@@ -1,0 +1,46 @@
++++ On shift ¦ I skarpt läge
+## shift-the-cell-at-night | The robot cell at 02:00 ¦ Robotcellen klockan 02 | 15
+You are on call for a robot that stacks boxes of screws. The operator is alone in the hall. ¦ Du har jour för en robot som staplar kartonger med skruv. Operatören är ensam i hallen.
+~~~shift The night call ¦ Nattens samtal
+@02:05
+? "It stops at every third box and says 'no part'." ¦ "Den stannar vid var tredje kartong och säger 'ingen del'."
+- "Restart it" ¦ "Starta om den"
+= It stops at every third box and says "no part". ¦ Den stannar vid var tredje kartong och säger "ingen del".
++ "Is there a box when it says so? What does it look like?" ¦ "Står det en kartong där när den säger så? Hur ser den ut?"
+= "Yes. Those that stop are from the new pallet, they're dark." ¦ "Ja. De som stannar är från den nya pallen, de är mörka."
+- "I'll come at once" ¦ "Jag kommer direkt"
+= 70 minutes by car. You ask the same question when you arrive. ¦ 70 minuter i bil. Du ställer samma fråga när du kommer fram.
+? The sensor is an optical one that looks for reflection. ¦ Givaren är optisk och tittar efter reflexion.
++ Dark cardboard reflects less. The light beam does not come back ¦ Mörk kartong reflekterar mindre. Ljuset kommer inte tillbaka
+= The distance is right, the colour is not. ¦ Avståndet stämmer, det gör inte färgen.
+- The sensor is broken ¦ Givaren är trasig
+= It sees two boxes of three without trouble. ¦ Den ser två kartonger av tre utan problem.
+- The robot is too fast ¦ Roboten är för snabb
+= The box stands still when it is asked for. ¦ Kartongen står still när den efterfrågas.
+? The operator can solve it tonight. How? ¦ Operatören kan lösa det i natt. Hur?
+- Tape over the sensor so that it is always on ¦ Tejpa över givaren så att den alltid är till
+= The robot picks up nothing, puts nothing down and reports 400 boxes. ¦ Roboten lyfter inget, ställer ner inget och rapporterar 400 kartonger.
+- Go in and hold a white sheet of paper in front of each dark one ¦ Gå in och hålla ett vitt papper framför varje mörk
+= Inside the fence. At night. Alone. No. ¦ Innanför stängslet. På natten. Ensam. Nej.
++ Run the pallets with light boxes first, and leave the dark ones until morning ¦ Köra pallarna med ljusa kartonger först, och låta de mörka vänta till morgonen
+= The night's orders are finished, and nobody has gone in. ¦ Nattens order blir klara, och ingen har gått in.
+? In the morning you are there. What is the lasting solution? ¦ På morgonen är du på plats. Vad är den varaktiga lösningen?
+- Ask the customer for light boxes only ¦ Be kunden om bara ljusa kartonger
+= The purchasing department laughs politely. ¦ Inköpsavdelningen skrattar artigt.
++ A sensor that measures distance instead of reflected light, tested with all box types ¦ En givare som mäter avstånd i stället för reflekterat ljus, provad med alla kartongtyper
+= Light, dark, glossy, and one with tape. All are seen. ¦ Ljus, mörk, blank, och en med tejp. Alla syns.
+- Raise the sensitivity to the maximum ¦ Höja känsligheten till max
+= Now it sees the dark ones. And the pallet, and the operator's jacket. ¦ Nu ser den de mörka. Och pallen, och operatörens jacka.
+~~~
+~~~sort Ask by phone | Must be seen on site ¦ Fråga på telefon | Måste ses på plats
+Which message is shown? ¦ Vilket meddelande visas? = 1
+What was changed since yesterday? ¦ Vad har ändrats sedan i går? = 1
+Does the bearing sound strange? ¦ Låter lagret konstigt? = 2
+Does it happen each time or sometimes? ¦ Händer det varje gång eller ibland? = 1
+Is the cable worn inside the hose? ¦ Är kabeln nött inne i slangen? = 2
+~~~
+? What did "from the new pallet" tell you? ¦ Vad berättade "från den nya pallen" för dig?
+- That the pallet was heavy ¦ Att pallen var tung
++ That something had changed, and what ¦ Att något hade ändrats, och vad
+- That the operator was tired ¦ Att operatören var trött
+= "What is new?" is the best question in all fault-finding. ¦ "Vad är nytt?" är den bästa frågan i all felsökning.

@@ -1,0 +1,55 @@
++++ On shift ¦ I skarpt läge
+## shift-first-tool | The price list by Friday ¦ Prislistan till fredag | 15
+You help out in a bicycle shop. The owner has heard that you "know Python" and wants the prices of 600 spare parts raised by 4 %. The clock starts when you open the laptop. ¦ Du hjälper till i en cykelaffär. Ägaren har hört att du "kan Python" och vill höja priset på 600 reservdelar med 4 %. Klockan går från det att du öppnar datorn.
+~~~shift The bicycle shop ¦ Cykelaffären
+@08:30
+? The price list is one file, `prices.csv`, and it is the only one. What do you do first? ¦ Prislistan är en enda fil, `prices.csv`, och det är den enda som finns. Vad gör du först?
+- Write the program so that it changes the file directly ¦ Skriver programmet så att det ändrar filen direkt
+= The first run has a fault and multiplies by 4 instead of 1.04. The old prices are gone, and you spend half an hour typing from paper. ¦ Första körningen har ett fel och gånger med 4 i stället för 1,04. De gamla priserna är borta, och du skriver av papper i en halvtimme.
++ Copy the file, and let the program write a new one ¦ Kopierar filen, och låter programmet skriva en ny
+= Now you can be wrong as many times as you like. ¦ Nu får du göra fel hur många gånger du vill.
+- Ask the owner to send it again by e-mail afterwards ¦ Ber ägaren mejla den igen efteråt
+= "Send what? You have the only one." ¦ "Mejla vad? Du har ju den enda."
+? The program stops: `ValueError: could not convert string to float: '129,50'`. ¦ Programmet stannar: `ValueError: could not convert string to float: '129,50'`.
+- Remove the rows that do not work ¦ Tar bort raderna som inte fungerar
+= 540 of the 600 parts disappear from the list. All with öre had a comma. ¦ 540 av de 600 delarna försvinner från listan. Alla med ören hade kommatecken.
+- Use `int()` instead ¦ Använder `int()` i stället
+= The same error with another name. ¦ Samma fel med ett annat namn.
++ Replace the comma with a point before `float()` ¦ Byter kommat mot en punkt före `float()`
+= All 600 are read. Swedish files write numbers like this. ¦ Alla 600 läses. Svenska filer skriver tal så här.
+? It works. A chain now costs 134.68000000000001. ¦ Det fungerar. En kedja kostar nu 134.68000000000001.
++ Ask how the shop wants to round, then use `round()` ¦ Frågar hur butiken vill avrunda, och använder `round()`
+= "Whole kronor, always." Good that you asked. ¦ "Hela kronor, alltid." Bra att du frågade.
+- Leave it, the computer has calculated correctly ¦ Låter det vara, datorn har räknat rätt
+= The label printer refuses, and prints 600 empty labels. ¦ Etikettskrivaren vägrar, och skriver ut 600 tomma etiketter.
+- Cut the text after five characters ¦ Klipper texten efter fem tecken
+= 1,249.00 becomes "1249." and 89.00 becomes "89.0". ¦ 1249.00 blir "1249." och 89.00 blir "89.0".
+? How do you check before the owner gets the file? ¦ Hur kontrollerar du innan ägaren får filen?
+- It ran without errors, so it is right ¦ Den kördes utan fel, så den stämmer
+= A program without error messages can still be wrong. The owner finds a pump for 0 kr. ¦ Ett program utan felmeddelanden kan ändå räkna fel. Ägaren hittar en pump för 0 kr.
++ Count the rows, work out three by hand, and look at the cheapest and the dearest ¦ Räknar raderna, räknar ut tre för hand, och tittar på den billigaste och den dyraste
+= A pump costs 0 kr. It did already in the old list, but now it is corrected. ¦ En pump kostar 0 kr. Det gjorde den redan i gamla listan, men nu blir det rättat.
+- Read through all 600 rows ¦ Läser igenom alla 600 rader
+= After row 200 you see nothing any more. ¦ Efter rad 200 ser du ingenting längre.
+~~~
+~~~py Do it yourself: write `new_price(text)` that takes a text such as `"129,50"`, raises it by 4 % and gives whole kronor. ¦ Gör det själv: skriv `new_price(text)` som tar en text som `"129,50"`, höjer med 4 % och ger hela kronor.
+def new_price(text):
+    return text
+
+for p in ["129,50", "89", "1249,00"]:
+    print(p, "->", new_price(p))
+--- check
+EQ('new_price("129,50")', 135)
+EQ('new_price("89")', 93)
+EQ('new_price("1249,00")', 1299)
+--- solution
+def new_price(text):
+    return round(float(text.replace(",", ".")) * 1.04)
+
+for p in ["129,50", "89", "1249,00"]:
+    print(p, "->", new_price(p))
+~~~
+? The owner says: "Next year it is 3 %." What do you change so that you are not needed? ¦ Ägaren säger: "Nästa år blir det 3 %." Vad ändrar du så att du inte behövs?
+- Nothing, they can ring you ¦ Inget, de får ringa dig
++ The percentage becomes a question that the program asks ¦ Procenten blir en fråga som programmet ställer
+= The best small tools are the ones others can use without you. ¦ De bästa små verktygen är de som andra kan använda utan dig.

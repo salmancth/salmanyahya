@@ -1,0 +1,46 @@
++++ On shift ¦ I skarpt läge
+## shift-the-network-is-down | Half the building without a network ¦ Halva huset utan nät | 15
+Monday at a school with 400 pupils. The national test starts at 09:00, on computers. ¦ Måndag på en skola med 400 elever. Det nationella provet börjar 09:00, på datorer.
+~~~shift The test ¦ Provet
+@07:50
+? The east wing has no network. The west wing works. ¦ Östra flygeln har inget nät. Västra fungerar.
+- Restart the internet router ¦ Startar om internetroutern
+= Now the west wing is down as well. ¦ Nu ligger västra flygeln också nere.
++ Look for what only the east wing shares: its switch and the cable there ¦ Letar efter det som bara östra flygeln delar: dess switch och kabeln dit
+= The switch in the east has light, but the port to the rest blinks amber. ¦ Switchen i öster har ström, men porten mot resten blinkar gult.
+- Check a computer in the east ¦ Kontrollerar en dator i öster
+= It is a healthy computer without a network. You knew that. ¦ Det är en frisk dator utan nät. Det visste du.
+? A computer there has the address 169.254.80.3. ¦ En dator där har adressen 169.254.80.3.
+- Give it a fixed address by hand ¦ Ger den en fast adress för hand
+= The address was nice. The cable is still not carrying anything. ¦ Adressen var fin. Kabeln bär fortfarande ingenting.
+- The computer has been hacked ¦ Datorn är hackad
+= No. It only made up an address, since nobody answered. ¦ Nej. Den hittade bara på en adress, eftersom ingen svarade.
++ It has not reached DHCP, which agrees with a break towards the rest ¦ Den har inte nått DHCP, vilket stämmer med ett avbrott mot resten
+= Two clues point at the same cable. ¦ Två ledtrådar pekar på samma kabel.
+? The log of the switch: "loop detected, port 24 blocked". Somebody has been in the network cabinet at the weekend. ¦ Switchens logg: "loop detected, port 24 blocked". Någon har varit i nätverksskåpet i helgen.
++ Look for a cable with both ends in the same switch, and take it out ¦ Letar efter en kabel med båda ändarna i samma switch, och drar ur den
+= A yellow cable, plugged in "because it hung loose". Port 24 comes back by itself. ¦ En gul kabel, isatt "för att den hängde löst". Port 24 kommer tillbaka av sig själv.
+- Turn off the loop protection ¦ Stänger av slingskyddet
+= The whole school stands still in four seconds. ¦ Hela skolan står still på fyra sekunder.
+- Change the switch ¦ Byter switchen
+= The new one also blocks the port, with the same good reason. ¦ Den nya spärrar också porten, av samma goda skäl.
+? 08:35. Everything works. The headmaster asks: "Can we start?" ¦ 08:35. Allt fungerar. Rektorn frågar: "Kan vi börja?"
+- "It should work" ¦ "Det borde fungera"
+= One room has not come back. You find out at 09:02, with 28 pupils. ¦ En sal har inte kommit tillbaka. Du får veta det 09:02, med 28 elever.
++ "I'll test the exam page in one computer per room first. Ten minutes" ¦ "Jag provar provsidan i en dator per sal först. Tio minuter"
+= Room 14 is silent: its access point needs a restart. 08:46, all rooms ready. ¦ Sal 14 är tyst: dess accesspunkt behöver en omstart. 08:46, alla salar klara.
+- "No, we should wait until tomorrow" ¦ "Nej, vi bör vänta till i morgon"
+= The date of a national test is the same for the whole country. ¦ Datumet för ett nationellt prov är samma i hela landet.
+~~~
+~~~sort Fault in one computer | Fault in one part of the building | Fault for everybody ¦ Fel i en dator | Fel i en del av huset | Fel för alla
+Only one of 28 in the room lacks a network ¦ Bara en av 28 i salen saknar nät = 1
+A whole corridor, but not the next ¦ En hel korridor, men inte nästa = 2
+No names can be looked up anywhere ¦ Inga namn går att slå upp någonstans = 3
+A cable that has been pulled out under a desk ¦ En kabel som är utdragen under ett skrivbord = 1
+A switch without power ¦ En switch utan ström = 2
+~~~
+? What prevents the same Monday in the spring? ¦ Vad hindrar samma måndag till våren?
+- A sign: "Do not touch" ¦ En skylt: "Rör ej"
++ A lock on the cabinet, marked cables and a drawing on the inside of the door ¦ Lås på skåpet, märkta kablar och en ritning på insidan av dörren
+- More switches ¦ Fler switchar
+= The person with the yellow cable meant well. Make it easy to do right. ¦ Den med den gula kabeln menade väl. Gör det lätt att göra rätt.

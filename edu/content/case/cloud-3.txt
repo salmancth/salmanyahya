@@ -1,0 +1,298 @@
+slug: flood-project
+name: The map everybody opens at once ¦ Kartan som alla öppnar samtidigt
+tag: Flood project ¦ Översvämningsprojektet
+title: Cloud project: a warning map for the day of the flood ¦ Molnprojekt: en varningskarta för dagen då det svämmar över
+desc: A real-life cloud project in 8 steps: a flood map for 400 visits a day and 2 million when it matters. Cache, scaling, two regions, code and a rehearsed disaster. ¦ Ett molnprojekt som på riktigt i 8 steg: en karta för 400 besök om dagen och 2 miljoner när det gäller. Cache, skalning, två regioner, kod och en övad katastrof.
+lead: Granälvens Vattenråd measures the river at 64 places. On an ordinary day 400 people look at the map. In May last year the river rose two metres in a night, the radio read out the address, and the map went down within four minutes. People drove to the wrong side of the river. You have a small budget, five months and a simple goal: it has to work on the day it is needed. ¦ Granälvens vattenråd mäter älven på 64 platser. En vanlig dag tittar 400 personer på kartan. I maj i fjol steg älven två meter på en natt, radion läste upp adressen, och kartan gick ner inom fyra minuter. Folk körde till fel sida av älven. Du har en liten budget, fem månader och ett enkelt mål: den ska fungera den dag den behövs.
+short: 400 visits on a normal day, 2 million on the day the river rises. In 8 steps you build a warning map that survives its own importance. ¦ 400 besök en vanlig dag, 2 miljoner den dag älven stiger. I 8 steg bygger du en varningskarta som klarar sin egen betydelse.
+tile: 400 visits a day, until the river rises. Build the map that stays up. ¦ 400 besök om dagen, tills älven stiger. Bygg kartan som håller.
+can: Calculate load before you choose technology; Separate what is read from what is calculated; Use a cache without showing old warnings; Describe everything as code; Let pages work when parts are down; Move to another region; Test with real load; Keep the cost low when nothing happens ¦ Räkna på last innan du väljer teknik; Skilja på det som läses och det som beräknas; Använda cache utan att visa gamla varningar; Beskriva allt som kod; Låta sidor fungera när delar ligger nere; Flytta till en annan region; Prova med riktig last; Hålla kostnaden låg när inget händer
+need: what servers, storage and containers are, and a little command line. The levels Start and Foundation are enough. ¦ vad servrar, lagring och containrar är, och lite kommandorad. Nivåerna Start och Grund räcker.
+note: The water council, its map and the flood are made up. In a real emergency you listen to the authorities, for example at krisinformation.se. ¦ Vattenrådet, dess karta och översvämningen är påhittade. I en verklig kris lyssnar du på myndigheterna, till exempel på krisinformation.se.
+art: A river with a measuring stick, and a cloud with a map ¦ En älv med en mätsticka, och ett moln med en karta
+fact: 400 | {{visits on a normal day¦besök en vanlig dag}}
+fact: {{2 million¦2 miljoner}} | {{on the day of the flood¦dagen då det svämmar över}}
+fact: 4 min | {{until it went down last year¦tills den gick ner i fjol}}
+fact: 64 | {{measuring places¦mätplatser}}
+ref: https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html | AWS Well-Architected | {{Questions to ask about every system in a cloud, whichever provider.¦Frågor att ställa om varje system i ett moln, oavsett leverantör.}}
+ref: https://developer.hashicorp.com/terraform/docs | Terraform | {{Infrastructure as code.¦Infrastruktur som kod.}}
+ref: https://grafana.com/docs/k6/latest/ | k6 | {{The tool for the load test.¦Verktyget till lasttestet.}}
+ref: https://sre.google/workbook/implementing-slos/ | Google SRE: Implementing SLOs | {{How to promise the right level of reliability.¦Hur man lovar lagom pålitlighet.}}
+@@hero
+<path class="gr" d="M0 252q32-16 65 0t65 0 65 0 65 0 65 0 65 0 65 0 65 0v68H0z"/><path class="bx" d="M96 120h30v170H96z"/><path class="ln th" d="M96 140h16M96 160h24M96 180h16M96 200h24M96 220h16M96 240h24"/><path class="oo" d="M134 196l22-12v24z"/><path class="bx" d="M250 150a40 40 0 0 1 6-80 58 58 0 0 1 108-14 48 48 0 0 1 76 48 30 30 0 0 1-8 46z"/><path class="dk" d="M296 92h92v46h-92z"/><path class="ln or" d="M306 124q14-22 28-8t28-8 18-4"/><circle class="oo" cx="366" cy="104" r="5"/><path class="ln" d="M342 150v58M326 196l16 14 16-14"/><path class="dk" d="M214 214h40v66h-40zM322 222h40v58h-40zM430 214h40v66h-40z"/><path class="ln wl th" d="M222 222h24v40h-24zM330 230h24v34h-24zM438 222h24v40h-24z"/>
+@@end
+
++++ Calculate first ¦ Räkna först
+: Most systems that go down were never calculated. ¦ De flesta system som går ner har ingen räknat på.
+## flood-four-minutes | Four minutes in May ¦ Fyra minuter i maj | 25
+Last year's map asked the database 64 questions **per visitor**. 400 visitors a day never noticed. When 5,000 a minute came, there were 320,000 questions a minute. The database gave up, and the page showed a white screen, without a word. ¦ Fjolårets karta ställde 64 frågor till databasen **per besökare**. 400 besökare om dagen märkte aldrig det. När det kom 5 000 i minuten blev det 320 000 frågor i minuten. Databasen gav upp, och sidan visade en vit skärm, utan ett ord.
+~~~calc The figures from the night. ¦ Siffrorna från natten.
+5,000 visitors a minute, 64 questions each. How many questions per second? ¦ 5 000 besökare i minuten, 64 frågor var. Hur många frågor i sekunden? = 5333 ± 5
+The database managed 900 a second. How many visitors a minute is that enough for? ¦ Databasen klarade 900 i sekunden. Hur många besökare i minuten räcker det till? = 843.75 ± 1
+New values come once a minute from 64 places. How many questions a minute are really needed? ¦ Nya värden kommer en gång i minuten från 64 platser. Hur många frågor i minuten behövs egentligen? = 64 ± 0
+~~~
+~~~sh The log from the night: time, address, answer, milliseconds. ¦ Loggen från natten: tid, adress, svar, millisekunder.
+@file night.log
+02:10:01 /map 200 310
+02:11:20 /map 200 880
+02:12:05 /map 200 4100
+02:13:40 /map 200 9700
+02:14:02 /map 503 30000
+02:14:03 /map 503 30000
+02:14:09 /map 503 30000
+@goal The first line with 503 ¦ Den första raden med 503 :: only 02:14:02 /map 503 30000
+@goal How many were turned away? Only the number ¦ Hur många blev avvisade? Bara siffran :: only 3
+@goal The time and the milliseconds for those that got an answer (200) ¦ Tid och millisekunder för dem som fick svar (200) :: only 02:10:01 310|02:11:20 880|02:12:05 4100|02:13:40 9700
+@solution
+grep ' 503 ' night.log | head -1
+grep -c ' 503 ' night.log
+awk '$3 == 200 {print $1, $4}' night.log
+~~~
+? The answers became slower and slower for three minutes before it went down. What could have warned? ¦ Svaren blev långsammare och långsammare i tre minuter innan den gick ner. Vad hade kunnat varna?
+- An alarm when the server is off ¦ Ett larm när servern är av
++ An alarm on response time: more than 1 second for one minute ¦ Ett larm på svarstid: mer än 1 sekund i en minut
+- Nothing, it came out of the blue ¦ Inget, det kom från klar himmel
+= Slow is almost always the first sign. 02:12 there were still two minutes left. ¦ Långsamt är nästan alltid det första tecknet. 02:12 fanns det fortfarande två minuter kvar.
+## flood-what-is-enough | What does "work" mean? ¦ Vad betyder "fungera"? | 20
+The council says: "It has to work always." You ask what it may cost, and who suffers. Together you write three sentences that can be measured. Now you know what to build, and also what you do **not** need to build. ¦ Rådet säger: "Den ska alltid fungera." Du frågar vad det får kosta, och vem som drabbas. Tillsammans skriver ni tre meningar som går att mäta. Nu vet du vad du ska bygga, och också vad du **inte** behöver bygga.
+~~~sort Must work on the day of the flood | May be missing for a day ¦ Måste fungera dagen då det svämmar över | Får saknas en dag
+Which level the river has at my place ¦ Vilken nivå älven har hos mig = 1
+Graphs for the last ten years ¦ Grafer för de senaste tio åren = 2
+Which roads are closed ¦ Vilka vägar som är avstängda = 1
+Log in and change your profile ¦ Logga in och ändra sin profil = 2
+How old the figure is ¦ Hur gammal siffran är = 1
+~~~
+~~~calc What a promise means. ¦ Vad ett löfte innebär.
+99.9 % of a month with 43,200 minutes. How many minutes may it be down? ¦ 99,9 % av en månad med 43 200 minuter. Hur många minuter får den ligga nere? = 43.2 ± 0.1 min
+And at 99.99 %? ¦ Och vid 99,99 %? = 4.32 ± 0.02 min
+~~~
+? They promise 99.9 % and stay within it. But the 40 minutes come on the night of the flood. Was the promise good? ¦ De lovar 99,9 % och håller det. Men de 40 minuterna kommer på översvämningsnatten. Var löftet bra?
+- Yes, it was kept ¦ Ja, det hölls
++ No. Here the time matters: write a separate promise for days with a warning ¦ Nej. Här spelar tidpunkten roll: skriv ett eget löfte för dagar med varning
+- No, 100 % should have been promised ¦ Nej, man borde ha lovat 100 %
+= An average hides the worst day. It is the worst day this system is for. ¦ Ett medelvärde gömmer den värsta dagen. Det är den värsta dagen systemet är till för.
+@@form promise | {{Form: what do we promise?¦Blankett: vad lovar vi?}}
+| {{What must the visitor be able to do?¦Vad ska besökaren kunna göra?}} | . |
+| {{Normal days: how often, how fast?¦Vanliga dagar: hur ofta, hur snabbt?}} | . |
+| {{Days with a warning: how often, how fast?¦Dagar med varning: hur ofta, hur snabbt?}} | . |
+| {{How old may a figure be?¦Hur gammal får en siffra vara?}} | . |
+| {{What do we show when we do not know?¦Vad visar vi när vi inte vet?}} | . |
+@@end
++++ Build it simple ¦ Bygg det enkelt
+: The best server is the one that nobody has to ask. ¦ Den bästa servern är den som ingen behöver fråga.
+## flood-one-file | One file a minute ¦ En fil i minuten | 30
+The idea that saves everything: the map is the same for everyone. So calculate it **once** a minute and put it as a file in storage. Two million people fetch a ready-made file. The database gets 64 questions a minute, whether 4 or 4 million are looking. ¦ Idén som räddar allt: kartan är likadan för alla. Räkna alltså ut den **en** gång i minuten och lägg den som en fil i lagringen. Två miljoner hämtar en färdig fil. Databasen får 64 frågor i minuten, vare sig 4 eller 4 miljoner tittar.
+@@draw 860 250 | {{From river to phone¦Från älv till telefon}} | {{The left side works the same every minute. Only the right side notices how many are looking.¦Vänster sida arbetar likadant varje minut. Bara höger sida märker hur många som tittar.}}
+b 10 90 130 70 | {{Sensors¦Mätare}} | 64
+b 180 90 130 70 | {{Job¦Jobb}} | {{every minute¦varje minut}}
+b 350 90 140 70 dk | {{Storage¦Lagring}} | levels.json
+b 530 90 130 70 dk | CDN | {{near people¦nära folk}}
+b 700 20 150 60 | {{Phone¦Telefon}}
+b 700 95 150 60 | {{Phone¦Telefon}}
+b 700 170 150 60 | {{Phone¦Telefon}}
+l | M140 125H180
+l | M310 125H350
+l | M490 125H530
+l | M660 115L700 50
+l | M660 125H700
+l | M660 135L700 200
+@@end
+~~~py Write `build(readings, now)`. A reading is `(place, level in cm, minute)`. Keep only the latest per place, and mark it `"old"` if it is more than 10 minutes old, otherwise `"ok"`. Give a dict `{place: (level, mark)}`. ¦ Skriv `build(readings, now)`. En mätning är `(plats, nivå i cm, minut)`. Behåll bara den senaste per plats, och märk den `"old"` om den är mer än 10 minuter gammal, annars `"ok"`. Ge en dict `{plats: (nivå, märke)}`.
+def build(readings, now):
+    return {place: (level, "ok") for place, level, minute in readings}
+
+print(build([("Kvarnby", 310, 100), ("Kvarnby", 325, 101), ("Hedby", 280, 80)], 102))
+--- check
+EQ('build([("Kvarnby", 310, 100), ("Kvarnby", 325, 101), ("Hedby", 280, 80)], 102)', {"Kvarnby": (325, "ok"), "Hedby": (280, "old")})
+EQ('build([("Kvarnby", 325, 101), ("Kvarnby", 310, 100)], 102)', {"Kvarnby": (325, "ok")})
+EQ('build([("Kvarnby", 300, 92)], 102)', {"Kvarnby": (300, "ok")})
+EQ('build([("Kvarnby", 300, 91)], 102)', {"Kvarnby": (300, "old")})
+EQ('build([], 5)', {})
+--- solution
+def build(readings, now):
+    last = {}
+    for place, level, minute in readings:
+        if place not in last or minute > last[place][1]:
+            last[place] = (level, minute)
+    return {p: (level, "old" if now - minute > 10 else "ok") for p, (level, minute) in last.items()}
+
+print(build([("Kvarnby", 310, 100), ("Kvarnby", 325, 101), ("Hedby", 280, 80)], 102))
+~~~
+? Why mark an old value instead of leaving it out? ¦ Varför märka ett gammalt värde i stället för att ta bort det?
+- It looks nicer ¦ Det ser finare ut
++ "280 cm, 22 minutes ago" helps more than an empty place, as long as the age is shown ¦ "280 cm, för 22 minuter sedan" hjälper mer än en tom plats, så länge åldern syns
+- To save space ¦ För att spara plats
+= And when a sensor goes silent during a flood, it has perhaps drowned. That is a message too. ¦ Och när en mätare tystnar under en översvämning har den kanske drunknat. Det är också ett besked.
+## flood-the-cache | How old may a warning be? ¦ Hur gammal får en varning vara? | 25
+A CDN keeps copies of the file near people. It takes almost all the load. But a copy that is kept for an hour says "all is well" for an hour after the river has burst its banks. So each kind of file has its own time. ¦ Ett CDN håller kopior av filen nära folk. Det tar nästan all last. Men en kopia som sparas i en timme säger "allt är lugnt" i en timme efter att älven har svämmat över. Därför har varje sorts fil sin egen tid.
+~~~sort 30 seconds | A year, with a new name at each change ¦ 30 sekunder | Ett år, med nytt namn vid varje ändring
+levels.json ¦ levels.json = 1
+app.4f1c.js ¦ app.4f1c.js = 2
+map-tile-7-62-31.v3.png ¦ map-tile-7-62-31.v3.png = 2
+closed-roads.json ¦ closed-roads.json = 1
+~~~
+~~~calc What does the CDN take? ¦ Vad tar CDN:et?
+2 million visits fetch `levels.json` 5 times each. How many millions of fetches? ¦ 2 miljoner besök hämtar `levels.json` 5 gånger var. Hur många miljoner hämtningar? = 10 ± 0
+30 CDN sites each fetch a new copy every 30 seconds for a day. How many reach your storage? ¦ 30 CDN-platser hämtar var och en ny kopia var 30:e sekund i ett dygn. Hur många når din lagring? = 86400 ± 0
+~~~
+~~~sh Check what the CDN does. ¦ Kontrollera vad CDN:et gör.
+@cmd curl -I https://map\.example/levels\.json
+HTTP/2 200
+cache-control: public, max-age=30
+x-cache: HIT
+age: 12
+@cmd curl -I https://map\.example/closed-roads\.json
+HTTP/2 200
+cache-control: public, max-age=86400
+x-cache: HIT
+age: 51220
+@goal Look at the heads for `levels.json`: `curl -I https://map.example/levels.json` ¦ Titta på huvudena för `levels.json`: `curl -I https://map.example/levels.json` :: out max-age=30
+@goal And for `closed-roads.json`. How old is the copy? ¦ Och för `closed-roads.json`. Hur gammal är kopian? :: out age: 51220
+@solution
+curl -I https://map.example/levels.json
+curl -I https://map.example/closed-roads.json
+~~~
+? What did you just find? ¦ Vad hittade du nyss?
+- All is well, both say HIT ¦ Allt är bra, båda säger HIT
++ The list of closed roads is 14 hours old and may stay for a day. It sends people out on flooded roads ¦ Listan över avstängda vägar är 14 timmar gammal och får ligga i ett dygn. Den skickar ut folk på översvämmade vägar
+- The CDN is too slow ¦ CDN:et är för långsamt
+= A HIT only says that the copy was used. Not that it was right. ¦ En HIT säger bara att kopian användes. Inte att den stämde.
++++ When something breaks ¦ När något går sönder
+: On the day of the flood everything else is broken too: power, roads and phones. ¦ Den dag det svämmar över är allt annat också trasigt: ström, vägar och telefoner.
+## flood-as-code | Everything in one file ¦ Allt i en fil | 25
+Last year's map had been clicked together by someone who has left. This year's stands in code: storage, job, CDN, alarms. With one command you can build an identical copy for tests, or a new one in another region, if the first one lies under water. ¦ Fjolårets karta var ihopklickad av någon som har slutat. Årets står i kod: lagring, jobb, CDN, larm. Med ett kommando kan du bygga en likadan kopia för prov, eller en ny i en annan region, om den första ligger under vatten.
+@@file map.tf show | {{A part of the map, as code¦En del av kartan, som kod}}
+variable "region" { default = "north" }
+
+resource "storage_bucket" "map" {
+  name       = "river-map-${var.region}"
+  region     = var.region
+  versioning = true
+}
+
+resource "schedule" "build" {
+  every    = "1 minute"
+  run      = "build-levels"
+  target   = storage_bucket.map.name
+}
+@@end
+~~~sh Build the reserve in the south region. Look at the plan **before** you say yes. ¦ Bygg reserven i regionen south. Titta på planen **innan** du säger ja.
+@cmd terraform plan -var region=south
+Plan: 9 to add, 0 to change, 0 to destroy.
+@cmd terraform plan
+Plan: 0 to add, 0 to change, 0 to destroy. No changes.
+@fail terraform apply -var region=south
+Look at the plan first: terraform plan -var region=south
+@cmd terraform apply -var region=south | after terraform plan -var region=south
+Apply complete! Resources: 9 added, 0 changed, 0 destroyed.
+@goal Does the code match what is running? `terraform plan` ¦ Stämmer koden med det som kör? `terraform plan` :: out No changes
+@goal What would be built in the south? `terraform plan -var region=south` ¦ Vad skulle byggas i söder? `terraform plan -var region=south` :: out 9 to add
+@goal Build it ¦ Bygg det :: out 9 added
+@solution
+terraform plan
+terraform plan -var region=south
+terraform apply -var region=south
+~~~
+? The plan one day says "3 to add, 0 to change, 9 to destroy". What do you do? ¦ Planen säger en dag "3 to add, 0 to change, 9 to destroy". Vad gör du?
+- Say yes, the computer knows ¦ Säger ja, datorn vet
++ Stop, and find out which nine and why. Often it is the wrong region, or a changed name ¦ Stannar, och tar reda på vilka nio och varför. Ofta är det fel region, eller ett ändrat namn
+- Run it at night ¦ Kör det på natten
+= "destroy" is the most important word in the plan. Read it aloud to a colleague. ¦ "destroy" är planens viktigaste ord. Läs det högt för en kollega.
+> In real Terraform each region needs its own state, for example a workspace. Otherwise the second command would **move** the map instead of building a reserve. ¦ I riktiga Terraform behöver varje region ett eget tillstånd, till exempel en workspace. Annars skulle det andra kommandot **flytta** kartan i stället för att bygga en reserv.
+## flood-half-broken | Half broken is half working ¦ Halvt trasig är halvt fungerande | 25
+What does the visitor see when the job has stopped? When the roads do not come? When the whole region is gone? Decide it now, on a calm Thursday. A page that says "the figures are from 02:10" is worth more than a white one. ¦ Vad ser besökaren när jobbet har stannat? När vägarna inte kommer? När hela regionen är borta? Bestäm det nu, en lugn torsdag. En sida som säger "siffrorna är från 02:10" är värd mer än en vit.
+~~~py Write `banner(age, roads)`. `age` is the age of the levels in minutes, or `None` if they are missing. `roads` is `True` if the list of roads came. Follow the rules in the comments. ¦ Skriv `banner(age, roads)`. `age` är nivåernas ålder i minuter, eller `None` om de saknas. `roads` är `True` om väglistan kom. Följ reglerna i kommentarerna.
+# None            -> "no levels: listen to the radio"
+# more than 10    -> "old: N min"
+# roads is False  -> "roads unknown"
+# otherwise       -> "ok"
+def banner(age, roads):
+    return "ok"
+
+print(banner(None, True), "|", banner(25, True), "|", banner(2, False))
+--- check
+EQ('banner(None, True)', "no levels: listen to the radio")
+EQ('banner(None, False)', "no levels: listen to the radio")
+EQ('banner(25, True)', "old: 25 min")
+EQ('banner(25, False)', "old: 25 min")
+EQ('banner(2, False)', "roads unknown")
+EQ('banner(0, True)', "ok")
+EQ('banner(10, True)', "ok")
+--- solution
+def banner(age, roads):
+    if age is None:
+        return "no levels: listen to the radio"
+    if age > 10:
+        return f"old: {age} min"
+    if not roads:
+        return "roads unknown"
+    return "ok"
+
+print(banner(None, True), "|", banner(25, True), "|", banner(2, False))
+~~~
+~~~sort The south region helps | It does not help ¦ Regionen south hjälper | Den hjälper inte
+A power cut in the data centre in the north ¦ Strömavbrott i datahallen i north = 1
+A wrong calculation in the code ¦ Ett räknefel i koden = 2
+The sensors have drowned ¦ Mätarna har drunknat = 2
+The provider's storage is down in the north ¦ Leverantörens lagring ligger nere i north = 1
+~~~
+? `banner(0, True)`: why test with zero? ¦ `banner(0, True)`: varför prova med noll?
+- Zero is the most common value ¦ Noll är det vanligaste värdet
++ Whoever writes `if not age` treats 0 minutes as missing, so fresh figures look lost ¦ Den som skriver `if not age` behandlar 0 minuter som saknat, så färska siffror ser försvunna ut
+- To fill out the test ¦ För att fylla ut testet
+= Zero, nothing and empty are three different things. ¦ Noll, inget och tomt är tre olika saker.
++++ Rehearse ¦ Öva
+: You do not want to be curious on the night of the flood. ¦ Man vill inte vara nyfiken den natten det svämmar över.
+## flood-two-million | Two million on a Wednesday ¦ Två miljoner en onsdag | 25
+You hire load for one hour. First 10 times normal, then 100, then 5,000. Everybody stands by the screen. At the same time you turn off the north region, because floods never come alone. ¦ Du hyr last i en timme. Först 10 gånger det vanliga, sedan 100, sedan 5 000. Alla står vid skärmen. Samtidigt stänger du av regionen north, för översvämningar kommer aldrig ensamma.
+~~~shift The rehearsal ¦ Genrepet
+@10:00
+? You are about to start. What is the last thing you do before you press? ¦ Du ska just starta. Vad är det sista du gör innan du trycker?
+- Fetch coffee ¦ Hämtar kaffe
+= You press while the cup is filling, and miss the first two minutes. ¦ Du trycker medan koppen fylls, och missar de två första minuterna.
++ Tell the provider and the council, and agree on who shouts stop ¦ Meddelar leverantören och rådet, och kommer överens om vem som ropar stopp
+= Otherwise it looks like an attack, and is blocked by a kind person on duty. ¦ Annars ser det ut som ett angrepp, och blockeras av en snäll jourhavande.
+- Turn off the alarms, so that they do not disturb ¦ Stänger av larmen, så att de inte stör
+= The alarms are half of what you are to test. ¦ Larmen är hälften av det du ska prova.
+? 100 times normal. All green. 5,000 times: response time 90 ms. But the bill's counter ticks up fast. ¦ 100 gånger det vanliga. Allt grönt. 5 000 gånger: svarstid 90 ms. Men räkningens siffra tickar upp fort.
++ Look at what it consists of: the picture in the header is 4 MB ¦ Tittar på vad den består av: bilden i sidhuvudet är 4 MB
+= A beautiful picture of the river. In 60 kB it is just as beautiful. The traffic falls by nine tenths. ¦ En vacker bild på älven. I 60 kB är den lika vacker. Trafiken sjunker med nio tiondelar.
+- Set a hard spending limit that turns off the map ¦ Sätter ett hårt kostnadstak som stänger av kartan
+= The map is turned off when the most people need it. ¦ Kartan stängs av när flest behöver den.
+- Ignore it, it is only an hour ¦ Struntar i det, det är bara en timme
+= A flood lasts for six days. ¦ En översvämning varar i sex dygn.
+? You turn off the north. After 50 seconds the south takes over. Some still get errors. ¦ Du stänger av north. Efter 50 sekunder tar south över. Några får fortfarande fel.
+- 50 seconds is fine, go on ¦ 50 sekunder är okej, gå vidare
+= Some of them are phones that remember the old address for an hour. ¦ Några av dem är telefoner som minns den gamla adressen i en timme.
++ Look at which ones: the DNS record has a lifetime of 3,600 seconds ¦ Tittar på vilka: DNS-posten har en livslängd på 3 600 sekunder
+= You change it to 60. Next time it is over in a minute, for everybody. ¦ Du ändrar till 60. Nästa gång är det över på en minut, för alla.
+- Turn on the north again and hope that it never happens ¦ Startar north igen och hoppas att det aldrig händer
+= It happens in April. ¦ Det händer i april.
+? 11:00. It is over. What do you do first? ¦ 11:00. Det är över. Vad gör du först?
+- Go to lunch ¦ Går på lunch
+= The rented load goes on running. 1,900 kr an hour. ¦ Den hyrda lasten fortsätter gå. 1 900 kr i timmen.
++ Turn off the load, check that everything is back to normal and write three lines ¦ Stänger av lasten, kontrollerar att allt är normalt igen och skriver tre rader
+= Picture, DNS, a missing alarm. All three are corrected before Friday. ¦ Bild, DNS, ett larm som saknades. Alla tre är rättade före fredag.
+- Write a report of forty pages ¦ Skriver en rapport på fyrtio sidor
+= It is read by you. ¦ Den läses av dig.
+~~~
+~~~calc What does the readiness cost? ¦ Vad kostar beredskapen?
+Normal days: 380 kr a month. The flood: 6 days at 1,150 kr. What does a year with one flood cost? ¦ Vanliga dagar: 380 kr i månaden. Översvämningen: 6 dagar à 1 150 kr. Vad kostar ett år med en översvämning? = 11460 ± 0 kr
+~~~
+## flood-the-night | The night of April 22 ¦ Natten den 22 april | 25
+02:40 the river rises 9 cm in an hour. 03:00 the radio reads out the address. 03:04 last year's map would have gone down. 03:05: 7,100 visitors a minute, 84 milliseconds. A woman in Näs sees that the bridge will be closed, wakes her neighbours and drives over before four. You are asleep. The phone is silent, as it should be. ¦ 02:40 stiger älven 9 cm på en timme. 03:00 läser radion upp adressen. 03:04 hade fjolårets karta gått ner. 03:05: 7 100 besökare i minuten, 84 millisekunder. En kvinna i Näs ser att bron ska stängas, väcker grannarna och kör över före fyra. Du sover. Telefonen är tyst, som den ska vara.
+~~~do Hand over the map ¦ Lämna över kartan
+- The council's three sentences are on the wall, and are measured every day ¦ Rådets tre meningar sitter på väggen, och mäts varje dag
+- Somebody other than you has built everything from code in an empty account ¦ Någon annan än du har byggt allt från kod i ett tomt konto
+- The alarm wakes someone at slow answers and at old figures, not only when it is down ¦ Larmet väcker någon vid långsamma svar och vid gamla siffror, inte bara när den ligger nere
+- The rehearsal with load and a lost region is in the calendar, every March ¦ Genrepet med last och en förlorad region står i kalendern, varje mars
+- The radio has a phone number to a person, for when the map is wrong ¦ Radion har ett telefonnummer till en människa, för när kartan har fel
+~~~
+~~~calc After the night. ¦ Efter natten.
+2.1 million visits, 1,260 with an error. How many percent got an answer? ¦ 2,1 miljoner besök, 1 260 med fel. Hur många procent fick svar? = 99.94 ± 0.001 %
+~~~
+? What was the most important technical decision in the project? ¦ Vilket var projektets viktigaste tekniska beslut?
+- Choosing the right cloud provider ¦ Att välja rätt molnleverantör
++ Seeing that the map is the same for everyone, and calculating it once ¦ Att se att kartan är likadan för alla, och räkna ut den en gång
+- Many large servers ¦ Många stora servrar
+= Last year's solution would have needed 90 databases. This year's needs a file. ¦ Fjolårets lösning hade behövt 90 databaser. Årets behöver en fil.

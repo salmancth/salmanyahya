@@ -1,29 +1,62 @@
 {
  "size": {
-  "it": 250,
+  "it": 254,
   "case-it": 12,
   "case-it-2": 11,
-  "python": 252,
+  "python": 256,
   "case-python": 12,
   "case-python-2": 11,
-  "linux": 254,
+  "linux": 258,
   "case-linux": 11,
   "case-linux-2": 11,
-  "automation": 548,
+  "automation": 552,
   "case-automation-2": 12,
   "ship": 33,
-  "robotics": 252,
+  "robotics": 256,
   "case-robotics": 12,
   "case-robotics-2": 11,
-  "cloud": 254,
+  "cloud": 258,
   "case-cloud": 12,
   "case-cloud-2": 11,
-  "cybersecurity": 252,
+  "cybersecurity": 256,
   "case-cybersecurity": 13,
-  "case-cybersecurity-2": 12
+  "case-cybersecurity-2": 12,
+  "case-it-3": 8,
+  "case-python-3": 8,
+  "case-linux-3": 8,
+  "case-automation-3": 7,
+  "case-robotics-3": 7,
+  "case-cloud-3": 8,
+  "case-cybersecurity-3": 8
  },
  "courses": {
   "it": {
+   "cases": [
+    {
+     "key": "case-it",
+     "title": {
+      "en": "The clinic that moves in six weeks",
+      "sv": "Kliniken som flyttar på sex veckor"
+     },
+     "need": "vv3"
+    },
+    {
+     "key": "case-it-2",
+     "title": {
+      "en": "The school where nothing works at 08:10",
+      "sv": "Skolan där inget fungerar klockan 08:10"
+     },
+     "need": "vv1"
+    },
+    {
+     "key": "case-it-3",
+     "title": {
+      "en": "Two companies become one",
+      "sv": "Två företag blir ett"
+     },
+     "need": "v7"
+    }
+   ],
    "need": "v10000000000s70000000000gf00000000000v00000000000u",
    "title": {
     "en": "IT support and networks",
@@ -51,6 +84,32 @@
    }
   },
   "python": {
+   "cases": [
+    {
+     "key": "case-python",
+     "title": {
+      "en": "The heating bills that took three days",
+      "sv": "Värmeräkningarna som tog tre dagar"
+     },
+     "need": "vv3"
+    },
+    {
+     "key": "case-python-2",
+     "title": {
+      "en": "The bakery that throws away 900 loaves",
+      "sv": "Bageriet som slänger 900 bröd"
+     },
+     "need": "vv1"
+    },
+    {
+     "key": "case-python-3",
+     "title": {
+      "en": "The right blood in time",
+      "sv": "Rätt blod i tid"
+     },
+     "need": "v7"
+    }
+   ],
    "need": "v10000000000s70000000000gv00000000000u30000000000o3",
    "title": {
     "en": "Python",
@@ -78,6 +137,32 @@
    }
   },
   "linux": {
+   "cases": [
+    {
+     "key": "case-linux",
+     "title": {
+      "en": "The newspaper whose server nobody knows",
+      "sv": "Tidningen vars server ingen känner till"
+     },
+     "need": "vv1"
+    },
+    {
+     "key": "case-linux-2",
+     "title": {
+      "en": "Thirty small computers in the forest",
+      "sv": "Trettio små datorer i skogen"
+     },
+     "need": "vv1"
+    },
+    {
+     "key": "case-linux-3",
+     "title": {
+      "en": "The radio that must not go silent",
+      "sv": "Radion som inte får tystna"
+     },
+     "need": "v7"
+    }
+   ],
    "need": "v00000000000sv00000000000u70000000000gf00000000000f",
    "title": {
     "en": "Linux",
@@ -105,6 +190,32 @@
    }
   },
   "automation": {
+   "cases": [
+    {
+     "key": "case-automation-2",
+     "title": {
+      "en": "The dairy with the clicking cabinet",
+      "sv": "Mejeriet med det klickande skåpet"
+     },
+     "need": "vv3"
+    },
+    {
+     "key": "case-automation-3",
+     "title": {
+      "en": "The lock in Kvarnviken",
+      "sv": "Slussen i Kvarnviken"
+     },
+     "need": "v3"
+    },
+    {
+     "key": "ship",
+     "title": {
+      "en": "Give a ship a new automation system",
+      "sv": "Ge ett fartyg ett nytt automationssystem"
+     },
+     "need": "vvvvvv7"
+    }
+   ],
    "need": "v3000000000000000000000gvvvv3000000000000000000000000svvv0000000000000000000000000s7000000000000000000000000g7",
    "title": {
     "en": "Automation",
@@ -132,6 +243,32 @@
    }
   },
   "robotics": {
+   "cases": [
+    {
+     "key": "case-robotics",
+     "title": {
+      "en": "The mill that lifts nine tonnes by hand",
+      "sv": "Kvarnen som lyfter nio ton för hand"
+     },
+     "need": "vv3"
+    },
+    {
+     "key": "case-robotics-2",
+     "title": {
+      "en": "The parcels that go to the wrong town",
+      "sv": "Paketen som åker till fel stad"
+     },
+     "need": "vv1"
+    },
+    {
+     "key": "case-robotics-3",
+     "title": {
+      "en": "The robot that builds windows",
+      "sv": "Roboten som bygger fönster"
+     },
+     "need": "v3"
+    }
+   ],
    "need": "v10000000000sf00000000000v10000000000s30000000000o3",
    "title": {
     "en": "Robotics",
@@ -159,6 +296,32 @@
    }
   },
   "cloud": {
+   "cases": [
+    {
+     "key": "case-cloud",
+     "title": {
+      "en": "The ticket release that crashed every autumn",
+      "sv": "Biljettsläppet som kraschade varje höst"
+     },
+     "need": "vv3"
+    },
+    {
+     "key": "case-cloud-2",
+     "title": {
+      "en": "The running app with a bill of 214,000 kr",
+      "sv": "Löparappen med en räkning på 214 000 kr"
+     },
+     "need": "vv1"
+    },
+    {
+     "key": "case-cloud-3",
+     "title": {
+      "en": "The map everybody opens at once",
+      "sv": "Kartan som alla öppnar samtidigt"
+     },
+     "need": "v7"
+    }
+   ],
    "need": "v10000000000sv00000000000u30000000000gf00000000000f",
    "title": {
     "en": "Cloud",
@@ -186,6 +349,32 @@
    }
   },
   "cybersecurity": {
+   "cases": [
+    {
+     "key": "case-cybersecurity",
+     "title": {
+      "en": "The waterworks locked by ransomware",
+      "sv": "Vattenverket som låstes av utpressare"
+     },
+     "need": "vv7"
+    },
+    {
+     "key": "case-cybersecurity-2",
+     "title": {
+      "en": "The customer who wants proof",
+      "sv": "Kunden som vill ha bevis"
+     },
+     "need": "vv3"
+    },
+    {
+     "key": "case-cybersecurity-3",
+     "title": {
+      "en": "The lock that opened for strangers",
+      "sv": "Låset som öppnade för främlingar"
+     },
+     "need": "v7"
+    }
+   ],
    "need": "v10000000000sf00000000000v10000000000s30000000000o3",
    "title": {
     "en": "Cybersecurity",

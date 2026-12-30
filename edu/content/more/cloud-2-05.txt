@@ -1,0 +1,46 @@
++++ On shift ¦ I skarpt läge
+## shift-key-on-github | The key that leaked ¦ Nyckeln som läckte | 15
+A small company that sells sensors for greenhouses. You are eating lunch when an automatic e-mail comes: "We have found a secret key in your public repository." ¦ Ett litet företag som säljer givare till växthus. Du äter lunch när ett automatiskt mejl kommer: "Vi har hittat en hemlig nyckel i ert publika kodförråd."
+~~~shift The key ¦ Nyckeln
+@12:10
+? First check that the e-mail is real: yes, the same warning is shown when you log in the usual way. What now? ¦ Först kontrollerar du att mejlet är äkta: ja, samma varning visas när du loggar in på vanligt sätt. Vad nu?
+- Remove the line, commit and push ¦ Tar bort raden, sparar och skickar upp
+= The history still shows it. It was copied by a robot 40 seconds after it was published. ¦ Historiken visar den fortfarande. Den kopierades av en robot 40 sekunder efter att den publicerades.
++ Make the key invalid in the cloud account at once ¦ Gör nyckeln ogiltig i molnkontot direkt
+= 12:13. The key opens nothing any more. Now you have time to think. ¦ 12:13. Nyckeln öppnar ingenting längre. Nu har du tid att tänka.
+- Make the repository private ¦ Gör kodförrådet privat
+= Good, but whoever has the key still has it. ¦ Bra, men den som har nyckeln har den kvar.
+? The service that used the key has stopped. The customers' graphs are empty. ¦ Tjänsten som använde nyckeln har stannat. Kundernas grafer är tomma.
+- Turn the old key on again for a while ¦ Slår på den gamla nyckeln igen en stund
+= 14 servers start in São Paulo. ¦ 14 servrar startar i São Paulo.
+- Put the new key in the code, only for today ¦ Lägger den nya nyckeln i koden, bara i dag
+= You know how this ends. It began like this. ¦ Du vet hur det här slutar. Det var så det började.
++ Make a new key with fewer rights, and give it to the service through the environment ¦ Gör en ny nyckel med färre rättigheter, och ger den till tjänsten via miljön
+= 12:31. The graphs live. The new key can only write readings. ¦ 12:31. Graferna lever. Den nya nyckeln kan bara skriva mätvärden.
+? Was the old key used by somebody? ¦ Användes den gamla nyckeln av någon?
++ Look in the log for calls with that key, from the minute it was published ¦ Letar i loggen efter anrop med den nyckeln, från minuten då den publicerades
+= Two calls from an unknown address: a list of storage areas. Nothing was fetched. ¦ Två anrop från en okänd adress: en lista över lagringsutrymmen. Inget hämtades.
+- Surely not, it was only six minutes ¦ Säkert inte, det var bara sex minuter
+= Robots look all the time. Six minutes is long. ¦ Robotar letar hela tiden. Sex minuter är länge.
+- Wait for the bill ¦ Väntar på räkningen
+= It comes on the 1st. It may be 90,000 kr. ¦ Den kommer den 1:a. Den kan bli 90 000 kr.
+? What do you change on Friday? ¦ Vad ändrar ni på fredag?
+- Everybody promises to be more careful ¦ Alla lovar att vara försiktigare
+= The one who did it was careful. And tired. ¦ Den som gjorde det var försiktig. Och trött.
+- No more public code ¦ Ingen mer publik kod
+= The key would have been just as wrong in private code. ¦ Nyckeln hade varit lika fel i privat kod.
++ A check that stops secrets before they leave the computer, and `.env` in `.gitignore` ¦ En kontroll som stoppar hemligheter innan de lämnar datorn, och `.env` i `.gitignore`
+= It stops the first one the following Tuesday. It was the head of development. ¦ Den stoppar den första redan nästa tisdag. Det var utvecklingschefen.
+~~~
+~~~order A secret has leaked. ¦ En hemlighet har läckt.
+Make it invalid ¦ Gör den ogiltig
+Give the service a new one, with as few rights as possible ¦ Ge tjänsten en ny, med så få rättigheter som möjligt
+Look in the log for who has used the old one ¦ Se i loggen vem som har använt den gamla
+Tell those who are affected ¦ Berätta för dem som berörs
+Build a protection so that it is stopped next time ¦ Bygg ett skydd så att det stoppas nästa gång
+~~~
+? Why did you begin by closing the key, although the customers' graphs went dark? ¦ Varför började du med att stänga nyckeln, fast kundernas grafer slocknade?
+- Graphs are not important ¦ Grafer är inte viktiga
++ Twenty minutes of empty graphs can be repaired, an emptied account cannot ¦ Tjugo minuters tomma grafer går att laga, det gör inte ett tömt konto
+- It was the first thing in the e-mail ¦ Det var det första i mejlet
+= Stop the harm first, then restore, then understand. ¦ Stoppa skadan först, återställ sedan, förstå sist.

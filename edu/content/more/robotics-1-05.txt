@@ -1,0 +1,64 @@
++++ On shift ¦ I skarpt läge
+## shift-first-robot-day | Your first day with a robot ¦ Din första dag med en robot | 15
+A company that makes wooden toys has bought a used robot. You have done the first level of a course, and are the one who knows most. ¦ Ett företag som gör träleksaker har köpt en begagnad robot. Du har gått första nivån på en kurs, och är den som kan mest.
+~~~shift The toy factory ¦ Leksaksfabriken
+@09:00
+? Everybody wants to see it move. What do you do first? ¦ Alla vill se den röra sig. Vad gör du först?
+- Press start on the program that is already in it ¦ Trycker start på programmet som redan finns i den
+= It was made for a car factory. The arm goes straight for the lamp. ¦ Det gjordes för en bilfabrik. Armen går rakt mot lampan.
++ Everybody outside the fence, manual mode, low speed, and test the emergency stop ¦ Alla utanför stängslet, manuellt läge, låg fart, och provar nödstoppet
+= The emergency stop works. Now you may begin. ¦ Nödstoppet fungerar. Nu får du börja.
+- Read the whole manual ¦ Läser hela manualen
+= 1,140 pages. The colleagues have gone back to work. ¦ 1 140 sidor. Kollegorna har gått tillbaka till jobbet.
+? You are teaching the position over a wooden block. The gripper is 5 mm too far to the right. ¦ Du lär in läget över en träkloss. Gripdonet är 5 mm för långt åt höger.
+- Push the block 5 mm ¦ Skjuter klossen 5 mm
+= The next block comes where blocks come. ¦ Nästa kloss kommer där klossar kommer.
++ Jog in the frame of the table, 5 mm in one direction, and save the point again ¦ Kör i bordets koordinatsystem, 5 mm åt ett håll, och sparar punkten igen
+= Exactly right, with one axis at a time. ¦ Precis rätt, med en axel i taget.
+- Turn joint 1 a little ¦ Vrider led 1 lite
+= Now it is right sideways, and wrong in two other directions. ¦ Nu stämmer det i sidled, och är fel åt två andra håll.
+? The program lifts the block, but drops it on the way. ¦ Programmet lyfter klossen, men tappar den på vägen.
++ Wait until the gripper has closed before the lift ¦ Väntar tills gripdonet har stängt före lyftet
+= The gripper needed 0.4 seconds. The robot had already left. ¦ Gripdonet behövde 0,4 sekunder. Roboten hade redan gått.
+- Squeeze harder ¦ Klämmer hårdare
+= Now there are marks in the wood, and it still drops them. ¦ Nu blir det märken i träet, och den tappar dem ändå.
+- Drive faster so that it does not have time to drop ¦ Kör fortare så att den inte hinner tappa
+= The block flies out over the fence. ¦ Klossen flyger ut över stängslet.
+? It works ten times in a row. The boss: "Take away the fence, then we'll have more room!" ¦ Det fungerar tio gånger i rad. Chefen: "Ta bort stängslet, så får vi mer plats!"
+- "Yes, it is slow" ¦ "Ja, den är ju långsam"
+= It weighs 250 kg and does not know that you exist. ¦ Den väger 250 kg och vet inte att du finns.
+- "Yes, if we are careful" ¦ "Ja, om vi är försiktiga"
+= Careful works until somebody drops a pen. ¦ Försiktig fungerar tills någon tappar en penna.
++ "No. It needs a protection that stops it when somebody goes in" ¦ "Nej. Den behöver ett skydd som stoppar den när någon går in"
+= A light curtain is ordered. Until then the fence stands. ¦ En ljusridå beställs. Till dess står stängslet kvar.
+~~~
+~~~rap Make the first program: lift the block A to the place on the right, and finish at home. The gripper needs a moment before the lift. ¦ Gör det första programmet: lyft klossen A till platsen till höger, och sluta hemma. Gripdonet behöver ett ögonblick före lyftet.
+@point pBlock 1500 -500 200
+@point pPlace 1500 500 200
+@box A 1500 -500
+@goal The block is at `pPlace` ¦ Klossen står på `pPlace` :: at A 1500 500 0
+@goal The program waits when it grips ¦ Programmet väntar när det griper :: code WaitTime
+@goal Finishes at home ¦ Slutar hemma :: tcp 1400 0 900
+MoveJ Offs(pBlock,0,0,300), v1000, z50, tVacuum;
+MoveL pBlock, v200, fine, tVacuum;
+Set doVacuum;
+! what is missing here? ¦ vad saknas här?
+MoveJ pHome, v1000, fine, tVacuum;
+--- solution
+MoveJ Offs(pBlock,0,0,300), v1000, z50, tVacuum;
+MoveL pBlock, v200, fine, tVacuum;
+Set doVacuum;
+WaitTime 0.5;
+MoveL Offs(pBlock,0,0,300), v500, z50, tVacuum;
+MoveJ Offs(pPlace,0,0,300), v1000, z50, tVacuum;
+MoveL pPlace, v200, fine, tVacuum;
+Reset doVacuum;
+WaitTime 0.5;
+MoveL Offs(pPlace,0,0,300), v500, z50, tVacuum;
+MoveJ pHome, v1000, fine, tVacuum;
+~~~
+? Which of the day's four decisions was the most important? ¦ Vilket av dagens fyra beslut var viktigast?
+- The right position ¦ Rätt läge
+- The waiting time ¦ Väntetiden
++ To say no about the fence ¦ Att säga nej om stängslet
+= The other two cost a block. ¦ De andra två kostar en kloss.

@@ -1,0 +1,51 @@
++++ On shift ¦ I skarpt läge
+## shift-the-big-stop | You lead the big stop ¦ Du leder det stora stoppet | 20
+A food wholesaler, 260 people, 90 lorries. At 05:10 the storage system dies, and with it the orders, the stock and the telephones. You are head of IT. ¦ En livsmedelsgrossist, 260 personer, 90 lastbilar. 05:10 dör lagringssystemet, och med det order, lager och telefoner. Du är IT-chef.
+~~~shift The big stop ¦ Det stora stoppet
+@05:25
+? Three technicians each begin with what they know best. ¦ Tre tekniker börjar var och en med det de kan bäst.
+- You take the hardest part yourself ¦ Du tar den svåraste delen själv
+= Nobody knows what the others do. Two restore the same server. ¦ Ingen vet vad de andra gör. Två återställer samma server.
++ You divide the work, keep a log and do not touch a keyboard ¦ Du delar upp arbetet, för logg och rör inget tangentbord
+= One on storage, one on network and login, one on the telephones. A report each half hour. ¦ En på lagring, en på nät och inloggning, en på telefonerna. En rapport varje halvtimme.
+- You ring the supplier and wait ¦ Du ringer leverantören och väntar
+= "A technician will be with you between 9 and 17." ¦ "En tekniker kommer mellan 9 och 17."
+? 05:50. The first lorry leaves at 06:30. What does the business need most? ¦ 05:50. Första lastbilen går 06:30. Vad behöver verksamheten mest?
+- E-mail, so that everybody can be told ¦ E-posten, så att alla kan informeras
+= Nice e-mails. Empty lorries. ¦ Fina mejl. Tomma lastbilar.
+- Everything, as soon as possible ¦ Allt, så fort som möjligt
+= "Everything" is the same as no order at all. ¦ "Allt" är samma sak som ingen ordning alls.
++ The delivery notes for today: last night's PDF copy, printed at the office in town ¦ Dagens följesedlar: nattens PDF-kopia, utskriven på kontoret i stan
+= 71 of 90 lorries drive on time, with paper. ¦ 71 av 90 bilar kör i tid, med papper.
+? 07:40. The storage could perhaps be repaired in an hour. Or you restore the backup from 01:00, which takes four. ¦ 07:40. Lagringen kan kanske lagas på en timme. Eller så återställer ni kopian från 01:00, som tar fyra.
++ Do both: start the restore now on other disks, and give the repair until 08:40 ¦ Gör båda: börjar återställa nu på andra diskar, och ger lagningen till 08:40
+= The repair fails at 08:35. The restore has already come a quarter of the way. ¦ Lagningen misslyckas 08:35. Återställningen har redan kommit en fjärdedel.
+- Repair until it works ¦ Lagar tills det fungerar
+= At eleven it is "almost ready", for the fourth time. ¦ Klockan elva är det "nästan klart", för fjärde gången.
+- Restore on top of the broken storage ¦ Återställer ovanpå den trasiga lagringen
+= At 09:30 it dies again, and now the traces are gone too. ¦ 09:30 dör den igen, och nu är spåren också borta.
+? 08:00. The managing director wants to know when it is ready. You do not know. ¦ 08:00. Vd:n vill veta när det är klart. Du vet inte.
+- "Soon" ¦ "Snart"
+= At nine they ask again, and at ten they stop asking you. ¦ Klockan nio frågar de igen, och klockan tio slutar de fråga dig.
++ "Orders by noon at the latest. I'll know more at 08:40, and will ring you then" ¦ "Order senast vid tolv. Jag vet mer 08:40, och ringer då"
+= You ring at 08:41. It is the most important thing you do that morning. ¦ Du ringer 08:41. Det är det viktigaste du gör den morgonen.
+- "Ask the technicians" ¦ "Fråga teknikerna"
+= The technicians have now stopped working to answer. ¦ Teknikerna har nu slutat arbeta för att svara.
+? 11:50. The orders are back. What was sold between 01:00 and 05:10 is missing. ¦ 11:50. Ordersystemet är tillbaka. Det som såldes mellan 01:00 och 05:10 saknas.
+- Say nothing and see if anybody notices ¦ Säger inget och ser om någon märker det
+= Twelve restaurants notice at 16:00. ¦ Tolv restauranger märker det klockan 16.
+- Hold the system closed until everything has been found ¦ Håller systemet stängt tills allt är hittat
+= The afternoon is lost as well. ¦ Eftermiddagen går också förlorad.
++ Open the system, and give sales a list of customers to ring before one o'clock ¦ Öppnar systemet, och ger säljarna en lista över kunder att ringa före klockan ett
+= 38 orders, all entered again by 12:55. ¦ 38 order, alla inlagda igen 12:55.
+~~~
+~~~calc The stop in figures. ¦ Stoppet i siffror.
+Down from 05:10 to 11:50. How many hours? ¦ Nere från 05:10 till 11:50. Hur många timmar? = 6.67 ± 0.02 h
+The backup was from 01:00. How many hours of orders were lost at most? ¦ Kopian var från 01:00. Hur många timmars order gick förlorade som mest? = 4.17 ± 0.02 h
+19 lorries stood still for 5 hours, 850 kr an hour each. The cost? ¦ 19 bilar stod still i 5 timmar, 850 kr i timmen var. Kostnaden? = 80750 ± 0 kr
+~~~
+? What do you ask the management for on Friday? ¦ Vad ber du ledningen om på fredag?
+- A new storage system, the best there is ¦ Ett nytt lagringssystem, det bästa som finns
++ A decision: how long may orders be down, and how much may be lost? Then what it costs ¦ Ett beslut: hur länge får order ligga nere, och hur mycket får gå förlorat? Sedan vad det kostar
+- Three more technicians ¦ Tre tekniker till
+= When the goal has been decided, the technology can be chosen. Not the other way round. ¦ När målet är bestämt går tekniken att välja. Inte tvärtom.

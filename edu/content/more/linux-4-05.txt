@@ -1,0 +1,58 @@
++++ On shift ¦ I skarpt läge
+## shift-strange-process | A process with a friendly name ¦ En process med ett vänligt namn | 20
+You look after 22 servers for a municipality. On one of them there is a process called `kworkerd`, which uses 380 % CPU. ¦ Du sköter 22 servrar åt en kommun. På en av dem finns en process som heter `kworkerd`, som drar 380 % CPU.
+~~~shift The friendly name ¦ Det vänliga namnet
+@13:15
+? What is the first thing you do? ¦ Vad är det första du gör?
+- `kill -9`, then it stops ¦ `kill -9`, så slutar det
+= It comes back after 20 seconds, with a new number. Now somebody knows that you are there. ¦ Den kommer tillbaka efter 20 sekunder, med nytt nummer. Nu vet någon att du är där.
++ `ls -l /proc/PID/exe` and `ss -tnp`: what is it, and who does it talk to? ¦ `ls -l /proc/PID/exe` och `ss -tnp`: vad är det, och vem pratar det med?
+= `/tmp/.x/kworkerd (deleted)`, with a connection to an address you do not know. A real kworker has no file. ¦ `/tmp/.x/kworkerd (deleted)`, med en förbindelse till en adress du inte känner. En riktig kworker har ingen fil.
+- Restart the server ¦ Startar om servern
+= The process is gone. So is everything that could have told you how it came in. ¦ Processen är borta. Det är också allt som kunde ha berättat hur den kom in.
+? It is an intrusion. The server handles applications for building permits. ¦ Det är ett intrång. Servern hanterar bygglovsansökningar.
++ Isolate it from the network but let it stay on, and ring the person responsible for security ¦ Isolerar den från nätet men låter den vara på, och ringer säkerhetsansvarig
+= The connection breaks, the memory remains. The clock for reporting has started. ¦ Förbindelsen bryts, minnet finns kvar. Klockan för rapportering har startat.
+- Clean up quietly first, and tell afterwards ¦ Städar i tysthet först, och berättar sedan
+= "When did you know?" is the first question from everybody, for two months. ¦ "När visste du?" är första frågan från alla, i två månader.
+- Let it run and watch it for a week ¦ Låter den gå och tittar på den i en vecka
+= After a week, 14 servers have a friendly process. ¦ Efter en vecka har 14 servrar en vänlig process.
+? You have saved the memory and the logs. How did it come in? `auth.log` shows a login with the key `deploy` from abroad. ¦ Du har sparat minnet och loggarna. Hur kom den in? `auth.log` visar en inloggning med nyckeln `deploy` från utlandet.
+- Remove the key from this server ¦ Tar bort nyckeln från den här servern
+= The same key opens the other 21. ¦ Samma nyckel öppnar de andra 21.
+- Change the port for SSH ¦ Byter port för SSH
+= Whoever has the key also has time to look for the port. ¦ Den som har nyckeln har också tid att leta efter porten.
++ Remove it from all 22 with Ansible, and look for the same login everywhere ¦ Tar bort den från alla 22 med Ansible, och letar efter samma inloggning överallt
+= Two more had been visited. Both are isolated before three o'clock. ¦ Två till hade fått besök. Båda är isolerade före klockan tre.
+? The process is known, the hole is closed. Can the servers be used again? ¦ Processen är känd, hålet är tätat. Kan servrarna användas igen?
+- Yes, when the files in `/tmp/.x` have been deleted ¦ Ja, när filerna i `/tmp/.x` är borttagna
+= In `authorized_keys` for `backup` there is a line that you did not see. ¦ I `authorized_keys` för `backup` finns en rad som du inte såg.
+- Yes, after a virus scan ¦ Ja, efter en virussökning
+= It finds what others have already found. Not what was made for you. ¦ Den hittar det som andra redan har hittat. Inte det som gjordes för dig.
++ No. Build three new ones from the code and change every secret they held ¦ Nej. Bygger tre nya från koden och byter varje hemlighet de hade
+= 40 minutes, thanks to the playbook. The old disks are kept for the investigation. ¦ 40 minuter, tack vare playbooken. De gamla diskarna sparas till utredningen.
+~~~
+~~~sh Look for the key on all servers. `keys.txt` has server, user and key. ¦ Leta efter nyckeln på alla servrar. `keys.txt` har server, användare och nyckel.
+@file keys.txt
+web01 deploy ssh-ed25519-AAA1
+web02 deploy ssh-ed25519-AAA1
+db01 backup ssh-ed25519-CCC9
+web01 anna ssh-ed25519-BBB2
+db01 root ssh-ed25519-AAA1
+web03 anna ssh-ed25519-BBB2
+web03 backup ssh-ed25519-XXX0
+@file known.txt
+ssh-ed25519-AAA1
+ssh-ed25519-BBB2
+ssh-ed25519-CCC9
+@goal Which servers have the key `AAA1`? Only the names ¦ Vilka servrar har nyckeln `AAA1`? Bara namnen :: only web01|web02|db01
+@goal Which line has a key that is not in `known.txt`? ¦ Vilken rad har en nyckel som inte finns i `known.txt`? :: only web03 backup ssh-ed25519-XXX0
+@solution
+grep AAA1 keys.txt | cut -d' ' -f1
+grep -v -f known.txt keys.txt
+~~~
+? What made it possible to be ready the same day? ¦ Vad gjorde det möjligt att bli klar samma dag?
+- A fast technician ¦ En snabb tekniker
++ That the servers existed as code, and could be replaced instead of cleaned ¦ Att servrarna fanns som kod, och gick att byta ut i stället för att städas
+- Luck ¦ Tur
+= You prepare for the worst day on a quiet Tuesday. ¦ Man förbereder sig för den värsta dagen på en lugn tisdag.

@@ -1,0 +1,319 @@
+slug: window-project
+name: The robot that builds windows ¦ Roboten som bygger fönster
+tag: Window project ¦ Fönsterprojektet
+title: Robot project: panes of glass that must not break ¦ Robotprojekt: glasrutor som inte får gå sönder
+desc: A real-life robot project in 8 steps: lift glass gently, build a double pane in the right order, find a broken one, and let a person go into the cell safely. ¦ Ett robotprojekt som på riktigt i 8 steg: lyft glas mjukt, bygg en dubbelruta i rätt ordning, hitta den trasiga och släpp in en människa i cellen säkert.
+lead: Glasriket Fönster makes 300 windows a day in a village where nobody under 50 wants to lift glass any more. A pane weighs 23 kilos and has edges like knives. Last year they had 14 cuts and 900 broken panes. You are to build a cell where the robot does the lifting and people do what they are best at. ¦ Glasriket Fönster gör 300 fönster om dagen i en by där ingen under 50 vill lyfta glas längre. En ruta väger 23 kilo och har kanter som knivar. I fjol blev det 14 skärskador och 900 krossade rutor. Du ska bygga en cell där roboten lyfter och människor gör det de är bäst på.
+short: Panes of 23 kilos with edges like knives, and 900 broken last year. In 8 steps you program a robot that lifts gently and builds in the right order. ¦ Rutor på 23 kilo med kanter som knivar, och 900 krossade i fjol. I 8 steg programmerar du en robot som lyfter mjukt och bygger i rätt ordning.
+tile: 23 kilos of glass, 300 times a day: teach a robot to lift gently. ¦ 23 kilo glas, 300 gånger om dagen: lär en robot att lyfta mjukt.
+can: Judge if a job suits a robot; Move something fragile without breaking it; Build several parts on top of each other in the right order; Use a procedure for all sizes; Find out what is missing before the arm moves; Continue after a stop without starting again; Let people in safely; Count if it was worth it ¦ Bedöma om ett jobb passar en robot; Flytta något ömtåligt utan att det går sönder; Bygga flera delar på varandra i rätt ordning; Använda en procedur för alla storlekar; Ta reda på vad som saknas innan armen rör sig; Fortsätta efter ett stopp utan att börja om; Släppa in människor säkert; Räkna på om det var värt det
+need: MoveJ, MoveL, the gripper and loops in RAPID. The levels Start and Foundation are enough. ¦ MoveJ, MoveL, gripdonet och slingor i RAPID. Nivåerna Start och Grund räcker.
+note: Glasriket Fönster is made up. In the exercises a box stands for a pane of glass. A real robot cell needs a risk assessment and an approved guard: never try these programs near people. ¦ Glasriket Fönster är påhittat. I övningarna får en låda föreställa en glasruta. En riktig robotcell kräver riskbedömning och godkänt skydd: prova aldrig de här programmen nära människor.
+art: A robot arm with suction cups holding a pane of glass above a window frame ¦ En robotarm med sugkoppar som håller en glasruta ovanför en fönsterkarm
+fact: 300 | {{windows a day¦fönster om dagen}}
+fact: 23 kg | {{per pane¦per ruta}}
+fact: 900 | {{broken last year¦krossade i fjol}}
+fact: 14 | {{cuts last year¦skärskador i fjol}}
+ref: https://www.iso.org/standard/73934.html | ISO 10218-2:2025 | {{Safety requirements for robot cells and robot applications.¦Säkerhetskrav för robotceller och robottillämpningar.}}
+ref: https://www.av.se/en/ | {{Swedish Work Environment Authority¦Arbetsmiljöverket}} | {{Rules on machines, lifting and risk assessment at work.¦Regler om maskiner, lyft och riskbedömning på jobbet.}}
+ref: https://eur-lex.europa.eu/eli/reg/2023/1230/oj | {{EU Machinery Regulation¦EU:s maskinförordning}} 2023/1230 | {{Applies from January 20, 2027, and replaces the Machinery Directive.¦Gäller från den 20 januari 2027 och ersätter maskindirektivet.}}
+@@hero
+<path class="gr" d="M0 288h520v32H0z"/><path class="dk" d="M60 256h92v32H60z"/><path class="dk" d="M88 196h36v60H88z"/><path class="ln" d="M106 200l40-104 128-34"/><circle class="oo" cx="106" cy="200" r="16"/><circle class="oo" cx="146" cy="96" r="14"/><circle class="oo" cx="274" cy="62" r="11"/><path class="ln" d="M274 72v34M236 106h76"/><path class="oo" d="M240 106h14v12h-14zM267 106h14v12h-14zM294 106h14v12h-14z"/><path class="bx" d="M216 120h116v12H216z"/><path class="bx" d="M216 246h200v42H216z"/><path class="dk" d="M228 232h176v14H228z"/><path class="ln th" d="M240 212h152v20H240z"/><path class="ln or" d="M274 146v48M262 182l12 14 12-14"/><path class="ln th" d="M446 288V150M462 288V150M478 288V150M494 288V150M436 288h70"/>
+@@end
+
++++ Is it a job for a robot? ¦ Är det ett jobb för en robot?
+: The question comes before the program. ¦ Frågan kommer före programmet.
+## window-the-hall | In the hall with Göran ¦ I hallen med Göran | 20
+Göran has lifted glass for 31 years and has three scars that he likes to tell about. He lifts two panes on top of each other with a spacer between. He puts his ear close to the glass and knocks: "That one has a crack. Can you hear?" You cannot. ¦ Göran har lyft glas i 31 år och har tre ärr som han gärna berättar om. Han lägger två rutor på varandra med en distansram emellan. Han lägger örat nära glaset och knackar: "Den där har en spricka. Hör du?" Det gör du inte.
+~~~sort The robot | People | Neither, change the job ¦ Roboten | Människor | Ingen, ändra jobbet
+Lift 23 kilos 600 times a day ¦ Lyfta 23 kilo 600 gånger om dagen = 1
+Decide if a scratch is seen from the living room ¦ Avgöra om en repa syns från vardagsrummet = 2
+Turn all racks because they stand the wrong way round ¦ Vända alla ställ för att de står åt fel håll = 3
+Put the pane down in exactly the same place ¦ Lägga ner rutan på exakt samma plats = 1
+Solve something that has never happened before ¦ Lösa något som aldrig har hänt förut = 2
+~~~
+~~~calc A day of lifting. ¦ En dag av lyft.
+300 windows with two panes of 23 kg. How many tons a day? ¦ 300 fönster med två rutor på 23 kg. Hur många ton om dagen? = 13.8 ± 0.05
+900 broken panes at 640 kr. How much a year? ¦ 900 krossade rutor à 640 kr. Hur mycket per år? = 576000 ± 0 kr
+~~~
+? Göran asks: "Will I be out of a job?" What is an honest answer? ¦ Göran frågar: "Blir jag av med jobbet?" Vad är ett ärligt svar?
+- "Of course not!" without having asked anybody ¦ "Självklart inte!" utan att ha frågat någon
++ "That's for the management to answer, and I'll ask them today. What I need is what you know about glass" ¦ "Det ska ledningen svara på, och jag frågar dem i dag. Det jag behöver är det du kan om glas"
+- "That's progress" ¦ "Det är utveckling"
+= The management said in writing: nobody has to leave, and Göran trains two people on the cell. Then he began to tell you things. ¦ Ledningen skrev: ingen behöver sluta, och Göran lär upp två personer på cellen. Då började han berätta.
+## window-gently | The first pane ¦ Den första rutan | 25
+Glass breaks at the **edges** and at **jerks**. So: high speed in free air, slow the last 100 mm, a stop in the point (`fine`), and wait until the suction cup really holds before you lift. `WaitTime` guesses. `WaitDI` knows. ¦ Glas går sönder i **kanterna** och av **ryck**. Alltså: hög fart i fri luft, långsamt de sista 100 mm, stopp i punkten (`fine`), och vänta tills sugkoppen verkligen håller innan du lyfter. `WaitTime` gissar. `WaitDI` vet.
+~~~rap Move the pane from the rack to the table. Slow down to v100 for the last 100 mm, and wait for `diVacuumOK` before the lift. ¦ Flytta rutan från stället till bordet. Sakta ner till v100 de sista 100 mm, och vänta på `diVacuumOK` före lyftet.
+@point pRack 1700 -700 200
+@point pTable 1500 600 200
+@box A 1700 -700
+@goal The pane is on the table ¦ Rutan ligger på bordet :: at A 1500 600 0
+@goal Slow at the end: `v100` ¦ Långsamt på slutet: `v100` :: code v100\b
+@goal The robot waits until it holds ¦ Roboten väntar tills den håller :: code WaitDI\s+diVacuumOK
+@goal Finishes at home ¦ Slutar hemma :: tcp 1400 0 900
+MoveJ Offs(pRack,0,0,400), v1500, z50, tVacuum;
+MoveL pRack, v1000, fine, tVacuum;
+Set doVacuum;
+MoveL Offs(pRack,0,0,400), v1000, z50, tVacuum;
+MoveJ pHome, v1500, fine, tVacuum;
+--- solution
+MoveJ Offs(pRack,0,0,400), v1500, z50, tVacuum;
+MoveL Offs(pRack,0,0,100), v1000, z10, tVacuum;
+MoveL pRack, v100, fine, tVacuum;
+Set doVacuum;
+WaitDI diVacuumOK, 1;
+MoveL Offs(pRack,0,0,100), v100, z10, tVacuum;
+MoveL Offs(pRack,0,0,400), v500, z50, tVacuum;
+MoveJ Offs(pTable,0,0,400), v1000, z50, tVacuum;
+MoveL Offs(pTable,0,0,100), v500, z10, tVacuum;
+MoveL pTable, v100, fine, tVacuum;
+Reset doVacuum;
+WaitTime 0.4;
+MoveL Offs(pTable,0,0,400), v500, z50, tVacuum;
+MoveJ pHome, v1500, fine, tVacuum;
+~~~
+~~~calc What does care cost? ¦ Vad kostar försiktigheten?
+100 mm at 100 mm/s instead of 1,000 mm/s, four times per pane. How many seconds more? ¦ 100 mm i 100 mm/s i stället för 1 000 mm/s, fyra gånger per ruta. Hur många sekunder mer? = 3.6 ± 0.05 s
+~~~
+? 3.6 seconds more per pane. The boss wants them back. Where do you take them? ¦ 3,6 sekunder mer per ruta. Chefen vill ha tillbaka dem. Var tar du dem?
+- At the glass, v300 ought to be enough ¦ Vid glaset, v300 borde räcka
++ In the air: larger zones, a shorter way and higher speed when the gripper is empty ¦ I luften: större zoner, kortare väg och högre fart när gripdonet är tomt
+- From the wait for the vacuum ¦ Från väntan på vakuumet
+= A broken pane costs 640 kr and ten minutes of sweeping. That is 170 panes' worth of care. ¦ En krossad ruta kostar 640 kr och tio minuters sopande. Det motsvarar försiktigheten för 170 rutor.
++++ Build a window ¦ Bygg ett fönster
+: Glass, spacer, glass. The wrong order and you have an expensive table top. ¦ Glas, distansram, glas. Fel ordning så har du en dyr bordsskiva.
+## window-three-layers | Glass, spacer, glass ¦ Glas, ram, glas | 30
+A double pane is a small tower: the lower pane, a spacer that holds the distance, the upper pane. Each part comes from its own place, and each one is put down higher than the last. If you calculate the height from the layer number, it cannot be wrong in one place and right in another. ¦ En dubbelruta är ett litet torn: undre rutan, en distansram som håller avståndet, övre rutan. Varje del kommer från sin egen plats, och varje del läggs högre än den förra. Räknar du ut höjden från lagrets nummer kan den inte bli fel på ett ställe och rätt på ett annat.
+~~~rap Build the tower at `pBuild`: A at the bottom, B in the middle, C at the top. Each layer is 200 mm high in the exercise. Finish the procedure `Layer` and call it three times. ¦ Bygg tornet vid `pBuild`: A underst, B i mitten, C överst. Varje lager är 200 mm högt i övningen. Gör klart proceduren `Layer` och anropa den tre gånger.
+@point pGlass1 1600 -900 200
+@point pSpacer 1600 -500 200
+@point pGlass2 2000 -700 200
+@point pBuild 1500 700 200
+@box A 1600 -900
+@box B 1600 -500
+@box C 2000 -700
+@goal The lower pane is at the bottom ¦ Undre rutan ligger underst :: at A 1500 700 0
+@goal The spacer lies on it ¦ Distansramen ligger på den :: at B 1500 700 200
+@goal The upper pane is at the top ¦ Övre rutan ligger överst :: at C 1500 700 400
+@goal Finishes at home ¦ Slutar hemma :: tcp 1400 0 900
+PROC main()
+  Layer pGlass1, 1;
+  ! two more ¦ två till
+  MoveJ pHome, v1500, fine, tVacuum;
+ENDPROC
+
+PROC Layer(robtarget pFrom, num n)
+  MoveJ Offs(pFrom,0,0,400), v1500, z50, tVacuum;
+  MoveL pFrom, v200, fine, tVacuum;
+  Set doVacuum;
+  WaitTime 0.4;
+  MoveL Offs(pFrom,0,0,400), v500, z50, tVacuum;
+  ! put down: how high is layer n? ¦ lägg ner: hur högt är lager n?
+ENDPROC
+--- solution
+PROC main()
+  Layer pGlass1, 1;
+  Layer pSpacer, 2;
+  Layer pGlass2, 3;
+  MoveJ pHome, v1500, fine, tVacuum;
+ENDPROC
+
+PROC Layer(robtarget pFrom, num n)
+  MoveJ Offs(pFrom,0,0,400), v1500, z50, tVacuum;
+  MoveL pFrom, v200, fine, tVacuum;
+  Set doVacuum;
+  WaitTime 0.4;
+  MoveL Offs(pFrom,0,0,700), v500, z50, tVacuum;
+  MoveJ Offs(pBuild,0,0,800), v1000, z50, tVacuum;
+  MoveL Offs(pBuild,0,0,(n-1)*200), v200, fine, tVacuum;
+  Reset doVacuum;
+  WaitTime 0.4;
+  MoveL Offs(pBuild,0,0,800), v500, z50, tVacuum;
+ENDPROC
+~~~
+~~~order Why the order is what it is. ¦ Varför ordningen är som den är.
+Wash the lower pane, it can never be reached again ¦ Tvätta undre rutan, den går aldrig att nå igen
+Lay the lower pane ¦ Lägg undre rutan
+Lay the spacer with sealing ¦ Lägg distansramen med tätning
+Look for dust and fingerprints on the inside ¦ Leta efter damm och fingeravtryck på insidan
+Lay the washed upper pane ¦ Lägg den tvättade övre rutan
+Press together ¦ Pressa ihop
+~~~
+? A fingerprint is found on the **inside** after pressing. What does it cost? ¦ Ett fingeravtryck hittas på **insidan** efter pressningen. Vad kostar det?
+- Nothing, it can be wiped off ¦ Inget, det går att torka bort
++ The whole window. So the check lies just before the last pane, not at the end ¦ Hela fönstret. Därför ligger kontrollen precis före sista rutan, inte i slutet
+- An hour's work ¦ En timmes arbete
+= Put the check where the fault can still be repaired. ¦ Lägg kontrollen där felet fortfarande går att laga.
+## window-what-is-missing | The rack is empty ¦ Stället är tomt | 25
+Göran's eyes see that a pane is missing. The robot sucks in air, goes to the table and builds a window without glass. So: ask **first**, move **then**. And if something is missing, say which one. ¦ Görans ögon ser att en ruta saknas. Roboten suger luft, går till bordet och bygger ett fönster utan glas. Alltså: fråga **först**, rör dig **sedan**. Och om något saknas, säg vilken.
+~~~rap Rack place 1 is empty, place 2 has a pane (400 mm further in y). Try both. If the vacuum does not hold: write `Empty: ` and the number, and go on. Take the pane that exists to the table. ¦ Ställplats 1 är tom, plats 2 har en ruta (400 mm längre i y). Prova båda. Håller inte vakuumet: skriv `Empty: ` och numret, och gå vidare. Ta rutan som finns till bordet.
+@point pRack 1700 -1000 200
+@point pTable 1500 700 200
+@box A 1700 -600
+@goal The pane is on the table ¦ Rutan ligger på bordet :: at A 1500 700 0
+@goal It says which place was empty ¦ Den säger vilken plats som var tom :: say Empty: 1
+@goal The program looks at `diVacuumOK` ¦ Programmet tittar på `diVacuumOK` :: code diVacuumOK
+@goal Finishes at home ¦ Slutar hemma :: tcp 1400 0 900
+FOR i FROM 1 TO 2 DO
+  MoveJ Offs(pRack,0,(i-1)*400,400), v1500, z50, tVacuum;
+  MoveL Offs(pRack,0,(i-1)*400,0), v200, fine, tVacuum;
+  Set doVacuum;
+  WaitTime 0.5;
+  MoveL Offs(pRack,0,(i-1)*400,400), v500, z50, tVacuum;
+  ! does it hold? ¦ håller den?
+ENDFOR
+MoveJ pHome, v1500, fine, tVacuum;
+--- solution
+FOR i FROM 1 TO 2 DO
+  MoveJ Offs(pRack,0,(i-1)*400,400), v1500, z50, tVacuum;
+  MoveL Offs(pRack,0,(i-1)*400,0), v200, fine, tVacuum;
+  Set doVacuum;
+  WaitTime 0.5;
+  MoveL Offs(pRack,0,(i-1)*400,400), v500, z50, tVacuum;
+  IF diVacuumOK = 1 THEN
+    MoveJ Offs(pTable,0,0,400), v1000, z50, tVacuum;
+    MoveL pTable, v200, fine, tVacuum;
+    Reset doVacuum;
+    WaitTime 0.4;
+    MoveL Offs(pTable,0,0,400), v500, z50, tVacuum;
+  ELSE
+    Reset doVacuum;
+    TPWrite "Empty: " \Num:=i;
+  ENDIF
+ENDFOR
+MoveJ pHome, v1500, fine, tVacuum;
+~~~
+~~~sort Vacuum too low | Vacuum good, but still wrong ¦ För lågt vakuum | Bra vakuum, men ändå fel
+There is no pane ¦ Det finns ingen ruta = 1
+A cup is worn ¦ En sugkopp är sliten = 1
+Two panes stick to each other ¦ Två rutor sitter ihop = 2
+The pane has a crack across one corner ¦ Rutan har en spricka över ett hörn = 2
+The pane is wet ¦ Rutan är våt = 1
+~~~
+? Two wet panes stick together, and the robot lifts 46 kilos instead of 23. How is it discovered? ¦ Två våta rutor sitter ihop, och roboten lyfter 46 kilo i stället för 23. Hur upptäcks det?
+- With the vacuum ¦ Med vakuumet
++ By weighing or measuring the thickness before it leaves the rack ¦ Genom att väga eller mäta tjockleken innan den lämnar stället
+- The window becomes heavier for the customer ¦ Fönstret blir tyngre för kunden
+= Göran put strips of paper between the panes. The robot weighs. Both solve the same problem. ¦ Göran lade pappersremsor mellan rutorna. Roboten väger. Båda löser samma problem.
++++ People and robots ¦ Människor och robotar
+: Somebody has to go in there. Every day. ¦ Någon måste gå in dit. Varje dag.
+## window-after-a-stop | Carry on where you were ¦ Fortsätt där du var | 25
+The power dips at window 147. The operator starts again, and the robot begins from the beginning: a third pane is on its way down on top of a finished window. The program must remember which layer is next, and ask what is really there. ¦ Strömmen blinkar till vid fönster 147. Operatören startar igen, och roboten börjar från början: en tredje ruta är på väg ner ovanpå ett färdigt fönster. Programmet måste minnas vilket lager som är nästa, och fråga vad som faktiskt ligger där.
+~~~rap A and B are already in place. `nNext` was saved before the stop and is 3. Build only what is missing. Do not touch what is finished. ¦ A och B ligger redan på plats. `nNext` sparades före stoppet och är 3. Bygg bara det som saknas. Rör inte det som är klart.
+@point pParts 1700 -1000 200
+@point pBuild 1500 700 200
+@box A 1500 700 0
+@box B 1500 700 200
+@box C 1700 -200
+@goal C lies at the top ¦ C ligger överst :: at C 1500 700 400
+@goal A has not been moved ¦ A har inte flyttats :: at A 1500 700 0
+@goal B has not been moved ¦ B har inte flyttats :: at B 1500 700 200
+@goal The loop starts at `nNext` ¦ Slingan börjar på `nNext` :: code FROM\s+nNext
+@goal Finishes at home ¦ Slutar hemma :: tcp 1400 0 900
+VAR num nNext:=3;
+FOR n FROM 1 TO 3 DO
+  MoveJ Offs(pParts,0,(n-1)*400,700), v1500, z50, tVacuum;
+  MoveL Offs(pParts,0,(n-1)*400,0), v200, fine, tVacuum;
+  Set doVacuum;
+  WaitTime 0.4;
+  MoveL Offs(pParts,0,(n-1)*400,700), v500, z50, tVacuum;
+  MoveJ Offs(pBuild,0,0,800), v1000, z50, tVacuum;
+  MoveL Offs(pBuild,0,0,(n-1)*200), v200, fine, tVacuum;
+  Reset doVacuum;
+  WaitTime 0.4;
+  MoveL Offs(pBuild,0,0,800), v500, z50, tVacuum;
+ENDFOR
+MoveJ pHome, v1500, fine, tVacuum;
+--- solution
+VAR num nNext:=3;
+FOR n FROM nNext TO 3 DO
+  MoveJ Offs(pParts,0,(n-1)*400,700), v1500, z50, tVacuum;
+  MoveL Offs(pParts,0,(n-1)*400,0), v200, fine, tVacuum;
+  Set doVacuum;
+  WaitTime 0.4;
+  MoveL Offs(pParts,0,(n-1)*400,700), v500, z50, tVacuum;
+  MoveJ Offs(pBuild,0,0,800), v1000, z50, tVacuum;
+  MoveL Offs(pBuild,0,0,(n-1)*200), v200, fine, tVacuum;
+  Reset doVacuum;
+  WaitTime 0.4;
+  MoveL Offs(pBuild,0,0,800), v500, z50, tVacuum;
+ENDFOR
+MoveJ pHome, v1500, fine, tVacuum;
+~~~
+? When should `nNext` be increased? ¦ När ska `nNext` ökas?
+- When the robot picks up the part ¦ När roboten plockar upp delen
++ When the part has been put down and the gripper has let go ¦ När delen är nedlagd och gripdonet har släppt
+- At the start of the loop ¦ I början av slingan
+= Count what is done, not what has been started. If the power goes in between, a check of the table decides. ¦ Räkna det som är gjort, inte det som är påbörjat. Går strömmen däremellan får en kontroll av bordet avgöra.
+## window-into-the-cell | A splinter on the floor ¦ En skärva på golvet | 25
+A pane has broken in the cell. Somebody has to go in with a brush. Until now they switched off "the robot" on the screen. That is not protection, that is a wish. ¦ En ruta har gått sönder i cellen. Någon måste gå in med borste. Hittills stängde de av "roboten" på skärmen. Det är inget skydd, det är en önskan.
+~~~shift Glass on the floor ¦ Glas på golvet
+@11:20
+? The robot stands still with a "vacuum lost" alarm. Glass on the floor. Linnea takes the brush. ¦ Roboten står still med larmet "vakuum förlorat". Glas på golvet. Linnea tar borsten.
+- It is standing still, go in quickly ¦ Den står ju still, gå in snabbt
+= It is waiting for a signal. When the glass is swept away the signal comes, and the arm starts. ¦ Den väntar på en signal. När glaset är bortsopat kommer signalen, och armen startar.
++ Open the gate the proper way: the robot stops safely, and Linnea hangs her own padlock on it ¦ Öppna grinden på rätt sätt: roboten stoppas säkert, och Linnea hänger sitt eget hänglås på den
+= Nobody can start it while her lock is there. Not even the boss. ¦ Ingen kan starta den så länge hennes lås sitter där. Inte ens chefen.
+- Press pause on the screen ¦ Trycka paus på skärmen
+= A colleague comes by, sees "paused" and presses "continue". ¦ En kollega går förbi, ser "pausad" och trycker "fortsätt".
+? The gripper hangs over the glass with half a pane left in it. ¦ Gripdonet hänger över glaset med en halv ruta kvar i sig.
++ Stay out from under it, and lower it first with the gripper's own release, from the side ¦ Hålla sig undan därunder, och sänka den först med gripdonets egen frigöring, från sidan
+= It falls 30 cm into the box, not on a neck. ¦ Den faller 30 cm ner i lådan, inte på en nacke.
+- Sweep quickly underneath ¦ Sopa snabbt under
+= The vacuum leaks. It lets go when it lets go. ¦ Vakuumet läcker. Det släpper när det släpper.
+- Pull the half pane loose by hand ¦ Dra loss den halva rutan för hand
+= Cut number 15. ¦ Skärskada nummer 15.
+? Clean. How do they start again? ¦ Rent. Hur startar de igen?
+- From the inside, so that you see well ¦ Inifrån, så att man ser bra
+= The start button is outside for a reason. ¦ Startknappen sitter utanför av ett skäl.
+- Close the gate, it starts by itself ¦ Stänga grinden, den startar av sig själv
+= It must not. A closed gate is not a decision to start. ¦ Det får den inte. En stängd grind är inget beslut om start.
++ Everybody out, count people, the lock off, gate closed, acknowledge and start from outside ¦ Alla ut, räkna folk, låset av, grinden stängd, kvittera och starta utifrån
+= Two went in, two came out. 11:41 it runs. ¦ Två gick in, två kom ut. 11:41 går den.
+? It is the third broken pane this week. What do you do? ¦ Det är den tredje krossade rutan den här veckan. Vad gör du?
+- Order more brushes ¦ Beställer fler borstar
+= Practical. And a bad sign. ¦ Praktiskt. Och ett dåligt tecken.
++ Compare the three: same cup, same rack, same time of day? ¦ Jämför de tre: samma sugkopp, samma ställ, samma tid på dagen?
+= All from rack 4. Its rubber is worn, and the panes stand askew. 180 kr. ¦ Alla från ställ 4. Gummit är slitet, och rutorna står snett. 180 kr.
+- Lower the speed of the whole robot ¦ Sänker farten på hela roboten
+= 40 windows fewer a day, and rack 4 goes on breaking glass. ¦ 40 fönster färre om dagen, och ställ 4 fortsätter att krossa glas.
+~~~
+~~~sort Protects by itself | Only helps together with something else ¦ Skyddar på egen hand | Hjälper bara ihop med annat
+A gate switch that stops the robot safely ¦ En grindbrytare som stoppar roboten säkert = 1
+A sign with "Danger" ¦ En skylt med "Fara" = 2
+A personal padlock on the gate ¦ Ett personligt hänglås på grinden = 1
+A yellow line on the floor ¦ En gul linje på golvet = 2
+Knowing the robot well ¦ Att känna roboten väl = 2
+~~~
+? Why does each person need a padlock of their own? ¦ Varför behöver varje person ett eget hänglås?
+- So that nobody steals the robot ¦ Så att ingen stjäl roboten
++ So that the last one out decides, not the first ¦ Så att den som går ut sist bestämmer, inte den första
+- For the statistics ¦ För statistiken
+= Two locks, two people. When both are gone, the cell is empty. ¦ Två lås, två människor. När båda är borta är cellen tom.
++++ Was it worth it? ¦ Var det värt det?
+: Numbers before and after, with the same yardstick. ¦ Siffror före och efter, med samma måttstock.
+## window-after-a-year | A year later ¦ Ett år senare | 25
+Göran stands beside the cell with a cup of coffee and listens. "That one has a crack," he says, and Linnea takes out the pane. The robot has got better ears as well: a small microphone was Göran's idea. ¦ Göran står bredvid cellen med en kopp kaffe och lyssnar. "Den där har en spricka", säger han, och Linnea tar ut rutan. Roboten har också fått bättre öron: en liten mikrofon var Görans idé.
+~~~calc The year in figures. ¦ Året i siffror.
+Broken panes: from 900 to 110. Saved at 640 kr each? ¦ Krossade rutor: från 900 till 110. Sparat à 640 kr? = 505600 ± 0 kr
+Fewer sick days and more windows give another 780,000 kr. The cell cost 3,200,000. How many years until it is paid? (with 1,285,600 a year) ¦ Färre sjukdagar och fler fönster ger ytterligare 780 000 kr. Cellen kostade 3 200 000. Hur många år tills den är betald? (med 1 285 600 per år) = 2.49 ± 0.02
+~~~
+~~~do Hand over the cell ¦ Lämna över cellen
+- Two operators have run a day alone, with you at another place ¦ Två operatörer har kört en dag ensamma, med dig på en annan plats
+- The risk assessment covers cleaning, faults and service, not just normal operation ¦ Riskbedömningen täcker städning, fel och service, inte bara normal drift
+- Every message on the screen says what to do, in words that Göran would use ¦ Varje meddelande på skärmen säger vad man ska göra, med ord som Göran skulle använda
+- Program and settings are saved in two places, with a date ¦ Program och inställningar är sparade på två ställen, med datum
+- There is a list of what wears out: cups, rubber, filters ¦ Det finns en lista över vad som slits: sugkoppar, gummi, filter
+~~~
+? What gave the greatest effect on the number of broken panes? ¦ Vad gav störst effekt på antalet krossade rutor?
+- The robot's accuracy of 0.05 mm ¦ Robotens noggrannhet på 0,05 mm
++ That somebody began to count which rack they came from ¦ Att någon började räkna vilket ställ de kom ifrån
+- The higher speed ¦ Den högre farten
+= Half of the profit in a robot project comes from finally looking closely at the work. ¦ Halva vinsten i ett robotprojekt kommer av att man äntligen tittar noga på arbetet.
+@@form cell | {{Form: before a robot takes over a job¦Blankett: innan en robot tar över ett jobb}}
+| {{What is lifted, how heavy, how fragile?¦Vad lyfts, hur tungt, hur ömtåligt?}} | . |
+| {{What does the person do that nobody has written down?¦Vad gör människan som ingen har skrivit ner?}} | . |
+| {{Who goes into the cell, how often and why?¦Vem går in i cellen, hur ofta och varför?}} | . |
+| {{What happens at a power cut in the middle of a lift?¦Vad händer vid strömavbrott mitt i ett lyft?}} | . |
+| {{How many are broken today, and from where?¦Hur många går sönder i dag, och varifrån?}} | . |
+@@end

@@ -1,0 +1,63 @@
++++ On shift ¦ I skarpt läge
+## shift-pump-will-not-start | The pump that starts by itself ¦ Pumpen som startar av sig själv | 15
+A waterworks. Pump 2 has started by itself twice during the night, with nobody there. You arrive at 08:00 with a laptop. ¦ Ett vattenverk. Pump 2 har startat av sig själv två gånger under natten, utan att någon var där. Du kommer 08:00 med en dator.
+~~~shift Pump 2 ¦ Pump 2
+@08:00
+? Where do you begin? ¦ Var börjar du?
+- Change the contactor, it has probably welded ¦ Byter kontaktorn, den har nog svetsat
+= A welded contactor does not let go. This one started and stopped. ¦ En svetsad kontaktor släpper inte. Den här startade och stannade.
++ Compare the times of the starts with the log and with what else happened then ¦ Jämför starttiderna med loggen och med vad annat som hände då
+= 02:14 and 04:40. Both times, a power dip of 0.3 seconds. ¦ 02:14 och 04:40. Båda gångerna en spänningsdipp på 0,3 sekunder.
+- Sit down and wait for it to happen again ¦ Sätter dig och väntar på att det ska hända igen
+= It is a beautiful day. Nothing happens. ¦ Det är en vacker dag. Inget händer.
+? After a dip the PLC starts again. In the program: `IF NOT Stop THEN Pump := Memory;`. `Memory` is retentive. ¦ Efter en dipp startar PLC:n om. I programmet: `IF NOT Stop THEN Pump := Memory;`. `Memory` är remanent.
++ The memory survives the restart. If it was on once, the pump starts ¦ Minnet överlever omstarten. Var det till en gång så startar pumpen
+= Somebody made it retentive to save a counter in the same block. ¦ Någon gjorde det remanent för att spara en räknare i samma block.
+- The stop button is broken ¦ Stoppknappen är trasig
+= Measure: it is healthy. ¦ Mät: den är frisk.
+- The PLC is too old ¦ PLC:n är för gammal
+= It does exactly what it was told. ¦ Den gör precis det den har blivit tillsagd.
+? How do you correct it? ¦ Hur rättar du det?
+- Delete the retentive area ¦ Tar bort det remanenta området
+= The hour counter of the pump starts at 0. Service is planned by it. ¦ Pumpens drifttidsräknare börjar om på 0. Servicen planeras efter den.
+- Ask the power company for better power ¦ Ber elbolaget om bättre el
+= They promise to look into it. ¦ De lovar att titta på det.
++ Clear the start memory in the first cycle, so that a person must press start ¦ Nollställer startminnet i första cykeln, så att en människa måste trycka start
+= After a power cut, everything stands still until somebody decides. ¦ Efter ett strömavbrott står allt still tills någon bestämmer.
+? The operator says: "But pump 1 MUST start by itself, otherwise the town has no water." ¦ Operatören säger: "Men pump 1 MÅSTE starta själv, annars blir staden utan vatten."
+- Then it is the same for pump 2 ¦ Då gäller det pump 2 också
+= A fitter stands with an arm in pump 2 on Thursday. ¦ En montör står med armen i pump 2 på torsdag.
+- All must be started by hand, rules are rules ¦ Alla ska startas för hand, regler är regler
+= At the next dip the water tower is empty at 05:20. ¦ Vid nästa dipp är vattentornet tomt 05:20.
++ Allow it for pump 1 after a risk assessment: automatic mode, warning sign, a horn and ten seconds' wait ¦ Tillåter det för pump 1 efter riskbedömning: automatläge, varningsskylt, tuta och tio sekunders väntan
+= Different pumps, different risks. It is written down why. ¦ Olika pumpar, olika risker. Det står skrivet varför.
+~~~
+~~~st Clear the memory after a power cut: `FirstScan` is `TRUE` only in the first cycle. The test starts with `Memory` on. ¦ Nollställ minnet efter strömavbrott: `FirstScan` är `TRUE` bara i första cykeln. Provet börjar med `Memory` till.
+@in FirstScan BOOL TRUE | first cycle after power on ¦ första cykeln efter spänning
+@in Start BOOL | start button ¦ startknapp
+@in StopOK BOOL TRUE | stop button, normally closed ¦ stoppknapp, normalt sluten
+@out Pump BOOL | contactor ¦ kontaktor
+@goal The pump stands still after a power cut ¦ Pumpen står still efter ett strömavbrott :: 20ms Pump=0 FirstScan:=0 1s Pump=0
+@goal It starts when somebody presses ¦ Den startar när någon trycker :: 20ms FirstScan:=0 Start:=1 100ms Start:=0 1s Pump=1 StopOK:=0 100ms Pump=0
+VAR
+  Memory : BOOL := TRUE;
+END_VAR
+
+IF Start THEN Memory := TRUE; END_IF;
+IF NOT StopOK THEN Memory := FALSE; END_IF;
+Pump := Memory;
+--- solution
+VAR
+  Memory : BOOL := TRUE;
+END_VAR
+
+IF FirstScan THEN Memory := FALSE; END_IF;
+IF Start THEN Memory := TRUE; END_IF;
+IF NOT StopOK THEN Memory := FALSE; END_IF;
+Pump := Memory;
+~~~
+? Why was the time of the starts the best clue? ¦ Varför var starttiderna den bästa ledtråden?
+- Times are easy to read ¦ Tider är lätta att läsa
++ What happens at the same time often has the same cause ¦ Det som händer samtidigt har ofta samma orsak
+- Pumps are more tired at night ¦ Pumpar är tröttare på natten
+= That is why every clock in a plant should show the same time. ¦ Därför ska alla klockor i en anläggning visa samma tid.

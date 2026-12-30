@@ -1,0 +1,63 @@
++++ On shift ¦ I skarpt läge
+## shift-code-review | The change just before lunch ¦ Ändringen strax före lunch | 15
+You work with a service that sends invoices for 3,000 small companies. A colleague wants you to approve a change "quickly, it's only four lines". ¦ Du arbetar med en tjänst som skickar fakturor för 3 000 småföretag. En kollega vill att du godkänner en ändring "snabbt, det är bara fyra rader".
+~~~shift Four lines ¦ Fyra rader
+@11:20
+? The change moves a decimal in how VAT is rounded. There is no test. ¦ Ändringen flyttar en decimal i hur momsen avrundas. Det finns inget test.
+- Approve, the colleague is experienced ¦ Godkänner, kollegan är erfaren
+= At 11:45 three customers ring. The sum does not agree with the rows. ¦ 11:45 ringer tre kunder. Summan stämmer inte med raderna.
++ Ask for a test with an invoice where the old way gave the wrong sum ¦ Ber om ett test med en faktura där det gamla sättet gav fel summa
+= The colleague writes it, and finds that the new way is wrong for credit notes. ¦ Kollegan skriver det, och upptäcker att det nya sättet blir fel för kreditfakturor.
+- Refuse, code for money must not be changed ¦ Nekar, kod för pengar får inte ändras
+= Then the fault that was to be corrected stays for ever. ¦ Då blir felet som skulle rättas kvar för alltid.
+? In the same file you see: `cur.execute(f"... WHERE org = '{org}'")`. It is old, not part of the change. ¦ I samma fil ser du: `cur.execute(f"... WHERE org = '{org}'")`. Den är gammal, inte del av ändringen.
+- Say nothing, it is not about today ¦ Säger inget, det gäller inte i dag
+= It has been seen by six people. All thought the same. ¦ Den har setts av sex personer. Alla tänkte samma sak.
+- Demand that everything old is corrected in the same change ¦ Kräver att allt gammalt rättas i samma ändring
+= Four lines become four hundred, and nobody dares to approve it. ¦ Fyra rader blir fyrahundra, och ingen vågar godkänna.
++ Write it up as a case of its own, marked as a security hole, and tell the team today ¦ Skriver upp den som ett eget ärende, märkt som säkerhetshål, och berättar för teamet i dag
+= It is closed before three o'clock, in a change of its own. ¦ Den är stängd före klockan tre, i en egen ändring.
+? 13:00. The change goes out. How? ¦ 13:00. Ändringen går ut. Hur?
++ To 30 companies first, and compare their sums with the old code ¦ Till 30 företag först, och jämför deras summor med den gamla koden
+= Two differ by one öre, and both are explained: the old code was wrong. ¦ Två skiljer på ett öre, och båda går att förklara: den gamla koden hade fel.
+- To everybody, the test is green ¦ Till alla, testet är grönt
+= It goes well. This time. ¦ Det går bra. Den här gången.
+- On Friday evening, when nobody sends invoices ¦ På fredag kväll, när ingen skickar fakturor
+= Everybody sends invoices on Friday evening. It is the last of the month. ¦ Alla skickar fakturor på fredag kväll. Det är den sista i månaden.
+? A customer writes: "Is my invoice from last month wrong?" ¦ En kund skriver: "Är min faktura från förra månaden fel?"
+- "We have corrected a bug, thank you" ¦ "Vi har rättat en bugg, tack"
+= The customer writes again. And then to the accountant. ¦ Kunden skriver igen. Och sedan till revisorn.
+- "No" ¦ "Nej"
+= It was, by one öre. Now nothing you say is believed. ¦ Det var den, på ett öre. Nu tror kunden inte på något du säger.
++ Look it up, and answer with both sums and what the customer needs to do ¦ Slår upp den, och svarar med båda summorna och vad kunden behöver göra
+= "One öre. Nothing to do. Here is how it was calculated." The customer is pleased. ¦ "Ett öre. Inget att göra. Så här räknades det." Kunden är nöjd.
+~~~
+~~~py Money should not be counted with `float`. Write `vat(rows)`: 25 % on the sum, rounded to whole öre with `ROUND_HALF_UP`, as a `Decimal`. `rows` are texts. ¦ Pengar ska inte räknas med `float`. Skriv `vat(rows)`: 25 % på summan, avrundat till hela ören med `ROUND_HALF_UP`, som en `Decimal`. `rows` är texter.
+from decimal import Decimal, ROUND_HALF_UP
+
+def vat(rows):
+    return round(sum(float(r) for r in rows) * 0.25, 2)
+
+print(vat(["0.10", "0.20"]))
+print(vat(["99.90", "0.20"]))
+--- check
+from decimal import Decimal as D
+EQ('vat(["0.10", "0.20"])', D("0.08"))
+EQ('vat(["99.90", "0.20"])', D("25.03"))
+EQ('vat([])', D("0.00"))
+EQ('type(vat(["1"])).__name__', "Decimal")
+--- solution
+from decimal import Decimal, ROUND_HALF_UP
+
+def vat(rows):
+    total = sum((Decimal(r) for r in rows), Decimal("0"))
+    return (total * Decimal("0.25")).quantize(Decimal("0.01"), ROUND_HALF_UP)
+
+print(vat(["0.10", "0.20"]))
+print(vat(["99.90", "0.20"]))
+~~~
+? What is the most important thing a review does? ¦ Vad är det viktigaste en granskning gör?
+- Finds spaces in the wrong place ¦ Hittar mellanslag på fel ställe
++ Makes two people understand the change before it reaches a customer ¦ Får två personer att förstå ändringen innan den når en kund
+- Slows down those who write too fast ¦ Bromsar dem som skriver för snabbt
+= Spaces are looked after by a program. Understanding is not. ¦ Mellanslag sköter ett program. Förståelse gör det inte.

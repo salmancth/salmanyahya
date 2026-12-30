@@ -1,0 +1,44 @@
++++ On shift ¦ I skarpt läge
+## shift-bad-deploy | The version that ate the memory ¦ Versionen som åt minnet | 15
+A booking service for dentists, 1,200 clinics. You are on call on a Tuesday, version 5.3 was released at 13:00. ¦ En bokningstjänst för tandläkare, 1 200 kliniker. Du har jour en tisdag, version 5.3 gick ut 13:00.
+~~~shift Version 5.3 ¦ Version 5.3
+@13:25
+? Pods start again one after another: `OOMKilled`. 3 % of the calls fail. ¦ Poddar startar om en efter en: `OOMKilled`. 3 % av anropen misslyckas.
+- Raise the memory limit from 512 MB to 4 GB ¦ Höjer minnesgränsen från 512 MB till 4 GB
+= Calm for 50 minutes. Then the whole node is full, and other services fall too. ¦ Lugnt i 50 minuter. Sedan är hela noden full, och andra tjänster faller också.
++ `kubectl rollout undo`, since it started at the release ¦ `kubectl rollout undo`, eftersom det började vid versionen
+= 13:29. 0 % errors. The clinics have hardly noticed. ¦ 13:29. 0 % fel. Klinikerna har knappt märkt något.
+- Look for the leak in the code ¦ Letar efter läckan i koden
+= 45 minutes, 45 minutes of failed bookings. ¦ 45 minuter, 45 minuter av misslyckade bokningar.
+? The old version runs. But 5.3 had changed the database: a new column. ¦ Den gamla versionen går. Men 5.3 hade ändrat databasen: en ny kolumn.
++ Check that 5.2 works with the new column: it was added, nothing was removed ¦ Kontrollerar att 5.2 fungerar med den nya kolumnen: den lades till, inget togs bort
+= That is why you add first, and remove a version later. ¦ Det är därför man lägger till först, och tar bort en version senare.
+- Remove the column directly ¦ Tar bort kolumnen direkt
+= With 300 bookings that were made between 13:00 and 13:29. ¦ Med 300 bokningar som gjordes mellan 13:00 och 13:29.
+- Restore the database from the night ¦ Återställer databasen från natten
+= The whole morning's bookings at 1,200 clinics are gone. ¦ Hela förmiddagens bokningar på 1 200 kliniker är borta.
+? 15:00. The developer has found it: every calendar was kept in memory. "Corrected, can I release?" ¦ 15:00. Utvecklaren har hittat det: varje kalender hölls kvar i minnet. "Rättat, får jag släppa?"
+- Yes, to everybody, it is corrected ¦ Ja, till alla, det är ju rättat
+= It was right. You were lucky, and learnt nothing. ¦ Det stämde. Ni hade tur, och lärde er inget.
+- Not until next week ¦ Inte förrän nästa vecka
+= Ten other corrections are waiting behind it. The next release becomes large and dangerous. ¦ Tio andra rättningar väntar bakom. Nästa version blir stor och farlig.
++ To 5 % first, look at the memory for an hour, then the rest ¦ Till 5 % först, tittar på minnet i en timme, sedan resten
+= The memory curve is flat. 16:30 everybody has 5.3.1. ¦ Minneskurvan är platt. 16:30 har alla 5.3.1.
+? Why did the tests not find it? ¦ Varför hittade inte testerna det?
+- The tests are bad, write twice as many ¦ Testerna är dåliga, skriv dubbelt så många
+= Twice as many tests that take one second each. The leak needed 20 minutes. ¦ Dubbelt så många tester som tar en sekund var. Läckan behövde 20 minuter.
++ They run for seconds, and the leak needs time. The gradual release should watch the memory by itself ¦ De körs i sekunder, och läckan behöver tid. Det stegvisa släppet bör vakta minnet självt
+= Next time the release stops itself at 5 %. ¦ Nästa gång stoppar släppet sig självt vid 5 %.
+- Nobody can find such things ¦ Sådant kan ingen hitta
+= You found it in four minutes. A rule can do it too. ¦ Du hittade det på fyra minuter. Det kan en regel också.
+~~~
+~~~calc The day in figures. ¦ Dagen i siffror.
+40,000 calls an hour, 3 % errors for 29 minutes. How many failed? ¦ 40 000 anrop i timmen, 3 % fel i 29 minuter. Hur många misslyckades? = 580 ± 2
+If the version had first gone to 5 % of the traffic, how many? ¦ Om versionen först hade gått till 5 % av trafiken, hur många? = 29 ± 1
+Memory grows from 300 to 512 MB in 20 minutes. MB per minute? ¦ Minnet växer från 300 till 512 MB på 20 minuter. MB per minut? = 10.6 ± 0.1
+~~~
+? When do you look for the cause? ¦ När letar du efter orsaken?
+- Before you do anything ¦ Innan du gör något
++ When the customers are well again ¦ När kunderna mår bra igen
+- Only if it happens once more ¦ Bara om det händer en gång till
+= Save logs and memory pictures before you go back. Then the cause can wait an hour. ¦ Spara loggar och minnesbilder innan ni backar. Då kan orsaken vänta en timme.

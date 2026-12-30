@@ -1,0 +1,46 @@
++++ On shift ¦ I skarpt läge
+## shift-the-commissioning | The week the plant starts ¦ Veckan då anläggningen startar | 20
+A juice factory starts a new line. The customer has invited the press for Friday at 13:00. It is Wednesday, and you are responsible for control. ¦ En juicefabrik startar en ny linje. Kunden har bjudit in pressen på fredag klockan 13. Det är onsdag, och du ansvarar för styrningen.
+~~~shift The juice line ¦ Juicelinjen
+@07:30
+? The I/O test shows that 6 of 240 signals are wrong. The project manager: "Start anyway, we'll take them as we go." ¦ I/O-provet visar att 6 av 240 signaler är fel. Projektledaren: "Starta ändå, vi tar dem efter hand."
+- Start, 97.5 % is good ¦ Startar, 97,5 % är bra
+= One of the six was the level switch in tank 3. 900 litres of orange juice on the floor. ¦ En av de sex var nivåvakten i tank 3. 900 liter apelsinjuice på golvet.
++ Correct all six first, it takes until lunch ¦ Rättar alla sex först, det tar till lunch
+= Two were exchanged with each other: "tank full" and "tank empty". ¦ Två var förväxlade med varandra: "tank full" och "tank tom".
+- Correct the signals in the program instead of in the cabinet ¦ Rättar signalerna i programmet i stället för i skåpet
+= Now neither the drawing nor the program is right, and nobody will understand it in a year. ¦ Nu stämmer varken ritningen eller programmet, och ingen förstår det om ett år.
+? The temperature swings between 78 and 92 °C. It should be 85 ± 1. ¦ Temperaturen svänger mellan 78 och 92 °C. Den ska vara 85 ± 1.
++ Record a trend, lower the gain and change one thing at a time ¦ Spelar in en trend, sänker förstärkningen och ändrar en sak i taget
+= After four attempts: 84.6 to 85.3. Each setting is written down. ¦ Efter fyra försök: 84,6 till 85,3. Varje inställning är uppskriven.
+- Change P, I and D at the same time to save time ¦ Ändrar P, I och D samtidigt för att spara tid
+= It got worse. Or better. You do not know which of the three it was. ¦ Det blev sämre. Eller bättre. Du vet inte vilken av de tre det var.
+- Filter the display so that it looks calm ¦ Filtrerar visningen så att den ser lugn ut
+= The screen shows 85. The juice is still 92. ¦ Skärmen visar 85. Juicen är fortfarande 92.
+? Thursday 16:00. The emergency stop stops everything, except a conveyor that rolls on for 6 seconds. ¦ Torsdag 16:00. Nödstoppet stoppar allt, utom ett band som rullar i 6 sekunder till.
+- Write it on the list of remaining things ¦ Skriver upp det på restlistan
+= The emergency stop is not something that remains. ¦ Nödstoppet är inget som kan stå kvar på en restlista.
+- It is only a conveyor ¦ Det är bara ett band
+= The journalist has a scarf. ¦ Journalisten har halsduk.
++ Stop the start-up until the conveyor stops as the risk assessment says, and test again ¦ Stoppar uppstarten tills bandet stannar som riskbedömningen säger, och provar igen
+= A brake was connected to the wrong contactor. Ready at 19:10, signed by two people. ¦ En broms var kopplad till fel kontaktor. Klart 19:10, signerat av två personer.
+? Friday 12:40. A bottle has fallen. The line is standing still, the press is in the lobby. ¦ Fredag 12:40. En flaska har vält. Linjen står still, pressen är i receptionen.
+- Run it in manual with a jumper, it looks better ¦ Kör den i manuellt med en bygling, det ser bättre ut
+= It looks good on television. It looks less good in the investigation. ¦ Det ser bra ut på tv. Det ser mindre bra ut i utredningen.
++ Let the operator follow the message on the screen and start the line, as they have practised ¦ Låter operatören följa meddelandet på skärmen och starta linjen, som de har övat
+= 90 seconds. "It fixes itself?" asks the journalist. "No," says the operator, "I do." ¦ 90 sekunder. "Lagar den sig själv?" frågar journalisten. "Nej", säger operatören, "det gör jag."
+- Postpone the visit ¦ Skjuter upp besöket
+= For a bottle? ¦ För en flaska?
+~~~
+~~~sort Before start | Can be on the list of remaining things ¦ Före start | Får stå på restlistan
+The emergency stop has been tested and signed ¦ Nödstoppet är provat och signerat = 1
+The colour of a button is wrong ¦ Färgen på en knapp är fel = 2
+All signals have been tested ¦ Alla signaler är provade = 1
+A report lacks a logo ¦ En rapport saknar logotyp = 2
+Overfilling is stopped even if the PLC is dead ¦ Överfyllning stoppas även om PLC:n är död = 1
+~~~
+? Who should press start on Friday? ¦ Vem ska trycka på start på fredag?
+- You, you know the line best ¦ Du, du kan linjen bäst
++ The operator, it is their line from now on ¦ Operatören, det är deras linje från och med nu
+- The managing director ¦ Vd:n
+= Handover is not a document. It is the moment when you are not needed. ¦ Överlämning är inte ett dokument. Det är stunden då du inte behövs.

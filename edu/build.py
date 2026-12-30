@@ -124,9 +124,19 @@ def exercise(kind, arg, body, where, cid):
     if kind == 'fill':   # typed answers; several right answers are separated by |
         rows = [x.rsplit(' = ', 1) for x in body.split('\n') if x.strip()]
         return f'<form class="prac fill" data-need novalidate><h3>{_("Practice: type the answer", "Öva: skriv svaret")}</h3>{f"<p>{inline(arg)}</p>" if arg else ""}' + ''.join(f'<label for="{cid}-{i}">{inline(q)}</label><input id="{cid}-{i}" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-a="{A(a)}">' for i, (q, a) in enumerate(rows)) + f'<button type="submit" class="btn">{_("Check", "Rätta")}</button><p class="res" role="status"></p><button type="button" class="zero see" hidden>{_("Show the answers", "Visa svaren")}</button></form>'
+    if kind == 'shift':   # a day at work: situations with choices. + the good one, - the others, = what happens. The first line is the time it starts, @07:10
+        rows = body.strip('\n').split('\n'); start = rows[0][1:]; assert re.fullmatch(r'\d\d:\d\d', start), where; S = []
+        for l in rows[1:]:
+            if not l.strip(): continue
+            m, x = l[0], inline(l[2:]); assert l[1] == ' ' and m in '?+-=', (where, l)
+            if m == '?': S.append({'q': x, 'o': []})
+            elif m in '+-': S[-1]['o'].append([x, int(m == '+'), ''])
+            else: S[-1]['o'][-1][2] = x
+        assert len(S) >= 4 and all(len(s['o']) >= 3 and sum(o[1] for o in s['o']) == 1 and all(o[2] for o in s['o']) for s in S), (where, 'a situation needs one good choice, two others and what happens')
+        return f'<div class="prac shift" data-need data-start="{start}" data-set="{A(json.dumps(S, ensure_ascii=False))}"><h3>{inline(arg)}</h3><p class="clk" role="status"></p><ol class="told"></ol><div class="now"></div><p class="res" role="status"></p><button type="button" class="zero" hidden>{_("Take the shift again", "Ta passet igen")}</button></div>'
     if kind == 'do':
         it = ''.join(f'<li><label><input type="checkbox"><span>{inline(x)}</span></label></li>' for x in re.findall(r'^- (.+)$', body, re.M))
-        return f'<div class="prac todo" data-need><h3>{inline(arg)}</h3><ul>{it}</ul></div>'
+        return f'<div class="prac todo" data-need><h3>{inline(arg)}</h3><ul>{it}</ul><label class="lg" for="{cid}-log">{_("Your logbook: what did you do, and what did you find?", "Din loggbok: vad gjorde du och vad kom du fram till?")}</label><textarea id="{cid}-log" rows="3" maxlength="2000"></textarea><p class="muted">{_("Write a sentence or two in your own words. It is saved in this browser only, and it is good to have when you tell somebody about your work.", "Skriv en eller två meningar med egna ord. Det sparas bara i den här webbläsaren, och är bra att ha när du berättar om ditt arbete.")}</p><p class="res" role="status"></p></div>'
     if kind == 'sort':
         cols = tuple(arg.split(' | ')); rows = [(m[0], int(m[1]) - 1 if m[1].isdigit() and m[1] not in cols else cols.index(m[1])) for m in re.findall(r'^(.+) = (.+)$', body, re.M)]
         return rich(OLD['practice'](('sort', cols, rows), cid))
@@ -267,7 +277,7 @@ def lesson_page(c, x):
     i = [s[0] for s in seq].index(x['url']); nxt = seq[i + 1] if i + 1 < len(seq) else (HUB + '/paths', _('Choose your next course', 'Välj din nästa kurs')); prev = seq[i - 1] if i else None
     note = f'<p class="muted tm">{_("This course is independent. Product names belong to their companies. On real plants the manufacturer’s instructions and the site safety rules always apply.", "Kursen är fristående. Produktnamnen tillhör respektive företag. På riktiga anläggningar gäller alltid tillverkarens anvisningar och platsens säkerhetsregler.")}</p>' if k in ('automation', 'robotics') else ''
     body = f'''<div class="wrap course learn">{side(c, L, x['slug'])}<article class="lessons"><header class="lhead">{crumbs(c, L)}<h1>{soft(x['title'])}</h1><p class="muted">{_('Project, about', 'Projekt, ungefär') if x['kind'] == 'project' else _('About', 'Ungefär')} {x['min']} {_('minutes', 'minuter')}.</p></header><div class="les">{x['html']}</div>
-<p class="ended" role="status" hidden>{_('You have finished this ' + x['kind'], 'Du är klar med ' + ('projektet' if x['kind'] == 'project' else 'lektionen'))}.</p><p class="next">{_('Next', 'Nästa')}<a href="{nxt[0]}">{E(nxt[1])}</a></p><div class="lfoot">{f'<a class="go" href="{prev[0]}">{_("Back", "Tillbaka")}: {E(prev[1])}</a>' if prev else ''}<button type="button" class="skipit">{_("I already know this", "Jag kan redan det här")}</button></div>{note}</article></div>'''
+<p class="ended" role="status" hidden>{_('You have finished this ' + x['kind'], 'Du är klar med ' + ('projektet' if x['kind'] == 'project' else 'lektionen'))}.</p><p class="next">{_('Next', 'Nästa')}<a href="{nxt[0]}">{E(nxt[1])}</a></p><div class="lfoot">{f'<a class="go" href="{prev[0]}">{_("Back", "Tillbaka")}: {E(prev[1])}</a>' if prev else ''}</div>{note}</article></div>'''
     first = []
     for ln in x['text'].strip().split('\n'):   # the opening text, up to the first table, list or exercise
         if re.match(r'\||~~~|```|- |\d+\. |\? |> |### ', ln): break
@@ -352,7 +362,7 @@ def build(only=None):
         for k, c in C.items():
             for x in ({'/': course_page(c)}, {x['url']: lesson_page(c, x) for x in c['lessons']}, {'/' + L['test']: test_page(c, L) for L in c['levels']}): out[k].update({P(re.sub('^/sv(?=/)', '', p)): h for p, h in x.items()})
         for k, x in cases.items(): assert not set(x) & set(out[k]), (k, 'a case step has the address of a lesson', set(x) & set(out[k])); out[k].update(x)
-        out['hub'].update({P(p): h for p, h in {**hub.pages(sys.modules[__name__]), **accounts.pages(sys.modules[__name__])}.items()}); out['automation'].update(ship.pages(sys.modules[__name__])); ship.gather(); count[l] = (len(Lab.py), len(Lab.sh), len(Lab.rap), len(Lab.st))
+        ships = ship.pages(sys.modules[__name__]); out['hub'].update({P(p): h for p, h in {**hub.pages(sys.modules[__name__]), **accounts.pages(sys.modules[__name__])}.items()}); out['automation'].update(ships); ship.gather(); count[l] = (len(Lab.py), len(Lab.sh), len(Lab.rap), len(Lab.st))
         found[l] = json.dumps([[x['title'], f'{c["title"]}, {LEVELS[x["level"] - 1]}', host(k) + x['url'], ' '.join(sorted(set(re.findall(r'[^\W\d_][\w-]{3,}', re.sub(r'~~~.*?~~~', ' ', x['text'], flags=re.S).lower()))))[:900 if len(x['mod']) == 0 or x in c['levels'][x['level'] - 1]['core'] else 260]] for k, c in C.items() for x in c['lessons']] + ship.search() + case.search(), ensure_ascii=False)
     en, sv = ALL['en'], ALL['sv']
     for k in ORDER:   # the two languages must have the same lessons, so that progress and the language link work
@@ -360,6 +370,8 @@ def build(only=None):
     if register(out): raise Again
     accounts.rules(sys.modules[__name__], en, sv)
     for k, p in out.items(): write(k, p)
+    for l in found:   # the questions for Today's five: lesson id, number, question, answers, right one, why, address and title of the lesson
+        for k in ORDER: (DIST / 'edu' / ('' if l == 'en' else l) / f'review-{k}.json').write_text(json.dumps([[x['id'], i, re.sub(r'[`*]', '', q['q']), [re.sub(r'`|\*\*', '', o) for o in q['o']], q['r'], re.sub(r'`|\*\*', '', q['w']), host(k) + x['url'], x['title']] for x in ALL[l][k]['lessons'] for i, q in enumerate(x['qs'])], ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     for l in found: (DIST / 'edu' / ('' if l == 'en' else l) / 'lessons.json').write_text(found[l], encoding='utf-8')
     return count
 if __name__ == '__main__':

@@ -1,0 +1,47 @@
++++ On shift ¦ I skarpt läge
+## shift-first-machine-stop | Your first call to a machine ¦ Ditt första larm vid en maskin | 15
+A bakery's packing machine has stopped, and the bread is piling up. You have a multimeter, the drawing and an operator, Mira, who has worked here for 20 years. ¦ Ett bageris packmaskin har stannat, och brödet staplas på hög. Du har en multimeter, ritningen och en operatör, Mira, som har arbetat här i 20 år.
+~~~shift The bakery ¦ Bageriet
+@06:10
+? What do you do first? ¦ Vad gör du först?
+- Open the cabinet ¦ Öppnar skåpet
+= 60 wires, all of them where they should be. ¦ 60 ledare, alla på sin plats.
++ Ask Mira what it did just before, and look at the machine and the lamps ¦ Frågar Mira vad den gjorde precis innan, och tittar på maskinen och lamporna
+= "It stopped when I opened the door to take out a bag." ¦ "Den stannade när jag öppnade luckan för att ta ut en påse."
+- Press the reset button many times ¦ Trycker på återställning många gånger
+= Nothing. Mira did that before you came. ¦ Inget. Det gjorde Mira innan du kom.
+? The door is closed now, but the machine says "door open". ¦ Luckan är stängd nu, men maskinen säger "lucka öppen".
++ Look at the input in the PLC while Mira presses on the door ¦ Tittar på ingången i PLC:n medan Mira trycker på luckan
+= The lamp for `I0.3` flickers when the door is pressed. The switch hardly reaches. ¦ Lampan för `I0.3` fladdrar när luckan trycks in. Brytaren når knappt fram.
+- Put a jumper over the switch, so that production can go on ¦ Bygla brytaren, så att produktionen kan fortsätta
+= The knife now runs with the door open. Never do this. ¦ Kniven går nu med öppen lucka. Gör aldrig det här.
+- Change the program so that it ignores the door ¦ Ändra programmet så att det struntar i luckan
+= The same thing as a jumper, only harder to see. ¦ Samma sak som en bygling, bara svårare att se.
+? The switch sits loose: one of two screws is gone. You need to put your hand in by the knife. ¦ Brytaren sitter löst: en av två skruvar är borta. Du måste in med handen vid kniven.
+- Mira holds the stop button in meanwhile ¦ Mira håller stoppknappen intryckt så länge
+= Mira sneezes. ¦ Mira nyser.
+- It takes ten seconds, it will be fine ¦ Det tar tio sekunder, det går bra
+= That is what everybody who has lost a finger said. ¦ Det sa alla som har förlorat ett finger.
++ Switch off at the main switch, lock it with your own padlock, and test that it is dead ¦ Slår av huvudbrytaren, låser den med eget hänglås, och provar att den är död
+= Two minutes. Then the hand goes in. ¦ Två minuter. Sedan får handen gå in.
+? 06:40. New screw, the machine runs. Are you done? ¦ 06:40. Ny skruv, maskinen går. Är du klar?
+- Yes, home ¦ Ja, hem
+= The door on the other machine has the same loose screw. 11:00 the phone rings. ¦ Luckan på den andra maskinen har samma lösa skruv. 11:00 ringer telefonen.
++ Test that it stops when the door is opened, look at the other machine, and write it down ¦ Provar att den stannar när luckan öppnas, tittar på den andra maskinen, och skriver upp det
+= The other one also had a loose screw. Now it has two that are tight. ¦ Den andra hade också en lös skruv. Nu har den två som sitter fast.
+- Order two new machines ¦ Beställer två nya maskiner
+= For a screw at 2 kr. ¦ För en skruv för 2 kr.
+~~~
+~~~order Work safely in a machine. ¦ Arbeta säkert i en maskin.
+Tell those who work at the machine ¦ Säg till dem som arbetar vid maskinen
+Switch off at the main switch ¦ Slå av huvudbrytaren
+Lock with your own padlock, and take the key with you ¦ Lås med eget hänglås, och ta med nyckeln
+Test that the machine really is dead ¦ Prova att maskinen verkligen är död
+Do the work ¦ Gör arbetet
+Take away tools and hands, unlock and test ¦ Ta bort verktyg och händer, lås upp och prova
+~~~
+? Why did you ask Mira before you opened the cabinet? ¦ Varför frågade du Mira innan du öppnade skåpet?
+- To be polite ¦ För att vara artig
++ Whoever was there has seen the fault, the drawing has not ¦ Den som var där har sett felet, det har inte ritningen
+- Because the cabinet was locked ¦ För att skåpet var låst
+= One question saved you 60 wires. ¦ En fråga besparade dig 60 ledare.

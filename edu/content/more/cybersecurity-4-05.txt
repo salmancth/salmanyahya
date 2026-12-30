@@ -1,0 +1,53 @@
++++ On shift ¦ I skarpt läge
+## shift-the-crisis-room | In the crisis room ¦ I krisrummet | 20
+A district heating company with 40,000 households. It is January, minus 14. You are head of security. ¦ Ett fjärrvärmebolag med 40 000 hushåll. Det är januari, minus 14. Du är säkerhetschef.
+~~~shift Minus 14 ¦ Minus 14
+@05:40
+? The office computers are being encrypted. The control system for the heat is in a network of its own, but there is a connection for reports. ¦ Kontorets datorer krypteras. Styrsystemet för värmen är i ett eget nät, men det finns en förbindelse för rapporter.
+- Turn off the control system to be on the safe side ¦ Stänger av styrsystemet för säkerhets skull
+= The heat goes in 40,000 homes. You have done the attacker's work. ¦ Värmen försvinner i 40 000 hem. Du har gjort angriparens jobb.
++ Cut the connection for reports, and let the heat run with staff on site ¦ Bryter förbindelsen för rapporter, och låter värmen gå med personal på plats
+= The operators read the gauges by hand, as they practised in October. ¦ Operatörerna läser av mätarna för hand, som de övade i oktober.
+- Wait until you know more ¦ Väntar tills ni vet mer
+= 05:52 the first control computer has a new background picture. ¦ 05:52 har den första styrdatorn en ny bakgrundsbild.
+? 06:30. The management is gathered. What do they need from you? ¦ 06:30. Ledningen är samlad. Vad behöver de av dig?
+- The name of the malicious code and how it works ¦ Namnet på den skadliga koden och hur den fungerar
+= Ten minutes of silence. Then: "So… is there heat?" ¦ Tio minuters tystnad. Sedan: "Så… finns det värme?"
++ "The heat works. The office is down. Three decisions are needed before seven" ¦ "Värmen fungerar. Kontoret ligger nere. Tre beslut behövs före sju"
+= They are made at 06:41. ¦ De är tagna 06:41.
+- That everything is under control ¦ Att allt är under kontroll
+= It is not, and they will remember that you said it. ¦ Det är det inte, och de kommer att minnas att du sa det.
+? A message demands 12 million kr. The managing director: "Should we pay?" ¦ Ett meddelande kräver 12 miljoner kr. Vd:n: "Ska vi betala?"
+- "Yes, it is cheaper" ¦ "Ja, det är billigare"
+= Paid. Half of the files cannot be opened, and you are on a list of those who pay. ¦ Betalt. Hälften av filerna går inte att öppna, och ni står på en lista över dem som betalar.
+- "I'll negotiate with them myself" ¦ "Jag förhandlar med dem själv"
+= Never alone, never without the police and lawyers. ¦ Aldrig ensam, aldrig utan polis och jurister.
++ "The backups are untouched: 3 days to restore. We report to the police and do not pay" ¦ "Kopiorna är orörda: 3 dygn att återställa. Vi polisanmäler och betalar inte"
+= The backups were tested in November. That is why you dare to say it. ¦ Kopiorna provades i november. Det är därför du vågar säga det.
+? 09:00. Who must know today? ¦ 09:00. Vilka måste få veta i dag?
++ The authority with an early warning, the customers, the staff, and the police ¦ Myndigheten med en tidig varning, kunderna, personalen och polisen
+= The early warning is sent at 10:15, long before the 24 hours are over. ¦ Den tidiga varningen går 10:15, långt innan de 24 timmarna är slut.
+- Nobody until the investigation is ready ¦ Ingen förrän utredningen är klar
+= The local newspaper rings at 09:20. Somebody's cousin works for you. ¦ Lokaltidningen ringer 09:20. Någons kusin arbetar hos er.
+- Only the customers whose data was stolen ¦ Bara kunderna vars uppgifter har stulits
+= You do not know which ones yet. That is exactly what you should say. ¦ Ni vet inte vilka än. Det är precis det ni ska säga.
+? Day 4. The office works. The director wants to "put this behind us". ¦ Dag 4. Kontoret fungerar. Vd:n vill "lägga det här bakom oss".
+- Agree, everybody is tired ¦ Håller med, alla är trötta
+= The same door is open. In March they come back. ¦ Samma dörr står öppen. I mars kommer de tillbaka.
+- Point out the person who clicked ¦ Pekar ut den som klickade
+= That person was one of 14. The other 13 now keep quiet. ¦ Den personen var en av 14. De andra 13 är nu tysta.
++ Hold a meeting next week: what made it possible, and five measures with a name and a date ¦ Håller ett möte nästa vecka: vad gjorde det möjligt, och fem åtgärder med namn och datum
+= In the autumn three of five are done, and the board asks about the other two. ¦ Till hösten är tre av fem klara, och styrelsen frågar om de andra två.
+~~~
+~~~order The first day. ¦ Första dygnet.
+Protect people and what must not stop ¦ Skydda människor och det som inte får stanna
+Stop the spread ¦ Stoppa spridningen
+Gather those who decide, with a log ¦ Samla dem som beslutar, med en logg
+Tell the authority, the staff and the customers ¦ Berätta för myndigheten, personalen och kunderna
+Restore in an order that has been decided ¦ Återställ i en ordning som är bestämd
+~~~
+? What was the most important thing you did for this day? ¦ Vad var det viktigaste du gjorde för den här dagen?
+- Being quick at 05:40 ¦ Att vara snabb 05:40
++ The exercise in October and the test of the backups in November ¦ Övningen i oktober och provet av kopiorna i november
+- Knowing the malicious code ¦ Att känna till den skadliga koden
+= A crisis shows what you did last autumn. ¦ En kris visar vad ni gjorde i höstas.

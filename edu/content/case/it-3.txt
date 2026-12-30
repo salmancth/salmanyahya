@@ -1,0 +1,297 @@
+slug: merge-project
+name: Two companies become one ¦ Två företag blir ett
+tag: Merger project ¦ Sammanslagningen
+title: IT project: two companies become one in a weekend ¦ IT-projekt: två företag blir ett på en helg
+desc: A real-life IT project in 8 steps: map two companies, clean the account lists, move files and e-mail, plan the weekend and stand there on Monday at 07:00. ¦ Ett IT-projekt som på riktigt i 8 steg: kartlägg två företag, städa kontolistor, flytta filer och e-post, planera helgen och stå där på måndagen klockan 07.
+lead: Fjällbo Bygg has 28 employees and order in its papers. Ahl & Daughters has 17, a server in the broom cupboard and a password that everybody knows. On Monday, March 9, they are one company with one name, one e-mail and one place for the drawings. Eleven building sites must be able to work as usual at 07:00. You are the IT department. ¦ Fjällbo Bygg har 28 anställda och ordning på papperen. Ahl & Döttrar har 17, en server i städskåpet och ett lösenord som alla kan. Måndagen den 9 mars är de ett företag med ett namn, en e-post och en plats för ritningarna. Elva byggen ska kunna jobba som vanligt klockan 07. Du är it-avdelningen.
+short: 45 people, two of everything and a server in a broom cupboard. In 8 steps you turn two companies into one, without stopping eleven building sites. ¦ 45 personer, två av allting och en server i ett städskåp. I 8 steg gör du två företag till ett, utan att stoppa elva byggen.
+tile: Two of everything, a server in a broom cupboard and one weekend to put it together. ¦ Två av allting, en server i ett städskåp och en helg att få ihop det.
+can: Map what a company really uses; Match two lists of people without mistakes; Decide who may see what; Move files and prove that nothing is missing; Move e-mail without losing any; Plan a weekend with a way back; Run a support desk on the worst day; Close down the old in the right order ¦ Kartlägga vad ett företag faktiskt använder; Para ihop två listor med människor utan misstag; Bestämma vem som får se vad; Flytta filer och bevisa att inget saknas; Flytta e-post utan att tappa något; Planera en helg med en väg tillbaka; Sköta supporten på den värsta dagen; Stänga ner det gamla i rätt ordning
+need: accounts, permissions, networks and a little command line. The levels Start and Foundation are enough. ¦ konton, rättigheter, nätverk och lite kommandorad. Nivåerna Start och Grund räcker.
+note: Both companies are made up. The commands are simplified, and real systems have more settings. Never move real mailboxes or files without a tested backup. ¦ Båda företagen är påhittade. Kommandona är förenklade, och riktiga system har fler inställningar. Flytta aldrig riktiga brevlådor eller filer utan en provad säkerhetskopia.
+art: Two houses with computers joined by a bridge into one ¦ Två hus med datorer som binds ihop av en bro
+fact: 45 | {{people¦personer}}
+fact: 11 | {{building sites¦byggen}}
+fact: 1 | {{weekend¦helg}}
+fact: 07:00 | {{Monday, everything must work¦måndag, allt ska fungera}}
+ref: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy | Microsoft: robocopy | {{Copy many files with permissions, a log and new attempts.¦Kopiera många filer med rättigheter, logg och nya försök.}}
+ref: https://learn.microsoft.com/en-us/windows-server/storage/file-server/ntfs-overview | Microsoft: NTFS | {{The file system and its access rights.¦Filsystemet och dess rättigheter.}}
+ref: https://www.ncsc.gov.uk/guidance/phishing | NCSC: Phishing | {{Advice on false messages, for whole organisations.¦Råd om falska meddelanden, för hela organisationer.}}
+@@hero
+<path class="gr" d="M0 288h520v32H0z"/><path class="bx" d="M40 150h140v138H40z"/><path class="dk" d="M30 150l80-62 80 62z"/><path class="bx" d="M340 150h140v138H340z"/><path class="oo" d="M330 150l80-62 80 62z"/><path class="ln" d="M180 214h160"/><path class="ln or" d="M214 200l-16 14 16 14M306 200l16 14-16 14"/><path class="oo" d="M240 194h40v40h-40z"/><path class="ln wl th" d="M250 206h20M250 214h20M250 222h12"/><path class="dk" d="M66 180h52v36H66zM366 180h52v36h-52z"/><path class="ln th" d="M92 216v12M78 228h28M392 216v12M378 228h28"/><path class="bx" d="M136 236h28v52h-28zM436 236h28v52h-28z"/>
+@@end
+
++++ What do they have? ¦ Vad har de?
+: Nobody knows the whole picture. Not even those who think they do. ¦ Ingen kan hela bilden. Inte ens de som tror att de gör det.
+## merge-the-cupboard | The server in the broom cupboard ¦ Servern i städskåpet | 20
+Behind the vacuum cleaner at Ahl & Daughters hums a server from 2016. On it is a note: "Turn NOT off!! /Dad". "Dad" retired in 2021. You ask what is on it. "Everything," says Petra Ahl. "And the coffee machine is on the same fuse." ¦ Bakom dammsugaren hos Ahl & Döttrar surrar en server från 2016. På den sitter en lapp: "Stäng INTE av!! /Pappa". "Pappa" gick i pension 2021. Du frågar vad som ligger på den. "Allt", säger Petra Ahl. "Och kaffemaskinen går på samma säkring."
+~~~sort Ask now | Ask later ¦ Fråga nu | Fråga senare
+What stops at 07:00 on Monday if it does not work? ¦ Vad stannar 07:00 på måndag om det inte fungerar? = 1
+Is there a backup, and has anybody tried it? ¦ Finns det en säkerhetskopia, och har någon provat den? = 1
+Which background picture should the computers have? ¦ Vilken bakgrundsbild ska datorerna ha? = 2
+Which contracts end or renew soon? ¦ Vilka avtal går ut eller förnyas snart? = 1
+What are the meeting rooms to be called? ¦ Vad ska mötesrummen heta? = 2
+~~~
+~~~order You want to understand a company you do not know. ¦ Du vill förstå ett företag du inte känner.
+Follow a foreman through a whole morning ¦ Följ en arbetsledare en hel morgon
+Write down every program and every file that is opened ¦ Skriv upp varje program och varje fil som öppnas
+Ask who gets the invoice for each of them ¦ Fråga vem som får fakturan för vart och ett
+Find an owner for each system ¦ Hitta en ägare till varje system
+Decide: keep, move or close ¦ Bestäm: behåll, flytta eller stäng
+~~~
+? The accountant uses a program that nobody mentioned. How do you usually find such things? ¦ Ekonomen använder ett program som ingen nämnde. Hur hittar man oftast sådant?
+- By asking the manager ¦ Genom att fråga chefen
++ By looking at the invoices and sitting beside people ¦ Genom att titta på fakturorna och sitta bredvid folk
+- By looking at the website ¦ Genom att titta på hemsidan
+= The manager knows what was decided. The invoices know what was bought. The people know what is used. ¦ Chefen vet vad som beslutades. Fakturorna vet vad som köptes. Folk vet vad som används.
+@@form systems | {{Form: everything we have¦Blankett: allt vi har}}
+| {{System¦System}} | {{Owner¦Ägare}} | {{Who uses it?¦Vem använder det?}} | {{Stops what on Monday?¦Stoppar vad på måndag?}} | {{Keep, move, close¦Behåll, flytta, stäng}} |
+| {{E-mail¦E-post}} | . | . | . | . |
+| {{Drawings¦Ritningar}} | . | . | . | . |
+| {{Pay¦Löner}} | . | . | . | . |
+| {{Time sheets¦Tidrapporter}} | . | . | . | . |
+| {{The broom cupboard¦Städskåpet}} | . | . | . | . |
+@@end
+## merge-the-people | Two Annas and one who has left ¦ Två Annor och en som har slutat | 25
+The most dangerous list in the project looks harmless: who is who. There are two people named Anna Berg. Three accounts belong to people who have left. One belongs to a printer. Everything you do later is built on this list. ¦ Projektets farligaste lista ser harmlös ut: vem är vem. Det finns två som heter Anna Berg. Tre konton tillhör folk som har slutat. Ett tillhör en skrivare. Allt du gör sedan bygger på den här listan.
+~~~sh `accounts.csv` from the broom cupboard and `payroll.txt` from the pay office (the staff numbers of those who work there). ¦ `accounts.csv` från städskåpet och `payroll.txt` från lönekontoret (anställningsnumren på dem som jobbar där).
+@file accounts.csv
+user;number;name
+anna;301;Anna Berg
+annab;309;Anna Berg
+dad;;Karl Ahl
+kim;304;Kim Ode
+petra;300;Petra Ahl
+printer;;Printer
+sven;288;Sven Lind
+@file payroll.txt
+300
+301
+304
+309
+@goal Accounts without a staff number: only the user names ¦ Konton utan anställningsnummer: bara användarnamnen :: only dad|printer
+@goal The whole line of the account with a number that is not in the payroll ¦ Hela raden för kontot med ett nummer som inte finns i lönelistan :: only sven;288;Sven Lind
+@goal How many accounts have the name Anna Berg? Only the number ¦ Hur många konton heter Anna Berg? Bara siffran :: only 2
+@solution
+awk -F';' 'NR > 1 && $2 == "" {print $1}' accounts.csv
+grep 288 accounts.csv
+grep -c 'Anna Berg' accounts.csv
+~~~
+~~~fill Which column joins the two companies' lists safely? ¦ Vilken kolumn parar ihop de två företagens listor säkert?
+Match people on their staff ___ ¦ Para ihop folk på deras anställnings___ = number|nummer
+Never on their ___ ¦ Aldrig på deras ___ = name|names|namn
+~~~
+? What happens if you match on the name? ¦ Vad händer om du parar ihop på namnet?
+- Nothing, names are unique ¦ Inget, namn är unika
++ One Anna Berg gets the other's e-mail, with her sick notes and pay talks ¦ Den ena Anna Berg får den andras e-post, med hennes sjukintyg och lönesamtal
+- It takes longer ¦ Det tar längre tid
+= That is not an IT fault, it is a personal data breach. It has to be assessed the same day, and perhaps reported within 72 hours. ¦ Det är inget it-fel, det är en personuppgiftsincident. Den ska bedömas samma dag, och kanske anmälas inom 72 timmar.
+? Sven Lind has left, but the account was used yesterday. What do you do? ¦ Sven Lind har slutat, men kontot användes i går. Vad gör du?
+- Delete it at once ¦ Tar bort det genast
++ Lock it, save the log and ask Petra who uses it ¦ Låser det, sparar loggen och frågar Petra vem som använder det
+- Move it with the others ¦ Flyttar med det med de andra
+= It was the site manager in Tallvik, who had borrowed "Sven" for three years. They got an account of their own the same afternoon. ¦ Det var platschefen i Tallvik, som hade lånat "Sven" i tre år. Hen fick ett eget konto samma eftermiddag.
++++ Prepare ¦ Förbered
+: Everything that can be done before the weekend is done before the weekend. ¦ Allt som går att göra före helgen görs före helgen.
+## merge-who-sees-what | Everybody saw everything ¦ Alla såg allt | 25
+At Ahl everybody had access to everything, "because we're a family". Now they are 45. You draw up groups according to **the job**, not the person. When somebody changes jobs you change the group, and nothing else. ¦ Hos Ahl kom alla åt allt, "för vi är som en familj". Nu är de 45. Du gör grupper efter **jobbet**, inte efter personen. När någon byter jobb byter du grupp, och inget annat.
+~~~sort Everybody reads | The site's group | Only the pay office ¦ Alla läser | Byggets grupp | Bara lönekontoret
+The safety handbook ¦ Säkerhetshandboken = 1
+Drawings for Tallvik school ¦ Ritningar till Tallviks skola = 2
+Sick notes ¦ Sjukintyg = 3
+The canteen's menu ¦ Matsedeln = 1
+Photos from a site with a customer's address ¦ Foton från ett bygge med kundens adress = 2
+~~~
+~~~py Write `may_open(person, folder)`. `NEED` says which groups may open each folder. A folder that is not in the list is closed to everybody. ¦ Skriv `may_open(person, folder)`. `NEED` säger vilka grupper som får öppna varje mapp. En mapp som inte finns i listan är stängd för alla.
+GROUPS = {"kim": ["all", "tallvik"], "petra": ["all", "pay"], "guest": []}
+NEED = {"handbook": ["all"], "tallvik": ["tallvik", "managers"], "pay": ["pay"]}
+
+def may_open(person, folder):
+    return True
+
+print(may_open("kim", "tallvik"), may_open("kim", "pay"))
+--- check
+EQ('may_open("kim", "tallvik")', True)
+EQ('may_open("kim", "pay")', False)
+EQ('may_open("petra", "pay")', True)
+EQ('may_open("guest", "handbook")', False)
+EQ('may_open("nobody", "handbook")', False)
+EQ('may_open("petra", "secret plans")', False)
+--- solution
+GROUPS = {"kim": ["all", "tallvik"], "petra": ["all", "pay"], "guest": []}
+NEED = {"handbook": ["all"], "tallvik": ["tallvik", "managers"], "pay": ["pay"]}
+
+def may_open(person, folder):
+    return any(g in NEED.get(folder, []) for g in GROUPS.get(person, []))
+
+print(may_open("kim", "tallvik"), may_open("kim", "pay"))
+~~~
+? A foreman says: "Before I could open everything. Don't you trust me?" ¦ En arbetsledare säger: "Förut kunde jag öppna allt. Litar ni inte på mig?"
+- "Those are the rules" ¦ "Det är reglerna"
++ "Yes. But if somebody steals your password, the thief should not get at everybody's sick notes" ¦ "Jo. Men om någon stjäl ditt lösenord ska tjuven inte komma åt allas sjukintyg"
+- "All right, you can have everything" ¦ "Okej, du får allt"
+= Permissions protect people from other people's mistakes, and from being suspected themselves. ¦ Rättigheter skyddar folk från andras misstag, och från att själva bli misstänkta.
+## merge-the-files | 612 gigabytes of drawings ¦ 612 gigabyte ritningar | 30
+You do not copy 612 GB on a Saturday night. You copy it **now**, while everybody works, and then take only what has changed since. After that comes what most people skip: prove that everything arrived. ¦ Du kopierar inte 612 GB en lördagsnatt. Du kopierar **nu**, medan alla jobbar, och tar sedan bara det som ändrats. Därefter kommer det som de flesta hoppar över: bevisa att allt kom fram.
+~~~calc How long does it take? ¦ Hur lång tid tar det?
+612 GB over a line that gives 34 MB per second (1 GB = 1000 MB). Hours? ¦ 612 GB över en lina som ger 34 MB i sekunden (1 GB = 1000 MB). Timmar? = 5 ± 0.02 h
+Since then 1.7 GB has changed. How many seconds does the last round take? ¦ Sedan dess har 1,7 GB ändrats. Hur många sekunder tar sista omgången? = 50 ± 0.5 s
+~~~
+~~~sh Two lists of files with checksums: `old.txt` from the cupboard and `new.txt` from the new place. ¦ Två listor över filer med kontrollsummor: `old.txt` från skåpet och `new.txt` från den nya platsen.
+@file old.txt
+1f3a tallvik/roof.pdf
+77c0 tallvik/ground.pdf
+9ab2 bridge/plan.dwg
+c410 pay/2025.xlsx
+e001 photos/crane.jpg
+@file new.txt
+1f3a tallvik/roof.pdf
+77c0 tallvik/ground.pdf
+0000 bridge/plan.dwg
+c410 pay/2025.xlsx
+@goal How many files are there on the old side? Only the number ¦ Hur många filer finns på den gamla sidan? Bara siffran :: only 5
+@goal Compare the lists with `diff` and see what differs ¦ Jämför listorna med `diff` och se vad som skiljer :: out photos/crane.jpg
+@goal Write the two that must be copied again to `again.txt` (the lines from `old.txt`) ¦ Skriv de två som måste kopieras igen till `again.txt` (raderna från `old.txt`) :: has again.txt plan.dwg
+@goal The photo is there as well ¦ Fotot är också med :: has again.txt crane.jpg
+@goal But not what has already arrived ¦ Men inte det som redan har kommit fram :: lacks again.txt roof.pdf
+@solution
+cat old.txt | wc -l
+diff old.txt new.txt
+grep plan old.txt > again.txt
+grep crane old.txt >> again.txt
+~~~
+? `plan.dwg` exists on both sides, but the checksum differs. What does it mean? ¦ `plan.dwg` finns på båda sidor, men kontrollsumman skiljer. Vad betyder det?
+- Nothing, it exists ¦ Inget, den finns ju
++ The content is not the same: half copied, or changed after the copy ¦ Innehållet är inte detsamma: halvt kopierad, eller ändrad efter kopian
+- The name is wrong ¦ Namnet är fel
+= Counting files is not enough. A bridge drawing that is half there is worse than one that is missing. ¦ Att räkna filer räcker inte. En broritning som finns till hälften är värre än en som saknas.
+## merge-the-mail | One address, and the old ones too ¦ En adress, och de gamla också | 25
+On Monday everybody is called `@fjallbo-ahl.example`. But the old addresses are painted on nine vans and printed on 4,000 pens. They must go on working for a long time. And no customer's letter may fall between the chairs during the switch. ¦ På måndag heter alla `@fjallbo-ahl.example`. Men de gamla adresserna är målade på nio skåpbilar och tryckta på 4 000 pennor. De måste fungera länge till. Och inget kundbrev får hamna mellan stolarna under bytet.
+~~~order The switch of e-mail. ¦ Bytet av e-post.
+Create all mailboxes in the new system, with old addresses as extra names ¦ Skapa alla brevlådor i det nya systemet, med gamla adresser som extranamn
+Copy old mail in advance ¦ Kopiera gammal post i förväg
+Lower the lifetime of the DNS record to five minutes, some days before ¦ Sänk livslängden på DNS-posten till fem minuter, några dagar före
+Point incoming mail (MX) to the new system on Friday evening ¦ Peka inkommande post (MX) till det nya systemet på fredagskvällen
+Send test letters from outside to old and new addresses ¦ Skicka provbrev utifrån till gamla och nya adresser
+Copy what came to the old one in the last hours ¦ Kopiera det som kom till det gamla de sista timmarna
+~~~
+~~~sh Friday 18:20. You have changed the MX record. What does the world see? ¦ Fredag 18:20. Du har ändrat MX-posten. Vad ser världen?
+@cmd nslookup -type=mx ahl\.example
+ahl.example  mail exchanger = 10 mx.new-mail.example
+@cmd nslookup -type=mx fjallbo\.example
+fjallbo.example  mail exchanger = 10 mail.fjallbo.example
+@cmd nslookup -type=txt ahl\.example
+ahl.example  text = "v=spf1 ip4:203.0.113.8 -all"
+@goal Where does mail for `ahl.example` go? `nslookup -type=mx ahl.example` ¦ Vart går post till `ahl.example`? `nslookup -type=mx ahl.example` :: out mx.new-mail.example
+@goal And for `fjallbo.example`? ¦ Och till `fjallbo.example`? :: out mail.fjallbo.example
+@goal Who may **send** as `ahl.example`? `nslookup -type=txt ahl.example` ¦ Vem får **skicka** som `ahl.example`? `nslookup -type=txt ahl.example` :: out v=spf1
+@solution
+nslookup -type=mx ahl.example
+nslookup -type=mx fjallbo.example
+nslookup -type=txt ahl.example
+~~~
+? What is still wrong? Two things. ¦ Vad är fortfarande fel? Två saker.
+- Everything is right ¦ Allt är rätt
++ `fjallbo.example` still goes to the old one, and SPF only allows the old server to send ¦ `fjallbo.example` går fortfarande till det gamla, och SPF tillåter bara den gamla servern att skicka
+- The names are too long ¦ Namnen är för långa
+= The second one is not seen on Friday. It is seen on Monday, when all the quotes end up in the customers' junk mail. ¦ Det andra märks inte på fredagen. Det märks på måndagen, när alla offerter hamnar i kundernas skräppost.
+> Tell all customers about the new address **before**, from the old one. Swindlers love mergers: "We have changed account number …" ¦ Berätta för alla kunder om den nya adressen **innan**, från den gamla. Bedragare älskar sammanslagningar: "Vi har bytt kontonummer …"
++++ The weekend ¦ Helgen
+: Friday 17:00 to Monday 07:00. 62 hours, of which you are to sleep at least 16. ¦ Fredag 17 till måndag 07. 62 timmar, varav du ska sova minst 16.
+## merge-the-plan | A plan with a way back ¦ En plan med en väg tillbaka | 25
+A plan with times is good. A plan with **decision points** is better: on Saturday at 20:00 you decide if you go on or go back. After that there is no return. Decide in advance what must be true, while you are rested. ¦ En plan med tider är bra. En plan med **beslutspunkter** är bättre: på lördag klockan 20 bestämmer ni om ni går vidare eller tillbaka. Efter det finns ingen återvändo. Bestäm i förväg vad som måste stämma, medan du är utvilad.
+~~~calc Is there time? ¦ Hinner du?
+45 computers at 20 minutes, three people at the same time. How many hours? ¦ 45 datorer à 20 minuter, tre personer samtidigt. Hur många timmar? = 5 ± 0.01 h
+Going back takes 6 hours. When on Sunday at the latest must you decide, if everything is to stand at 22:00? (hour) ¦ Att backa tar 6 timmar. När på söndagen måste ni senast bestämma, om allt ska stå klart 22:00? (timme) = 16 ± 0
+~~~
+~~~sort Go on | Go back ¦ Gå vidare | Gå tillbaka
+All drawings have the right checksum, but two printers do not work ¦ Alla ritningar har rätt kontrollsumma, men två skrivare fungerar inte = 1
+Nobody can log in to the pay system, and pay goes out on Tuesday ¦ Ingen kan logga in i lönesystemet, och lönen går på tisdag = 2
+A test letter from outside does not arrive, and you do not know why ¦ Ett provbrev utifrån kommer inte fram, och du vet inte varför = 2
+Three people have the wrong picture in their profile ¦ Tre personer har fel bild i profilen = 1
+~~~
+~~~shift Saturday night ¦ Lördagsnatten
+@19:10
+? 41 of 45 mailboxes have been moved. Number 42 has stood at 63 % for two hours. It belongs to Petra Ahl. ¦ 41 av 45 brevlådor är flyttade. Nummer 42 har stått på 63 % i två timmar. Den är Petra Ahls.
+- Stop it and start again from the beginning ¦ Avbryter och börjar om
+= It takes four hours, and stops at 63 % again. ¦ Det tar fyra timmar, och stannar på 63 % igen.
++ Read the log: a letter of 180 MB. Skip it, write it down, go on ¦ Läser loggen: ett brev på 180 MB. Hoppar över det, skriver upp det, går vidare
+= The rest takes eleven minutes. The letter was a film of a wedding. She gets it on a memory stick. ¦ Resten tar elva minuter. Brevet var en film från ett bröllop. Hon får den på en sticka.
+- Hope ¦ Hoppas
+= 63 %. ¦ 63 %.
+? 20:00. The decision. Everything is green except the time clock on two building sites. ¦ 20:00. Beslutet. Allt är grönt utom stämpelklockan på två byggen.
++ Go on, with paper lists for the two sites on Monday. Write down who decided and why ¦ Går vidare, med papperslistor till de två byggena på måndag. Skriver upp vem som beslutade och varför
+= It was on your list: "may be on paper for a week". ¦ Det stod på er lista: "får gå på papper i en vecka".
+- Go back, it is not perfect ¦ Backar, det är inte perfekt
+= Six hours of work to get back to a broom cupboard. ¦ Sex timmars arbete för att komma tillbaka till ett städskåp.
+- Solve it tonight, whatever it takes ¦ Löser det i natt, kosta vad det kosta vill
+= At 04:30 you delete the wrong thing. ¦ 04:30 raderar du fel sak.
+? 23:40. Your colleague wants to turn off the server in the cupboard, "so that nobody uses it by mistake". ¦ 23:40. Kollegan vill stänga av servern i skåpet, "så att ingen använder den av misstag".
+- Good idea ¦ Bra idé
+= On Tuesday it turns out that the alarm system's door cards were on it. ¦ På tisdagen visar det sig att larmets dörrkort låg på den.
++ Make it read-only, and let it hum for a month ¦ Gör den skrivskyddad, och låter den surra i en månad
+= Nobody can save there by mistake, and everything can be fetched. ¦ Ingen kan spara där av misstag, och allt går att hämta.
+- Wipe it, for safety ¦ Raderar den, för säkerhets skull
+= That is not safety. ¦ Det är inte säkerhet.
+? 00:15. There are four things left. ¦ 00:15. Det är fyra saker kvar.
+- Take them now, you are in the flow ¦ Tar dem nu, ni har flyt
+= Two take ten minutes. The other two take until five. ¦ Två tar tio minuter. De andra två tar till fem.
+- Leave them, somebody is sure to notice on Monday ¦ Lämnar dem, någon märker det säkert på måndag
+= Somebody does. The crane operator, at 07:02. ¦ Det gör någon. Kranföraren, 07:02.
++ Write them down, lock up and sleep. 09:00 with fresh eyes ¦ Skriver upp dem, låser och sover. 09:00 med pigga ögon
+= Done at 10:05. One of them solved itself when you read it aloud. ¦ Klart 10:05. En av dem löste sig när ni läste den högt.
+~~~
+## merge-monday | Monday 07:00 ¦ Måndag 07:00 | 25
+You are not in the office. You are standing in a site hut in Tallvik with a thermos, since that is where it will go wrong. 07:04 the first one comes: "My password doesn't work." You have a printed list, a phone with full battery and patience. ¦ Du är inte på kontoret. Du står i en byggbod i Tallvik med en termos, för det är där det kommer att strula. 07:04 kommer den första: "Mitt lösenord fungerar inte." Du har en utskriven lista, en laddad telefon och tålamod.
+~~~sort First | Then | Tomorrow ¦ Först | Sedan | I morgon
+The crane operator cannot open the lifting plan ¦ Kranföraren kan inte öppna lyftplanen = 1
+Nobody at Ahl can receive calls from customers ¦ Ingen hos Ahl kan ta emot kundsamtal = 1
+One person's e-mail is not in the phone ¦ En persons e-post finns inte i telefonen = 2
+The signature has the wrong shade of blue ¦ Signaturen har fel nyans av blått = 3
+The printer in Tallvik prints on the wrong side ¦ Skrivaren i Tallvik skriver på fel sida = 3
+~~~
+? Somebody rings: "Hello, I'm from IT at the new company. I need your code from the phone." What have you taught everybody? ¦ Någon ringer: "Hej, jag är från it på det nya företaget. Jag behöver din kod från telefonen." Vad har du lärt alla?
+- To give it quickly, it is a busy day ¦ Att ge den fort, det är en stressig dag
++ That you never ask for it, and that they should hang up and ring you ¦ Att du aldrig frågar efter den, och att de ska lägga på och ringa dig
+- To ask for a name ¦ Att fråga efter ett namn
+= Two people were called that Monday. Both hung up. It was the best result of the whole weekend. ¦ Två personer blev uppringda den måndagen. Båda lade på. Det var helgens bästa resultat.
+~~~calc The first day. ¦ Första dagen.
+38 tickets, 24 were about passwords. How many percent? ¦ 38 ärenden, 24 gällde lösenord. Hur många procent? = 63.2 ± 0.1 %
+~~~
+? 63 % were passwords. What does the next merger learn from that? ¦ 63 % var lösenord. Vad lär sig nästa sammanslagning av det?
+- That people are bad at passwords ¦ Att folk är dåliga på lösenord
++ That everybody should log in once on the Thursday before, with help ¦ Att alla ska logga in en gång torsdagen innan, med hjälp
+- That more people are needed on the phone ¦ Att det behövs fler i telefonen
+= Move the problem to a day when there is time for it. ¦ Flytta problemet till en dag då det finns tid för det.
++++ Finish properly ¦ Gör klart ordentligt
+: Most projects stop when it works. That is when the risks begin. ¦ De flesta projekt slutar när det fungerar. Det är då riskerna börjar.
+## merge-turn-it-off | Turn off the cupboard ¦ Stäng av skåpet | 25
+April 14. The server has been read-only for five weeks. Nobody has opened a file on it for three. You take a last copy, test it, and let Petra press the button. It becomes quiet in the broom cupboard for the first time in ten years. "Now you can hear the coffee machine," she says. ¦ Den 14 april. Servern har varit skrivskyddad i fem veckor. Ingen har öppnat en fil på den på tre. Du tar en sista kopia, provar den, och låter Petra trycka på knappen. Det blir tyst i städskåpet för första gången på tio år. "Nu hör man kaffemaskinen", säger hon.
+~~~order Close down the old. ¦ Stäng ner det gamla.
+See in the log that nobody has used it for a few weeks ¦ Se i loggen att ingen har använt den på några veckor
+Take a last copy and restore a file from it ¦ Ta en sista kopia och återställ en fil från den
+Turn it off, but leave it standing for two weeks ¦ Stäng av den, men låt den stå kvar i två veckor
+Cancel contracts, licences and the old line ¦ Säg upp avtal, licenser och den gamla linan
+Wipe the disks safely and get a receipt ¦ Radera diskarna säkert och få ett kvitto
+Remove old accounts, addresses and firewall rules ¦ Ta bort gamla konton, adresser och brandväggsregler
+~~~
+~~~do Hand over the new company's IT ¦ Lämna över det nya företagets it
+- Every system has an owner with a name and a deputy ¦ Varje system har en ägare med namn och en ersättare
+- New employee, changed job, has left: a checklist for each ¦ Ny anställd, bytt jobb, har slutat: en checklista för var och en
+- A restored file from the backup, this month ¦ En återställd fil från säkerhetskopian, den här månaden
+- Two-step login for everybody, also the managers ¦ Tvåstegsinloggning för alla, även cheferna
+- The old domain is renewed for ten years, so that nobody else can buy it ¦ Den gamla domänen är förnyad i tio år, så att ingen annan kan köpa den
+~~~
+? Why keep paying for the old domain name? ¦ Varför fortsätta betala för det gamla domännamnet?
+- For nostalgia ¦ För nostalgi
++ Whoever buys it gets all letters that are still sent there, and can reset passwords ¦ Den som köper det får alla brev som fortfarande skickas dit, och kan återställa lösenord
+- It is free ¦ Det är gratis
+= 120 kr a year. One of the cheapest insurances there is. ¦ 120 kr om året. En av de billigaste försäkringar som finns.
+@@form weekend | {{Form: the weekend, hour by hour¦Blankett: helgen, timme för timme}}
+| {{Time¦Tid}} | {{What¦Vad}} | {{Who¦Vem}} | {{How do we see that it worked?¦Hur ser vi att det gick?}} | {{Way back¦Väg tillbaka}} |
+| . | . | . | . | . |
+| . | . | . | . | . |
+### {{Decision point¦Beslutspunkt}}
+| {{Time¦Tid}} | {{What must be true?¦Vad måste stämma?}} | {{Who decides?¦Vem bestämmer?}} |
+| . | . | . |
+@@end

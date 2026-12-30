@@ -1,0 +1,59 @@
++++ On shift ¦ I skarpt läge
+## shift-the-full-folder | The server in the cupboard ¦ Servern i skrubben | 15
+A choir has its own server in a cupboard. The one who looked after it has moved. On the door there is a note: "Don't touch! Concert on Saturday." You have been given the login. ¦ En kör har en egen server i en skrubb. Den som skötte den har flyttat. På dörren sitter en lapp: "Rör ej! Konsert på lördag." Du har fått inloggningen.
+~~~shift The cupboard ¦ Skrubben
+@18:00
+? You are logged in for the first time. What do you do? ¦ Du är inloggad för första gången. Vad gör du?
+- `sudo apt upgrade`, it is surely old ¦ `sudo apt upgrade`, den är säkert gammal
+= 412 packages. The booking page answers 500 now. ¦ 412 paket. Bokningssidan svarar 500 nu.
++ `pwd`, `ls`, `df -h`, `uptime`, and write down what you see ¦ `pwd`, `ls`, `df -h`, `uptime`, och skriver ner vad du ser
+= The disk is 97 % full. It has been on for 611 days. ¦ Disken är full till 97 %. Den har varit på i 611 dagar.
+- Restart it, one should ¦ Startar om den, det ska man
+= It asks for a disk password that nobody has. ¦ Den frågar efter ett disklösenord som ingen har.
+? What takes up the space? ¦ Vad är det som tar plats?
+- Delete the largest folder you find ¦ Tar bort den största mappen du hittar
+= It was the recordings from 1998 to 2024. ¦ Det var inspelningarna från 1998 till 2024.
+- Look in every folder with `ls` ¦ Tittar i varje mapp med `ls`
+= After an hour you have reached `/etc`. ¦ Efter en timme har du kommit till `/etc`.
++ `du -sh /* 2>/dev/null | sort -h`, and then further into the largest ¦ `du -sh /* 2>/dev/null | sort -h`, och sedan vidare in i den största
+= `/var/log` is 38 GB. One file: `booking.log`. ¦ `/var/log` är 38 GB. En fil: `booking.log`.
+? 38 GB of log. The program is still writing in it. ¦ 38 GB logg. Programmet skriver fortfarande i den.
++ Look at the last lines first: `tail booking.log` ¦ Tittar på de sista raderna först: `tail booking.log`
+= The same line a thousand times a second: `cannot write picture: disk full`. ¦ Samma rad tusen gånger i sekunden: `cannot write picture: disk full`.
+- `rm booking.log` ¦ `rm booking.log`
+= The file is gone, but not the 38 GB. The program still holds it open. ¦ Filen är borta, men inte de 38 GB. Programmet håller den öppen.
+- Open it in `nano` ¦ Öppnar den i `nano`
+= The memory is full now as well. ¦ Nu är minnet också fullt.
+? You have saved the last 1,000 lines. How do you empty the file while the program runs? ¦ Du har sparat de sista 1 000 raderna. Hur tömmer du filen medan programmet körs?
+- `mv booking.log /tmp` ¦ `mv booking.log /tmp`
+= Moved, on the same full disk. ¦ Flyttad, på samma fulla disk.
++ `: > booking.log`, which makes it empty without removing it ¦ `: > booking.log`, som gör den tom utan att ta bort den
+= 38 GB free. The bookings are saved again, and the choir sells tickets on Friday. ¦ 38 GB lediga. Bokningarna sparas igen, och kören säljer biljetter på fredag.
+- Turn off logging for good ¦ Stänger av loggningen för gott
+= Next time there is nothing to read. ¦ Nästa gång finns inget att läsa.
+~~~
+~~~sh The same thing on a small scale. Find the large file, save its last three lines and empty it. ¦ Samma sak i liten skala. Hitta den stora filen, spara dess tre sista rader och töm den.
+@file log/web.log
+ok
+ok
+@file log/booking.log
+start
+cannot write picture: disk full
+cannot write picture: disk full
+cannot write picture: disk full
+cannot write picture: disk full
+cannot write picture: disk full
+@goal Look at the last lines of `log/booking.log` ¦ Titta på de sista raderna i `log/booking.log` :: out disk full
+@goal The last three lines are in `saved.txt` ¦ De tre sista raderna finns i `saved.txt` :: has saved.txt disk full
+@goal `saved.txt` does not have the first line ¦ `saved.txt` har inte med första raden :: lacks saved.txt start
+@goal `log/booking.log` is empty, but exists ¦ `log/booking.log` är tom, men finns kvar :: lacks log/booking.log disk full
+@solution
+tail log/booking.log
+tail -3 log/booking.log > saved.txt
+echo -n > log/booking.log
+~~~
+? What do you write on the note on the door? ¦ Vad skriver du på lappen på dörren?
+- "Don't touch!" again ¦ "Rör ej!" igen
++ What the machine does, who looks after it, and that it must not be restarted without the disk password ¦ Vad maskinen gör, vem som sköter den, och att den inte får startas om utan disklösenordet
+- The login ¦ Inloggningen
+= A good note answers the question the next person will have. ¦ En bra lapp svarar på frågan som nästa person kommer att ha.

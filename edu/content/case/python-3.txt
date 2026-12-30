@@ -1,0 +1,330 @@
+slug: blood-project
+name: The right blood in time ¦ Rätt blod i tid
+tag: Blood project ¦ Blodprojektet
+title: Python project: a blood bank that must never run out ¦ Pythonprojekt: en blodcentral som aldrig får stå tom
+desc: A real-life Python project in 8 steps: read a messy stock list, choose the right bag, warn in time, plan the calls to donors and prove that the program is right. ¦ Ett Pythonprojekt som på riktigt i 8 steg: läs en stökig lagerlista, välj rätt påse, varna i tid, planera samtal till givare och bevisa att programmet har rätt.
+lead: Älvdala Blood Centre supplies four hospitals. The stock is kept in a spreadsheet and in the head of Mirja, who retires in June. Last winter 212 bags were thrown away because they had become too old, and twice a taxi had to fetch blood from 190 km away in the middle of the night. You build the tool that shows what there is, what is about to run out, and which bag goes first. ¦ Älvdala blodcentral försörjer fyra sjukhus. Lagret finns i ett kalkylark och i huvudet på Mirja, som går i pension i juni. Förra vintern kastades 212 påsar för att de blev för gamla, och två gånger fick en taxi hämta blod 19 mil bort mitt i natten. Du bygger verktyget som visar vad som finns, vad som är på väg att ta slut och vilken påse som ska gå först.
+short: Four hospitals, eight blood groups and bags that live for 42 days. In 8 steps you build a stock program that people dare to trust. ¦ Fyra sjukhus, åtta blodgrupper och påsar som lever i 42 dagar. I 8 steg bygger du ett lagerprogram som folk vågar lita på.
+tile: Bags that live for 42 days and hospitals that cannot wait: build the stock program. ¦ Påsar som lever i 42 dagar och sjukhus som inte kan vänta: bygg lagerprogrammet.
+can: Find out what a tool must never do; Clean a list with dates written in three ways; Choose the right thing in the right order; Warn before something runs out; Write tests from rules that others own; Store so that two people cannot take the same thing; Hand over a tool that is used at night ¦ Ta reda på vad ett verktyg aldrig får göra; Städa en lista med datum på tre sätt; Välja rätt sak i rätt ordning; Varna innan något tar slut; Skriva tester från regler som andra äger; Spara så att två inte kan ta samma sak; Lämna över ett verktyg som används på natten
+need: lists, dictionaries, functions and files. The levels Start and Foundation are enough. ¦ listor, ordböcker, funktioner och filer. Nivåerna Start och Grund räcker.
+note: Älvdala Blood Centre is made up, and the rules are simplified for teaching. Real blood is handled by trained staff with approved systems. You can give blood for real: read more at your blood centre. ¦ Älvdala blodcentral är påhittad, och reglerna är förenklade för undervisning. Riktigt blod hanteras av utbildad personal med godkända system. Du kan ge blod på riktigt: läs mer hos din blodcentral.
+art: A refrigerator with blood bags on shelves, and a clock ¦ Ett kylskåp med blodpåsar på hyllor, och en klocka
+fact: 42 | {{days a bag may be kept¦dagar får en påse sparas}}
+fact: 4 | {{hospitals¦sjukhus}}
+fact: 212 | {{bags thrown away last winter¦påsar kastade förra vintern}}
+fact: 190 km | {{to the nearest help¦till närmaste hjälp}}
+ref: https://docs.python.org/3/library/datetime.html | Python: datetime | {{Dates, weekdays and weeks.¦Datum, veckodagar och veckor.}}
+ref: https://docs.python.org/3/library/sqlite3.html | Python: sqlite3 | {{The database that comes with Python.¦Databasen som följer med Python.}}
+ref: https://docs.python.org/3/library/unittest.html | Python: unittest | {{Tests that come with Python.¦Tester som följer med Python.}}
+@@hero
+<path class="gr" d="M0 296h520v24H0z"/><path class="bx" d="M120 40h190v256H120z"/><path class="ln" d="M132 122h166M132 206h166"/><path class="oo" d="M146 66h30v46h-30zM190 66h30v46h-30zM146 150h30v46h-30z"/><path class="bx" d="M234 66h30v46h-30zM190 150h30v46h-30zM234 150h30v46h-30zM146 234h30v46h-30zM190 234h30v46h-30z"/><path class="ln th" d="M161 66v-10M205 66v-10M249 66v-10M161 150v-10M205 150v-10M249 150v-10"/><circle class="bx" cx="400" cy="112" r="52"/><path class="ln or" d="M400 112V76M400 112l24 16"/><path class="dk" d="M356 206h96v90h-96z"/><path class="ln wl th" d="M370 232h68M370 252h68M370 272h40"/>
+@@end
+
++++ Listen first ¦ Lyssna först
+: A tool for a hospital begins with what must never happen. ¦ Ett verktyg till ett sjukhus börjar med det som aldrig får hända.
+## blood-morning | A morning with Mirja ¦ En morgon med Mirja | 20
+Mirja opens the refrigerator, looks for eight seconds and says: "O negative is enough until Thursday, not longer." You ask how. "There are nine. On an ordinary day three go. But on Friday they operate on hips in the north." Write down each of those sentences. Every one of them is a rule in your program. ¦ Mirja öppnar kylen, tittar i åtta sekunder och säger: "O negativt räcker till torsdag, inte längre." Du frågar hur. "Det finns nio. En vanlig dag går det tre. Men på fredag opererar de höfter i norr." Skriv ner varje mening. Var och en av dem är en regel i ditt program.
+~~~sort Must never happen | Is a pity | A wish ¦ Får aldrig hända | Är synd | En önskan
+The program suggests a bag that is too old ¦ Programmet föreslår en påse som är för gammal = 1
+The same bag is promised to two hospitals ¦ Samma påse lovas till två sjukhus = 1
+A bag is thrown away unused ¦ En påse kastas oanvänd = 2
+The list shows yesterday's stock without saying so ¦ Listan visar gårdagens lager utan att säga det = 1
+The list can be sorted by colour ¦ Listan går att sortera efter färg = 3
+~~~
+~~~calc Mirja's calculation. ¦ Mirjas uträkning.
+9 bags, 3 a day. How many days? ¦ 9 påsar, 3 om dagen. Hur många dagar? = 3 ± 0
+212 bags at 1,900 kr were thrown away. Cost? ¦ 212 påsar à 1 900 kr kastades. Kostnad? = 402800 ± 0 kr
+~~~
+? The program is unsure, for example because the file is old. What should it do? ¦ Programmet är osäkert, till exempel för att filen är gammal. Vad ska det göra?
+- Show the latest it has, as usual ¦ Visa det senaste den har, som vanligt
++ Say so in large letters at the top, with the time of the latest stock ¦ Säga det med stora bokstäver överst, med tiden för det senaste lagret
+- Guess ¦ Gissa
+= In a hospital "I don't know" is a good answer. A confident wrong answer is the dangerous one. ¦ På ett sjukhus är "jag vet inte" ett bra svar. Ett säkert felaktigt svar är det farliga.
+@@form never | {{Form: before a tool that others depend on¦Blankett: före ett verktyg som andra är beroende av}}
+| {{What must it never do?¦Vad får det aldrig göra?}} | . |
+| {{Who makes the decision, the program or a person?¦Vem tar beslutet, programmet eller en människa?}} | . |
+| {{Who owns the rules, and where are they written?¦Vem äger reglerna, och var står de?}} | . |
+| {{How do you see that the information is old?¦Hur syns det att uppgifterna är gamla?}} | . |
+| {{What do you do when it is down?¦Vad gör ni när det ligger nere?}} | . |
+@@end
+## blood-the-list | Dates in three ways ¦ Datum på tre sätt | 25
+The spreadsheet has been filled in by eleven people for nine years. The date is written `2026-03-04`, `4/3 2026` or `260304`. A bag with a date that nobody can read must **not** disappear in silence, and must not be guessed. ¦ Kalkylarket har fyllts i av elva personer i nio år. Datumet skrivs `2026-03-04`, `4/3 2026` eller `260304`. En påse med ett datum som ingen kan läsa får **inte** försvinna i tysthet, och inte gissas.
+@@file stock.csv | {{A morning's stock, as it looks¦En morgons lager, som det ser ut}}
+bag;group;tapped;place
+1001;O-;2026-03-04;fridge 1
+1002;O-;4/3 2026;fridge 1
+1003;A+;260304;fridge 2
+1004;A+;march?;fridge 2
+1005;B-;2026-02-01;fridge 1
+@@end
+~~~py Write `read_date(text)`. It gives a `date` for the three ways (day/month year in the second), and `None` for everything else. ¦ Skriv `read_date(text)`. Den ger ett `date` för de tre sätten (dag/månad år i det andra), och `None` för allt annat.
+from datetime import date, datetime
+
+def read_date(text):
+    return datetime.strptime(text, "%Y-%m-%d").date()
+
+for t in ["2026-03-04"]:
+    print(t, "->", read_date(t))
+--- check
+from datetime import date as D
+EQ('read_date("2026-03-04")', D(2026, 3, 4))
+EQ('read_date("4/3 2026")', D(2026, 3, 4))
+EQ('read_date("260304")', D(2026, 3, 4))
+EQ('read_date("march?")', None)
+EQ('read_date("")', None)
+EQ('read_date("31/2 2026")', None)
+--- solution
+from datetime import date, datetime
+
+def read_date(text):
+    for way in ("%Y-%m-%d", "%d/%m %Y", "%y%m%d"):
+        try:
+            return datetime.strptime(text.strip(), way).date()
+        except ValueError:
+            pass
+    return None
+
+for t in ["2026-03-04", "4/3 2026", "260304", "march?"]:
+    print(t, "->", read_date(t))
+~~~
+? Bag 1004 has the date "march?". What happens to it? ¦ Påse 1004 har datumet "march?". Vad händer med den?
+- It gets today's date ¦ Den får dagens datum
++ It goes on a red list at the top: "look at the bag, do not use until then" ¦ Den hamnar på en röd lista överst: "titta på påsen, använd den inte innan dess"
+- It is removed from the list ¦ Den tas bort från listan
+= The answer is printed on the bag in the refrigerator. A person can look. The program cannot. ¦ Svaret står på påsen i kylen. En människa kan titta. Det kan inte programmet.
+> `04/03/2026` is the fourth of March in Sweden and the third of April in the USA. Ask who has written it before you decide. ¦ `04/03/2026` är fjärde mars i Sverige och tredje april i USA. Fråga vem som har skrivit det innan du bestämmer.
++++ The rules ¦ Reglerna
+: The rules belong to the doctors. Your work is to write them so that they can be checked. ¦ Reglerna ägs av läkarna. Ditt arbete är att skriva dem så att de går att kontrollera.
+## blood-who-can-get | Who can get what? ¦ Vem kan få vad? | 25
+Red blood cells carry marks on the surface: A, B, both or none (O), and Rh plus or minus. The patient must not get a mark that they do not have themselves. Think of it as sets: the marks of the **bag** must be found in the **patient**. ¦ Röda blodkroppar har märken på ytan: A, B, båda eller inget (O), och Rh plus eller minus. Patienten får inte få ett märke som hen inte har själv. Tänk på det som mängder: **påsens** märken måste finnas hos **patienten**.
+~~~py Write `fits(bag, patient)` with sets. `"AB+"` has the marks A, B and +. `"O-"` has none. ¦ Skriv `fits(bag, patient)` med mängder. `"AB+"` har märkena A, B och +. `"O-"` har inga.
+def fits(bag, patient):
+    return bag == patient
+
+print(fits("O-", "AB+"))
+print(fits("A+", "A-"))
+--- check
+EQ('fits("O-", "AB+")', True)
+EQ('fits("O-", "O-")', True)
+EQ('fits("A+", "A-")', False)
+EQ('fits("A-", "AB-")', True)
+EQ('fits("AB-", "A-")', False)
+EQ('fits("O+", "B+")', True)
+EQ('fits("B-", "O-")', False)
+EQ('sum(fits(b, p) for b in ["O-","O+","A-","A+","B-","B+","AB-","AB+"] for p in ["O-","O+","A-","A+","B-","B+","AB-","AB+"])', 27)
+--- solution
+def marks(group):
+    return set(group) & {"A", "B", "+"}
+
+def fits(bag, patient):
+    return marks(bag) <= marks(patient)
+
+print(fits("O-", "AB+"))
+print(fits("A+", "A-"))
+~~~
+? The last test counts all 64 combinations: 27 are allowed. What is it good for? ¦ Det sista testet räknar alla 64 kombinationer: 27 är tillåtna. Vad är det bra för?
+- It makes the program faster ¦ Det gör programmet snabbare
++ It finds a fault in a combination that nobody thought of testing one by one ¦ Det hittar fel i en kombination som ingen tänkte på att testa för sig
+- Nothing, seven tests are enough ¦ Inget, sju tester räcker
+= When there are only 64 possibilities you can test them all. Then have the doctor sign the table. ¦ När det bara finns 64 möjligheter går det att prova alla. Låt sedan läkaren skriva under tabellen.
+? Everybody can get O negative. Why should the program not always suggest it? ¦ Alla kan få O negativt. Varför ska programmet inte alltid föreslå det?
+- It is more expensive ¦ Det är dyrare
++ It is needed when nobody knows the patient's group, and few donors have it ¦ Det behövs när ingen vet patientens grupp, och få givare har det
+- It does not last as long ¦ Det håller inte lika länge
+= The bag that suits everybody should be saved for the one who can only get that. ¦ Påsen som passar alla ska sparas till den som bara kan få den.
+## blood-which-first | Which bag goes first? ¦ Vilken påse går först? | 25
+The new bags stand at the front, since it is easiest to put them there. So the old ones are left until it is too late. The rule is: same group first, the oldest first, and **never** older than 42 days. If there is none of the same group: one that fits, but O negative last of all. ¦ De nya påsarna står längst fram, eftersom det är lättast att ställa dem där. Därför blir de gamla kvar tills det är för sent. Regeln är: samma grupp först, den äldsta först, och **aldrig** äldre än 42 dagar. Finns ingen av samma grupp: en som passar, men O negativt allra sist.
+~~~py Write `choose(bags, patient)`. A bag is `(number, group, age in days)`. Give the number, or `None`. `fits` is ready. ¦ Skriv `choose(bags, patient)`. En påse är `(nummer, grupp, ålder i dagar)`. Ge numret, eller `None`. `fits` är klar.
+def fits(bag, patient):
+    m = lambda g: set(g) & {"A", "B", "+"}
+    return m(bag) <= m(patient)
+
+def choose(bags, patient):
+    for number, group, age in bags:
+        if fits(group, patient):
+            return number
+
+BAGS = [(1, "O-", 41), (2, "A+", 3), (3, "A+", 30), (4, "A+", 45), (5, "A-", 12)]
+print(choose(BAGS, "A+"))
+--- check
+BAGS = [(1, "O-", 41), (2, "A+", 3), (3, "A+", 30), (4, "A+", 45), (5, "A-", 12)]
+EQ('choose(BAGS, "A+")', 3)
+EQ('choose(BAGS, "AB-")', 5)
+EQ('choose(BAGS, "B-")', 1)
+EQ('choose([(4, "A+", 45)], "A+")', None)
+EQ('choose([(4, "A+", 42)], "A+")', 4)
+--- solution
+def fits(bag, patient):
+    m = lambda g: set(g) & {"A", "B", "+"}
+    return m(bag) <= m(patient)
+
+def choose(bags, patient):
+    ok = [b for b in bags if b[2] <= 42 and fits(b[1], patient)]
+    if not ok:
+        return None
+    return min(ok, key=lambda b: (b[1] != patient, b[1] == "O-", -b[2]))[0]
+
+BAGS = [(1, "O-", 41), (2, "A+", 3), (3, "A+", 30), (4, "A+", 45), (5, "A-", 12)]
+print(choose(BAGS, "A+"))
+~~~
+? Why test exactly 42 days, and not just 30 and 45? ¦ Varför testa just 42 dagar, och inte bara 30 och 45?
+- 42 is a nice number ¦ 42 är ett fint tal
++ Faults with `<` and `<=` are only seen at the limit ¦ Fel med `<` och `<=` syns bara vid gränsen
+- It is required by law ¦ Det krävs av lagen
+= Ask the doctor: "Is day 42 included?" You will be surprised how often nobody has thought about it. ¦ Fråga läkaren: "Är dag 42 med?" Du blir förvånad över hur ofta ingen har tänkt på det.
++++ Before it runs out ¦ Innan det tar slut
+: A list shows today. A tool sees Thursday. ¦ En lista visar i dag. Ett verktyg ser torsdag.
+## blood-warning | The warning on Tuesday ¦ Varningen på tisdagen | 25
+Blood that is given on Tuesday can be used on Thursday, after the tests. So a warning on the day it runs out is worth nothing. The program must look three days ahead and use the plan for operations, as Mirja does. ¦ Blod som ges på tisdag går att använda på torsdag, efter provtagningen. En varning samma dag det tar slut är alltså inget värd. Programmet måste se tre dagar framåt och använda operationsplanen, som Mirja gör.
+~~~py Write `runs_out(stock, need)`. `need` is how many are used on each of the coming days. Give the day number (0 = today) when it is no longer enough, or `None`. ¦ Skriv `runs_out(stock, need)`. `need` är hur många som går åt var och en av de kommande dagarna. Ge dagens nummer (0 = i dag) då det inte räcker längre, eller `None`.
+def runs_out(stock, need):
+    return None
+
+print(runs_out(9, [3, 3, 3, 8]))
+--- check
+EQ('runs_out(9, [3, 3, 3, 8])', 3)
+EQ('runs_out(9, [3, 3, 3])', None)
+EQ('runs_out(2, [3])', 0)
+EQ('runs_out(0, [0, 0, 1])', 2)
+EQ('runs_out(5, [])', None)
+--- solution
+def runs_out(stock, need):
+    for day, n in enumerate(need):
+        stock -= n
+        if stock < 0:
+            return day
+    return None
+
+print(runs_out(9, [3, 3, 3, 8]))
+~~~
+~~~shift Ten days without Mirja ¦ Tio dagar utan Mirja
+@07:00
+? The program says: "O negative runs out on Friday." The stock looks full. ¦ Programmet säger: "O negativt tar slut på fredag." Lagret ser fullt ut.
+- Ignore it, there are nine bags ¦ Struntar i det, det finns nio påsar
+= On Friday they operate on hips in the north. The taxi drives 190 km. ¦ På fredag opererar de höfter i norr. Taxin kör 19 mil.
++ Look at the plan, and ring eight donors today ¦ Tittar på planen, och ringer åtta givare i dag
+= Five come tomorrow. On Friday there are six bags left in the evening. ¦ Fem kommer i morgon. På fredag kväll finns sex påsar kvar.
+- Order from the neighbouring county at once ¦ Beställer från grannregionen direkt
+= It works, and costs four times as much as a phone call. ¦ Det fungerar, och kostar fyra gånger så mycket som ett telefonsamtal.
+? A donor gave blood seven weeks ago. The program has put them first on the call list. ¦ En givare gav blod för sju veckor sedan. Programmet har satt hen först på ringlistan.
+- Ring, they are kind and always come ¦ Ringer, hen är snäll och kommer alltid
+= The nurse has to send them home. They do not come next time. ¦ Sköterskan får skicka hem hen. Nästa gång kommer hen inte.
+- Remove the person from the register ¦ Tar bort personen ur registret
+= A donor with 31 donations. Gone. ¦ En givare med 31 tappningar. Borta.
++ Stop: ask the staff which interval applies, and build it in as a rule ¦ Stannar: frågar personalen vilket intervall som gäller, och bygger in det som en regel
+= The rule was on a note on the refrigerator door. Nobody had told you. ¦ Regeln stod på en lapp på kylskåpsdörren. Ingen hade berättat det.
+? A nurse writes: "It says four bags of B negative, but I see five." ¦ En sköterska skriver: "Det står fyra påsar B negativt, men jag ser fem."
++ Go there and count together ¦ Går dit och räknar tillsammans
+= One lay in the red list: "march?". The program was right, but showed it badly. Now it says "4 + 1 to look at". ¦ En låg i röda listan: "march?". Programmet hade rätt, men visade det dåligt. Nu står det "4 + 1 att titta på".
+- Change four to five in the database ¦ Ändrar fyra till fem i databasen
+= Now it is wrong, and nobody knows why. ¦ Nu är det fel, och ingen vet varför.
+- "The program is tested" ¦ "Programmet är testat"
+= She stops writing to you. And stops looking at the screen. ¦ Hon slutar skriva till dig. Och slutar titta på skärmen.
+? Mirja comes back. What do you ask? ¦ Mirja kommer tillbaka. Vad frågar du?
+- "Was it fun?" and nothing more ¦ "Var det roligt?" och inget mer
+= It was fun. ¦ Det var roligt.
+- "Is the program better than you?" ¦ "Är programmet bättre än du?"
+= A stupid competition, with a colleague you need until June. ¦ En dum tävling, med en kollega som du behöver till juni.
++ "Look at these ten days. Where would you have done it differently?" ¦ "Titta på de här tio dagarna. Var hade du gjort annorlunda?"
+= Two places. Both become rules. ¦ På två ställen. Båda blir regler.
+~~~
+## blood-two-at-once | Two who take the same bag ¦ Två som tar samma påse | 25
+At 02:10 two hospitals ring at the same time. Two people look at the same screen, and both reserve bag 1001. A program that first **looks** and then **writes** has a gap in between. The database can do both in one step. ¦ 02:10 ringer två sjukhus samtidigt. Två personer tittar på samma skärm, och båda reserverar påse 1001. Ett program som först **tittar** och sedan **skriver** har en lucka däremellan. Databasen kan göra båda i ett steg.
+~~~py Write `reserve(db, bag, who)`: one `UPDATE` with a condition that the bag is free. Give `True` only to the one who got it (`cur.rowcount`). ¦ Skriv `reserve(db, bag, who)`: en `UPDATE` med villkoret att påsen är ledig. Ge `True` bara till den som fick den (`cur.rowcount`).
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE bags (bag INTEGER PRIMARY KEY, taken TEXT)")
+db.execute("INSERT INTO bags VALUES (1001, NULL), (1002, NULL)")
+
+def reserve(db, bag, who):
+    db.execute("UPDATE bags SET taken = ? WHERE bag = ?", (who, bag))
+    return True
+
+print(reserve(db, 1001, "north"), reserve(db, 1001, "south"))
+print(db.execute("SELECT * FROM bags").fetchall())
+--- check
+import sqlite3
+t = sqlite3.connect(":memory:")
+_ = t.execute("CREATE TABLE bags (bag INTEGER PRIMARY KEY, taken TEXT)")
+_ = t.execute("INSERT INTO bags VALUES (1, NULL), (2, NULL)")
+EQ('reserve(t, 1, "north")', True)
+EQ('reserve(t, 1, "south")', False)
+EQ('t.execute("SELECT taken FROM bags WHERE bag = 1").fetchone()[0]', "north")
+EQ('reserve(t, 99, "south")', False)
+EQ('reserve(t, 2, "south")', True)
+--- solution
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE bags (bag INTEGER PRIMARY KEY, taken TEXT)")
+db.execute("INSERT INTO bags VALUES (1001, NULL), (1002, NULL)")
+
+def reserve(db, bag, who):
+    cur = db.execute("UPDATE bags SET taken = ? WHERE bag = ? AND taken IS NULL", (who, bag))
+    db.commit()
+    return cur.rowcount == 1
+
+print(reserve(db, 1001, "north"), reserve(db, 1001, "south"))
+print(db.execute("SELECT * FROM bags").fetchall())
+~~~
+? What should the one who gets `False` see? ¦ Vad ska den som får `False` se?
+- "Error 409" ¦ "Fel 409"
+- Nothing, the screen is just updated ¦ Inget, skärmen bara uppdateras
++ "North took 1001 just now. The next that fits is 1002" ¦ "Norr tog 1001 alldeles nyss. Nästa som passar är 1002"
+= It is 02:10, and somebody is bleeding. Give the next step, not the reason. ¦ Klockan är 02:10, och någon blöder. Ge nästa steg, inte orsaken.
++++ Prove it and hand over ¦ Bevisa och lämna över
+: Nobody trusts a new program because it is new. ¦ Ingen litar på ett nytt program för att det är nytt.
+## blood-side-by-side | Four weeks side by side ¦ Fyra veckor sida vid sida | 25
+The program runs beside Mirja for four weeks. Both choose, Mirja decides. Each time they differ you write down why. This is the most honest test there is. ¦ Programmet går bredvid Mirja i fyra veckor. Båda väljer, Mirja bestämmer. Varje gång de skiljer sig skriver du upp varför. Det är det ärligaste test som finns.
+~~~py `LOG` has `(Mirja's choice, the program's choice)`. Write `report(log)` that gives `(how many, how many equal, percent with one decimal)`. ¦ `LOG` har `(Mirjas val, programmets val)`. Skriv `report(log)` som ger `(antal, antal lika, procent med en decimal)`.
+LOG = [(3, 3), (5, 5), (9, 2), (4, 4), (7, 7), (1, 1), (8, 8)]
+
+def report(log):
+    return len(log), 0, 0
+
+print(report(LOG))
+--- check
+EQ('report([(3, 3), (5, 5), (9, 2), (4, 4), (7, 7), (1, 1), (8, 8)])', (7, 6, 85.7))
+EQ('report([(1, 1)])', (1, 1, 100.0))
+EQ('report([])', (0, 0, 0))
+--- solution
+LOG = [(3, 3), (5, 5), (9, 2), (4, 4), (7, 7), (1, 1), (8, 8)]
+
+def report(log):
+    if not log:
+        return 0, 0, 0
+    same = sum(a == b for a, b in log)
+    return len(log), same, round(100 * same / len(log), 1)
+
+print(report(LOG))
+~~~
+~~~sort The program was wrong | Mirja knew something more | Both were right ¦ Programmet hade fel | Mirja visste något mer | Båda hade rätt
+Two bags were equally old, and they took one each ¦ Två påsar var lika gamla, och de tog var sin = 3
+Mirja saw that the bag had a crease ¦ Mirja såg att påsen hade ett veck = 2
+It chose a bag that was 43 days old ¦ Det valde en påse som var 43 dagar = 1
+Mirja saved a bag for a patient on Thursday ¦ Mirja sparade en påse till en patient på torsdag = 2
+~~~
+? 96 % equal after four weeks. Is the program ready? ¦ 96 % lika efter fyra veckor. Är programmet klart?
+- Yes, 96 is a high number ¦ Ja, 96 är en hög siffra
++ That depends on what the 4 % were. One dangerous fault is worse than fifty harmless ones ¦ Det beror på vad de 4 % var. Ett farligt fel är värre än femtio ofarliga
+- No, it has to be 100 % ¦ Nej, det måste vara 100 %
+= Read every difference. The percentage only says how much there is to read. ¦ Läs varje skillnad. Procenten säger bara hur mycket det finns att läsa.
+## blood-june | Mirja's last day ¦ Mirjas sista dag | 25
+In June there is cake with candles. In the refrigerator the oldest bags are at the front. During the spring 31 bags were thrown away instead of 212 in the winter, and no taxi drove at night. Now the tool has to work without Mirja, and without you. ¦ I juni blir det tårta med ljus. I kylen står de äldsta påsarna längst fram. Under våren kastades 31 påsar i stället för 212 på vintern, och ingen taxi körde på natten. Nu ska verktyget fungera utan Mirja, och utan dig.
+~~~calc What did it give? ¦ Vad gav det?
+From 212 to 31 thrown away. How many percent fewer? ¦ Från 212 till 31 kastade. Hur många procent färre? = 85.4 ± 0.1 %
+181 bags at 1,900 kr. How much money? ¦ 181 påsar à 1 900 kr. Hur mycket pengar? = 343900 ± 0 kr
+~~~
+~~~do Hand over the blood program ¦ Lämna över blodprogrammet
+- Each rule has an owner and a date, and stands in a file that the doctors can read ¦ Varje regel har en ägare och ett datum, och står i en fil som läkarna kan läsa
+- All 64 combinations are tested each time the program is changed ¦ Alla 64 kombinationer testas varje gång programmet ändras
+- A paper list is printed at six every morning, for the day when the computer is down ¦ En papperslista skrivs ut klockan sex varje morgon, för dagen då datorn ligger nere
+- A colleague has restored the database from the backup, without your help ¦ En kollega har återställt databasen från säkerhetskopian, utan din hjälp
+- It says at the top how old the stock list is ¦ Det står överst hur gammal lagerlistan är
+~~~
+? A hospital in another county wants the program "as it is, by Friday". What do you answer? ¦ Ett sjukhus i en annan region vill ha programmet "som det är, till fredag". Vad svarar du?
+- "Here you are!" ¦ "Varsågod!"
+- "No, it is ours" ¦ "Nej, det är vårt"
++ "Gladly. But your rules may differ, so begin with your doctors and four weeks side by side" ¦ "Gärna. Men era regler kan skilja sig, så börja med era läkare och fyra veckor sida vid sida"
+= The code took weeks. What makes it safe is the work around it. ¦ Koden tog veckor. Det som gör den säker är arbetet runt omkring.
+> Mirja opens the refrigerator one last time, looks for eight seconds and then at the screen. "It says Thursday," she says. "I would have said that too." ¦ Mirja öppnar kylen en sista gång, tittar i åtta sekunder och sedan på skärmen. "Den säger torsdag", säger hon. "Det hade jag också sagt."

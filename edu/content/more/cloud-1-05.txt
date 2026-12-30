@@ -1,0 +1,46 @@
++++ On shift ¦ I skarpt läge
+## shift-club-website | The club's website is gone ¦ Föreningens sida är borta | 15
+You are the one in the sports club who "knows computers". On Saturday there is a cup for 24 teams, and the timetable is on the website. ¦ Du är den i idrottsföreningen som "kan datorer". På lördag är det cup för 24 lag, och spelschemat ligger på webbplatsen.
+~~~shift Friday evening ¦ Fredag kväll
+@17:00
+? "The site is down!" write three parents. What do you do first? ¦ "Sidan ligger nere!" skriver tre föräldrar. Vad gör du först?
++ Open it yourself, on your phone without Wi-Fi, and read what it says ¦ Öppnar den själv, i mobilen utan wifi, och läser vad det står
+= "This domain has expired." So it is not the server. ¦ "Den här domänen har gått ut." Alltså är det inte servern.
+- Upload all the files again ¦ Laddar upp alla filer igen
+= The files were never gone. ¦ Filerna var aldrig borta.
+- Restart your router ¦ Startar om din router
+= Your internet is excellent. ¦ Ditt internet är utmärkt.
+? The domain was registered by a former treasurer, with a private e-mail address. ¦ Domänen registrerades av en tidigare kassör, med en privat e-postadress.
+- Register a similar name quickly ¦ Registrerar snabbt ett liknande namn
+= 24 teams have the old address. ¦ 24 lag har den gamla adressen.
++ Ring the former treasurer, and ask them to log in and renew ¦ Ringer den tidigare kassören, och ber hen logga in och förnya
+= "Oh! It costs 120 kr. Done." It can take a few hours before all see it. ¦ "Oj! Det kostar 120 kr. Klart." Det kan ta några timmar innan alla ser det.
+- Try to guess the password ¦ Försöker gissa lösenordet
+= Not yours, not allowed, and locked after five attempts. ¦ Inte ditt, inte tillåtet, och låst efter fem försök.
+? 18:10. It works for you but not for all. The cup starts at eight tomorrow. ¦ 18:10. Den fungerar för dig men inte för alla. Cupen börjar klockan åtta i morgon.
+- Tell the others that they are wrong ¦ Säger till de andra att de har fel
+= They have not. Their network still remembers the old answer. ¦ Det har de inte. Deras nät minns fortfarande det gamla svaret.
+- Renew again ¦ Förnyar igen
+= Now it is paid until 2028. No faster. ¦ Nu är det betalt till 2028. Inte snabbare.
++ Send the timetable as a PDF to the team leaders, so that nobody depends on it ¦ Skickar spelschemat som PDF till lagledarna, så att ingen är beroende av den
+= At eight o'clock all 24 teams know where to go. The site woke up at 22. ¦ Klockan åtta vet alla 24 lag vart de ska. Sidan vaknade klockan 22.
+? Monday. What do you do so that it does not happen again? ¦ Måndag. Vad gör du så att det inte händer igen?
+- Put a note in your own calendar ¦ Sätter en notis i din egen kalender
+= Next year you have moved. ¦ Nästa år har du flyttat.
++ Move the domain to the club's own address and account, with automatic renewal and two who can log in ¦ Flyttar domänen till föreningens egen adress och konto, med automatisk förnyelse och två som kan logga in
+= Now the club owns its own name. ¦ Nu äger föreningen sitt eget namn.
+- Change to another website tool ¦ Byter till ett annat webbverktyg
+= With the same domain, on the same private address. ¦ Med samma domän, på samma privata adress.
+~~~
+~~~sort The name (domain) | The place (server) | The content ¦ Namnet (domän) | Platsen (server) | Innehållet
+"This domain has expired" ¦ "Den här domänen har gått ut" = 1
+The answer is 503, for everybody ¦ Svaret är 503, för alla = 2
+The timetable shows the wrong day ¦ Spelschemat visar fel dag = 3
+The name cannot be found at all ¦ Namnet går inte att hitta alls = 1
+A picture is missing ¦ En bild saknas = 3
+~~~
+? Who should own the domain of a club? ¦ Vem ska äga en förenings domän?
+- The one who knows most about computers ¦ Den som kan mest om datorer
++ The club, with an address that does not disappear with a person ¦ Föreningen, med en adress som inte försvinner med en person
+- The website company ¦ Webbföretaget
+= The same goes for a company's domain. Look up who owns the one at your workplace. ¦ Samma sak gäller ett företags domän. Ta reda på vem som äger den på din arbetsplats.

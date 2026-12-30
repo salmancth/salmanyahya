@@ -1,9 +1,9 @@
 <?php
 /**
- * Accounts for the education portal: login with a code by e-mail, saved progress and certificates.
+ * Accounts for the education portal: login with a code by e-mail, saved progress, profile, final exams and certificates.
  *
  * On the server this file is in ~/edu-account, outside every public folder, together with rules.json (made by
- * build.py), data.db (SQLite) and key (made here the first time). Each address has a small api.php that loads it.
+ * build.py), exam.json (the exam questions, never in git), data.db (SQLite) and key (made here the first time). Each address has a small api.php that loads it.
  * There are no passwords. Codes, sessions and network addresses are only stored as keyed hashes.
  */
 declare(strict_types=1);
@@ -16,16 +16,24 @@ const SESSION_DAYS = 180;
 const CODE_MINUTES = 15;
 const RENAME_DAYS = 7;          // how long a misspelled name on a certificate can be changed
 const FORGET_YEARS = 3;         // accounts nobody has used for this long are deleted, certificates stay
+const EXAM_MINUTES = 40;
+const EXAM_EACH = 5;            // questions from each of the four levels
+const EXAM_PASS = 16;           // of 20
+const EXAM_WAIT = 86400;        // seconds until the next attempt
+const AGE = 13;                 // from this age you can agree to an account yourself in Sweden
+const PHOTO = 320;              // pixels on each side
 const A32 = '0123456789abcdefghijklmnopqrstuv';
 
 class Stop extends Exception
 {
-    public function __construct(public int $status, public string $error) { parent::__construct($error); }
+    public function __construct(public int $status, public string $error, public array $more = []) { parent::__construct($error); }
 }
 
 function dev(): bool { return PHP_SAPI === 'cli-server' && str_ends_with(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''), '.localhost'); }
 function folder(): string { return (dev() || PHP_SAPI === 'cli') && getenv('EDU_DATA') ? getenv('EDU_DATA') : __DIR__; }
 function rules(): array { static $r = null; return $r ??= json_decode(file_get_contents(__DIR__ . '/rules.json'), true, 16, JSON_THROW_ON_ERROR); }
+
+function questions(): array { static $q = null; $f = (dev() || PHP_SAPI === 'cli') && getenv('EDU_EXAM') ? getenv('EDU_EXAM') : __DIR__ . '/exam.json'; return $q ??= is_file($f) ? json_decode(file_get_contents($f), true, 16, JSON_THROW_ON_ERROR) : []; }
 
 function db(): PDO
 {
@@ -38,6 +46,11 @@ function db(): PDO
         CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user INTEGER NOT NULL REFERENCES users ON DELETE CASCADE, seen INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS progress(user INTEGER NOT NULL REFERENCES users ON DELETE CASCADE, course TEXT NOT NULL, bits TEXT NOT NULL, PRIMARY KEY(user, course));
         CREATE TABLE IF NOT EXISTS certs(no TEXT PRIMARY KEY, user INTEGER REFERENCES users ON DELETE SET NULL, course TEXT NOT NULL, name TEXT NOT NULL, issued INTEGER NOT NULL, facts TEXT NOT NULL, UNIQUE(user, course));
+        CREATE TABLE IF NOT EXISTS profiles(user INTEGER PRIMARY KEY REFERENCES users ON DELETE CASCADE, data TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS photos(user INTEGER PRIMARY KEY REFERENCES users ON DELETE CASCADE, jpg BLOB NOT NULL, at INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS days(user INTEGER NOT NULL REFERENCES users ON DELETE CASCADE, day INTEGER NOT NULL, PRIMARY KEY(user, day));
+        CREATE TABLE IF NOT EXISTS exams(id INTEGER PRIMARY KEY, user INTEGER NOT NULL REFERENCES users ON DELETE CASCADE, course TEXT NOT NULL, started INTEGER NOT NULL, asked TEXT NOT NULL, done INTEGER, score INTEGER, passed INTEGER NOT NULL DEFAULT 0);
+        CREATE INDEX IF NOT EXISTS exams_user ON exams(user, course);
         CREATE TABLE IF NOT EXISTS hits(what TEXT NOT NULL, at INTEGER NOT NULL);
         CREATE INDEX IF NOT EXISTS hits_what ON hits(what, at)');
     return $db;
@@ -75,6 +88,7 @@ function daily(): void
     q('DELETE FROM codes WHERE expires < ?', time());
     q('DELETE FROM sessions WHERE seen < ?', time() - SESSION_DAYS * DAY);
     q('DELETE FROM users WHERE seen < ?', time() - FORGET_YEARS * 365 * DAY);
+    q('DELETE FROM days WHERE day < ?', intdiv(time(), DAY) - 60);
     db()->query('PRAGMA wal_checkpoint(TRUNCATE)')->fetchAll();     // everything is in the main file now
     db()->exec('BEGIN IMMEDIATE');                                  // and nobody writes while it is copied
     try { copy(folder() . '/data.db', folder() . '/copy-' . date('N') . '.db'); } finally { db()->exec('COMMIT'); }
@@ -140,7 +154,6 @@ function certificate(array $u, array $in): array
     if (!$r) throw new Stop(400, 'data');
     $name = is_string($name) ? trim(preg_replace('/\s+/u', ' ', $name) ?? '') : '';
     if (!preg_match("/^\\p{L}[\\p{L}\\p{M} .'’-]{1,79}$/u", $name)) throw new Stop(400, 'name');
-    if (!has(progress($u['id'])[$c] ?? '', $r['need'])) throw new Stop(403, 'unfinished');
     $old = q('SELECT * FROM certs WHERE user = ? AND course = ?', $u['id'], $c)->fetch();
     if ($old) {
         if ($old['name'] !== $name) {
@@ -149,12 +162,129 @@ function certificate(array $u, array $in): array
         }
         return ['no' => $old['no']];
     }
+    $big = ready($u['id'], $c); $e = q('SELECT score, done FROM exams WHERE user = ? AND course = ? AND passed = 1', $u['id'], $c)->fetch();
+    if (!$e) throw new Stop(403, 'exam');
     $abc = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; $s = '';   // no 0, O, 1 or I
     for ($i = 0; $i < 10; $i++) $s .= $abc[random_int(0, 31)];
-    $no = 'EDU-' . substr($s, 0, 5) . '-' . substr($s, 5); unset($r['need']);
+    $no = 'EDU-' . substr($s, 0, 5) . '-' . substr($s, 5); unset($r['need'], $r['cases']); $r['project'] = $big; $r['exam'] = ['score' => $e['score'], 'of' => 4 * EXAM_EACH, 'date' => $e['done']];
     q('INSERT INTO certs VALUES(?, ?, ?, ?, ?, ?)', $no, $u['id'], $c, $name, time(), json_encode($r, JSON_UNESCAPED_UNICODE));
     return ['no' => $no];
 }
+/** The name of the big project that is done. Stops if the lessons, the level tests or a big project are missing. */
+function ready(int $user, string $c): array
+{
+    $p = progress($user); $r = rules()['courses'][$c];
+    if (!has($p[$c] ?? '', $r['need'])) throw new Stop(403, 'unfinished');
+    foreach ($r['cases'] as $x) if (has($p[$x['key']] ?? '', $x['need'])) return $x['title'];
+    throw new Stop(403, 'project');
+}
+
+/* ---- the final exam: drawn and marked here, so that the answers are never in the browser ---- */
+function exams(int $user): array
+{
+    $out = [];
+    foreach (q('SELECT * FROM exams WHERE user = ? ORDER BY id', $user)->fetchAll() as $e) {
+        if (!empty($out[$e['course']]['passed'])) continue;
+        $open = !$e['done'] && $e['started'] + EXAM_MINUTES * 60 > time();
+        $out[$e['course']] = ['passed' => (bool) $e['passed'], 'score' => $e['score'], 'open' => $open, 'next' => $e['passed'] || $open ? 0 : $e['started'] + EXAM_WAIT];
+    }
+    return $out;
+}
+function exam(array $u, array $in, string $lang): array
+{
+    $c = $in['course'] ?? ''; $bank = is_string($c) ? questions()[$c] ?? null : null;
+    if (!$bank) throw new Stop(400, 'data');
+    ready($u['id'], $c); db()->exec('BEGIN IMMEDIATE');
+    try {
+        $now = exams($u['id'])[$c] ?? null;
+        if ($now && $now['passed']) throw new Stop(409, 'passed');
+        if ($now && $now['next'] > time()) throw new Stop(409, 'rest', ['next' => $now['next']]);
+        if ($now && $now['open']) $e = q('SELECT * FROM exams WHERE user = ? AND course = ? ORDER BY id DESC', $u['id'], $c)->fetch();
+        else {
+            // questions this person has met before come last, so that a new attempt is mostly new
+            $met = []; foreach (q('SELECT asked FROM exams WHERE user = ? AND course = ?', $u['id'], $c)->fetchAll(PDO::FETCH_COLUMN) as $a) foreach (json_decode($a, true) as $x) $met[$x[0]] = ($met[$x[0]] ?? 0) + 1;
+            $asked = [];
+            for ($l = 1; $l <= 4; $l++) {
+                $ids = array_keys(array_filter($bank, fn($x) => $x['l'] === $l)); shuffle($ids); usort($ids, fn($a, $b) => ($met[$a] ?? 0) <=> ($met[$b] ?? 0));
+                foreach (array_slice($ids, 0, EXAM_EACH) as $i) { $o = range(0, count($bank[$i]['o']) - 1); shuffle($o); $asked[] = [$i, $o]; }
+            }
+            q('INSERT INTO exams(user, course, started, asked) VALUES(?, ?, ?, ?)', $u['id'], $c, time(), json_encode($asked));
+            $e = ['id' => (int) db()->lastInsertId(), 'started' => time(), 'asked' => json_encode($asked)];
+        }
+        db()->exec('COMMIT');
+    } catch (Throwable $x) { db()->exec('ROLLBACK'); throw $x; }
+    $say = fn($t) => is_array($t) ? $t[$lang === 'sv' ? 1 : 0] : $t;
+    return ['id' => $e['id'], 'left' => $e['started'] + EXAM_MINUTES * 60 - time(), 'questions' => array_map(fn($x) => ['q' => $say($bank[$x[0]]['q']), 'o' => array_map(fn($k) => $say($bank[$x[0]]['o'][$k]), $x[1])], json_decode($e['asked'], true))];
+}
+/** Marks an exam. The answer says which lessons to read again, but not which question was wrong. */
+function hand_in(array $u, array $in): array
+{
+    $e = q('SELECT * FROM exams WHERE id = ? AND user = ? AND done IS NULL', is_int($in['id'] ?? null) ? $in['id'] : 0, $u['id'])->fetch();
+    if (!$e) throw new Stop(404, 'data');
+    if ($e['started'] + EXAM_MINUTES * 60 + 90 < time()) throw new Stop(409, 'time');
+    $bank = questions()[$e['course']]; $given = is_array($in['answers'] ?? null) ? $in['answers'] : []; $score = 0; $levels = [1 => 0, 0, 0, 0]; $read = [];
+    foreach (json_decode($e['asked'], true) as $n => [$i, $order]) {   // the right answer is always number 0 in the file
+        $a = $given[$n] ?? null; $x = $bank[$i];
+        if (is_int($a) && ($order[$a] ?? null) === 0) { $score++; $levels[$x['l']]++; } else $read[$x['u']] = true;
+    }
+    $pass = $score >= EXAM_PASS;
+    if (!q('UPDATE exams SET done = ?, score = ?, passed = ? WHERE id = ? AND done IS NULL', time(), $score, (int) $pass, $e['id'])->rowCount()) throw new Stop(409, 'data');
+    $read = array_keys($read); sort($read);
+    return ['passed' => $pass, 'score' => $score, 'of' => 4 * EXAM_EACH, 'need' => EXAM_PASS, 'levels' => array_values($levels), 'each' => EXAM_EACH, 'read' => $read, 'next' => $pass ? 0 : $e['started'] + EXAM_WAIT];
+}
+
+/* ---- profile: everything is optional and only seen by the person ---- */
+function profile(int $user): array { return json_decode(q('SELECT data FROM profiles WHERE user = ?', $user)->fetchColumn() ?: '{}', true); }
+function save_profile(array $u, mixed $in): array
+{
+    if (!is_array($in)) throw new Stop(400, 'data');
+    $wrong = fn(string $f) => throw new Stop(400, 'field', ['field' => $f]); $out = [];
+    $text = function (string $f, int $max, string $rx) use ($in, $wrong): string {
+        $v = $in[$f] ?? ''; if (!is_string($v)) $wrong($f);
+        $v = trim(preg_replace('/\s+/u', ' ', $v) ?? ''); if ($v !== '' && (mb_strlen($v) > $max || !preg_match($rx, $v))) $wrong($f);
+        return $v;
+    };
+    $out['name'] = $text('name', 80, "/^\\p{L}[\\p{L}\\p{M} .'’-]+$/u");
+    $out['phone'] = $text('phone', 24, '/^\+?[\d ()\/.-]{6,}$/');
+    $out['city'] = $text('city', 60, "/^\\p{L}[\\p{L}\\p{M} .'’()\/-]*$/u");
+    $out['country'] = $text('country', 2, '/^[A-Z]{2}$/');
+    $out['born'] = $text('born', 10, '/^\d{4}-\d\d-\d\d$/');
+    if ($out['born'] !== '') {
+        [$y, $m, $d] = array_map('intval', explode('-', $out['born']));
+        if (!checkdate($m, $d, $y) || $y < 1900 || $out['born'] > date('Y-m-d')) $wrong('born');
+        if ($out['born'] > date('Y-m-d', strtotime('-' . AGE . ' years'))) throw new Stop(400, 'young', ['field' => 'born']);
+    }
+    $out['work'] = $text('work', 10, '/^(school|study|job|seek|other)$/');
+    $out['place'] = $text('place', 80, '/^[^<>\p{C}]+$/u');
+    $out['aim'] = $text('aim', 200, '/^[^<>\p{C}]+$/u');
+    $g = $in['goal'] ?? 3; if (!is_int($g) || $g < 1 || $g > 7) $wrong('goal');
+    $out = array_filter($out, fn($v) => $v !== '') + ['goal' => $g];
+    q('INSERT OR REPLACE INTO profiles VALUES(?, ?)', $u['id'], json_encode($out, JSON_UNESCAPED_UNICODE));
+    return ['profile' => $out];
+}
+/** The picture is drawn again here, so nothing hidden in the file (place, camera, code) is kept. */
+function save_photo(array $u, mixed $data): array
+{
+    if ($data === null) { q('DELETE FROM photos WHERE user = ?', $u['id']); return ['photo' => 0]; }
+    $raw = is_string($data) ? base64_decode($data, true) : false; $size = $raw ? @getimagesizefromstring($raw) : false;
+    if (!$size || !in_array($size[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true) || min($size[0], $size[1]) < 40 || max($size[0], $size[1]) > 2000) throw new Stop(400, 'photo');
+    $from = @imagecreatefromstring($raw); if (!$from) throw new Stop(400, 'photo');
+    $s = min($size[0], $size[1]); $to = imagecreatetruecolor(PHOTO, PHOTO); imagefill($to, 0, 0, imagecolorallocate($to, 255, 255, 255));
+    imagecopyresampled($to, $from, 0, 0, intdiv($size[0] - $s, 2), intdiv($size[1] - $s, 2), PHOTO, PHOTO, $s, $s);
+    ob_start(); imagejpeg($to, null, 85); $jpg = ob_get_clean();
+    $st = db()->prepare('INSERT OR REPLACE INTO photos VALUES(?, ?, ?)'); $st->bindValue(1, $u['id'], PDO::PARAM_INT); $st->bindValue(2, $jpg, PDO::PARAM_LOB); $st->bindValue(3, time(), PDO::PARAM_INT); $st->execute();
+    return ['photo' => time()];
+}
+function photo_at(int $user): int { return (int) q('SELECT at FROM photos WHERE user = ?', $user)->fetchColumn(); }
+
+/* ---- days with something done, for the weekly goal ---- */
+function days(int $user): array { return array_map('intval', q('SELECT day FROM days WHERE user = ? AND day > ? ORDER BY day', $user, intdiv(time(), DAY) - 28)->fetchAll(PDO::FETCH_COLUMN)); }
+function add_days(int $user, mixed $new): void
+{
+    $today = intdiv(time(), DAY);
+    foreach (array_slice(is_array($new) ? $new : [], 0, 30) as $d) if (is_int($d) && $d > $today - 28 && $d <= $today + 1) q('INSERT OR IGNORE INTO days VALUES(?, ?)', $user, $d);
+}
+
 function show(mixed $no): array
 {
     limit('look:' . visitor(), 60, 3600, false);
@@ -194,13 +324,29 @@ function ask(array $in, string $lang): array
     if (!code_mail($email, $code, $lang)) throw new Stop(502, 'mail');
     return ['token' => $token];
 }
+function right_code(string $h, string $token, string $code): array
+{
+    if (!q('UPDATE codes SET tries = tries + 1 WHERE token = ? AND tries < 5 AND expires > ?', $h, time())->rowCount()) throw new Stop(403, 'old');
+    $row = q('SELECT * FROM codes WHERE token = ?', $h)->fetch();
+    if (!hash_equals($row['code'], mark('code', "$token:$code"))) throw new Stop(403, $row['tries'] < 5 ? 'code' : 'old');
+    return $row;
+}
+/** A new address for the account: the code that was sent there proves that it is theirs. */
+function move(array $u, array $in): array
+{
+    $token = is_string($in['token'] ?? null) ? $in['token'] : ''; $code = is_string($in['code'] ?? null) ? preg_replace('/\D/', '', $in['code']) : ''; $h = mark('ask', $token);
+    $row = right_code($h, $token, $code);
+    if (!q('DELETE FROM codes WHERE token = ?', $h)->rowCount()) throw new Stop(403, 'old');
+    if ($row['email'] !== $u['email'] && q('SELECT 1 FROM users WHERE email = ?', $row['email'])->fetchColumn()) throw new Stop(409, 'taken');
+    q('UPDATE users SET email = ? WHERE id = ?', $row['email'], $u['id']);
+    q('DELETE FROM sessions WHERE user = ? AND token <> ?', $u['id'], mark('session', (string) ($_COOKIE['edu_s'] ?? '')));   // other devices log in again
+    return about(['email' => $row['email']] + $u);
+}
 /** The answer says that somebody is new only after the right code, so nobody can find out who has an account. */
 function login(array $in, string $lang): array
 {
     $token = is_string($in['token'] ?? null) ? $in['token'] : ''; $code = is_string($in['code'] ?? null) ? preg_replace('/\D/', '', $in['code']) : ''; $h = mark('ask', $token);
-    if (!q('UPDATE codes SET tries = tries + 1 WHERE token = ? AND tries < 5 AND expires > ?', $h, time())->rowCount()) throw new Stop(403, 'old');
-    $row = q('SELECT * FROM codes WHERE token = ?', $h)->fetch();
-    if (!hash_equals($row['code'], mark('code', "$token:$code"))) throw new Stop(403, $row['tries'] < 5 ? 'code' : 'old');
+    $row = right_code($h, $token, $code);
     $u = q('SELECT * FROM users WHERE email = ?', $row['email'])->fetch();
     if (!$u && ($in['agree'] ?? false) !== true) return ['new' => true];
     if (!q('DELETE FROM codes WHERE token = ?', $h)->rowCount()) throw new Stop(403, 'old');   // a code works once
@@ -210,13 +356,13 @@ function login(array $in, string $lang): array
     bake('edu_s', $s, SESSION_DAYS, true);
     return about($u);
 }
-function about(array $u): array { return ['email' => $u['email'], 'progress' => (object) progress($u['id']), 'certs' => certificates($u['id'])]; }
+function about(array $u): array { return ['email' => $u['email'], 'progress' => (object) progress($u['id']), 'certs' => certificates($u['id']), 'profile' => (object) profile($u['id']), 'photo' => photo_at($u['id']), 'days' => days($u['id']), 'exams' => (object) exams($u['id'])]; }
 
 /** Removes everything about a person, also from the safety copies. */
-function erase(PDO $db, string $email): void
+function erase(PDO $db, int $id): void
 {
     $db->exec('PRAGMA busy_timeout = 8000; PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON');
-    foreach (['DELETE FROM certs WHERE user = (SELECT id FROM users WHERE email = ?)', 'DELETE FROM codes WHERE email = ?', 'DELETE FROM users WHERE email = ?'] as $sql) $db->prepare($sql)->execute([$email]);
+    foreach (['DELETE FROM certs WHERE user = ?', 'DELETE FROM codes WHERE email = (SELECT email FROM users WHERE id = ?)', 'DELETE FROM users WHERE id = ?'] as $sql) $db->prepare($sql)->execute([$id]);   // the rest goes with the user
 }
 
 function run(string $do, array $in): array
@@ -226,12 +372,19 @@ function run(string $do, array $in): array
         case 'ask': return ask($in, $lang);
         case 'login': return login($in, $lang);
         case 'me': return about(user());
-        case 'sync': $u = user(); add($u['id'], $in['progress'] ?? []); if (!isset($_COOKIE['edu_in'])) bake('edu_in', '1', SESSION_DAYS, false); return ['progress' => (object) progress($u['id'])];
+        case 'sync': $u = user(); add($u['id'], $in['progress'] ?? []); add_days($u['id'], $in['days'] ?? []); if (!isset($_COOKIE['edu_in'])) bake('edu_in', '1', SESSION_DAYS, false); return ['progress' => (object) progress($u['id']), 'days' => days($u['id'])];
+        case 'profile': return save_profile(user(), $in['profile'] ?? null);
+        case 'photo': $u = user(); limit('photo:' . $u['id'], 30, 3600); return save_photo($u, $in['photo'] ?? null);
+        case 'exam': return exam(user(), $in, $lang);
+        case 'answers': return hand_in(user(), $in);
+        case 'move': return move(user(), $in);
         case 'cert': return certificate(user(), $in);
-        case 'data': $u = user(); return ['email' => $u['email'], 'language' => $u['lang'], 'created' => date('c', $u['created']), 'last_seen' => date('c', $u['seen']), 'logins' => (int) q('SELECT count(*) FROM sessions WHERE user = ?', $u['id'])->fetchColumn(), 'progress' => (object) progress($u['id']), 'certificates' => array_map(fn($c) => ['issued' => date('c', $c['issued'])] + $c, certificates($u['id']))];
+        case 'data': $u = user(); return ['email' => $u['email'], 'language' => $u['lang'], 'created' => date('c', $u['created']), 'last_seen' => date('c', $u['seen']), 'logins' => (int) q('SELECT count(*) FROM sessions WHERE user = ?', $u['id'])->fetchColumn(), 'progress' => (object) progress($u['id']), 'certificates' => array_map(fn($c) => ['issued' => date('c', $c['issued'])] + $c, certificates($u['id'])),
+            'profile' => (object) profile($u['id']), 'picture_jpeg_base64' => base64_encode((string) q('SELECT jpg FROM photos WHERE user = ?', $u['id'])->fetchColumn()), 'study_days' => array_map(fn($d) => gmdate('Y-m-d', $d * DAY), days($u['id'])),
+            'exams' => array_map(fn($e) => ['course' => $e['course'], 'started' => date('c', $e['started']), 'finished' => $e['done'] ? date('c', $e['done']) : null, 'score' => $e['score'], 'passed' => (bool) $e['passed']], q('SELECT * FROM exams WHERE user = ? ORDER BY id', $u['id'])->fetchAll())];
         case 'logout': q('DELETE FROM sessions WHERE token = ?', mark('session', (string) ($_COOKIE['edu_s'] ?? ''))); leave(); return ['ok' => true];
         case 'delete': $u = user(); if (($in['sure'] ?? false) !== true) throw new Stop(400, 'data');
-            erase(db(), $u['email']); foreach (glob(folder() . '/copy-*.db') as $f) erase(new PDO("sqlite:$f", null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]), $u['email']);
+            erase(db(), $u['id']); foreach (glob(folder() . '/copy-*.db') as $f) erase(new PDO("sqlite:$f", null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]), $u['id']);
             leave(); return ['ok' => true];
     }
     throw new Stop(400, 'data');
@@ -243,18 +396,22 @@ function serve(): void
     try {
         site();
         if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['cert'])) $out = show($_GET['cert']);
-        else {
+        elseif ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['photo'])) {   // only your own
+            $jpg = q('SELECT jpg FROM photos WHERE user = ?', user()['id'])->fetchColumn(); if (!$jpg) throw new Stop(404, 'photo');
+            header('Content-Type: image/jpeg'); header("Content-Security-Policy: default-src 'none'"); echo $jpg; return;
+        } else {
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') throw new Stop(405, 'data');
             // only our own pages may ask: other sites cannot send this type or this origin
             if (preg_replace('#^https?://#', '', $_SERVER['HTTP_ORIGIN'] ?? '') !== $_SERVER['HTTP_HOST'] || !str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) throw new Stop(403, 'origin');
-            $in = json_decode(file_get_contents('php://input', false, null, 0, 20000), true, 6);
+            $in = json_decode(file_get_contents('php://input', false, null, 0, 700000), true, 6);
+            if (is_array($in) && ($in['do'] ?? '') !== 'photo' && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 20000) throw new Stop(413, 'data');
             if (!is_array($in) || !is_string($in['do'] ?? null)) throw new Stop(400, 'data');
             $out = run($in['do'], $in);
         }
         echo json_encode($out, JSON_UNESCAPED_UNICODE);
         if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
         try { daily(); } catch (Throwable $e) { error_log('edu-account daily: ' . $e->getMessage()); }
-    } catch (Stop $e) { http_response_code($e->status); echo json_encode(['error' => $e->error]); }
+    } catch (Stop $e) { http_response_code($e->status); echo json_encode(['error' => $e->error] + $e->more); }
     catch (Throwable $e) { error_log('edu-account: ' . $e->getMessage()); http_response_code(500); echo json_encode(['error' => 'server']); }
 }
 

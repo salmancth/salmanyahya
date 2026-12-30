@@ -1,0 +1,46 @@
++++ On shift ¦ I skarpt läge
+## shift-first-day-support | Your first day in support ¦ Din första dag i supporten | 15
+A company with 60 people. You have a phone, a list of names and a colleague who is at the dentist until noon. ¦ Ett företag med 60 personer. Du har en telefon, en namnlista och en kollega som är hos tandläkaren till lunch.
+~~~shift First day ¦ Första dagen
+@08:00
+? "Nothing works!" says a voice and is about to hang up. ¦ "Ingenting fungerar!" säger en röst och är på väg att lägga på.
+- "Have you restarted?" ¦ "Har du startat om?"
+= "Restarted WHAT?" It was the coffee machine. ¦ "Startat om VAD?" Det var kaffemaskinen.
++ "I'll help you. What did you want to do, and what do you see on the screen?" ¦ "Jag hjälper dig. Vad ville du göra, och vad ser du på skärmen?"
+= "Print. It says 'offline'." Now you know where to look. ¦ "Skriva ut. Det står 'offline'." Nu vet du var du ska leta.
+- "Send an e-mail to support" ¦ "Mejla supporten"
+= The e-mail does not work either. That was what "nothing" meant. ¦ Mejlen fungerar inte heller. Det var det "ingenting" betydde.
+? The printer is offline for one person. The colleague beside prints without trouble. ¦ Skrivaren är offline för en person. Kollegan bredvid skriver ut utan problem.
++ Look at that computer: is it on the network? ¦ Tittar på den datorn: är den på nätet?
+= The network cable is under a chair leg. Click. Both the printer and the e-mail come to life. ¦ Nätverkskabeln ligger under ett stolsben. Klick. Både skrivaren och mejlen vaknar.
+- Restart the printer ¦ Startar om skrivaren
+= Now it is offline for everybody, for four minutes. ¦ Nu är den offline för alla, i fyra minuter.
+- Order a new printer ¦ Beställer en ny skrivare
+= It would also be offline. ¦ Den skulle också vara offline.
+? Somebody says they are the managing director's assistant and wants a new password for the director. Quickly. The number is unknown. ¦ Någon säger sig vara vd:ns assistent och vill ha ett nytt lösenord till vd:n. Snabbt. Numret är okänt.
+- Give it, one does not argue with the director on the first day ¦ Ger det, man bråkar inte med vd:n första dagen
+= The director has no assistant. ¦ Vd:n har ingen assistent.
++ Say that you will ring back on the number in the list ¦ Säger att du ringer tillbaka på numret i listan
+= They hang up. You ring the director, who has not asked for anything, and report it. ¦ De lägger på. Du ringer vd:n, som inte har bett om något, och anmäler det.
+- Ask for the director's date of birth as a check ¦ Frågar efter vd:ns födelsedatum som kontroll
+= The caller knows it. It is on the internet. ¦ Den som ringer kan det. Det finns på internet.
+? A computer is dead, and the person has a customer meeting in ten minutes. ¦ En dator är död, och personen har kundmöte om tio minuter.
+- Unscrew it and look ¦ Skruvar isär den och tittar
+= Interesting. The meeting begins without pictures. ¦ Intressant. Mötet börjar utan bilder.
+- Say that you will look at it this afternoon ¦ Säger att du tittar på det i eftermiddag
+= True, but no help. ¦ Sant, men ingen hjälp.
++ Lend them the spare computer, the files are in OneDrive. Repair afterwards ¦ Lånar ut reservdatorn, filerna ligger i OneDrive. Lagar sedan
+= The meeting starts on time. The dead computer had an empty battery and a broken charger. ¦ Mötet börjar i tid. Den döda datorn hade tomt batteri och trasig laddare.
+~~~
+~~~order Write a good ticket. ¦ Skriv ett bra ärende.
+Who has the trouble, and how do I reach them? ¦ Vem har besväret, och hur når jag personen?
+What did they want to do, and what happened? ¦ Vad ville de göra, och vad hände?
+What did I check? ¦ Vad kontrollerade jag?
+What was the cause? ¦ Vad var orsaken?
+What did I do, and did the user confirm that it works? ¦ Vad gjorde jag, och bekräftade användaren att det fungerar?
+~~~
+? Your colleague comes back at noon. What do you tell first? ¦ Din kollega kommer tillbaka vid lunch. Vad berättar du först?
++ The call about the director's password ¦ Samtalet om vd:ns lösenord
+- The cable under the chair ¦ Kabeln under stolen
+- The coffee machine ¦ Kaffemaskinen
+= Whoever tried with you will try with somebody else this afternoon. ¦ Den som försökte med dig försöker med någon annan i eftermiddag.

@@ -13,3 +13,7 @@ Thumbs.db
 
 # Built portal
 edu/dist/
+
+# Exam questions with answers: only on this computer and the server
+edu/exam/
+edu/account/exam.json

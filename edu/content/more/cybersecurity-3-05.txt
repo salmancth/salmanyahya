@@ -1,0 +1,60 @@
++++ On shift ¦ I skarpt läge
+## shift-soc-evening | An evening in front of the alarms ¦ En kväll framför larmen | 20
+You are the analyst on the evening shift for a logistics company with 700 computers. There are 38 alarms in the queue. ¦ Du är analytiker på kvällspasset för ett logistikföretag med 700 datorer. Det ligger 38 larm i kön.
+~~~shift The evening shift ¦ Kvällspasset
+@18:00
+? Where do you begin? ¦ Var börjar du?
+- With the oldest, in order ¦ Med det äldsta, i ordning
+= At 20:30 you reach number 31. It was from 18:02. ¦ 20:30 kommer du till nummer 31. Det var från 18:02.
++ Group those that concern the same computer or user, and take the ones that touch administrators first ¦ Grupperar dem som gäller samma dator eller användare, och tar dem som rör administratörer först
+= Five alarms are about the same laptop, LAP-212. Alone, each one was "low". ¦ Fem larm gäller samma bärbara dator, LAP-212. Var för sig var alla "låg".
+- With all marked "high" ¦ Med alla märkta "hög"
+= Four backups that take time. "High" is a colour, not a thought. ¦ Fyra säkerhetskopior som tar tid. "Hög" är en färg, inte en tanke.
+? LAP-212: Word started PowerShell, PowerShell fetched a file, a new scheduled task, a login on SRV-FILE. In 14 minutes. ¦ LAP-212: Word startade PowerShell, PowerShell hämtade en fil, ett nytt schemalagt jobb, en inloggning på SRV-FILE. På 14 minuter.
+- Ring the user and ask if they did something ¦ Ringer användaren och frågar om de gjort något
+= They do not answer, it is dinner. Meanwhile it goes on. ¦ De svarar inte, det är middag. Under tiden fortsätter det.
++ Isolate the laptop from the network now, and look at what it did on SRV-FILE ¦ Isolerar datorn från nätet nu, och tittar på vad den gjorde på SRV-FILE
+= Isolated at 18:19. On the server: a list of shares, nothing more. ¦ Isolerad 18:19. På servern: en lista över mappar, inget mer.
+- Mark as false, the user is in finance and often uses macros ¦ Markerar som falskt, användaren är på ekonomi och använder ofta makron
+= Macros do not make scheduled tasks. ¦ Makron gör inga schemalagda jobb.
+? Is it only LAP-212? ¦ Är det bara LAP-212?
++ Search all 700 for the same file hash, address and task name ¦ Söker på alla 700 efter samma filhash, adress och jobbnamn
+= LAP-087 has the same file, not yet started. Isolated too. ¦ LAP-087 har samma fil, ännu inte startad. Också isolerad.
+- Yes, there was only one alarm group ¦ Ja, det var bara en larmgrupp
+= The other one goes off at 03:00. ¦ Den andra går av 03:00.
+- Isolate all 700 ¦ Isolerar alla 700
+= The lorries stand still, and you were right about two. ¦ Lastbilarna står still, och du hade rätt om två.
+? 19:30. You are to hand over to the night shift. What do you write? ¦ 19:30. Du ska lämna över till nattpasset. Vad skriver du?
+- "Everything calm, two computers isolated" ¦ "Allt lugnt, två datorer isolerade"
+= The night shift opens LAP-212 again when the user rings. ¦ Nattpasset öppnar LAP-212 igen när användaren ringer.
+- All 38 alarms copied into an e-mail ¦ Alla 38 larm inklippta i ett mejl
+= Nobody reads it to the end. ¦ Ingen läser till slutet.
++ What happened with times, what is known and not known, what must not be done, and what to watch ¦ Vad som hände med tider, vad vi vet och inte vet, vad som inte får göras, och vad de ska hålla ögonen på
+= At 02:10 the night shift sees a third one try. It gets nowhere. ¦ 02:10 ser nattpasset en tredje försöka. Den kommer ingenstans.
+~~~
+~~~py Write `group(alarms)`: from a list of `(computer, points)`, give the computers whose points together are at least 10, highest first. ¦ Skriv `group(alarms)`: från en lista med `(computer, points)`, ge datorerna vars poäng tillsammans är minst 10, högst först.
+def group(alarms):
+    return [c for c, p in alarms if p >= 10]
+
+A = [("LAP-212", 3), ("SRV-1", 8), ("LAP-212", 4), ("LAP-212", 5), ("LAP-9", 11)]
+print(group(A))
+--- check
+A = [("LAP-212", 3), ("SRV-1", 8), ("LAP-212", 4), ("LAP-212", 5), ("LAP-9", 11)]
+EQ('group(A)', ["LAP-212", "LAP-9"])
+EQ('group([])', [])
+EQ('group([("a", 5), ("a", 5)])', ["a"])
+--- solution
+def group(alarms):
+    total = {}
+    for c, p in alarms:
+        total[c] = total.get(c, 0) + p
+    return sorted([c for c in total if total[c] >= 10], key=lambda c: -total[c])
+
+A = [("LAP-212", 3), ("SRV-1", 8), ("LAP-212", 4), ("LAP-212", 5), ("LAP-9", 11)]
+print(group(A))
+~~~
+? Why was the attack hard to see in the list? ¦ Varför var attacken svår att se i listan?
+- There were too few alarms ¦ Det fanns för få larm
++ Each step was small. Only together did they tell a story ¦ Varje steg var litet. Bara tillsammans berättade de något
+- It was dark outside ¦ Det var mörkt ute
+= Ask of every alarm: what happened on the same computer just before? ¦ Fråga om varje larm: vad hände på samma dator precis innan?

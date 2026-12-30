@@ -1,0 +1,73 @@
++++ On shift ¦ I skarpt läge
+## shift-production-night | Your night on call ¦ Din journatt | 20
+A service that shows buses in real time for a whole county. You have the phone tonight. It is minus 18, and people are standing at bus stops looking at your answer. ¦ En tjänst som visar bussar i realtid för ett helt län. Du har telefonen i natt. Det är minus 18, och folk står vid hållplatserna och tittar på ditt svar.
+~~~shift The bus night ¦ Bussnatten
+@21:05
+? Alarm: answers take 9 seconds instead of 0.2. What do you look at first? ¦ Larm: svaren tar 9 sekunder i stället för 0,2. Vad tittar du på först?
+- The code, for something slow ¦ Koden, efter något långsamt
+= 40,000 lines. The bus has left. ¦ 40 000 rader. Bussen har gått.
++ What changed: traffic, latest release, and how long each part of a call takes ¦ Vad som ändrats: trafiken, senaste versionen, och hur lång tid varje del av ett anrop tar
+= Traffic is normal, no release today. 8.7 of the 9 seconds are waiting for the weather service. ¦ Trafiken är normal, ingen ny version i dag. 8,7 av de 9 sekunderna är väntan på vädertjänsten.
+- Start twice as many servers ¦ Startar dubbelt så många servrar
+= Twice as many are now waiting for the same thing. ¦ Dubbelt så många väntar nu på samma sak.
+? The weather is only a small picture in the corner. But every answer waits for it, without a time limit. ¦ Vädret är bara en liten bild i hörnet. Men varje svar väntar på det, utan tidsgräns.
++ Turn off the weather with the switch that exists for it, and tell the team in the log ¦ Stänger av vädret med strömbrytaren som finns för det, och berättar för teamet i loggen
+= 0.2 seconds again. Nobody at a bus stop misses the small cloud. ¦ 0,2 sekunder igen. Ingen vid en hållplats saknar det lilla molnet.
+- Ring the weather service and wait ¦ Ringer vädertjänsten och väntar
+= You are number 14 in the queue. ¦ Du är nummer 14 i kön.
+- Change the code directly on the server ¦ Ändrar koden direkt på servern
+= A missing colon. Now nothing answers at all. ¦ Ett saknat kolon. Nu svarar ingenting alls.
+? 22:40. Quiet. Memory grows by 1 % every ten minutes and is at 71 %. ¦ 22:40. Lugnt. Minnet växer med 1 % var tionde minut och är på 71 %.
+- Ignore it, no alarm has come ¦ Struntar i det, inget larm har kommit
+= At 03:30 it is full, and you are woken by the whole county. ¦ 03:30 är det fullt, och du väcks av hela länet.
+- Look for the leak now ¦ Letar efter läckan nu
+= At two o'clock you have not found it, and make a mistake from tiredness. ¦ Klockan två har du inte hittat den, och gör ett misstag av trötthet.
++ Save a picture of the memory for tomorrow, restart one server at a time, and sleep ¦ Sparar en bild av minnet till i morgon, startar om en server i taget, och sover
+= Nobody notices anything. Tomorrow there is something to look at. ¦ Ingen märker något. I morgon finns något att titta på.
+? 09:00. Meeting about the night. What do you propose? ¦ 09:00. Möte om natten. Vad föreslår du?
+- Change weather service ¦ Byta vädertjänst
+= The new one also has bad evenings. ¦ Den nya har också dåliga kvällar.
++ A time limit of 300 ms on everything outside, and a page that works without it ¦ En tidsgräns på 300 ms för allt utanför, och en sida som fungerar utan det
+= Next time the weather service is down, you find out in the morning. ¦ Nästa gång vädertjänsten ligger nere får du veta det på morgonen.
+- That everybody on call must be faster ¦ Att alla med jour måste vara snabbare
+= The night did not depend on a slow person. ¦ Natten berodde inte på en långsam person.
+~~~
+~~~py Write `with_backup(fetch, backup, limit)`: run `fetch()` in a thread, wait at most `limit` seconds, and give `backup` if it takes longer or goes wrong. Do not wait for the slow one to finish. ¦ Skriv `with_backup(fetch, backup, limit)`: kör `fetch()` i en tråd, vänta högst `limit` sekunder, och ge `backup` om det tar längre tid eller går fel. Vänta inte på att den långsamma blir klar.
+import threading, time
+
+def with_backup(fetch, backup, limit):
+    return fetch()
+
+print(with_backup(lambda: "-18", "no weather", 0.2))
+--- check
+import time
+def slow(): time.sleep(1.2); return "late"
+def broken(): raise OSError("down")
+EQ('with_backup(lambda: "-18", "none", 0.5)', "-18")
+EQ('with_backup(broken, "none", 0.5)', "none")
+_t = time.time()
+EQ('with_backup(slow, "none", 0.1)', "none")
+_d = time.time() - _t
+EQ('_d < 0.8', True)
+--- solution
+import threading, time
+
+def with_backup(fetch, backup, limit):
+    answer = [backup]
+    def run():
+        try:
+            answer[0] = fetch()
+        except Exception:
+            pass
+    t = threading.Thread(target=run, daemon=True)
+    t.start()
+    t.join(limit)
+    return answer[0]
+
+print(with_backup(lambda: "-18", "no weather", 0.2))
+~~~
+? Which line in the night's log is worth the most afterwards? ¦ Vilken rad i nattens logg är värd mest efteråt?
+- "Problems, now solved" ¦ "Problem, nu löst"
++ "21:14 weather off, answers 9.1 s to 0.2 s" ¦ "21:14 väder av, svar 9,1 s till 0,2 s"
+- "Very stressful evening" ¦ "Mycket stressig kväll"
+= Time, what was done and what happened. The rest can be worked out from that. ¦ Tid, vad som gjordes och vad som hände. Resten går att räkna ut från det.
