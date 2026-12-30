@@ -1,0 +1,216 @@
+{
+ "size": {
+  "it": 250,
+  "case-it": 12,
+  "case-it-2": 11,
+  "python": 252,
+  "case-python": 12,
+  "case-python-2": 11,
+  "linux": 254,
+  "case-linux": 11,
+  "case-linux-2": 11,
+  "automation": 548,
+  "case-automation-2": 12,
+  "ship": 33,
+  "robotics": 252,
+  "case-robotics": 12,
+  "case-robotics-2": 11,
+  "cloud": 254,
+  "case-cloud": 12,
+  "case-cloud-2": 11,
+  "cybersecurity": 252,
+  "case-cybersecurity": 13,
+  "case-cybersecurity-2": 12
+ },
+ "courses": {
+  "it": {
+   "need": "v10000000000s70000000000gf00000000000v00000000000u",
+   "title": {
+    "en": "IT support and networks",
+    "sv": "IT-support och nätverk"
+   },
+   "lessons": 18,
+   "hours": 35,
+   "can": {
+    "en": [
+     "explain how a computer and the internet work, in plain words",
+     "solve support cases with a method instead of luck",
+     "plan IP networks and find network faults",
+     "look after accounts, Microsoft 365 and backups",
+     "run changes and documentation so others can trust them",
+     "write and test a recovery plan"
+    ],
+    "sv": [
+     "förklara hur en dator och internet fungerar, med vanliga ord",
+     "lösa supportärenden med en metod i stället för tur",
+     "planera IP-nät och hitta nätverksfel",
+     "sköta konton, Microsoft 365 och backup",
+     "göra ändringar och dokumentation som andra kan lita på",
+     "skriva och testa en återställningsplan"
+    ]
+   }
+  },
+  "python": {
+   "need": "v10000000000s70000000000gv00000000000u30000000000o3",
+   "title": {
+    "en": "Python",
+    "sv": "Python"
+   },
+   "lessons": 20,
+   "hours": 29,
+   "can": {
+    "en": [
+     "write programs that solve a problem you describe in your own words",
+     "read, clean and summarise data from files and sensors",
+     "find and fix errors without guessing",
+     "test your code so others dare to change it",
+     "use databases and web services",
+     "plan, build and hand over a small system"
+    ],
+    "sv": [
+     "skriva program som löser ett problem du beskriver med egna ord",
+     "läsa, städa och sammanfatta data från filer och givare",
+     "hitta och rätta fel utan att gissa",
+     "testa din kod så att andra vågar ändra i den",
+     "använda databaser och webbtjänster",
+     "planera, bygga och lämna över ett litet system"
+    ]
+   }
+  },
+  "linux": {
+   "need": "v00000000000sv00000000000u70000000000gf00000000000f",
+   "title": {
+    "en": "Linux",
+    "sv": "Linux"
+   },
+   "lessons": 21,
+   "hours": 33,
+   "can": {
+    "en": [
+     "move around and handle files confidently in the terminal",
+     "search and summarise logs in seconds",
+     "manage users, permissions and services",
+     "write scripts that others can trust",
+     "run a web server with HTTPS",
+     "secure, monitor and automate many servers"
+    ],
+    "sv": [
+     "röra dig och hantera filer säkert i terminalen",
+     "söka i och sammanfatta loggar på några sekunder",
+     "hantera användare, rättigheter och tjänster",
+     "skriva skript som andra kan lita på",
+     "köra en webbserver med HTTPS",
+     "säkra, övervaka och automatisera många servrar"
+    ]
+   }
+  },
+  "automation": {
+   "need": "v3000000000000000000000gvvvv3000000000000000000000000svvv0000000000000000000000000s7000000000000000000000000g7",
+   "title": {
+    "en": "Automation",
+    "sv": "Automation"
+   },
+   "lessons": 50,
+   "hours": 45,
+   "can": {
+    "en": [
+     "read and draw electrical schematics",
+     "program PLCs from WAGO, Beckhoff and Siemens",
+     "build state machines that can be understood at three in the morning",
+     "scale signals, tune controllers and handle alarms",
+     "build SCADA displays that help the operator",
+     "test, commission and hand over a plant safely"
+    ],
+    "sv": [
+     "läsa och rita elscheman",
+     "programmera PLC från WAGO, Beckhoff och Siemens",
+     "bygga tillståndsmaskiner som går att förstå klockan tre på natten",
+     "skala signaler, trimma regulatorer och hantera larm",
+     "bygga SCADA-bilder som hjälper operatören",
+     "testa, driftsätta och lämna över en anläggning säkert"
+    ]
+   }
+  },
+  "robotics": {
+   "need": "v10000000000sf00000000000v10000000000s30000000000o3",
+   "title": {
+    "en": "Robotics",
+    "sv": "Robotik"
+   },
+   "lessons": 20,
+   "hours": 42,
+   "can": {
+    "en": [
+     "program an industrial robot in RAPID",
+     "explain coordinates, tools and work objects",
+     "calculate where the arm ends up and how it gets there",
+     "choose grippers, sensors and cameras for a task",
+     "assess risks around a robot",
+     "plan, build and hand over a robot cell"
+    ],
+    "sv": [
+     "programmera en industrirobot i RAPID",
+     "förklara koordinater, verktyg och arbetsobjekt",
+     "räkna ut var armen hamnar och hur den kommer dit",
+     "välja gripdon, givare och kameror för en uppgift",
+     "bedöma riskerna runt en robot",
+     "planera, bygga och lämna över en robotcell"
+    ]
+   }
+  },
+  "cloud": {
+   "need": "v10000000000sv00000000000u30000000000gf00000000000f",
+   "title": {
+    "en": "Cloud",
+    "sv": "Moln"
+   },
+   "lessons": 21,
+   "hours": 45,
+   "can": {
+    "en": [
+     "explain what belongs in the cloud and what does not",
+     "keep code in Git and work together with others",
+     "pack programs in containers and build environments with code",
+     "automate the way from code to production",
+     "design for faults, security and reasonable costs",
+     "run a service with measurable goals"
+    ],
+    "sv": [
+     "förklara vad som hör hemma i molnet och inte",
+     "ha kod i Git och arbeta tillsammans med andra",
+     "packa program i containrar och bygga miljöer med kod",
+     "automatisera vägen från kod till drift",
+     "konstruera för fel, säkerhet och rimliga kostnader",
+     "driva en tjänst med mätbara mål"
+    ]
+   }
+  },
+  "cybersecurity": {
+   "need": "v10000000000sf00000000000v10000000000s30000000000o3",
+   "title": {
+    "en": "Cybersecurity",
+    "sv": "Cybersäkerhet"
+   },
+   "lessons": 20,
+   "hours": 43,
+   "can": {
+    "en": [
+     "explain risks so that others understand and act",
+     "protect accounts, networks and backups",
+     "find attacks in logs and write rules that detect them",
+     "fix the most common holes in code",
+     "protect industrial control systems according to IEC 62443",
+     "lead an incident and build a security programme"
+    ],
+    "sv": [
+     "förklara risker så att andra förstår och agerar",
+     "skydda konton, nätverk och backuper",
+     "hitta angrepp i loggar och skriva regler som upptäcker dem",
+     "rätta de vanligaste hålen i kod",
+     "skydda industriella styrsystem enligt IEC 62443",
+     "leda en incident och bygga ett säkerhetsprogram"
+    ]
+   }
+  }
+ }
+}

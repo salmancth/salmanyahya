@@ -72,6 +72,10 @@ The easiest way to write a lesson is to copy one with the same kind of exercise 
 
 ## Good to know
 
-- Progress is kept in the learner's browser only, in one small cookie per course shared by the eight addresses.
+- Progress is kept in the learner's browser only, in one small cookie per course shared by the eight addresses. Every lesson, test and project step is one bit in it. The place of the bit comes from `content/ids.json`, which the build adds new lessons to. Commit that file, and never remove or move anything in it: every learner's progress would point at the wrong lessons.
+- Accounts are optional: `accounts.py` (pages), `static/account.js`, `account/app.php` (server). Login is a code by e-mail, no passwords. On the server `app.php` and `rules.json` are in `~/edu-account`, outside the public folders, and make their own `data.db` (SQLite), `key`, a copy per weekday and `errors.log` there. Never delete or publish those. Every address has a small `api.php`. `python -X utf8 edu/account/test.py` tests the server part, `publish.sh account` sends it. Mail and robot check come from the main site's `site/api/mail.php`.
+- A certificate needs the core lessons, the four projects and the four tests of a course. `build.py` writes that list to `account/rules.json`, so publish `account` too when core lessons change.
+- The preview runs the account server as well, with an empty register and no mail: the code is in `dev-mail.json` in a temporary folder.
+- `/progress` on `edu` gives the learner a link with everything that is done. The part after `#` is read only in the browser. All the cookies together must stay below about 8,000 characters, or the web server answers 400 on every page. Everything done is now about 800.
 - The seven course addresses are "DNS only" in Cloudflare on purpose. The free certificate there does not cover names this deep, so the web host's own certificate is used.
 - The code a learner writes runs only in that learner's browser, never on the server.

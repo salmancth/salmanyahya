@@ -27,7 +27,17 @@ def local(h): return re.sub(r'href="((?:https://(?:\w+\.)?edu\.salmanyahya\.com)
 E = lambda s: html.escape(str(s), quote=False); A = lambda s: html.escape(str(s), quote=True)
 host = lambda k: f'https://{k}.edu.salmanyahya.com'
 def ident(slug): return ''.join('0123456789abcdefghijklmnopqrstuvwxyz'[int(hashlib.sha1(slug.encode()).hexdigest()[i:i + 4], 16) % 36] for i in (0, 4, 8))
-VER = hashlib.sha1(b''.join(p.read_bytes() for p in sorted((HERE / 'static').iterdir()) if p.is_file()) + (HERE / 'harness.py').read_bytes() + (ROOT / 'site/css/site.css').read_bytes() + (ROOT / 'site/js/learn.js').read_bytes() + (ROOT / 'site/js/rapid.js').read_bytes()).hexdigest()[:8]
+IDFILE = HERE / 'content/ids.json'; IDS = json.loads(IDFILE.read_text(encoding='utf-8'))   # course: every lesson id ever used, three characters each. The place is the bit in the learner's cookie: only add at the end, never move or remove
+def register(out):
+    """Gives new lessons a place in ids.json. True if there were any: the build must then be run again."""
+    new = False
+    for h in (h for p in out.values() for h in p.values()):
+        m = re.search(r'<body[^>]*data-course="([^"]+)" data-id="(\w{3})"', h)
+        if m and m[2] not in [IDS.get(m[1], '')[i:i + 3] for i in range(0, len(IDS.get(m[1], '')), 3)]: IDS[m[1]] = IDS.get(m[1], '') + m[2]; new = True
+    size = sum(len(c) + 5 + -(-len(s) // 15) for c, s in IDS.items()); assert size < 4000, ('the cookies of somebody who has done everything are too long, the server refuses 8190', size)
+    if new: IDFILE.write_text(json.dumps(IDS, indent=1) + '\n', encoding='utf-8', newline='\n')
+    return new
+VER = hashlib.sha1(b''.join(p.read_bytes() for p in sorted((HERE / 'static').iterdir()) if p.is_file()) + (HERE / 'harness.py').read_bytes() + (ROOT / 'site/css/site.css').read_bytes() + (ROOT / 'site/js/learn.js').read_bytes() + (ROOT / 'site/js/rapid.js').read_bytes() + (HERE / 'content/ids.json').read_bytes()).hexdigest()[:8]
 
 ICON = {  # one simple drawing per subject, 64 x 64
  'it': '<path d="M8 12h48v32H8zM24 54h16M32 44v10"/><path class="o" d="M18 34l8-10 8 6 12-10"/>',
@@ -196,8 +206,8 @@ def load(k):
     return c
 
 def page(base, path, title, desc, body, on='', data='', scripts=()):
-    path = re.sub('^/sv(?=/)', '', path); other = _('/sv', '') + path; NAV = [('courses', _('Courses', 'Kurser'), HUB + '/#courses'), ('paths', _('Study paths', 'Studievägar'), HUB + '/paths'), ('practice', _('Practice', 'Öva'), HUB + '/practice'), ('teachers', _('For teachers', 'För lärare'), HUB + '/teachers'), ('me', 'salmanyahya.com', MAIN + _('/en/', '/'))]
-    nav = local(''.join(f'<a href="{u}"{" aria-current=page" if k == on else ""}>{n}</a>' for k, n, u in NAV)) + f'<a class="lang" href="{other}" lang="{_("sv", "en")}" hreflang="{_("sv", "en")}">{_("Svenska", "English")}</a>'; body = local(body)
+    path = re.sub('^/sv(?=/)', '', path); other = _('/sv', '') + path; NAV = [('courses', _('Courses', 'Kurser'), HUB + '/#courses'), ('paths', _('Study paths', 'Studievägar'), HUB + '/paths'), ('practice', _('Practice', 'Öva'), HUB + '/practice'), ('teachers', _('For teachers', 'För lärare'), HUB + '/teachers'), ('me', 'salmanyahya.com', MAIN + _('/en/', '/')), ('account', _('Log in', 'Logga in'), HUB + '/account')]
+    nav = local(''.join(f'<a href="{u}"{" aria-current=page" if k == on else ""}{" data-me" if k == "account" else ' class="home"' if k == "me" else ""}>{n}</a>' for k, n, u in NAV)) + f'<a class="lang" href="{other}" lang="{_("sv", "en")}" hreflang="{_("sv", "en")}">{_("Svenska", "English")}</a>'; body = local(body)
     alt = ''.join(f'<link rel="alternate" hreflang="{a}" href="{base}{p}{path}">' for a, p in (('en', ''), ('sv', '/sv'), ('x-default', '')))
     js = ''.join(f'<script src="/{s}?v={VER}" defer></script>' for s in scripts)
     return f'''<!doctype html>
@@ -209,9 +219,10 @@ def page(base, path, title, desc, body, on='', data='', scripts=()):
 <body data-v="{VER}" {data}><!--email_off--><a class="skip" href="#main">{_("Skip to content", "Till innehållet")}</a>
 <header class="top"><div class="wrap"><a class="brand" href="{HUB}{P("/")}">{MARK}<span>Salman Yahya <b>{_("Education", "Utbildning")}</b></span></a><button class="burger" type="button" aria-expanded="false" aria-controls="nav">{_("Menu", "Meny")}</button><nav class="nav" id="nav" aria-label="{_("Main menu", "Huvudmeny")}">{nav}</nav></div></header>
 <main id="main">{body}</main>
-<footer class="foot on-orange"><div class="wrap"><p>© 2026 Salman Yahya, {_("Gothenburg", "Göteborg")}</p><a href="{HUB}{P("/")}">{_("All courses", "Alla kurser")}</a><a href="{MAIN}{_("/en/learn", "/larportal")}">{_("Short courses", "Korta kurser")}</a><a href="{MAIN}{_("/en/contact", "/kontakt")}">{_("Ask a question", "Ställ en fråga")}</a></div></footer><!--/email_off--></body></html>
+<footer class="foot on-orange"><div class="wrap"><p>© 2026 Salman Yahya, {_("Gothenburg", "Göteborg")}</p><a href="{HUB}{P("/")}">{_("All courses", "Alla kurser")}</a><a href="{HUB}{P("/progress")}">{_("My progress", "Mina framsteg")}</a><a href="{HUB}{P("/privacy")}">{_("Privacy", "Integritet")}</a><a href="{MAIN}{_("/en/learn", "/larportal")}">{_("Short courses", "Korta kurser")}</a><a href="{MAIN}{_("/en/contact", "/kontakt")}">{_("Ask a question", "Ställ en fråga")}</a></div></footer><!--/email_off--></body></html>
 '''
 def bar(c, zero=None): zero = zero or _('Not started', 'Inte påbörjad'); return f'<div class="pbar" data-bar="{c["key"]}" data-ids="{".".join(c["ids"])}"><b><i></i></b><span data-zero="{zero}">{zero}</span></div>'
+def keep(): return f'<p class="keepit"><a href="{HUB}/progress">{_("Save or move my progress", "Spara eller flytta mina framsteg")}</a><a href="{HUB}/account">{_("Log in and get a certificate", "Logga in och få kursintyg")}</a></p>'
 def hours(c): m = sum(int(x['min']) for x in c['lessons']); return round(m / 60)
 def scripts(h): return [s for s, t in (('learn.js', 'class="prac (plc|relay|rev|meter|sort|calc|tty")'), ('shell.js', 'class="prac shl'), ('rapid.js', 'class="prac rap'), ('cell.js', 'class="prac rap'), ('plc.js', 'class="prac stc'), ('drill.js', 'class="prac drl')) if re.search(t, h)] + ['edu.js']
 
@@ -226,7 +237,7 @@ def course_page(c):
         rows += f'<li><a class="tst" href="/{L["test"]}" data-done="{k}:{L["tid"]}"><span class="tick" aria-hidden="true"></span><span class="nm">{_("Test for this level", "Prov på nivån")}</span><span class="mn">{_("12 questions", "12 frågor")}</span><span class="sr"></span></a></li>'
         lv += f'<section class="lvl" id="level-{L["n"]}"><div class="lvl-h"><span class="coil" aria-hidden="true">{"".join("<i class=on></i>" if j < L["n"] else "<i></i>" for j in range(4))}</span><h2>{L["name"]}</h2><p class="who">{WHO[L["n"] - 1]}</p><p>{inline(L["goal"])}</p></div><div><ol class="rows">{rows}</ol>{''.join(f'<details class="mods" id="m-{L["n"]}-{i}"><summary><span class="nm">{soft(m)}</span><span class="mn" data-part="{k}:{".".join(x["id"] for x in xs)}">{len(xs)} {_("lessons", "lektioner")}</span></summary><ol class="rows">{"".join(map(row, xs))}</ol></details>' for i, (m, xs) in enumerate(mods) if i) if deep else ''}</div></section>'
     others = ''.join(f'<a href="{host(o)}/">{icon(o)}{E(C[o]["title"])}</a>' for o in ORDER if o != k)
-    body = f'''<header class="wrap chead"><div><h1>{E(c['title'])}</h1><p class="lead">{inline(c['intro'])}</p><div class="acts"><a class="btn" href="{first['url']}" data-resume="{k}" data-list="{A(lst)}">{_("Start with lesson one", "Börja med lektion ett")}</a><a class="go" href="#level-2">{_("I know the basics", "Jag kan grunderna")}</a></div>{bar(c)}</div><div class="can"><h2>{_("After the course you can", "Efter kursen kan du")}</h2><ul class="li">{''.join(f'<li>{inline(o)}</li>' for o in out)}</ul><p><b>{_("You need:", "Du behöver:")}</b> {inline(c['need'])}</p></div></header>{__import__('ship').teaser(sys.modules[__name__]) if k == 'automation' else ''}{__import__('case').teaser(sys.modules[__name__], k)}
+    body = f'''<header class="wrap chead"><div><h1>{E(c['title'])}</h1><p class="lead">{inline(c['intro'])}</p><div class="acts"><a class="btn" href="{first['url']}" data-resume="{k}" data-list="{A(lst)}">{_("Start with lesson one", "Börja med lektion ett")}</a><a class="go" href="#level-2">{_("I know the basics", "Jag kan grunderna")}</a></div>{bar(c)}{keep()}</div><div class="can"><h2>{_("After the course you can", "Efter kursen kan du")}</h2><ul class="li">{''.join(f'<li>{inline(o)}</li>' for o in out)}</ul><p><b>{_("You need:", "Du behöver:")}</b> {inline(c['need'])}</p></div></header>{__import__('ship').teaser(sys.modules[__name__]) if k == 'automation' else ''}{__import__('case').teaser(sys.modules[__name__], k)}
 <div class="wrap lvls">{lv}</div>
 <section class="sec wrap more"><h2 class="sub">{_("Other courses", "Andra kurser")}</h2><div class="olist">{others}</div></section>'''
     ld = f'<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "Course", "name": c["title"], "description": c["short"], "url": host(k) + P("/"), "inLanguage": LG, "isAccessibleForFree": True, "provider": {"@type": "Person", "name": "Salman Yahya", "url": MAIN}})}</script>'
@@ -303,7 +314,11 @@ RAPID = (ROOT / 'site/js/rapid.js').read_text(encoding='utf-8')   # the RAPID in
 assert 'i labbet' in RAPID; RAPID = RAPID.replace(' i labbet', ' här').replace(' in the lab', ' here').replace("documentElement.lang !== 'en'", "documentElement.lang === 'sv'")
 def write(key, pages):   # pages: {'/sv/loops': html}
     d = DIST / ('edu' if key == 'hub' else key); d.mkdir(parents=True, exist_ok=True); base = HUB if key == 'hub' else host(key)
-    for f in ('edu.css', 'edu.js', 'shell.js', 'drill.js', *(('cell.js',) if key == 'robotics' else ('plc.js',) if key == 'automation' else ())): shutil.copy(HERE / 'static' / f, d / f)
+    for f in ('edu.css', 'shell.js', 'drill.js', *(('cell.js',) if key == 'robotics' else ('plc.js',) if key == 'automation' else ())): shutil.copy(HERE / 'static' / f, d / f)
+    (d / 'api.php').write_text("<?php require dirname(__DIR__) . '/edu-account/app.php';\n", encoding='utf-8', newline='\n')   # accounts, see account/app.php
+    if key == 'hub':
+        for f in ('account.js', 'account.css'): shutil.copy(HERE / 'static' / f, d / f)
+    js = (HERE / 'static/edu.js').read_text(encoding='utf-8'); assert js.count('{/*ids*/}') == 1; (d / 'edu.js').write_text(js.replace('{/*ids*/}', json.dumps(IDS)), encoding='utf-8', newline='\n')
     if key == 'automation': import ship; ship.write(d)
     import case
     if key in case.KEYS: case.write(key, d)
@@ -323,10 +338,11 @@ def write(key, pages):   # pages: {'/sv/loops': html}
     (d / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{base}{p}</loc></url>' for p in pages if p != '/404') + '</urlset>', encoding='utf-8', newline='\n')
 
 ALL = {'en': {}, 'sv': {}}; set_lang('en')
+class Again(Exception): pass
 def build(only=None):
     for d in DIST.glob("*/"):
         if d.name not in [*ORDER, 'edu']: shutil.rmtree(d)
-    import hub, ship, case; out = {k: {} for k in [*ORDER, 'hub']}; found = {}; count = {}
+    import hub, ship, case, accounts; out = {k: {} for k in [*ORDER, 'hub']}; found = {}; count = {}
     for l in ALL:
         set_lang(l)
         for k in ORDER: C[k] = load(k)
@@ -334,15 +350,20 @@ def build(only=None):
         for k, c in C.items():
             for x in ({'/': course_page(c)}, {x['url']: lesson_page(c, x) for x in c['lessons']}, {'/' + L['test']: test_page(c, L) for L in c['levels']}): out[k].update({P(re.sub('^/sv(?=/)', '', p)): h for p, h in x.items()})
         for k, x in cases.items(): assert not set(x) & set(out[k]), (k, 'a case step has the address of a lesson', set(x) & set(out[k])); out[k].update(x)
-        out['hub'].update({P(p): h for p, h in hub.pages(sys.modules[__name__]).items()}); out['automation'].update(ship.pages(sys.modules[__name__])); ship.gather(); count[l] = (len(Lab.py), len(Lab.sh), len(Lab.rap), len(Lab.st))
+        out['hub'].update({P(p): h for p, h in {**hub.pages(sys.modules[__name__]), **accounts.pages(sys.modules[__name__])}.items()}); out['automation'].update(ship.pages(sys.modules[__name__])); ship.gather(); count[l] = (len(Lab.py), len(Lab.sh), len(Lab.rap), len(Lab.st))
         found[l] = json.dumps([[x['title'], f'{c["title"]}, {LEVELS[x["level"] - 1]}', host(k) + x['url'], ' '.join(sorted(set(re.findall(r'[^\W\d_][\w-]{3,}', re.sub(r'~~~.*?~~~', ' ', x['text'], flags=re.S).lower()))))[:900 if len(x['mod']) == 0 or x in c['levels'][x['level'] - 1]['core'] else 260]] for k, c in C.items() for x in c['lessons']] + ship.search() + case.search(), ensure_ascii=False)
     en, sv = ALL['en'], ALL['sv']
     for k in ORDER:   # the two languages must have the same lessons, so that progress and the language link work
         a, b = ([(x['slug'], x['min'], x['kind'], [(len(q['o']), q['r']) for q in x['qs']]) for x in c[k]['lessons']] for c in (en, sv)); assert a == b, (k, [x[0] for x, y in zip(a, b) if x != y])
+    if register(out): raise Again
+    accounts.rules(sys.modules[__name__], en, sv)
     for k, p in out.items(): write(k, p)
     for l in found: (DIST / 'edu' / ('' if l == 'en' else l) / 'lessons.json').write_text(found[l], encoding='utf-8')
     return count
 if __name__ == '__main__':
-    sys.modules['build'] = sys.modules[__name__]; sys.path.insert(0, str(HERE)); n = build(); set_lang('en')
+    sys.modules['build'] = sys.modules[__name__]; sys.path.insert(0, str(HERE))
+    try: n = build()
+    except Again: print('new lessons have got a place in content/ids.json, building again'); sys.exit(__import__('subprocess').run([sys.executable, '-X', 'utf8', __file__]).returncode)
+    set_lang('en')
     for k, c in C.items(): print(f'{k:14} {len(c["lessons"])} lessons, {hours(c)} h, {sum(len(L["bank"]) for L in c["levels"])} questions')
     for l, (a, b, r, s) in n.items(): print(l, a, 'Python tasks,', b, 'terminal tasks,', r, 'robot tasks,', s, 'PLC tasks')
