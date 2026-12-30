@@ -79,7 +79,7 @@ function smtpCommand($smtp, $command, $expected, $label) {
 /**
  * Send email via SMTP
  */
-function sendEmailSMTP($config, $to, $subject, $htmlBody, $replyTo = null, $automatic = false) {
+function sendEmailSMTP($config, $to, $subject, $htmlBody, $replyTo = null, $automatic = false, $extra = []) {
     $boundary = bin2hex(random_bytes(16));
     $domain = substr(strrchr($config['from_email'], '@'), 1);
     $textBody = html_entity_decode(strip_tags(preg_replace(['#<(style|head)\b.*?</\1>#is', '#<br\s*/?>\n?#i', '#</(p|h1|table)>#i'], ['', "\n", "\n\n"], $htmlBody)), ENT_QUOTES, 'UTF-8');
@@ -98,6 +98,7 @@ function sendEmailSMTP($config, $to, $subject, $htmlBody, $replyTo = null, $auto
     if ($automatic) {
         $lines[] = "Auto-Submitted: auto-replied";
     }
+    array_push($lines, ...$extra);   // more headers, made by us and never by a visitor
     $lines[] = "";
     foreach (['text/plain' => $textBody, 'text/html' => $htmlBody] as $type => $content) {
         $lines[] = "--{$boundary}";

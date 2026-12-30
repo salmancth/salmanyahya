@@ -20,6 +20,8 @@ const EXAM_MINUTES = 40;
 const EXAM_EACH = 5;            // questions from each of the four levels
 const EXAM_PASS = 16;           // of 20
 const EXAM_WAIT = 86400;        // seconds until the next attempt
+const REMIND_GAP = 5 * DAY;      // never two reminders closer than this, also when the weekday is changed
+const REMIND_REST = 60;         // days without a visit until the reminders rest
 const AGE = 13;                 // from this age you can agree to an account yourself in Sweden
 const PHOTO = 320;              // pixels on each side
 const A32 = '0123456789abcdefghijklmnopqrstuv';
@@ -51,6 +53,7 @@ function db(): PDO
         CREATE TABLE IF NOT EXISTS days(user INTEGER NOT NULL REFERENCES users ON DELETE CASCADE, day INTEGER NOT NULL, PRIMARY KEY(user, day));
         CREATE TABLE IF NOT EXISTS exams(id INTEGER PRIMARY KEY, user INTEGER NOT NULL REFERENCES users ON DELETE CASCADE, course TEXT NOT NULL, started INTEGER NOT NULL, asked TEXT NOT NULL, done INTEGER, score INTEGER, passed INTEGER NOT NULL DEFAULT 0);
         CREATE INDEX IF NOT EXISTS exams_user ON exams(user, course);
+        CREATE TABLE IF NOT EXISTS reminders(user INTEGER PRIMARY KEY REFERENCES users ON DELETE CASCADE, day INTEGER NOT NULL, lang TEXT NOT NULL, sent INTEGER NOT NULL DEFAULT 0);
         CREATE TABLE IF NOT EXISTS hits(what TEXT NOT NULL, at INTEGER NOT NULL);
         CREATE INDEX IF NOT EXISTS hits_what ON hits(what, at)');
     return $db;
@@ -166,7 +169,7 @@ function certificate(array $u, array $in): array
     if (!$e) throw new Stop(403, 'exam');
     $abc = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; $s = '';   // no 0, O, 1 or I
     for ($i = 0; $i < 10; $i++) $s .= $abc[random_int(0, 31)];
-    $no = 'EDU-' . substr($s, 0, 5) . '-' . substr($s, 5); unset($r['need'], $r['cases']); $r['project'] = $big; $r['exam'] = ['score' => $e['score'], 'of' => 4 * EXAM_EACH, 'date' => $e['done']];
+    $no = 'EDU-' . substr($s, 0, 5) . '-' . substr($s, 5); unset($r['need'], $r['cases'], $r['steps']); $r['project'] = $big; $r['exam'] = ['score' => $e['score'], 'of' => 4 * EXAM_EACH, 'date' => $e['done']];
     q('INSERT INTO certs VALUES(?, ?, ?, ?, ?, ?)', $no, $u['id'], $c, $name, time(), json_encode($r, JSON_UNESCAPED_UNICODE));
     return ['no' => $no];
 }
@@ -285,6 +288,72 @@ function add_days(int $user, mixed $new): void
     foreach (array_slice(is_array($new) ? $new : [], 0, 30) as $d) if (is_int($d) && $d > $today - 28 && $d <= $today + 1) q('INSERT OR IGNORE INTO days VALUES(?, ?)', $user, $d);
 }
 
+/* ---- the weekly reminder: only for those who choose it. day is 1 (Monday) to 7, and 0 is off ---- */
+function remind_day(int $user): int { return (int) q('SELECT day FROM reminders WHERE user = ?', $user)->fetchColumn(); }
+function set_reminder(array $u, mixed $day, string $lang): array
+{
+    if (!is_int($day) || $day < 0 || $day > 7) throw new Stop(400, 'data');
+    q('INSERT INTO reminders(user, day, lang) VALUES(?, ?, ?) ON CONFLICT(user) DO UPDATE SET day = excluded.day, lang = excluded.lang', $u['id'], $day, $lang);
+    return ['remind' => $day];
+}
+/** The link in the e-mail can only turn the reminder off, so it works without logging in. */
+function stop_mark(int $id, int $created): string { return $id . '-' . mark('stop', "$id:$created"); }
+function stop_who(mixed $t): array
+{
+    $u = is_string($t) && preg_match('/^(\d{1,12})-[0-9a-f]{64}$/', $t, $m) ? q('SELECT u.id, u.created, r.lang FROM users u JOIN reminders r ON r.user = u.id WHERE u.id = ?', (int) $m[1])->fetch() : null;
+    if (!$u || !hash_equals(stop_mark($u['id'], $u['created']), $t)) throw new Stop(404, 'unknown');
+    return $u;
+}
+/** The next thing to do in the courses that have come furthest, at most two. */
+function next_steps(int $user): array
+{
+    $p = progress($user); $had = array_column(certificates($user), 'course'); $out = [];
+    foreach (rules()['courses'] as $c => $r) {
+        $n = 0; $next = null;
+        foreach ($r['steps'] as $s) { if (((int) strpos(A32, ($p[$c] ?? '')[intdiv($s[0], 5)] ?? '0')) >> $s[0] % 5 & 1) $n++; else $next ??= $s; }
+        if ($n && !in_array($c, $had, true)) $out[] = ['n' => $n, 'of' => count($r['steps']), 'title' => $r['title'], 'next' => $next];
+    }
+    usort($out, fn($a, $b) => $b['n'] / $b['of'] <=> $a['n'] / $a['of']);
+    return array_slice($out, 0, 2);
+}
+function remind_mail(array $u, int $done, int $goal): bool
+{
+    $sv = $u['rlang'] === 'sv'; $l = $sv ? 'sv' : 'en'; $w = 'https://edu.salmanyahya.com' . ($sv ? '/sv' : ''); $e = fn(string $s) => htmlspecialchars($s, ENT_QUOTES);
+    $link = fn(string $to, string $t) => '<a href="' . $e($to) . '" style="color:#0b2530;font-weight:bold;">' . $e($t) . '</a>';
+    $steps = next_steps($u['id']); $first = $w . '/'; $list = '';
+    foreach ($steps as $i => $s) {
+        $to = $s['next'] ? $s['next'][$sv ? 2 : 1] : "$w/account"; $t = $s['next'] ? $s['next'][$sv ? 4 : 3] : ($sv ? 'Ett stort projekt och slutprovet är kvar' : 'A big project and the final exam are left'); if (!$i) $first = $to;
+        $list .= '<p style="margin:0 0 18px;padding:0 0 0 16px;border-left:4px solid #ff5b14;">' . $e($s['title'][$l]) . ($sv ? ", {$s['n']} av {$s['of']} steg klara" : ", {$s['n']} of {$s['of']} steps done") . '<br>' . ($sv ? 'Nästa: ' : 'Next: ') . $link($to, $t) . '</p>';
+    }
+    $title = $sv ? 'Dags för en lektion?' : 'Time for a lesson?'; $stop = stop_mark($u['id'], $u['created']);
+    $week = $sv ? ($done ? "Du har studerat {$done} av {$goal} dagar den senaste veckan." : 'Den senaste veckan blev det inget studerat. Det händer. En kort lektion räcker för att komma igång igen.')
+                : ($done ? "You have studied {$done} of {$goal} days in the last week." : 'You did not study in the last week. That happens. One short lesson is enough to get going again.');
+    $text = '<p style="margin:0 0 22px;">' . $week . '</p>' . ($list ?: '<p style="margin:0 0 22px;">' . ($sv ? 'Välj en kurs och börja med den första lektionen.' : 'Choose a course and start with the first lesson.') . '</p>')
+        . '<p style="margin:26px 0 22px;"><a href="' . $e($first) . '" style="display:inline-block;background:#0b2530;color:#ffffff;font-weight:bold;text-decoration:none;padding:14px 26px;border-radius:8px;">' . ($list ? ($sv ? 'Fortsätt' : 'Continue') : ($sv ? 'Välj en kurs' : 'Choose a course')) . '</a></p>'
+        . '<p style="margin:0 0 30px;">' . ($sv ? 'Bara tre minuter över? Ta ' : 'Only three minutes? Take ') . $link("$w/today", $sv ? 'dagens fem frågor' : 'today’s five questions') . '.</p>'
+        . '<p style="margin:0;padding-top:18px;border-top:1px solid #b9c5ca;font-size:14px;">' . ($sv ? 'Du får det här för att du har valt en påminnelse i veckan under Mitt konto. ' : 'You get this because you chose a weekly reminder under My account. ') . '<a href="' . "$w/reminder#$stop" . '" style="color:#0b2530;">' . ($sv ? 'Sluta skicka påminnelser' : 'Stop the reminders') . '</a></p>';
+    $head = ["List-Unsubscribe: <https://edu.salmanyahya.com/api.php?stop=$stop>", 'List-Unsubscribe-Post: List-Unsubscribe=One-Click', 'Auto-Submitted: auto-generated'];
+    require_once is_file(dirname(__DIR__) . '/public_html/api/mail.php') ? dirname(__DIR__) . '/public_html/api/mail.php' : dirname(__DIR__, 2) . '/site/api/mail.php';
+    $html = emailLayout($l, $title, $text);
+    if (folder() !== __DIR__) return !is_file(folder() . '/mail-fails') && file_put_contents(folder() . "/remind-{$u['id']}.json", json_encode(['to' => $u['email'], 'title' => $title, 'html' => $html, 'head' => $head, 'stop' => $stop])) !== false;   // a test: no real mail
+    return sendEmailSMTP(smtpConfig(), $u['email'], $title, $html, null, false, $head);
+}
+/** Run by cron some hours in a row, so that a mail that failed gets another try:  php app.php remind */
+function remind(): array
+{
+    $lock = fopen(folder() . '/remind.lock', 'c'); if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) return ['busy' => true];
+    $today = intdiv(time(), DAY); $out = ['sent' => 0, 'goal' => 0, 'failed' => 0]; $row = 0;
+    $day = (int) (new DateTime('now', new DateTimeZone('Europe/Stockholm')))->format('N');
+    foreach (q('SELECT u.*, r.lang AS rlang, r.sent FROM reminders r JOIN users u ON u.id = r.user WHERE r.day = ? AND r.sent < ? AND u.seen > ? ORDER BY r.sent LIMIT 100', $day, time() - REMIND_GAP, time() - REMIND_REST * DAY)->fetchAll() as $u) {
+        $goal = profile($u['id'])['goal'] ?? 3; $done = (int) q('SELECT count(*) FROM days WHERE user = ? AND day > ? AND day <= ?', $u['id'], $today - 7, $today)->fetchColumn();
+        if ($done >= $goal) { $out['goal']++; continue; }
+        if (!q('UPDATE reminders SET sent = ? WHERE user = ? AND sent = ? AND day = ?', time(), $u['id'], $u['sent'], $day)->rowCount()) continue;   // turned off a moment ago
+        if (remind_mail($u, $done, $goal)) { $out['sent']++; $row = 0; if (folder() === __DIR__) usleep(700000); }
+        else { q('UPDATE reminders SET sent = ? WHERE user = ?', $u['sent'], $u['id']); $out['failed']++; if (++$row === 3) break; }
+    }
+    return $out;
+}
+
 function show(mixed $no): array
 {
     limit('look:' . visitor(), 60, 3600, false);
@@ -356,7 +425,7 @@ function login(array $in, string $lang): array
     bake('edu_s', $s, SESSION_DAYS, true);
     return about($u);
 }
-function about(array $u): array { return ['email' => $u['email'], 'progress' => (object) progress($u['id']), 'certs' => certificates($u['id']), 'profile' => (object) profile($u['id']), 'photo' => photo_at($u['id']), 'days' => days($u['id']), 'exams' => (object) exams($u['id'])]; }
+function about(array $u): array { return ['email' => $u['email'], 'progress' => (object) progress($u['id']), 'certs' => certificates($u['id']), 'profile' => (object) profile($u['id']), 'photo' => photo_at($u['id']), 'remind' => remind_day($u['id']), 'days' => days($u['id']), 'exams' => (object) exams($u['id'])]; }
 
 /** Removes everything about a person, also from the safety copies. */
 function erase(PDO $db, int $id): void
@@ -375,12 +444,13 @@ function run(string $do, array $in): array
         case 'sync': $u = user(); add($u['id'], $in['progress'] ?? []); add_days($u['id'], $in['days'] ?? []); if (!isset($_COOKIE['edu_in'])) bake('edu_in', '1', SESSION_DAYS, false); return ['progress' => (object) progress($u['id']), 'days' => days($u['id'])];
         case 'profile': return save_profile(user(), $in['profile'] ?? null);
         case 'photo': $u = user(); limit('photo:' . $u['id'], 30, 3600); return save_photo($u, $in['photo'] ?? null);
+        case 'remind': return set_reminder(user(), $in['day'] ?? null, $lang);
         case 'exam': return exam(user(), $in, $lang);
         case 'answers': return hand_in(user(), $in);
         case 'move': return move(user(), $in);
         case 'cert': return certificate(user(), $in);
         case 'data': $u = user(); return ['email' => $u['email'], 'language' => $u['lang'], 'created' => date('c', $u['created']), 'last_seen' => date('c', $u['seen']), 'logins' => (int) q('SELECT count(*) FROM sessions WHERE user = ?', $u['id'])->fetchColumn(), 'progress' => (object) progress($u['id']), 'certificates' => array_map(fn($c) => ['issued' => date('c', $c['issued'])] + $c, certificates($u['id'])),
-            'profile' => (object) profile($u['id']), 'picture_jpeg_base64' => base64_encode((string) q('SELECT jpg FROM photos WHERE user = ?', $u['id'])->fetchColumn()), 'study_days' => array_map(fn($d) => gmdate('Y-m-d', $d * DAY), days($u['id'])),
+            'profile' => (object) profile($u['id']), 'picture_jpeg_base64' => base64_encode((string) q('SELECT jpg FROM photos WHERE user = ?', $u['id'])->fetchColumn()), 'reminder_weekday' => remind_day($u['id']) ?: null, 'study_days' => array_map(fn($d) => gmdate('Y-m-d', $d * DAY), days($u['id'])),
             'exams' => array_map(fn($e) => ['course' => $e['course'], 'started' => date('c', $e['started']), 'finished' => $e['done'] ? date('c', $e['done']) : null, 'score' => $e['score'], 'passed' => (bool) $e['passed']], q('SELECT * FROM exams WHERE user = ? ORDER BY id', $u['id'])->fetchAll())];
         case 'logout': q('DELETE FROM sessions WHERE token = ?', mark('session', (string) ($_COOKIE['edu_s'] ?? ''))); leave(); return ['ok' => true];
         case 'delete': $u = user(); if (($in['sure'] ?? false) !== true) throw new Stop(400, 'data');
@@ -399,6 +469,10 @@ function serve(): void
         elseif ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['photo'])) {   // only your own
             $jpg = q('SELECT jpg FROM photos WHERE user = ?', user()['id'])->fetchColumn(); if (!$jpg) throw new Stop(404, 'photo');
             header('Content-Type: image/jpeg'); header("Content-Security-Policy: default-src 'none'"); echo $jpg; return;
+        } elseif (isset($_GET['stop'])) {   // POST comes from the stop button, here or in the mail program. GET changes nothing, because mail filters open links
+            $u = stop_who($_GET['stop']);
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') { header('Content-Type: text/plain'); header('Location: ' . ($u['lang'] === 'sv' ? '/sv' : '') . '/reminder#' . $_GET['stop'], true, 303); return; }
+            q('UPDATE reminders SET day = 0 WHERE user = ?', $u['id']); $out = ['ok' => true];
         } else {
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') throw new Stop(405, 'data');
             // only our own pages may ask: other sites cannot send this type or this origin
@@ -419,4 +493,7 @@ if (PHP_SAPI !== 'cli') {
     ini_set('log_errors', '1');
     if (!dev()) { ini_set('error_log', __DIR__ . '/errors.log'); }
     serve();
+} elseif (($argv[1] ?? '') === 'remind' && realpath($argv[0]) === __FILE__) {
+    ini_set('log_errors', '1'); ini_set('error_log', folder() . '/errors.log');
+    try { $r = remind(); echo json_encode($r), "\n"; if (!empty($r['failed'])) error_log("edu-account remind: {$r['failed']} not sent"); } catch (Throwable $e) { error_log('edu-account remind: ' . $e->getMessage()); exit(1); }
 }

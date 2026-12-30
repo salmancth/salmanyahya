@@ -62,6 +62,190 @@
     "en": "IT support and networks",
     "sv": "IT-support och nätverk"
    },
+   "steps": [
+    [
+     0,
+     "https://it.edu.salmanyahya.com/inside-a-computer",
+     "https://it.edu.salmanyahya.com/sv/inside-a-computer",
+     "What is inside a computer",
+     "Vad finns inuti en dator"
+    ],
+    [
+     1,
+     "https://it.edu.salmanyahya.com/files-and-systems",
+     "https://it.edu.salmanyahya.com/sv/files-and-systems",
+     "Files, folders and the operating system",
+     "Filer, mappar och operativsystemet"
+    ],
+    [
+     2,
+     "https://it.edu.salmanyahya.com/how-the-internet-works",
+     "https://it.edu.salmanyahya.com/sv/how-the-internet-works",
+     "How the internet works",
+     "Så fungerar internet"
+    ],
+    [
+     3,
+     "https://it.edu.salmanyahya.com/stay-safe",
+     "https://it.edu.salmanyahya.com/sv/stay-safe",
+     "Stay safe online",
+     "Var säker på nätet"
+    ],
+    [
+     4,
+     "https://it.edu.salmanyahya.com/support-method",
+     "https://it.edu.salmanyahya.com/sv/support-method",
+     "Solve problems like a professional",
+     "Lös problem som ett proffs"
+    ],
+    [
+     5,
+     "https://it.edu.salmanyahya.com/project-home-network",
+     "https://it.edu.salmanyahya.com/sv/project-home-network",
+     "Project: map a network",
+     "Projekt: kartlägg ett nätverk"
+    ],
+    [
+     62,
+     "https://it.edu.salmanyahya.com/binary-and-ip",
+     "https://it.edu.salmanyahya.com/sv/binary-and-ip",
+     "Binary numbers and IP addresses",
+     "Binära tal och IP-adresser"
+    ],
+    [
+     63,
+     "https://it.edu.salmanyahya.com/subnetting",
+     "https://it.edu.salmanyahya.com/sv/subnetting",
+     "Divide networks into subnets",
+     "Dela upp nätverk i subnät"
+    ],
+    [
+     64,
+     "https://it.edu.salmanyahya.com/dns-and-dhcp",
+     "https://it.edu.salmanyahya.com/sv/dns-and-dhcp",
+     "DNS and DHCP",
+     "DNS och DHCP"
+    ],
+    [
+     65,
+     "https://it.edu.salmanyahya.com/ports-and-protocols",
+     "https://it.edu.salmanyahya.com/sv/ports-and-protocols",
+     "Ports and protocols",
+     "Portar och protokoll"
+    ],
+    [
+     66,
+     "https://it.edu.salmanyahya.com/windows-troubleshooting",
+     "https://it.edu.salmanyahya.com/sv/windows-troubleshooting",
+     "Troubleshoot Windows",
+     "Felsök Windows"
+    ],
+    [
+     67,
+     "https://it.edu.salmanyahya.com/project-office-network",
+     "https://it.edu.salmanyahya.com/sv/project-office-network",
+     "Project: design an office network",
+     "Projekt: konstruera ett kontorsnät"
+    ],
+    [
+     124,
+     "https://it.edu.salmanyahya.com/identity",
+     "https://it.edu.salmanyahya.com/sv/identity",
+     "Accounts and permissions",
+     "Konton och behörigheter"
+    ],
+    [
+     125,
+     "https://it.edu.salmanyahya.com/microsoft-365",
+     "https://it.edu.salmanyahya.com/sv/microsoft-365",
+     "Run Microsoft 365",
+     "Sköt Microsoft 365"
+    ],
+    [
+     126,
+     "https://it.edu.salmanyahya.com/backup",
+     "https://it.edu.salmanyahya.com/sv/backup",
+     "Backups that work",
+     "Backup som fungerar"
+    ],
+    [
+     127,
+     "https://it.edu.salmanyahya.com/service-management",
+     "https://it.edu.salmanyahya.com/sv/service-management",
+     "Tickets, priorities and service",
+     "Ärenden, prioritet och service"
+    ],
+    [
+     128,
+     "https://it.edu.salmanyahya.com/project-small-company",
+     "https://it.edu.salmanyahya.com/sv/project-small-company",
+     "Project: IT for a small company",
+     "Projekt: IT för ett litet företag"
+    ],
+    [
+     185,
+     "https://it.edu.salmanyahya.com/monitoring",
+     "https://it.edu.salmanyahya.com/sv/monitoring",
+     "Monitoring that wakes the right person",
+     "Övervakning som väcker rätt person"
+    ],
+    [
+     186,
+     "https://it.edu.salmanyahya.com/change-and-documentation",
+     "https://it.edu.salmanyahya.com/sv/change-and-documentation",
+     "Change without chaos",
+     "Ändra utan kaos"
+    ],
+    [
+     187,
+     "https://it.edu.salmanyahya.com/disaster-recovery",
+     "https://it.edu.salmanyahya.com/sv/disaster-recovery",
+     "When everything goes down",
+     "När allt ligger nere"
+    ],
+    [
+     188,
+     "https://it.edu.salmanyahya.com/lead-it",
+     "https://it.edu.salmanyahya.com/sv/lead-it",
+     "Lead IT as a service",
+     "Led IT som en tjänst"
+    ],
+    [
+     189,
+     "https://it.edu.salmanyahya.com/project-recovery-exercise",
+     "https://it.edu.salmanyahya.com/sv/project-recovery-exercise",
+     "Final project: the recovery exercise",
+     "Slutprojekt: återställningsövningen"
+    ],
+    [
+     246,
+     "https://it.edu.salmanyahya.com/test-1",
+     "https://it.edu.salmanyahya.com/sv/test-1",
+     "Test: Start",
+     "Prov: Start"
+    ],
+    [
+     247,
+     "https://it.edu.salmanyahya.com/test-2",
+     "https://it.edu.salmanyahya.com/sv/test-2",
+     "Test: Foundation",
+     "Prov: Grund"
+    ],
+    [
+     248,
+     "https://it.edu.salmanyahya.com/test-3",
+     "https://it.edu.salmanyahya.com/sv/test-3",
+     "Test: Professional",
+     "Prov: Yrke"
+    ],
+    [
+     249,
+     "https://it.edu.salmanyahya.com/test-4",
+     "https://it.edu.salmanyahya.com/sv/test-4",
+     "Test: Advanced",
+     "Prov: Avancerad"
+    ]
+   ],
    "lessons": 18,
    "hours": 35,
    "can": {
@@ -115,6 +299,204 @@
     "en": "Python",
     "sv": "Python"
    },
+   "steps": [
+    [
+     0,
+     "https://python.edu.salmanyahya.com/first-program",
+     "https://python.edu.salmanyahya.com/sv/first-program",
+     "Your first program",
+     "Ditt första program"
+    ],
+    [
+     1,
+     "https://python.edu.salmanyahya.com/numbers-and-text",
+     "https://python.edu.salmanyahya.com/sv/numbers-and-text",
+     "Numbers and text",
+     "Tal och text"
+    ],
+    [
+     2,
+     "https://python.edu.salmanyahya.com/decisions",
+     "https://python.edu.salmanyahya.com/sv/decisions",
+     "Making decisions",
+     "Fatta beslut"
+    ],
+    [
+     3,
+     "https://python.edu.salmanyahya.com/loops",
+     "https://python.edu.salmanyahya.com/sv/loops",
+     "Repeating things",
+     "Upprepa saker"
+    ],
+    [
+     4,
+     "https://python.edu.salmanyahya.com/functions",
+     "https://python.edu.salmanyahya.com/sv/functions",
+     "Building your own commands",
+     "Bygg egna kommandon"
+    ],
+    [
+     5,
+     "https://python.edu.salmanyahya.com/project-guessing-game",
+     "https://python.edu.salmanyahya.com/sv/project-guessing-game",
+     "Project: the guessing game",
+     "Projekt: gissa talet"
+    ],
+    [
+     62,
+     "https://python.edu.salmanyahya.com/lists-and-dictionaries",
+     "https://python.edu.salmanyahya.com/sv/lists-and-dictionaries",
+     "Lists and dictionaries",
+     "Listor och ordböcker"
+    ],
+    [
+     63,
+     "https://python.edu.salmanyahya.com/files-and-data",
+     "https://python.edu.salmanyahya.com/sv/files-and-data",
+     "Read and clean data from files",
+     "Läs och städa data från filer"
+    ],
+    [
+     64,
+     "https://python.edu.salmanyahya.com/errors-and-debugging",
+     "https://python.edu.salmanyahya.com/sv/errors-and-debugging",
+     "Find errors without guessing",
+     "Hitta fel utan att gissa"
+    ],
+    [
+     65,
+     "https://python.edu.salmanyahya.com/modules",
+     "https://python.edu.salmanyahya.com/sv/modules",
+     "Use what others have built",
+     "Använd det andra har byggt"
+    ],
+    [
+     66,
+     "https://python.edu.salmanyahya.com/classes",
+     "https://python.edu.salmanyahya.com/sv/classes",
+     "Describe things with classes",
+     "Beskriv saker med klasser"
+    ],
+    [
+     67,
+     "https://python.edu.salmanyahya.com/project-energy-report",
+     "https://python.edu.salmanyahya.com/sv/project-energy-report",
+     "Project: the energy report",
+     "Projekt: energirapporten"
+    ],
+    [
+     124,
+     "https://python.edu.salmanyahya.com/testing",
+     "https://python.edu.salmanyahya.com/sv/testing",
+     "Tests that let you dare to change",
+     "Tester som gör att du vågar ändra"
+    ],
+    [
+     125,
+     "https://python.edu.salmanyahya.com/readable-code",
+     "https://python.edu.salmanyahya.com/sv/readable-code",
+     "Code that others can read",
+     "Kod som andra kan läsa"
+    ],
+    [
+     126,
+     "https://python.edu.salmanyahya.com/databases",
+     "https://python.edu.salmanyahya.com/sv/databases",
+     "Databases with SQL",
+     "Databaser med SQL"
+    ],
+    [
+     127,
+     "https://python.edu.salmanyahya.com/web-services",
+     "https://python.edu.salmanyahya.com/sv/web-services",
+     "Talk to web services",
+     "Prata med webbtjänster"
+    ],
+    [
+     128,
+     "https://python.edu.salmanyahya.com/data-analysis",
+     "https://python.edu.salmanyahya.com/sv/data-analysis",
+     "Draw conclusions from data",
+     "Dra slutsatser av data"
+    ],
+    [
+     129,
+     "https://python.edu.salmanyahya.com/project-api-client",
+     "https://python.edu.salmanyahya.com/sv/project-api-client",
+     "Project: the reliable collector",
+     "Projekt: den pålitliga insamlaren"
+    ],
+    [
+     186,
+     "https://python.edu.salmanyahya.com/generators",
+     "https://python.edu.salmanyahya.com/sv/generators",
+     "Large data in little memory",
+     "Stora data i lite minne"
+    ],
+    [
+     187,
+     "https://python.edu.salmanyahya.com/performance",
+     "https://python.edu.salmanyahya.com/sv/performance",
+     "Measure before you optimise",
+     "Mät innan du optimerar"
+    ],
+    [
+     188,
+     "https://python.edu.salmanyahya.com/concurrency",
+     "https://python.edu.salmanyahya.com/sv/concurrency",
+     "Do several things at once",
+     "Gör flera saker samtidigt"
+    ],
+    [
+     189,
+     "https://python.edu.salmanyahya.com/design",
+     "https://python.edu.salmanyahya.com/sv/design",
+     "Design that survives change",
+     "Design som tål förändring"
+    ],
+    [
+     190,
+     "https://python.edu.salmanyahya.com/production",
+     "https://python.edu.salmanyahya.com/sv/production",
+     "From your computer to production",
+     "Från din dator till drift"
+    ],
+    [
+     191,
+     "https://python.edu.salmanyahya.com/project-system",
+     "https://python.edu.salmanyahya.com/sv/project-system",
+     "Final project: a system somebody relies on",
+     "Slutprojekt: ett system som någon litar på"
+    ],
+    [
+     248,
+     "https://python.edu.salmanyahya.com/test-1",
+     "https://python.edu.salmanyahya.com/sv/test-1",
+     "Test: Start",
+     "Prov: Start"
+    ],
+    [
+     249,
+     "https://python.edu.salmanyahya.com/test-2",
+     "https://python.edu.salmanyahya.com/sv/test-2",
+     "Test: Foundation",
+     "Prov: Grund"
+    ],
+    [
+     250,
+     "https://python.edu.salmanyahya.com/test-3",
+     "https://python.edu.salmanyahya.com/sv/test-3",
+     "Test: Professional",
+     "Prov: Yrke"
+    ],
+    [
+     251,
+     "https://python.edu.salmanyahya.com/test-4",
+     "https://python.edu.salmanyahya.com/sv/test-4",
+     "Test: Advanced",
+     "Prov: Avancerad"
+    ]
+   ],
    "lessons": 20,
    "hours": 29,
    "can": {
@@ -168,6 +550,211 @@
     "en": "Linux",
     "sv": "Linux"
    },
+   "steps": [
+    [
+     0,
+     "https://linux.edu.salmanyahya.com/find-your-way",
+     "https://linux.edu.salmanyahya.com/sv/find-your-way",
+     "Find your way around",
+     "Hitta rätt i filsystemet"
+    ],
+    [
+     1,
+     "https://linux.edu.salmanyahya.com/create-and-move",
+     "https://linux.edu.salmanyahya.com/sv/create-and-move",
+     "Create, copy and move",
+     "Skapa, kopiera och flytta"
+    ],
+    [
+     2,
+     "https://linux.edu.salmanyahya.com/pipes-and-redirection",
+     "https://linux.edu.salmanyahya.com/sv/pipes-and-redirection",
+     "Connect commands together",
+     "Koppla ihop kommandon"
+    ],
+    [
+     3,
+     "https://linux.edu.salmanyahya.com/read-and-search",
+     "https://linux.edu.salmanyahya.com/sv/read-and-search",
+     "Read and search in files",
+     "Läs och sök i filer"
+    ],
+    [
+     4,
+     "https://linux.edu.salmanyahya.com/project-first-server",
+     "https://linux.edu.salmanyahya.com/sv/project-first-server",
+     "Project: your own Linux computer",
+     "Projekt: din egen Linuxdator"
+    ],
+    [
+     62,
+     "https://linux.edu.salmanyahya.com/permissions",
+     "https://linux.edu.salmanyahya.com/sv/permissions",
+     "Who may do what?",
+     "Vem får göra vad?"
+    ],
+    [
+     63,
+     "https://linux.edu.salmanyahya.com/users-and-groups",
+     "https://linux.edu.salmanyahya.com/sv/users-and-groups",
+     "Users and groups",
+     "Användare och grupper"
+    ],
+    [
+     64,
+     "https://linux.edu.salmanyahya.com/processes",
+     "https://linux.edu.salmanyahya.com/sv/processes",
+     "Processes and signals",
+     "Processer och signaler"
+    ],
+    [
+     65,
+     "https://linux.edu.salmanyahya.com/search-the-log",
+     "https://linux.edu.salmanyahya.com/sv/search-the-log",
+     "Search the log",
+     "Sök i loggen"
+    ],
+    [
+     66,
+     "https://linux.edu.salmanyahya.com/text-tools",
+     "https://linux.edu.salmanyahya.com/sv/text-tools",
+     "Cut, count and change text",
+     "Klipp, räkna och ändra text"
+    ],
+    [
+     67,
+     "https://linux.edu.salmanyahya.com/scripts-that-warn",
+     "https://linux.edu.salmanyahya.com/sv/scripts-that-warn",
+     "A script that warns in time",
+     "Ett skript som varnar i tid"
+    ],
+    [
+     68,
+     "https://linux.edu.salmanyahya.com/bash-scripts",
+     "https://linux.edu.salmanyahya.com/sv/bash-scripts",
+     "Scripts you can trust",
+     "Skript att lita på"
+    ],
+    [
+     69,
+     "https://linux.edu.salmanyahya.com/project-log-report",
+     "https://linux.edu.salmanyahya.com/sv/project-log-report",
+     "Project: the nightly report",
+     "Projekt: nattrapporten"
+    ],
+    [
+     126,
+     "https://linux.edu.salmanyahya.com/services",
+     "https://linux.edu.salmanyahya.com/sv/services",
+     "Services",
+     "Tjänster"
+    ],
+    [
+     127,
+     "https://linux.edu.salmanyahya.com/nginx",
+     "https://linux.edu.salmanyahya.com/sv/nginx",
+     "Run a web server with Nginx",
+     "Kör en webbserver med Nginx"
+    ],
+    [
+     128,
+     "https://linux.edu.salmanyahya.com/install-and-update",
+     "https://linux.edu.salmanyahya.com/sv/install-and-update",
+     "Install and update",
+     "Installera och uppdatera"
+    ],
+    [
+     129,
+     "https://linux.edu.salmanyahya.com/storage",
+     "https://linux.edu.salmanyahya.com/sv/storage",
+     "Disks and storage",
+     "Diskar och lagring"
+    ],
+    [
+     130,
+     "https://linux.edu.salmanyahya.com/ssh-with-keys",
+     "https://linux.edu.salmanyahya.com/sv/ssh-with-keys",
+     "Sign in safely with SSH",
+     "Logga in säkert med SSH"
+    ],
+    [
+     131,
+     "https://linux.edu.salmanyahya.com/troubleshoot-performance",
+     "https://linux.edu.salmanyahya.com/sv/troubleshoot-performance",
+     "Why is the server slow?",
+     "Varför är servern långsam?"
+    ],
+    [
+     132,
+     "https://linux.edu.salmanyahya.com/project-web-server",
+     "https://linux.edu.salmanyahya.com/sv/project-web-server",
+     "Project: a server on the internet",
+     "Projekt: en server på internet"
+    ],
+    [
+     189,
+     "https://linux.edu.salmanyahya.com/reach-the-plc",
+     "https://linux.edu.salmanyahya.com/sv/reach-the-plc",
+     "Can the server reach the PLC?",
+     "Når servern PLC:n?"
+    ],
+    [
+     190,
+     "https://linux.edu.salmanyahya.com/hardening",
+     "https://linux.edu.salmanyahya.com/sv/hardening",
+     "Harden a server",
+     "Härda en server"
+    ],
+    [
+     191,
+     "https://linux.edu.salmanyahya.com/ansible",
+     "https://linux.edu.salmanyahya.com/sv/ansible",
+     "Automate with Ansible",
+     "Automatisera med Ansible"
+    ],
+    [
+     192,
+     "https://linux.edu.salmanyahya.com/incident-on-linux",
+     "https://linux.edu.salmanyahya.com/sv/incident-on-linux",
+     "When the server behaves strangely",
+     "När servern beter sig konstigt"
+    ],
+    [
+     193,
+     "https://linux.edu.salmanyahya.com/project-fleet",
+     "https://linux.edu.salmanyahya.com/sv/project-fleet",
+     "Final project: a fleet of servers as code",
+     "Slutprojekt: en serverpark som kod"
+    ],
+    [
+     250,
+     "https://linux.edu.salmanyahya.com/test-1",
+     "https://linux.edu.salmanyahya.com/sv/test-1",
+     "Test: Start",
+     "Prov: Start"
+    ],
+    [
+     251,
+     "https://linux.edu.salmanyahya.com/test-2",
+     "https://linux.edu.salmanyahya.com/sv/test-2",
+     "Test: Foundation",
+     "Prov: Grund"
+    ],
+    [
+     252,
+     "https://linux.edu.salmanyahya.com/test-3",
+     "https://linux.edu.salmanyahya.com/sv/test-3",
+     "Test: Professional",
+     "Prov: Yrke"
+    ],
+    [
+     253,
+     "https://linux.edu.salmanyahya.com/test-4",
+     "https://linux.edu.salmanyahya.com/sv/test-4",
+     "Test: Advanced",
+     "Prov: Avancerad"
+    ]
+   ],
    "lessons": 21,
    "hours": 33,
    "can": {
@@ -221,6 +808,414 @@
     "en": "Automation",
     "sv": "Automation"
    },
+   "steps": [
+    [
+     0,
+     "https://automation.edu.salmanyahya.com/what-is-automation",
+     "https://automation.edu.salmanyahya.com/sv/what-is-automation",
+     "What is automation?",
+     "Vad är automation?"
+    ],
+    [
+     1,
+     "https://automation.edu.salmanyahya.com/logic",
+     "https://automation.edu.salmanyahya.com/sv/logic",
+     "Logic: AND, OR and NOT",
+     "Logik: AND, OR och NOT"
+    ],
+    [
+     2,
+     "https://automation.edu.salmanyahya.com/read-a-schematic",
+     "https://automation.edu.salmanyahya.com/sv/read-a-schematic",
+     "Read a schematic",
+     "Läs ett elschema"
+    ],
+    [
+     3,
+     "https://automation.edu.salmanyahya.com/latching-circuit",
+     "https://automation.edu.salmanyahya.com/sv/latching-circuit",
+     "The latching circuit",
+     "Självhållningen"
+    ],
+    [
+     4,
+     "https://automation.edu.salmanyahya.com/plc-cycle",
+     "https://automation.edu.salmanyahya.com/sv/plc-cycle",
+     "The PLC cycle",
+     "PLC:ns varv"
+    ],
+    [
+     5,
+     "https://automation.edu.salmanyahya.com/start-stop-motor",
+     "https://automation.edu.salmanyahya.com/sv/start-stop-motor",
+     "Start and stop a motor",
+     "Starta och stoppa en motor"
+    ],
+    [
+     6,
+     "https://automation.edu.salmanyahya.com/project-traffic-light",
+     "https://automation.edu.salmanyahya.com/sv/project-traffic-light",
+     "Project: the traffic light",
+     "Projekt: trafikljuset"
+    ],
+    [
+     119,
+     "https://automation.edu.salmanyahya.com/size-a-motor-feed",
+     "https://automation.edu.salmanyahya.com/sv/size-a-motor-feed",
+     "Size a motor feed",
+     "Räkna på en motor"
+    ],
+    [
+     120,
+     "https://automation.edu.salmanyahya.com/schematic-to-cabinet",
+     "https://automation.edu.salmanyahya.com/sv/schematic-to-cabinet",
+     "From schematic to cabinet",
+     "Från schema till skåp"
+    ],
+    [
+     121,
+     "https://automation.edu.salmanyahya.com/voltage-drop",
+     "https://automation.edu.salmanyahya.com/sv/voltage-drop",
+     "Does the voltage last all the way?",
+     "Räcker spänningen hela vägen?"
+    ],
+    [
+     122,
+     "https://automation.edu.salmanyahya.com/forward-and-reverse",
+     "https://automation.edu.salmanyahya.com/sv/forward-and-reverse",
+     "Forward and reverse",
+     "Fram och back"
+    ],
+    [
+     123,
+     "https://automation.edu.salmanyahya.com/fault-with-the-meter",
+     "https://automation.edu.salmanyahya.com/sv/fault-with-the-meter",
+     "Find the fault with the meter",
+     "Hitta felet med mätaren"
+    ],
+    [
+     124,
+     "https://automation.edu.salmanyahya.com/signals",
+     "https://automation.edu.salmanyahya.com/sv/signals",
+     "Digital and analogue signals",
+     "Digitala och analoga signaler"
+    ],
+    [
+     125,
+     "https://automation.edu.salmanyahya.com/code-to-terminals",
+     "https://automation.edu.salmanyahya.com/sv/code-to-terminals",
+     "Connect the code to the terminals",
+     "Koppla koden till plintarna"
+    ],
+    [
+     126,
+     "https://automation.edu.salmanyahya.com/own-function-block",
+     "https://automation.edu.salmanyahya.com/sv/own-function-block",
+     "Build your own function block",
+     "Bygg ett eget funktionsblock"
+    ],
+    [
+     127,
+     "https://automation.edu.salmanyahya.com/fan-that-runs-on",
+     "https://automation.edu.salmanyahya.com/sv/fan-that-runs-on",
+     "The fan that runs on",
+     "Fläkten som går efter"
+    ],
+    [
+     128,
+     "https://automation.edu.salmanyahya.com/two-pumps",
+     "https://automation.edu.salmanyahya.com/sv/two-pumps",
+     "Two pumps that take turns",
+     "Två pumpar som turas om"
+    ],
+    [
+     129,
+     "https://automation.edu.salmanyahya.com/how-twincat-is-built",
+     "https://automation.edu.salmanyahya.com/sv/how-twincat-is-built",
+     "How TwinCAT is built",
+     "Så är TwinCAT uppbyggt"
+    ],
+    [
+     130,
+     "https://automation.edu.salmanyahya.com/variables-and-io",
+     "https://automation.edu.salmanyahya.com/sv/variables-and-io",
+     "Variables and I/O",
+     "Variabler och I/O"
+    ],
+    [
+     131,
+     "https://automation.edu.salmanyahya.com/delay-with-ton",
+     "https://automation.edu.salmanyahya.com/sv/delay-with-ton",
+     "Delay with TON",
+     "Fördröjning med TON"
+    ],
+    [
+     132,
+     "https://automation.edu.salmanyahya.com/state-machine",
+     "https://automation.edu.salmanyahya.com/sv/state-machine",
+     "The state machine",
+     "Tillståndsmaskinen"
+    ],
+    [
+     133,
+     "https://automation.edu.salmanyahya.com/drilling-machine",
+     "https://automation.edu.salmanyahya.com/sv/drilling-machine",
+     "Fix the drilling machine",
+     "Laga borrmaskinen"
+    ],
+    [
+     134,
+     "https://automation.edu.salmanyahya.com/blink",
+     "https://automation.edu.salmanyahya.com/sv/blink",
+     "Blink without waiting",
+     "Blinka utan att vänta"
+    ],
+    [
+     135,
+     "https://automation.edu.salmanyahya.com/first-tia-project",
+     "https://automation.edu.salmanyahya.com/sv/first-tia-project",
+     "Your first project",
+     "Första projektet"
+    ],
+    [
+     136,
+     "https://automation.edu.salmanyahya.com/ob-fc-fb-db",
+     "https://automation.edu.salmanyahya.com/sv/ob-fc-fb-db",
+     "OB, FC, FB and DB",
+     "OB, FC, FB och DB"
+    ],
+    [
+     137,
+     "https://automation.edu.salmanyahya.com/count-boxes",
+     "https://automation.edu.salmanyahya.com/sv/count-boxes",
+     "Count boxes in SCL",
+     "Räkna lådor i SCL"
+    ],
+    [
+     138,
+     "https://automation.edu.salmanyahya.com/fault-online",
+     "https://automation.edu.salmanyahya.com/sv/fault-online",
+     "Find the fault online",
+     "Hitta felet online"
+    ],
+    [
+     139,
+     "https://automation.edu.salmanyahya.com/one-button",
+     "https://automation.edu.salmanyahya.com/sv/one-button",
+     "One button, two states",
+     "En knapp, två lägen"
+    ],
+    [
+     140,
+     "https://automation.edu.salmanyahya.com/analogue-values",
+     "https://automation.edu.salmanyahya.com/sv/analogue-values",
+     "Analogue values",
+     "Analoga värden"
+    ],
+    [
+     141,
+     "https://automation.edu.salmanyahya.com/project-sorting-line",
+     "https://automation.edu.salmanyahya.com/sv/project-sorting-line",
+     "Project: the sorting line",
+     "Projekt: sorteringslinjen"
+    ],
+    [
+     267,
+     "https://automation.edu.salmanyahya.com/variable-speed-drive",
+     "https://automation.edu.salmanyahya.com/sv/variable-speed-drive",
+     "Talk to a variable speed drive",
+     "Prata med en frekvensomriktare"
+    ],
+    [
+     268,
+     "https://automation.edu.salmanyahya.com/servo-axis",
+     "https://automation.edu.salmanyahya.com/sv/servo-axis",
+     "Move a servo axis",
+     "Kör en servoaxel"
+    ],
+    [
+     269,
+     "https://automation.edu.salmanyahya.com/too-fast-to-see",
+     "https://automation.edu.salmanyahya.com/sv/too-fast-to-see",
+     "See what is too fast to see",
+     "Se det som går för fort"
+    ],
+    [
+     270,
+     "https://automation.edu.salmanyahya.com/profinet-and-hmi",
+     "https://automation.edu.salmanyahya.com/sv/profinet-and-hmi",
+     "PROFINET and HMI",
+     "PROFINET och HMI"
+    ],
+    [
+     271,
+     "https://automation.edu.salmanyahya.com/change-without-losing-values",
+     "https://automation.edu.salmanyahya.com/sv/change-without-losing-values",
+     "Change without losing values",
+     "Ändra utan att tappa värden"
+    ],
+    [
+     272,
+     "https://automation.edu.salmanyahya.com/compare-save-protect",
+     "https://automation.edu.salmanyahya.com/sv/compare-save-protect",
+     "Compare, save and protect",
+     "Jämför, spara och skydda"
+    ],
+    [
+     273,
+     "https://automation.edu.salmanyahya.com/sensor-to-screen",
+     "https://automation.edu.salmanyahya.com/sv/sensor-to-screen",
+     "The way from sensor to screen",
+     "Vägen från givare till skärm"
+    ],
+    [
+     274,
+     "https://automation.edu.salmanyahya.com/tags-and-protocols",
+     "https://automation.edu.salmanyahya.com/sv/tags-and-protocols",
+     "Tags and protocols",
+     "Taggar och protokoll"
+    ],
+    [
+     275,
+     "https://automation.edu.salmanyahya.com/level-in-the-tank",
+     "https://automation.edu.salmanyahya.com/sv/level-in-the-tank",
+     "The level in the tank",
+     "Nivån i tanken"
+    ],
+    [
+     276,
+     "https://automation.edu.salmanyahya.com/displays-that-help",
+     "https://automation.edu.salmanyahya.com/sv/displays-that-help",
+     "Draw displays that help",
+     "Rita bilder som hjälper"
+    ],
+    [
+     277,
+     "https://automation.edu.salmanyahya.com/alarms",
+     "https://automation.edu.salmanyahya.com/sv/alarms",
+     "Alarms that must be acknowledged",
+     "Larm som måste kvitteras"
+    ],
+    [
+     278,
+     "https://automation.edu.salmanyahya.com/store-the-right-amount",
+     "https://automation.edu.salmanyahya.com/sv/store-the-right-amount",
+     "Store the right amount",
+     "Spara lagom mycket"
+    ],
+    [
+     279,
+     "https://automation.edu.salmanyahya.com/who-may-do-what",
+     "https://automation.edu.salmanyahya.com/sv/who-may-do-what",
+     "Who may do what?",
+     "Vem får göra vad?"
+    ],
+    [
+     280,
+     "https://automation.edu.salmanyahya.com/when-the-server-dies",
+     "https://automation.edu.salmanyahya.com/sv/when-the-server-dies",
+     "When the server dies",
+     "När servern dör"
+    ],
+    [
+     281,
+     "https://automation.edu.salmanyahya.com/pid",
+     "https://automation.edu.salmanyahya.com/sv/pid",
+     "Tune a PID controller",
+     "Trimma en PID-regulator"
+    ],
+    [
+     282,
+     "https://automation.edu.salmanyahya.com/commissioning",
+     "https://automation.edu.salmanyahya.com/sv/commissioning",
+     "Commissioning and FAT",
+     "Driftsättning och FAT"
+    ],
+    [
+     283,
+     "https://automation.edu.salmanyahya.com/emergency-stop",
+     "https://automation.edu.salmanyahya.com/sv/emergency-stop",
+     "The emergency stop",
+     "Nödstoppet"
+    ],
+    [
+     284,
+     "https://automation.edu.salmanyahya.com/project-tank-plant",
+     "https://automation.edu.salmanyahya.com/sv/project-tank-plant",
+     "Project: tank with SCADA and handover",
+     "Projekt: tank med SCADA och överlämning"
+    ],
+    [
+     412,
+     "https://automation.edu.salmanyahya.com/program-architecture",
+     "https://automation.edu.salmanyahya.com/sv/program-architecture",
+     "Program structure for large machines",
+     "Programstruktur för stora maskiner"
+    ],
+    [
+     413,
+     "https://automation.edu.salmanyahya.com/oee",
+     "https://automation.edu.salmanyahya.com/sv/oee",
+     "Measure what production loses",
+     "Mät det som produktionen förlorar"
+    ],
+    [
+     414,
+     "https://automation.edu.salmanyahya.com/opc-ua",
+     "https://automation.edu.salmanyahya.com/sv/opc-ua",
+     "OPC UA and data to other systems",
+     "OPC UA och data till andra system"
+    ],
+    [
+     415,
+     "https://automation.edu.salmanyahya.com/functional-safety",
+     "https://automation.edu.salmanyahya.com/sv/functional-safety",
+     "Functional safety",
+     "Funktionssäkerhet"
+    ],
+    [
+     416,
+     "https://automation.edu.salmanyahya.com/migration",
+     "https://automation.edu.salmanyahya.com/sv/migration",
+     "Replace an old control system",
+     "Byt ut ett gammalt styrsystem"
+    ],
+    [
+     417,
+     "https://automation.edu.salmanyahya.com/project-modernise-a-line",
+     "https://automation.edu.salmanyahya.com/sv/project-modernise-a-line",
+     "Final project: modernise a production line",
+     "Slutprojekt: modernisera en produktionslinje"
+    ],
+    [
+     544,
+     "https://automation.edu.salmanyahya.com/test-1",
+     "https://automation.edu.salmanyahya.com/sv/test-1",
+     "Test: Start",
+     "Prov: Start"
+    ],
+    [
+     545,
+     "https://automation.edu.salmanyahya.com/test-2",
+     "https://automation.edu.salmanyahya.com/sv/test-2",
+     "Test: Foundation",
+     "Prov: Grund"
+    ],
+    [
+     546,
+     "https://automation.edu.salmanyahya.com/test-3",
+     "https://automation.edu.salmanyahya.com/sv/test-3",
+     "Test: Professional",
+     "Prov: Yrke"
+    ],
+    [
+     547,
+     "https://automation.edu.salmanyahya.com/test-4",
+     "https://automation.edu.salmanyahya.com/sv/test-4",
+     "Test: Advanced",
+     "Prov: Avancerad"
+    ]
+   ],
    "lessons": 50,
    "hours": 45,
    "can": {
@@ -274,6 +1269,204 @@
     "en": "Robotics",
     "sv": "Robotik"
    },
+   "steps": [
+    [
+     0,
+     "https://robotics.edu.salmanyahya.com/what-is-a-robot",
+     "https://robotics.edu.salmanyahya.com/sv/what-is-a-robot",
+     "What is a robot?",
+     "Vad är en robot?"
+    ],
+    [
+     1,
+     "https://robotics.edu.salmanyahya.com/coordinates",
+     "https://robotics.edu.salmanyahya.com/sv/coordinates",
+     "Coordinates and angles",
+     "Koordinater och vinklar"
+    ],
+    [
+     2,
+     "https://robotics.edu.salmanyahya.com/where-is-the-robot",
+     "https://robotics.edu.salmanyahya.com/sv/where-is-the-robot",
+     "Where is the robot?",
+     "Var är roboten?"
+    ],
+    [
+     3,
+     "https://robotics.edu.salmanyahya.com/movej-or-movel",
+     "https://robotics.edu.salmanyahya.com/sv/movej-or-movel",
+     "MoveJ or MoveL?",
+     "MoveJ eller MoveL?"
+    ],
+    [
+     4,
+     "https://robotics.edu.salmanyahya.com/grip-and-wait",
+     "https://robotics.edu.salmanyahya.com/sv/grip-and-wait",
+     "Grip and wait",
+     "Gripa och vänta"
+    ],
+    [
+     5,
+     "https://robotics.edu.salmanyahya.com/project-draw",
+     "https://robotics.edu.salmanyahya.com/sv/project-draw",
+     "Project: teach a robot to draw",
+     "Projekt: lär en robot att rita"
+    ],
+    [
+     62,
+     "https://robotics.edu.salmanyahya.com/loops-and-safety",
+     "https://robotics.edu.salmanyahya.com/sv/loops-and-safety",
+     "Loops and safety",
+     "Slingor och säkerhet"
+    ],
+    [
+     63,
+     "https://robotics.edu.salmanyahya.com/do-not-run-into",
+     "https://robotics.edu.salmanyahya.com/sv/do-not-run-into",
+     "Do not run into anything",
+     "Kör inte in i något"
+    ],
+    [
+     64,
+     "https://robotics.edu.salmanyahya.com/block-missing",
+     "https://robotics.edu.salmanyahya.com/sv/block-missing",
+     "When the block is missing",
+     "När blocket saknas"
+    ],
+    [
+     65,
+     "https://robotics.edu.salmanyahya.com/stack-on-a-pallet",
+     "https://robotics.edu.salmanyahya.com/sv/stack-on-a-pallet",
+     "Stack on a pallet",
+     "Packa på pall"
+    ],
+    [
+     66,
+     "https://robotics.edu.salmanyahya.com/frames",
+     "https://robotics.edu.salmanyahya.com/sv/frames",
+     "Frames: tool, world and work object",
+     "Koordinatsystem: verktyg, värld och arbetsobjekt"
+    ],
+    [
+     67,
+     "https://robotics.edu.salmanyahya.com/grippers-and-sensors",
+     "https://robotics.edu.salmanyahya.com/sv/grippers-and-sensors",
+     "Grippers and sensors",
+     "Gripdon och givare"
+    ],
+    [
+     68,
+     "https://robotics.edu.salmanyahya.com/project-pick-and-place",
+     "https://robotics.edu.salmanyahya.com/sv/project-pick-and-place",
+     "Project: pick and place with fault handling",
+     "Projekt: plocka och placera med felhantering"
+    ],
+    [
+     125,
+     "https://robotics.edu.salmanyahya.com/forward-kinematics",
+     "https://robotics.edu.salmanyahya.com/sv/forward-kinematics",
+     "Forward kinematics",
+     "Framåtkinematik"
+    ],
+    [
+     126,
+     "https://robotics.edu.salmanyahya.com/inverse-kinematics",
+     "https://robotics.edu.salmanyahya.com/sv/inverse-kinematics",
+     "Inverse kinematics",
+     "Inverskinematik"
+    ],
+    [
+     127,
+     "https://robotics.edu.salmanyahya.com/trajectories",
+     "https://robotics.edu.salmanyahya.com/sv/trajectories",
+     "Smooth movement",
+     "Mjuk rörelse"
+    ],
+    [
+     128,
+     "https://robotics.edu.salmanyahya.com/robot-and-plc",
+     "https://robotics.edu.salmanyahya.com/sv/robot-and-plc",
+     "Robot and PLC together",
+     "Robot och PLC tillsammans"
+    ],
+    [
+     129,
+     "https://robotics.edu.salmanyahya.com/robot-safety",
+     "https://robotics.edu.salmanyahya.com/sv/robot-safety",
+     "Risk assessment of a robot cell",
+     "Riskbedömning av en robotcell"
+    ],
+    [
+     130,
+     "https://robotics.edu.salmanyahya.com/project-robot-cell",
+     "https://robotics.edu.salmanyahya.com/sv/project-robot-cell",
+     "Project: design a robot cell",
+     "Projekt: konstruera en robotcell"
+    ],
+    [
+     187,
+     "https://robotics.edu.salmanyahya.com/path-planning",
+     "https://robotics.edu.salmanyahya.com/sv/path-planning",
+     "Find the way past obstacles",
+     "Hitta vägen förbi hinder"
+    ],
+    [
+     188,
+     "https://robotics.edu.salmanyahya.com/control-and-filters",
+     "https://robotics.edu.salmanyahya.com/sv/control-and-filters",
+     "Feedback and noisy sensors",
+     "Återkoppling och brusiga givare"
+    ],
+    [
+     189,
+     "https://robotics.edu.salmanyahya.com/robot-vision",
+     "https://robotics.edu.salmanyahya.com/sv/robot-vision",
+     "Give the robot eyes",
+     "Ge roboten ögon"
+    ],
+    [
+     190,
+     "https://robotics.edu.salmanyahya.com/ros2",
+     "https://robotics.edu.salmanyahya.com/sv/ros2",
+     "ROS 2: robots built from parts",
+     "ROS 2: robotar byggda av delar"
+    ],
+    [
+     191,
+     "https://robotics.edu.salmanyahya.com/project-autonomous-robot",
+     "https://robotics.edu.salmanyahya.com/sv/project-autonomous-robot",
+     "Final project: an autonomous robot",
+     "Slutprojekt: en självständig robot"
+    ],
+    [
+     248,
+     "https://robotics.edu.salmanyahya.com/test-1",
+     "https://robotics.edu.salmanyahya.com/sv/test-1",
+     "Test: Start",
+     "Prov: Start"
+    ],
+    [
+     249,
+     "https://robotics.edu.salmanyahya.com/test-2",
+     "https://robotics.edu.salmanyahya.com/sv/test-2",
+     "Test: Foundation",
+     "Prov: Grund"
+    ],
+    [
+     250,
+     "https://robotics.edu.salmanyahya.com/test-3",
+     "https://robotics.edu.salmanyahya.com/sv/test-3",
+     "Test: Professional",
+     "Prov: Yrke"
+    ],
+    [
+     251,
+     "https://robotics.edu.salmanyahya.com/test-4",
+     "https://robotics.edu.salmanyahya.com/sv/test-4",
+     "Test: Advanced",
+     "Prov: Avancerad"
+    ]
+   ],
    "lessons": 20,
    "hours": 42,
    "can": {
@@ -327,6 +1520,211 @@
     "en": "Cloud",
     "sv": "Moln"
    },
+   "steps": [
+    [
+     0,
+     "https://cloud.edu.salmanyahya.com/what-is-the-cloud",
+     "https://cloud.edu.salmanyahya.com/sv/what-is-the-cloud",
+     "What is the cloud?",
+     "Vad är molnet?"
+    ],
+    [
+     1,
+     "https://cloud.edu.salmanyahya.com/what-belongs-in-the-cloud",
+     "https://cloud.edu.salmanyahya.com/sv/what-belongs-in-the-cloud",
+     "What belongs in the cloud?",
+     "Vad hör hemma i molnet?"
+    ],
+    [
+     2,
+     "https://cloud.edu.salmanyahya.com/git-basics",
+     "https://cloud.edu.salmanyahya.com/sv/git-basics",
+     "Save your work with Git",
+     "Spara ditt arbete med Git"
+    ],
+    [
+     3,
+     "https://cloud.edu.salmanyahya.com/web-and-http",
+     "https://cloud.edu.salmanyahya.com/sv/web-and-http",
+     "How web services talk",
+     "Så pratar webbtjänster"
+    ],
+    [
+     4,
+     "https://cloud.edu.salmanyahya.com/send-a-reading",
+     "https://cloud.edu.salmanyahya.com/sv/send-a-reading",
+     "Send a reading",
+     "Skicka ett mätvärde"
+    ],
+    [
+     5,
+     "https://cloud.edu.salmanyahya.com/project-web-page",
+     "https://cloud.edu.salmanyahya.com/sv/project-web-page",
+     "Project: put a page on the web",
+     "Projekt: lägg ut en sida på webben"
+    ],
+    [
+     62,
+     "https://cloud.edu.salmanyahya.com/pack-in-docker",
+     "https://cloud.edu.salmanyahya.com/sv/pack-in-docker",
+     "Pack the program in Docker",
+     "Packa programmet i Docker"
+    ],
+    [
+     63,
+     "https://cloud.edu.salmanyahya.com/container-that-will-not-start",
+     "https://cloud.edu.salmanyahya.com/sv/container-that-will-not-start",
+     "The container that will not start",
+     "Behållaren som inte startar"
+    ],
+    [
+     64,
+     "https://cloud.edu.salmanyahya.com/secrets-outside-the-code",
+     "https://cloud.edu.salmanyahya.com/sv/secrets-outside-the-code",
+     "Secrets outside the code",
+     "Hemligheter utanför koden"
+    ],
+    [
+     65,
+     "https://cloud.edu.salmanyahya.com/storage-and-databases",
+     "https://cloud.edu.salmanyahya.com/sv/storage-and-databases",
+     "Choose the right storage",
+     "Välj rätt lagring"
+    ],
+    [
+     66,
+     "https://cloud.edu.salmanyahya.com/when-the-network-goes-down",
+     "https://cloud.edu.salmanyahya.com/sv/when-the-network-goes-down",
+     "When the network goes down",
+     "När nätet går ner"
+    ],
+    [
+     67,
+     "https://cloud.edu.salmanyahya.com/what-does-it-cost",
+     "https://cloud.edu.salmanyahya.com/sv/what-does-it-cost",
+     "What does it cost?",
+     "Vad kostar det?"
+    ],
+    [
+     68,
+     "https://cloud.edu.salmanyahya.com/compose",
+     "https://cloud.edu.salmanyahya.com/sv/compose",
+     "Several containers together",
+     "Flera containrar tillsammans"
+    ],
+    [
+     69,
+     "https://cloud.edu.salmanyahya.com/project-small-service",
+     "https://cloud.edu.salmanyahya.com/sv/project-small-service",
+     "Project: your own service",
+     "Projekt: din egen tjänst"
+    ],
+    [
+     126,
+     "https://cloud.edu.salmanyahya.com/environment-as-code",
+     "https://cloud.edu.salmanyahya.com/sv/environment-as-code",
+     "The environment as code",
+     "Miljön som kod"
+    ],
+    [
+     127,
+     "https://cloud.edu.salmanyahya.com/ci-cd",
+     "https://cloud.edu.salmanyahya.com/sv/ci-cd",
+     "From code to production automatically",
+     "Från kod till drift automatiskt"
+    ],
+    [
+     128,
+     "https://cloud.edu.salmanyahya.com/kubernetes",
+     "https://cloud.edu.salmanyahya.com/sv/kubernetes",
+     "Kubernetes",
+     "Kubernetes"
+    ],
+    [
+     129,
+     "https://cloud.edu.salmanyahya.com/cloud-network-and-identity",
+     "https://cloud.edu.salmanyahya.com/sv/cloud-network-and-identity",
+     "Networks and identities in the cloud",
+     "Nätverk och identiteter i molnet"
+    ],
+    [
+     130,
+     "https://cloud.edu.salmanyahya.com/observability",
+     "https://cloud.edu.salmanyahya.com/sv/observability",
+     "See what is happening",
+     "Se vad som händer"
+    ],
+    [
+     131,
+     "https://cloud.edu.salmanyahya.com/project-platform",
+     "https://cloud.edu.salmanyahya.com/sv/project-platform",
+     "Project: a platform from code",
+     "Projekt: en plattform från kod"
+    ],
+    [
+     189,
+     "https://cloud.edu.salmanyahya.com/reliability-goals",
+     "https://cloud.edu.salmanyahya.com/sv/reliability-goals",
+     "Goals for reliability",
+     "Mål för tillförlitlighet"
+    ],
+    [
+     190,
+     "https://cloud.edu.salmanyahya.com/event-driven",
+     "https://cloud.edu.salmanyahya.com/sv/event-driven",
+     "Systems that talk through events",
+     "System som pratar genom händelser"
+    ],
+    [
+     191,
+     "https://cloud.edu.salmanyahya.com/resilience-and-recovery",
+     "https://cloud.edu.salmanyahya.com/sv/resilience-and-recovery",
+     "Design for faults",
+     "Konstruera för fel"
+    ],
+    [
+     192,
+     "https://cloud.edu.salmanyahya.com/architecture-and-cost",
+     "https://cloud.edu.salmanyahya.com/sv/architecture-and-cost",
+     "Architecture, cost and choices",
+     "Arkitektur, kostnad och val"
+    ],
+    [
+     193,
+     "https://cloud.edu.salmanyahya.com/project-reliable-service",
+     "https://cloud.edu.salmanyahya.com/sv/project-reliable-service",
+     "Final project: a service with promises",
+     "Slutprojekt: en tjänst med löften"
+    ],
+    [
+     250,
+     "https://cloud.edu.salmanyahya.com/test-1",
+     "https://cloud.edu.salmanyahya.com/sv/test-1",
+     "Test: Start",
+     "Prov: Start"
+    ],
+    [
+     251,
+     "https://cloud.edu.salmanyahya.com/test-2",
+     "https://cloud.edu.salmanyahya.com/sv/test-2",
+     "Test: Foundation",
+     "Prov: Grund"
+    ],
+    [
+     252,
+     "https://cloud.edu.salmanyahya.com/test-3",
+     "https://cloud.edu.salmanyahya.com/sv/test-3",
+     "Test: Professional",
+     "Prov: Yrke"
+    ],
+    [
+     253,
+     "https://cloud.edu.salmanyahya.com/test-4",
+     "https://cloud.edu.salmanyahya.com/sv/test-4",
+     "Test: Advanced",
+     "Prov: Avancerad"
+    ]
+   ],
    "lessons": 21,
    "hours": 45,
    "can": {
@@ -380,6 +1778,204 @@
     "en": "Cybersecurity",
     "sv": "Cybersäkerhet"
    },
+   "steps": [
+    [
+     0,
+     "https://cybersecurity.edu.salmanyahya.com/what-is-security",
+     "https://cybersecurity.edu.salmanyahya.com/sv/what-is-security",
+     "What is security about?",
+     "Vad handlar säkerhet om?"
+    ],
+    [
+     1,
+     "https://cybersecurity.edu.salmanyahya.com/phishing",
+     "https://cybersecurity.edu.salmanyahya.com/sv/phishing",
+     "See through fraud",
+     "Genomskåda bedrägerier"
+    ],
+    [
+     2,
+     "https://cybersecurity.edu.salmanyahya.com/accounts-and-access",
+     "https://cybersecurity.edu.salmanyahya.com/sv/accounts-and-access",
+     "Accounts and access",
+     "Konton och behörigheter"
+    ],
+    [
+     3,
+     "https://cybersecurity.edu.salmanyahya.com/backups-that-survive",
+     "https://cybersecurity.edu.salmanyahya.com/sv/backups-that-survive",
+     "Backups that survive",
+     "Kopior som överlever"
+    ],
+    [
+     4,
+     "https://cybersecurity.edu.salmanyahya.com/updates-and-devices",
+     "https://cybersecurity.edu.salmanyahya.com/sv/updates-and-devices",
+     "Protect your devices",
+     "Skydda dina enheter"
+    ],
+    [
+     5,
+     "https://cybersecurity.edu.salmanyahya.com/project-family-security",
+     "https://cybersecurity.edu.salmanyahya.com/sv/project-family-security",
+     "Project: security for a family or club",
+     "Projekt: säkerhet för en familj eller förening"
+    ],
+    [
+     62,
+     "https://cybersecurity.edu.salmanyahya.com/divide-the-network",
+     "https://cybersecurity.edu.salmanyahya.com/sv/divide-the-network",
+     "Divide the network",
+     "Dela upp nätet"
+    ],
+    [
+     63,
+     "https://cybersecurity.edu.salmanyahya.com/firewall-rules",
+     "https://cybersecurity.edu.salmanyahya.com/sv/firewall-rules",
+     "Firewall rules",
+     "Brandväggens regler"
+    ],
+    [
+     64,
+     "https://cybersecurity.edu.salmanyahya.com/hashing-and-encryption",
+     "https://cybersecurity.edu.salmanyahya.com/sv/hashing-and-encryption",
+     "Encryption, hashing and signatures",
+     "Kryptering, hashning och signaturer"
+    ],
+    [
+     65,
+     "https://cybersecurity.edu.salmanyahya.com/secure-code",
+     "https://cybersecurity.edu.salmanyahya.com/sv/secure-code",
+     "Close the most common holes",
+     "Stäng de vanligaste hålen"
+    ],
+    [
+     66,
+     "https://cybersecurity.edu.salmanyahya.com/traces-in-the-log",
+     "https://cybersecurity.edu.salmanyahya.com/sv/traces-in-the-log",
+     "The traces in the log",
+     "Spåren i loggen"
+    ],
+    [
+     67,
+     "https://cybersecurity.edu.salmanyahya.com/update-without-stopping",
+     "https://cybersecurity.edu.salmanyahya.com/sv/update-without-stopping",
+     "Update without stopping",
+     "Uppdatera utan att stanna"
+    ],
+    [
+     68,
+     "https://cybersecurity.edu.salmanyahya.com/project-lab",
+     "https://cybersecurity.edu.salmanyahya.com/sv/project-lab",
+     "Project: your own practice lab",
+     "Projekt: ditt eget övningslabb"
+    ],
+    [
+     125,
+     "https://cybersecurity.edu.salmanyahya.com/threat-modelling",
+     "https://cybersecurity.edu.salmanyahya.com/sv/threat-modelling",
+     "Threat modelling",
+     "Hotmodellering"
+    ],
+    [
+     126,
+     "https://cybersecurity.edu.salmanyahya.com/nis2-and-iso-27001",
+     "https://cybersecurity.edu.salmanyahya.com/sv/nis2-and-iso-27001",
+     "NIS2 and ISO 27001",
+     "NIS2 och ISO 27001"
+    ],
+    [
+     127,
+     "https://cybersecurity.edu.salmanyahya.com/detection",
+     "https://cybersecurity.edu.salmanyahya.com/sv/detection",
+     "Write rules that find attacks",
+     "Skriv regler som hittar angrepp"
+    ],
+    [
+     128,
+     "https://cybersecurity.edu.salmanyahya.com/vulnerability-management",
+     "https://cybersecurity.edu.salmanyahya.com/sv/vulnerability-management",
+     "Prioritise vulnerabilities",
+     "Prioritera sårbarheter"
+    ],
+    [
+     129,
+     "https://cybersecurity.edu.salmanyahya.com/first-hours",
+     "https://cybersecurity.edu.salmanyahya.com/sv/first-hours",
+     "The first hours",
+     "De första timmarna"
+    ],
+    [
+     130,
+     "https://cybersecurity.edu.salmanyahya.com/project-assessment",
+     "https://cybersecurity.edu.salmanyahya.com/sv/project-assessment",
+     "Project: a security assessment",
+     "Projekt: en säkerhetsbedömning"
+    ],
+    [
+     187,
+     "https://cybersecurity.edu.salmanyahya.com/industrial-security",
+     "https://cybersecurity.edu.salmanyahya.com/sv/industrial-security",
+     "Protect industrial control systems",
+     "Skydda industriella styrsystem"
+    ],
+    [
+     188,
+     "https://cybersecurity.edu.salmanyahya.com/incident-command",
+     "https://cybersecurity.edu.salmanyahya.com/sv/incident-command",
+     "Lead an incident",
+     "Led en incident"
+    ],
+    [
+     189,
+     "https://cybersecurity.edu.salmanyahya.com/risk-in-money",
+     "https://cybersecurity.edu.salmanyahya.com/sv/risk-in-money",
+     "Express risk in money",
+     "Uttryck risk i pengar"
+    ],
+    [
+     190,
+     "https://cybersecurity.edu.salmanyahya.com/security-programme",
+     "https://cybersecurity.edu.salmanyahya.com/sv/security-programme",
+     "Build a security programme",
+     "Bygg ett säkerhetsprogram"
+    ],
+    [
+     191,
+     "https://cybersecurity.edu.salmanyahya.com/project-security-lead",
+     "https://cybersecurity.edu.salmanyahya.com/sv/project-security-lead",
+     "Final project: head of security for 90 days",
+     "Slutprojekt: säkerhetschef i 90 dagar"
+    ],
+    [
+     248,
+     "https://cybersecurity.edu.salmanyahya.com/test-1",
+     "https://cybersecurity.edu.salmanyahya.com/sv/test-1",
+     "Test: Start",
+     "Prov: Start"
+    ],
+    [
+     249,
+     "https://cybersecurity.edu.salmanyahya.com/test-2",
+     "https://cybersecurity.edu.salmanyahya.com/sv/test-2",
+     "Test: Foundation",
+     "Prov: Grund"
+    ],
+    [
+     250,
+     "https://cybersecurity.edu.salmanyahya.com/test-3",
+     "https://cybersecurity.edu.salmanyahya.com/sv/test-3",
+     "Test: Professional",
+     "Prov: Yrke"
+    ],
+    [
+     251,
+     "https://cybersecurity.edu.salmanyahya.com/test-4",
+     "https://cybersecurity.edu.salmanyahya.com/sv/test-4",
+     "Test: Advanced",
+     "Prov: Avancerad"
+    ]
+   ],
    "lessons": 20,
    "hours": 43,
    "can": {
