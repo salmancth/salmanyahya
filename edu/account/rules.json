@@ -27,7 +27,13 @@
   "case-automation-3": 7,
   "case-robotics-3": 7,
   "case-cloud-3": 8,
-  "case-cybersecurity-3": 8
+  "case-cybersecurity-3": 8,
+  "network": 105,
+  "case-network": 8,
+  "case-network-2": 8,
+  "itsm": 69,
+  "case-itsm": 8,
+  "case-itsm-2": 8
  },
  "courses": {
   "it": {
@@ -773,6 +779,452 @@
      "skriva skript som andra kan lita på",
      "köra en webbserver med HTTPS",
      "säkra, övervaka och automatisera många servrar"
+    ]
+   }
+  },
+  "network": {
+   "cases": [
+    {
+     "key": "case-network",
+     "title": {
+      "en": "A festival in a field without a socket",
+      "sv": "En festival på en äng utan uttag"
+     },
+     "need": "v7"
+    },
+    {
+     "key": "case-network-2",
+     "title": {
+      "en": "The factory where everything was one network",
+      "sv": "Fabriken där allt var ett nät"
+     },
+     "need": "v7"
+    }
+   ],
+   "need": "vv700uvf00svv00svv10u",
+   "title": {
+    "en": "Networking",
+    "sv": "Nätverk"
+   },
+   "steps": [
+    [
+     0,
+     "https://network.edu.salmanyahya.com/first-ping",
+     "https://network.edu.salmanyahya.com/sv/first-ping",
+     "Your first network",
+     "Ditt första nät"
+    ],
+    [
+     1,
+     "https://network.edu.salmanyahya.com/layers",
+     "https://network.edu.salmanyahya.com/sv/layers",
+     "Layers: a way to think",
+     "Lager: ett sätt att tänka"
+    ],
+    [
+     2,
+     "https://network.edu.salmanyahya.com/cables",
+     "https://network.edu.salmanyahya.com/sv/cables",
+     "Cables, fibre and power",
+     "Kablar, fiber och ström"
+    ],
+    [
+     3,
+     "https://network.edu.salmanyahya.com/switch-and-mac",
+     "https://network.edu.salmanyahya.com/sv/switch-and-mac",
+     "How a switch learns",
+     "Så lär sig en switch"
+    ],
+    [
+     4,
+     "https://network.edu.salmanyahya.com/ip-and-mask",
+     "https://network.edu.salmanyahya.com/sv/ip-and-mask",
+     "IP address, mask and gateway",
+     "IP-adress, mask och gateway"
+    ],
+    [
+     5,
+     "https://network.edu.salmanyahya.com/first-commands",
+     "https://network.edu.salmanyahya.com/sv/first-commands",
+     "First commands on a switch",
+     "Första kommandona på en switch"
+    ],
+    [
+     6,
+     "https://network.edu.salmanyahya.com/save-and-protect",
+     "https://network.edu.salmanyahya.com/sv/save-and-protect",
+     "Save, and lock the door",
+     "Spara, och lås dörren"
+    ],
+    [
+     7,
+     "https://network.edu.salmanyahya.com/binary-masks",
+     "https://network.edu.salmanyahya.com/sv/binary-masks",
+     "Masks in binary",
+     "Masker i binärt"
+    ],
+    [
+     8,
+     "https://network.edu.salmanyahya.com/first-router",
+     "https://network.edu.salmanyahya.com/sv/first-router",
+     "Your first router",
+     "Din första router"
+    ],
+    [
+     9,
+     "https://network.edu.salmanyahya.com/names-and-dhcp",
+     "https://network.edu.salmanyahya.com/sv/names-and-dhcp",
+     "DHCP and DNS",
+     "DHCP och DNS"
+    ],
+    [
+     10,
+     "https://network.edu.salmanyahya.com/tcp-udp-ports",
+     "https://network.edu.salmanyahya.com/sv/tcp-udp-ports",
+     "TCP, UDP and ports",
+     "TCP, UDP och portar"
+    ],
+    [
+     11,
+     "https://network.edu.salmanyahya.com/find-the-fault",
+     "https://network.edu.salmanyahya.com/sv/find-the-fault",
+     "Find the fault, layer by layer",
+     "Hitta felet, lager för lager"
+    ],
+    [
+     12,
+     "https://network.edu.salmanyahya.com/project-two-rooms",
+     "https://network.edu.salmanyahya.com/sv/project-two-rooms",
+     "Project: a network for a repair café",
+     "Projekt: ett nät till ett repair café"
+    ],
+    [
+     26,
+     "https://network.edu.salmanyahya.com/vlans",
+     "https://network.edu.salmanyahya.com/sv/vlans",
+     "VLANs: several networks in one switch",
+     "VLAN: flera nät i en switch"
+    ],
+    [
+     27,
+     "https://network.edu.salmanyahya.com/trunks",
+     "https://network.edu.salmanyahya.com/sv/trunks",
+     "Trunks between switches",
+     "Trunkar mellan switchar"
+    ],
+    [
+     28,
+     "https://network.edu.salmanyahya.com/between-vlans",
+     "https://network.edu.salmanyahya.com/sv/between-vlans",
+     "Routing between VLANs",
+     "Routing mellan VLAN"
+    ],
+    [
+     29,
+     "https://network.edu.salmanyahya.com/spanning-tree",
+     "https://network.edu.salmanyahya.com/sv/spanning-tree",
+     "Spanning tree: cables in a ring",
+     "Spanning tree: kablar i ring"
+    ],
+    [
+     30,
+     "https://network.edu.salmanyahya.com/edge-ports",
+     "https://network.edu.salmanyahya.com/sv/edge-ports",
+     "Ports for phones, computers and access points",
+     "Portar för telefoner, datorer och accesspunkter"
+    ],
+    [
+     31,
+     "https://network.edu.salmanyahya.com/etherchannel",
+     "https://network.edu.salmanyahya.com/sv/etherchannel",
+     "EtherChannel: several cables as one",
+     "EtherChannel: flera kablar som en"
+    ],
+    [
+     32,
+     "https://network.edu.salmanyahya.com/subnet-design",
+     "https://network.edu.salmanyahya.com/sv/subnet-design",
+     "Share out addresses",
+     "Dela ut adresser"
+    ],
+    [
+     33,
+     "https://network.edu.salmanyahya.com/ipv6-addresses",
+     "https://network.edu.salmanyahya.com/sv/ipv6-addresses",
+     "IPv6 addresses",
+     "IPv6-adresser"
+    ],
+    [
+     34,
+     "https://network.edu.salmanyahya.com/dhcp-relay",
+     "https://network.edu.salmanyahya.com/sv/dhcp-relay",
+     "DHCP from the router, and from far away",
+     "DHCP från routern, och på långt håll"
+    ],
+    [
+     35,
+     "https://network.edu.salmanyahya.com/neighbours",
+     "https://network.edu.salmanyahya.com/sv/neighbours",
+     "Draw what is really there",
+     "Rita det som verkligen finns"
+    ],
+    [
+     36,
+     "https://network.edu.salmanyahya.com/interface-errors",
+     "https://network.edu.salmanyahya.com/sv/interface-errors",
+     "Read the counters of a port",
+     "Läs räknarna på en port"
+    ],
+    [
+     37,
+     "https://network.edu.salmanyahya.com/wireless",
+     "https://network.edu.salmanyahya.com/sv/wireless",
+     "Wireless: sharing the air",
+     "Trådlöst: att dela på luften"
+    ],
+    [
+     38,
+     "https://network.edu.salmanyahya.com/project-three-floors",
+     "https://network.edu.salmanyahya.com/sv/project-three-floors",
+     "Project: a school with two buildings",
+     "Projekt: en skola med två byggnader"
+    ],
+    [
+     52,
+     "https://network.edu.salmanyahya.com/routing-table",
+     "https://network.edu.salmanyahya.com/sv/routing-table",
+     "Read a routing table",
+     "Läs en routingtabell"
+    ],
+    [
+     53,
+     "https://network.edu.salmanyahya.com/static-routes",
+     "https://network.edu.salmanyahya.com/sv/static-routes",
+     "Static routes, there and back",
+     "Statiska rutter, dit och tillbaka"
+    ],
+    [
+     54,
+     "https://network.edu.salmanyahya.com/floating-route",
+     "https://network.edu.salmanyahya.com/sv/floating-route",
+     "A spare way: floating static routes",
+     "En reservväg: flytande statiska rutter"
+    ],
+    [
+     55,
+     "https://network.edu.salmanyahya.com/ospf-basics",
+     "https://network.edu.salmanyahya.com/sv/ospf-basics",
+     "OSPF: routers that tell each other",
+     "OSPF: routrar som berättar för varandra"
+    ],
+    [
+     56,
+     "https://network.edu.salmanyahya.com/ospf-neighbours",
+     "https://network.edu.salmanyahya.com/sv/ospf-neighbours",
+     "When the OSPF neighbours do not speak",
+     "När OSPF-grannarna inte pratar"
+    ],
+    [
+     57,
+     "https://network.edu.salmanyahya.com/ipv6-routing",
+     "https://network.edu.salmanyahya.com/sv/ipv6-routing",
+     "Routing with IPv6",
+     "Routing med IPv6"
+    ],
+    [
+     58,
+     "https://network.edu.salmanyahya.com/nat",
+     "https://network.edu.salmanyahya.com/sv/nat",
+     "NAT: one address for everybody",
+     "NAT: en adress till alla"
+    ],
+    [
+     59,
+     "https://network.edu.salmanyahya.com/acl-standard",
+     "https://network.edu.salmanyahya.com/sv/acl-standard",
+     "Access lists: who gets in",
+     "Accesslistor: vem får komma in"
+    ],
+    [
+     60,
+     "https://network.edu.salmanyahya.com/acl-extended",
+     "https://network.edu.salmanyahya.com/sv/acl-extended",
+     "Access lists that see everything",
+     "Accesslistor som ser allt"
+    ],
+    [
+     61,
+     "https://network.edu.salmanyahya.com/ssh-and-users",
+     "https://network.edu.salmanyahya.com/sv/ssh-and-users",
+     "SSH and accounts of your own",
+     "SSH och egna konton"
+    ],
+    [
+     62,
+     "https://network.edu.salmanyahya.com/gateway-redundancy",
+     "https://network.edu.salmanyahya.com/sv/gateway-redundancy",
+     "A gateway that survives",
+     "En gateway som överlever"
+    ],
+    [
+     63,
+     "https://network.edu.salmanyahya.com/dns-records",
+     "https://network.edu.salmanyahya.com/sv/dns-records",
+     "DNS records",
+     "DNS-poster"
+    ],
+    [
+     64,
+     "https://network.edu.salmanyahya.com/project-branch-office",
+     "https://network.edu.salmanyahya.com/sv/project-branch-office",
+     "Project: a new branch office",
+     "Projekt: ett nytt filialkontor"
+    ],
+    [
+     77,
+     "https://network.edu.salmanyahya.com/central-login",
+     "https://network.edu.salmanyahya.com/sv/central-login",
+     "One login for all devices",
+     "En inloggning till alla enheter"
+    ],
+    [
+     78,
+     "https://network.edu.salmanyahya.com/port-security",
+     "https://network.edu.salmanyahya.com/sv/port-security",
+     "Who may use the socket?",
+     "Vem får använda uttaget?"
+    ],
+    [
+     79,
+     "https://network.edu.salmanyahya.com/dhcp-snooping",
+     "https://network.edu.salmanyahya.com/sv/dhcp-snooping",
+     "False servers and false neighbours",
+     "Falska servrar och falska grannar"
+    ],
+    [
+     80,
+     "https://network.edu.salmanyahya.com/storm-and-ra",
+     "https://network.edu.salmanyahya.com/sv/storm-and-ra",
+     "Storms and false routers in IPv6",
+     "Stormar och falska routrar i IPv6"
+    ],
+    [
+     81,
+     "https://network.edu.salmanyahya.com/vpn",
+     "https://network.edu.salmanyahya.com/sv/vpn",
+     "VPN: a private road over the internet",
+     "VPN: en egen väg över internet"
+    ],
+    [
+     82,
+     "https://network.edu.salmanyahya.com/monitoring",
+     "https://network.edu.salmanyahya.com/sv/monitoring",
+     "Know before the users do",
+     "Vet det före användarna"
+    ],
+    [
+     83,
+     "https://network.edu.salmanyahya.com/files-and-upgrades",
+     "https://network.edu.salmanyahya.com/sv/files-and-upgrades",
+     "Copies and new software",
+     "Kopior och ny programvara"
+    ],
+    [
+     84,
+     "https://network.edu.salmanyahya.com/ways-to-manage",
+     "https://network.edu.salmanyahya.com/sv/ways-to-manage",
+     "From one device to a thousand",
+     "Från en enhet till tusen"
+    ],
+    [
+     85,
+     "https://network.edu.salmanyahya.com/network-as-code",
+     "https://network.edu.salmanyahya.com/sv/network-as-code",
+     "Ansible and files that tell the truth",
+     "Ansible och filer som talar sanning"
+    ],
+    [
+     86,
+     "https://network.edu.salmanyahya.com/ai-in-operations",
+     "https://network.edu.salmanyahya.com/sv/ai-in-operations",
+     "AI as a colleague in operations",
+     "AI som kollega i driften"
+    ],
+    [
+     87,
+     "https://network.edu.salmanyahya.com/virtual-networks",
+     "https://network.edu.salmanyahya.com/sv/virtual-networks",
+     "Networks inside a server",
+     "Nät inuti en server"
+    ],
+    [
+     88,
+     "https://network.edu.salmanyahya.com/packet-capture",
+     "https://network.edu.salmanyahya.com/sv/packet-capture",
+     "Look at the packets themselves",
+     "Titta på själva paketen"
+    ],
+    [
+     89,
+     "https://network.edu.salmanyahya.com/change-safely",
+     "https://network.edu.salmanyahya.com/sv/change-safely",
+     "Change without fear",
+     "Ändra utan rädsla"
+    ],
+    [
+     90,
+     "https://network.edu.salmanyahya.com/project-clinic",
+     "https://network.edu.salmanyahya.com/sv/project-clinic",
+     "Final project: the clinic's new network",
+     "Slutprojekt: klinikens nya nät"
+    ],
+    [
+     101,
+     "https://network.edu.salmanyahya.com/test-1",
+     "https://network.edu.salmanyahya.com/sv/test-1",
+     "Test: Start",
+     "Prov: Start"
+    ],
+    [
+     102,
+     "https://network.edu.salmanyahya.com/test-2",
+     "https://network.edu.salmanyahya.com/sv/test-2",
+     "Test: Foundation",
+     "Prov: Grund"
+    ],
+    [
+     103,
+     "https://network.edu.salmanyahya.com/test-3",
+     "https://network.edu.salmanyahya.com/sv/test-3",
+     "Test: Professional",
+     "Prov: Yrke"
+    ],
+    [
+     104,
+     "https://network.edu.salmanyahya.com/test-4",
+     "https://network.edu.salmanyahya.com/sv/test-4",
+     "Test: Advanced",
+     "Prov: Avancerad"
+    ]
+   ],
+   "lessons": 49,
+   "hours": 39,
+   "can": {
+    "en": [
+     "draw a network and explain the way of a packet",
+     "build VLANs, trunks and routing from an empty device",
+     "calculate subnets in your head and plan IPv6",
+     "find a fault layer by layer and prove it",
+     "protect a network with access lists, port security and VPN",
+     "run many devices with monitoring, automation and AI in a safe way"
+    ],
+    "sv": [
+     "rita ett nät och förklara ett pakets väg",
+     "bygga VLAN, trunkar och routing från en tom enhet",
+     "räkna subnät i huvudet och planera IPv6",
+     "hitta ett fel lager för lager och bevisa det",
+     "skydda ett nät med accesslistor, portsäkerhet och VPN",
+     "sköta många enheter med övervakning, automation och AI på ett säkert sätt"
     ]
    }
   },
@@ -1994,6 +2446,368 @@
      "rätta de vanligaste hålen i kod",
      "skydda industriella styrsystem enligt IEC 62443",
      "leda en incident och bygga ett säkerhetsprogram"
+    ]
+   }
+  },
+  "itsm": {
+   "cases": [
+    {
+     "key": "case-itsm",
+     "title": {
+      "en": "The Monday no buses knew where to go",
+      "sv": "Måndagen då ingen buss visste vart den skulle"
+     },
+     "need": "v7"
+    },
+    {
+     "key": "case-itsm-2",
+     "title": {
+      "en": "Two dental chains become one",
+      "sv": "Två tandvårdskedjor blir en"
+     },
+     "need": "v7"
+    }
+   ],
+   "need": "vv0uv1sv3ovf0f",
+   "title": {
+    "en": "IT service management",
+    "sv": "IT-tjänster i praktiken"
+   },
+   "steps": [
+    [
+     0,
+     "https://itsm.edu.salmanyahya.com/what-is-a-service",
+     "https://itsm.edu.salmanyahya.com/sv/what-is-a-service",
+     "Nobody wants a server",
+     "Ingen vill ha en server"
+    ],
+    [
+     1,
+     "https://itsm.edu.salmanyahya.com/who-is-who",
+     "https://itsm.edu.salmanyahya.com/sv/who-is-who",
+     "The one who asks is not the one who pays",
+     "Den som frågar är inte den som betalar"
+    ],
+    [
+     2,
+     "https://itsm.edu.salmanyahya.com/incident-or-request",
+     "https://itsm.edu.salmanyahya.com/sv/incident-or-request",
+     "Is it broken, or do you want something?",
+     "Är det trasigt, eller vill du ha något?"
+    ],
+    [
+     3,
+     "https://itsm.edu.salmanyahya.com/a-good-ticket",
+     "https://itsm.edu.salmanyahya.com/sv/a-good-ticket",
+     "A ticket that somebody else can read",
+     "Ett ärende som någon annan kan läsa"
+    ],
+    [
+     4,
+     "https://itsm.edu.salmanyahya.com/priority",
+     "https://itsm.edu.salmanyahya.com/sv/priority",
+     "Who first?",
+     "Vem först?"
+    ],
+    [
+     5,
+     "https://itsm.edu.salmanyahya.com/catalogue",
+     "https://itsm.edu.salmanyahya.com/sv/catalogue",
+     "The menu",
+     "Menyn"
+    ],
+    [
+     6,
+     "https://itsm.edu.salmanyahya.com/escalate",
+     "https://itsm.edu.salmanyahya.com/sv/escalate",
+     "Asking for help in time",
+     "Be om hjälp i tid"
+    ],
+    [
+     7,
+     "https://itsm.edu.salmanyahya.com/knowledge",
+     "https://itsm.edu.salmanyahya.com/sv/knowledge",
+     "Write it once",
+     "Skriv det en gång"
+    ],
+    [
+     8,
+     "https://itsm.edu.salmanyahya.com/close-the-ticket",
+     "https://itsm.edu.salmanyahya.com/sv/close-the-ticket",
+     "When is it finished?",
+     "När är det klart?"
+    ],
+    [
+     9,
+     "https://itsm.edu.salmanyahya.com/project-first-shift",
+     "https://itsm.edu.salmanyahya.com/sv/project-first-shift",
+     "Project: your first morning at the desk",
+     "Projekt: din första morgon i desken"
+    ],
+    [
+     16,
+     "https://itsm.edu.salmanyahya.com/major-incident",
+     "https://itsm.edu.salmanyahya.com/sv/major-incident",
+     "When everything is burning",
+     "När allt brinner"
+    ],
+    [
+     17,
+     "https://itsm.edu.salmanyahya.com/write-the-message",
+     "https://itsm.edu.salmanyahya.com/sv/write-the-message",
+     "\"We are experiencing disturbances\"",
+     "\"Vi upplever störningar\""
+    ],
+    [
+     18,
+     "https://itsm.edu.salmanyahya.com/problem-management",
+     "https://itsm.edu.salmanyahya.com/sv/problem-management",
+     "The ninth time",
+     "Den nionde gången"
+    ],
+    [
+     19,
+     "https://itsm.edu.salmanyahya.com/three-kinds-of-change",
+     "https://itsm.edu.salmanyahya.com/sv/three-kinds-of-change",
+     "Three kinds of change",
+     "Tre sorters ändringar"
+    ],
+    [
+     20,
+     "https://itsm.edu.salmanyahya.com/plan-a-change",
+     "https://itsm.edu.salmanyahya.com/sv/plan-a-change",
+     "A change that can be undone",
+     "En ändring som går att backa"
+    ],
+    [
+     21,
+     "https://itsm.edu.salmanyahya.com/agreements",
+     "https://itsm.edu.salmanyahya.com/sv/agreements",
+     "What did we promise?",
+     "Vad lovade vi?"
+    ],
+    [
+     22,
+     "https://itsm.edu.salmanyahya.com/monitoring-events",
+     "https://itsm.edu.salmanyahya.com/sv/monitoring-events",
+     "Know before they call",
+     "Veta innan de ringer"
+    ],
+    [
+     23,
+     "https://itsm.edu.salmanyahya.com/know-what-you-have",
+     "https://itsm.edu.salmanyahya.com/sv/know-what-you-have",
+     "What do we own, and what hangs together?",
+     "Vad äger vi, och vad hänger ihop?"
+    ],
+    [
+     24,
+     "https://itsm.edu.salmanyahya.com/release",
+     "https://itsm.edu.salmanyahya.com/sv/release",
+     "Finished is not the same as in use",
+     "Färdigt är inte samma sak som i bruk"
+    ],
+    [
+     25,
+     "https://itsm.edu.salmanyahya.com/project-monday-crash",
+     "https://itsm.edu.salmanyahya.com/sv/project-monday-crash",
+     "Project: the Monday crash",
+     "Projekt: måndagskraschen"
+    ],
+    [
+     32,
+     "https://itsm.edu.salmanyahya.com/seven-habits",
+     "https://itsm.edu.salmanyahya.com/sv/seven-habits",
+     "Seven habits that nearly always help",
+     "Sju vanor som nästan alltid hjälper"
+    ],
+    [
+     33,
+     "https://itsm.edu.salmanyahya.com/four-sides",
+     "https://itsm.edu.salmanyahya.com/sv/four-sides",
+     "Not only technology",
+     "Inte bara teknik"
+    ],
+    [
+     34,
+     "https://itsm.edu.salmanyahya.com/value-stream",
+     "https://itsm.edu.salmanyahya.com/sv/value-stream",
+     "Follow the work, not the people",
+     "Följ arbetet, inte människorna"
+    ],
+    [
+     35,
+     "https://itsm.edu.salmanyahya.com/from-idea-to-goodbye",
+     "https://itsm.edu.salmanyahya.com/sv/from-idea-to-goodbye",
+     "From idea to goodbye",
+     "Från idé till farväl"
+    ],
+    [
+     36,
+     "https://itsm.edu.salmanyahya.com/suppliers",
+     "https://itsm.edu.salmanyahya.com/sv/suppliers",
+     "When somebody else does it",
+     "När någon annan gör det"
+    ],
+    [
+     37,
+     "https://itsm.edu.salmanyahya.com/capacity-availability",
+     "https://itsm.edu.salmanyahya.com/sv/capacity-availability",
+     "Enough, and up",
+     "Tillräckligt, och uppe"
+    ],
+    [
+     38,
+     "https://itsm.edu.salmanyahya.com/continuity",
+     "https://itsm.edu.salmanyahya.com/sv/continuity",
+     "The day the building is gone",
+     "Dagen då huset är borta"
+    ],
+    [
+     39,
+     "https://itsm.edu.salmanyahya.com/measure",
+     "https://itsm.edu.salmanyahya.com/sv/measure",
+     "What you measure is what you get",
+     "Det du mäter är det du får"
+    ],
+    [
+     40,
+     "https://itsm.edu.salmanyahya.com/improve",
+     "https://itsm.edu.salmanyahya.com/sv/improve",
+     "A little better each month",
+     "Lite bättre varje månad"
+    ],
+    [
+     41,
+     "https://itsm.edu.salmanyahya.com/project-new-service",
+     "https://itsm.edu.salmanyahya.com/sv/project-new-service",
+     "Project: a service from the first idea",
+     "Projekt: en tjänst från första idén"
+    ],
+    [
+     48,
+     "https://itsm.edu.salmanyahya.com/who-decides",
+     "https://itsm.edu.salmanyahya.com/sv/who-decides",
+     "Governing is not managing",
+     "Att styra är inte att leda"
+    ],
+    [
+     49,
+     "https://itsm.edu.salmanyahya.com/portfolio",
+     "https://itsm.edu.salmanyahya.com/sv/portfolio",
+     "Saying no",
+     "Att säga nej"
+    ],
+    [
+     50,
+     "https://itsm.edu.salmanyahya.com/what-it-costs",
+     "https://itsm.edu.salmanyahya.com/sv/what-it-costs",
+     "What does an e-mail address cost?",
+     "Vad kostar en e-postadress?"
+    ],
+    [
+     51,
+     "https://itsm.edu.salmanyahya.com/risk",
+     "https://itsm.edu.salmanyahya.com/sv/risk",
+     "What may happen, and so what?",
+     "Vad kan hända, och än sen?"
+    ],
+    [
+     52,
+     "https://itsm.edu.salmanyahya.com/people-and-change",
+     "https://itsm.edu.salmanyahya.com/sv/people-and-change",
+     "Nobody likes being changed",
+     "Ingen gillar att bli ändrad"
+    ],
+    [
+     53,
+     "https://itsm.edu.salmanyahya.com/experience",
+     "https://itsm.edu.salmanyahya.com/sv/experience",
+     "Green report, red users",
+     "Grön rapport, röda användare"
+    ],
+    [
+     54,
+     "https://itsm.edu.salmanyahya.com/error-budget",
+     "https://itsm.edu.salmanyahya.com/sv/error-budget",
+     "How much may go wrong?",
+     "Hur mycket får gå fel?"
+    ],
+    [
+     55,
+     "https://itsm.edu.salmanyahya.com/access",
+     "https://itsm.edu.salmanyahya.com/sv/access",
+     "The key that was never handed back",
+     "Nyckeln som aldrig lämnades tillbaka"
+    ],
+    [
+     56,
+     "https://itsm.edu.salmanyahya.com/automate-the-desk",
+     "https://itsm.edu.salmanyahya.com/sv/automate-the-desk",
+     "The first thirty seconds",
+     "De första trettio sekunderna"
+    ],
+    [
+     57,
+     "https://itsm.edu.salmanyahya.com/ai-at-the-desk",
+     "https://itsm.edu.salmanyahya.com/sv/ai-at-the-desk",
+     "A colleague who is always certain",
+     "En kollega som alltid är säker"
+    ],
+    [
+     58,
+     "https://itsm.edu.salmanyahya.com/project-first-year",
+     "https://itsm.edu.salmanyahya.com/sv/project-first-year",
+     "Final project: your first year as service manager",
+     "Slutprojekt: ditt första år som tjänstechef"
+    ],
+    [
+     65,
+     "https://itsm.edu.salmanyahya.com/test-1",
+     "https://itsm.edu.salmanyahya.com/sv/test-1",
+     "Test: Start",
+     "Prov: Start"
+    ],
+    [
+     66,
+     "https://itsm.edu.salmanyahya.com/test-2",
+     "https://itsm.edu.salmanyahya.com/sv/test-2",
+     "Test: Foundation",
+     "Prov: Grund"
+    ],
+    [
+     67,
+     "https://itsm.edu.salmanyahya.com/test-3",
+     "https://itsm.edu.salmanyahya.com/sv/test-3",
+     "Test: Professional",
+     "Prov: Yrke"
+    ],
+    [
+     68,
+     "https://itsm.edu.salmanyahya.com/test-4",
+     "https://itsm.edu.salmanyahya.com/sv/test-4",
+     "Test: Advanced",
+     "Prov: Avancerad"
+    ]
+   ],
+   "lessons": 37,
+   "hours": 21,
+   "can": {
+    "en": [
+     "tell an incident, a request, a problem and a change apart",
+     "set the right priority and defend it",
+     "lead a major incident calmly",
+     "plan a change that can be undone",
+     "write agreements and measurements that people understand",
+     "improve a service step by step, also with AI"
+    ],
+    "sv": [
+     "skilja på incident, beställning, problem och ändring",
+     "sätta rätt prioritet och stå för den",
+     "leda en allvarlig störning lugnt",
+     "planera en ändring som går att backa",
+     "skriva avtal och mått som folk förstår",
+     "förbättra en tjänst steg för steg, även med AI"
     ]
    }
   }

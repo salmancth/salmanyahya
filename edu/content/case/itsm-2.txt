@@ -1,0 +1,284 @@
+slug: two-become-one
+name: Two dental chains become one ¦ Två tandvårdskedjor blir en
+tag: The merger ¦ Sammanslagningen
+title: Service management project: merge two IT departments ¦ Projekt i tjänsteledning: slå ihop två IT-avdelningar
+desc: A real-life project in 8 steps: compare two of everything, choose, plan the moving weekend, lead people through it and close the old safely. ¦ Ett projekt som på riktigt i 8 steg: jämför två av allt, välj, planera flytthelgen, led människor genom det och stäng det gamla säkert.
+lead: Lysholma Tandvård has 23 clinics and buys Brånevik Tand with 14. On 1 June they are to be one company. There are two ticket systems, two booking systems, two service desks that do not like each other, and 310,000 patients who should not notice anything. You are responsible for the IT services. It is January. ¦ Lysholma Tandvård har 23 kliniker och köper Brånevik Tand med 14. Den 1 juni ska de vara ett företag. Det finns två ärendesystem, två bokningssystem, två servicedeskar som inte gillar varandra, och 310 000 patienter som inte ska märka något. Du har ansvar för IT-tjänsterna. Det är januari.
+short: Two of everything, 37 clinics and 310,000 patients who should not notice a thing. In 8 steps you merge two IT departments into one. ¦ Två av allt, 37 kliniker och 310 000 patienter som inte ska märka något. I 8 steg slår du ihop två IT-avdelningar till en.
+tile: Two booking systems, two service desks and one moving weekend in May. ¦ Två bokningssystem, två servicedeskar och en flytthelg i maj.
+can: Compare services without taking sides; Work out what two of everything costs; Choose with criteria that hold; Write a risk list that is used; Plan a weekend with a way back; Lead people who are afraid for their jobs; Run the first weeks with extra support; Close a system so that it stays closed ¦ Jämföra tjänster utan att ta parti; Räkna ut vad två av allt kostar; Välja med kriterier som håller; Skriva en risklista som används; Planera en helg med väg tillbaka; Leda människor som är oroliga för jobbet; Köra de första veckorna med extra stöd; Stänga ett system så att det förblir stängt
+need: the whole service management course, or experience of working in IT. ¦ hela kursen om IT-tjänster, eller erfarenhet av att arbeta med IT.
+note: Both companies are made up. Patient records have laws of their own: in reality a lawyer and the data protection officer take part from the first week. ¦ Båda företagen är påhittade. Patientjournaler har egna lagar: på riktigt är jurist och dataskyddsombud med från första veckan.
+art: Two streams of boxes that meet and become one ¦ Två strömmar av lådor som möts och blir en
+fact: 37 | {{clinics¦kliniker}}
+fact: 310 000 | {{patients¦patienter}}
+fact: 2 | {{of everything¦av allt}}
+fact: 1 | {{weekend in May¦helg i maj}}
+ref: https://www.imy.se/verksamhet/dataskydd/ | IMY | {{The Swedish authority for privacy, about data protection.¦Integritetsskyddsmyndigheten om dataskydd.}}
+ref: https://www.iso.org/standard/70636.html | ISO/IEC 20000-1 | {{The international standard for managing services.¦Den internationella standarden för att leda tjänster.}}
+ref: https://sre.google/sre-book/reliable-product-launches/ | Google SRE Book: Reliable Product Launches | {{Free chapter with a checklist for large launches.¦Gratis kapitel med checklista för stora lanseringar.}}
+@@hero
+<path class="gr" d="M0 280h520v40H0z"/><path class="bx" d="M24 60h84v60H24zM24 200h84v60H24z"/><path class="dk" d="M36 74h60v14H36zM36 214h60v14H36z"/><path class="ln th" d="M36 102h40M36 242h40"/><path class="ln" d="M108 90h70q34 0 34 34v36h60M108 230h70q34 0 34-34v-36"/><path class="ln or" d="M272 160h60M318 146l16 14-16 14"/><path class="bx" d="M344 90h144v170H344z"/><path class="oo" d="M344 90h144v34H344z"/><path class="ln th" d="M362 146h108M362 170h80M362 194h96M362 218h60"/><circle class="oo" cx="212" cy="160" r="14"/><path class="ln wl th" d="M205 160l5 5 9-10"/>
+@@end
+
++++ Two of everything ¦ Två av allt
+: Before you choose you must see. Both sides, equally carefully. ¦ Innan du väljer måste du se. Båda sidor, lika noga.
+## merge-inventory | The list with 61 lines ¦ Listan med 61 rader | 30
+You ask both sides for a list of services. Lysholma sends 34 servers. Brånevik sends a photograph of a whiteboard. Neither is a list of **services**. You begin again, with the question: "What could a clinic not do tomorrow if this were gone?" ¦ Du ber båda sidor om en lista över tjänster. Lysholma skickar 34 servrar. Brånevik skickar ett foto av en whiteboard. Inget av det är en lista över **tjänster**. Du börjar om, med frågan: "Vad skulle en klinik inte kunna göra i morgon om det här var borta?"
+~~~sort Service | Component behind it ¦ Tjänst | Del bakom
+Book and move a visit ¦ Boka och flytta ett besök = 1
+SQL-02 ¦ SQL-02 = 2
+See the patient's X-ray by the chair ¦ Se patientens röntgenbild vid stolen = 1
+The wireless controller ¦ Trådlöscontrollern = 2
+Take payment in reception ¦ Ta betalt i receptionen = 1
+~~~
+~~~py Compare the lists. `compare(a, b)`: three lists in alphabetical order: only in a, only in b, in both. Upper/lower case and spaces around must not matter; answer in lower case. ¦ Jämför listorna. `compare(a, b)`: tre listor i bokstavsordning: bara i a, bara i b, i båda. Stora/små bokstäver och blanksteg runt om ska inte spela roll; svara med små bokstäver.
+A = ["Booking", "X-ray", " Payment", "SMS reminder"]
+B = ["booking ", "payment", "Lab orders", "x-ray"]
+
+def compare(a, b):
+    return [], [], []
+
+print(compare(A, B))
+--- check
+EQ('compare(A, B)', (['sms reminder'], ['lab orders'], ['booking', 'payment', 'x-ray']))
+EQ('compare([], ["Z", "a"])', ([], ['a', 'z'], []))
+--- solution
+A = ["Booking", "X-ray", " Payment", "SMS reminder"]
+B = ["booking ", "payment", "Lab orders", "x-ray"]
+
+def compare(a, b):
+    x = {s.strip().lower() for s in a}
+    y = {s.strip().lower() for s in b}
+    return sorted(x - y), sorted(y - x), sorted(x & y)
+
+print(compare(A, B))
+~~~
+? Brånevik has a service "Fika list" that 140 people use every day. Does it belong in the list? ¦ Brånevik har en tjänst "Fikalistan" som 140 personer använder varje dag. Hör den hemma i listan?
+- No, it is silly ¦ Nej, den är löjlig
++ Yes: if it disappears on 1 June, that is what they will remember of the merger ¦ Ja: försvinner den 1 juni är det vad de minns av sammanslagningen
+- Only if it costs money ¦ Bara om den kostar pengar
+= Small things carry trust. It costs almost nothing to keep. ¦ Små saker bär förtroende. Den kostar nästan inget att behålla.
+@@form inventory | {{Form: the list of services¦Blankett: listan över tjänster}}
+| {{What the clinic does¦Vad kliniken gör}} | {{Lysholma¦Lysholma}} | {{Brånevik¦Brånevik}} | {{Owner¦Ägare}} | {{Can the clinic manage without, and for how long?¦Klarar sig kliniken utan, och hur länge?}} |
+| {{Books visits¦Bokar besök}} | . | . | . | . |
+| {{Reads the record¦Läser journalen}} | . | . | . | . |
+| {{Takes payment¦Tar betalt}} | . | . | . | . |
+| . | . | . | . | . |
+@@end
+@@file services.csv show | {{What both sides answered in the end¦Vad båda sidor svarade till slut}}
+service;lysholma;branevik;can_wait_h
+booking;TandTid;BokaTand;1
+record;JournalA;JournalA;0
+x-ray;local server;cloud;2
+payment;same bank;same bank;4
+sms reminder;yes;no;48
+lab orders;fax;web;24
+service desk;8 people;3 people;-
+@@end
+## merge-money | What does two cost? ¦ Vad kostar två? | 20
+"We save eight million by having one of everything", it says in the press release. Nobody has worked it out. You do. ¦ "Vi sparar åtta miljoner på att ha en av allt", står det i pressmeddelandet. Ingen har räknat. Det gör du.
+~~~calc The booking systems, per year ¦ Bokningssystemen, per år
+Lysholma: 23 clinics × 42,000 kr. Brånevik: 14 clinics × 35,000 kr. Together? ¦ Lysholma: 23 kliniker × 42 000 kr. Brånevik: 14 kliniker × 35 000 kr. Tillsammans? = 1456000 ± 0 kr
+All 37 in Lysholma's system, with a discount: 38,000 kr each. Per year? ¦ Alla 37 i Lysholmas system, med rabatt: 38 000 kr per klinik. Per år? = 1406000 ± 0 kr
+Saving per year? ¦ Besparing per år? = 50000 ± 0 kr
+The move costs 900,000 kr. After how many years is it paid by this saving alone? ¦ Flytten kostar 900 000 kr. Efter hur många år är den betald enbart av den besparingen? = 18 ± 0
+~~~
+? 18 years. Is it wrong to merge the booking systems, then? ¦ 18 år. Är det då fel att slå ihop bokningssystemen?
+- Yes, stop it ¦ Ja, stoppa det
++ Not necessarily: a patient can book at any clinic and there is one thing to protect. But say honestly that it is not to save money ¦ Inte nödvändigtvis: en patient kan boka på vilken klinik som helst och det finns en sak att skydda. Men säg ärligt att det inte är för att spara
+- No, the press release says eight million ¦ Nej, pressmeddelandet säger åtta miljoner
+= The value is somewhere other than in the licence. Whoever says the wrong reason will be measured by it. ¦ Värdet finns någon annanstans än i licensen. Den som säger fel skäl blir mätt på det.
+? Brånevik's contract ends on 31 August with six months' notice. When must it be cancelled at the latest? ¦ Brånevik har avtal till 31 augusti med sex månaders uppsägning. När måste det senast sägas upp?
+- 31 August ¦ 31 augusti
+- 1 June ¦ 1 juni
++ At the end of February, before the move has even been tested ¦ I slutet av februari, innan flytten ens är testad
+= Ask at once for an extension month by month as a safety net. That costs, and is worth it. ¦ Be genast om förlängning månad för månad som skyddsnät. Det kostar, och är värt det.
+## merge-choose | Which one do we keep? ¦ Vilket behåller vi? | 25
+Lysholma is larger and has bought the other. Everybody expects their system to win. You let six people who use the systems, three from each side, set the weights **before** they see the points. ¦ Lysholma är större och har köpt det andra. Alla väntar sig att deras system vinner. Du låter sex personer som använder systemen, tre från varje sida, sätta vikterna **innan** de ser poängen.
+| {{Criterion¦Kriterium}} | Weight | TandTid | BokaTand | ¦ | {{Criterion¦Kriterium}} | Vikt | TandTid | BokaTand |
+| Patients can book themselves | 5 | 2 | 5 | ¦ | Patienter kan boka själva | 5 | 2 | 5 |
+| Works with the record system | 4 | 5 | 3 | ¦ | Fungerar med journalen | 4 | 5 | 3 |
+| Manages 37 clinics | 4 | 5 | 3 | ¦ | Klarar 37 kliniker | 4 | 5 | 3 |
+| Easy to learn | 2 | 3 | 4 | ¦ | Lätt att lära | 2 | 3 | 4 |
+~~~calc Weight × points, added up ¦ Vikt × poäng, summerat
+TandTid ¦ TandTid = 56 ± 0
+BokaTand ¦ BokaTand = 57 ± 0
+~~~
+? 57 to 56. What do you do? ¦ 57 mot 56. Vad gör du?
+- BokaTand has won, done ¦ BokaTand har vunnit, klart
++ Treat it as equal: test the weakest point of each for real, and find out which one can be improved ¦ Betraktar det som lika: provar bådas svagaste punkt på riktigt, och tar reda på vilken som går att förbättra
+- Change the weights until the right one wins ¦ Ändrar vikterna tills rätt system vinner
+= One point is noise. The test: BokaTand stops at 30 clinics. TandTid's supplier shows self-booking that comes in April. ¦ En poäng är brus. Provet: BokaTand stannar vid 30 kliniker. TandTids leverantör visar egen bokning som kommer i april.
+? "Comes in April" says the supplier. What do you write in the contract? ¦ "Kommer i april" säger leverantören. Vad skriver du i avtalet?
+- Nothing, they promised ¦ Inget, de lovade ju
++ That you see it working at a customer by 1 March, otherwise you have the right to leave ¦ Att ni ser det fungera hos en kund före 1 mars, annars har ni rätt att lämna
+- That they must hurry ¦ Att de måste skynda sig
+= A function on a slide weighs nothing. ¦ En funktion på en presentationsbild väger inget.
+~~~do Tell the ones who lose their system ¦ Berätta för dem som förlorar sitt system
+- Write the message to Brånevik's 14 clinics, at most 120 words ¦ Skriv beskedet till Bråneviks 14 kliniker, högst 120 ord
+- Say what was better in theirs, and what you take with you from it ¦ Säg vad som var bättre i deras, och vad ni tar med er från det
+- Say what they will lose. They will notice anyway ¦ Säg vad de kommer att förlora. De märker det ändå
+~~~
++++ Prepare ¦ Förbered
+: 80 % of the weekend in May happens in March and April. ¦ 80 % av helgen i maj händer i mars och april.
+## merge-risks | Ten risks and one that nobody says ¦ Tio risker och en som ingen säger | 25
+In the workshop everybody writes notes. "Data is lost." "The line is too slow." At the end Siv from Brånevik's desk says quietly: "We think that you are going to get rid of us." It is the largest risk of all: three people know everything about 14 clinics. ¦ På workshopen skriver alla lappar. "Data försvinner." "Linan är för långsam." På slutet säger Siv från Bråneviks desk tyst: "Vi tror att ni ska göra er av med oss." Det är den största risken av alla: tre personer kan allt om 14 kliniker.
+~~~calc Probability × effect (1–5) ¦ Sannolikhet × följd (1–5)
+The three leave before the move: 4 × 5 ¦ De tre slutar före flytten: 4 × 5 = 20 ± 0
+Double-booked patients: 3 × 4 ¦ Dubbelbokade patienter: 3 × 4 = 12 ± 0
+The line to the furthest clinic is too slow: 4 × 2 ¦ Linan till den längst bort är för långsam: 4 × 2 = 8 ± 0
+~~~
+~~~sort Reduces the probability | Reduces the effect ¦ Minskar sannolikheten | Minskar följden
+Promise the three their jobs for at least a year, in writing ¦ Lova de tre jobbet i minst ett år, skriftligt = 1
+Let the three write down what they know, with paid time for it ¦ Låt de tre skriva ner det de kan, med betald tid = 2
+Test the transfer three times with a copy ¦ Testa överföringen tre gånger med en kopia = 1
+A printed list of Monday's patients at each clinic ¦ En utskriven lista över måndagens patienter på varje klinik = 2
+~~~
+? The management does not want to promise anything about jobs. What do you tell them? ¦ Ledningen vill inte lova något om jobben. Vad säger du till dem?
+- Nothing, it is their business ¦ Inget, det är deras sak
++ "Then risk number one stands at 20, and I cannot recommend May" ¦ "Då står risk nummer ett på 20, och jag kan inte rekommendera maj"
+- That it will surely be all right ¦ Att det nog ordnar sig
+= Put it in their language: risk, date, price. The promise came the next day. ¦ Säg det på deras språk: risk, datum, pris. Löftet kom dagen efter.
+@@form risks | {{Form: the living risk list¦Blankett: den levande risklistan}}
+| {{Because …¦Eftersom …}} | {{… this may happen¦… kan det här hända}} | {{Points¦Poäng}} | {{What we do¦Vad vi gör}} | {{Owner¦Ägare}} | {{Looked at¦Sedd}} |
+| {{three people know everything¦tre personer kan allt}} | {{the clinics stand without help¦klinikerna står utan hjälp}} | 20 | . | . | . |
+| . | . | . | . | . | . |
+| . | . | . | . | . | . |
+@@end
+## merge-data | 310,000 patients and a dash ¦ 310 000 patienter och ett bindestreck | 30
+Both systems have the patients' numbers, but Lysholma writes `19800101-1234` and Brånevik `800101 1234`. 4,100 people are patients of both. If you get this wrong they become two people, or two people become one. The second is dangerous. ¦ Båda systemen har patienternas nummer, men Lysholma skriver `19800101-1234` och Brånevik `800101 1234`. 4 100 personer är patienter hos båda. Blir det fel blir de två personer, eller två personer blir en. Det senare är farligt.
+~~~py `same(a, b)`: True only if the last 10 digits are the same AND the surnames are the same (upper/lower case does not matter). If the numbers are the same but not the names: the text "check". Otherwise False. The numbers are made up. ¦ `same(a, b)`: True bara om de sista 10 siffrorna är lika OCH efternamnen är lika (stora/små bokstäver spelar ingen roll). Är numren lika men inte namnen: texten "check". Annars False. Numren är påhittade.
+def same(a, b):
+    return a == b
+
+print(same(("19800101-1234", "Berg"), ("800101 1234", "BERG")))
+--- check
+EQ('same(("19800101-1234", "Berg"), ("800101 1234", "BERG"))', True)
+EQ('same(("19800101-1234", "Berg"), ("800101-1234", "Lind"))', 'check')
+EQ('same(("19800101-1234", "Berg"), ("800101-1235", "Berg"))', False)
+--- solution
+def digits(s):
+    return "".join(c for c in s if c.isdigit())[-10:]
+
+def same(a, b):
+    if digits(a[0]) != digits(b[0]):
+        return False
+    return True if a[1].lower() == b[1].lower() else "check"
+
+print(same(("19800101-1234", "Berg"), ("800101 1234", "BERG")))
+~~~
+~~~calc The test transfer ¦ Testöverföringen
+310,000 patients in, 309,938 out. How many are missing? ¦ 310 000 patienter in, 309 938 ut. Hur många saknas? = 62 ± 0
+Of 4,100 doubles 3,950 were joined automatically. How many must a person look at? ¦ Av 4 100 dubbletter slogs 3 950 ihop automatiskt. Hur många måste en människa titta på? = 150 ± 0
+At 4 minutes each: how many hours? ¦ Med 4 minuter per styck: hur många timmar? = 10 ± 0 h
+~~~
+? 62 of 310,000 is 0.02 %. Good enough? ¦ 62 av 310 000 är 0,02 %. Bra nog?
+- Yes, it is an excellent figure ¦ Ja, det är en utmärkt siffra
++ No: find every one. It is 62 people, and the cause may hit others ¦ Nej: hitta varenda en. Det är 62 människor, och orsaken kan drabba fler
+- Yes, they will call ¦ Ja, de hör av sig
+= All 62 had a letter in the number: a temporary identity. Nobody had thought of them. ¦ Alla 62 hade en bokstav i numret: en tillfällig identitet. Ingen hade tänkt på dem.
+? May you use real patients in the test system? ¦ Får ni använda riktiga patienter i testsystemet?
+- Yes, it is only a test ¦ Ja, det är bara ett test
++ Only if it is protected just as well as the real one, and approved. Otherwise made-up data ¦ Bara om det skyddas lika bra som det riktiga, och är godkänt. Annars påhittade data
+- Yes, if you delete it later ¦ Ja, om ni raderar det sedan
+= A copy of 310,000 records is 310,000 records. ¦ En kopia av 310 000 journaler är 310 000 journaler.
++++ The weekend and after ¦ Helgen och efter
+: Friday 17:00 to Monday 07:00. 62 hours. ¦ Fredag 17:00 till måndag 07:00. 62 timmar.
+## merge-weekend | Friday 17:00 ¦ Fredag 17:00 | 35
+~~~calc The plan for the weekend ¦ Planen för helgen
+Fetch out data 6 h, transfer 14 h, check 8 h, install at the clinics 12 h, test 6 h. Total? ¦ Hämta ut data 6 h, föra över 14 h, kontrollera 8 h, installera på klinikerna 12 h, testa 6 h. Totalt? = 46 ± 0 h
+Going back takes 9 h and must be finished on Monday at 07:00. The weekend has 62 h. After how many hours at the latest do you decide? ¦ Att backa tar 9 h och ska vara klart måndag 07:00. Helgen har 62 h. Efter hur många timmar beslutar ni senast? = 53 ± 0 h
+Which hour on Sunday is that? (Friday 17:00 + 53 h) ¦ Vilket klockslag på söndagen är det? (fredag 17:00 + 53 h) = 22 ± 0
+~~~
+~~~shift The weekend ¦ Helgen
+@17:00
+? Friday. The last patient left at 16:50. One clinic has not closed its books: "just half an hour". ¦ Fredag. Sista patienten gick 16:50. En klinik har inte stängt dagen: "bara en halvtimme".
+- Begin anyway ¦ Börjar ändå
+= Its Friday is missing on Monday. ¦ Dess fredag saknas på måndag.
++ Wait for them. It is in the plan: start when 37 of 37 have reported ¦ Väntar på dem. Det står i planen: start när 37 av 37 har rapporterat
+= 17:25. 37 of 37. Start. ¦ 17:25. 37 av 37. Start.
+- Do it for them from here ¦ Gör det åt dem härifrån
+= A cash register out by 4,000 kr that nobody can explain. ¦ En kassa som diffar 4 000 kr och som ingen kan förklara.
+? Saturday 03:00. The transfer goes at half speed. 14 hours become 28. ¦ Lördag 03:00. Överföringen går i halv fart. 14 timmar blir 28.
+- Hope ¦ Hoppas
+= Hope is not a line in the plan. ¦ Hopp är ingen rad i planen.
+- Break off at once ¦ Avbryter direkt
+= Perhaps unnecessary: you have not calculated. ¦ Kanske i onödan: ni har inte räknat.
++ Calculate: 46 + 14 = 60 hours. That is past the deadline of 53. Look for the cause for one hour, then decide ¦ Räknar: 46 + 14 = 60 timmar. Det är förbi gränsen 53. Letar orsaken i en timme, sedan beslut
+= Siv finds it after 40 minutes: a virus scanner reads every file twice. Full speed again. ¦ Siv hittar det efter 40 minuter: ett virusskydd läser varje fil två gånger. Full fart igen.
+? Saturday 22:00. Everybody has worked for 14 hours and wants to go on. ¦ Lördag 22:00. Alla har jobbat i 14 timmar och vill fortsätta.
++ Change shift, as in the plan ¦ Byter skift, som i planen
+= The new ones find a fault that the tired ones had looked at four times. ¦ De nya hittar ett fel som de trötta hade tittat på fyra gånger.
+- What a fighting spirit, go on ¦ Vilken kämparanda, kör vidare
+= At 02:00 somebody writes to the wrong database. ¦ 02:00 skriver någon till fel databas.
+- Pizza ¦ Pizza
+= Good. But it is not sleep. ¦ Gott. Men det är inte sömn.
+? Sunday 21:30. 35 of 37 clinics are ready. Two have no contact. The deadline is 22:00. ¦ Söndag 21:30. 35 av 37 kliniker är klara. Två saknar kontakt. Gränsen är 22:00.
+- Back everything ¦ Backar allt
+= Safe, expensive, and perhaps not needed. ¦ Säkert, dyrt, och kanske onödigt.
+- Wait until Monday and see ¦ Väntar till måndag och ser
+= Two receptionists in the dark, and no way back. ¦ Två receptionister i mörkret, och ingen väg tillbaka.
++ Decide at 22:00: go. The two open on the paper list, with one of you on site at each ¦ Beslutar 22:00: kör. De två öppnar med papperslistan, med en av er på plats på varje
+= That was prepared as "possible, if at most three". Nobody had to invent anything. ¦ Det var förberett som "möjligt, om högst tre". Ingen behövde hitta på något.
+~~~
+? Why was it decided in March, and not on Sunday night, that at most three clinics may open on paper? ¦ Varför bestämdes det i mars, och inte på söndagskvällen, att högst tre kliniker får öppna på papper?
+- It is a rule in the law ¦ Det är en regel i lagen
++ In March everybody was rested and nobody was in love with their weekend's work ¦ I mars var alla utvilade och ingen var förälskad i sitt helgarbete
+- By chance ¦ Av en slump
+= Limits are set before you need them. ¦ Gränser sätts innan man behöver dem.
+@@form weekend | {{Form: the plan for the weekend¦Blankett: planen för helgen}}
+| {{Time¦Tid}} | {{Step¦Steg}} | {{Who¦Vem}} | {{Finished when …¦Klart när …}} | {{If not¦Om inte}} |
+| {{Fri 17:00¦Fre 17:00}} | {{Start¦Start}} | . | {{37 of 37 have closed¦37 av 37 har stängt}} | {{wait¦vänta}} |
+| . | . | . | . | . |
+| {{Sun 22:00¦Sön 22:00}} | {{Go or go back¦Kör eller backa}} | . | {{at most 3 clinics on paper¦högst 3 kliniker på papper}} | {{go back, 9 h¦backa, 9 h}} |
+@@end
+## merge-first-weeks | The first four weeks ¦ De första fyra veckorna | 25
+On Monday at 07:00 there are twice as many people in the desk, one of you walks around at the six largest clinics, and there is a short meeting at 11:00 and 16:00. This is planned extra support, and it has an end date. ¦ På måndag klockan 07:00 är desken dubbelt bemannad, någon av er går runt på de sex största klinikerna, och det är ett kort möte 11:00 och 16:00. Det är planerat extra stöd, och det har ett slutdatum.
+~~~calc
+Ordinary day: 60 tickets. Week 1: 240 a day, week 2: 150, week 3: 90, week 4: 66. How many per cent above normal in week 4? ¦ Vanlig dag: 60 ärenden. Vecka 1: 240 per dag, vecka 2: 150, vecka 3: 90, vecka 4: 66. Hur många procent över det normala vecka 4? = 10 ± 0 %
+100 of the 240 were "where do I find the old notes?". How many per cent? (whole number) ¦ 100 av de 240 var "var hittar jag de gamla anteckningarna?". Hur många procent? (heltal) = 42 ± 0.5 %
+~~~
+~~~sort Before lunch today | This week | Later, perhaps ¦ Före lunch i dag | Den här veckan | Senare, kanske
+Two patients are in the same chair at 13:00 ¦ Två patienter står i samma stol klockan 13 = 1
+100 people ask the same question: put the answer on the start page ¦ 100 personer ställer samma fråga: lägg svaret på startsidan = 1
+The receipt prints an empty extra page ¦ Kvittot skriver ut en tom extra sida = 2
+"The green was nicer in the old one" ¦ "Det gröna var snyggare i det gamla" = 3
+~~~
+? The two desks blame each other's clinics. What helps most? ¦ De två deskarna skyller på varandras kliniker. Vad hjälper mest?
+- A lecture about cooperation ¦ En föreläsning om samarbete
++ Mixed pairs: one from each side at the same tickets, from the first day ¦ Blandade par: en från varje sida vid samma ärenden, från första dagen
+- Two queues ¦ Två köer
+= After two weeks nobody says "you" and "we" any more. Siv trains the others in X-ray. ¦ Efter två veckor säger ingen "ni" och "vi" längre. Siv lär upp de andra i röntgen.
+? When do you end the extra support? ¦ När avslutar ni det extra stödet?
+- When everybody is satisfied ¦ När alla är nöjda
++ When it is at most 15 % above normal, no serious fault is open, and the desk itself says that it can manage ¦ När det är högst 15 % över det normala, inget allvarligt fel är öppet, och desken själv säger att den klarar det
+- On Friday ¦ På fredag
+= Agreed in April. Week 4: 10 %. Finished. ¦ Bestämt i april. Vecka 4: 10 %. Klart.
+## merge-goodbye | Turning off the old ¦ Att stänga av det gamla | 25
+BokaTand is empty and still costs 41,000 kr a month. Nobody dares to turn it off. This step is forgotten in most projects, and therefore old systems stand humming all over the world, without updates. ¦ BokaTand är tomt och kostar ändå 41 000 kr i månaden. Ingen vågar stänga av det. Det här steget glöms i de flesta projekt, och därför står gamla system och surrar över hela världen, utan uppdateringar.
+~~~order Close it so that it stays closed ¦ Stäng så att det förblir stängt
+Measure who still logs in, for two weeks ¦ Mät vem som fortfarande loggar in, i två veckor
+Talk to them: what do they still fetch there? ¦ Prata med dem: vad hämtar de fortfarande där?
+Make it read-only ¦ Gör det skrivskyddat
+Turn it off for two weeks, but keep it ¦ Stäng av det i två veckor, men behåll det
+Save what the law requires, in a form that can be read in ten years ¦ Spara det lagen kräver, i en form som går att läsa om tio år
+Have the supplier delete everything and confirm it in writing ¦ Låt leverantören radera allt och intyga det skriftligt
+End the contract, remove accounts, firewall rules and the line in the register ¦ Avsluta avtalet, ta bort konton, brandväggsregler och raden i registret
+~~~
+~~~do Hand in ¦ Lämna in
+- The final report on one page: what was promised in January, what it became, what it cost ¦ Slutrapporten på en sida: vad som lovades i januari, vad det blev, vad det kostade
+- Three things that you would do differently ¦ Tre saker du skulle göra annorlunda
+- The new catalogue: five services in the clinics' words, each with one owner ¦ Den nya katalogen: fem tjänster med klinikernas ord, var och en med en ägare
+- A thank-you to three people, with exactly what they did ¦ Ett tack till tre personer, med exakt vad de gjorde
+~~~
+? In the two weeks when it is turned off somebody calls: the annual statistics to an authority are fetched from there. What was that? ¦ Under de två veckorna då det är avstängt ringer någon: årsstatistiken till en myndighet hämtas därifrån. Vad var det?
+- A disaster ¦ En katastrof
++ Exactly what the two weeks were for: turn it on, solve it, turn it off ¦ Precis det som de två veckorna var till för: slå på, lös det, stäng av
+- Proof that it should never be closed ¦ Ett bevis på att det aldrig borde stängas
+= Turned off can be turned on. Deleted cannot. ¦ Avstängt går att slå på. Raderat gör det inte.
+? What did the patients notice? ¦ Vad märkte patienterna?
+- That IT had worked a whole weekend ¦ Att IT hade jobbat en hel helg
++ That they can book at 37 clinics instead of 14 or 23. Otherwise nothing ¦ Att de kan boka på 37 kliniker i stället för 14 eller 23. Annars inget
+- A new logo on the server ¦ En ny logga på servern
+= The best compliment in this profession is silence. ¦ Den bästa komplimangen i det här yrket är tystnad.

@@ -6,11 +6,11 @@ HERE = pathlib.Path(__file__).parent; ROOT = HERE.parent; DIST = HERE / 'dist'; 
 OLD = {'__file__': str(ROOT / 'build.py'), '__name__': 'old'}
 exec(compile((ROOT / 'build.py').read_text(encoding='utf-8').split('\nPAGES = [')[0], 'build.py', 'exec'), OLD); OLD['L'] = 1   # the existing courses, in English
 MARK, MAIN, HUB = OLD['MARK'], 'https://salmanyahya.com', 'https://edu.salmanyahya.com'
-ORDER = ['it', 'python', 'linux', 'automation', 'robotics', 'cloud', 'cybersecurity']
+ORDER = ['it', 'python', 'linux', 'network', 'automation', 'robotics', 'cloud', 'cybersecurity', 'itsm']
 LG = 'en'; _ = lambda en, sv: sv if LG == 'sv' else en
 def set_lang(l):
     global LG, LEVELS, WHO, DRILLS, C
-    LG = l; OLD['L'] = 0 if l == 'sv' else 1; C = ALL[l]; Lab.py, Lab.sh, Lab.rap, Lab.st = [], [], [], []
+    LG = l; OLD['L'] = 0 if l == 'sv' else 1; C = ALL[l]; Lab.py, Lab.sh, Lab.rap, Lab.st, Lab.net = [], [], [], [], []
     LEVELS = _(['Start', 'Foundation', 'Professional', 'Advanced'], ['Start', 'Grund', 'Yrke', 'Avancerad'])
     WHO = _(['New to the subject, any age', 'You know the first steps', 'You want to do this at work', 'You want to lead the work'], ['Ny i ämnet, oavsett ålder', 'Du kan de första stegen', 'Du vill arbeta med det här', 'Du vill leda arbetet'])
     DRILLS = _({'binary': 'Binary numbers', 'subnet': 'Subnetting', 'ports': 'Port numbers', 'chmod': 'File permissions', 'analog': '4–20 mA signals', 'ohm': 'Ohm’s law and power', 'angle': 'Angles and coordinates', 'uptime': 'Uptime and error budget'},
@@ -46,6 +46,8 @@ ICON = {  # one simple drawing per subject, 64 x 64
  'automation': '<path d="M8 8v48M56 8v48M8 22h14M30 22h26M22 12v20M30 12v20M8 44h20M44 44h12"/><circle class="o" cx="36" cy="44" r="8"/>',
  'robotics': '<path d="M12 56h20M22 56V40l12-20 16 8"/><circle class="o" cx="22" cy="40" r="5"/><circle class="o" cx="34" cy="20" r="5"/><path d="M50 28v10M44 38h12"/>',
  'cloud': '<path d="M18 48a12 12 0 0 1 0-24 16 16 0 0 1 30-2 13 13 0 0 1-2 26z"/><path class="o" d="M32 56V34M25 41l7-7 7 7"/>',
+ 'network': '<path d="M22 8h20v14H22zM6 42h20v14H6zM38 42h20v14H38z"/><path class="o" d="M32 22v10M16 42V32h32v10"/>',
+ 'itsm': '<path d="M14 8h36v48H14zM24 8V4h16v8H24z"/><path class="o" d="M22 26l4 4 7-8M22 42l4 4 7-8"/><path d="M39 27h5M39 43h5"/>',
  'cybersecurity': '<path d="M32 6l22 8v16c0 14-9 23-22 28C19 53 10 44 10 30V14z"/><path class="o" d="M22 31l7 8 13-15"/>'}
 icon = lambda k: f'<svg class="ic" viewBox="0 0 64 64" aria-hidden="true">{ICON[k]}</svg>'
 
@@ -60,7 +62,7 @@ tint = lambda c: OLD['tint'](c)
 sol = lambda s: f'<details class="sol" hidden><summary>{_("Show one way to solve it", "Visa ett sätt att lösa det")}</summary><div class="snipw"><pre class="snip" tabindex="0">{tint(s)}</pre></div></details>' if s else ''
 
 class Lab:   # exercises, kept so that test.py can run every one of them
-    py, sh, rap, st = [], [], [], []
+    py, sh, rap, st, net = [], [], [], [], []
 
 def cut(body, *names):
     """Splits an exercise at lines like '--- check'."""
@@ -93,6 +95,7 @@ def exercise(kind, arg, body, where, cid):
         for c in d['cmds']: c['out'] = c['out'].rstrip('\n') + ('\n' if c['out'].strip() else '')
         ex = ex.strip('\n'); Lab.sh.append((where, d, ex)); gs = ''.join(f'<li>{inline(g)}<span class="sr"></span></li>' for g in goals)
         return f'<div class="prac shl tty" data-need data-set="{A(json.dumps(d))}"><h3>{_("Practice in the terminal", "Öva i terminalen")}</h3><p>{inline(arg)}</p><ul class="goals">{gs}</ul><div class="scr" role="log" tabindex="0" aria-label="{_("Terminal output", "Terminalens utskrift")}"></div><form><label for="{cid}" class="ps"></label><input id="{cid}" type="text" aria-label="{_("Command", "Kommando")}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button type="submit">{_("Run", "Kör")}</button></form><button type="button" class="zero">{_("Start over", "Börja om")}</button>{sol(ex)}</div>'
+    if kind == 'net': import topo; return topo.exercise(sys.modules[__name__], arg, body, where, cid)   # routers, switches and computers, see topo.py and static/net.js
     if kind == 'rap':   # RAPID in a small robot cell. @point name x y z, @box name x y [z], @goal text :: rule (see cell.js), then the code
         s = {'points': {'pHome': '1400,0,900'}, 'boxes': [], 'goals': []}; gs = []; code = []
         for ln in body.split('\n'):
@@ -198,7 +201,8 @@ def old_lesson(key, i, cid):
     return absolute(b), q, html.unescape(t(l['h']))
 
 def load(k):
-    head, *levels = re.split(r'^=== ', (HERE / f'content{P("")}/{k}.md').read_text(encoding='utf-8'), flags=re.M); c = dict(re.findall(r'^(\w+): (.+)$', head, re.M)); c.update(key=k, levels=[], lessons=[])
+    both = HERE / f'content/{k}.txt'   # a course that is written once for both languages, like content/more
+    head, *levels = re.split(r'^=== ', mix.expand(both.read_text(encoding='utf-8'), LG == 'sv') if both.is_file() else (HERE / f'content{P("")}/{k}.md').read_text(encoding='utf-8'), flags=re.M); c = dict(re.findall(r'^(\w+): (.+)$', head, re.M)); c.update(key=k, levels=[], lessons=[])
     for n, lv in enumerate(levels, 1):
         first, __, rest = lv.partition('\n'); L = {'n': n, 'name': LEVELS[n - 1], 'goal': first, 'lessons': []}; mod = ''; extra = mix.more(k, n, LG == 'sv')
         if extra: rest = _('+++ Core lessons\n', '+++ Kärnlektioner\n') + re.sub(r'^\+\+\+ .*\n', '', rest, flags=re.M).rstrip('\n') + '\n' + extra
@@ -236,7 +240,7 @@ ND = 'https://norddelta.academy/'   # offers the certificates
 def nord(): return f'<p class="collab">{_("Certificates are offered by", "Kursintygen erbjuds av")} <a href="{ND}">NordDelta Academy</a></p>'
 def keep(): return f'<p class="keepit"><a href="{HUB}/progress">{_("Save or move my progress", "Spara eller flytta mina framsteg")}</a><a href="{HUB}/account">{_("Log in and get a certificate", "Logga in och få kursintyg")}</a></p>'
 def hours(c): m = sum(int(x['min']) for x in c['lessons']); return round(m / 60)
-def scripts(h): return [s for s, t in (('learn.js', 'class="prac (plc|relay|rev|meter|sort|calc|tty")'), ('shell.js', 'class="prac shl'), ('rapid.js', 'class="prac rap'), ('cell.js', 'class="prac rap'), ('plc.js', 'class="prac stc'), ('drill.js', 'class="prac drl')) if re.search(t, h)] + ['edu.js']
+def scripts(h): return [s for s, t in (('learn.js', 'class="prac (plc|relay|rev|meter|sort|calc|tty")'), ('net.js', 'class="prac shl net'), ('shell.js', 'class="prac shl tty'), ('rapid.js', 'class="prac rap'), ('cell.js', 'class="prac rap'), ('plc.js', 'class="prac stc'), ('drill.js', 'class="prac drl')) if re.search(t, h)] + ['edu.js']
 
 def course_page(c):
     k = c['key']; out = [x.strip() for x in c['outcomes'].split(';')]
@@ -275,7 +279,9 @@ def lesson_page(c, x):
     k = c['key']; L = c['levels'][x['level'] - 1]; seq = []
     for l in c['levels']: seq += [(y['url'], y['title']) for y in l['core']] + [(P('/' + l['test']), f'{_("Test", "Prov")}: {l["name"]}')] + [(y['url'], y['title']) for y in l['lessons'][len(l['core']):]]
     i = [s[0] for s in seq].index(x['url']); nxt = seq[i + 1] if i + 1 < len(seq) else (HUB + '/paths', _('Choose your next course', 'Välj din nästa kurs')); prev = seq[i - 1] if i else None
-    note = f'<p class="muted tm">{_("This course is independent. Product names belong to their companies. On real plants the manufacturer’s instructions and the site safety rules always apply.", "Kursen är fristående. Produktnamnen tillhör respektive företag. På riktiga anläggningar gäller alltid tillverkarens anvisningar och platsens säkerhetsregler.")}</p>' if k in ('automation', 'robotics') else ''
+    note = {'network': ('This course is independent and is not made or approved by Cisco. It prepares you for work with networks, not for one particular exam, and gives no Cisco certification. Product names belong to their companies.', 'Kursen är fristående och är inte gjord eller godkänd av Cisco. Den förbereder dig för arbete med nätverk, inte för ett visst prov, och ger ingen Cisco-certifiering. Produktnamnen tillhör respektive företag.'),
+            'itsm': ('This course is independent and is not made or approved by PeopleCert. It describes common ways of working in its own words and gives no ITIL certification. ITIL is a registered trademark of the PeopleCert group.', 'Kursen är fristående och är inte gjord eller godkänd av PeopleCert. Den beskriver vanliga arbetssätt med egna ord och ger ingen ITIL-certifiering. ITIL är ett registrerat varumärke som tillhör PeopleCert-gruppen.')}.get(k)
+    note = f'<p class="muted tm">{_(*note)}</p>' if note else f'<p class="muted tm">{_("This course is independent. Product names belong to their companies. On real plants the manufacturer’s instructions and the site safety rules always apply.", "Kursen är fristående. Produktnamnen tillhör respektive företag. På riktiga anläggningar gäller alltid tillverkarens anvisningar och platsens säkerhetsregler.")}</p>' if k in ('automation', 'robotics') else ''
     body = f'''<div class="wrap course learn">{side(c, L, x['slug'])}<article class="lessons"><header class="lhead">{crumbs(c, L)}<h1>{soft(x['title'])}</h1><p class="muted">{_('Project, about', 'Projekt, ungefär') if x['kind'] == 'project' else _('About', 'Ungefär')} {x['min']} {_('minutes', 'minuter')}.</p></header><div class="les">{x['html']}</div>
 <p class="ended" role="status" hidden>{_('You have finished this ' + x['kind'], 'Du är klar med ' + ('projektet' if x['kind'] == 'project' else 'lektionen'))}.</p><p class="next">{_('Next', 'Nästa')}<a href="{nxt[0]}">{E(nxt[1])}</a></p><div class="lfoot">{f'<a class="go" href="{prev[0]}">{_("Back", "Tillbaka")}: {E(prev[1])}</a>' if prev else ''}</div>{note}</article></div>'''
     first = []
@@ -326,7 +332,7 @@ RAPID = (ROOT / 'site/js/rapid.js').read_text(encoding='utf-8')   # the RAPID in
 assert 'i labbet' in RAPID; RAPID = RAPID.replace(' i labbet', ' här').replace(' in the lab', ' here').replace("documentElement.lang !== 'en'", "documentElement.lang === 'sv'")
 def write(key, pages):   # pages: {'/sv/loops': html}
     d = DIST / ('edu' if key == 'hub' else key); d.mkdir(parents=True, exist_ok=True); base = HUB if key == 'hub' else host(key)
-    for f in ('edu.css', 'shell.js', 'drill.js', *(('cell.js',) if key == 'robotics' else ('plc.js',) if key == 'automation' else ())): shutil.copy(HERE / 'static' / f, d / f)
+    for f in ('edu.css', 'shell.js', 'drill.js', *(('cell.js',) if key == 'robotics' else ('plc.js',) if key == 'automation' else ('net.js',) if key == 'network' else ())): shutil.copy(HERE / 'static' / f, d / f)
     (d / 'api.php').write_text("<?php require dirname(__DIR__) . '/edu-account/app.php';\n", encoding='utf-8', newline='\n')   # accounts, see account/app.php
     if key == 'hub':
         for f in ('account.js', 'account.css'): shutil.copy(HERE / 'static' / f, d / f)
@@ -362,7 +368,7 @@ def build(only=None):
         for k, c in C.items():
             for x in ({'/': course_page(c)}, {x['url']: lesson_page(c, x) for x in c['lessons']}, {'/' + L['test']: test_page(c, L) for L in c['levels']}): out[k].update({P(re.sub('^/sv(?=/)', '', p)): h for p, h in x.items()})
         for k, x in cases.items(): assert not set(x) & set(out[k]), (k, 'a case step has the address of a lesson', set(x) & set(out[k])); out[k].update(x)
-        ships = ship.pages(sys.modules[__name__]); out['hub'].update({P(p): h for p, h in {**hub.pages(sys.modules[__name__]), **accounts.pages(sys.modules[__name__])}.items()}); out['automation'].update(ships); ship.gather(); count[l] = (len(Lab.py), len(Lab.sh), len(Lab.rap), len(Lab.st))
+        ships = ship.pages(sys.modules[__name__]); out['hub'].update({P(p): h for p, h in {**hub.pages(sys.modules[__name__]), **accounts.pages(sys.modules[__name__])}.items()}); out['automation'].update(ships); ship.gather(); count[l] = (len(Lab.py), len(Lab.sh), len(Lab.rap), len(Lab.st), len(Lab.net))
         found[l] = json.dumps([[x['title'], f'{c["title"]}, {LEVELS[x["level"] - 1]}', host(k) + x['url'], ' '.join(sorted(set(re.findall(r'[^\W\d_][\w-]{3,}', re.sub(r'~~~.*?~~~', ' ', x['text'], flags=re.S).lower()))))[:900 if len(x['mod']) == 0 or x in c['levels'][x['level'] - 1]['core'] else 260]] for k, c in C.items() for x in c['lessons']] + ship.search() + case.search(), ensure_ascii=False)
     en, sv = ALL['en'], ALL['sv']
     for k in ORDER:   # the two languages must have the same lessons, so that progress and the language link work
@@ -380,4 +386,4 @@ if __name__ == '__main__':
     except Again: print('new lessons have got a place in content/ids.json, building again'); sys.exit(__import__('subprocess').run([sys.executable, '-X', 'utf8', __file__]).returncode)
     set_lang('en')
     for k, c in C.items(): print(f'{k:14} {len(c["lessons"])} lessons, {hours(c)} h, {sum(len(L["bank"]) for L in c["levels"])} questions')
-    for l, (a, b, r, s) in n.items(): print(l, a, 'Python tasks,', b, 'terminal tasks,', r, 'robot tasks,', s, 'PLC tasks')
+    for l, (a, b, r, s, w) in n.items(): print(l, a, 'Python tasks,', b, 'terminal tasks,', r, 'robot tasks,', s, 'PLC tasks,', w, 'network tasks')

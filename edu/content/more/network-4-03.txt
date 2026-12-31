@@ -1,0 +1,55 @@
++++ Design and career ¦ Design och yrke
+## design-for-size | Two or three layers? ¦ Två eller tre lager?
+| Layer | Job | ¦ | Lager | Jobb |
+| Access | connects users and devices, protects the ports | ¦ | Access | ansluter användare och enheter, skyddar portarna |
+| Distribution | routes between VLANs, applies rules | ¦ | Distribution | routar mellan VLAN, tillämpar regler |
+| Core | moves traffic fast, does nothing else | ¦ | Core | flyttar trafik fort, gör inget annat |
+A small site needs only two layers, with distribution and core in the same pair of switches ("collapsed core"). In a data centre **spine-leaf** is used: every leaf is connected to every spine, so that all servers are equally far from each other. ¦ En liten plats behöver bara två lager, med distribution och core i samma par av switchar ("collapsed core"). I ett datacenter används **spine-leaf**: varje leaf är kopplad till varje spine, så att alla servrar är lika långt från varandra.
+~~~sort One router and one switch | Two layers | Three layers | Spine-leaf ¦ En router och en switch | Två lager | Tre lager | Spine-leaf
+A hairdresser's with six devices ¦ En frisörsalong med sex enheter = 1
+An office with 200 people on three floors ¦ Ett kontor med 200 personer på tre våningar = 2
+A university with 40 buildings ¦ Ett universitet med 40 byggnader = 3
+A hall with 600 servers that mostly talk to each other ¦ En hall med 600 servrar som mest pratar med varandra = 4
+~~~
+~~~calc
+A spine-leaf has 4 spines and 12 leaves. How many cables between them? ¦ Ett spine-leaf har 4 spines och 12 leaves. Hur många kablar mellan dem? = 48 ± 0
+A switch has 48 ports at 1 Gbit/s and 2 uplinks at 10 Gbit/s. Oversubscription 48/20 = ? ¦ En switch har 48 portar på 1 Gbit/s och 2 upplänkar på 10 Gbit/s. Överbokning 48/20 = ? = 2.4 ± 0.05
+~~~
+? What is the first question in a design? ¦ Vilken är första frågan i en design?
+- Which make? ¦ Vilket märke?
++ What must work, for how many, and what does an hour's stop cost? ¦ Vad måste fungera, för hur många, och vad kostar en timmes stopp?
+- How many VLANs? ¦ Hur många VLAN?
+= The answer decides how much spare capacity is worth paying for. ¦ Svaret avgör hur mycket reserv som är värd att betala för.
+## handover-document | The document you wished you had got ¦ Dokumentet du önskar att du hade fått
+Four pages are enough for a small network: ¦ Fyra sidor räcker för ett litet nät:
+1. **The drawing**: devices, ports, cables. ¦ 1. **Ritningen**: enheter, portar, kablar.
+2. **The address plan**: VLAN, network, gateway, what it is for. ¦ 2. **Adressplanen**: VLAN, nät, gateway, vad det är till för.
+3. **The rules**: who may reach whom, and why. ¦ 3. **Reglerna**: vem får nå vem, och varför.
+4. **In an emergency**: where the copies are, who to phone, the operator's customer number, in which safe the passwords lie. ¦ 4. **I nödläge**: var kopiorna finns, vem man ringer, operatörens kundnummer, i vilket valv lösenorden ligger.
+~~~do Write it for one of your projects ¦ Skriv det för ett av dina projekt
+- Choose the school, the branch office or the clinic, and write the four pages ¦ Välj skolan, filialkontoret eller kliniken, och skriv de fyra sidorna
+- Give them to somebody who does not know the network. Which question do they ask first? Add the answer ¦ Ge dem till någon som inte känner nätet. Vilken fråga ställer de först? Lägg till svaret
+- Take away everything that is not true any more ¦ Ta bort allt som inte längre stämmer
+~~~
+? Where should the document NOT be the only copy? ¦ Var ska dokumentet INTE ha sin enda kopia?
++ On a server that can only be reached when the network works ¦ På en server som bara går att nå när nätet fungerar
+- On paper in the cabinet ¦ På papper i skåpet
+- With two colleagues ¦ Hos två kollegor
+= You need it exactly when the network is down. ¦ Du behöver det precis när nätet ligger nere.
+## the-next-step | A lab of your own, and the way on ¦ Ett eget labb, och vägen vidare
+The simulator here is good for practice, but it is a simplification. The next step is real equipment or a complete simulation: ¦ Simulatorn här är bra för övning, men den är en förenkling. Nästa steg är riktig utrustning eller en fullständig simulering:
+- Two used switches and a router cost little second-hand. Real cables teach things that no program does. ¦ - Två begagnade switchar och en router kostar lite i andra hand. Riktiga kablar lär ut saker som inget program gör.
+- Emulators such as GNS3 or EVE-NG run real systems on your computer. Follow the licence terms for the software you put in them. ¦ - Emulatorer som GNS3 eller EVE-NG kör riktiga system på din dator. Följ licensvillkoren för programvaran du lägger i dem.
+- Rebuild the projects in this course there, without looking at your own answers. ¦ - Bygg om projekten i den här kursen där, utan att titta på dina egna svar.
+### About certification ¦ Om certifiering
+The subjects here follow what is usually asked of a network technician at associate level. If you want an official certification you book and pay for that exam with the company behind it. This course has no connection with them, has none of their questions, and our course certificate is not one of theirs. Read their own list of topics before you book: it changes. ¦ Ämnena här följer det som brukar krävas av en nätverkstekniker på associate-nivå. Vill du ha en officiell certifiering bokar och betalar du det provet hos företaget bakom den. Den här kursen har ingen koppling till dem, innehåller inga av deras frågor, och vårt kursintyg är inte ett av deras. Läs deras egen ämneslista innan du bokar: den ändras.
+~~~do Your plan ¦ Din plan
+- Write down the three lessons where you had to look at the answer. Do them again this week ¦ Skriv upp de tre lektioner där du behövde titta på svaret. Gör dem igen den här veckan
+- Describe one of the projects in five lines for your CV: the need, what you built, how you tested ¦ Beskriv ett av projekten på fem rader till ditt cv: behovet, vad du byggde, hur du testade
+- Explain subnets to somebody who has never heard of them. If they understand, you do too ¦ Förklara subnät för någon som aldrig har hört talas om det. Förstår de, så gör du det också
+~~~
+? What impresses an employer most? ¦ Vad imponerar mest på en arbetsgivare?
+- A long list of abbreviations ¦ En lång lista med förkortningar
++ That you can tell how you found a fault, step by step ¦ Att du kan berätta hur du hittade ett fel, steg för steg
+- A new laptop ¦ En ny bärbar dator
+= Save your notes from the tickets. They are your best stories. ¦ Spara dina anteckningar från ärendena. De är dina bästa berättelser.

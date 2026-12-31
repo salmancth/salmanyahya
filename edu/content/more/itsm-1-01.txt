@@ -1,0 +1,92 @@
++++ People at the other end ¦ Människor i andra änden
+## the-angry-caller | The caller who shouts ¦ Den som skriker | 15
+Nobody shouts because of a printer. They shout because they will miss something: a train, a customer, their child's pick-up time. Find that, and the volume goes down. ¦ Ingen skriker på grund av en skrivare. De skriker för att de kommer att missa något: ett tåg, en kund, hämtningen på förskolan. Hitta det, så sjunker volymen.
+~~~shift Four minutes on the phone ¦ Fyra minuter i telefon
+@16:20
+? "THIS IS THE THIRD TIME THIS WEEK! What are you actually DOING?" ¦ "DET HÄR ÄR TREDJE GÅNGEN DEN HÄR VECKAN! Vad GÖR ni egentligen?"
+- "Please calm down" ¦ "Var snäll och lugna dig"
+= Nobody has ever become calm from that. ¦ Ingen har någonsin blivit lugn av det.
++ "Three times is not good enough. What do you need to have finished today?" ¦ "Tre gånger är inte bra nog. Vad behöver du få klart i dag?"
+= "... The contract. The customer is leaving at five." Now you have a goal. ¦ "... Avtalet. Kunden går klockan fem." Nu har du ett mål.
+- "It is not my fault" ¦ "Det är inte mitt fel"
+= True, and nobody asked. ¦ Sant, och ingen frågade.
+? The printer on floor 3 is dead again. It is 16:22. ¦ Skrivaren på plan 3 är död igen. Klockan är 16:22.
+- Begin troubleshooting it ¦ Börjar felsöka den
+= 16:55. It works. The customer has just got into the lift. ¦ 16:55. Den fungerar. Kunden har just klivit in i hissen.
++ Send the contract to the printer on floor 2 and stay on the line until it is out ¦ Skickar avtalet till skrivaren på plan 2 och stannar i luren tills det har kommit ut
+= 16:25. "It's here." The voice is a different one. ¦ 16:25. "Den är här." Rösten är en annan.
+- Create a ticket, you will hear from us ¦ Skapar ett ärende, vi hör av oss
+= They hear from the customer first. ¦ Kunden hör av sig först.
+? "But it was the third time!" ¦ "Men det var tredje gången!"
+- "It will not happen again" ¦ "Det ska inte hända igen"
+= You cannot know that. On Thursday you are proved wrong. ¦ Det kan du inte veta. På torsdag visar det sig.
++ "I am linking the three together and asking for the cause. You will hear from me on Thursday before lunch" ¦ "Jag kopplar ihop de tre och begär att vi letar orsaken. Du hör av mig på torsdag före lunch"
+= A promise about you, not about the printer. ¦ Ett löfte om dig, inte om skrivaren.
+- "Use floor 2 from now on" ¦ "Använd plan 2 från och med nu"
+= 25 people from floor 3 now stand on floor 2. ¦ 25 personer från plan 3 står nu på plan 2.
+? Thursday 11:30. You do not know the cause yet. ¦ Torsdag 11:30. Ni vet inte orsaken än.
+- Wait until you do ¦ Väntar tills ni gör det
+= At 14:00 they call, and it is louder than last time. ¦ Klockan 14 ringer det, och det är högre än förra gången.
+- Hope that they have forgotten ¦ Hoppas att det är glömt
+= They have not. ¦ Det är det inte.
++ Call: "We do not know yet. A new printer stands there meanwhile. Next news on Monday" ¦ Ringer: "Vi vet inte än. En annan skrivare står där så länge. Nästa besked på måndag"
+= "Thank you for calling." You have a friend on floor 3. ¦ "Tack för att du ringde." Du har en vän på plan 3.
+~~~
+? The person begins to threaten you. What applies? ¦ Personen börjar hota dig. Vad gäller?
+- The customer is always right ¦ Kunden har alltid rätt
++ You may end the call, write down what was said and tell your manager ¦ Du får avsluta samtalet, skriva upp vad som sades och berätta för din chef
+- You threaten back ¦ Du hotar tillbaka
+= Anger you can meet. Threats are a matter for the work environment, and never yours alone. ¦ Ilska går att möta. Hot är en arbetsmiljöfråga, och aldrig bara din.
+## help-from-afar | Help on somebody else's screen ¦ Hjälp på någon annans skärm | 12
+When you take over a screen you are a guest in somebody's desk drawer. Three rules: **ask first, say what you are doing, let go when you are finished**. ¦ När du tar över en skärm är du gäst i någons skrivbordslåda. Tre regler: **fråga först, säg vad du gör, släpp när du är klar**.
+~~~order A remote session ¦ En fjärrsession
+Ask the user to close what you should not see ¦ Be användaren stänga det du inte ska se
+Ask for permission, and wait for the yes ¦ Be om lov, och vänta på ett ja
+Say aloud what you are doing, click by click ¦ Säg högt vad du gör, klick för klick
+Let the user do it once themselves ¦ Låt användaren göra det en gång själv
+End the session, and say that it is ended ¦ Avsluta sessionen, och säg att den är avslutad
+Write in the ticket what you changed ¦ Skriv i ärendet vad du ändrade
+~~~
+~~~sort Say | Do not say ¦ Säg | Säg inte
+"Many people get stuck just there" ¦ "Många fastnar precis där" = 1
+"But that is obvious" ¦ "Men det är ju självklart" = 2
+"What do you see on the screen now?" ¦ "Vad ser du på skärmen nu?" = 1
+"Just click OK" (without having asked what it says) ¦ "Klicka bara OK" (utan att ha frågat vad det står) = 2
+~~~
+? You happen to see an open e-mail about the user's illness. What do you do? ¦ Du råkar se ett öppet mejl om användarens sjukdom. Vad gör du?
+- Ask how they are feeling ¦ Frågar hur personen mår
++ Ask them to close the window, and say nothing about it to anybody ¦ Ber personen stänga fönstret, och säger inget om det till någon
+- Write it in the ticket ¦ Skriver det i ärendet
+= What you see by accident you did not see. ¦ Det du ser av en olyckshändelse har du inte sett.
+? Somebody who says they are from "Windows support" calls the user and wants to take over the screen. What should the user know? ¦ Någon som säger sig vara från "Windows support" ringer användaren och vill ta över skärmen. Vad ska användaren veta?
++ That the desk never asks for it in a call the user did not expect: hang up and call us ¦ Att desken aldrig ber om det i ett samtal som användaren inte väntade sig: lägg på och ring oss
+- That it is free of charge ¦ Att det är gratis
+- That they must be quick ¦ Att det är bråttom
+= Say it in every introduction, before it happens. ¦ Säg det i varje introduktion, innan det händer.
+## strange-email | "Is this e-mail real?" ¦ "Är det här mejlet äkta?" | 15
+A user who asks is a sensor that no program can replace. Whatever the answer, begin with: **thank you for asking**. ¦ En användare som frågar är en sensor som inget program kan ersätta. Vad svaret än blir, börja med: **tack för att du frågade**.
+~~~sort Look closer | Says nothing by itself ¦ Titta närmare | Säger inget i sig
+The address behind the link is not the one that is shown ¦ Adressen bakom länken är inte den som visas = 1
+It is in a hurry and must be kept secret ¦ Det är bråttom och ska hållas hemligt = 1
+It has a logo ¦ Det har en logga = 2
+The language is perfect ¦ Språket är perfekt = 2
+The supplier has a new bank account ¦ Leverantören har ett nytt bankkonto = 1
+~~~
+~~~order The user has already clicked and typed the password ¦ Användaren har redan klickat och skrivit in lösenordet
+Say that it was right to call ¦ Säg att det var rätt att ringa
+Change the password and end all logged-in sessions ¦ Byt lösenordet och avsluta alla inloggade sessioner
+Pass it to the security team as an incident ¦ Lämna det till säkerhetsteamet som en incident
+Find out who else got the same e-mail ¦ Ta reda på vilka andra som fick samma mejl
+Warn them, with a picture ¦ Varna dem, med en bild
+Look at rules and logins in the account that nobody recognises ¦ Titta efter regler och inloggningar i kontot som ingen känner igen
+~~~
+? A manager wants to publish the names of those who clicked in a test. What do you say? ¦ En chef vill publicera namnen på dem som klickade i ett test. Vad säger du?
+- Good, then they learn ¦ Bra, då lär de sig
++ Then nobody will call the next time they click for real ¦ Då ringer ingen nästa gång de klickar på riktigt
+- Only the first names ¦ Bara förnamnen
+= The time between the click and the call is what decides how bad it gets. Shame makes it longer. ¦ Tiden mellan klicket och samtalet avgör hur illa det blir. Skam gör den längre.
+? What is the surest way to check a new bank account? ¦ Vilket är det säkraste sättet att kontrollera ett nytt bankkonto?
+- To answer the e-mail ¦ Att svara på mejlet
+- To call the number in the e-mail ¦ Att ringa numret i mejlet
++ To call the supplier on a number you had before ¦ Att ringa leverantören på ett nummer ni hade sedan tidigare
+= Everything in the e-mail may be written by the fraudster, the number too. ¦ Allt i mejlet kan vara skrivet av bedragaren, även numret.

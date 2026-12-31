@@ -3,18 +3,19 @@ English and Swedish stand on the same line with ¦ between them, or inside a lin
 Everything else is the format of content/*.md. Minutes may be left out (10). In sort exercises the group may be given by its number: thing = 2"""
 import pathlib, re
 HERE = pathlib.Path(__file__).parent
-PRE = re.compile(r'(\? |[-+=] |> |### |\d+\. |\+\+\+ |~~~\w+ |@goal |)')
+PRE = re.compile(r'(\? |=== |(?:title|short|intro|need|outcomes): |[-+=] |> |### |\d+\. |\+\+\+ |~~~\w+ |@goal |)')
 def line(l, sv, kind):
     l = re.sub(r'\{\{([^¦{}]*)¦([^{}]*?)\}\}', lambda m: m[2 if sv else 1], l)
     if ' ¦ ' not in l: return l
     tail = ''; pre = ''
-    if m := re.match(r'(## \S+ \| )(.*?)( \| \d+)?$', l): pre, l, tail = m[1], m[2], m[3] or ''
+    if m := re.match(r'((?:##|#!) \S+ \| )(.*?)( \| \d+)?$', l): pre, l, tail = m[1], m[2], m[3] or ''
     elif kind in ('sort', 'calc', 'fill') and not l.startswith('~~~') and (m := re.match(r'(.*)( = .*)$', l)): l, tail = m[1], m[2]
     elif l.startswith('@goal ') and (m := re.match(r'(.*)( :: .*)$', l)): l, tail = m[1], m[2]
     elif kind == 'st' and l.startswith('@') and (m := re.match(r'(@\S+ .*? \| )(.*)$', l)): pre, l = m[1], m[2]
     elif kind == 'st' and (m := re.match(r'(.*?// )(.*)$', l)): pre, l = m[1], m[2]
     elif kind == 'rap' and (m := re.match(r'(.*?! )(.*)$', l)): pre, l = m[1], m[2]
     elif kind in ('py', 'code') and (m := re.match(r'(.*?# )(.*)$', l)): pre, l = m[1], m[2]
+    elif kind == 'net' and l.startswith('@goal '): pass
     if not pre: pre = PRE.match(l)[1] if kind != 'code' else ''; l = l[len(pre):]
     a = l.split(' ¦ '); assert len(a) == 2, ('one ¦ per line', l); b = a[sv]
     if sv and pre and b.startswith(pre): b = b[len(pre):]

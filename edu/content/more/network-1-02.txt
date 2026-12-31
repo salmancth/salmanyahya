@@ -1,0 +1,95 @@
++++ Handicraft ¦ Hantverk
+## help-and-tab | Let the device help you ¦ Låt enheten hjälpa dig
+Nobody knows all commands by heart. Three things do most of the work: `?` shows what may come next, **Tab** completes the word, and the arrow up brings back the last command. ¦ Ingen kan alla kommandon utantill. Tre saker gör det mesta: `?` visar vad som kan komma sedan, **Tab** fyller i ordet, och pil upp hämtar senaste kommandot.
+Words may be shortened as long as they are not ambiguous: `sh ip int br` is `show ip interface brief`. ¦ Ord får förkortas så länge de är entydiga: `sh ip int br` är `show ip interface brief`.
+| The device says | It means | ¦ | Enheten säger | Det betyder |
+| `% Ambiguous command` | too short, several words fit | ¦ | `% Ambiguous command` | för kort, flera ord passar |
+| `% Incomplete command` | something is missing at the end | ¦ | `% Incomplete command` | något saknas i slutet |
+| `% Invalid input detected at '^'` | wrong exactly at the mark | ¦ | `% Invalid input detected at '^'` | fel precis vid tecknet |
+~~~net Try them on R1. Write the short forms, not the whole words. ¦ Prova på R1. Skriv kortformerna, inte hela orden.
+@router R1 0 0
+@pc PC1 1.6 0 ip=10.1.1.10/24
+@link PC1 R1 g0/0/0
+@goal Show the interfaces with at most 12 characters ¦ Visa gränssnitten med högst 12 tecken :: tried R1 ^(?=.{4,12}$)sh\w* ip? ?i
+@goal See the last commands with `show history` ¦ Se de senaste kommandona med `show history` :: seen R1 show history
+@goal Show only the lines of the running configuration that contain `interface`: `show run | include interface` ¦ Visa bara raderna i den aktiva konfigurationen som innehåller `interface`: `show run | include interface` :: tried R1 sh\S* ru\S* ?\| ?i
+@solution
+[R1]
+enable
+sh ip int br
+show run | include interface
+show history
+~~~
+? You type "conf t" and it works. But "co t" does not. Why? ¦ Du skriver "conf t" och det fungerar. Men "co t" gör det inte. Varför?
++ Several commands begin with co, for example copy and configure ¦ Flera kommandon börjar på co, till exempel copy och configure
+- It is too fast ¦ Det går för fort
+- co is forbidden ¦ co är förbjudet
+= Add letters until only one word fits. ¦ Lägg till bokstäver tills bara ett ord passar.
+## lock-the-door | Lock the switch ¦ Lås switchen
+A new switch lets in anybody with a cable. Before it leaves your desk it gets a name, a password for the privileged mode, an account of your own, a time limit and a notice. ¦ En ny switch släpper in vem som helst med en kabel. Innan den lämnar ditt skrivbord får den ett namn, ett lösenord till det privilegierade läget, ett eget konto, en tidsgräns och en skylt.
+The notice (**banner**) should say that access is only for authorised people. Never write "Welcome", and never what kind of device it is. ¦ Skylten (**banner**) ska säga att åtkomst bara är för behöriga. Skriv aldrig "Välkommen", och aldrig vad det är för slags enhet.
+~~~net Make SW1 ready to be hung up. ¦ Gör SW1 klar att hängas upp.
+@switch SW1 0 0
+@pc PC1 1.6 0 ip=10.1.1.10/24
+@link PC1 SW1 g1/0/1
+@goal The name is `SW-HALL` ¦ Namnet är `SW-HALL` :: run SW1 ^hostname SW-HALL$
+@goal There is an `enable secret` ¦ Det finns en `enable secret` :: run SW1 ^enable secret
+@goal An account of your own with `secret`, not `password` ¦ Ett eget konto med `secret`, inte `password` :: run SW1 ^username \S+ .*secret
+@goal The console asks for the account and logs out after 5 minutes (`line console 0`) ¦ Konsolen frågar efter kontot och loggar ut efter 5 minuter (`line console 0`) :: run SW1 ^line con[^!]*login local && run SW1 exec-timeout 5
+@goal A banner: `banner motd #…#` ¦ En skylt: `banner motd #…#` :: run SW1 ^banner motd
+@goal It is saved ¦ Det är sparat :: saved SW1
+@solution
+[SW1 conf]
+hostname SW-HALL
+enable secret Barr-Kotte-17
+username alva secret Mossa-Lykta-4
+banner motd #Only for authorised users#
+line console 0
+login local
+exec-timeout 5 0
+[SW1]
+copy running-config startup-config
+~~~
+? What is the difference between enable password and enable secret? ¦ Vad är skillnaden mellan enable password och enable secret?
+- secret is longer ¦ secret är längre
++ secret is stored as a hash that cannot be turned back, password can be read ¦ secret lagras som en hash som inte går att vända, password går att läsa
+- password is newer ¦ password är nyare
+= Anybody who sees a copy of the configuration can read password. ¦ Den som ser en kopia av konfigurationen kan läsa password.
+## which-cable | Which cable do you take? ¦ Vilken kabel tar du?
+| Cable | Up to | Reaches | ¦ | Kabel | Upp till | Räcker |
+| Cat 5e | 1 Gbit/s | 100 m | ¦ | Cat 5e | 1 Gbit/s | 100 m |
+| Cat 6A | 10 Gbit/s | 100 m | ¦ | Cat 6A | 10 Gbit/s | 100 m |
+| Multimode fibre OM4 | 10 Gbit/s | about 400 m | ¦ | Multimodfiber OM4 | 10 Gbit/s | ungefär 400 m |
+| Singlemode fibre | 10 Gbit/s and much more | many kilometres | ¦ | Singelmodfiber | 10 Gbit/s och mycket mer | många kilometer |
+Copper is cheap and can carry power. Fibre does not care about lightning, motors or long distances. The transceivers must be of the same kind at both ends, and fit the fibre. ¦ Koppar är billigt och kan bära ström. Fiber bryr sig inte om åska, motorer eller långa avstånd. Sändtagarna måste vara av samma sort i båda ändar och passa fibern.
+~~~sort Copper | Multimode fibre | Singlemode fibre ¦ Koppar | Multimodfiber | Singelmodfiber
+A phone on a desk that gets power through the cable ¦ En telefon på ett skrivbord som får ström genom kabeln = 1
+Between two buildings 6 km apart ¦ Mellan två byggnader med 6 km emellan = 3
+Two server rooms in the same house, 180 m, 10 Gbit/s ¦ Två serverrum i samma hus, 180 m, 10 Gbit/s = 2
+A camera 40 m away ¦ En kamera 40 m bort = 1
+~~~
+~~~calc
+A copper cable may be 100 m. 90 m is in the wall and 3 m at the desk. How much is left in the cabinet? ¦ En kopparkabel får vara 100 m. 90 m sitter i väggen och 3 m vid skrivbordet. Hur mycket är kvar i skåpet? = 7 ± 0 m
+~~~
+? A 130 m copper cable "almost works". What do you do? ¦ En kopparkabel på 130 m "fungerar nästan". Vad gör du?
+- Lower the speed and leave it ¦ Sänker hastigheten och låter den vara
++ Put a switch in between, or change to fibre ¦ Sätter en switch emellan, eller byter till fiber
+- Pull it tighter ¦ Drar den hårdare
+= Almost works is the most expensive kind of fault. ¦ Fungerar nästan är den dyraste sortens fel.
+## label-everything | The cabinet that others can read ¦ Skåpet som andra kan läsa
+In a cabinet the cables from the walls end in a **patch panel**. Short cables go from there to the switch. If both ends are labelled the same way, a move takes two minutes. Otherwise it takes an evening. ¦ I ett skåp slutar kablarna från väggarna i en **patchpanel**. Därifrån går korta kablar till switchen. Är båda ändar märkta likadant tar en flytt två minuter. Annars tar den en kväll.
+A good label can be understood without the binder: `2-14-B` = floor 2, room 14, socket B. ¦ En bra etikett går att förstå utan pärmen: `2-14-B` = våning 2, rum 14, uttag B.
+~~~fill The rule: floor-room-socket ¦ Regeln: våning-rum-uttag
+Floor 3, room 7, socket A (rooms have two digits) ¦ Våning 3, rum 7, uttag A (rum har två siffror) = 3-07-A
+What is in the middle of `1-22-C`? ¦ Vad står i mitten av `1-22-C`? = 22|room 22|rum 22
+~~~
+~~~do Draw a cabinet ¦ Rita ett skåp
+- Take a real cabinet, or your router at home, and draw every cable: from where to where ¦ Ta ett riktigt skåp, eller din router hemma, och rita varje kabel: varifrån och vart
+- Give each cable a label by a rule that you write down in one sentence ¦ Ge varje kabel en etikett enligt en regel som du skriver i en mening
+- Let somebody else find "the cable to the TV" with only your drawing ¦ Låt någon annan hitta "kabeln till tv:n" med bara din ritning
+~~~
+? Which label is best on a cable in a cabinet? ¦ Vilken etikett är bäst på en kabel i ett skåp?
+- Anna's computer ¦ Annas dator
++ 2-14-B
+- Important! ¦ Viktig!
+= Anna changes rooms. The room does not. ¦ Anna byter rum. Det gör inte rummet.

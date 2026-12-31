@@ -1,0 +1,145 @@
++++ Tickets: your first week ¦ Ärenden: din första vecka
+## ticket-printer | Ticket: the printer is dead ¦ Ärende: skrivaren är död
+"The printer in the hall has not worked since yesterday. The display is on." The power is there, then. What about the network? ¦ "Skrivaren i hallen har inte fungerat sedan i går. Skärmen lyser." Strömmen finns alltså. Men nätet?
+Start at the bottom: is the port up? `show ip interface brief` and `show interfaces status` tell you in five seconds. ¦ Börja nerifrån: är porten uppe? `show ip interface brief` och `show interfaces status` berättar på fem sekunder.
+~~~net Find out why PC1 does not reach the printer, and put it right. Write a description so that it does not happen again. ¦ Ta reda på varför PC1 inte når skrivaren, och rätta till det. Skriv en beskrivning så att det inte händer igen.
+@pc PC1 0 0 ip=192.168.4.10/24
+@switch S1 1.4 0
+@pc PRN 2.8 0 ip=192.168.4.50/24 as=printer
+@link PC1 S1 g1/0/1
+@link PRN S1 g1/0/7
+@conf S1
+interface g1/0/7
+description unused
+shutdown
+@goal You have looked at the ports ¦ Du har tittat på portarna :: seen S1 show (ip interface brief|interfaces status|interfaces)
+@goal PC1 reaches the printer ¦ PC1 når skrivaren :: ping PC1 PRN
+@goal The description of the port contains `Printer` ¦ Portens beskrivning innehåller `Printer` :: if S1 g1/0/7 description .*Printer
+@solution
+[S1]
+enable
+show interfaces status
+configure terminal
+interface g1/0/7
+no shutdown
+description Printer in the hall
+[PC1]
+ping 192.168.4.50
+~~~
+? The port was marked "unused" and had been turned off. Who did wrong? ¦ Porten var märkt "unused" och avstängd. Vem gjorde fel?
+- The one who turned it off ¦ Den som stängde av den
++ Nobody in particular: the documentation was wrong, and that is what you correct ¦ Ingen särskild: dokumentationen var fel, och det är den du rättar
+- The printer ¦ Skrivaren
+= Turning off unused ports is right. A wrong label is a trap for the next person. ¦ Att stänga oanvända portar är rätt. En felaktig etikett är en fälla för nästa person.
+## ticket-one-computer | Ticket: "only the internet is broken" ¦ Ärende: "bara internet är trasigt"
+A user reaches colleagues but nothing outside. That is a fine clue: the cable, the port and the address work. What is left is the way out. ¦ En användare når kollegor men inget utanför. Det är en fin ledtråd: kabeln, porten och adressen fungerar. Kvar är vägen ut.
+~~~net PC2 surfs, PC1 does not. Compare them with `ipconfig` and correct the one that is wrong. ¦ PC2 surfar, PC1 gör det inte. Jämför dem med `ipconfig` och rätta den som är fel.
+@pc PC1 0 0 ip=192.168.4.11/24 gw=192.168.4.254
+@pc PC2 0 1 ip=192.168.4.12/24 gw=192.168.4.1
+@switch S1 1.3 0.5
+@router R1 2.6 0.5
+@pc WEB 4 0.5 ip=192.0.2.80/24 gw=192.0.2.1 serve=80 as=server
+@link PC1 S1 g1/0/1
+@link PC2 S1 g1/0/2
+@link S1 g1/0/12 R1 g0/0/0
+@link WEB R1 g0/0/1
+@conf R1
+interface g0/0/0
+ip address 192.168.4.1 255.255.255.0
+no shutdown
+interface g0/0/1
+ip address 192.0.2.1 255.255.255.0
+no shutdown
+@goal You have compared both computers ¦ Du har jämfört båda datorerna :: seen PC1 ^ipconfig && seen PC2 ^ipconfig
+@goal PC1 opens the web page on 192.0.2.80 ¦ PC1 öppnar webbsidan på 192.0.2.80 :: tcp PC1 WEB 80
+@goal PC1 still has 192.168.4.11 ¦ PC1 har fortfarande 192.168.4.11 :: ping PC2 192.168.4.11
+@solution
+[PC1]
+ipconfig
+[PC2]
+ipconfig
+[PC1]
+netsh interface ip set address Ethernet0 static 192.168.4.11 255.255.255.0 192.168.4.1
+curl http://192.0.2.80
+~~~
+> Two similar computers, one that works and one that does not, are worth more than any theory. Look for what differs. ¦ Två lika datorer, en som fungerar och en som inte gör det, är värda mer än alla teorier. Leta efter det som skiljer.
+? Colleagues work, the internet does not, and only for one person. Where do you look? ¦ Kollegor fungerar, internet inte, och bara för en person. Var tittar du?
+- At the internet operator ¦ Hos internetoperatören
++ At the gateway and DNS in that computer ¦ På gateway och DNS i den datorn
+- At the switch ¦ På switchen
+= If it had been the operator, everybody would have phoned. ¦ Hade det varit operatören hade alla ringt.
+## ticket-half-network | Ticket: some of them work ¦ Ärende: vissa fungerar
+A wrong **mask** gives the strangest faults: some neighbours can be reached, others not. The computer believes that a neighbour is far away, or that a stranger is near. ¦ Fel **mask** ger de konstigaste felen: vissa grannar går att nå, andra inte. Datorn tror att en granne är långt borta, eller att en främling är nära.
+~~~net PC1 reaches PC2 (.20) but not PC3 (.200). All three should be in 10.2.2.0/24. ¦ PC1 når PC2 (.20) men inte PC3 (.200). Alla tre ska ligga i 10.2.2.0/24.
+@pc PC1 0 0.5 ip=10.2.2.10/25
+@switch S1 1.4 0.5
+@pc PC2 2.8 0 ip=10.2.2.20/24
+@pc PC3 2.8 1 ip=10.2.2.200/24
+@link PC1 S1 g1/0/1
+@link PC2 S1 g1/0/2
+@link PC3 S1 g1/0/3
+@goal See the mask on PC1 ¦ Se masken på PC1 :: seen PC1 ^ipconfig
+@goal PC1 reaches both ¦ PC1 når båda :: ping PC1 PC2 && ping PC1 PC3
+@goal PC1 is in 10.2.2.0/24 ¦ PC1 ligger i 10.2.2.0/24 :: addr PC1 10.2.2.0/24
+@solution
+[PC1]
+ipconfig
+netsh interface ip set address Ethernet0 static 10.2.2.10 255.255.255.0
+ping 10.2.2.200
+~~~
+~~~fill 10.2.2.10 with the mask 255.255.255.128 ¦ 10.2.2.10 med masken 255.255.255.128
+Its last neighbour (the highest address a device may have) ¦ Dess sista granne (den högsta adress en enhet får ha) = 10.2.2.126
+Its broadcast address ¦ Dess broadcastadress = 10.2.2.127
+~~~
+? PC3 (/24) sends a ping to PC1 (/25). What happens? ¦ PC3 (/24) skickar en ping till PC1 (/25). Vad händer?
+- Nothing leaves PC3 ¦ Inget lämnar PC3
++ The question arrives, but the answer does not find its way back ¦ Frågan kommer fram, men svaret hittar inte tillbaka
+- It works ¦ Det fungerar
+= For PC1, .200 is in another network, and it has no gateway to ask. ¦ För PC1 ligger .200 i ett annat nät, och den har ingen gateway att fråga.
+## ticket-two-routers | Ticket: how far do you get? ¦ Ärende: hur långt kommer du?
+Ping step by step, from near to far: yourself, a neighbour, the gateway, the next router, the goal. The first one that does not answer shows where the fault is, or the one just before it. ¦ Pinga steg för steg, från nära till långt bort: dig själv, en granne, gatewayen, nästa router, målet. Den första som inte svarar visar var felet är, eller den strax före.
+~~~net PC1 does not reach SRV. Use `tracert`, find the device that stops everything, and put it right. ¦ PC1 når inte SRV. Använd `tracert`, hitta enheten som stoppar allt, och rätta till det.
+@pc PC1 0 0 ip=10.1.1.10/24 gw=10.1.1.1
+@router R1 1.3 0
+@router R2 2.6 0
+@pc SRV 3.9 0 ip=10.3.3.10/24 gw=10.3.3.1 as=server
+@link PC1 R1 g0/0/0
+@link R1 g0/0/1 R2 g0/0/0
+@link SRV R2 g0/0/1
+@conf R1
+interface g0/0/0
+ip address 10.1.1.1 255.255.255.0
+no shutdown
+interface g0/0/1
+ip address 10.2.2.1 255.255.255.0
+no shutdown
+exit
+ip route 10.3.3.0 255.255.255.0 10.2.2.2
+@conf R2
+interface g0/0/0
+ip address 10.2.2.2 255.255.255.0
+no shutdown
+interface g0/0/1
+ip address 10.3.3.1 255.255.255.0
+shutdown
+exit
+ip route 10.1.1.0 255.255.255.0 10.2.2.1
+@goal You have followed the way with tracert ¦ Du har följt vägen med tracert :: seen PC1 ^tracert
+@goal PC1 reaches SRV ¦ PC1 når SRV :: ping PC1 SRV
+@solution
+[PC1]
+tracert 10.3.3.10
+[R2]
+enable
+show ip interface brief
+configure terminal
+interface g0/0/1
+no shutdown
+[PC1]
+ping 10.3.3.10
+~~~
+? tracert shows 10.1.1.1, then 10.2.2.2 and then only stars. Where do you log in first? ¦ tracert visar 10.1.1.1, sedan 10.2.2.2 och sedan bara stjärnor. Var loggar du in först?
+- 10.1.1.1
++ 10.2.2.2
+- The computer ¦ Datorn
+= It was the last one that got the packet. ¦ Den var den sista som fick paketet.

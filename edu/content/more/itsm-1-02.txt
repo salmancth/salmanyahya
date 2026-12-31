@@ -1,0 +1,99 @@
++++ The daily queue ¦ Den dagliga kön
+## twenty-tickets | Twenty tickets before coffee ¦ Tjugo ärenden före kaffet | 18
+In the morning the queue is a heap. Go through it in **three rounds**: first look for fire (30 seconds each), then join what belongs together, then begin to solve. ¦ På morgonen är kön en hög. Gå igenom den i **tre varv**: leta först efter eld (30 sekunder var), koppla sedan ihop det som hör ihop, börja sedan lösa.
+~~~sort Fire: now | Belongs with another | Can wait its turn ¦ Eld: nu | Hör ihop med ett annat | Kan vänta på sin tur
+"No calls are coming in to the emergency line" ¦ "Inga samtal kommer fram till journumret" = 1
+"Cannot open the K drive" (the fourth, from floor 2) ¦ "Kan inte öppna K:" (det fjärde, från plan 2) = 2
+"Would like a larger screen" ¦ "Skulle vilja ha en större skärm" = 3
+"K: gone, same thing for Ali" ¦ "K: borta, samma sak för Ali" = 2
+"The door to the medicine store does not lock" ¦ "Dörren till läkemedelsförrådet låser inte" = 1
+~~~
+~~~py Find the ones that belong together. `groups(tickets)`: a dictionary with the word and the numbers, for the words in WORDS that are in at least three tickets. ¦ Hitta dem som hör ihop. `groups(tickets)`: en ordbok med ordet och numren, för de ord i WORDS som finns i minst tre ärenden.
+WORDS = ["k:", "printer", "password"]
+TICKETS = {101: "Cannot open K: today", 102: "Printer jam", 103: "k: is gone",
+           104: "Forgot my password", 105: "Where is K: ?", 106: "Printer on 2 is slow"}
+
+def groups(tickets):
+    return {}
+
+print(groups(TICKETS))
+--- check
+EQ('groups(TICKETS)', {'k:': [101, 103, 105]})
+EQ('groups({1: "PRINTER", 2: "printer", 3: "a Printer"})', {'printer': [1, 2, 3]})
+EQ('groups({})', {})
+--- solution
+WORDS = ["k:", "printer", "password"]
+TICKETS = {101: "Cannot open K: today", 102: "Printer jam", 103: "k: is gone",
+           104: "Forgot my password", 105: "Where is K: ?", 106: "Printer on 2 is slow"}
+
+def groups(tickets):
+    out = {}
+    for w in WORDS:
+        hits = [n for n, text in tickets.items() if w in text.lower()]
+        if len(hits) >= 3:
+            out[w] = hits
+    return out
+
+print(groups(TICKETS))
+~~~
+> The Python task is a bonus. If you have not taken the Python course, look at the solution and see that you understand the idea. ¦ Pythonuppgiften är en bonus. Har du inte läst Pythonkursen, titta på lösningen och se att du förstår tanken.
+? Five tickets about K: Do you solve them one by one? ¦ Fem ärenden om K: Löser du dem ett i taget?
+- Yes, in order ¦ Ja, i tur och ordning
++ No: one main ticket, the four are linked, one message to all ¦ Nej: ett huvudärende, de fyra kopplas, ett besked till alla
+- No, delete four ¦ Nej, ta bort fyra
+= You solve one thing once, and five people get an answer. ¦ Du löser en sak en gång, och fem får svar.
+? Why not begin to solve in the first round? ¦ Varför inte börja lösa i första varvet?
++ The emergency line may be number 19 in the list ¦ Journumret kan vara nummer 19 i listan
+- It is more fun later ¦ Det är roligare senare
+- The system does not allow it ¦ Systemet tillåter det inte
+= Ten minutes of looking is the cheapest insurance of the day. ¦ Tio minuters tittande är dagens billigaste försäkring.
+## first-day | A colleague's first day ¦ En kollegas första dag | 15
+The first day is the only time everybody sees how well IT, personnel and the manager work together. A computer that is not ready says: "We did not know that you were coming." ¦ Första dagen är enda gången alla ser hur väl IT, personalavdelning och chef samarbetar. En dator som inte är klar säger: "Vi visste inte att du skulle komma."
+~~~order Count backwards from the first day ¦ Räkna baklänges från första dagen
+10 days before: the manager orders by role, not item by item ¦ 10 dagar före: chefen beställer efter roll, inte sak för sak
+7 days before: the computer is taken from the shelf and set up ¦ 7 dagar före: datorn tas från hyllan och ställs in
+3 days before: the account is created, access by role ¦ 3 dagar före: kontot skapas, behörighet efter roll
+1 day before: somebody logs in with a test and checks that everything opens ¦ 1 dag före: någon testar inloggningen och ser att allt öppnas
+The first day: 30 minutes together, and the most important phone number ¦ Första dagen: 30 minuter tillsammans, och det viktigaste telefonnumret
+After 2 weeks: "What did you miss?" ¦ Efter 2 veckor: "Vad saknade du?"
+~~~
+~~~do Your list ¦ Din lista
+- Write down everything that you needed on your first day in a job, at school or in a club ¦ Skriv upp allt du behövde din första dag på ett jobb, i skolan eller i en förening
+- Mark what you had to ask for yourself ¦ Markera det du själv fick be om
+- Who should have known it, and when? ¦ Vem borde ha vetat det, och när?
+~~~
+? The manager orders the day before. Every time. What do you do? ¦ Chefen beställer dagen före. Varje gång. Vad gör du?
+- Work evenings ¦ Jobbar kväll
+- Say no ¦ Säger nej
++ Ask personnel to start the order when the contract is signed ¦ Ber personalavdelningen starta beställningen när anställningsavtalet skrivs under
+= The contract is signed weeks before. Use what already happens instead of reminding people. ¦ Avtalet skrivs veckor före. Använd det som redan händer i stället för att påminna folk.
+? What says most about how good the first day was? ¦ Vad säger mest om hur bra första dagen var?
+- That all boxes in the list are ticked ¦ Att alla rutor i listan är ikryssade
++ The answer after two weeks ¦ Svaret efter två veckor
+- The price of the computer ¦ Datorns pris
+= The list shows what you did. The new colleague knows what it was like. ¦ Listan visar vad ni gjorde. Den nya kollegan vet hur det var.
+## hand-over | Three minutes at the change of shift ¦ Tre minuter vid skiftbytet | 12
+Accidents and outages like the change of shift: one has gone, the other has not yet understood. A good handover has a fixed order, and **the receiver repeats**. ¦ Olyckor och avbrott gillar skiftbytet: den ena har gått, den andra har inte förstått än. En bra överlämning har fast ordning, och **mottagaren upprepar**.
+~~~order The fixed order ¦ Den fasta ordningen
+What is burning now? ¦ Vad brinner nu?
+What have we promised, to whom, and when? ¦ Vad har vi lovat, till vem, och när?
+What is going to happen during your shift (changes, deliveries)? ¦ Vad ska hända under ditt pass (ändringar, leveranser)?
+What is strange without being broken? ¦ Vad är konstigt utan att vara trasigt?
+The receiver repeats the most important things ¦ Mottagaren upprepar det viktigaste
+~~~
+~~~sort Say it aloud | It is enough in writing ¦ Säg det högt | Räcker skriftligt
+"Promised the head of the hospital kitchen news at 18:00" ¦ "Lovat kökschefen på sjukhuset besked 18:00" = 1
+14 ordinary tickets in the queue ¦ 14 vanliga ärenden i kön = 2
+"The backup server sounds different tonight" ¦ "Backupservern låter annorlunda i kväll" = 1
+Which computers were delivered today ¦ Vilka datorer som levererades i dag = 2
+~~~
+? "Everything is in the system, read it." What is missing? ¦ "Allt finns i systemet, läs där." Vad saknas?
+- Nothing ¦ Inget
++ What is most important, and what you only have a feeling about ¦ Vad som är viktigast, och det du bara har en känsla av
+- The password ¦ Lösenordet
+= The system knows everything and points at nothing. ¦ Systemet vet allt och pekar inte på något.
+? Why should the receiver repeat? ¦ Varför ska mottagaren upprepa?
+- Politeness ¦ Artighet
++ Then you hear what they understood, not what you said ¦ Då hör du vad som uppfattades, inte vad du sa
+- To fill three minutes ¦ För att fylla tre minuter
+= "18:00 or 08:00?" is best discovered while both are still in the room. ¦ "18:00 eller 08:00?" upptäcks bäst medan båda är kvar i rummet.

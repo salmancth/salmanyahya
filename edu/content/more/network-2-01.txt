@@ -1,0 +1,180 @@
++++ Tickets: inside the building ¦ Ärenden: inne i huset
+## ticket-moved-desk | Ticket: I moved my desk ¦ Ärende: jag flyttade skrivbordet
+"I took my computer to the new room. Now I cannot reach the accounts." The computer gets light, and an address. But which one? ¦ "Jag tog med datorn till det nya rummet. Nu når jag inte ekonomin." Datorn får ljus, och en adress. Men vilken?
+~~~net EVA belongs in VLAN 20 (ECONOMY). Look at the address, find the port and correct it. ¦ EVA hör hemma i VLAN 20 (ECONOMY). Titta på adressen, hitta porten och rätta den.
+@pc EVA 0 0 dhcp
+@pc ACC 0 1 ip=10.5.20.10/24 gw=10.5.20.1 as=server
+@switch S1 1.6 0.5
+@router R1 3.2 0.5
+@link EVA S1 g1/0/6
+@link ACC S1 g1/0/2
+@link S1 g1/0/12 R1 g0/0/0
+@conf S1
+vlan 20
+name ECONOMY
+vlan 50
+name VISITORS
+interface g1/0/2
+switchport mode access
+switchport access vlan 20
+interface g1/0/6
+switchport mode access
+switchport access vlan 50
+interface g1/0/12
+switchport mode trunk
+@conf R1
+interface g0/0/0
+no shutdown
+interface g0/0/0.20
+encapsulation dot1q 20
+ip address 10.5.20.1 255.255.255.0
+interface g0/0/0.50
+encapsulation dot1q 50
+ip address 10.5.50.1 255.255.255.0
+ip access-group NO-INSIDE in
+exit
+ip access-list extended NO-INSIDE
+permit udp any any eq 67
+deny ip any 10.5.20.0 0.0.0.255
+permit ip any any
+ip dhcp pool ECONOMY
+network 10.5.20.0 255.255.255.0
+default-router 10.5.20.1
+ip dhcp excluded-address 10.5.20.1 10.5.20.20
+ip dhcp pool VISITORS
+network 10.5.50.0 255.255.255.0
+default-router 10.5.50.1
+@goal See which network EVA has landed in ¦ Se vilket nät EVA har hamnat i :: seen EVA ^ipconfig
+@goal EVA's port is in the right VLAN ¦ EVA:s port är i rätt VLAN :: if S1 g1/0/6 access vlan 20
+@goal EVA has a new address in 10.5.20.0/24 and reaches ACC ¦ EVA har en ny adress i 10.5.20.0/24 och når ACC :: addr EVA 10.5.20.0/24 && ping EVA ACC
+@solution
+[EVA]
+ipconfig
+[S1]
+enable
+show vlan brief
+configure terminal
+interface g1/0/6
+switchport access vlan 20
+[EVA]
+ipconfig /renew
+ping 10.5.20.10
+~~~
+? The address tells you a lot. EVA has 10.5.50.2. What do you know before you look at the switch? ¦ Adressen berättar mycket. EVA har 10.5.50.2. Vad vet du innan du tittar på switchen?
++ The cable works, DHCP works, and the port is in VLAN 50 ¦ Kabeln fungerar, DHCP fungerar, och porten är i VLAN 50
+- The cable is broken ¦ Kabeln är av
+- DHCP is down ¦ DHCP ligger nere
+= That is what a tidy address plan gives you. ¦ Det är vad en ordnad adressplan ger dig.
+## ticket-new-vlan | Ticket: the new VLAN on floor 2 ¦ Ärende: det nya VLAN:et på våning 2
+A colleague has added VLAN 40 for the sensors. It works on floor 1, not on floor 2. "I did the same thing in both switches!" ¦ En kollega har lagt till VLAN 40 för givarna. Det fungerar på våning 1, inte på våning 2. "Jag gjorde samma sak i båda switcharna!"
+~~~net Find what is missing between SENS1 and SENS2. VLAN 10 must work all the time. ¦ Hitta det som saknas mellan SENS1 och SENS2. VLAN 10 måste fungera hela tiden.
+@pc SENS1 0 0 ip=10.1.40.11/24
+@pc PC1 0 1 ip=10.1.10.11/24
+@switch S1 1.3 0.5
+@switch S2 2.7 0.5
+@pc SENS2 4 0 ip=10.1.40.12/24
+@pc PC2 4 1 ip=10.1.10.12/24
+@link SENS1 S1 g1/0/4
+@link PC1 S1 g1/0/1
+@link S1 g1/0/12 S2 g1/0/12
+@link SENS2 S2 g1/0/4
+@link PC2 S2 g1/0/1
+@conf S1
+vlan 10,40
+interface g1/0/1
+switchport mode access
+switchport access vlan 10
+interface g1/0/4
+switchport mode access
+switchport access vlan 40
+interface g1/0/12
+switchport mode trunk
+switchport trunk allowed vlan 10,40
+@conf S2
+vlan 10,40
+interface g1/0/1
+switchport mode access
+switchport access vlan 10
+interface g1/0/4
+switchport mode access
+switchport access vlan 40
+interface g1/0/12
+switchport mode trunk
+switchport trunk allowed vlan 10
+@goal You have looked at the trunks ¦ Du har tittat på trunkarna :: seen S1 show interfaces trunk || seen S2 show interfaces trunk
+@goal SENS1 reaches SENS2 ¦ SENS1 når SENS2 :: ping SENS1 SENS2
+@goal PC1 reaches PC2 ¦ PC1 når PC2 :: ping PC1 PC2
+@goal The trunk still only carries what is needed ¦ Trunken bär fortfarande bara det som behövs :: if S2 g1/0/12 allowed vlan 10,40$ && if S1 g1/0/12 allowed vlan 10,40$
+@solution
+[S2]
+enable
+show interfaces trunk
+configure terminal
+interface g1/0/12
+switchport trunk allowed vlan add 40
+[SENS1]
+ping 10.1.40.12
+~~~
+? Your colleague types "switchport trunk allowed vlan 40" on S2. What happens? ¦ Din kollega skriver "switchport trunk allowed vlan 40" på S2. Vad händer?
+- Both VLANs work ¦ Båda VLAN:en fungerar
++ The sensors come to life and all computers on floor 2 die ¦ Givarna vaknar till liv och alla datorer på våning 2 dör
+- Nothing ¦ Ingenting
+= The word add was missing. ¦ Ordet add saknades.
+## ticket-svi | Ticket: the switch that cannot be reached ¦ Ärende: switchen som inte går att nå
+To log in to a switch from afar it needs an address of its own, on a VLAN interface, and a gateway: `ip default-gateway` in a switch that does not route. ¦ För att logga in i en switch på distans behöver den en egen adress, på ett VLAN-interface, och en gateway: `ip default-gateway` i en switch som inte routar.
+~~~net ADMIN should reach S1 on 10.1.99.2. S1 has got an address but does not answer. ¦ ADMIN ska nå S1 på 10.1.99.2. S1 har fått en adress men svarar inte.
+@pc ADMIN 0 0 ip=10.1.10.10/24 gw=10.1.10.1
+@router R1 1.5 0
+@switch S1 3 0
+@link ADMIN R1 g0/0/0
+@link R1 g0/0/1 S1 g1/0/12
+@conf R1
+interface g0/0/0
+ip address 10.1.10.1 255.255.255.0
+no shutdown
+interface g0/0/1
+ip address 10.1.99.1 255.255.255.0
+no shutdown
+@conf S1
+vlan 99
+name MGMT
+interface vlan 99
+ip address 10.1.99.2 255.255.255.0
+no shutdown
+@goal Interface Vlan99 is up ¦ Interface Vlan99 är uppe :: up S1 vlan99
+@goal S1 reaches its gateway 10.1.99.1 ¦ S1 når sin gateway 10.1.99.1 :: ping S1 10.1.99.1
+@goal ADMIN reaches 10.1.99.2 ¦ ADMIN når 10.1.99.2 :: ping ADMIN 10.1.99.2
+@solution
+[S1]
+enable
+show ip interface brief
+configure terminal
+interface g1/0/12
+switchport mode access
+switchport access vlan 99
+exit
+ip default-gateway 10.1.99.1
+[ADMIN]
+ping 10.1.99.2
+~~~
+? S1 answers computers in 10.1.99.0/24, but nobody else. What is missing? ¦ S1 svarar datorer i 10.1.99.0/24, men ingen annan. Vad saknas?
+- An SVI
++ ip default-gateway
+- A trunk ¦ En trunk
+= It gets the question but does not know where the answer should go. ¦ Den får frågan men vet inte vart svaret ska.
+## ticket-loop | Ticket: the whole school stopped ¦ Ärende: hela skolan stannade
+At 10:14 everything stops. All lamps on all switches blink in time. It is a **broadcast storm**: a ring that spanning tree could not break, often behind a small switch of somebody's own that does not speak spanning tree. ¦ 10:14 stannar allt. Alla lampor på alla switchar blinkar i takt. Det är en **broadcaststorm**: en ring som spanning tree inte kunde bryta, ofta bakom en liten egen switch som inte talar spanning tree.
+~~~order What do you do, in what order? ¦ Vad gör du, i vilken ordning?
+Look at which port has the most traffic ¦ Titta på vilken port som har mest trafik
+Pull out that cable, and see if the network calms down ¦ Dra ur den kabeln, och se om nätet lugnar sig
+Follow the cable to the room ¦ Följ kabeln till rummet
+Take away the ring ¦ Ta bort ringen
+Put the cable back and watch for five minutes ¦ Sätt tillbaka kabeln och titta i fem minuter
+Turn on BPDU guard and storm control on all users' ports ¦ Slå på BPDU guard och storm control på alla användarportar
+Write down what happened ¦ Skriv upp vad som hände
+~~~
+? Why do you not begin by reading the log on the switch? ¦ Varför börjar du inte med att läsa loggen i switchen?
+- The log is always empty ¦ Loggen är alltid tom
++ During a storm you often cannot log in from afar: the cable in the hand is quicker ¦ Under en storm går det ofta inte att logga in på distans: kabeln i handen är snabbare
+- Logs are only for routers ¦ Loggar finns bara i routrar
+= First stop the bleeding, then look for the cause. ¦ Stoppa blödningen först, leta orsak sedan.

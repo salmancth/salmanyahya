@@ -1,0 +1,71 @@
++++ Last for a long time ¦ Hålla länge
+## on-call | Being on call without breaking ¦ Att ha jour utan att gå sönder | 18
+The person woken three times a night makes worse decisions at three than at one. Tiredness is an operational risk, not a private matter. ¦ Den som väcks tre gånger på en natt fattar sämre beslut klockan tre än klockan ett. Trötthet är en driftrisk, inte en privatsak.
+~~~calc
+Five people share on-call, one week each. How many weeks a year (52) does each have? (one decimal) ¦ Fem personer delar på jouren, en vecka var. Hur många veckor om året (52) får var och en? (en decimal) = 10.4 ± 0
+31 calls last month. 22 were the same alarm that solved itself. How many real ones are left? ¦ 31 larm förra månaden. 22 var samma larm som löste sig självt. Hur många riktiga är kvar? = 9 ± 0
+How many per cent of the wake-ups disappear if that alarm is put right? (whole number) ¦ Hur många procent av väckningarna försvinner om det larmet rättas? (heltal) = 71 ± 0.5 %
+~~~
+~~~sort Fair on-call | Unfair on-call ¦ Schysst jour | Oschysst jour
+A second person to call when it gets too much ¦ En andra person att ringa när det blir för mycket = 1
+Late start after a broken night ¦ Sen start efter en störd natt = 1
+"You know the system best, so you always do it" ¦ "Du kan systemet bäst, så du tar det alltid" = 2
+Every night-time alarm is discussed on Monday ¦ Varje nattlarm tas upp på måndagen = 1
+Developers never hear about what wakes the operators ¦ Utvecklarna får aldrig höra vad som väcker driften = 2
+~~~
+? Who should put the noisy alarm right? ¦ Vem ska rätta det bullriga larmet?
+- The one on call, at night ¦ Den som har jour, på natten
++ The team that owns the service, in the daytime, with priority ¦ Teamet som äger tjänsten, på dagen, med prioritet
+- Nobody, you get used to it ¦ Ingen, man vänjer sig
+= Let those who build it be on call a week now and then. It improves things surprisingly quickly. ¦ Låt dem som bygger ha jour en vecka då och då. Det förbättrar saker förvånansvärt snabbt.
+? What applies to rest and pay for on-call? ¦ Vad gäller för vila och ersättning vid jour?
+- What the manager thinks is reasonable ¦ Det chefen tycker är rimligt
++ Laws and agreements: check them before you make the schedule ¦ Lagar och avtal: kontrollera dem innan ni gör schemat
+- Nothing ¦ Inget
+= Rules on daily rest exist to protect people. They also protect your service. ¦ Regler om dygnsvila finns för att skydda människor. De skyddar er tjänst också.
+## green-services | The computer that is not bought ¦ Datorn som inte köps | 15
+For a laptop, much of the effect on the climate comes from **making** it, not from using it. So the greenest computer is often the one you already have. ¦ För en bärbar dator kommer en stor del av klimatpåverkan från att **tillverka** den, inte från att använda den. Därför är den grönaste datorn ofta den ni redan har.
+~~~calc Made-up but reasonable figures ¦ Påhittade men rimliga siffror
+Making a computer gives 250 kg CO₂e. 400 computers are replaced every 4 years. How many kg per year from new computers? ¦ Att tillverka en dator ger 250 kg CO₂e. 400 datorer byts vart 4:e år. Hur många kg per år från nya datorer? = 25000 ± 0 kg
+They are replaced every 5 years instead. How many kg per year? ¦ De byts vart 5:e år i stället. Hur många kg per år? = 20000 ± 0 kg
+12 test servers of 200 W are on round the clock (8,760 h). How many kWh a year? ¦ 12 testservrar på 200 W är på dygnet runt (8 760 h). Hur många kWh per år? = 21024 ± 0 kWh
+They are needed 25 % of the time. How many kWh are saved if they are off otherwise? ¦ De behövs 25 % av tiden. Hur många kWh sparas om de är av annars? = 15768 ± 0 kWh
+~~~
+~~~sort Makes a difference | Mostly for show ¦ Gör skillnad | Mest för syns skull
+A new battery and memory instead of a new computer ¦ Nytt batteri och minne i stället för ny dator = 1
+Turning off servers that nobody uses ¦ Stänga av servrar som ingen använder = 1
+A green leaf in the e-mail signature ¦ Ett grönt löv i mejlsignaturen = 2
+Requirements in the purchase: spare parts for 7 years ¦ Krav i upphandlingen: reservdelar i 7 år = 1
+~~~
+? When is it wrong to keep an old computer? ¦ När är det fel att behålla en gammal dator?
+- When there is a prettier one ¦ När det finns en snyggare
++ When it no longer gets security updates, or cannot do the work ¦ När den inte längre får säkerhetsuppdateringar, eller inte klarar arbetet
+- Never ¦ Aldrig
+= Then it can perhaps get another system and another life, erased. ¦ Då kan den kanske få ett annat system och ett annat liv, raderad.
+? Which service is the easiest to make greener? ¦ Vilken tjänst är lättast att göra grönare?
++ The one that nobody uses and that is still running ¦ Den som ingen använder och som ändå är i gång
+- The most used ¦ Den mest använda
+- The newest ¦ Den nyaste
+= Turning off gives lower cost, less risk and less electricity at the same time. ¦ Att stänga av ger lägre kostnad, mindre risk och mindre el på samma gång.
+## your-way-on | Your own way on ¦ Din egen väg vidare | 15
+You have worked shifts, led outages and said no to managing directors. The next step is to do it with real people. ¦ Du har jobbat pass, lett avbrott och sagt nej till vd:ar. Nästa steg är att göra det med riktiga människor.
+- **At work:** offer to write the first five knowledge articles, or to hold the next table exercise. ¦ - **På jobbet:** erbjud dig att skriva de första fem kunskapsartiklarna, eller hålla nästa skrivbordsövning.
+- **Without a job in IT:** a sports club, a school or a housing association needs a list of what it has, who owns it and when it ends. ¦ - **Utan IT-jobb:** en idrottsförening, en skola eller en bostadsrättsförening behöver en lista över vad den har, vem som äger det och när det tar slut.
+- **In the interview:** tell about one shift in this course: what you chose, what happened, and what you would do differently. ¦ - **På intervjun:** berätta om ett pass i den här kursen: vad du valde, vad som hände, och vad du skulle göra annorlunda.
+### About certification ¦ Om certifiering
+The ideas here are common to the whole trade and are described in our own words. If you want an official certification, for example in ITIL, you book and pay for that exam with the organisation behind it. This course has no connection with them, has none of their questions, and our course certificate is not one of theirs. Their terms and versions change, so read their own syllabus before you book. ¦ Idéerna här är gemensamma för hela branschen och beskrivs med våra egna ord. Vill du ha en officiell certifiering, till exempel i ITIL, bokar och betalar du det provet hos organisationen bakom den. Den här kursen har ingen koppling till dem, har inga av deras frågor, och vårt kursintyg är inte deras. Deras begrepp och versioner ändras, så läs deras egen kursplan innan du bokar.
+~~~do Your plan ¦ Din plan
+- Choose the three lessons where you chose wrong most often. Do them again this week ¦ Välj de tre lektioner där du valde fel oftast. Gör om dem den här veckan
+- Write five lines for your CV about the final project: the situation, three decisions, the result ¦ Skriv fem rader till ditt cv om slutprojektet: läget, tre beslut, resultatet
+- Explain the difference between an incident and a problem to somebody at the dinner table ¦ Förklara skillnaden mellan incident och problem för någon vid middagsbordet
+~~~
+? What does an employer want to hear most of all? ¦ Vad vill en arbetsgivare helst höra?
+- All the terms by heart ¦ Alla begrepp utantill
++ How you think when two things are urgent at once ¦ Hur du tänker när två saker är bråttom samtidigt
+- That you have never made a mistake ¦ Att du aldrig har gjort fel
+= The words can be looked up. The judgement they are employing. ¦ Orden går att slå upp. Det är omdömet de anställer.
+? What do you do on Monday? ¦ Vad gör du på måndag?
+- Change everything ¦ Ändrar allt
++ One small thing, that you can measure ¦ En liten sak, som du kan mäta
+- Nothing until everything is planned ¦ Inget förrän allt är planerat
+= Small steps, listen after each. You know this. ¦ Små steg, lyssna efter varje. Det här kan du.

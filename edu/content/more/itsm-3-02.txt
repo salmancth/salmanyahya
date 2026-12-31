@@ -1,0 +1,94 @@
++++ Prepare for the bad day ¦ Förbered den dåliga dagen
+## table-exercise | Practise at a table ¦ Öva vid ett bord | 20
+Nobody lets a fire brigade practise for the first time in a burning house. A **table exercise** costs an hour, coffee and one person who tells the story. ¦ Ingen låter en brandkår öva första gången i ett brinnande hus. En **skrivbordsövning** kostar en timme, kaffe och en person som berättar.
+~~~shift The exercise: 09:00, everything is encrypted ¦ Övningen: 09:00, allt är krypterat
+@09:00
+? Four computers show a red text demanding money. What does the group do first? ¦ Fyra datorer visar en röd text som kräver pengar. Vad gör gruppen först?
+- Turns off the whole company at the main switch ¦ Stänger av hela företaget med huvudbrytaren
+= The door system, too. Two people are locked in the store. ¦ Dörrsystemet också. Två personer är inlåsta i lagret.
++ Disconnects the four from the network, does not turn them off, and declares a major incident ¦ Kopplar bort de fyra från nätet, stänger inte av dem, och utlyser en allvarlig störning
+= It stops spreading, and the traces in the memory remain. ¦ Det slutar sprida sig, och spåren i minnet är kvar.
+- Restarts them ¦ Startar om dem
+= The traces are gone and the text is still there. ¦ Spåren är borta och texten är kvar.
+? "Call the security company!" Where is the number? ¦ "Ring säkerhetsföretaget!" Var finns numret?
+- On the intranet ¦ På intranätet
+= Which is encrypted. The game leader smiles. ¦ Som är krypterat. Spelledaren ler.
++ On a paper in the wallet of everybody on call ¦ På ett papper i plånboken hos alla med jour
+= Good. Is the paper from this year? ¦ Bra. Är pappret från i år?
+- Somebody remembers it ¦ Någon minns det
+= That person is in Thailand. ¦ Den personen är i Thailand.
+? The backups: are they safe? ¦ Säkerhetskopiorna: är de säkra?
+- Surely ¦ Säkert
+= The game leader: "How do you know?" Silence. Written on the list. ¦ Spelledaren: "Hur vet ni det?" Tystnad. Skrivs på listan.
+- They are on the same network ¦ De ligger på samma nät
+= Then they are encrypted too. The most important discovery of the day. ¦ Då är de också krypterade. Dagens viktigaste upptäckt.
++ One copy is offline or cannot be changed. Check when somebody last restored from it ¦ En kopia är frånkopplad eller går inte att ändra. Kontrollera när någon senast återställde från den
+= October 2025. Written on the list, with a name. ¦ Oktober 2025. Skrivs på listan, med ett namn.
+? A newspaper calls the reception. Who says what? ¦ En tidning ringer receptionen. Vem säger vad?
+- The receptionist does their best ¦ Receptionisten gör sitt bästa
+= "We are completely hacked, I think." ¦ "Vi är helt hackade, tror jag."
+- Nobody answers ¦ Ingen svarar
+= The article is written anyway. ¦ Artikeln skrivs ändå.
++ One named person, with three prepared sentences. Everybody else gives that number ¦ En namngiven person, med tre förberedda meningar. Alla andra lämnar det numret
+= Prepared today, in ten minutes, over coffee. ¦ Förberett i dag, på tio minuter, över kaffet.
+~~~
+? Personal data may have leaked. What does the law in the EU say in general? ¦ Personuppgifter kan ha läckt. Vad säger lagen i EU i stort?
+- Tell nobody until you are certain ¦ Berätta inte för någon förrän ni är säkra
++ As a rule it is to be reported to the supervisory authority within 72 hours of being discovered ¦ Det ska som regel anmälas till tillsynsmyndigheten inom 72 timmar från upptäckten
+- Within a year ¦ Inom ett år
+= That is the main rule in the GDPR, if there is a risk to people. Let whoever is responsible for data protection take part from the first hour. ¦ Det är huvudregeln i GDPR, om det finns en risk för människor. Låt den som ansvarar för dataskydd vara med från första timmen.
+? When is an exercise a success? ¦ När är en övning lyckad?
+- When everything went right ¦ När allt gick rätt
++ When the list of things to put right has names and dates ¦ När listan med saker att rätta har namn och datum
+- When it was over quickly ¦ När den gick fort
+= A smooth exercise was too easy. ¦ En smidig övning var för lätt.
+## restore-test | "The backup is green" ¦ "Säkerhetskopian är grön" | 18
+A backup is a question. Only a restore is an answer. ¦ En säkerhetskopia är en fråga. Bara en återställning är ett svar.
+~~~order A restore test ¦ Ett återställningstest
+Choose a service and tell its owner ¦ Välj en tjänst och berätta för ägaren
+Start the clock ¦ Starta klockan
+Restore to a place of its own, never on top of the real one ¦ Återställ till en egen plats, aldrig ovanpå den riktiga
+Let the users look for something they saved yesterday ¦ Låt användarna leta efter något de sparade i går
+Stop the clock and compare with what was promised ¦ Stoppa klockan och jämför med löftet
+Erase the test copy, it holds real data ¦ Radera testkopian, den innehåller riktiga data
+Correct the instruction where you had to guess ¦ Rätta instruktionen där ni fick gissa
+~~~
+~~~calc
+Promised: up again within 6 hours. The test took 1.5 h to find the right copy, 4 h to fetch it and 2 h to get it going. How many hours over? ¦ Löftet: uppe igen inom 6 timmar. Testet tog 1,5 h att hitta rätt kopia, 4 h att hämta den och 2 h att få i gång den. Hur många timmar för mycket? = 1.5 ± 0 h
+With a written instruction the first part takes 10 minutes. Total in hours? (one decimal) ¦ Med en skriven instruktion tar första delen 10 minuter. Totalt i timmar? (en decimal) = 6.2 ± 0.04 h
+~~~
+? What was cheapest to improve? ¦ Vad var billigast att förbättra?
+- A faster network ¦ Ett snabbare nät
++ The instruction ¦ Instruktionen
+- Larger disks ¦ Större diskar
+= Nearly an hour and a half for the price of an afternoon. ¦ Nästan en och en halv timme för priset av en eftermiddag.
+? Everything was restored, but the program does not start: a password lay in a file that was not in the backup. What do you call that? ¦ Allt återställdes, men programmet startar inte: ett lösenord låg i en fil som inte var med i kopian. Vad kallar du det?
+- A failed test ¦ Ett misslyckat test
++ An excellent test: you found it on a Wednesday in peace and quiet ¦ Ett utmärkt test: ni hittade det en onsdag i lugn och ro
+- Bad luck ¦ Otur
+= The test failed so that the real thing should not. ¦ Testet misslyckades så att verkligheten slipper.
+## the-review | Talking about mistakes ¦ Att prata om misstag | 18
+After a serious incident people are afraid of one question: "Who?" If it is asked, you get silence. If you ask **"What made it sensible to do so right then?"** you get the truth. ¦ Efter en allvarlig störning är folk rädda för en fråga: "Vem?" Ställs den får du tystnad. Frågar du **"Vad gjorde att det var rimligt att göra så just då?"** får du sanningen.
+~~~sort Opens | Closes ¦ Öppnar | Stänger
+"What did you see on the screen at that moment?" ¦ "Vad såg du på skärmen i det ögonblicket?" = 1
+"How could you miss that?" ¦ "Hur kunde du missa det?" = 2
+"What would have made it easy to do the right thing?" ¦ "Vad hade gjort det lätt att göra rätt?" = 1
+"You should have known" ¦ "Du borde ha vetat" = 2
+"Who else has nearly done the same?" ¦ "Vem mer har varit nära att göra samma sak?" = 1
+~~~
+~~~do Write an action that makes a difference ¦ Skriv en åtgärd som gör skillnad
+- "Be more careful" is no action. Why not? ¦ "Var mer noggranna" är ingen åtgärd. Varför inte?
+- The incident: a technician deleted the wrong folder, because the test and the real one look the same ¦ Händelsen: en tekniker raderade fel mapp, för test och skarp drift ser likadana ut
+- Write three actions: one that makes the fault impossible, one that makes it visible, one that makes it easy to undo ¦ Skriv tre åtgärder: en som gör felet omöjligt, en som gör det synligt, en som gör det lätt att ångra
+- Which one do you do first, and who owns it? ¦ Vilken gör ni först, och vem äger den?
+~~~
+? The technician tells you openly what they did. What happens if they are given a warning? ¦ Teknikern berättar öppet vad som hände. Vad händer om det leder till en varning?
+- Fewer mistakes ¦ Färre misstag
++ Next time nobody tells, and you look for the cause for a day instead of ten minutes ¦ Nästa gång berättar ingen, och ni letar orsaken en dag i stället för tio minuter
+- Nothing ¦ Inget
+= Openness is part of the emergency equipment. ¦ Öppenhet är en del av larmutrustningen.
+? "Human error" stands as the cause in 80 % of your reports. What does that say? ¦ "Mänskliga faktorn" står som orsak i 80 % av era rapporter. Vad säger det?
+- That you should employ other people ¦ Att ni borde anställa andra
++ That the investigations stop too early ¦ Att utredningarna slutar för tidigt
+- That machines are better ¦ Att maskiner är bättre
+= People always make mistakes. Ask why the system let one single mistake through. ¦ Människor gör alltid misstag. Fråga varför systemet släppte igenom ett enda.

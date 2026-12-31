@@ -1,0 +1,126 @@
++++ Changes in real life ¦ Ändringar i verkligheten
+## the-calendar | Two changes on the same night ¦ Två ändringar samma natt | 18
+Each change was good. Together they were an outage. A **change calendar** shows everybody what happens when, and which days are closed: payday, the end of the year, sales weekends. ¦ Varje ändring var bra. Tillsammans blev de ett avbrott. En **ändringskalender** visar alla vad som händer när, och vilka dagar som är stängda: löningsdagen, årsskiftet, reahelger.
+~~~py `clashes(plan)`: pairs of names that overlap in time AND touch the same system. Ending exactly when the other begins is no clash. In alphabetical order. ¦ `clashes(plan)`: par av namn som överlappar i tid OCH rör samma system. Att sluta exakt när den andra börjar är ingen krock. I bokstavsordning.
+PLAN = [("Database", 22, 24, {"DB2"}), ("Network", 23, 25, {"SW1", "DB2"}),
+        ("Printers", 22, 23, {"PRN"}), ("Backup", 24, 26, {"DB2"})]
+
+def clashes(plan):
+    return []
+
+print(clashes(PLAN))
+--- check
+EQ('clashes(PLAN)', [('Backup', 'Network'), ('Database', 'Network')])
+EQ('clashes(PLAN[:1])', [])
+EQ('clashes([("B", 1, 2, {"x"}), ("A", 2, 3, {"x"})])', [])
+--- solution
+from itertools import combinations
+
+PLAN = [("Database", 22, 24, {"DB2"}), ("Network", 23, 25, {"SW1", "DB2"}),
+        ("Printers", 22, 23, {"PRN"}), ("Backup", 24, 26, {"DB2"})]
+
+def clashes(plan):
+    out = []
+    for a, b in combinations(sorted(plan, key=lambda x: x[0]), 2):
+        if a[1] < b[2] and b[1] < a[2] and a[3] & b[3]:
+            out.append((a[0], b[0]))
+    return out
+
+print(clashes(PLAN))
+~~~
+~~~sort Closed day | A good day ¦ Stängd dag | Bra dag
+A web shop: the week before Christmas ¦ Webbutik: veckan före jul = 1
+A payroll office: the 24th ¦ Lönekontor: den 24:e = 1
+A school: a week in July ¦ Skola: en vecka i juli = 2
+A ski resort: Tuesday in October ¦ Skidort: en tisdag i oktober = 2
+An accounting firm: the last day of the tax return ¦ Redovisningsbyrå: sista dagen för deklarationen = 1
+~~~
+? Why not do both changes at the same time, "when we are down anyway"? ¦ Varför inte göra båda ändringarna samtidigt, "när vi ändå är nere"?
+- It is good, it saves time ¦ Det är bra, det sparar tid
++ If something goes wrong you do not know which, and which one to undo ¦ Går något fel vet ni inte vilken, och vilken ni ska backa
+- It is forbidden ¦ Det är förbjudet
+= One at a time, with a test in between. ¦ En i taget, med ett test emellan.
+? Friday 16:00 is free in the calendar. Is it a good time? ¦ Fredag klockan 16 är ledigt i kalendern. Är det en bra tid?
+- Yes, nobody is working ¦ Ja, ingen jobbar
++ Seldom: those who could help are on their way home ¦ Sällan: de som kan hjälpa till är på väg hem
+- Yes, there is a whole weekend to mend it ¦ Ja, det finns en hel helg att laga på
+= Choose a time when there are both few users and many colleagues, if there is one. ¦ Välj en tid med både få användare och många kollegor, om den finns.
+## approve-or-not | You are the one who says yes ¦ Det är du som säger ja | 20
+Tuesday. Five changes lie on your table. You can say yes, no, or "yes, if". The last is used most. ¦ Tisdag. Fem ändringar ligger på ditt bord. Du kan säga ja, nej eller "ja, om". Det sista används mest.
+~~~shift Five papers ¦ Fem papper
+@13:00
+? "Update the pay system on the 24th at 14:00. Test: starts. Going back: not needed." ¦ "Uppdatera lönesystemet den 24:e klockan 14. Test: startar. Backning: behövs inte."
+- Yes, updates are good ¦ Ja, uppdateringar är bra
+= The 25th was an interesting day. ¦ Den 25:e blev en intressant dag.
++ No: not that day, not without a way back, and "starts" is no test ¦ Nej: inte den dagen, inte utan väg tillbaka, och "startar" är inget test
+= It comes back for the 28th, with all three in order. ¦ Den kommer tillbaka till den 28:e, med alla tre i ordning.
+- Yes, if it goes quickly ¦ Ja, om det går fort
+= It went quickly. The other way was slow. ¦ Det gick fort. Andra hållet var långsamt.
+? "The same security update for 60 computers as every month. Number 31 in a row." ¦ "Samma säkerhetsuppdatering till 60 datorer som varje månad. Nummer 31 i ordningen."
+- Ask for a risk analysis ¦ Begär en riskanalys
+= For the 31st time. The risk now is that they are not updated. ¦ För 31:a gången. Risken är nu att de inte blir uppdaterade.
++ Yes, and make it a standard change so that it does not have to come here again ¦ Ja, och gör det till en standardändring så att det slipper komma hit igen
+= Your table has one paper less every month. ¦ Ditt bord har ett papper mindre varje månad.
+- Wait for the next meeting ¦ Väntar till nästa möte
+= 60 computers with a known hole for two weeks. ¦ 60 datorer med ett känt hål i två veckor.
+? "New rule in the firewall for a supplier. Any address, any port. Temporary." ¦ "Ny regel i brandväggen till en leverantör. Alla adresser, alla portar. Tillfälligt."
+- Yes, it is temporary ¦ Ja, den är tillfällig
+= It is found in an audit six years later. ¦ Den hittas i en granskning sex år senare.
+- No, and nothing more ¦ Nej, och inget mer
+= They find another way. You do not hear about it. ¦ De hittar en annan väg. Du får inte veta det.
++ Yes, if it is limited to their address and port, and is closed on Friday by a named person ¦ Ja, om den begränsas till deras adress och port, och stängs på fredag av en namngiven person
+= It took them ten minutes to find out what they really needed. ¦ Det tog dem tio minuter att ta reda på vad de egentligen behövde.
+? "Moving the customer register. Risk: none." ¦ "Flytt av kundregistret. Risk: ingen."
+- Yes, how nice ¦ Ja, vad skönt
+= None had been thought about. ¦ Ingen hade tänkts på.
++ Ask: "What would make you wake up in the night?" ¦ Frågar: "Vad skulle få dig att vakna på natten?"
+= "... That the addresses with å, ä and ö are destroyed." There it was. A test is added. ¦ "... Att adresser med å, ä och ö förstörs." Där var den. Ett test läggs till.
+- No, impossible ¦ Nej, omöjligt
+= The old register is out of support. That is also a risk. ¦ Det gamla registret saknar support. Det är också en risk.
+~~~
+? What do you follow up a week later? ¦ Vad följer du upp en vecka senare?
+- Nothing, approved is approved ¦ Inget, godkänt är godkänt
++ Did it become what was intended, and did it cause incidents? ¦ Blev det som det var tänkt, och orsakade det incidenter?
+- Who filled in the form most nicely ¦ Vem som fyllde i blanketten finast
+= Those who approve learn just as much from the result as those who do the work. ¦ Den som godkänner lär sig lika mycket av resultatet som den som gör jobbet.
+## old-certificates | The date nobody watched ¦ Datumet som ingen höll koll på | 15
+Certificates, domain names, licences and contracts share one property: they end at a known second, and it still comes as a surprise. ¦ Certifikat, domännamn, licenser och avtal har en sak gemensamt: de tar slut vid en känd sekund, och ändå är alla överraskade.
+~~~py `soon(items, today, days)`: name and days left, for those that end within `days` days (also those already past). The most urgent first. ¦ `soon(items, today, days)`: namn och dagar kvar, för dem som tar slut inom `days` dagar (även redan passerade). Mest brådskande först.
+from datetime import date
+
+ITEMS = {"shop.example": date(2027, 3, 1), "Drawing program": date(2027, 1, 20),
+         "Lift contract": date(2027, 9, 30), "vpn.example": date(2027, 1, 8)}
+
+def soon(items, today, days):
+    return []
+
+print(soon(ITEMS, date(2027, 1, 10), 60))
+--- check
+EQ('soon(ITEMS, date(2027, 1, 10), 60)', [('vpn.example', -2), ('Drawing program', 10), ('shop.example', 50)])
+EQ('soon(ITEMS, date(2026, 1, 1), 30)', [])
+--- solution
+from datetime import date
+
+ITEMS = {"shop.example": date(2027, 3, 1), "Drawing program": date(2027, 1, 20),
+         "Lift contract": date(2027, 9, 30), "vpn.example": date(2027, 1, 8)}
+
+def soon(items, today, days):
+    left = [(name, (end - today).days) for name, end in items.items()]
+    return sorted((x for x in left if x[1] <= days), key=lambda x: x[1])
+
+print(soon(ITEMS, date(2027, 1, 10), 60))
+~~~
+~~~calc Contracts with three months' notice ¦ Avtal med tre månaders uppsägning
+The lift contract ends on 30 September. In which month (number) must it be cancelled at the latest, if the notice must be in by the end of a month? ¦ Hissavtalet går ut 30 september. I vilken månad (nummer) måste det senast sägas upp, om uppsägningen ska vara inne före månadens slut? = 6 ± 0
+You forget it, and it is extended by a year at 7,400 kr a month. What does it cost? ¦ Ni glömmer det, och det förlängs ett år för 7 400 kr i månaden. Vad kostar det? = 88800 ± 0 kr
+~~~
+? A reminder goes to anna@… who left in 2024. What is the lasting solution? ¦ Påminnelsen går till anna@… som slutade 2024. Vad är den varaktiga lösningen?
+- To send it to somebody else ¦ Att skicka den till någon annan
++ Reminders become tickets for a role, not e-mails to a person ¦ Påminnelser blir ärenden till en roll, inte mejl till en person
+- To remember it ¦ Att komma ihåg
+= People leave. The role is still there. ¦ Människor slutar. Rollen finns kvar.
+? 90, 30 and 7 days before: why three? ¦ 90, 30 och 7 dagar före: varför tre?
+- The more the better ¦ Ju fler desto bättre
++ 90 to decide, 30 to do it, 7 to sound the alarm if nobody has ¦ 90 för att besluta, 30 för att göra, 7 för att larma om ingen har gjort det
+- It is the law ¦ Det är lag
+= Each reminder must have something to do. ¦ Varje påminnelse ska ha något att göra.

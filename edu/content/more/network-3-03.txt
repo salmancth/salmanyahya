@@ -1,0 +1,179 @@
++++ Doors in and doors out ¦ Dörrar in och dörrar ut
+## port-forward | Open one door inwards ¦ Öppna en dörr inåt
+PAT lets people out. For somebody outside to reach a server inside, you write a fixed line: this port on the outside goes to that machine on the inside. ¦ PAT släpper ut folk. För att någon utifrån ska nå en server inuti skriver du en fast rad: den här porten på utsidan går till den maskinen på insidan.
+~~~net The booking page on SRV (192.168.5.10, port 443) should be reached from outside through R1's outside address. Nothing else. ¦ Bokningssidan på SRV (192.168.5.10, port 443) ska gå att nå utifrån genom R1:s yttre adress. Inget annat.
+@pc SRV 0 0 ip=192.168.5.10/24 gw=192.168.5.1 serve=443,22 as=server
+@router R1 1.5 0
+@pc GUEST 3 0 ip=198.51.100.1/30 gw=198.51.100.2
+@link SRV R1 g0/0/0
+@link GUEST R1 g0/0/1
+@conf R1
+interface g0/0/0
+ip address 192.168.5.1 255.255.255.0
+ip nat inside
+no shutdown
+interface g0/0/1
+ip address 198.51.100.2 255.255.255.252
+ip nat outside
+no shutdown
+@goal A fixed line for TCP 443 (`ip nat inside source static tcp …`) ¦ En fast rad för TCP 443 (`ip nat inside source static tcp …`) :: run R1 ^ip nat inside source static tcp 192.168.5.10 443
+@goal GUEST opens https://198.51.100.2 ¦ GUEST öppnar https://198.51.100.2 :: tcp GUEST 198.51.100.2 443
+@goal Port 22 is not open ¦ Port 22 är inte öppen :: !tcp GUEST 198.51.100.2 22
+@solution
+[R1 conf]
+ip nat inside source static tcp 192.168.5.10 443 interface g0/0/1 443
+[GUEST]
+curl https://198.51.100.2
+~~~
+> A server that strangers reach should stand in a network of its own (DMZ). If it is broken into, the thief should not stand in the middle of the office. ¦ En server som främlingar når ska stå i ett eget nät (DMZ). Tar sig någon in ska tjuven inte stå mitt i kontoret.
+? Is NAT a protection against break-ins? ¦ Är NAT ett skydd mot intrång?
+- Yes, a complete one ¦ Ja, ett fullständigt
++ It hides, but it does not look at anything. A firewall is needed too ¦ Det döljer, men det tittar inte på något. En brandvägg behövs också
+- No, it opens everything ¦ Nej, det öppnar allt
+= NAT changes addresses. It has no opinion about what is dangerous. ¦ NAT byter adresser. Det har ingen åsikt om vad som är farligt.
+## acl-edit | Change a list that is in use ¦ Ändra en lista som används
+A list in use must not be deleted and written again: in the seconds in between everything may be open, or closed. Use the numbers. ¦ En lista som används ska inte raderas och skrivas om: under sekunderna emellan kan allt vara öppet, eller stängt. Använd numren.
+~~~net The old server .20 is gone. The new one is .30. Take away the line for .20, and add .30 before the line that denies. ¦ Den gamla servern .20 är borta. Den nya är .30. Ta bort raden för .20, och lägg till .30 före raden som nekar.
+@pc PC1 0 0 ip=10.1.1.10/24 gw=10.1.1.1
+@router R1 1.5 0
+@switch S1 2.7 0
+@pc WEB 4 0 ip=10.9.9.10/24 gw=10.9.9.1 serve=443 as=server
+@pc NEW 4 1 ip=10.9.9.30/24 gw=10.9.9.1 serve=443 as=server
+@link PC1 R1 g0/0/0
+@link R1 g0/0/1 S1 g1/0/12
+@link WEB S1 g1/0/1
+@link NEW S1 g1/0/2
+@conf R1
+interface g0/0/0
+ip address 10.1.1.1 255.255.255.0
+ip access-group USERS in
+no shutdown
+interface g0/0/1
+ip address 10.9.9.1 255.255.255.0
+no shutdown
+exit
+ip access-list extended USERS
+10 permit tcp any host 10.9.9.10 eq 443
+20 permit tcp any host 10.9.9.20 eq 443
+30 deny ip any 10.9.9.0 0.0.0.255
+40 permit ip any any
+@goal The line for 10.9.9.20 is gone ¦ Raden för 10.9.9.20 är borta :: !run R1 10.9.9.20
+@goal PC1 opens 443 on NEW and WEB ¦ PC1 öppnar 443 på NEW och WEB :: tcp PC1 NEW 443 && tcp PC1 WEB 443
+@goal Nothing else on them is reached ¦ Inget annat på dem går att nå :: !ping PC1 NEW && !ping PC1 WEB
+@solution
+[R1 conf]
+ip access-list extended USERS
+no 20
+25 permit tcp any host 10.9.9.30 eq 443
+[PC1]
+curl https://10.9.9.30
+[R1]
+show access-lists
+~~~
+? You write the new line without a number. Where does it end up? ¦ Du skriver den nya raden utan nummer. Var hamnar den?
+- First ¦ Först
++ Last, after "deny" and "permit any", where it is never read ¦ Sist, efter "deny" och "permit any", där den aldrig läses
+- Where line 20 was ¦ Där rad 20 var
+= Check with show access-lists that the order is what you meant. ¦ Kontrollera med show access-lists att ordningen är den du menade.
+## gateway-pairs | Two gateways that both work ¦ Två gateways som båda arbetar
+With HSRP one router works and the other waits. Two groups let both work: R1 is active for VLAN 10, R2 for VLAN 20. ¦ Med HSRP arbetar en router och den andra väntar. Två grupper låter båda arbeta: R1 är aktiv för VLAN 10, R2 för VLAN 20.
+~~~net Set the priorities so that R1 is active in group 10 and R2 in group 20. Both should take back the job after a stop. ¦ Sätt prioriteterna så att R1 är aktiv i grupp 10 och R2 i grupp 20. Båda ska ta tillbaka jobbet efter ett stopp.
+@router R1 0 0
+@router R2 0 1.2
+@switch S1 1.6 0.6
+@pc PC10 3 0 ip=10.1.10.50/24 gw=10.1.10.1
+@pc PC20 3 1.2 ip=10.1.20.50/24 gw=10.1.20.1
+@link R1 g0/0/0 S1 g1/0/11
+@link R2 g0/0/0 S1 g1/0/12
+@link PC10 S1 g1/0/1
+@link PC20 S1 g1/0/2
+@conf S1
+vlan 10,20
+interface g1/0/1
+switchport mode access
+switchport access vlan 10
+interface g1/0/2
+switchport mode access
+switchport access vlan 20
+interface range g1/0/11 - 12
+switchport mode trunk
+@conf R1
+interface g0/0/0
+no shutdown
+interface g0/0/0.10
+encapsulation dot1q 10
+ip address 10.1.10.2 255.255.255.0
+standby 10 ip 10.1.10.1
+interface g0/0/0.20
+encapsulation dot1q 20
+ip address 10.1.20.2 255.255.255.0
+standby 20 ip 10.1.20.1
+@conf R2
+interface g0/0/0
+no shutdown
+interface g0/0/0.10
+encapsulation dot1q 10
+ip address 10.1.10.3 255.255.255.0
+standby 10 ip 10.1.10.1
+interface g0/0/0.20
+encapsulation dot1q 20
+ip address 10.1.20.3 255.255.255.0
+standby 20 ip 10.1.20.1
+@goal R1 is active for group 10 ¦ R1 är aktiv för grupp 10 :: active R1 g0/0/0.10 && if R1 g0/0/0.10 priority 1[1-9]0
+@goal R2 is active for group 20, by priority and not by luck ¦ R2 är aktiv för grupp 20, genom prioritet och inte av tur :: active R2 g0/0/0.20 && if R2 g0/0/0.20 priority 1[1-9]0
+@goal Both have `preempt` where they should be active ¦ Båda har `preempt` där de ska vara aktiva :: if R1 g0/0/0.10 standby 10 preempt && if R2 g0/0/0.20 standby 20 preempt
+@goal The computers reach their gateways ¦ Datorerna når sina gateways :: ping PC10 10.1.10.1 && ping PC20 10.1.20.1
+@solution
+[R1 conf]
+interface g0/0/0.10
+standby 10 priority 110
+standby 10 preempt
+[R2 conf]
+interface g0/0/0.20
+standby 20 priority 110
+standby 20 preempt
+[R1]
+show standby brief
+~~~
+? R1 has priority 110 without preempt. It restarts, and comes back. Who is active? ¦ R1 har prioritet 110 utan preempt. Den startar om och kommer tillbaka. Vem är aktiv?
+- R1, it has the highest priority ¦ R1, den har högst prioritet
++ R2, it keeps the job until it stops ¦ R2, den behåller jobbet tills den slutar
+- Nobody ¦ Ingen
+= With HSRP you must ask for the job back. With VRRP you get it automatically. ¦ Med HSRP måste man begära tillbaka jobbet. Med VRRP får man det automatiskt.
+## shift-branch-down | Shift: the branch is silent ¦ Pass: filialen är tyst | 15
+~~~shift A Tuesday ¦ En tisdag
+@13:05
+? The monitoring turns red: branch 7 does not answer. ¦ Övervakningen blir röd: filial 7 svarar inte.
+- Drive there ¦ Åker dit
+= Two hours in the car. The operator's map had shown it at once. ¦ Två timmar i bilen. Operatörens karta hade visat det direkt.
++ Ping the router's outside address, and look at when it disappeared and what else did ¦ Pingar routerns yttre adress, och tittar på när den försvann och vad mer som gjorde det
+= Everything there disappeared at 13:02:10. Power or line, then, not a setting. ¦ Allt där försvann 13:02:10. Ström eller linje alltså, inte en inställning.
+- Restart the router at headquarters ¦ Startar om routern på huvudkontoret
+= Now all the branches are red. ¦ Nu är alla filialer röda.
+? You phone the branch. "We have light, but the card terminals are dead." ¦ Du ringer filialen. "Vi har ljus, men kortterminalerna är döda."
++ Ask somebody to look at the lamps on the box from the operator ¦ Ber någon titta på lamporna på lådan från operatören
+= Red lamp on the line. It is a case for the operator. ¦ Röd lampa på linjen. Det är ett ärende för operatören.
+- Say that it will soon work ¦ Säger att det snart fungerar
+= You do not know that. ¦ Det vet du inte.
+- Ask them to press all the buttons ¦ Ber dem trycka på alla knappar
+= They found the one for factory settings. ¦ De hittade den för fabriksinställning.
+? The operator says 4 hours. The shop loses 3,000 kr an hour. ¦ Operatören säger 4 timmar. Butiken förlorar 3 000 kr i timmen.
+- Wait ¦ Väntar
+= 12,000 kr of waiting. ¦ 12 000 kr väntan.
++ Start the mobile router that is in the cupboard for exactly this ¦ Startar mobilroutern som ligger i skåpet för just detta
+= 13:35. The terminals live. The rest can wait. ¦ 13:35. Terminalerna lever. Resten kan vänta.
+- Ask customers for cash ¦ Ber kunderna om kontanter
+= A few smile. Most go to the shop next door. ¦ Några ler. De flesta går till butiken bredvid.
+? Afterwards the boss asks: how do we avoid this? ¦ Efteråt frågar chefen: hur undviker vi det här?
+- "It cannot be avoided" ¦ "Det går inte att undvika"
+= That is true of the cable, but not of the stop. ¦ Det stämmer för kabeln, men inte för stoppet.
++ An automatic spare route over mobile, what it costs, and a test twice a year ¦ En automatisk reservväg över mobilnät, vad den kostar, och ett test två gånger om året
+= 290 kr a month against 3,000 kr an hour. An easy decision. ¦ 290 kr i månaden mot 3 000 kr i timmen. Ett lätt beslut.
+- Change the operator ¦ Byter operatör
+= The new one digs in the same street. ¦ Den nya gräver i samma gata.
+~~~
+? What told you that it was not a wrong setting? ¦ Vad berättade att det inte var en felaktig inställning?
++ Everything disappeared in the same second, and nobody had changed anything ¦ Allt försvann i samma sekund, och ingen hade ändrat något
+- The colour of the alarm ¦ Larmets färg
+- The size of the branch ¦ Filialens storlek
+= Time is the best witness. Therefore: NTP. ¦ Tiden är det bästa vittnet. Därför: NTP.

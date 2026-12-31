@@ -1,0 +1,92 @@
++++ Know it in your sleep ¦ Kunna det i sömnen
+## subnet-gym | Subnet gym ¦ Subnätsgym
+Speed comes from one number: the **block size**. 256 minus the last interesting number in the mask. For /26 the mask ends with 192, and 256 − 192 = 64. The networks begin at 0, 64, 128 and 192. ¦ Farten kommer av ett enda tal: **blockstorleken**. 256 minus det sista intressanta talet i masken. För /26 slutar masken på 192, och 256 − 192 = 64. Näten börjar på 0, 64, 128 och 192.
+10.0.0.77/26: the nearest start below 77 is 64. So the network is .64, the broadcast .127, and the devices have .65 to .126. ¦ 10.0.0.77/26: närmaste start under 77 är 64. Alltså är nätet .64, broadcast .127, och enheterna har .65 till .126.
+~~~drill subnet
+~~~
+? Do ten in a row without paper. Which block size does /28 have? ¦ Gör tio i rad utan papper. Vilken blockstorlek har /28?
++ 16
+- 28
+- 32
+= The mask ends with 240, and 256 − 240 = 16. ¦ Masken slutar på 240, och 256 − 240 = 16.
+## port-gym | Port gym ¦ Portgym
+Ten numbers cover most of what you meet: 20–21, 22, 23, 25, 53, 67–68, 80, 123, 443, 3389. The rest you look up. ¦ Tio nummer täcker det mesta du möter: 20–21, 22, 23, 25, 53, 67–68, 80, 123, 443, 3389. Resten slår du upp.
+~~~drill ports
+~~~
+? A firewall log says "blocked UDP 123 out". What stops working after a while? ¦ En brandväggslogg säger "blocked UDP 123 out". Vad slutar fungera efter ett tag?
+- Web pages ¦ Webbsidor
++ The clocks, and then logins that depend on the right time ¦ Klockorna, och sedan inloggningar som kräver rätt tid
+- The printer ¦ Skrivaren
+= UDP 123 is NTP. ¦ UDP 123 är NTP.
+## three-systems | The same question in three systems ¦ Samma fråga i tre system
+Users have Windows, macOS and Linux. The question is the same, only the words differ. ¦ Användare har Windows, macOS och Linux. Frågan är densamma, bara orden skiljer.
+| I want to see | Windows | macOS | Linux | ¦ | Jag vill se | Windows | macOS | Linux |
+| My address | `ipconfig /all` | `ifconfig en0` | `ip addr` | ¦ | Min adress | `ipconfig /all` | `ifconfig en0` | `ip addr` |
+| The gateway | `ipconfig` | `route -n get default` | `ip route` | ¦ | Gatewayen | `ipconfig` | `route -n get default` | `ip route` |
+| The way there | `tracert` | `traceroute` | `traceroute` or `tracepath` | ¦ | Vägen dit | `tracert` | `traceroute` | `traceroute` eller `tracepath` |
+| Neighbours | `arp -a` | `arp -a` | `ip neigh` | ¦ | Grannar | `arp -a` | `arp -a` | `ip neigh` |
+| Ask for a new address | `ipconfig /renew` | `sudo ipconfig set en0 DHCP` | depends on the system | ¦ | Fråga efter ny adress | `ipconfig /renew` | `sudo ipconfig set en0 DHCP` | beror på systemet |
+~~~sort Windows | macOS | Linux
+`ip addr` = 3
+`tracert 192.0.2.1` = 1
+`route -n get default` = 2
+`ip neigh` = 3
+`ipconfig /release` = 1
+~~~
+? A Linux computer says "ipconfig: command not found". What do you write? ¦ En Linuxdator säger "ipconfig: command not found". Vad skriver du?
+- netsh
++ ip addr
+- show ip
+= (ifconfig is found on some, but is old there.) ¦ (ifconfig finns på vissa, men är gammalt där.)
+## hexadecimal | Hexadecimal without fear ¦ Hexadecimalt utan rädsla
+MAC and IPv6 addresses are written with 16 digits: 0–9 and then a = 10, b = 11, c = 12, d = 13, e = 14, f = 15. One such digit is exactly four bits, so a byte is always two. ¦ MAC- och IPv6-adresser skrivs med 16 siffror: 0–9 och sedan a = 10, b = 11, c = 12, d = 13, e = 14, f = 15. En sådan siffra är precis fyra bitar, så en byte är alltid två.
+`c0` = 12 × 16 + 0 = 192. `a8` = 10 × 16 + 8 = 168. So `c0a8` is the beginning of 192.168. ¦ `c0` = 12 × 16 + 0 = 192. `a8` = 10 × 16 + 8 = 168. Så `c0a8` är början på 192.168.
+~~~fill
+ff in ordinary numbers ¦ ff i vanliga tal = 255
+1f in ordinary numbers ¦ 1f i vanliga tal = 31
+10 in hexadecimal, as an ordinary number ¦ hexadecimalt 10, som vanligt tal = 16
+254 as hexadecimal ¦ 254 som hexadecimalt = fe
+The four bits of a ¦ De fyra bitarna i a = 1010
+~~~
+? How many hexadecimal digits does a MAC address have? ¦ Hur många hexadecimala siffror har en MAC-adress?
+- 8
++ 12
+- 32
+= 48 bits divided by 4. An IPv6 address has 128 / 4 = 32. ¦ 48 bitar delat med 4. En IPv6-adress har 128 / 4 = 32.
+## shift-first-network-day | A day at the network desk ¦ En dag vid nätdisken | 15
+~~~shift Monday ¦ Måndag
+@07:45
+? "Nothing works!" A caller from the second floor. ¦ "Ingenting fungerar!" En person från andra våningen ringer.
+- Go up at once ¦ Går upp direkt
+= On the stairs you meet six others from the third floor, with the same problem. ¦ I trappan möter du sex andra från tredje våningen, med samma problem.
++ Ask: only you, or others too? Since when? What did you do last? ¦ Frågar: bara du, eller andra också? Sedan när? Vad gjorde du senast?
+= "The whole floor, since the electrician was here." Now you know where to go. ¦ "Hela våningen, sedan elektrikern var här." Nu vet du vart du ska.
+- Ask for a restart of the computer ¦ Ber om omstart av datorn
+= The floor is still dark. ¦ Våningen är fortfarande död.
+? In the cabinet on the second floor no lights are on. ¦ I skåpet på andra våningen lyser inga lampor.
++ Check the power first ¦ Kollar strömmen först
+= The plug has been pulled out to charge a screwdriver. ¦ Kontakten är utdragen för att ladda en skruvdragare.
+- Fetch a new switch ¦ Hämtar en ny switch
+= The new one is also dark. ¦ Den nya är också mörk.
+- Phone the maker ¦ Ringer tillverkaren
+= You are number 14 in the queue. ¦ Du är nummer 14 i kön.
+? Everything lights up. One room still has no network. ¦ Allt lyser. Ett rum saknar fortfarande nät.
+- Restart the switch again ¦ Startar om switchen igen
+= Now the whole floor is down once more. They know where you sit. ¦ Nu är hela våningen nere igen. De vet var du sitter.
++ Follow the label from the room to the port, and look at the port ¦ Följer etiketten från rummet till porten, och tittar på porten
+= The cable was half out. Click. ¦ Kabeln satt halvt ute. Klick.
+- Move the person to another room ¦ Flyttar personen till ett annat rum
+= The fault stays and waits for the next one. ¦ Felet stannar kvar och väntar på nästa.
+? It is 09:10. What do you write in the ticket? ¦ Klockan är 09:10. Vad skriver du i ärendet?
+- "Fixed" ¦ "Fixat"
+= In May it happens again, and you begin from the beginning. ¦ I maj händer det igen, och du börjar från början.
++ Cause, what you did, and a proposal: a lock on the cabinet and an outlet for tools outside ¦ Orsak, vad du gjorde, och ett förslag: lås på skåpet och ett uttag för verktyg utanför
+= In May nothing happens. ¦ I maj händer ingenting.
+- Nothing, there was no time ¦ Inget, det fanns ingen tid
+= Your boss asks what you did all morning. ¦ Din chef frågar vad du gjorde hela morgonen.
+~~~
+? Which question saves the most time? ¦ Vilken fråga sparar mest tid?
++ How many are affected? ¦ Hur många är drabbade?
+- What is your computer called? ¦ Vad heter din dator?
+- Do you like the new system? ¦ Tycker du om det nya systemet?
+= One person: look at the computer. A floor: look at the switch. Everybody: look at the middle. ¦ En person: titta på datorn. En våning: titta på switchen. Alla: titta i mitten.

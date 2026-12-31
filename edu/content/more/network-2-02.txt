@@ -1,0 +1,98 @@
++++ Plan and build ¦ Planera och bygga
+## poe-budget | Will the power be enough? ¦ Räcker strömmen?
+With **PoE** the switch gives power through the network cable. Two limits apply: per port and for the whole switch. ¦ Med **PoE** ger switchen ström genom nätkabeln. Två gränser gäller: per port och för hela switchen.
+| Standard | From the port | For the device | ¦ | Standard | Från porten | Till enheten |
+| 802.3af (PoE) | 15.4 W | 12.95 W | ¦ | 802.3af (PoE) | 15,4 W | 12,95 W |
+| 802.3at (PoE+) | 30 W | 25.5 W | ¦ | 802.3at (PoE+) | 30 W | 25,5 W |
+| 802.3bt type 3 | 60 W | 51 W | ¦ | 802.3bt typ 3 | 60 W | 51 W |
+| 802.3bt type 4 | 90 W | 71.3 W | ¦ | 802.3bt typ 4 | 90 W | 71,3 W |
+~~~calc A switch has a PoE budget of 370 W. ¦ En switch har en PoE-budget på 370 W.
+8 access points at 25 W use ¦ 8 accesspunkter på 25 W använder = 200 ± 0 W
+Then 12 phones at 7 W use ¦ Sedan använder 12 telefoner på 7 W = 84 ± 0 W
+What is left? ¦ Vad finns kvar? = 86 ± 0 W
+How many cameras at 13 W fit in the rest? ¦ Hur många kameror på 13 W ryms i resten? = 6 ± 0
+~~~
+? A new camera does not start. All other ports work. show power inline says "denied". What is the cause? ¦ En ny kamera startar inte. Alla andra portar fungerar. show power inline säger "denied". Vad är orsaken?
+- The camera has the wrong address ¦ Kameran har fel adress
++ The power budget of the switch is used up ¦ Switchens effektbudget är slut
+- The VLAN is missing ¦ VLAN:et saknas
+= Count before you buy, and leave a fifth free. ¦ Räkna innan du köper, och lämna en femtedel ledig.
+## access-layer | Build the access layer in ten minutes ¦ Bygg accesslagret på tio minuter
+All access switches should be alike. Then you make them with a template and only change name and address. ¦ Alla accesswitchar ska vara lika. Då gör du dem med en mall och ändrar bara namn och adress.
+~~~net Make S1 after the template. Ports 1–8: VLAN 10 with voice in 110, PortFast, BPDU guard. Ports 9–10: VLAN 30. Port 11: off. Port 12: trunk with 10, 30, 110. ¦ Gör S1 efter mallen. Port 1–8: VLAN 10 med tal i 110, PortFast, BPDU guard. Port 9–10: VLAN 30. Port 11: av. Port 12: trunk med 10, 30, 110.
+@switch S1 1 0.4
+@pc DESK 0 0 ip=10.1.10.11/24
+@pc CAM 0 0.9 ip=10.1.30.11/24
+@link DESK S1 g1/0/1
+@link CAM S1 g1/0/9
+@goal VLAN 10 OFFICE, 30 CAMERAS, 110 VOICE :: vlan S1 10 OFFICE && vlan S1 30 CAMERAS && vlan S1 110 VOICE
+@goal Ports 1–8 follow the template ¦ Port 1–8 följer mallen :: if S1 g1/0/1 access vlan 10 && if S1 g1/0/8 access vlan 10 && if S1 g1/0/8 voice vlan 110 && if S1 g1/0/4 bpduguard enable && if S1 g1/0/8 portfast
+@goal Ports 9–10 are in VLAN 30 ¦ Port 9–10 är i VLAN 30 :: if S1 g1/0/9 access vlan 30 && if S1 g1/0/10 access vlan 30
+@goal Port 11 is off ¦ Port 11 är avstängd :: if S1 g1/0/11 ^ shutdown$
+@goal Port 12 is a trunk with exactly three VLANs ¦ Port 12 är trunk med exakt tre VLAN :: if S1 g1/0/12 mode trunk && if S1 g1/0/12 allowed vlan 10,30,110$
+@goal Saved ¦ Sparat :: saved S1
+@solution
+[S1 conf]
+vlan 10
+name OFFICE
+vlan 30
+name CAMERAS
+vlan 110
+name VOICE
+interface range g1/0/1 - 8
+switchport mode access
+switchport access vlan 10
+switchport voice vlan 110
+spanning-tree portfast
+spanning-tree bpduguard enable
+interface range g1/0/9 - 10
+switchport mode access
+switchport access vlan 30
+interface g1/0/11
+shutdown
+interface g1/0/12
+switchport mode trunk
+switchport trunk allowed vlan 10,30,110
+[S1]
+copy running-config startup-config
+~~~
+? What is the greatest gain of a template? ¦ Vilken är den största vinsten med en mall?
+- It is shorter ¦ Den är kortare
++ Everything that differs is a fault or a decision, and is seen at once ¦ Allt som skiljer är ett fel eller ett beslut, och syns direkt
+- The switch becomes faster ¦ Switchen blir snabbare
+= Ten switches that are nearly alike are the worst of all. ¦ Tio switchar som är nästan lika är värst av allt.
+## channel-plan | Plan the Wi-Fi channels ¦ Planera Wi-Fi-kanalerna
+In 2.4 GHz you have three colours: 1, 6 and 11. Paint the map so that no neighbours have the same colour. In 5 GHz there are many more, so there you can also use wider channels, 40 MHz in an office, seldom 80. ¦ I 2,4 GHz har du tre färger: 1, 6 och 11. Måla kartan så att inga grannar har samma färg. I 5 GHz finns många fler, så där kan du också använda bredare kanaler, 40 MHz i ett kontor, sällan 80.
+~~~fill Five access points in a row: A – B – C – D – E. Each one hears only its neighbours. A has 1, B has 6. ¦ Fem accesspunkter i rad: A – B – C – D – E. Var och en hör bara sina grannar. A har 1, B har 6.
+C hears B and D. Use the channel that nobody has yet ¦ C hör B och D. Använd kanalen som ingen har än = 11
+D: the same as A ¦ D: samma som A = 1
+E: the same as B ¦ E: samma som B = 6
+~~~
+~~~sort Raise the power | Lower the power | Another channel | Another access point ¦ Höj effekten | Sänk effekten | Annan kanal | En accesspunkt till
+Two neighbours on channel 6 disturb each other ¦ Två grannar på kanal 6 stör varandra = 3
+60 people in one hall, good signal, slow ¦ 60 personer i en sal, bra signal, segt = 4
+Phones cling to an access point far away although a nearer one exists ¦ Telefoner klamrar sig fast vid en accesspunkt långt bort fast en närmare finns = 2
+A corner has −74 dBm and there are no neighbours nearby ¦ Ett hörn har −74 dBm och det finns inga grannar i närheten = 1
+~~~
+? Why is channel 3 a bad compromise? ¦ Varför är kanal 3 en dålig kompromiss?
++ It disturbs both 1 and 6, and is disturbed by both ¦ Den stör både 1 och 6, och störs av båda
+- It is forbidden ¦ Den är förbjuden
+- It is slower ¦ Den är långsammare
+= On the same channel the devices at least take turns. Half on top of each other they only hear noise. ¦ På samma kanal turas enheterna åtminstone om. Halvt ovanpå varandra hör de bara brus.
+## vlsm-gym | Address plan on time ¦ Adressplan på tid
+~~~fill 172.20.16.0/22, from the beginning, largest first. Write network/prefix. ¦ 172.20.16.0/22, från början, störst först. Skriv nät/prefix.
+400 devices ¦ 400 enheter = 172.20.16.0/23
+200 devices ¦ 200 enheter = 172.20.18.0/24
+60 devices ¦ 60 enheter = 172.20.19.0/26
+A link between two routers ¦ En länk mellan två routrar = 172.20.19.64/30|172.20.19.64/31
+~~~
+~~~fill Which of them overlap? Answer yes or no. ¦ Vilka överlappar? Svara ja eller nej.
+10.0.0.0/25 and 10.0.0.64/26 ¦ 10.0.0.0/25 och 10.0.0.64/26 = yes|ja
+10.0.0.128/26 and 10.0.0.192/27 ¦ 10.0.0.128/26 och 10.0.0.192/27 = no|nej
+172.16.0.0/20 and 172.16.12.0/24 ¦ 172.16.0.0/20 och 172.16.12.0/24 = yes|ja
+~~~
+? A site has 126 devices and you give it a /25. What do you think of that? ¦ En plats har 126 enheter och du ger den ett /25. Vad tycker du om det?
+- Perfect, exactly enough ¦ Perfekt, precis lagom
++ Bad: the gateway needs an address too, and nobody can be employed ¦ Dåligt: gatewayen behöver också en adress, och ingen kan anställas
+- Too large ¦ För stort
+= 126 is all there is, including the router. ¦ 126 är allt som finns, routern inräknad.

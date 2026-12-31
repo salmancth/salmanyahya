@@ -1,0 +1,154 @@
++++ Choose the way ¦ Välj vägen
+## longest-match-gym | Longest match on time ¦ Längsta träffen på tid
+~~~fill The table: 10.0.0.0/8 → A, 10.20.0.0/16 → B, 10.20.30.0/24 → C, 10.20.30.128/25 → D, 0.0.0.0/0 → E ¦ Tabellen: 10.0.0.0/8 → A, 10.20.0.0/16 → B, 10.20.30.0/24 → C, 10.20.30.128/25 → D, 0.0.0.0/0 → E
+10.20.30.5 = C
+10.20.30.200 = D
+10.20.31.1 = B
+10.21.1.1 = A
+11.1.1.1 = E
+10.20.30.127 = C
+~~~
+? OSPF knows 10.20.30.0/24 with AD 110. A static route says 10.20.0.0/16 with AD 1. Which is used for 10.20.30.5? ¦ OSPF känner 10.20.30.0/24 med AD 110. En statisk rutt säger 10.20.0.0/16 med AD 1. Vilken används för 10.20.30.5?
+- The static one, AD 1 is lowest ¦ Den statiska, AD 1 är lägst
++ OSPF, /24 is longer. AD only decides between equally long prefixes ¦ OSPF, /24 är längre. AD avgör bara mellan lika långa prefix
+- Both, in turns ¦ Båda, turvis
+= Length first, always. ¦ Längden först, alltid.
+## ospf-cost-lab | Steer OSPF with cost ¦ Styr OSPF med kostnad
+OSPF adds up the cost of every port on the way **out**. The lowest sum wins. If you want traffic to take a certain way, raise the cost of the other one. ¦ OSPF lägger ihop kostnaden för varje port på vägen **ut**. Lägst summa vinner. Vill du att trafiken ska ta en viss väg höjer du kostnaden på den andra.
+~~~net R1 goes straight to R3, over a radio link that is slow. The way through R2 is fibre. Make R1 and R3 prefer R2. ¦ R1 går rakt till R3, över en radiolänk som är långsam. Vägen genom R2 är fiber. Få R1 och R3 att föredra R2.
+@pc PC1 0 0 ip=10.1.1.10/24 gw=10.1.1.1
+@router R1 1.3 0
+@router R2 2.5 1.2
+@router R3 3.7 0
+@pc PC3 5 0 ip=10.3.3.10/24 gw=10.3.3.1
+@link PC1 R1 g0/0/0
+@link R1 g0/0/1 R3 g0/0/1
+@link R1 g0/0/2 R2 g0/0/0
+@link R2 g0/0/1 R3 g0/0/2
+@link PC3 R3 g0/0/0
+@conf R1
+interface g0/0/0
+ip address 10.1.1.1 255.255.255.0
+no shutdown
+interface g0/0/1
+description Radio link
+ip address 10.0.13.1 255.255.255.252
+no shutdown
+interface g0/0/2
+ip address 10.0.12.1 255.255.255.252
+no shutdown
+router ospf 1
+router-id 1.1.1.1
+network 10.0.0.0 0.255.255.255 area 0
+@conf R2
+interface g0/0/0
+ip address 10.0.12.2 255.255.255.252
+no shutdown
+interface g0/0/1
+ip address 10.0.23.1 255.255.255.252
+no shutdown
+router ospf 1
+router-id 2.2.2.2
+network 10.0.0.0 0.255.255.255 area 0
+@conf R3
+interface g0/0/0
+ip address 10.3.3.1 255.255.255.0
+no shutdown
+interface g0/0/1
+description Radio link
+ip address 10.0.13.2 255.255.255.252
+no shutdown
+interface g0/0/2
+ip address 10.0.23.2 255.255.255.252
+no shutdown
+router ospf 1
+router-id 3.3.3.3
+network 10.0.0.0 0.255.255.255 area 0
+@goal The cost of the radio link is 100 at both ends ¦ Kostnaden på radiolänken är 100 i båda ändar :: if R1 g0/0/1 ospf cost 100 && if R3 g0/0/1 ospf cost 100
+@goal R1 goes to 10.3.3.0/24 through R2 (10.0.12.2) ¦ R1 går till 10.3.3.0/24 genom R2 (10.0.12.2) :: route R1 10.3.3.0/24 10.0.12.2
+@goal R3 goes to 10.1.1.0/24 through R2 ¦ R3 går till 10.1.1.0/24 genom R2 :: route R3 10.1.1.0/24 10.0.23.1
+@goal See the way with `tracert` on PC1 ¦ Se vägen med `tracert` på PC1 :: seen PC1 ^tracert && ping PC1 PC3
+@solution
+[R1 conf]
+interface g0/0/1
+ip ospf cost 100
+[R3 conf]
+interface g0/0/1
+ip ospf cost 100
+[PC1]
+tracert 10.3.3.10
+~~~
+? You raise the cost only on R1. What happens? ¦ Du höjer kostnaden bara på R1. Vad händer?
+- Nothing ¦ Ingenting
++ The way there goes through R2 and the way back over the radio ¦ Vägen dit går genom R2 och vägen hem över radion
+- They stop being neighbours ¦ De slutar vara grannar
+= Each router counts for itself, on its own way out. The cost does not have to match for them to be neighbours. ¦ Varje router räknar för sig, på sin egen väg ut. Kostnaden behöver inte stämma överens för att de ska vara grannar.
+## default-to-everyone | Give everybody the way out ¦ Ge alla vägen ut
+Only the edge router knows the internet. With `default-information originate` it tells the others: "send everything unknown to me". It only does so if it has a default route itself. ¦ Bara kantroutern känner till internet. Med `default-information originate` berättar den för de andra: "skicka allt okänt till mig". Den gör det bara om den själv har en standardrutt.
+~~~net EDGE has a default route, but R2 does not know about it. ¦ EDGE har en standardrutt, men R2 vet inget om den.
+@router R2 0 0
+@router EDGE 1.6 0
+@router ISP 3.2 0
+@link R2 g0/0/0 EDGE g0/0/0
+@link EDGE g0/0/1 ISP g0/0/0
+@conf R2
+interface g0/0/0
+ip address 10.0.0.2 255.255.255.252
+no shutdown
+router ospf 1
+router-id 2.2.2.2
+network 10.0.0.0 0.0.0.3 area 0
+@conf EDGE
+interface g0/0/0
+ip address 10.0.0.1 255.255.255.252
+no shutdown
+interface g0/0/1
+ip address 198.51.100.2 255.255.255.252
+no shutdown
+router ospf 1
+router-id 1.1.1.1
+network 10.0.0.0 0.0.0.3 area 0
+exit
+ip route 0.0.0.0 0.0.0.0 198.51.100.1
+@conf ISP
+interface g0/0/0
+ip address 198.51.100.1 255.255.255.252
+no shutdown
+exit
+ip route 10.0.0.0 255.255.255.0 198.51.100.2
+@goal R2 has a default route through OSPF ¦ R2 har en standardrutt genom OSPF :: route R2 0.0.0.0/0 O
+@goal R2 reaches 198.51.100.1 ¦ R2 når 198.51.100.1 :: ping R2 198.51.100.1
+@goal See how it is marked in the table of R2 ¦ Se hur den är märkt i R2:s tabell :: seen R2 show ip route
+@solution
+[EDGE conf]
+router ospf 1
+default-information originate
+[R2]
+enable
+show ip route
+ping 198.51.100.1
+~~~
+? In the table on R2 it says O*E2 0.0.0.0/0. What does the E stand for? ¦ I tabellen på R2 står O*E2 0.0.0.0/0. Vad står E för?
+- Error ¦ Error (fel)
++ External: it came from outside OSPF ¦ External: den kom utifrån OSPF
+- Edge
+= The star means that it is a candidate for the default route. ¦ Stjärnan betyder att den är kandidat till standardrutt.
+## read-a-traceroute | Read a traceroute ¦ Läs en traceroute
+```
+ 1    1 ms   1 ms   1 ms  10.1.10.1
+ 2    2 ms   2 ms   3 ms  10.0.0.2
+ 3    *      *      *     Request timed out.
+ 4   14 ms  15 ms  14 ms  198.51.100.9
+ 5   15 ms  14 ms  15 ms  192.0.2.80
+```
+Each line is a router that said "the lifetime (TTL) ran out here". Stars in the **middle**, with answers after them, only mean that a router does not want to answer. Stars **all the way to the end** mean that something stops there. ¦ Varje rad är en router som sade "livslängden (TTL) tog slut här". Stjärnor i **mitten**, med svar efteråt, betyder bara att en router inte vill svara. Stjärnor **ända till slutet** betyder att något tar stopp där.
+~~~fill Look at the printout ¦ Titta på utskriften
+Which address does your own gateway have? ¦ Vilken adress har din egen gateway? = 10.1.10.1
+Does something need repairing at line 3? yes or no ¦ Behöver något lagas vid rad 3? ja eller nej = no|nej
+Between which two lines does the longest distance seem to be? (x-y) ¦ Mellan vilka två rader verkar det längsta avståndet vara? (x-y) = 2-4|3-4|2–4|3–4
+~~~
+? The same address turns up again and again: 10.0.0.1, 10.0.0.2, 10.0.0.1, 10.0.0.2… What is it? ¦ Samma adresser kommer om och om igen: 10.0.0.1, 10.0.0.2, 10.0.0.1, 10.0.0.2… Vad är det?
+- A fast network ¦ Ett snabbt nät
++ A routing loop: each one believes that the other knows the way ¦ En routingslinga: var och en tror att den andra vet vägen
+- A virus ¦ Ett virus
+= Often two default routes that point at each other. TTL saves the network from packets that never die. ¦ Ofta två standardrutter som pekar på varandra. TTL räddar nätet från paket som aldrig dör.

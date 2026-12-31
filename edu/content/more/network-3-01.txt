@@ -1,0 +1,202 @@
++++ Tickets: between the networks ¦ Ärenden: mellan näten
+## ticket-one-way | Ticket: it arrives but does not come back ¦ Ärende: det kommer fram men inte tillbaka
+A new network has been added behind R1. It reaches nothing in the other office. The others do. ¦ Ett nytt nät har lagts till bakom R1. Det når inget på det andra kontoret. De andra gör det.
+~~~net NEW is in 10.1.30.0/24 and should reach SRV. PC1 already does. ¦ NEW ligger i 10.1.30.0/24 och ska nå SRV. PC1 gör det redan.
+@pc PC1 0 0 ip=10.1.10.10/24 gw=10.1.10.1
+@pc NEW 0 1 ip=10.1.30.10/24 gw=10.1.30.1
+@router R1 1.4 0.5
+@router R2 2.8 0.5
+@pc SRV 4.2 0.5 ip=10.2.10.10/24 gw=10.2.10.1 as=server
+@link PC1 R1 g0/0/0
+@link NEW R1 g0/0/2
+@link R1 g0/0/1 R2 g0/0/1
+@link SRV R2 g0/0/0
+@conf R1
+interface g0/0/0
+ip address 10.1.10.1 255.255.255.0
+no shutdown
+interface g0/0/2
+ip address 10.1.30.1 255.255.255.0
+no shutdown
+interface g0/0/1
+ip address 10.0.0.1 255.255.255.252
+no shutdown
+exit
+ip route 10.2.10.0 255.255.255.0 10.0.0.2
+@conf R2
+interface g0/0/0
+ip address 10.2.10.1 255.255.255.0
+no shutdown
+interface g0/0/1
+ip address 10.0.0.2 255.255.255.252
+no shutdown
+exit
+ip route 10.1.10.0 255.255.255.0 10.0.0.1
+@goal You have seen the table on R2 ¦ Du har sett tabellen på R2 :: seen R2 show ip route
+@goal NEW reaches SRV ¦ NEW når SRV :: ping NEW SRV
+@goal PC1 still does ¦ PC1 gör det fortfarande :: ping PC1 SRV
+@goal Check from R1 with an extended ping: `ping 10.2.10.10 source g0/0/2` ¦ Kontrollera från R1 med en utökad ping: `ping 10.2.10.10 source g0/0/2` :: seen R1 ping 10.2.10.10 source
+@solution
+[R2]
+enable
+show ip route
+configure terminal
+ip route 10.1.30.0 255.255.255.0 10.0.0.1
+[R1]
+enable
+ping 10.2.10.10 source g0/0/2
+[NEW]
+ping 10.2.10.10
+~~~
+? How could R2 have avoided this for all future networks in 10.1.0.0/16? ¦ Hur hade R2 kunnat undvika detta för alla framtida nät i 10.1.0.0/16?
++ One summary route: ip route 10.1.0.0 255.255.0.0 10.0.0.1 ¦ En sammanfattande rutt: ip route 10.1.0.0 255.255.0.0 10.0.0.1
+- A larger cable ¦ En större kabel
+- NAT
+= A tidy address plan makes that possible: everything that begins with 10.1 lives in one place. ¦ En ordnad adressplan gör det möjligt: allt som börjar med 10.1 bor på ett ställe.
+## ticket-ospf-passive | Ticket: the neighbour that never comes ¦ Ärende: grannen som aldrig kommer
+~~~net R1 and R2 can ping each other but are not OSPF neighbours. Find out why with `show ip protocols`. ¦ R1 och R2 kan pinga varandra men är inte OSPF-grannar. Ta reda på varför med `show ip protocols`.
+@router R1 0 0
+@router R2 1.8 0
+@pc PC2 3.4 0 ip=10.2.2.10/24 gw=10.2.2.1
+@link R1 g0/0/1 R2 g0/0/1
+@link PC2 R2 g0/0/0
+@conf R1
+interface g0/0/1
+ip address 10.0.0.1 255.255.255.252
+no shutdown
+router ospf 1
+router-id 1.1.1.1
+network 10.0.0.0 0.0.0.3 area 0
+@conf R2
+interface g0/0/0
+ip address 10.2.2.1 255.255.255.0
+no shutdown
+interface g0/0/1
+ip address 10.0.0.2 255.255.255.252
+no shutdown
+router ospf 1
+router-id 2.2.2.2
+network 10.0.0.0 0.255.255.255 area 0
+passive-interface g0/0/1
+@goal You have looked at `show ip protocols` ¦ Du har tittat på `show ip protocols` :: seen R2 show ip protocols || seen R1 show ip protocols
+@goal They are neighbours ¦ De är grannar :: ospf R1 1
+@goal The passive interface is the one towards the users ¦ Det passiva gränssnittet är det mot användarna :: run R2 passive-interface GigabitEthernet0/0/0 && !run R2 passive-interface GigabitEthernet0/0/1
+@goal R1 reaches PC2 ¦ R1 når PC2 :: ping R1 PC2
+@solution
+[R2]
+enable
+show ip protocols
+configure terminal
+router ospf 1
+no passive-interface g0/0/1
+passive-interface g0/0/0
+[R1]
+enable
+show ip ospf neighbor
+~~~
+? What does passive-interface do? ¦ Vad gör passive-interface?
+- Turns off the port ¦ Stänger av porten
++ Stops hello messages there, but the network is still told about ¦ Stoppar hello-meddelanden där, men nätet berättas fortfarande om
+- Hides the network from the others ¦ Döljer nätet för de andra
+= Right towards users, wrong towards a neighbour. ¦ Rätt mot användare, fel mot en granne.
+## ticket-nat | Ticket: the new department cannot surf ¦ Ärende: den nya avdelningen kan inte surfa
+~~~net Department A surfs. Department B has just moved in and does not. Two things are missing on R1. ¦ Avdelning A surfar. Avdelning B har just flyttat in och gör det inte. Två saker saknas på R1.
+@pc A 0 0 ip=192.168.10.10/24 gw=192.168.10.1
+@pc B 0 1 ip=192.168.20.10/24 gw=192.168.20.1
+@router R1 1.5 0.5
+@router ISP 3 0.5
+@pc WEB 4.5 0.5 ip=192.0.2.80/24 gw=192.0.2.1 serve=443 as=server
+@link A R1 g0/0/0
+@link B R1 g0/0/2
+@link R1 g0/0/1 ISP g0/0/0
+@link WEB ISP g0/0/1
+@conf R1
+interface g0/0/0
+ip address 192.168.10.1 255.255.255.0
+ip nat inside
+no shutdown
+interface g0/0/2
+ip address 192.168.20.1 255.255.255.0
+no shutdown
+interface g0/0/1
+ip address 198.51.100.2 255.255.255.252
+ip nat outside
+no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 198.51.100.1
+access-list 1 permit 192.168.10.0 0.0.0.255
+ip nat inside source list 1 interface g0/0/1 overload
+@conf ISP
+interface g0/0/0
+ip address 198.51.100.1 255.255.255.252
+no shutdown
+interface g0/0/1
+ip address 192.0.2.1 255.255.255.0
+no shutdown
+@goal g0/0/2 takes part in NAT ¦ g0/0/2 är med i NAT :: if R1 g0/0/2 nat inside
+@goal B opens port 443 on WEB ¦ B öppnar port 443 på WEB :: tcp B WEB 443
+@goal A still does ¦ A gör det fortfarande :: tcp A WEB 443
+@goal The list does not let in everybody ¦ Listan släpper inte in alla :: !run R1 access-list 1 permit any
+@solution
+[R1 conf]
+interface g0/0/2
+ip nat inside
+exit
+access-list 1 permit 192.168.20.0 0.0.0.255
+[B]
+curl https://192.0.2.80
+[R1]
+show ip nat translations
+~~~
+? B reaches A but not the internet. What does that tell you? ¦ B når A men inte internet. Vad säger det dig?
+- The cable is broken ¦ Kabeln är av
++ The address, the mask and the gateway are right: look at R1's way out ¦ Adress, mask och gateway är rätt: titta på R1:s väg ut
+- WEB is down ¦ WEB ligger nere
+= A is in another network, so R1 has already done its job as gateway. ¦ A ligger i ett annat nät, så R1 har redan gjort sitt jobb som gateway.
+## ticket-acl-order | Ticket: the list in the wrong order ¦ Ärende: listan i fel ordning
+Access lists are often right line by line and wrong as a whole. Read them from the top with the eyes of one packet. ¦ Accesslistor är ofta rätt rad för rad och fel som helhet. Läs dem uppifrån med ett enda pakets ögon.
+~~~net The rule: BOSS may reach the server, the rest of 10.1.1.0/24 may not. Today nobody gets in. Correct the list `SERVER` without deleting it. ¦ Regeln: BOSS får nå servern, resten av 10.1.1.0/24 får inte. I dag kommer ingen in. Rätta listan `SERVER` utan att ta bort den.
+@pc BOSS 0 0 ip=10.1.1.10/24 gw=10.1.1.1
+@pc EMP 0 1 ip=10.1.1.20/24 gw=10.1.1.1
+@switch S1 1.2 0.5
+@router R1 2.4 0.5
+@pc SRV 3.8 0.5 ip=10.9.9.10/24 gw=10.9.9.1 serve=443 as=server
+@link BOSS S1 g1/0/1
+@link EMP S1 g1/0/2
+@link S1 g1/0/12 R1 g0/0/0
+@link SRV R1 g0/0/1
+@conf R1
+interface g0/0/0
+ip address 10.1.1.1 255.255.255.0
+ip access-group SERVER in
+no shutdown
+interface g0/0/1
+ip address 10.9.9.1 255.255.255.0
+no shutdown
+exit
+ip access-list extended SERVER
+deny ip 10.1.1.0 0.0.0.255 host 10.9.9.10
+permit ip host 10.1.1.10 host 10.9.9.10
+permit ip any any
+@goal See the numbers with `show access-lists` ¦ Se numren med `show access-lists` :: seen R1 show access-lists
+@goal BOSS reaches the server ¦ BOSS når servern :: tcp BOSS SRV 443
+@goal EMP does not ¦ EMP gör det inte :: !tcp EMP SRV 443 && !ping EMP SRV
+@goal The list is still in place ¦ Listan sitter kvar :: if R1 g0/0/0 access-group SERVER in
+@solution
+[R1]
+enable
+show access-lists
+configure terminal
+ip access-list extended SERVER
+no 20
+5 permit ip host 10.1.1.10 host 10.9.9.10
+end
+show access-lists
+[BOSS]
+curl https://10.9.9.10
+~~~
+? Line 20 permits BOSS but has 0 matches. Why? ¦ Rad 20 tillåter BOSS men har 0 träffar. Varför?
+- BOSS has not tried ¦ BOSS har inte provat
++ Line 10 fits BOSS too, and is read first ¦ Rad 10 passar också BOSS, och läses först
+- The counter is broken ¦ Räknaren är trasig
+= A line that never gets a match is either unnecessary or in the wrong place. ¦ En rad som aldrig får en träff är antingen onödig eller på fel plats.

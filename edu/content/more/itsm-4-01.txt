@@ -1,0 +1,84 @@
++++ Lead and be heard ¦ Leda och bli hörd
+## shadow-it | The system nobody told you about ¦ Systemet ingen berättade om | 18
+The sales department has bought a tool of its own with a credit card. It works well. It holds 8,000 customers' data and one person has the password. That is **shadow IT**, and it is nearly always an answer to a need that you did not see. ¦ Säljavdelningen har köpt ett eget verktyg med ett kreditkort. Det fungerar bra. Det innehåller 8 000 kunders uppgifter och en person har lösenordet. Det är **skugg-IT**, och nästan alltid ett svar på ett behov som ni inte såg.
+~~~shift What do you do with it? ¦ Vad gör du med det?
+@10:30
+? You find the tool in an invoice. ¦ Du hittar verktyget i en faktura.
+- Block it today ¦ Blockerar det i dag
+= Sales are at a standstill. The next tool is paid for privately. ¦ Försäljningen står still. Nästa verktyg betalas privat.
+- Say nothing ¦ Säger inget
+= The one with the password leaves in March. ¦ Den med lösenordet slutar i mars.
++ "May I see how you use it?" ¦ "Får jag se hur ni använder det?"
+= They show it with pride. It solves something that yours has never managed. ¦ De visar det stolt. Det löser något som ert aldrig har klarat.
+? What must be put right immediately? ¦ Vad måste rättas till direkt?
+- The colour of the logo ¦ Loggans färg
+= Priorities. ¦ Prioriteringar.
++ Two people with access, two-step login, a copy of the data, and an agreement about personal data ¦ Två personer med tillgång, tvåstegsinloggning, en kopia av datan, och ett avtal om personuppgifter
+= A morning's work. The great risk is gone. ¦ En förmiddags arbete. Den stora risken är borta.
+- Everything must be moved to your system ¦ Allt ska flyttas till ert system
+= That takes a year. The risk remains meanwhile. ¦ Det tar ett år. Risken är kvar under tiden.
+? Keep it or replace it? ¦ Behålla eller byta ut?
++ Compare honestly: need, cost, risk. Then decide together with sales ¦ Jämför ärligt: behov, kostnad, risk. Bestäm sedan ihop med sälj
+= It stays, now with an owner and a line in the catalogue. ¦ Det får vara kvar, nu med en ägare och en rad i katalogen.
+- Replace, it was not our idea ¦ Byta, det var inte vår idé
+= A worse tool, and you have lost an ally. ¦ Ett sämre verktyg, och du har förlorat en allierad.
+- Keep, no need to ask ¦ Behålla, ingen behöver fråga
+= Three departments now have one each. ¦ Tre avdelningar har nu var sitt.
+? How do you avoid the next one coming as a surprise? ¦ Hur undviker du att nästa kommer som en överraskning?
+- Forbid all purchases ¦ Förbjuder alla köp
+= They are called "consultancy" from now on. ¦ De heter "konsulttjänst" från och med nu.
+- An e-mail with the rules ¦ Ett mejl med reglerna
+= Opened by 11 %. ¦ Öppnat av 11 %.
++ A quick lane: small tools get an answer within three days ¦ En snabbfil: små verktyg får svar inom tre dagar
+= In April seven come to you by themselves. ¦ I april kommer sju till dig självmant.
+~~~
+? What is shadow IT best used as? ¦ Vad är skugg-IT bäst att använda som?
+- Evidence against a department ¦ Bevis mot en avdelning
++ A map of needs that you do not meet ¦ En karta över behov ni inte möter
+- A reason for a larger budget ¦ Skäl för en större budget
+= People do not go around you for fun. ¦ Folk går inte runt er för skojs skull.
+## standards-and-laws | Frameworks, standards and laws ¦ Ramverk, standarder och lagar | 18
+Three things that are often mixed up: ¦ Tre saker som ofta blandas ihop:
+| Kind | What it is | Can you be checked? | Example | ¦ | Sort | Vad det är | Kan man bli granskad? | Exempel |
+| Framework | good advice to choose from | no, people can take exams in it | ITIL, COBIT | ¦ | Ramverk | goda råd att välja ur | nej, men personer kan göra prov | ITIL, COBIT |
+| Standard | requirements that an organisation can show that it meets | yes, by an auditor | ISO/IEC 20000-1 (services), ISO/IEC 27001 (security) | ¦ | Standard | krav som en organisation kan visa att den uppfyller | ja, av en revisor | ISO/IEC 20000-1 (tjänster), ISO/IEC 27001 (säkerhet) |
+| Law | must be followed | yes, by an authority | GDPR, NIS2 with national laws | ¦ | Lag | måste följas | ja, av en myndighet | GDPR, NIS2 med nationella lagar |
+~~~sort Framework | Standard | Law ¦ Ramverk | Standard | Lag
+"We may take the parts that suit us" ¦ "Vi får ta de delar som passar oss" = 1
+"The auditor comes in May, and then we can show the certificate to customers" ¦ "Revisorn kommer i maj, och sedan kan vi visa certifikatet för kunder" = 2
+"If we do not report the incident in time there may be a fine" ¦ "Anmäler vi inte incidenten i tid kan det bli böter" = 3
+~~~
+> The names belong to their owners. This course explains the ideas in its own words and has no connection with them. Always read the current text of a law or standard, or ask somebody who works with it. ¦ Namnen tillhör sina ägare. Den här kursen förklarar idéerna med egna ord och har ingen koppling till dem. Läs alltid den gällande texten i en lag eller standard, eller fråga någon som arbetar med det.
+? A supplier says: "Our company is ITIL certified." What do you wonder? ¦ En leverantör säger: "Vårt företag är ITIL-certifierat." Vad undrar du?
+- Nothing, how good ¦ Inget, vad bra
++ What they mean: usually it is people who take the exams. For a company you ask about ISO/IEC 20000-1 ¦ Vad de menar: det är oftast personer som gör proven. För ett företag frågar man om ISO/IEC 20000-1
+- Whether it is dear ¦ Om det är dyrt
+= Ask to see the certificate, what it covers and when it ends. ¦ Be att få se certifikatet, vad det omfattar och när det går ut.
+? You follow the framework to the letter, and the users are waiting longer. What is wrong? ¦ Ni följer ramverket till punkt och pricka, och användarna väntar längre. Vad är fel?
+- The users ¦ Användarna
+- You need a thicker framework ¦ Ni behöver ett tjockare ramverk
++ The advice has become the goal ¦ Råden har blivit målet
+= A framework is a toolbox. Nobody uses all the tools for each job. ¦ Ett ramverk är en verktygslåda. Ingen använder alla verktyg till varje jobb.
+## how-good-are-we | How good are we, really? ¦ Hur bra är vi egentligen? | 18
+Being mature does not mean having many documents. It means that the result is the same whoever is at work. A simple ladder: ¦ Att vara mogen betyder inte att ha många dokument. Det betyder att resultatet blir detsamma vem som än jobbar. En enkel stege:
+~~~order From the bottom rung to the top ¦ Från nedersta pinnen till översta
+It depends on who is at work ¦ Det beror på vem som jobbar
+We usually do it in the same way, in our team ¦ Vi brukar göra på samma sätt, i vårt team
+Everybody does it in the same way, and it is written down ¦ Alla gör på samma sätt, och det är nedskrivet
+We measure how it goes ¦ Vi mäter hur det går
+We improve it regularly with the help of the figures ¦ Vi förbättrar det regelbundet med hjälp av siffrorna
+~~~
+~~~calc You assess (1–5): incidents 4, changes 2, problems 1, knowledge 2, requests 3 ¦ Ni bedömer (1–5): incidenter 4, ändringar 2, problem 1, kunskap 2, beställningar 3
+The mean? ¦ Medelvärdet? = 2.4 ± 0
+Which is the lowest value? ¦ Vilket är det lägsta värdet? = 1 ± 0
+~~~
+? The mean is 2.4. What does the board learn from that? ¦ Medelvärdet är 2,4. Vad lär sig styrelsen av det?
+- A lot ¦ Mycket
++ Very little: it hides that problems stand on 1, and therefore incidents come back ¦ Väldigt lite: det döljer att problem står på 1, och att incidenterna därför kommer tillbaka
+- That you are average ¦ Att ni är medelmåttiga
+= Show the five bars, and the one you want to raise. ¦ Visa de fem staplarna, och den ni vill höja.
+? Must everything reach 5? ¦ Måste allt upp till 5?
+- Yes, otherwise it is not good ¦ Ja, annars är det inte bra
++ No: choose the level that the business needs and is willing to pay for ¦ Nej: välj den nivå som verksamheten behöver och vill betala för
+- Only what the auditor sees ¦ Bara det revisorn ser
+= A 3 on the coffee machine is luxury. A 3 on medicines may be too little. ¦ En 3:a på kaffemaskinen är lyx. En 3:a på läkemedel kan vara för lite.

@@ -1,0 +1,127 @@
++++ Watch and automate ¦ Övervaka och automatisera
+## log-detective | Read the log like a detective ¦ Läs loggen som en detektiv
+```
+09:02:11 SW3 %LINK-3-UPDOWN: Interface Gi1/0/7, changed state to down
+09:02:19 SW3 %LINK-3-UPDOWN: Interface Gi1/0/7, changed state to up
+09:02:20 SW3 %SPANTREE-2-BLOCK_BPDUGUARD: Received BPDU on port Gi1/0/7 with BPDU Guard enabled. Disabling port.
+09:02:20 SW3 %PM-4-ERR_DISABLE: bpduguard error detected on Gi1/0/7, putting Gi1/0/7 in err-disable state
+09:05:02 SW3 %SYS-5-CONFIG_I: Configured from console by kim on vty0 (10.9.9.10)
+09:05:30 SW3 %LINK-3-UPDOWN: Interface Gi1/0/7, changed state to up
+```
+~~~fill Answer from the log ¦ Svara ur loggen
+How many seconds passed between "down" and the first "up"? ¦ Hur många sekunder gick mellan "down" och första "up"? = 8
+What was probably connected, a computer or a switch? ¦ Vad kopplades troligen in, en dator eller en switch? = a switch|switch|en switch
+Which account opened the port again? ¦ Vilket konto öppnade porten igen? = kim
+From which address? ¦ Från vilken adress? = 10.9.9.10
+~~~
+? The port comes up at 09:05:30 and stays up. What do you still not know? ¦ Porten kommer upp 09:05:30 och förblir uppe. Vad vet du fortfarande inte?
+- Which port it was ¦ Vilken port det var
++ Whether the switch was removed, or BPDU guard was turned off ¦ Om switchen togs bort, eller om BPDU guard stängdes av
+- When it happened ¦ När det hände
+= Look at the configuration of the port, and ask Kim. The log says what, seldom why. ¦ Titta på portens konfiguration, och fråga Kim. Loggen säger vad, sällan varför.
+## config-factory | Make 50 configurations in one second ¦ Gör 50 konfigurationer på en sekund
+A template and a table: that is the whole idea of automation. The table may come from a spreadsheet, and the template is what you would have written by hand. ¦ En mall och en tabell: det är hela idén med automatisering. Tabellen kan komma från ett kalkylark, och mallen är det du skulle ha skrivit för hand.
+~~~py Write `config(sw)` that returns the configuration as text for one switch. Ports with `vlan` are access ports, ports with `trunk` are trunks with that list. ¦ Skriv `config(sw)` som returnerar konfigurationen som text för en switch. Portar med `vlan` är accessportar, portar med `trunk` är trunkar med den listan.
+SW = {"name": "SW-2A", "ports": [
+    {"port": "g1/0/1", "vlan": 10},
+    {"port": "g1/0/12", "trunk": [10, 30]}]}
+
+def config(sw):
+    lines = [f"hostname {sw['name']}"]
+    return "\n".join(lines)
+
+print(config(SW))
+--- check
+r = config(SW).split("\n")
+assert r[0] == "hostname SW-2A", 'The first line should be the host name.'
+assert r[1:4] == ["interface g1/0/1", " switchport mode access", " switchport access vlan 10"], f'An access port should give three lines. You got {r[1:4]}'
+assert r[4:7] == ["interface g1/0/12", " switchport mode trunk", " switchport trunk allowed vlan 10,30"], f'A trunk should give three lines. You got {r[4:7]}'
+EQ('config({"name": "X", "ports": []})', "hostname X")
+--- solution
+SW = {"name": "SW-2A", "ports": [
+    {"port": "g1/0/1", "vlan": 10},
+    {"port": "g1/0/12", "trunk": [10, 30]}]}
+
+def config(sw):
+    lines = [f"hostname {sw['name']}"]
+    for p in sw["ports"]:
+        lines.append(f"interface {p['port']}")
+        if "trunk" in p:
+            lines += [" switchport mode trunk", " switchport trunk allowed vlan " + ",".join(map(str, p["trunk"]))]
+        else:
+            lines += [" switchport mode access", f" switchport access vlan {p['vlan']}"]
+    return "\n".join(lines)
+
+print(config(SW))
+~~~
+? There is a mistake in the template. What happens? ¦ Det finns ett fel i mallen. Vad händer?
+- One switch is wrong ¦ En switch blir fel
++ Fifty switches are wrong, equally quickly ¦ Femtio switchar blir fel, lika snabbt
+- The program stops ¦ Programmet stannar
+= Therefore: first one switch, then five, then the rest. ¦ Därför: först en switch, sedan fem, sedan resten.
+## config-drift | Who has changed something? ¦ Vem har ändrat något?
+Every night a script copies all configurations. In the morning you want to see only what differs. ¦ Varje natt kopierar ett skript alla konfigurationer. På morgonen vill du bara se det som skiljer.
+~~~py Write `drift(yesterday, today)` that returns two lists: lines that are new and lines that have disappeared, in the order they stand. Ignore empty lines and lines that begin with `!`. ¦ Skriv `drift(yesterday, today)` som returnerar två listor: rader som är nya och rader som har försvunnit, i den ordning de står. Bortse från tomma rader och rader som börjar med `!`.
+A = """! saved 02:00
+hostname SW1
+ntp server 10.9.9.30
+snmp-server group WATCH v3 priv"""
+B = """! saved 02:00 next day
+hostname SW1
+snmp-server community public ro
+snmp-server group WATCH v3 priv"""
+
+def drift(yesterday, today):
+    return [], []
+
+print(drift(A, B))
+--- check
+EQ('drift(A, B)', (['snmp-server community public ro'], ['ntp server 10.9.9.30']))
+EQ('drift(A, A)', ([], []))
+EQ('drift("", "hostname X")', (['hostname X'], []))
+--- solution
+A = """! saved 02:00
+hostname SW1
+ntp server 10.9.9.30
+snmp-server group WATCH v3 priv"""
+B = """! saved 02:00 next day
+hostname SW1
+snmp-server community public ro
+snmp-server group WATCH v3 priv"""
+
+def drift(yesterday, today):
+    old, new = ([l for l in t.split("\n") if l.strip() and not l.startswith("!")] for t in (yesterday, today))
+    return [l for l in new if l not in old], [l for l in old if l not in new]
+
+print(drift(A, B))
+~~~
+? Look at the difference between A and B. What is most serious? ¦ Titta på skillnaden mellan A och B. Vad är allvarligast?
+- The time server is gone ¦ Tidsservern är borta
++ A community "public" in plain text has been added ¦ En community "public" i klartext har lagts till
+- The comment is new ¦ Kommentaren är ny
+= Both are bad, but this is an open door with the most common password in the world. ¦ Båda är dåliga, men det här är en öppen dörr med världens vanligaste lösenord.
+## prompt-workshop | Prompt workshop ¦ Promptverkstad
+~~~sort Role | Situation | Task | Form | Limit ¦ Roll | Läge | Uppgift | Form | Gräns
+"You are a network technician with experience of small offices" ¦ "Du är nätverkstekniker med erfarenhet av små kontor" = 1
+"Answer with a table with three columns" ¦ "Svara med en tabell med tre kolumner" = 4
+"Suggest only commands that read, never commands that change" ¦ "Föreslå bara kommandon som läser, aldrig kommandon som ändrar" = 5
+"Since 09:00 VLAN 30 has lost contact between the floors. The cable has been changed" ¦ "Sedan 09:00 har VLAN 30 tappat kontakten mellan våningarna. Kabeln är bytt" = 2
+"Give the three likeliest causes, in order" ¦ "Ge de tre troligaste orsakerna, i ordning" = 3
+~~~
+~~~sort May be shared in an approved service | Clean it first | Never share ¦ Får delas i en godkänd tjänst | Rensa först | Dela aldrig
+The question "What does OSPF state 2WAY mean?" ¦ Frågan "Vad betyder OSPF-läget 2WAY?" = 1
+A running configuration ¦ En aktiv konfiguration = 2
+The key to the VPN tunnel ¦ Nyckeln till VPN-tunneln = 3
+A log with users' names and addresses ¦ En logg med användares namn och adresser = 2
+The list of the administrators' passwords ¦ Listan med administratörernas lösenord = 3
+~~~
+~~~do Try it ¦ Prova
+- Take one of the tickets in this course and write a prompt with all five parts ¦ Ta ett av ärendena i den här kursen och skriv en prompt med alla fem delar
+- Ask an AI service that you are allowed to use, and check every command it gives in the simulator or the documentation ¦ Fråga en AI-tjänst som du får använda, och kontrollera varje kommando den ger i simulatorn eller dokumentationen
+- Write down one thing it got right and one thing that was wrong or unclear ¦ Skriv upp en sak som var rätt och en som var fel eller oklar
+~~~
+? An agent has got rights to change all switches, "to make it simple". What do you say? ¦ En agent har fått rätt att ändra alla switchar, "för enkelhetens skull". Vad säger du?
+- Good, it saves time ¦ Bra, det sparar tid
++ Begin with read-only, and let it propose. More rights when it has been right for a long time, and with a log ¦ Börja med läsrätt, och låt den föreslå. Mer rättigheter när den har haft rätt länge, och med logg
+- Forbid all AI ¦ Förbjud all AI
+= The same rule as for a new colleague, only that this one works very fast. ¦ Samma regel som för en ny kollega, bara att den här arbetar väldigt fort.

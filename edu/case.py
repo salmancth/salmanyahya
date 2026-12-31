@@ -2,7 +2,7 @@
 import json, pathlib, re, shutil
 import mix, ship
 HERE = pathlib.Path(__file__).parent; SRC = HERE / 'content/case'; b = None; ALL = {}; FILES = {}
-OF = {k: sorted(p.stem for p in SRC.glob('*.txt') if p.stem.split('-')[0] == k) for k in ('it', 'python', 'linux', 'automation', 'robotics', 'cloud', 'cybersecurity')}   # course: its projects
+OF = {k: sorted(p.stem for p in SRC.glob('*.txt') if p.stem.split('-')[0] == k) for k in ('it', 'python', 'linux', 'automation', 'robotics', 'cloud', 'cybersecurity', 'network', 'itsm')}   # course: its projects
 KEYS = [k for k in OF if OF[k]]; IDS = [i for k in KEYS for i in OF[k]]; course = lambda i: i.split('-')[0]
 sv = lambda: b.LG == 'sv'; _ = lambda e, s: s if sv() else e
 def refs(): return {m for k in IDS for m in re.findall(r'^ref: (\S+)', (SRC / f'{k}.txt').read_text(encoding='utf-8'), re.M)}

@@ -1,0 +1,427 @@
+slug: factory-network
+name: The factory where everything was one network ¦ Fabriken där allt var ett nät
+tag: The factory network ¦ Fabriksnätet
+title: Network project: divide a factory's network while it runs ¦ Nätverksprojekt: dela upp ett fabriksnät i drift
+desc: A real-life network project in 8 steps: map an unknown network, divide it into zones, move machines one night at a time and automate what is left. ¦ Ett nätverksprojekt som på riktigt i 8 steg: kartlägg ett okänt nät, dela det i zoner, flytta maskiner en natt i taget och automatisera resten.
+lead: Brännmossa Pack makes boxes for eggs, round the clock. The office, the machines, the cameras and the coffee machine share one single network with 214 devices. In November a visitor's laptop stopped line 2 for six hours. The insurance company now wants to see the network divided by the end of March. The lines may stand still for at most two hours, on Sunday nights. ¦ Brännmossa Pack gör äggkartonger, dygnet runt. Kontoret, maskinerna, kamerorna och kaffemaskinen delar ett enda nät med 214 enheter. I november stoppade en besökares bärbara dator linje 2 i sex timmar. Försäkringsbolaget vill nu se nätet uppdelat före slutet av mars. Linjerna får stå stilla högst två timmar, på söndagsnätter.
+short: 214 devices in one network, and machines that never sleep. In 8 steps you divide a factory into zones without stopping the egg boxes. ¦ 214 enheter i ett nät, och maskiner som aldrig sover. I 8 steg delar du en fabrik i zoner utan att stoppa äggkartongerna.
+tile: 214 devices, one network and two hours every Sunday night to put it right. ¦ 214 enheter, ett nät och två timmar varje söndagsnatt att rätta till det.
+can: Map a network that nobody has drawn; Divide it into zones after what must keep working; Move devices that cannot change address; Route with OSPF and a pair of gateways; Write rules from what is really used; Protect the edge ports; Automate the last forty switches; Show an insurance company that it is true ¦ Kartlägga ett nät som ingen har ritat; Dela det i zoner efter vad som måste fungera; Flytta enheter som inte kan byta adress; Routa med OSPF och ett par gateways; Skriva regler utifrån det som verkligen används; Skydda kantportarna; Automatisera de sista fyrtio switcharna; Visa ett försäkringsbolag att det är sant
+need: the whole networking course up to Expert, and a little Python. ¦ hela nätverkskursen till och med Proffs, och lite Python.
+note: The company is made up. In a real factory the people who own the machines must take part in every change, and safety functions must never depend on the network being changed. ¦ Företaget är påhittat. I en riktig fabrik måste de som äger maskinerna vara med vid varje ändring, och säkerhetsfunktioner får aldrig bero på nätet som ändras.
+art: A factory whose cables are sorted into three separate lanes ¦ En fabrik vars kablar sorteras i tre skilda spår
+fact: 214 | {{devices¦enheter}}
+fact: 1 | {{network¦nät}}
+fact: 2 h | {{stop at most¦stopp som mest}}
+fact: 6 h | {{lost in November¦förlorade i november}}
+ref: https://www.rfc-editor.org/rfc/rfc2328 | RFC 2328: OSPF | {{The original description of OSPF for IPv4.¦Originalbeskrivningen av OSPF för IPv4.}}
+ref: https://docs.ansible.com/ansible/latest/network/index.html | Ansible: Network Automation | {{Official guide to automating network devices.¦Officiell guide till att automatisera nätenheter.}}
+ref: https://www.nist.gov/publications/guide-operational-technology-ot-security | NIST SP 800-82 | {{Security in industrial systems, among other things about zones.¦Säkerhet i industriella system, bland annat om zoner.}}
+@@hero
+<path class="gr" d="M0 280h520v40H0z"/><path class="bx" d="M30 150h220v130H30z"/><path class="dk" d="M30 150l54-44v44l54-44v44l54-44v44l58-44v44z"/><path class="dk" d="M54 40h26v70H54z"/><path class="oo" d="M52 180h40v28H52zM112 180h40v28h-40zM172 180h40v28h-40z"/><path class="ln" d="M250 180h70q20 0 20-30V96h40"/><path class="ln or" d="M250 214h130"/><path class="ln ds" d="M250 248h70q20 0 20 20v0h40"/><path class="bx" d="M380 70h110v52H380z"/><path class="oo" d="M380 188h110v52H380z"/><path class="dk" d="M380 256h110v24H380z"/><path class="ln th" d="M394 88h60M394 102h40"/><path class="ln wl th" d="M394 206h60M394 220h40"/>
+@@end
+
++++ What is there? ¦ Vad finns där?
+: 214 devices and a drawing from 2014 with 61. ¦ 214 enheter och en ritning från 2014 med 61.
+## factory-map | The drawing that lied ¦ Ritningen som ljög | 30
+Roffe in maintenance has kept the factory going for 24 years and knows every machine by its sound. "The network? It just grew", says Roffe, and points at a cupboard where the cables hang like spaghetti. You begin at a switch and follow the neighbours. ¦ Roffe på underhåll har hållit fabriken i gång i 24 år och känner varje maskin på ljudet. "Nätet? Det bara växte", säger Roffe och pekar på ett skåp där kablarna hänger som spagetti. Du börjar i en switch och följer grannarna.
+~~~net Sit at SW1. Which devices are really there, and which address does the unknown one have? Write descriptions on both ports. ¦ Sitt vid SW1. Vilka enheter finns där egentligen, och vilken adress har den okända? Skriv beskrivningar på båda portarna.
+@switch SW1 0 0.5
+@switch UNKNOWN 1.8 0
+@switch SW-PACK 1.8 1.1
+@pc PLC1 3.4 1.1 ip=192.168.1.21/24
+@link SW1 g1/0/2 UNKNOWN g1/0/5
+@link SW1 g1/0/8 SW-PACK g1/0/12
+@link PLC1 SW-PACK g1/0/1
+@conf UNKNOWN
+hostname COFFEE-ROOM
+interface vlan 1
+ip address 192.168.1.253 255.255.255.0
+no shutdown
+@conf SW-PACK
+hostname LINE2-PACK
+interface vlan 1
+ip address 192.168.1.242 255.255.255.0
+no shutdown
+@goal You have seen the neighbours with details ¦ Du har sett grannarna med detaljer :: seen SW1 show cdp neighbors detail
+@goal g1/0/2 has the neighbour's real name in the description ¦ g1/0/2 har grannens riktiga namn i beskrivningen :: if SW1 g1/0/2 description .*COFFEE-ROOM
+@goal g1/0/8 too ¦ g1/0/8 också :: if SW1 g1/0/8 description .*LINE2-PACK
+@solution
+[SW1]
+enable
+show cdp neighbors detail
+configure terminal
+interface g1/0/2
+description COFFEE-ROOM 192.168.1.253
+interface g1/0/8
+description LINE2-PACK 192.168.1.242
+~~~
+~~~py Nobody knows who owns the devices. Write `unknown(seen, known)`: the addresses that are in the network but not in the list, in number order. ¦ Ingen vet vem som äger enheterna. Skriv `unknown(seen, known)`: adresserna som finns i nätet men inte i listan, i nummerordning.
+SEEN = ["192.168.1.21", "192.168.1.9", "192.168.1.253", "192.168.1.100"]
+KNOWN = {"192.168.1.21": "PLC line 1", "192.168.1.100": "Printer"}
+
+def unknown(seen, known):
+    return seen
+
+print(unknown(SEEN, KNOWN))
+--- check
+EQ('unknown(SEEN, KNOWN)', ['192.168.1.9', '192.168.1.253'])
+EQ('unknown(["10.0.0.10", "10.0.0.2"], {})', ['10.0.0.2', '10.0.0.10'])
+EQ('unknown([], KNOWN)', [])
+--- solution
+import ipaddress
+
+SEEN = ["192.168.1.21", "192.168.1.9", "192.168.1.253", "192.168.1.100"]
+KNOWN = {"192.168.1.21": "PLC line 1", "192.168.1.100": "Printer"}
+
+def unknown(seen, known):
+    return sorted((a for a in seen if a not in known), key=ipaddress.ip_address)
+
+print(unknown(SEEN, KNOWN))
+~~~
+? May you run a fast scan of all ports against the PLCs to find out what they are? ¦ Får du köra en snabb skanning av alla portar mot PLC:erna för att ta reda på vad de är?
+- Yes, it is only a question ¦ Ja, det är bara en fråga
++ No: old control systems may stop. Listen, look at the switches' tables, and ask Roffe ¦ Nej: gamla styrsystem kan stanna. Lyssna, titta i switcharnas tabeller, och fråga Roffe
+- Yes, at night ¦ Ja, på natten
+= Line 2 also runs at night. In a factory you look before you touch. ¦ Linje 2 går på natten också. I en fabrik tittar man innan man rör.
+## factory-zones | Four zones on a serving tray ¦ Fyra zoner på en bricka | 25
+You sit in the canteen with Roffe, the office manager and four trays. Every device gets a sugar lump and must be put on a tray. The question is always the same: **what must go on if everything else is burning?** ¦ Du sitter i matsalen med Roffe, kontorschefen och fyra brickor. Varje enhet får en sockerbit och ska läggas på en bricka. Frågan är alltid densamma: **vad måste fortsätta om allt annat brinner?**
+~~~sort Machines | Office | Cameras | Guests ¦ Maskiner | Kontor | Kameror | Gäster
+The PLC on line 2 ¦ PLC:n på linje 2 = 1
+The pay office's computer ¦ Lönekontorets dator = 2
+The operator panel at the glue machine ¦ Operatörspanelen vid limmaskinen = 1
+The visitor's laptop that stopped line 2 ¦ Besökarens bärbara dator som stoppade linje 2 = 4
+The camera at the loading dock ¦ Kameran på lastkajen = 3
+The coffee machine that wants to phone home ¦ Kaffemaskinen som vill ringa hem = 4
+~~~
+~~~fill 10.80.0.0/20 is free. Machines 90 now, count on 200. Office 80 now, count on 120. Cameras 24. Write network/prefix, in that order, largest first. ¦ 10.80.0.0/20 är ledigt. Maskiner 90 nu, räkna med 200. Kontor 80 nu, räkna med 120. Kameror 24. Skriv nät/prefix, i den ordningen, störst först.
+Machines ¦ Maskiner = 10.80.0.0/24
+Office ¦ Kontor = 10.80.1.0/25
+Cameras, at most 30 ¦ Kameror, högst 30 = 10.80.1.128/27
+~~~
+? The office needs the number of boxes from the machines. How do you solve it? ¦ Kontoret behöver antalet kartonger från maskinerna. Hur löser du det?
+- Put the office in the machines' zone ¦ Lägger kontoret i maskinernas zon
++ A server in between that collects the numbers, and one single allowed way there ¦ En server emellan som hämtar siffrorna, och en enda tillåten väg dit
+- Send them by e-mail ¦ Skickar dem med e-post
+= Nobody in the office ever needs to talk directly to a PLC. ¦ Ingen på kontoret behöver någonsin prata direkt med en PLC.
+@@draw 860 300 | {{The four zones¦De fyra zonerna}} | {{Everything goes through the core. Only the orange line leads into the machines, and it begins in the numbers server.¦Allt går genom kärnan. Bara den orange linjen leder in till maskinerna, och den börjar i sifferservern.}}
+b 20 30 190 80 dk | {{Machines¦Maskiner}} | VLAN 80
+b 20 180 190 80 | {{Cameras¦Kameror}} | VLAN 82
+b 335 105 190 80 | {{Core¦Kärna}} | CORE1 + CORE2
+b 650 30 190 80 | {{Office¦Kontor}} | VLAN 81
+b 650 180 190 80 | {{Guests¦Gäster}} | VLAN 90
+b 335 10 190 60 | {{Numbers server¦Sifferserver}} | VLAN 85
+l or | M335 40H210
+l | M210 220H290V160H335
+l | M525 140H590V70H650
+l ds | M525 160H590V220H650
+l | M430 105V70
+@@end
++++ Build beside the old ¦ Bygg bredvid det gamla
+: The new network stands ready and tested before the first machine moves. ¦ Det nya nätet står klart och testat innan den första maskinen flyttar.
+## factory-core | Two cores and one gateway ¦ Två kärnor och en gateway | 40
+Two routing switches, in two different rooms, with different fuses. They share the gateway for the machines. One may die without a single egg box noticing it. ¦ Två routande switchar, i två olika rum, på olika säkringar. De delar på gatewayen för maskinerna. En får dö utan att en enda äggkartong märker det.
+~~~net VLAN 80 MACHINES. CORE1 .2, CORE2 .3, shared .1 (group 80). CORE1 is active and the root, with preempt. Then turn off Vlan80 on CORE1 and see that the PLC does not notice. ¦ VLAN 80 MACHINES. CORE1 .2, CORE2 .3, delad .1 (grupp 80). CORE1 är aktiv och rot, med preempt. Stäng sedan av Vlan80 på CORE1 och se att PLC:n inte märker det.
+@pc PLC 0 0.6 ip=10.80.0.20/24 gw=10.80.0.1
+@switch ACC 1.3 0.6
+@switch CORE1 2.9 0
+@switch CORE2 2.9 1.2
+@link PLC ACC g1/0/1
+@link ACC g1/0/11 CORE1 g1/0/11
+@link ACC g1/0/12 CORE2 g1/0/12
+@link CORE1 g1/0/1 CORE2 g1/0/1
+@conf ACC
+vlan 80
+name MACHINES
+interface g1/0/1
+switchport mode access
+switchport access vlan 80
+interface range g1/0/11 - 12
+switchport mode trunk
+@conf CORE1
+vlan 80
+name MACHINES
+interface range g1/0/1 , g1/0/11
+switchport mode trunk
+@conf CORE2
+vlan 80
+name MACHINES
+interface range g1/0/1 , g1/0/12
+switchport mode trunk
+@goal Both route and have their own address in Vlan80 ¦ Båda routar och har sin egen adress i Vlan80 :: run CORE1 ^ip routing && run CORE2 ^ip routing && run CORE1 ip address 10.80.0.2 255.255.255.0 && up CORE2 vlan80
+@goal They share 10.80.0.1 in group 80. CORE1 has priority 110 and preempt ¦ De delar 10.80.0.1 i grupp 80. CORE1 har prioritet 110 och preempt :: run CORE1 standby 80 ip 10.80.0.1 && run CORE2 standby 80 ip 10.80.0.1 && run CORE1 standby 80 priority 110 && run CORE1 standby 80 preempt
+@goal CORE1 is the root for VLAN 80 ¦ CORE1 är rot för VLAN 80 :: root CORE1 80
+@goal Vlan80 on CORE1 is off, CORE2 has taken over, and the PLC reaches its gateway ¦ Vlan80 på CORE1 är av, CORE2 har tagit över, och PLC:n når sin gateway :: active CORE2 vlan80 && ping PLC 10.80.0.1 && if CORE1 vlan80 ^ shutdown$
+@solution
+[CORE1 conf]
+ip routing
+spanning-tree vlan 80 root primary
+interface vlan 80
+ip address 10.80.0.2 255.255.255.0
+standby 80 ip 10.80.0.1
+standby 80 priority 110
+standby 80 preempt
+[CORE2 conf]
+ip routing
+interface vlan 80
+ip address 10.80.0.3 255.255.255.0
+standby 80 ip 10.80.0.1
+[CORE1 conf]
+interface vlan 80
+shutdown
+[CORE2]
+show standby brief
+[PLC]
+ping 10.80.0.1
+~~~
+? Why two rooms and different fuses? ¦ Varför två rum och olika säkringar?
++ Two devices on the same fuse are one device ¦ Två enheter på samma säkring är en enhet
+- It is warmer ¦ Det är varmare
+- The cables are shorter ¦ Kablarna blir kortare
+= In the old cupboard both switches and the coffee machine shared one. ¦ I det gamla skåpet delade båda switcharna och kaffemaskinen på en.
+## factory-rules | Rules from what is really used ¦ Regler av det som verkligen används | 35
+You could guess which rules are needed. Instead you listen for three weeks and write down who talks to whom. It becomes a list of nine lines, and one of them nobody can explain. ¦ Du kan gissa vilka regler som behövs. I stället lyssnar du i tre veckor och skriver upp vem som pratar med vem. Det blir en lista på nio rader, och en av dem kan ingen förklara.
+~~~net Write `TO-MACHINES` on CORE (named list, `out` on Vlan80): NUM may read the PLC on TCP 502, SERVICE may log in with 22. Nobody else gets in. ¦ Skriv `TO-MACHINES` på CORE (namngiven lista, `out` på Vlan80): NUM får läsa PLC:n på TCP 502, SERVICE får logga in med 22. Ingen annan kommer in.
+@pc PLC 0 0.6 ip=10.80.0.20/24 gw=10.80.0.1 serve=502,22,80
+@switch CORE 1.7 0.6
+@pc NUM 3.4 0 ip=10.80.5.10/24 gw=10.80.5.1 as=server
+@pc SERVICE 3.4 0.8 ip=10.80.9.10/24 gw=10.80.9.1
+@pc OFFICE 3.4 1.6 ip=10.80.1.20/25 gw=10.80.1.1
+@link PLC CORE g1/0/1
+@link NUM CORE g1/0/2
+@link SERVICE CORE g1/0/3
+@link OFFICE CORE g1/0/4
+@conf CORE
+ip routing
+vlan 80,81,85,89
+interface g1/0/1
+switchport mode access
+switchport access vlan 80
+interface g1/0/2
+switchport mode access
+switchport access vlan 85
+interface g1/0/3
+switchport mode access
+switchport access vlan 89
+interface g1/0/4
+switchport mode access
+switchport access vlan 81
+interface vlan 80
+ip address 10.80.0.1 255.255.255.0
+interface vlan 85
+ip address 10.80.5.1 255.255.255.0
+interface vlan 89
+ip address 10.80.9.1 255.255.255.0
+interface vlan 81
+ip address 10.80.1.1 255.255.255.128
+@goal NUM reaches port 502 but not 22 or 80 ¦ NUM når port 502 men inte 22 eller 80 :: tcp NUM PLC 502 && !tcp NUM PLC 22 && !tcp NUM PLC 80
+@goal SERVICE reaches port 22 but not 502 ¦ SERVICE når port 22 men inte 502 :: tcp SERVICE PLC 22 && !tcp SERVICE PLC 502
+@goal OFFICE reaches nothing on the PLC, but NUM ¦ OFFICE når inget på PLC:n, men NUM :: !ping OFFICE PLC && !tcp OFFICE PLC 80 && !tcp OFFICE PLC 502 && ping OFFICE NUM
+@goal The list is on Vlan80, out ¦ Listan sitter på Vlan80, ut :: if CORE vlan80 access-group TO-MACHINES out
+@solution
+[CORE conf]
+ip access-list extended TO-MACHINES
+permit tcp host 10.80.5.10 10.80.0.0 0.0.0.255 eq 502
+permit tcp host 10.80.9.10 10.80.0.0 0.0.0.255 eq 22
+interface vlan 80
+ip access-group TO-MACHINES out
+[NUM]
+telnet 10.80.0.20 502
+[OFFICE]
+ping 10.80.0.20
+[CORE]
+show access-lists
+~~~
+? The line that nobody can explain: PLC 3 sends something to an address on the internet at 03:00 every night. What do you do? ¦ Raden som ingen kan förklara: PLC 3 skickar något till en adress på internet klockan 03 varje natt. Vad gör du?
+- Allow it, it has always been so ¦ Tillåter det, så har det alltid varit
+- Block it at once ¦ Blockerar det direkt
++ Find out who owns the address, ask the machine's supplier, and decide with Roffe before the move ¦ Tar reda på vem som äger adressen, frågar maskinens leverantör, och bestämmer med Roffe före flytten
+= It was the supplier's remote service, with a password from 2015. The agreement had ended in 2019. Now it is closed, and that was perhaps the most important line in the whole project. ¦ Det var leverantörens fjärrservice, med ett lösenord från 2015. Avtalet tog slut 2019. Nu är den stängd, och det var kanske projektets viktigaste rad.
++++ Move ¦ Flytta
+: Two hours every Sunday. Never more than you can take back. ¦ Två timmar varje söndag. Aldrig mer än du kan ta tillbaka.
+## factory-first-night | The first Sunday night ¦ Den första söndagsnatten | 25
+You begin with the cameras. Not because they are most important, but because it is worst to learn on line 2. ¦ Du börjar med kamerorna. Inte för att de är viktigast, utan för att det är värst att lära sig på linje 2.
+~~~order The order for the move ¦ Ordningen för flytten
+Cameras: 24 of the same kind, nobody dies if one is dark ¦ Kameror: 24 likadana, ingen dör om en är mörk
+Guests: they get a network of their own, and are gone from the old one ¦ Gäster: de får ett eget nät, och är borta ur det gamla
+The office: many people, but they can work on paper for an hour ¦ Kontoret: många människor, men de kan jobba på papper en timme
+Line 3, which is newest and has a supplier who answers the phone ¦ Linje 3, som är nyast och har en leverantör som svarar i telefon
+Line 1 ¦ Linje 1
+Line 2, which stopped in November ¦ Linje 2, som stannade i november
+~~~
+~~~shift Sunday, line 3 ¦ Söndag, linje 3
+@22:00
+? The line stops at 22:00. It must run at 24:00. When is the latest you begin to go back? ¦ Linjen stannar 22:00. Den ska gå 24:00. När börjar du senast backa?
+- 23:55 ¦ 23:55
+= It takes 25 minutes to go back. The boxes begin at 00:20, and the shift leader writes it down. ¦ Det tar 25 minuter att backa. Kartongerna börjar 00:20, och skiftledaren skriver upp det.
++ 23:15, and it is written in the plan ¦ 23:15, och det står i planen
+= Everybody knows it, also the one who is most eager. ¦ Alla vet det, även den ivrigaste.
+- We shall not need to ¦ Det behövs inte
+= Famous words. ¦ Bevingade ord.
+? 22:35. 11 of 12 devices answer. The glue machine's PLC has a fixed address that only the supplier can change. ¦ 22:35. 11 av 12 enheter svarar. Limmaskinens PLC har en fast adress som bara leverantören kan ändra.
+- Move the line back ¦ Flyttar tillbaka linjen
+= Everything back because of one device. Next Sunday it is the same. ¦ Allt tillbaka på grund av en enhet. Nästa söndag är det likadant.
++ Translate its old address with a static NAT line in the router, note it, and order the change ¦ Översätter dess gamla adress med en fast NAT-rad i routern, antecknar det, och beställer ändringen
+= It believes that nothing has happened. The note says "gone by 1 June at the latest". ¦ Den tror att inget har hänt. Anteckningen säger "borta senast 1 juni".
+- Guess the supplier's password ¦ Gissar leverantörens lösenord
+= After five attempts it locks itself. Now it is a museum piece. ¦ Efter fem försök låser den sig. Nu är den ett museiföremål.
+? 23:05. Everything is green on your screen. ¦ 23:05. Allt är grönt på din skärm.
+- Go home ¦ Åker hem
+= 00:03 the line starts and stops. The panel cannot find the recipe server. ¦ 00:03 startar linjen och stannar. Panelen hittar inte receptservern.
++ Ask Roffe to run a hundred boxes ¦ Ber Roffe köra hundra kartonger
+= Box 1: the panel cannot find the recipe server. One line in the list was missing. 23:12 it is there. 100 boxes. ¦ Kartong 1: panelen hittar inte receptservern. En rad i listan saknades. 23:12 finns den. 100 kartonger.
+- Ping everything once more ¦ Pingar allt en gång till
+= Ping has never made an egg box. ¦ Ping har aldrig gjort en äggkartong.
+? 23:40. The line runs. What do you do with the old connections? ¦ 23:40. Linjen går. Vad gör du med de gamla kopplingarna?
+- Tear out everything ¦ River ut allt
+= On Thursday you would have liked to have them back. ¦ På torsdag hade du velat ha dem tillbaka.
++ Leave them, turned off and labelled with a date, for two weeks ¦ Låter dem sitta, avstängda och märkta med datum, i två veckor
+= On Thursday nothing happens. That is also a result. ¦ På torsdag händer inget. Det är också ett resultat.
+- Leave them on, to be safe ¦ Låter dem vara på, för säkerhets skull
+= Now there is a way around every rule you have written. ¦ Nu finns en väg runt varje regel du har skrivit.
+~~~
+? What is the best proof that a machine has moved correctly? ¦ Vilket är det bästa beviset på att en maskin har flyttats rätt?
+- It answers to ping ¦ Den svarar på ping
++ It makes what it is there to make ¦ Den gör det den är till för
+- The lamp is green ¦ Lampan är grön
+= The test must be the user's work, not the technician's. ¦ Testet ska vara användarens arbete, inte teknikerns.
+## factory-edge | Close the doors behind you ¦ Stäng dörrarna efter dig | 30
+In November a visitor plugged in a laptop at the operator's desk on line 2. The laptop shared out addresses. Now the same thing must be boring. ¦ I november kopplade en besökare in en bärbar dator vid operatörsbordet på linje 2. Datorn delade ut adresser. Nu ska samma sak bli tråkig.
+~~~net ACC2 is the switch at line 2. LAPTOP is back, with its DHCP server. Protect VLAN 80 so that PANEL gets its address from CORE, and turn off unused ports. ¦ ACC2 är switchen vid linje 2. LAPTOP är tillbaka, med sin DHCP-server. Skydda VLAN 80 så att PANEL får sin adress från CORE, och stäng oanvända portar.
+@pc PANEL 0 0 dhcp
+@router LAPTOP 0 1.1
+@switch ACC2 1.7 0.5
+@router CORE 3.3 0.5
+@link PANEL ACC2 g1/0/1
+@link LAPTOP g0/0/0 ACC2 g1/0/2
+@link ACC2 g1/0/12 CORE g0/0/0
+@conf ACC2
+vlan 80
+name MACHINES
+interface range g1/0/1 - 12
+switchport mode access
+switchport access vlan 80
+@conf LAPTOP
+interface g0/0/0
+ip address 192.168.137.1 255.255.255.0
+no shutdown
+ip dhcp pool SHARED
+network 192.168.137.0 255.255.255.0
+default-router 192.168.137.1
+@conf CORE
+interface g0/0/0
+ip address 10.80.0.1 255.255.255.0
+no shutdown
+ip dhcp excluded-address 10.80.0.1 10.80.0.99
+ip dhcp pool MACHINES
+network 10.80.0.0 255.255.255.0
+default-router 10.80.0.1
+@goal PANEL has an address in 10.80.0.0/24 ¦ PANEL har en adress i 10.80.0.0/24 :: addr PANEL 10.80.0.0/24
+@goal DHCP snooping guards VLAN 80, only port 12 is trusted ¦ DHCP snooping vaktar VLAN 80, bara port 12 är betrodd :: run ACC2 ^ip dhcp snooping vlan 80$ && if ACC2 g1/0/12 snooping trust && !if ACC2 g1/0/2 snooping trust
+@goal Port 1 only accepts one device (port security, sticky) ¦ Port 1 tar bara emot en enhet (port security, sticky) :: if ACC2 g1/0/1 ^ switchport port-security$ && if ACC2 g1/0/1 mac-address sticky
+@goal Ports 3 to 11 are off ¦ Port 3 till 11 är avstängda :: if ACC2 g1/0/3 ^ shutdown$ && if ACC2 g1/0/7 ^ shutdown$ && if ACC2 g1/0/11 ^ shutdown$
+@goal Saved ¦ Sparat :: saved ACC2
+@solution
+[ACC2 conf]
+ip dhcp snooping
+ip dhcp snooping vlan 80
+interface g1/0/12
+ip dhcp snooping trust
+interface g1/0/1
+switchport port-security
+switchport port-security mac-address sticky
+interface range g1/0/3 - 11
+shutdown
+[ACC2]
+copy running-config startup-config
+[PANEL]
+ipconfig /renew
+~~~
+? Roffe changes a broken panel at 02:00 on a Saturday. The new one gets no network. What have you forgotten? ¦ Roffe byter en trasig panel klockan 02 en lördag. Den nya får inget nät. Vad har du glömt?
+- Nothing, that is how it should be ¦ Inget, det är så det ska vara
++ An instruction on one page for the night shift: how to clear the old address, and who to phone ¦ En instruktion på en sida för nattskiftet: hur man rensar den gamla adressen, och vem man ringer
+- More port security ¦ Mer port security
+= Protection that stops the people who keep the factory going is soon turned off by them. Rightly. ¦ Ett skydd som stoppar dem som håller fabriken i gång stängs snart av dem. Med rätta.
++++ Leave ¦ Lämna
+: A network that only you understand is not finished. ¦ Ett nät som bara du förstår är inte färdigt.
+## factory-automate | Forty switches, one truth ¦ Fyrtio switchar, en sanning | 30
+Forty small switches should have the same time server, the same log server and the same list of who may log in. By hand it takes two days and gives forty nearly equal results. ¦ Fyrtio små switchar ska ha samma tidsserver, samma loggserver och samma lista över vem som får logga in. För hand tar det två dagar och ger fyrtio nästan lika resultat.
+~~~py Write `report(switches, must)`: for each switch that lacks something, `name: line, line`. Switches in alphabetical order, lines in the order of `must`. ¦ Skriv `report(switches, must)`: för varje switch som saknar något, `namn: rad, rad`. Switcharna i bokstavsordning, raderna i samma ordning som i `must`.
+MUST = ["ntp server 10.80.9.5", "logging host 10.80.9.6", "ip ssh version 2"]
+SWITCHES = {
+    "pack-2": "ntp server 10.80.9.5\nip ssh version 2",
+    "glue-1": "logging host 10.80.9.6",
+    "dock": "ip ssh version 2\nntp server 10.80.9.5\nlogging host 10.80.9.6"}
+
+def report(switches, must):
+    return []
+
+print("\n".join(report(SWITCHES, MUST)))
+--- check
+EQ('report(SWITCHES, MUST)', ['glue-1: ntp server 10.80.9.5, ip ssh version 2', 'pack-2: logging host 10.80.9.6'])
+EQ('report({}, MUST)', [])
+EQ('report({"a": "ntp server 10.80.9.50"}, ["ntp server 10.80.9.5"])', ['a: ntp server 10.80.9.5'])
+--- solution
+MUST = ["ntp server 10.80.9.5", "logging host 10.80.9.6", "ip ssh version 2"]
+SWITCHES = {
+    "pack-2": "ntp server 10.80.9.5\nip ssh version 2",
+    "glue-1": "logging host 10.80.9.6",
+    "dock": "ip ssh version 2\nntp server 10.80.9.5\nlogging host 10.80.9.6"}
+
+def report(switches, must):
+    out = []
+    for name in sorted(switches):
+        lines = switches[name].split("\n")
+        missing = [m for m in must if m not in lines]
+        if missing:
+            out.append(f"{name}: {', '.join(missing)}")
+    return out
+
+print("\n".join(report(SWITCHES, MUST)))
+~~~
+@@file site.yml show | {{A playbook to read and discuss¦En playbook att läsa och diskutera}}
+- name: Common settings for all edge switches
+  hosts: edge
+  gather_facts: false
+  tasks:
+    - name: Time, log and SSH
+      cisco.ios.ios_config:
+        lines:
+          - ntp server 10.80.9.5
+          - logging host 10.80.9.6
+          - ip ssh version 2
+        save_when: modified
+@@end
+? You are to run it for the first time. How? ¦ Du ska köra den för första gången. Hur?
+- On all forty, on Sunday night ¦ På alla fyrtio, på söndagsnatten
++ With --check --diff, then on the switch in the canteen, then on five, then on the rest ¦ Med --check --diff, sedan på switchen i matsalen, sedan på fem, sedan på resten
+- By hand, to be safe ¦ För hand, för säkerhets skull
+= The canteen can live without a network for ten minutes. Line 2 cannot. ¦ Matsalen klarar sig utan nät i tio minuter. Det gör inte linje 2.
+## factory-proof | Show that it is true ¦ Visa att det är sant | 25
+The woman from the insurance company has a form with one question that is difficult: "How do you know?" You put the visitor's laptop from November on the table and ask her to choose a socket. ¦ Kvinnan från försäkringsbolaget har en blankett med en fråga som är svår: "Hur vet ni det?" Du lägger besökarens bärbara dator från november på bordet och ber henne välja ett uttag.
+~~~sort Proof | Only a promise ¦ Bevis | Bara ett löfte
+A test protocol with date, command and answer for each rule ¦ Ett testprotokoll med datum, kommando och svar för varje regel = 1
+"The network is safe" ¦ "Nätet är säkert" = 2
+The laptop is plugged in, and nothing happens on line 2 ¦ Datorn kopplas in, och inget händer på linje 2 = 1
+A drawing with today's date, made from the devices' own neighbour lists ¦ En ritning med dagens datum, gjord från enheternas egna grannlistor = 1
+"We have bought a new firewall" ¦ "Vi har köpt en ny brandvägg" = 2
+~~~
+~~~do The binder ¦ Pärmen
+- The drawing, one page, with zones and the allowed ways between them ¦ Ritningen, en sida, med zoner och de tillåtna vägarna mellan dem
+- The table of rules: who, where, why, who owns the rule, when it is looked at next ¦ Regeltabellen: vem, vart, varför, vem äger regeln, när ses den över nästa gång
+- The list of exceptions with an end date (the glue machine!) ¦ Listan med undantag och slutdatum (limmaskinen!)
+- One page for the night shift ¦ En sida för nattskiftet
+- Three weaknesses that are left, honestly written ¦ Tre svagheter som är kvar, ärligt skrivna
+~~~
+? She asks: "Is it now impossible that a machine stops because of the network?" What do you answer? ¦ Hon frågar: "Är det nu omöjligt att en maskin stannar på grund av nätet?" Vad svarar du?
+- "Yes" ¦ "Ja"
++ "No, but a fault now stays in its zone, and we find it in minutes. Here is what is left to do" ¦ "Nej, men ett fel stannar nu i sin zon, och vi hittar det på minuter. Här är det som är kvar att göra"
+- "Ask Roffe" ¦ "Fråga Roffe"
+= She has heard "yes" at many companies. This is the first time she writes something down. ¦ Hon har hört "ja" på många företag. Det här är första gången hon skriver upp något.
+@@form protocol | {{Form: test protocol for the zones¦Blankett: testprotokoll för zonerna}}
+| {{From¦Från}} | {{To¦Till}} | {{Should happen¦Ska hända}} | {{Command¦Kommando}} | {{Happened, date, name¦Hände, datum, namn}} |
+| {{Guest¦Gäst}} | {{Machines¦Maskiner}} | {{stopped¦stoppas}} | ping 10.80.0.20 | . |
+| {{Numbers server¦Sifferserver}} | PLC 502 | {{works¦fungerar}} | telnet 10.80.0.20 502 | . |
+| {{Office¦Kontor}} | PLC | {{stopped¦stoppas}} | . | . |
+| . | . | . | . | . |
+@@end

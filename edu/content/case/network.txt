@@ -1,0 +1,387 @@
+slug: festival-network
+name: A festival in a field without a socket ¦ En festival på en äng utan uttag
+tag: The festival ¦ Festivalen
+title: Network project: build a festival network in a field ¦ Nätverksprojekt: bygg ett festivalnät på en äng
+desc: A real-life network project in 8 steps: survey a field, plan addresses, build switches and Wi-Fi, protect the card terminals and keep it all alive for three days. ¦ Ett nätverksprojekt som på riktigt i 8 steg: mät upp en äng, planera adresser, bygg switchar och Wi-Fi, skydda kortterminalerna och håll allt vid liv i tre dagar.
+lead: Vassfjärden's song festival has 9,000 visitors, 42 bars and food stalls, and a field with cows on it until Tuesday. Nobody uses cash. If the network is down for ten minutes on Saturday evening, the queue reaches the car park. The gates open on Thursday at 16:00. You build the network, and you take it home again. ¦ Vassfjärdens visfestival har 9 000 besökare, 42 barer och matstånd, och en äng med kor på till och med tisdag. Ingen använder kontanter. Ligger nätet nere tio minuter på lördagskvällen når kön till parkeringen. Grindarna öppnar torsdag klockan 16. Du bygger nätet, och du tar hem det igen.
+short: 9,000 visitors, 42 tills and a field that belongs to the cows until Tuesday. In 8 steps you build a network that must not stop on Saturday evening. ¦ 9 000 besökare, 42 kassor och en äng som är kornas till tisdag. I 8 steg bygger du ett nät som inte får stanna på lördagskvällen.
+tile: 42 tills, no cash and a field without a single socket. The gates open on Thursday. ¦ 42 kassor, inga kontanter och en äng utan ett enda uttag. Grindarna öppnar på torsdag.
+can: Survey a place that has nothing; Make an address plan that lasts the weekend; Build a ring that survives a broken cable; Keep tills, crew and visitors apart; Plan Wi-Fi for a crowd; Prepare a spare way to the internet; Find faults while people are waiting; Take everything down and write what you learned ¦ Mäta upp en plats som saknar allt; Göra en adressplan som håller helgen ut; Bygga en ring som klarar en avgrävd kabel; Hålla isär kassor, personal och besökare; Planera Wi-Fi för en folkmassa; Förbereda en reservväg till internet; Hitta fel medan folk väntar; Ta ner allt och skriva vad du lärde dig
+need: VLANs, trunks, DHCP, routing, NAT and access lists. Levels Start, Foundation and Advanced are enough. ¦ VLAN, trunkar, DHCP, routing, NAT och accesslistor. Nivåerna Start, Grund och Fördjupning räcker.
+note: The festival is made up. The devices are simplified. At a real event an authorised electrician does the power, and card payments have rules of their own that the payment company goes through with you. ¦ Festivalen är påhittad. Enheterna är förenklade. På ett riktigt evenemang gör en behörig elektriker strömmen, och kortbetalningar har egna regler som betalföretaget går igenom med dig.
+art: A stage with a mast that sends out waves over a field of tents ¦ En scen med en mast som sänder vågor över en äng med tält
+fact: 9 000 | {{visitors¦besökare}}
+fact: 42 | {{tills¦kassor}}
+fact: 3 | {{days¦dagar}}
+fact: 0 | {{sockets in the field¦uttag på ängen}}
+ref: https://www.rfc-editor.org/rfc/rfc1918 | RFC 1918 | {{The private addresses that you may use freely.¦De privata adresserna som du får använda fritt.}}
+ref: https://www.rfc-editor.org/rfc/rfc2131 | RFC 2131: DHCP | {{How a device asks for an address, and how long it may keep it.¦Hur en enhet frågar efter en adress, och hur länge den får behålla den.}}
+ref: https://www.wireshark.org/docs/wsug_html_chunked/ | Wireshark: User's Guide | {{Look at packets when the counters are not enough.¦Titta på paket när räknarna inte räcker.}}
+@@hero
+<path class="gr" d="M0 268h520v52H0z"/><path class="bx" d="M40 120h180v148H40z"/><path class="dk" d="M26 120l104-66 104 66z"/><path class="oo" d="M60 214h140v20H60z"/><circle class="dk" cx="130" cy="168" r="10"/><path class="ln" d="M130 178v36M130 188l-20 14M130 188l20 8"/><path class="ln" d="M330 268V70"/><path class="dk" d="M320 60h20v22h-20z"/><path class="ln or" d="M352 52q14 18 0 38M368 40q24 31 0 62M308 52q-14 18 0 38M292 40q-24 31 0 62"/><path class="oo" d="M380 268l34-54 34 54z"/><path class="bx" d="M444 268l30-46 30 46z"/><path class="dk" d="M406 268l8-22 8 22zM468 268l6-18 6 18z"/><path class="ln ds" d="M220 254h110"/>
+@@end
+
++++ The field ¦ Ängen
+: First you find out what is there. The answer is: grass. ¦ Först tar du reda på vad som finns. Svaret är: gräs.
+## festival-survey | Walk in the grass ¦ Gå i gräset | 25
+It is March and it rains. You walk the field with Solveig, who has arranged the festival for eleven years. "Last year the tills went down when it rained", she says. "The network cable lay in a ditch." You have a measuring wheel, a drawing and wet shoes. ¦ Det är mars och regnar. Du går ängen med Solveig, som har ordnat festivalen i elva år. "Förra året dog kassorna när det regnade", säger hon. "Nätkabeln låg i ett dike." Du har ett mäthjul, en ritning och blöta skor.
+~~~sort Must know today | Can wait ¦ Måste veta i dag | Kan vänta
+Where does the internet come from, and how long does it take to order a line? ¦ Var kommer internet ifrån, och hur lång tid tar det att beställa en lina? = 1
+Where do lorries drive? Cables must go over or under ¦ Var kör lastbilar? Kablar måste gå över eller under = 1
+What colour are the cable ties? ¦ Vilken färg har buntbanden? = 2
+Which stalls take card payments, and what happens if they cannot? ¦ Vilka stånd tar kort, och vad händer om de inte kan? = 1
+What is the Wi-Fi to be called? ¦ Vad ska Wi-Fi-nätet heta? = 2
+~~~
+~~~calc From the office barn (where the line comes in) ¦ Från kontorsladan (där linan kommer in)
+To the main stage it is 310 m. How many metres too long is that for a copper cable (100 m)? ¦ Till stora scenen är det 310 m. Hur många meter för långt är det för en kopparkabel (100 m)? = 210 ± 0 m
+The ring barn – stage – bar street – camping – barn is 310 + 180 + 240 + 290 m. With 10 % extra for corners and poles, how much fibre? ¦ Ringen lada – scen – bargatan – camping – lada är 310 + 180 + 240 + 290 m. Med 10 % extra för hörn och stolpar, hur mycket fiber? = 1122 ± 1 m
+~~~
+? Why fibre and not copper between the places, apart from the distance? ¦ Varför fiber och inte koppar mellan platserna, förutom avståndet?
+- It is cheaper ¦ Det är billigare
++ It does not lead lightning, and does not care about the stage's power cables ¦ Den leder inte åska, och bryr sig inte om scenens elkablar
+- It is easier to repair with tape ¦ Den är lättare att laga med tejp
+= A thunderstorm over a field with 300 m of copper is an expensive experience. ¦ Ett åskväder över en äng med 300 m koppar är en dyr upplevelse.
+@@form survey | {{Form: survey of the place¦Blankett: mätning av platsen}}
+| {{Place¦Plats}} | {{Distance to the barn¦Avstånd till ladan}} | {{Power from¦Ström från}} | {{What needs a network¦Vad behöver nät}} | {{Who do I ask?¦Vem frågar jag?}} |
+| {{Main stage¦Stora scenen}} | 310 m | . | . | . |
+| {{Bar street¦Bargatan}} | . | . | . | . |
+| {{Camping¦Campingen}} | . | . | . | . |
+| {{Entrance¦Entrén}} | . | . | . | . |
+@@end
+## festival-plan | Four kinds of people ¦ Fyra sorters folk | 25
+The tills must work. The crew must be able to work. The artists want Wi-Fi. The visitors want to send pictures of all this. If all four share a network, 9,000 phones fight with 42 tills, and the phones win. ¦ Kassorna måste fungera. Personalen måste kunna jobba. Artisterna vill ha Wi-Fi. Besökarna vill skicka bilder på alltihop. Delar alla fyra på ett nät slåss 9 000 telefoner med 42 kassor, och telefonerna vinner.
+~~~fill You have 10.44.0.0/16. Which prefix is enough, with some room? (write /nn) ¦ Du har 10.44.0.0/16. Vilket prefix räcker, med lite plats? (skriv /nn)
+TILLS: 42 today, perhaps 60 next year, at most 126 ¦ KASSOR: 42 i dag, kanske 60 nästa år, högst 126 = /25|25
+CREW: 180 devices, at most 254 ¦ PERSONAL: 180 enheter, högst 254 = /24|24
+VISITORS: up to 6,000 at the same time (8190 fit in…) ¦ BESÖKARE: upp till 6 000 samtidigt (8190 får plats i…) = /19|19
+~~~
+~~~calc
+A visitor stays 5 hours, but the address is lent for 24. 9,000 people a day use up how many of 8,190 addresses? More than there are by: ¦ En besökare stannar 5 timmar, men adressen lånas ut i 24. 9 000 personer per dag behöver fler än de 8 190 adresser som finns. Hur många fler? = 810 ± 0
+~~~
+? What do you do about that? ¦ Vad gör du åt det?
+- Buy more addresses ¦ Köper fler adresser
++ Lend them for one hour instead of 24 ¦ Lånar ut dem i en timme i stället för 24
+- Ask people to go home ¦ Ber folk gå hem
+= Private addresses cost nothing, but a shorter loan solves it without a larger network. For the tills the loan is a whole week. ¦ Privata adresser kostar inget, men ett kortare lån löser det utan ett större nät. För kassorna är lånet en hel vecka.
+? Should the visitors' phones be able to see each other? ¦ Ska besökarnas telefoner kunna se varandra?
+- Yes, it is a festival ¦ Ja, det är en festival
++ No: turn on isolation between clients ¦ Nej: slå på isolering mellan klienter
+- Only at night ¦ Bara på natten
+= Nobody needs it, and it stops both curious people and a lot of broadcast. ¦ Ingen behöver det, och det stoppar både nyfikna och en massa broadcast.
+@@file addresses.csv show | {{The address plan¦Adressplanen}}
+vlan;name;network;gateway;lease
+10;TILLS;10.44.10.0/25;10.44.10.1;7 days
+20;CREW;10.44.20.0/24;10.44.20.1;12 h
+30;ARTIST;10.44.30.0/25;10.44.30.1;12 h
+64;VISITOR;10.44.64.0/19;10.44.64.1;1 h
+99;ADMIN;10.44.99.0/26;10.44.99.1;-
+@@end
++++ Build ¦ Bygg
+: Everything is built and tested at home on the floor. In the field you only plug in. ¦ Allt byggs och testas hemma på golvet. På ängen kopplar du bara in.
+## festival-ring | The ring that may break ¦ Ringen som får gå av | 35
+Four boxes with a switch in each: barn, stage, bar street, camping. They are joined in a ring, so that one tractor cannot take everything. Spanning tree lets one cable rest until it is needed. ¦ Fyra lådor med en switch i varje: ladan, scenen, bargatan, campingen. De kopplas i en ring, så att en traktor inte kan ta allt. Spanning tree låter en kabel vila tills den behövs.
+~~~net The boxes stand on the floor at home. BARN should be the root. Then play the tractor: `shutdown` on BARN g1/0/11, and see that TILL still reaches the gateway. ¦ Lådorna står på golvet hemma. BARN ska vara rot. Spela sedan traktorn: `shutdown` på BARN g1/0/11, och se att TILL fortfarande når gatewayen.
+@switch BARN 0 0.6
+@switch STAGE 1.7 0
+@switch BAR 3.4 0.6
+@switch CAMP 1.7 1.3
+@pc TILL 4.7 0.6 ip=10.44.10.20/25 gw=10.44.10.1
+@link BARN g1/0/11 STAGE g1/0/11
+@link STAGE g1/0/12 BAR g1/0/11
+@link BAR g1/0/12 CAMP g1/0/11
+@link CAMP g1/0/12 BARN g1/0/12
+@link TILL BAR g1/0/1
+@conf BARN
+vlan 10
+name TILLS
+interface range g1/0/11 - 12
+switchport mode trunk
+interface vlan 10
+ip address 10.44.10.1 255.255.255.128
+@conf STAGE
+vlan 10
+name TILLS
+interface range g1/0/11 - 12
+switchport mode trunk
+@conf BAR
+vlan 10
+name TILLS
+interface range g1/0/11 - 12
+switchport mode trunk
+interface g1/0/1
+switchport mode access
+switchport access vlan 10
+@conf CAMP
+interface range g1/0/11 - 12
+switchport mode trunk
+@goal BARN is the root for VLAN 10, by priority ¦ BARN är rot för VLAN 10, genom prioritet :: root BARN 10 && run BARN spanning-tree vlan 10 priority
+@goal The till's port has PortFast and BPDU guard ¦ Kassans port har PortFast och BPDU guard :: if BAR g1/0/1 portfast && if BAR g1/0/1 bpduguard enable
+@goal The tractor has been: g1/0/11 on BARN is off ¦ Traktorn har varit där: g1/0/11 på BARN är av :: if BARN g1/0/11 ^ shutdown$
+@goal TILL still reaches 10.44.10.1. (If not: does every box in the ring know the VLAN?) ¦ TILL når fortfarande 10.44.10.1. (Om inte: känner varje låda i ringen till VLAN:et?) :: ping TILL 10.44.10.1
+@solution
+[BARN conf]
+spanning-tree vlan 10 root primary
+interface g1/0/11
+shutdown
+[BAR conf]
+interface g1/0/1
+spanning-tree portfast
+spanning-tree bpduguard enable
+[CAMP conf]
+vlan 10
+name TILLS
+[TILL]
+ping 10.44.10.1
+~~~
+? The fault in CAMP was not seen until the cable was cut. What do you learn? ¦ Felet i CAMP syntes inte förrän kabeln klipptes. Vad lär du dig?
+- Rings are bad ¦ Ringar är dåliga
++ A spare way must be tried, one cable at a time, before the audience does it ¦ En reservväg måste provas, en kabel i taget, innan publiken gör det
+- Use more VLANs ¦ Använd fler VLAN
+= Everything worked, and yet the ring was only half a ring. ¦ Allt fungerade, och ändå var ringen bara en halv ring.
+## festival-walls | Nobody touches the tills ¦ Ingen rör kassorna | 35
+The payment company has one demand that cannot be discussed: nothing may reach the tills from the other networks, and the tills only talk to the payment service. Solveig adds: "and the visitors get the internet, otherwise they phone me." ¦ Betalföretaget har ett krav som inte går att diskutera: inget får nå kassorna från de andra näten, och kassorna talar bara med betaltjänsten. Solveig lägger till: "och besökarna ska ha internet, annars ringer de mig."
+~~~net R1 has three networks as subinterfaces. Write two lists: `TILLS-IN` (only TCP 443 to PAY 192.0.2.44) and `VISITOR-IN` (nothing in 10.0.0.0/8, everything else allowed). PAT is ready. ¦ R1 har tre nät som underinterface. Skriv två listor: `TILLS-IN` (bara TCP 443 till PAY 192.0.2.44) och `VISITOR-IN` (inget i 10.0.0.0/8, allt annat tillåtet). PAT är klart.
+@pc TILL 0 0 ip=10.44.10.20/25 gw=10.44.10.1 serve=22
+@pc CREW 0 0.9 ip=10.44.20.20/24 gw=10.44.20.1
+@pc PHONE 0 1.8 ip=10.44.70.9/19 gw=10.44.64.1 as=phone
+@switch BARN 1.5 0.9
+@router R1 2.8 0.9
+@router ISP 4 0.9
+@switch NET 5.1 0.9
+@pc PAY 6.4 0.4 ip=192.0.2.44/24 gw=192.0.2.1 serve=443,80 as=server
+@pc WEB 6.4 1.4 ip=192.0.2.80/24 gw=192.0.2.1 serve=443 as=server
+@link TILL BARN g1/0/1
+@link CREW BARN g1/0/2
+@link PHONE BARN g1/0/3
+@link BARN g1/0/12 R1 g0/0/0
+@link R1 g0/0/1 ISP g0/0/0
+@link ISP g0/0/1 NET g1/0/12
+@link PAY NET g1/0/1
+@link WEB NET g1/0/2
+@conf BARN
+vlan 10,20,64
+interface g1/0/1
+switchport mode access
+switchport access vlan 10
+interface g1/0/2
+switchport mode access
+switchport access vlan 20
+interface g1/0/3
+switchport mode access
+switchport access vlan 64
+interface g1/0/12
+switchport mode trunk
+@conf R1
+interface g0/0/0
+no shutdown
+interface g0/0/0.10
+encapsulation dot1q 10
+ip address 10.44.10.1 255.255.255.128
+ip nat inside
+interface g0/0/0.20
+encapsulation dot1q 20
+ip address 10.44.20.1 255.255.255.0
+ip nat inside
+interface g0/0/0.64
+encapsulation dot1q 64
+ip address 10.44.64.1 255.255.224.0
+ip nat inside
+interface g0/0/1
+ip address 198.51.100.2 255.255.255.252
+ip nat outside
+no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 198.51.100.1
+access-list 1 permit 10.44.0.0 0.0.255.255
+ip nat inside source list 1 interface g0/0/1 overload
+@conf ISP
+interface g0/0/0
+ip address 198.51.100.1 255.255.255.252
+no shutdown
+interface g0/0/1
+ip address 192.0.2.1 255.255.255.0
+no shutdown
+@goal TILL reaches PAY on 443, but not on 80, and not WEB ¦ TILL når PAY på 443, men inte på 80, och inte WEB :: tcp TILL PAY 443 && !tcp TILL PAY 80 && !tcp TILL WEB 443
+@goal PHONE reaches WEB on 443 ¦ PHONE når WEB på 443 :: tcp PHONE WEB 443
+@goal PHONE reaches neither till nor crew ¦ PHONE når varken kassa eller personal :: !ping PHONE TILL && !tcp PHONE TILL 22 && !ping PHONE CREW
+@goal CREW does not reach the till either, but the web ¦ CREW når inte heller kassan, men webben :: !tcp CREW TILL 22 && !ping CREW TILL && tcp CREW WEB 443
+@goal Both lists sit where they belong, in ¦ Båda listorna sitter där de hör hemma, in :: if R1 g0/0/0.10 access-group TILLS-IN in && if R1 g0/0/0.64 access-group VISITOR-IN in
+@solution
+[R1 conf]
+ip access-list extended TILLS-IN
+permit tcp any host 192.0.2.44 eq 443
+ip access-list extended VISITOR-IN
+deny ip any 10.0.0.0 0.255.255.255
+permit ip any any
+interface g0/0/0.10
+ip access-group TILLS-IN in
+interface g0/0/0.64
+ip access-group VISITOR-IN in
+[TILL]
+curl https://192.0.2.44
+[PHONE]
+curl https://192.0.2.80
+ping 10.44.10.20
+[CREW]
+ping 10.44.10.20
+~~~
+? CREW does not reach the till, although CREW has no list of its own. Why? ¦ CREW når inte kassan, fast CREW inte har någon egen lista. Varför?
++ The question arrives, but the till's answer is stopped by TILLS-IN ¦ Frågan kommer fram, men kassans svar stoppas av TILLS-IN
+- The VLANs stop it by themselves ¦ VLAN:en stoppar det av sig själva
+- PAT stops it ¦ PAT stoppar det
+= It works, but the question should not even arrive. Give CREW a list too: `deny ip any 10.44.10.0 0.0.0.127` first. Try it! ¦ Det fungerar, men frågan ska inte ens komma fram. Ge CREW också en lista: `deny ip any 10.44.10.0 0.0.0.127` först. Prova!
+## festival-air | 6,000 phones in the air ¦ 6 000 telefoner i luften | 25
+One person is an excellent radio damper: mostly water. A Wi-Fi that works in an empty field dies when the audience arrives. You therefore place the access points **high**, aim them down, and let each cover a small area with low power. ¦ En människa är en utmärkt radiodämpare: mest vatten. Ett Wi-Fi som fungerar på en tom äng dör när publiken kommer. Därför sätter du accesspunkterna **högt**, riktar dem neråt, och låter var och en täcka en liten yta med låg effekt.
+~~~calc
+Of 9,000 visitors about a third use the Wi-Fi at the same time in the worst hour. How many? ¦ Av 9 000 besökare använder ungefär en tredjedel Wi-Fi samtidigt den värsta timmen. Hur många? = 3000 ± 0
+Count 100 devices per access point. How many access points? ¦ Räkna med 100 enheter per accesspunkt. Hur många accesspunkter? = 30 ± 0
+An access point uses 25 W, and a switch gives 370 W. How many fit on one switch? (whole) ¦ En accesspunkt drar 25 W, och en switch ger 370 W. Hur många ryms på en switch? (heltal) = 14 ± 0
+~~~
+~~~sort Tills | Visitors ¦ Kassorna | Besökarna
+Cable wherever possible ¦ Kabel så ofta det går = 1
+A hidden network with WPA3 and a login of its own ¦ Ett eget nät med WPA3 och egen inloggning = 1
+At most 5 Mbit/s per device, so that everybody gets some ¦ Högst 5 Mbit/s per enhet, så att alla får lite = 2
+Is turned off first if the line is not enough ¦ Stängs av först om linan inte räcker = 2
+~~~
+? The sound engineer asks for a channel of their own for the wireless mixer. What do you do? ¦ Ljudteknikern ber om en egen kanal till det trådlösa mixerbordet. Vad gör du?
+- Say that everybody must share ¦ Säger att alla måste dela
++ Reserve one 5 GHz channel near the stage, write it in the plan and tell everybody ¦ Reserverar en 5 GHz-kanal vid scenen, skriver in den i planen och berättar för alla
+- Give them the tills' network ¦ Ger dem kassornas nät
+= The air is the only cable that you cannot buy more of. So it needs a plan and a person who decides. ¦ Luften är den enda kabeln som du inte kan köpa mer av. Därför behövs en plan och en person som bestämmer.
++++ The days ¦ Dagarna
+: Now it is no longer your network. It is everybody's. ¦ Nu är det inte ditt nät längre. Det är allas.
+## festival-spare | A second way out ¦ En andra väg ut | 30
+The fibre to the barn belongs to an operator. On Wednesday at 14:00 an excavator stands beside the road, and the driver is having coffee. You order a mobile router with a card from another company, and make it the spare way. ¦ Fibern till ladan tillhör en operatör. På onsdagen klockan 14 står en grävmaskin vid vägen, och föraren dricker kaffe. Du ordnar en mobilrouter med kort från ett annat företag, och gör den till reservväg.
+~~~net FIBRE is the main way. Make MOBILE the spare way with distance 200, and NAT must work there too. Then pull out the fibre (shutdown on g0/0/1). ¦ FIBRE är huvudvägen. Gör MOBILE till reservväg med distans 200, och NAT måste fungera även där. Dra sedan ur fibern (shutdown på g0/0/1).
+@pc TILL 0 0.5 ip=10.44.10.20/25 gw=10.44.10.1
+@router R1 1.4 0.5
+@router FIBRE 2.9 0
+@router MOBILE 2.9 1
+@switch NET 4.1 0.5
+@pc PAY 5.4 0.5 ip=192.0.2.44/24 gw=192.0.2.1 serve=443 as=server
+@link TILL R1 g0/0/0
+@link R1 g0/0/1 FIBRE g0/0/0
+@link R1 g0/0/2 MOBILE g0/0/0
+@link FIBRE g0/0/1 NET g1/0/1
+@link MOBILE g0/0/1 NET g1/0/2
+@link PAY NET g1/0/3
+@conf R1
+interface g0/0/0
+ip address 10.44.10.1 255.255.255.128
+ip nat inside
+no shutdown
+interface g0/0/1
+ip address 198.51.100.2 255.255.255.252
+ip nat outside
+no shutdown
+interface g0/0/2
+ip address 203.0.113.2 255.255.255.252
+no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 198.51.100.1
+access-list 1 permit 10.44.0.0 0.0.255.255
+ip nat inside source list 1 interface g0/0/1 overload
+@conf FIBRE
+interface g0/0/0
+ip address 198.51.100.1 255.255.255.252
+no shutdown
+interface g0/0/1
+ip address 192.0.2.1 255.255.255.0
+no shutdown
+exit
+ip route 203.0.113.0 255.255.255.252 192.0.2.2
+@conf MOBILE
+interface g0/0/0
+ip address 203.0.113.1 255.255.255.252
+no shutdown
+interface g0/0/1
+ip address 192.0.2.2 255.255.255.0
+no shutdown
+@goal A floating default route through 203.0.113.1 ¦ En flytande standardrutt genom 203.0.113.1 :: run R1 ^ip route 0.0.0.0 0.0.0.0 203.0.113.1 200
+@goal g0/0/2 is an outside, with a line of its own for PAT ¦ g0/0/2 är outside, med en egen rad för PAT :: if R1 g0/0/2 nat outside && run R1 ^ip nat inside source list \S+ interface GigabitEthernet0/0/2 overload
+@goal The fibre is pulled out, and R1 goes through MOBILE ¦ Fibern är urdragen, och R1 går genom MOBILE :: route R1 0.0.0.0/0 203.0.113.1
+@goal TILL still pays: port 443 on PAY ¦ TILL betalar fortfarande: port 443 på PAY :: tcp TILL PAY 443
+@solution
+[R1 conf]
+ip route 0.0.0.0 0.0.0.0 203.0.113.1 200
+interface g0/0/2
+ip nat outside
+exit
+access-list 2 permit 10.44.0.0 0.0.255.255
+ip nat inside source list 2 interface g0/0/2 overload
+interface g0/0/1
+shutdown
+[TILL]
+curl https://192.0.2.44
+~~~
+> Real routers of some makes need one thing more here: a `route-map` with `match interface` that ties each PAT line to its way out. Look in the manual of your model, and test. ¦ Riktiga routrar av vissa märken behöver en sak till här: en `route-map` med `match interface` som knyter varje PAT-rad till sin väg ut. Titta i manualen för din modell, och prova.
+? The mobile line manages the tills but not the visitors' films. What do you decide in advance? ¦ Mobillinan klarar kassorna men inte besökarnas filmer. Vad bestämmer du i förväg?
+- That all get equally little ¦ Att alla får lika lite
++ That the visitors' Wi-Fi is turned off when the spare way is used ¦ Att besökarnas Wi-Fi stängs av när reservvägen används
+- Nothing, it will be all right ¦ Inget, det ordnar sig
+= Decide it with Solveig on Wednesday. On Saturday night nobody has time to vote. ¦ Bestäm det med Solveig på onsdagen. På lördagskvällen har ingen tid att rösta.
+## festival-saturday | Saturday 21:40 ¦ Lördag 21:40 | 30
+~~~shift The main act is on stage ¦ Huvudakten står på scenen
+@21:40
+? The radio: "The tills in the bar street are down! All of them!" ¦ Radion: "Kassorna på bargatan är nere! Allihop!"
+- Run there ¦ Springer dit
+= Four minutes through the crowd, without knowing what you are looking for. ¦ Fyra minuter genom folkhavet, utan att veta vad du letar efter.
++ Look at the map: does the BAR switch answer? ¦ Tittar på kartan: svarar switchen BAR?
+= It answers, both ways of the ring are up. So it is not the cable or the power. ¦ Den svarar, båda ringens vägar är uppe. Alltså inte kabeln eller strömmen.
+- Restart everything ¦ Startar om allt
+= Now the tills at the entrance are down too. ¦ Nu är även kassorna i entrén nere.
+? BAR answers. The log: "Gi1/0/8 storm-control: broadcast above 1 %". ¦ BAR svarar. Loggen: "Gi1/0/8 storm-control: broadcast above 1 %".
++ Find out what is on port 8, and turn that port off ¦ Tar reda på vad som sitter på port 8, och stänger den porten
+= 21:44. The tills come back within ten seconds. Port 8 is "Taco Johansson". ¦ 21:44. Kassorna kommer tillbaka inom tio sekunder. Port 8 är "Taco Johansson".
+- Turn off storm control, it is complaining ¦ Stänger av storm control, den klagar
+= The whole ring slows down. The one who warned you has been silenced. ¦ Hela ringen blir seg. Den som varnade dig har tystats.
+- Change the switch ¦ Byter switch
+= 25 minutes in the dark, with the same fault in the new one. ¦ 25 minuter i mörkret, med samma fel i den nya.
+? At Taco Johansson's a small box of their own stands behind the fryer, with a cable from port 1 to port 2. "It got more tidy that way." ¦ Hos Taco Johansson står en egen liten låda bakom fritösen, med en kabel från port 1 till port 2. "Det blev prydligare så."
+- Explain spanning tree ¦ Förklarar spanning tree
+= A queue of forty hungry people learn about the root bridge. ¦ En kö på fyrtio hungriga personer får lära sig om rotbryggan.
++ Take away the box, put the till straight into the socket, open the port ¦ Tar bort lådan, sätter kassan direkt i uttaget, öppnar porten
+= 21:52. Eat a taco, it is on the house. ¦ 21:52. Ät en taco, huset bjuder.
+- Leave the port closed for the rest of the weekend ¦ Låter porten vara stängd resten av helgen
+= One stall sells nothing all Sunday and remembers it for years. ¦ Ett stånd säljer inget på hela söndagen och minns det i åratal.
+? 23:30. It is quiet. What do you do before you sleep? ¦ 23:30. Det är lugnt. Vad gör du innan du sover?
+- Sleep ¦ Sover
+= On Sunday at 12:10 the next stall gets a "tidy" idea. ¦ Söndag 12:10 får nästa stånd en "prydlig" idé.
++ Write down the times, check that all users' ports have BPDU guard and storm control, and say it at the morning meeting ¦ Skriver upp tiderna, kontrollerar att alla användarportar har BPDU guard och storm control, och tar upp det på morgonmötet
+= Three ports had been missed. Now they are not. ¦ Tre portar hade missats. Nu är de inte det.
+- Take away all the small stalls ¦ Tar bort alla små stånd
+= Then it is a field with a stage. ¦ Då är det en äng med en scen.
+~~~
+? What saved the evening: the skill at 21:40, or something you did in May? ¦ Vad räddade kvällen: skickligheten 21:40, eller något du gjorde i maj?
+- Only luck ¦ Bara tur
++ The labels and the port list: "port 8 = Taco Johansson" was found in five seconds ¦ Etiketterna och portlistan: "port 8 = Taco Johansson" hittades på fem sekunder
+- The new switch ¦ Den nya switchen
+= Fault-finding is mostly preparation. ¦ Felsökning är mest förberedelser.
+## festival-home | Take it home ¦ Ta hem det | 20
+On Monday it rains again and the cows are waiting. Everything must be rolled up, counted and dried. The most valuable thing you take home weighs nothing: what you know now but did not know in March. ¦ På måndagen regnar det igen och korna väntar. Allt ska rullas ihop, räknas och torkas. Det värdefullaste du tar med hem väger inget: det du vet nu men inte visste i mars.
+~~~order Monday ¦ Måndag
+Check that no till is still sending payments ¦ Kontrollera att ingen kassa fortfarande skickar betalningar
+Copy all configurations and logs ¦ Kopiera alla konfigurationer och loggar
+Turn off and mark each box with what is wrong with it ¦ Stäng av och märk varje låda med vad som är fel på den
+Roll up the fibre and put caps on the ends ¦ Rulla ihop fibern och sätt skydd på ändarna
+Count everything against the list ¦ Räkna allt mot listan
+Delete the visitors' data that is not needed any more ¦ Radera besökarnas uppgifter som inte längre behövs
+Meet for one hour: what do we keep, what do we change? ¦ Träffas en timme: vad behåller vi, vad ändrar vi?
+~~~
+~~~do Hand over to next year ¦ Lämna över till nästa år
+- One page for Solveig: what it cost, how long it was down (12 minutes), and three proposals ¦ En sida till Solveig: vad det kostade, hur länge det var nere (12 minuter), och tre förslag
+- The drawing as it became, not as it was planned ¦ Ritningen som den blev, inte som den var planerad
+- A list for the stalls: "do not bring your own boxes", in friendly words, with a picture ¦ Ett blad till stånden: "ta inte med egna lådor", med vänliga ord och en bild
+- What would you do if the festival grew to 20,000? ¦ Vad skulle du göra om festivalen växte till 20 000?
+~~~
+? Which visitor data may you save until next year? ¦ Vilka uppgifter om besökarna får du spara till nästa år?
+- All, they may be useful ¦ Alla, de kan bli användbara
++ Numbers, such as how many were connected at the same time, but not whose phones ¦ Siffror, som hur många som var anslutna samtidigt, men inte vems telefoner
+- Nothing at all, not even numbers ¦ Inget alls, inte ens siffror
+= To plan next year you need the curve, not the people. ¦ För att planera nästa år behöver du kurvan, inte personerna.
+@@form lessons | {{Form: what we learned¦Blankett: det här lärde vi oss}}
+| {{What happened¦Vad hände}} | {{What it cost¦Vad det kostade}} | {{Next year¦Nästa år}} | {{Who¦Vem}} |
+| {{The loop in the bar street, 12 min¦Slingan på bargatan, 12 min}} | . | . | . |
+| . | . | . | . |
+| . | . | . | . |
+@@end

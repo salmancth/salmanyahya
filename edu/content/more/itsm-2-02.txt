@@ -1,0 +1,93 @@
++++ Clocks, lists and evidence ¦ Klockor, listor och bevis
+## the-sla-clock | The clock that rests at night ¦ Klockan som vilar på natten | 20
+"Solved within 8 hours" can mean the same evening or the next day. It depends on when the clock ticks. Usual: weekdays 08–17, and it stands still while you wait for the user. ¦ "Löst inom 8 timmar" kan betyda samma kväll eller nästa dag. Det beror på när klockan går. Vanligt: vardagar 08–17, och den står still medan ni väntar på användaren.
+~~~calc Open 08–17 (9 hours a day), weekdays ¦ Öppet 08–17 (9 timmar per dag), vardagar
+A ticket comes on Monday at 15:00 and is solved on Tuesday at 10:00. How many hours has the clock gone? ¦ Ett ärende kommer måndag 15:00 och löses tisdag 10:00. Hur många timmar har klockan gått? = 4 ± 0 h
+It comes on Friday at 16:00 and is solved on Monday at 09:30. Hours? ¦ Det kommer fredag 16:00 och löses måndag 09:30. Timmar? = 2.5 ± 0 h
+It comes on Monday at 09:00. You wait for the user from 10:00 to 14:00. Solved at 16:00. Hours? ¦ Det kommer måndag 09:00. Ni väntar på användaren 10:00–14:00. Löst 16:00. Timmar? = 3 ± 0 h
+~~~
+~~~py `worked(start, end)`: hours within 08–17 on weekdays. Go forward one hour at a time (all times are whole hours). ¦ `worked(start, end)`: timmar inom 08–17 på vardagar. Gå framåt en timme i taget (alla tider är hela timmar).
+from datetime import datetime, timedelta
+
+def worked(start, end):
+    return (end - start).total_seconds() / 3600
+
+print(worked(datetime(2027, 1, 4, 15), datetime(2027, 1, 5, 10)))
+--- check
+EQ('worked(datetime(2027, 1, 4, 15), datetime(2027, 1, 5, 10))', 4)
+EQ('worked(datetime(2027, 1, 8, 16), datetime(2027, 1, 11, 9))', 2)
+EQ('worked(datetime(2027, 1, 9, 8), datetime(2027, 1, 10, 17))', 0)
+--- solution
+from datetime import datetime, timedelta
+
+def worked(start, end):
+    hours = 0
+    while start < end:
+        if start.weekday() < 5 and 8 <= start.hour < 17:
+            hours += 1
+        start += timedelta(hours=1)
+    return hours
+
+print(worked(datetime(2027, 1, 4, 15), datetime(2027, 1, 5, 10)))
+~~~
+? A team puts tickets on "waiting for user" every day at 16:30. What do you see in the figures? ¦ Ett team ställer ärenden på "väntar på användare" varje dag 16:30. Vad ser du i siffrorna?
+- That the users are slow ¦ Att användarna är långsamma
++ Green agreements and long real waiting times ¦ Gröna avtal och långa riktiga väntetider
+- Nothing ¦ Inget
+= Measure the user's clock as well: from the call until it works. ¦ Mät användarens klocka också: från samtalet tills det fungerar.
+? Which clock should a P1 at a hospital have? ¦ Vilken klocka ska en P1 på ett sjukhus ha?
+- Weekdays 08–17 ¦ Vardagar 08–17
++ Round the clock, and then there must be somebody there round the clock ¦ Dygnet runt, och då måste det finnas någon dygnet runt
+- None ¦ Ingen
+= The clock and the staffing must tell the same story. ¦ Klockan och bemanningen måste berätta samma historia.
+## read-the-timeline | The fault is in the log ¦ Felet finns i loggen | 18
+After an outage you have many clocks: the monitoring, the ticket system, the chat, somebody's memory. Put them in **one** timeline. The cause usually stands just before the first strange line. ¦ Efter ett avbrott har du många klockor: övervakningen, ärendesystemet, chatten, någons minne. Lägg dem i **en** tidslinje. Orsaken står oftast strax före den första konstiga raden.
+~~~order The booking system was slow. Put the lines in order of time ¦ Bokningssystemet var segt. Lägg raderna i tidsordning
+08:55 change log: "New report for the management, runs every 5 minutes" ¦ 08:55 ändringsloggen: "Ny rapport till ledningen, körs var 5:e minut"
+09:00 monitoring: the database's processor 45 % → 98 % ¦ 09:00 övervakningen: databasens processor 45 % → 98 %
+09:04 ticket: "The booking takes forever" ¦ 09:04 ärende: "Bokningen tar en evighet"
+09:10 chat: "Restarted the web server, no difference" ¦ 09:10 chatten: "Startade om webbservern, ingen skillnad"
+09:31 chat: "Turned off the report" ¦ 09:31 chatten: "Stängde av rapporten"
+09:32 monitoring: the processor at 44 % ¦ 09:32 övervakningen: processorn på 44 %
+~~~
+~~~calc From the timeline ¦ Ur tidslinjen
+How many minutes from the first high value until the first user called? ¦ Hur många minuter från första höga värdet tills första användaren hörde av sig? = 4 ± 0 min
+How many minutes from the first high value until it was normal? ¦ Hur många minuter från första höga värdet tills det var normalt? = 32 ± 0 min
+~~~
+? What shows that the report was the cause, and not only happened at the same time? ¦ Vad visar att rapporten var orsaken, och inte bara råkade ske samtidigt?
+- It was new ¦ Den var ny
++ It got well one minute after it was turned off, and it can be tested again in a test system ¦ Det blev bra en minut efter att den stängdes av, och det går att prova igen i ett testsystem
+- The management is always guilty ¦ Ledningen är alltid skyldig
+= "At the same time" is a clue. Turning off and on is evidence. ¦ "Samtidigt" är en ledtråd. Av och på är ett bevis.
+? The chat's clock is three minutes behind. Why does that matter? ¦ Chattens klocka går tre minuter efter. Varför spelar det roll?
++ The cause may seem to come after the effect ¦ Orsaken kan se ut att komma efter följden
+- It does not ¦ Det gör det inte
+- The chat must be replaced ¦ Chatten måste bytas
+= That is why all systems should fetch the time from the same place. ¦ Därför ska alla system hämta tiden från samma ställe.
+## the-loan-shelf | The shelf of spare computers ¦ Hyllan med lånedatorer | 15
+Ten lending computers, and it is always empty. An asset without a register is not yours, it is just gone. ¦ Tio lånedatorer, och hyllan är alltid tom. En tillgång utan register är inte er, den är bara borta.
+~~~sort Must be in the register | Unnecessary ¦ Måste stå i registret | Onödigt
+A number that is also on the computer ¦ Ett nummer som också sitter på datorn = 1
+Who has it, and when it comes back ¦ Vem har den, och när kommer den tillbaka = 1
+The colour of the mouse mat ¦ Musmattans färg = 2
+When it was bought and when the guarantee ends ¦ När den köptes och när garantin går ut = 1
+That the disk is encrypted, and wiped before the next person ¦ Att disken är krypterad, och tömd före nästa person = 1
+~~~
+~~~order A computer's life ¦ En dators liv
+Bought, numbered and written in ¦ Köpt, numrerad och inskriven
+Set up with the standard ¦ Inställd med standarden
+Lent out, with a name and a date ¦ Utlånad, med namn och datum
+Back: checked and wiped ¦ Tillbaka: kontrollerad och tömd
+Too old: the disk is erased and there is proof of it ¦ För gammal: disken raderas och det finns ett intyg på det
+Recycled or sold, and crossed out in the register ¦ Återvunnen eller såld, och struken i registret
+~~~
+? A lent computer is stolen from a train. What makes the difference between an annoyance and a disaster? ¦ En utlånad dator blir stulen på ett tåg. Vad skiljer ett irritationsmoment från en katastrof?
+- That it was cheap ¦ Att den var billig
++ That the disk was encrypted, and that you know which computer and which data ¦ Att disken var krypterad, och att ni vet vilken dator och vilka data
+- That the train had a camera ¦ Att tåget hade kamera
+= Without the register you do not even know what to report. ¦ Utan registret vet ni inte ens vad ni ska anmäla.
+? Three out of ten never come back. What do you try first? ¦ Tre av tio kommer aldrig tillbaka. Vad provar ni först?
+- Buy three new ones ¦ Köper tre nya
++ An automatic question the day before the return date ¦ En automatisk fråga dagen före återlämningsdatumet
+- Stop lending ¦ Slutar låna ut
+= Most people have not stolen anything, they have forgotten. ¦ De flesta har inte stulit något, de har glömt.

@@ -1,0 +1,338 @@
+slug: bus-desk
+name: The Monday no buses knew where to go ¦ Måndagen då ingen buss visste vart den skulle
+tag: The bus desk ¦ Bussdesken
+title: Service desk project: build the desk for a bus company ¦ Servicedeskprojekt: bygg desken åt ett bussbolag
+desc: A real-life project in 8 steps: investigate a crash, build a service desk for 900 employees, lead the next outage and show that it got better. ¦ Ett projekt som på riktigt i 8 steg: utred en krasch, bygg en servicedesk åt 900 anställda, led nästa avbrott och visa att det blev bättre.
+lead: Tranmyra Bussar runs 240 buses in three towns. On Monday 6 October at 04:50 the system that gives every driver a route stopped. 61 buses never left. IT consists of five people, a shared mailbox and Tore's private mobile. The managing director gives you six months and says: "I don't want to know whose fault it was. I want it never to be like this again." ¦ Tranmyra Bussar kör 240 bussar i tre städer. Måndag 6 oktober klockan 04:50 stannade systemet som ger varje förare en tur. 61 bussar kom aldrig i väg. IT består av fem personer, en delad brevlåda och Tores privata mobil. Vd:n ger dig sex månader och säger: "Jag vill inte veta vems fel det var. Jag vill att det aldrig blir så här igen."
+short: 61 buses never left, and IT is five people and a mobile phone. In 8 steps you build a service desk that holds when the next Monday comes. ¦ 61 bussar kom aldrig i väg, och IT är fem personer och en mobil. I 8 steg bygger du en servicedesk som håller när nästa måndag kommer.
+tile: 900 employees, five in IT and one shared mailbox. The next outage is already on its way. ¦ 900 anställda, fem på IT och en delad brevlåda. Nästa avbrott är redan på väg.
+can: Investigate an outage without a scapegoat; Read a mailbox as data; Set up one way in; Make a priority table that a depot understands; Write a catalogue and articles; Train roles for a major incident; Lead an outage at 04:50; Show the board what became better ¦ Utreda ett avbrott utan syndabock; Läsa en brevlåda som data; Ordna en enda väg in; Göra en prioritetstabell som en depå förstår; Skriva katalog och artiklar; Träna roller för allvarliga störningar; Leda ett avbrott klockan 04:50; Visa styrelsen vad som blev bättre
+need: levels Start and Foundation in the service management course. ¦ nivåerna Start och Grund i kursen om IT-tjänster.
+note: The bus company, the people and the figures are made up. ¦ Bussbolaget, personerna och siffrorna är påhittade.
+art: Buses waiting in a row beside a telephone that rings ¦ Bussar som väntar på rad bredvid en telefon som ringer
+fact: 240 | {{buses¦bussar}}
+fact: 61 | {{that never left¦som aldrig gick}}
+fact: 5 | {{people in IT¦personer på IT}}
+fact: 6 | {{months¦månader}}
+ref: https://sre.google/sre-book/managing-incidents/ | Google SRE Book: Managing Incidents | {{Free chapter about roles in a serious incident.¦Gratis kapitel om roller i en allvarlig störning.}}
+ref: https://sre.google/sre-book/postmortem-culture/ | Google SRE Book: Postmortem Culture | {{How to learn from mistakes without looking for a scapegoat.¦Hur man lär av misstag utan att leta syndabock.}}
+ref: https://www.iso.org/standard/70636.html | ISO/IEC 20000-1 | {{The international standard for managing services.¦Den internationella standarden för att leda tjänster.}}
+@@hero
+<path class="gr" d="M0 270h520v50H0z"/><path class="bx" d="M30 150h180v108H30z"/><path class="oo" d="M30 210h180v20H30z"/><path class="dk" d="M44 164h44v34H44zM98 164h44v34H98zM152 164h44v34h-44z"/><circle class="dk" cx="72" cy="260" r="16"/><circle class="dk" cx="168" cy="260" r="16"/><path class="bx" d="M240 176h110v82H240z"/><path class="dk" d="M250 186h38v28h-38zM298 186h38v28h-38z"/><circle class="dk" cx="268" cy="260" r="13"/><circle class="dk" cx="324" cy="260" r="13"/><path class="dk" d="M392 190h96v14h-96z"/><path class="bx" d="M404 204h72v54h-72z"/><path class="ln or" d="M400 168q40-34 80 0M412 146q28-22 56 0"/><circle class="oo" cx="440" cy="230" r="13"/>
+@@end
+
++++ What happened? ¦ Vad hände?
+: Before you build anything you listen. ¦ Innan du bygger något lyssnar du.
+## bus-timeline | 04:50, minute by minute ¦ 04:50, minut för minut | 25
+You begin at the depot, not in the server room. Rauni, who is traffic controller, puts a paper on the table: "I wrote down everything. Nobody asked for it." It is the best document in the whole company. ¦ Du börjar på depån, inte i serverrummet. Rauni, som är trafikledare, lägger ett papper på bordet: "Jag skrev upp allt. Ingen har frågat efter det." Det är hela företagets bästa dokument.
+~~~order Put the notes and logs into one timeline ¦ Lägg anteckningarna och loggarna i en tidslinje
+Sunday 22:10: the disk of the route server passes 95 %, a warning is sent to the mailbox ¦ Söndag 22:10: turserverns disk passerar 95 %, en varning skickas till brevlådan
+04:50: the disk is full, the first driver gets an empty screen ¦ 04:50: disken är full, första föraren får en tom skärm
+04:53: Rauni calls Tore's mobile. He is asleep ¦ 04:53: Rauni ringer Tores mobil. Han sover
+05:20: the drivers begin to write routes on paper from memory ¦ 05:20: förarna börjar skriva turer på papper ur minnet
+06:05: Tore wakes up and sees 34 missed calls ¦ 06:05: Tore vaknar och ser 34 missade samtal
+06:25: Tore deletes old log files, the system starts ¦ 06:25: Tore raderar gamla loggfiler, systemet startar
+08:00: IT opens the mailbox and reads the warning from Sunday ¦ 08:00: IT öppnar brevlådan och läser varningen från i söndags
+~~~
+~~~calc
+How many minutes from the first empty screen until the system started? ¦ Hur många minuter från första tomma skärmen tills systemet startade? = 95 ± 0 min
+How many of them passed before anybody in IT knew about it? ¦ Hur många av dem gick innan någon på IT visste om det? = 75 ± 0 min
+How many minutes did the repair itself take? ¦ Hur många minuter tog själva lagningen? = 20 ± 0 min
+~~~
+? What would have shortened the outage most? ¦ Vad hade kortat avbrottet mest?
+- A quicker technician ¦ En snabbare tekniker
+- A larger disk ¦ En större disk
++ That somebody was awake and knew that it was their job ¦ Att någon var vaken och visste att det var deras jobb
+= 75 of 95 minutes were silence. A larger disk would have moved the same Monday to spring. ¦ 75 av 95 minuter var tystnad. En större disk hade flyttat samma måndag till våren.
+? Tore says: "It is my fault, I had the phone on silent." What do you answer? ¦ Tore säger: "Det är mitt fel, jag hade telefonen på ljudlös." Vad svarar du?
+- "Yes, unfortunately" ¦ "Ja, tyvärr"
++ "240 buses must not depend on one person's sleep. That is what we are going to change" ¦ "240 bussar får inte hänga på en persons sömn. Det är det vi ska ändra"
+- "Never do that again" ¦ "Gör aldrig om det"
+= Tore was not on call. Nobody was. He had just been kind for eleven years. ¦ Tore hade inte jour. Det hade ingen. Han hade bara varit snäll i elva år.
+@@form timeline | {{Form: timeline and causes¦Blankett: tidslinje och orsaker}}
+| {{Time¦Tid}} | {{What happened¦Vad hände}} | {{Source¦Källa}} | {{Why was it possible?¦Varför var det möjligt?}} | {{What can we change?¦Vad kan vi ändra?}} |
+| 22:10 | {{Warning to the mailbox¦Varning till brevlådan}} | {{Server log¦Serverlogg}} | . | . |
+| 04:50 | {{The disk is full¦Disken är full}} | . | . | . |
+| 04:53 | . | . | . | . |
+@@end
+## bus-mailbox | 1,140 e-mails are 1,140 clues ¦ 1 140 mejl är 1 140 ledtrådar | 25
+The shared mailbox holds 1,140 e-mails from the last quarter. 212 of them never got an answer. You sort a hundred by hand and write a small program for the rest. ¦ Den delade brevlådan har 1 140 mejl från senaste kvartalet. 212 av dem fick aldrig svar. Du sorterar hundra för hand och skriver ett litet program till resten.
+~~~py `top(mails)`: number per category as a list of pairs, most first (same number: alphabetical). `silent(mails)`: per cent without an answer, one decimal. ¦ `top(mails)`: antal per kategori som en lista av par, flest först (lika många: bokstavsordning). `silent(mails)`: procent utan svar, en decimal.
+MAILS = [("ticket machine", True), ("login", True), ("ticket machine", False), ("route screen", True),
+         ("login", True), ("ticket machine", True), ("new employee", False), ("login", False)]
+
+def top(mails):
+    return []
+
+def silent(mails):
+    return 0
+
+print(top(MAILS), silent(MAILS))
+--- check
+EQ('top(MAILS)', [('login', 3), ('ticket machine', 3), ('new employee', 1), ('route screen', 1)])
+EQ('silent(MAILS)', 37.5)
+EQ('silent([("a", True), ("b", True), ("c", False)])', 33.3)
+--- solution
+from collections import Counter
+
+MAILS = [("ticket machine", True), ("login", True), ("ticket machine", False), ("route screen", True),
+         ("login", True), ("ticket machine", True), ("new employee", False), ("login", False)]
+
+def top(mails):
+    return sorted(Counter(kind for kind, answered in mails).items(), key=lambda x: (-x[1], x[0]))
+
+def silent(mails):
+    return round(100 * sum(not answered for kind, answered in mails) / len(mails), 1)
+
+print(top(MAILS), silent(MAILS))
+~~~
+~~~sort Incident | Request | Neither: tidy up ¦ Incident | Beställning | Ingetdera: städa bort
+"The ticket machine on bus 118 eats coins" ¦ "Biljettmaskinen på buss 118 äter mynt" = 1
+"New driver starts on Monday, needs a login" ¦ "Ny förare börjar på måndag, behöver inloggning" = 2
+An automatic warning about disk space ¦ En automatisk varning om diskutrymme = 3
+"The screen in the north depot is black" ¦ "Skärmen i norra depån är svart" = 1
+"Weekly newsletter from the printer company" ¦ "Veckobrev från skrivarföretaget" = 3
+~~~
+? Why do automatic warnings not belong in the same mailbox as people? ¦ Varför hör automatiska varningar inte hemma i samma brevlåda som människor?
+- They are ugly ¦ De är fula
++ Machines write so much that people disappear, and nobody sees the warning either ¦ Maskiner skriver så mycket att människor försvinner, och varningen ser ingen heller
+- They cost more ¦ De kostar mer
+= The warning on Sunday lay between a newsletter and a birthday cake. ¦ Söndagens varning låg mellan ett veckobrev och en födelsedagstårta.
+@@file mailbox.csv show | {{A sample from the mailbox¦Ett utdrag ur brevlådan}}
+id;day;hour;category;answered_after_h
+1;Mon;05;route screen;4
+2;Mon;07;login;2
+3;Mon;07;ticket machine;
+4;Tue;14;new employee;30
+5;Tue;16;login;1
+6;Wed;04;route screen;5
+7;Wed;11;ticket machine;72
+8;Fri;15;login;
+9;Sat;06;ticket machine;50
+10;Sun;22;disk warning;
+@@end
++++ Build the desk ¦ Bygg desken
+: Not large. Reliable. ¦ Inte stor. Pålitlig.
+## bus-one-way-in | One number on the wall ¦ Ett nummer på väggen | 25
+Drivers do not have a computer. They have a phone, gloves and three minutes. The first buses leave at 04:45, the last ones come in at 01:20. IT works 08–16:30. ¦ Förare har ingen dator. De har en telefon, handskar och tre minuter. De första bussarna går 04:45, de sista kommer in 01:20. IT jobbar 08–16:30.
+~~~calc
+From 04:45 to 01:20 the next night: how many hours of traffic is that? (two decimals) ¦ Från 04:45 till 01:20 nästa natt: hur många timmars trafik är det? (två decimaler) = 20.58 ± 0.01 h
+IT is there 08:00–16:30. How many per cent of the traffic hours? (whole number) ¦ IT är på plats 08:00–16:30. Hur många procent av trafiktiden? (heltal) = 41 ± 0.5 %
+Early shift 04:30–12:30, late shift 11:30–19:30, both every day of the week. How many hours in all per week? ¦ Tidigt pass 04:30–12:30, sent pass 11:30–19:30, båda alla dagar i veckan. Hur många timmar totalt per vecka? = 112 ± 0 h
+A full-time person gives about 32 hours on a shift per week when holidays and illness are taken away. How many people at least? ¦ En heltid ger ungefär 32 timmar på pass i veckan när semester och sjukdom är borträknade. Hur många personer minst? = 4 ± 0
+~~~
+~~~shift The five in IT discuss ¦ De fem på IT diskuterar
+@13:00
+? Four of five would be needed for shifts. "Who then does the projects?" ¦ Fyra av fem skulle gå åt till pass. "Vem gör då projekten?"
+- You will have to manage ¦ Ni får klara det
+= Two look for a new job the same evening. ¦ Två söker nytt jobb samma kväll.
++ Traffic control takes the first line 04:30–08:00 with good instructions, IT is on call behind them ¦ Trafikledningen tar första linjen 04:30–08:00 med bra instruktioner, IT har jour bakom
+= Rauni: "We sit there anyway. Give us the instructions." ¦ Rauni: "Vi sitter ju där ändå. Ge oss instruktionerna."
+- We buy a robot ¦ Vi köper en robot
+= It answers in English to a driver who has two minutes. ¦ Den svarar på engelska till en förare som har två minuter.
+? Tore: "They will go on calling my mobile." ¦ Tore: "De kommer att fortsätta ringa min mobil."
+- Change number tonight ¦ Byt nummer i kväll
+= Now they cannot reach anybody. ¦ Nu når de ingen alls.
++ The old number is forwarded to the new one, and all buses get a sticker ¦ Det gamla numret kopplas vidare till det nya, och alla bussar får ett klistermärke
+= After three weeks the private mobile is silent. Tore does not know what to do with his evenings. ¦ Efter tre veckor är den privata mobilen tyst. Tore vet inte vad han ska göra med kvällarna.
+- Answer them, it is only for now ¦ Svara dem, det är bara tills vidare
+= "For now" is eleven years. ¦ "Tills vidare" är elva år.
+? The chair of the board: "Can they not just use the web form?" ¦ Styrelseordföranden: "Kan de inte bara använda webbformuläret?"
+- Yes, the form is cheaper ¦ Jo, formuläret är billigare
+= 14 fields, in gloves, at −15 degrees. ¦ 14 fält, med handskar, i −15 grader.
+- No, they are not able to ¦ Nej, de klarar inte det
+= A driver hears about that sentence. ¦ En förare får höra den meningen.
++ "A phone call at 04:50, the form in the office. We measure both" ¦ "Ett samtal klockan 04:50, formuläret på kontoret. Vi mäter båda"
+= Different situations, different ways in, but one queue. ¦ Olika lägen, olika ingångar, men en kö.
+? The first morning with the new number. How do you know that it works? ¦ Första morgonen med nya numret. Hur vet du att det fungerar?
+- Nobody calls ¦ Ingen ringer
+= The number on the sticker had a printing error. ¦ Numret på klistermärket hade ett tryckfel.
+- Wait for the monthly figures ¦ Väntar på månadssiffrorna
+= In 30 days you know that it did not work today. ¦ Om 30 dagar vet du att det inte fungerade i dag.
++ You call it yourself from a bus at 04:45 ¦ Du ringer det själv från en buss klockan 04:45
+= Rauni answers after two rings. ¦ Rauni svarar efter två signaler.
+~~~
+? What must the drivers' call never end with? ¦ Vad får förarens samtal aldrig sluta med?
+- "Bus 118 leaves on paper route 7" ¦ "Buss 118 kör på papperstur 7"
++ "Then you will have to call IT after eight" ¦ "Då får du ringa IT efter åtta"
+- "I am calling you back in five minutes" ¦ "Jag ringer upp dig om fem minuter"
+= One way in means that whoever answers owns the question until somebody else has taken it. ¦ En väg in betyder att den som svarar äger frågan tills någon annan har tagit den.
+## bus-priority | What is a P1 in a bus depot? ¦ Vad är en P1 i en bussdepå? | 20
+You and Rauni write the table together. Rauni crosses out "business critical system" and writes: **"the bus cannot leave"**. ¦ Du och Rauni skriver tabellen tillsammans. Rauni stryker "affärskritiskt system" och skriver: **"bussen kan inte gå"**.
+| Priority | In plain language | Answer | News | ¦ | Prioritet | I klartext | Svar | Besked |
+| P1 | many buses cannot leave, or somebody can be hurt | at once, wake somebody | every 20 min | ¦ | P1 | många bussar kan inte gå, eller någon kan skadas | direkt, väck någon | var 20:e min |
+| P2 | one bus cannot leave, or nobody can buy a ticket | 15 min | every hour | ¦ | P2 | en buss kan inte gå, eller ingen kan köpa biljett | 15 min | varje timme |
+| P3 | it goes, but awkwardly | the same day | when it is solved | ¦ | P3 | det går, men krångligt | samma dag | när det är löst |
+| P4 | a wish, a question | within 3 days | when it is solved | ¦ | P4 | ett önskemål, en fråga | inom 3 dagar | när det är löst |
+~~~fill Which priority? ¦ Vilken prioritet?
+04:52: no driver in the north depot gets a route ¦ 04:52: ingen förare i norra depån får någon tur = P1|1
+The ticket machine on bus 118 is black, it leaves in 20 minutes with the machine turned off ¦ Biljettmaskinen på buss 118 är svart, den går om 20 minuter med maskinen avstängd = P3|3
+The alarm button on bus 31 gives no answer ¦ Larmknappen på buss 31 ger inget svar = P1|1
+The payment does not work in any bus, but everybody is running ¦ Betalningen fungerar inte i någon buss, men alla rullar = P2|2
+"Could the screen in the coffee room show the football?" ¦ "Skulle skärmen i fikarummet kunna visa fotbollen?" = P4|4
+~~~
+? Bus 31 is one single bus. Why P1? ¦ Buss 31 är en enda buss. Varför P1?
+- Low numbers go first ¦ Låga nummer går först
++ The alarm button is there for the driver's safety, so the bus does not leave ¦ Larmknappen finns för förarens säkerhet, så bussen går inte ut
+- It is an old bus ¦ Det är en gammal buss
+= Safety stands in the table so that nobody needs to argue at 04:52. ¦ Säkerheten står i tabellen så att ingen behöver diskutera 04:52.
+? After a month 30 % are P1. What do you do? ¦ Efter en månad är 30 % P1. Vad gör du?
+- Employ more people ¦ Anställer fler
++ Read ten of them together with Rauni and change the wording ¦ Läser tio av dem ihop med Rauni och ändrar orden
+- Remove P1 ¦ Tar bort P1
+= "Many" was read as "two". It now says "five or more". ¦ "Många" lästes som "två". Nu står det "fem eller fler".
+@@form priority | {{Form: your own priority table¦Blankett: din egen prioritetstabell}}
+| {{Priority¦Prioritet}} | {{In the users' words¦Med användarnas ord}} | {{Example 1¦Exempel 1}} | {{Example 2¦Exempel 2}} | {{Who is woken?¦Vem väcks?}} |
+| P1 | . | . | . | . |
+| P2 | . | . | . | . |
+| P3 | . | . | . | . |
+| P4 | . | . | . | . |
+@@end
+## bus-instructions | Instructions for 04:50 ¦ Instruktioner för 04:50 | 25
+An instruction that is read by a tired person in a noisy hall is a different kind of text. **One page. Large letters. One thing per line. A picture. What do I do if it does not help?** ¦ En instruktion som läses av en trött person i en bullrig hall är en annan sorts text. **En sida. Stora bokstäver. En sak per rad. En bild. Vad gör jag om det inte hjälper?**
+~~~order "The route screen is empty" ¦ "Turskärmen är tom"
+Is it the same on two screens? If not: use the other one ¦ Är det likadant på två skärmar? Om inte: använd den andra
+Fetch the red binder: today's routes on paper ¦ Hämta den röda pärmen: dagens turer på papper
+Give out the paper routes. The buses leave ¦ Dela ut pappersturerna. Bussarna går
+Call the person on call. The number is on the binder ¦ Ring den som har jour. Numret står på pärmen
+No answer in 5 minutes: call the next name ¦ Inget svar på 5 minuter: ring nästa namn
+Write the time on the form ¦ Skriv klockslaget på blanketten
+~~~
+~~~do Test it for real ¦ Testa på riktigt
+- Write an instruction for something at home: the fuse box, the Wi-Fi, the water tap ¦ Skriv en instruktion för något hemma: elcentralen, Wi-Fi, vattenkranen
+- Give it to somebody who has never done it. Say nothing. Watch ¦ Ge den till någon som aldrig har gjort det. Säg inget. Titta
+- Change every line where they stopped ¦ Ändra varje rad där personen stannade
+- Date, name, and where it hangs ¦ Datum, namn, och var den hänger
+~~~
+? Why do the paper routes come before the phone call? ¦ Varför kommer pappersturerna före samtalet?
+- Paper is safer ¦ Papper är säkrare
++ The goal is that buses leave. The system can wait 20 minutes, the passengers cannot ¦ Målet är att bussar går. Systemet kan vänta 20 minuter, det kan inte passagerarna
+- IT wants to sleep ¦ IT vill sova
+= Restore the service first, even if it is with a binder. ¦ Återställ tjänsten först, även om det är med en pärm.
+? Who prints today's routes every evening? ¦ Vem skriver ut morgondagens turer varje kväll?
+- Whoever remembers ¦ Den som kommer ihåg
++ The printer, automatically at 22:00, and the late shift ticks the list ¦ Skrivaren, automatiskt 22:00, och kvällspasset bockar av på listan
+- Nobody, last week's will do ¦ Ingen, förra veckans duger
+= A machine that does it and a person who sees that it was done. ¦ En maskin som gör det och en människa som ser att det blev gjort.
+@@file red-binder.txt show | {{The page in the red binder¦Sidan i den röda pärmen}}
+THE ROUTE SCREEN IS EMPTY
+
+1  Same on two screens?      NO  -> use the other one
+2  Take the paper routes behind this page. Give them out.
+3  Call ON CALL 1.  No answer in 5 min: ON CALL 2.
+4  Say: "Route screen empty in ____ depot since __:__"
+5  Write the time here: ____
+
+Next check of this page: 1 March       Owner: traffic control
+@@end
++++ When it matters ¦ När det gäller
+: The next Monday always comes. ¦ Nästa måndag kommer alltid.
+## bus-exercise | The exercise with coffee ¦ Övningen med kaffe | 20
+On a Thursday at 14 you gather traffic control, IT and the head of information around a table. You are the game leader. "It is Monday, 04:50. Rauni, your screen is empty." ¦ En torsdag klockan 14 samlar du trafikledningen, IT och informationschefen runt ett bord. Du är spelledare. "Det är måndag, 04:50. Rauni, din skärm är tom."
+~~~sort Incident lead | Technician | Communicator | Traffic control ¦ Störningsledare | Tekniker | Kommunikatör | Trafikledning
+"It is 05:10. What do we know, what do we try next?" ¦ "Klockan är 05:10. Vad vet vi, vad provar vi härnäst?" = 1
+Looks in the server's log ¦ Tittar i serverns logg = 2
+Writes to the passengers: "Some departures are delayed" ¦ Skriver till passagerarna: "Vissa avgångar är försenade" = 3
+Gives out the paper routes ¦ Delar ut pappersturerna = 4
+Decides at 05:30 to go over to the spare server ¦ Beslutar 05:30 att gå över till reservservern = 1
+~~~
+~~~do What the exercise found. Write who and when ¦ Det övningen hittade. Skriv vem och när
+- The number on the binder was Tore's old one ¦ Numret på pärmen var Tores gamla
+- Nobody knew who may decide that a bus runs without a ticket machine ¦ Ingen visste vem som får besluta att en buss går utan biljettmaskin
+- The spare server had not been started since May ¦ Reservservern hade inte startats sedan i maj
+- The head of information gets all messages by e-mail, and was asleep ¦ Informationschefen får alla besked per mejl, och sov
+~~~
+? Four faults were found. Was the exercise a failure? ¦ Fyra fel hittades. Var övningen misslyckad?
+- Yes, embarrassing ¦ Ja, pinsamt
++ No: four faults for the price of one coffee break ¦ Nej: fyra fel till priset av en fikapaus
+- It should be kept secret ¦ Den bör hemlighållas
+= In October the same knowledge cost 61 buses. ¦ I oktober kostade samma kunskap 61 bussar.
+? The best technician wants to be the incident lead. Your answer? ¦ Den bästa teknikern vill vara störningsledare. Ditt svar?
+- Of course ¦ Självklart
++ Not at the same time: you need those hands in the system ¦ Inte samtidigt: de händerna behövs i systemet
+- Technicians cannot lead ¦ Tekniker kan inte leda
+= Another day, another role, gladly. But one role at a time. ¦ En annan dag, en annan roll, gärna. Men en roll i taget.
+## bus-second-monday | 04:50 again ¦ 04:50 igen | 30
+~~~shift Monday 16 March ¦ Måndag 16 mars
+@04:50
+? Your phone. Rauni, calm: "Route screens empty in all three depots since 04:48. The paper routes are being given out." ¦ Din telefon. Rauni, lugnt: "Turskärmarna tomma i alla tre depåerna sedan 04:48. Pappersturerna delas ut."
+- "I'll look into it" and you start your computer ¦ "Jag tittar på det" och du startar datorn
+= Nobody leads. At 05:15 three people are restarting the same server. ¦ Ingen leder. 05:15 startar tre personer om samma server.
++ "Major incident. I lead. News from me to you at 05:10" ¦ "Allvarlig störning. Jag leder. Besked från mig till dig 05:10"
+= 04:53. Four people are in the call. ¦ 04:53. Fyra personer är med i samtalet.
+- "Call after eight" ¦ "Ring efter åtta"
+= ... ¦ ...
+? 05:02. Tore: "The database does not start. The disk is only 60 % full, so not that." What do you ask? ¦ 05:02. Tore: "Databasen startar inte. Disken är bara 60 % full, så inte det." Vad frågar du?
+- "Are you sure?" ¦ "Är du säker?"
+= He is. Two minutes lost, and a little trust. ¦ Han är säker. Två minuter borta, och lite förtroende.
++ "What was changed since Friday?" ¦ "Vad har ändrats sedan i fredags?"
+= The change calendar: "Sunday 23:30, update of the database, supplier." ¦ Ändringskalendern: "Söndag 23:30, uppdatering av databasen, leverantören."
+- "Whose fault is it?" ¦ "Vems fel är det?"
+= Silence in the call. ¦ Tyst i samtalet.
+? 05:08. Two ways: undo the update (40 min, uncertain) or the spare server (10 min, routes from 23:00 on Sunday). ¦ 05:08. Två vägar: backa uppdateringen (40 min, osäkert) eller reservservern (10 min, turer från söndag 23:00).
+- Undo, then everything is right ¦ Backa, då blir allt rätt
+= 05:50 it turns out that it cannot be undone. ¦ 05:50 visar det sig att det inte går att backa.
+- Both at once with the same people ¦ Båda samtidigt med samma personer
+= Two half things. ¦ Två halva saker.
++ The spare server now. Undoing is for daylight ¦ Reservservern nu. Backa gör vi i dagsljus
+= 05:19 the screens are lit. Three routes are out of date, Rauni corrects them by hand. ¦ 05:19 lyser skärmarna. Tre turer är gamla, Rauni rättar dem för hand.
+? 05:20. Tell the passengers? ¦ 05:20. Berätta för passagerarna?
+- No, nobody noticed ¦ Nej, ingen märkte något
+= Line 4 stood 12 minutes. Somebody films it. ¦ Linje 4 stod i 12 minuter. Någon filmar.
++ Yes: "Line 4 up to 12 minutes late until 06:00. All others on time" ¦ Ja: "Linje 4 upp till 12 minuter sen till 06:00. Alla andra i tid"
+= One line, right, and early. ¦ En rad, rätt, och tidigt.
+- Yes: "Major IT breakdown" ¦ Ja: "Stort IT-haveri"
+= The local radio thanks you for the headline. ¦ Lokalradion tackar för rubriken.
+? 06:30. It is running. Everybody is tired and a little proud. ¦ 06:30. Det rullar. Alla är trötta och lite stolta.
+- Go to bed and forget it ¦ Lägger dig och glömmer det
+= On Sunday the supplier updates again at 23:30. ¦ På söndag uppdaterar leverantören igen 23:30.
++ Stop the supplier's updates until further notice, book the review on Tuesday, and send home those who were up ¦ Stoppar leverantörens uppdateringar tills vidare, bokar genomgången på tisdag, och skickar hem dem som var uppe
+= Nobody makes a new mistake at three in the afternoon. ¦ Ingen gör ett nytt misstag klockan tre på eftermiddagen.
+- Begin to undo the update right away ¦ Börjar backa uppdateringen direkt
+= At 07:15, in the middle of rush hour, both servers stop. ¦ 07:15, mitt i rusningen, stannar båda servrarna.
+~~~
+~~~calc Compare the two Mondays ¦ Jämför de två måndagarna
+October: 95 minutes. March: from 04:48 to 05:19. How many minutes? ¦ Oktober: 95 minuter. Mars: från 04:48 till 05:19. Hur många minuter? = 31 ± 0 min
+October: 75 minutes until IT knew. March: from 04:48 to 04:50. How many minutes shorter? ¦ Oktober: 75 minuter tills IT visste. Mars: från 04:48 till 04:50. Hur många minuter kortare? = 73 ± 0 min
+~~~
+? How many buses did not leave in March? None. What was the reason above all? ¦ Hur många bussar gick inte i mars? Ingen. Vad berodde det främst på?
+- The spare server ¦ Reservservern
++ The red binder: the buses left before anybody in IT had opened a computer ¦ Den röda pärmen: bussarna gick innan någon på IT hade öppnat en dator
+- That it was March ¦ Att det var mars
+= The best IT solution of the year was made of paper. ¦ Årets bästa IT-lösning var av papper.
+? What is agreed with the supplier? ¦ Vad avtalas med leverantören?
+- That they never update ¦ Att de aldrig uppdaterar
++ No change without a tested way back, on a Tuesday daytime on the spare server first ¦ Ingen ändring utan provad väg tillbaka, en tisdag dagtid på reservservern först
+- A fine ¦ Böter
+= Sunday 23:30 was chosen because nobody would notice. Exactly. ¦ Söndag 23:30 valdes för att ingen skulle märka något. Precis.
+## bus-board | Six months, one page ¦ Sex månader, en sida | 25
+You get ten minutes with the board. You use them well: four with figures, six with a choice. ¦ Du får tio minuter med styrelsen. Du använder dem väl: fyra till siffror, sex till ett val.
+~~~sort On the page | In the appendix | In the bin ¦ På sidan | I bilagan | I papperskorgen
+"Two outages like October and March: 61 buses that did not leave, then 0" ¦ "Två avbrott som oktober och mars: 61 bussar som inte gick, sedan 0" = 1
+Tickets per category per week ¦ Ärenden per kategori och vecka = 2
+"The team has worked incredibly hard" ¦ "Teamet har jobbat otroligt hårt" = 3
+"9 of 10 drivers get an answer within a minute, before it was 1 of 3" ¦ "9 av 10 förare får svar inom en minut, tidigare var det 1 av 3" = 1
+"Choice: a second on-call person, 410,000 kr a year, or accept that one person is ill sometimes" ¦ "Val: en andra person med jour, 410 000 kr per år, eller acceptera att en person ibland är sjuk" = 1
+~~~
+~~~do Hand in ¦ Lämna in
+- The page for the board, at most 200 words ¦ Sidan till styrelsen, högst 200 ord
+- The timeline for March, with three actions, names and dates ¦ Tidslinjen för mars, med tre åtgärder, namn och datum
+- Your priority table and one instruction that somebody has tested ¦ Din prioritetstabell och en instruktion som någon har provat
+- What you would do if you had six more months ¦ Vad du skulle göra om du hade sex månader till
+~~~
+? The board chooses not to pay for the second on-call person. What do you do? ¦ Styrelsen väljer att inte betala för den andra jourpersonen. Vad gör du?
+- Do it anyway, in secret ¦ Gör det ändå, i smyg
+- Give up ¦ Ger upp
++ Write down the decision and the risk they accept, and bring it up again in six months ¦ Skriver ner beslutet och risken de accepterar, och tar upp det igen om sex månader
+= They govern, you manage. A risk that is accepted with open eyes is a decision, not a failure. ¦ De styr, du leder. En risk som accepteras med öppna ögon är ett beslut, inte ett misslyckande.
+? What is the best sign that it has succeeded? ¦ Vilket är det bästa tecknet på att det har lyckats?
+- That everybody praises you ¦ Att alla berömmer dig
++ That Tore was on holiday for three weeks, and nobody called ¦ Att Tore hade semester i tre veckor, och ingen ringde
+- That there are no tickets ¦ Att det inte finns några ärenden
+= A service that can manage without any one person. That was the assignment. ¦ En tjänst som klarar sig utan någon enskild person. Det var uppdraget.
+@@form board | {{Form: one page for the board¦Blankett: en sida till styrelsen}}
+| {{What we promised¦Vad vi lovade}} | {{Before¦Före}} | {{Now¦Nu}} | {{What it means¦Vad det betyder}} |
+| {{An answer round the clock during traffic¦Svar all trafiktid}} | . | . | . |
+| {{Buses leave without the system¦Bussar går utan systemet}} | . | . | . |
+| {{Your own¦Ditt eget}} | . | . | . |
+@@end

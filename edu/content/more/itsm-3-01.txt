@@ -1,0 +1,78 @@
++++ Make the work flow ¦ Få arbetet att flyta
+## work-in-progress | Stop starting, start finishing ¦ Sluta börja, börja avsluta | 18
+A board with three columns, **to do – doing – done**, and one rule: at most so many cards in the middle. The rule hurts at first, because it shows what is stuck. ¦ En tavla med tre kolumner, **att göra – pågår – klart**, och en regel: högst så många kort i mitten. Regeln gör ont i början, för den visar vad som sitter fast.
+There is a simple connection: **time through = number in progress ÷ number finished per day**. ¦ Det finns ett enkelt samband: **genomloppstid = antal pågående ÷ antal klara per dag**.
+~~~calc
+30 cards in progress, 3 are finished per day. How many days does a card take on average? ¦ 30 kort pågår, 3 blir klara per dag. Hur många dagar tar ett kort i genomsnitt? = 10 ± 0
+You limit it to 12, just as many are finished per day. Days? ¦ Ni begränsar till 12, lika många blir klara per dag. Dagar? = 4 ± 0
+40 come in per week, 36 are finished. How much has the pile grown in 10 weeks? ¦ 40 kommer in per vecka, 36 blir klara. Hur mycket har högen vuxit på 10 veckor? = 40 ± 0
+~~~
+~~~sort Helps the flow | Harms the flow ¦ Hjälper flödet | Skadar flödet
+Finish the oldest card before you take a new one ¦ Avsluta det äldsta kortet innan du tar ett nytt = 1
+Everybody has their own secret list ¦ Alla har sin egen hemliga lista = 2
+A card that has not moved for five days gets a red mark ¦ Ett kort som inte har rört sig på fem dagar får ett rött märke = 1
+"I have begun all of them, so nobody is forgotten" ¦ "Jag har börjat på alla, så ingen är glömd" = 2
+~~~
+? The middle is full and you have nothing to do. What do you do? ¦ Mitten är full och du har inget att göra. Vad gör du?
+- Begin a new card secretly ¦ Börjar ett nytt kort i smyg
++ Help to finish one that is there ¦ Hjälper till att bli klar med ett som finns där
+- Go home ¦ Går hem
+= That is the whole point of the limit: it makes us help each other. ¦ Det är hela poängen med gränsen: den får oss att hjälpa varandra.
+? Everybody is 100 % busy. What happens to waiting times? ¦ Alla är 100 % upptagna. Vad händer med väntetiderna?
+- They are the shortest possible ¦ De blir kortast möjliga
++ They shoot up as soon as something unexpected comes ¦ De rusar i höjden så fort något oväntat kommer
+- Nothing ¦ Inget
+= Like a full motorway: 100 % used means standing still. ¦ Som en full motorväg: 100 % utnyttjad betyder stillastående.
+## the-journey | Follow a user through a day ¦ Följ en användare genom en dag | 18
+The user does not see your departments. They see **one** day. A journey is the day from their side: what they do, what they meet, and how it feels. ¦ Användaren ser inte era avdelningar. De ser **en** dag. En resa är dagen från deras sida: vad de gör, vad de möter och hur det känns.
+| Time | Yusra, home care | What they meet | Feeling | ¦ | Tid | Yusra, hemtjänsten | Vad Yusra möter | Känsla |
+| 06:50 | logs in on the phone | code, new code, "wrong code" | stress | ¦ | 06:50 | loggar in på mobilen | kod, ny kod, "fel kod" | stress |
+| 07:15 | reads the first visit | no coverage in the lift | sighs | ¦ | 07:15 | läser första besöket | ingen täckning i hissen | suck |
+| 09:30 | calls the desk | 14 minutes in the queue | gives up | ¦ | 09:30 | ringer desken | 14 minuter i kö | ger upp |
+| 15:40 | writes the report | works well | relief | ¦ | 15:40 | skriver rapporten | fungerar bra | lättnad |
+~~~sort Seen in our figures | Seen only in the journey ¦ Syns i våra siffror | Syns bara i resan
+The phone queue was 14 minutes ¦ Telefonkön var 14 minuter = 1
+Yusra now writes visits on their hand before the lift ¦ Yusra skriver numera besöken på handen före hissen = 2
+The login system was up 100 % ¦ Inloggningssystemet var uppe 100 % = 1
+Yusra has stopped calling ¦ Yusra har slutat ringa = 2
+~~~
+~~~do Go with somebody ¦ Följ med någon
+- Ask a person who does not work with IT if you may sit beside them for an hour ¦ Fråga någon som inte jobbar med IT om du får sitta bredvid i en timme
+- Write down each time they wait, sigh or find a way around ¦ Skriv upp varje gång personen väntar, suckar eller hittar en egen väg
+- Choose one thing that you could put right within a week ¦ Välj en sak som du skulle kunna rätta till inom en vecka
+~~~
+? Which moment would you put right first? ¦ Vilket ögonblick skulle du rätta till först?
+- 15:40, it works well already ¦ 15:40, det fungerar redan bra
++ 06:50: it happens to everybody, every day, before the first visit ¦ 06:50: det händer alla, varje dag, före första besöket
+- 09:30, that is ours ¦ 09:30, det är vårt
+= And several of the 09:30 calls are about 06:50. ¦ Och flera av samtalen 09:30 handlar om 06:50.
+? What is a "way around" a sign of? ¦ Vad är en egen väg runt systemet ett tecken på?
+- Disobedience ¦ Olydnad
++ That the service does not fit the work ¦ Att tjänsten inte passar arbetet
+- Laziness ¦ Lathet
+= Ways around are free user research. Ask before you forbid. ¦ Egna vägar är gratis användarforskning. Fråga innan du förbjuder.
+## one-page-report | One page to somebody in a hurry ¦ En sida till någon med bråttom | 15
+A monthly report of 30 pages is written for the one who writes it. One page is written for the one who reads. Order: **what does it mean, what do we need from you, and only then the figures**. ¦ En månadsrapport på 30 sidor är skriven för den som skriver. En sida är skriven för den som läser. Ordning: **vad betyder det, vad behöver vi av dig, och först sedan siffrorna**.
+~~~order Put the report in order ¦ Lägg rapporten i ordning
+"The till was down for 48 minutes on a Saturday. It cost about 90,000 kr." ¦ "Kassan låg nere 48 minuter en lördag. Det kostade ungefär 90 000 kr."
+"The cause is an old line. We know what is needed." ¦ "Orsaken är en gammal lina. Vi vet vad som behövs."
+"We need your decision before the 15th: 40,000 kr for a second line." ¦ "Vi behöver ditt beslut före den 15:e: 40 000 kr för en andra lina."
+"Otherwise the month was quiet: three figures below." ¦ "I övrigt var månaden lugn: tre siffror nedan."
+"The details are in the appendix." ¦ "Detaljerna finns i bilagan."
+~~~
+~~~sort Says something | Only a figure ¦ Säger något | Bara en siffra
+"1,912 tickets" ¦ "1 912 ärenden" = 2
+"200 more tickets than usual, nearly all about the new login" ¦ "200 fler ärenden än vanligt, nästan alla om nya inloggningen" = 1
+"Availability 99.89 %" ¦ "Tillgänglighet 99,89 %" = 2
+"We broke our promise once, on the worst day of the month" ¦ "Vi bröt vårt löfte en gång, på månadens sämsta dag" = 1
+~~~
+? The month was bad. What do you write first? ¦ Månaden var dålig. Vad skriver du först?
+- What went well ¦ Vad som gick bra
++ That it was bad, and what you are doing about it ¦ Att den var dålig, och vad ni gör åt det
+- A long explanation ¦ En lång förklaring
+= They already know. Whoever says it first is believed next month as well. ¦ De vet det redan. Den som säger det först blir trodd nästa månad också.
+? A figure is red three months in a row, and nobody does anything. What do you do with it? ¦ En siffra är röd tre månader i rad, och ingen gör något. Vad gör du med den?
+- Change its colour ¦ Byter färg på den
++ Ask for a decision: act, change the goal, or stop measuring ¦ Begär ett beslut: agera, ändra målet, eller sluta mäta
+- Write it larger ¦ Skriver den större
+= Red without consequence teaches people that red means nothing. ¦ Rött utan följd lär folk att rött inte betyder något.

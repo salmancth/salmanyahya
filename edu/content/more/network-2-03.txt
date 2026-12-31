@@ -1,0 +1,169 @@
++++ IPv6, DHCP and spanning tree in practice ¦ IPv6, DHCP och spanning tree i praktiken
+## ipv6-gym | Read IPv6 fast ¦ Läs IPv6 snabbt
+~~~sort Global | Unique local | Link-local | Multicast
+2001:db8:5::9 = 1
+fe80::1 = 3
+ff02::1 = 4
+fd12:3456:789a::1 = 2
+fe80::21a:2bff:fe3c:4d5e = 3
+ff02::5 = 4
+~~~
+~~~fill Shorten completely ¦ Förkorta helt
+2001:0db8:00a0:0000:0000:0000:0000:0100 = 2001:db8:a0::100
+ff02:0000:0000:0000:0000:0000:0000:0002 = ff02::2
+How many /64 networks fit in a /56? ¦ Hur många /64-nät ryms i ett /56? = 256
+~~~
+Two groups are worth remembering: `ff02::1` is all devices on the cable, `ff02::2` all routers. ¦ Två grupper är värda att minnas: `ff02::1` är alla enheter på kabeln, `ff02::2` alla routrar.
+? An address contains ff:fe in the middle of the last half. What does it tell you? ¦ En adress innehåller ff:fe mitt i den sista halvan. Vad berättar det?
++ It was probably made from the MAC address (EUI-64) ¦ Den är troligen gjord av MAC-adressen (EUI-64)
+- It is a multicast address ¦ Det är en multicastadress
+- It is broken ¦ Den är trasig
+= Then you can also work out the MAC address, which is why computers use random numbers. ¦ Då kan man också räkna ut MAC-adressen, och därför använder datorer slumptal.
+## eui-64-lab | Let the router make its address ¦ Låt routern göra sin adress
+`ipv6 address 2001:db8:30::/64 eui-64` gives the first half yourself and lets the MAC address give the second. ¦ `ipv6 address 2001:db8:30::/64 eui-64` ger den första halvan själv och låter MAC-adressen ge den andra.
+~~~net R1 should get an EUI-64 address on g0/0/0 and the fixed link-local address fe80::1, which is easy to remember. ¦ R1 ska få en EUI-64-adress på g0/0/0 och den fasta link-local-adressen fe80::1, som är lätt att minnas.
+@pc PC1 0 0 auto6
+@router R1 1.6 0
+@link PC1 R1 g0/0/0
+@conf R1
+interface g0/0/0
+no shutdown
+@goal `ipv6 unicast-routing` is on ¦ `ipv6 unicast-routing` är på :: run R1 ^ipv6 unicast-routing
+@goal g0/0/0 has an address in 2001:db8:30::/64 with ff:fe in it ¦ g0/0/0 har en adress i 2001:db8:30::/64 med ff:fe i :: route R1 2001:DB8:30::/64 && tried R1 eui
+@goal Its link-local address is fe80::1 ¦ Dess link-local-adress är fe80::1 :: if R1 g0/0/0 [Ff][Ee]80::1 link-local
+@goal PC1 has made an address of its own ¦ PC1 har gjort en egen adress :: ping6 PC1 R1 && seen PC1 ^ipconfig
+@solution
+[R1 conf]
+ipv6 unicast-routing
+interface g0/0/0
+ipv6 address 2001:db8:30::/64 eui-64
+ipv6 address fe80::1 link-local
+[R1]
+show ipv6 interface brief
+[PC1]
+ipconfig
+~~~
+? PC1 has a global address but nobody has typed it. Where did the first half come from? ¦ PC1 har en global adress men ingen har skrivit in den. Varifrån kom den första halvan?
+- From DNS ¦ Från DNS
++ From the router's advertisement (RA) ¦ Från routerns annons (RA)
+- From the switch ¦ Från switchen
+= The router says the prefix aloud, and the computer makes the rest. ¦ Routern säger prefixet högt, och datorn gör resten.
+## ticket-no-address | Ticket: 169.254 ¦ Ärende: 169.254
+An address that begins with 169.254 means: "I asked, nobody answered, so I made something up". The fault is between the computer and the DHCP server. ¦ En adress som börjar på 169.254 betyder: "jag frågade, ingen svarade, så jag hittade på något". Felet finns mellan datorn och DHCP-servern.
+~~~net PC1 gets no address from R1. There is a pool, but something in it does not fit. ¦ PC1 får ingen adress av R1. Det finns en pool, men något i den stämmer inte.
+@pc PC1 0 0 dhcp
+@switch S1 1.3 0
+@router R1 2.6 0
+@link PC1 S1 g1/0/1
+@link S1 g1/0/12 R1 g0/0/0
+@conf R1
+interface g0/0/0
+ip address 10.8.1.1 255.255.255.0
+no shutdown
+ip dhcp excluded-address 10.8.1.1 10.8.1.99
+ip dhcp pool USERS
+network 10.8.10.0 255.255.255.0
+default-router 10.8.10.1
+@goal See the pool with `show ip dhcp pool` or in the configuration ¦ Se poolen med `show ip dhcp pool` eller i konfigurationen :: seen R1 show (ip dhcp pool|running-config)
+@goal PC1 has an address in 10.8.1.0/24 ¦ PC1 har en adress i 10.8.1.0/24 :: addr PC1 10.8.1.0/24
+@goal The gateway is right: PC1 reaches R1, and the pool hands out 10.8.1.1 ¦ Gatewayen är rätt: PC1 når R1, och poolen delar ut 10.8.1.1 :: ping PC1 R1 && run R1 default-router 10.8.1.1
+@solution
+[R1]
+enable
+show ip dhcp pool
+configure terminal
+ip dhcp pool USERS
+network 10.8.1.0 255.255.255.0
+default-router 10.8.1.1
+[PC1]
+ipconfig /renew
+~~~
+~~~order DHCP says DORA ¦ DHCP säger DORA
+Discover: is there a server? ¦ Discover: finns det någon server?
+Offer: you can have this one ¦ Offer: du kan få den här
+Request: yes please, that one ¦ Request: ja tack, den
+Acknowledge: it is yours for eight hours ¦ Acknowledge: den är din i åtta timmar
+~~~
+? Half of the computers in a VLAN have 169.254 on Monday morning, the others work. What do you suspect? ¦ Hälften av datorerna i ett VLAN har 169.254 på måndag morgon, de andra fungerar. Vad misstänker du?
+- A broken cable ¦ En trasig kabel
++ The pool is empty: no addresses left ¦ Poolen är tom: inga adresser kvar
+- Wrong VLAN on the trunk ¦ Fel VLAN på trunken
+= The first ones got addresses, the rest did not. Shorter lease or a larger network. ¦ De första fick adresser, resten inte. Kortare lånetid eller ett större nät.
+## two-roots | One root for each VLAN ¦ En rot för varje VLAN
+With one root, one cable always sleeps. If you let CORE1 be the root for VLAN 10 and CORE2 for VLAN 20, both cables are used, and each switch is the other's spare. ¦ Med en rot sover alltid en kabel. Låter du CORE1 vara rot för VLAN 10 och CORE2 för VLAN 20 används båda kablarna, och varje switch är den andras reserv.
+~~~net Share the work between CORE1 and CORE2. ¦ Dela på arbetet mellan CORE1 och CORE2.
+@switch CORE1 0 0
+@switch CORE2 2.8 0
+@switch ACC 1.4 1.2
+@link CORE1 g1/0/1 CORE2 g1/0/1
+@link CORE1 g1/0/2 ACC g1/0/1
+@link CORE2 g1/0/2 ACC g1/0/2
+@conf CORE1
+vlan 10,20
+interface range g1/0/1 - 2
+switchport mode trunk
+@conf CORE2
+vlan 10,20
+interface range g1/0/1 - 2
+switchport mode trunk
+@conf ACC
+vlan 10,20
+interface range g1/0/1 - 2
+switchport mode trunk
+@goal CORE1 is the root for VLAN 10, CORE2 for VLAN 20 ¦ CORE1 är rot för VLAN 10, CORE2 för VLAN 20 :: root CORE1 10 && root CORE2 20
+@goal Each one is number two for the other: priority 28672 ¦ Var och en är nummer två för den andra: prioritet 28672 :: run CORE1 vlan 20 priority 28672 && run CORE2 vlan 10 priority 28672
+@goal ACC blocks different ports in the two VLANs: look ¦ ACC blockerar olika portar i de två VLAN:en: titta :: seen ACC show spanning-tree vlan 10 && seen ACC show spanning-tree vlan 20
+@solution
+[CORE1 conf]
+spanning-tree vlan 10 root primary
+spanning-tree vlan 20 root secondary
+[CORE2 conf]
+spanning-tree vlan 20 root primary
+spanning-tree vlan 10 root secondary
+[ACC]
+enable
+show spanning-tree vlan 10
+show spanning-tree vlan 20
+~~~
+? The gateway for VLAN 10 is active in CORE2, but the root is CORE1. What is the effect? ¦ Gatewayen för VLAN 10 är aktiv i CORE2, men roten är CORE1. Vad blir följden?
+- Nothing works ¦ Inget fungerar
++ It works, but the traffic takes a detour between the core switches ¦ Det fungerar, men trafiken tar en omväg mellan kärnswitcharna
+- There is a loop ¦ Det blir en slinga
+= Let the root and the active gateway live in the same device. ¦ Låt roten och den aktiva gatewayen bo i samma enhet.
+## shift-wifi-complaints | Shift: "the Wi-Fi is bad" ¦ Pass: "Wi-Fi är dåligt" | 15
+~~~shift A Thursday ¦ En torsdag
+@08:30
+? "The Wi-Fi is bad." That is the whole ticket. ¦ "Wi-Fi är dåligt." Det är hela ärendet.
+- Restart all access points ¦ Startar om alla accesspunkter
+= 200 people are thrown out of their meetings. ¦ 200 personer kastas ut ur sina möten.
++ Ask: where, when, what do you do then, and does it work with a cable? ¦ Frågar: var, när, vad gör du då, och fungerar det med kabel?
+= "In room 5, always, video calls. Fine with a cable." ¦ "I rum 5, alltid, videosamtal. Bra med kabel."
+- Close the ticket, it is too short ¦ Stänger ärendet, det är för kort
+= It comes back, longer, with your boss as a copy. ¦ Det kommer tillbaka, längre, med din chef på kopia.
+? In room 5 you measure −79 dBm. ¦ I rum 5 mäter du −79 dBm.
++ Too weak for video. See what is in the way and where the nearest access point is ¦ För svagt för video. Ser vad som är i vägen och var närmaste accesspunkt finns
+= A new metal cupboard stands right in front of it. ¦ Ett nytt plåtskåp står precis framför den.
+- Excellent, 79 is a high number ¦ Utmärkt, 79 är ett högt tal
+= The minus sign was important. ¦ Minustecknet var viktigt.
+- Change the password ¦ Byter lösenord
+= Now it is bad and also locked. ¦ Nu är det dåligt och dessutom låst.
+? The cupboard must stay, says the head of the department. ¦ Skåpet måste stå kvar, säger avdelningschefen.
+- Move the room ¦ Flyttar rummet
+= Not today. ¦ Inte i dag.
+- Turn the power up to maximum ¦ Skruvar upp effekten till max
+= Room 5 hears the access point now. The access point does not hear the phones. ¦ Rum 5 hör accesspunkten nu. Accesspunkten hör inte telefonerna.
++ Move the access point two metres, to the other side ¦ Flyttar accesspunkten två meter, till andra sidan
+= −58 dBm. The call is clear. ¦ −58 dBm. Samtalet är klart.
+? Afterwards. What do you write? ¦ Efteråt. Vad skriver du?
++ The cause, the value before and after, and the new place on the drawing ¦ Orsaken, värdet före och efter, och den nya platsen på ritningen
+= Next time somebody buys a cupboard, they ask you first. Perhaps. ¦ Nästa gång någon köper ett skåp frågar de dig först. Kanske.
+- "User error" ¦ "Användarfel"
+= The user reads the ticket. ¦ Användaren läser ärendet.
+- Nothing ¦ Inget
+= The drawing shows a place where nothing hangs. ¦ Ritningen visar en plats där inget hänger.
+~~~
+? Why does higher power in the access point often not help? ¦ Varför hjälper det ofta inte med högre effekt i accesspunkten?
++ The phone still has its weak transmitter, and must be heard too ¦ Telefonen har kvar sin svaga sändare, och måste också höras
+- It uses more electricity ¦ Den drar mer ström
+- The law forbids it ¦ Lagen förbjuder det
+= A conversation needs both directions. ¦ Ett samtal behöver båda riktningarna.
